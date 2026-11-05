@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock('../api', () => ({
   getConnections: vi.fn(),
   createConnection: vi.fn(),

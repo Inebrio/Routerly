@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
-import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
-import { PASSTHROUGH_MODEL_ID, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId } from '@routerly/shared';
+import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, type Model, type RoutingProfile } from '../../api';
+import { PASSTHROUGH_MODEL_ID, DEFAULT_RANKING_ALGORITHM, type CallConfig, type PrivacyRequirements, type RouterPrivacyDiagnostics, type RankingAlgorithmId } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
+import {
+  PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
+} from '../../components/PrivacyRequirementsEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
@@ -22,7 +25,9 @@ type TargetModel = {
 export function RouterRoutingTab() {
   const { t } = useTranslation();
   const { router, setRouter } = useRouter();
-  const canWrite = useAuth().can('router:write');
+  const { can } = useAuth();
+  const canWrite = can('router:write');
+  const canReadPrivacy = can('router:read');
   const [availableModels, setAvailableModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -35,6 +40,11 @@ export function RouterRoutingTab() {
   const [profiles, setProfiles] = useState<RoutingProfile[]>([]);
   // undefined until the operator touches the editor: then the save keeps the stored value.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
+
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [diag, setDiag] = useState<RouterPrivacyDiagnostics | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagError, setDiagError] = useState('');
 
   // Drag state
   const [draggedTargetIdx, setDraggedTargetIdx] = useState<number | null>(null);
@@ -66,6 +76,7 @@ export function RouterRoutingTab() {
 
       setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setCallConfig(router.callConfig);
+      setPrivacyReq(router.privacyRequirements);
       setTargetModels(router.models.map(m => ({
         internalId: Math.random().toString(36).substring(7),
         modelId: m.modelId,
@@ -73,6 +84,19 @@ export function RouterRoutingTab() {
       })));
     }
   }, [router]);
+
+  // Eligibility is recomputed whenever the stored router changes (after a save, a profile assignment).
+  useEffect(() => {
+    if (!router || !canReadPrivacy) return;
+    let live = true;
+    setDiagLoading(true);
+    setDiagError('');
+    getRouterPrivacy(router.id)
+      .then(d => { if (live) setDiag(d); })
+      .catch(e => { if (live) setDiagError(e instanceof Error ? e.message : t('privacy.errors.loadFailed')); })
+      .finally(() => { if (live) setDiagLoading(false); });
+    return () => { live = false; };
+  }, [router, canReadPrivacy]);
 
   const isDirty = (() => {
     /* v8 ignore next */
@@ -90,6 +114,7 @@ export function RouterRoutingTab() {
     }
 
     if (JSON.stringify(callConfig ?? null) !== JSON.stringify(router.callConfig ?? null)) return true;
+    if (JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements))) return true;
 
     /* v8 ignore next */
     const savedTargets = router.models || [];
@@ -241,6 +266,8 @@ export function RouterRoutingTab() {
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
         ...(callConfig !== undefined && { callConfig }),
+        // null clears the stored requirements; only sent when changed so a stale form never overwrites them.
+        ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
@@ -554,6 +581,19 @@ export function RouterRoutingTab() {
           : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}
+
+        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
+        <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={!canWrite} />
+        {assignedProfileId !== '' && profiles.find(p => p.id === assignedProfileId)?.privacyRequirements && (
+          <div style={{ marginTop: -8, marginBottom: 16, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-neutral" style={{ marginRight: 8 }}>{t('privacy.requirements.fromProfile')}</span>
+            {privacyRequirementsText(t, profiles.find(p => p.id === assignedProfileId)?.privacyRequirements)}
+            <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
+              {t('privacy.requirements.fromProfileHint', { label: profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId })}
+            </div>
+          </div>
+        )}
+        {canReadPrivacy && <PrivacyEligibilityTable diag={diag} loading={diagLoading && !diag} error={diagError} />}
 
         </ReadOnlyFieldset>
 

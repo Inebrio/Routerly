@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
+import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS } from '@routerly/shared';
 import type { Profile, ProfileKind, RouterConfig } from '@routerly/shared';
 
@@ -78,6 +79,8 @@ function printDetails(profile: Profile): void {
     }
     console.log(chalk.bold('\nCall configuration:'));
     printCallConfig(profile.callConfig);
+    console.log(chalk.bold('\nPrivacy requirements:'));
+    printPrivacyRequirements(profile.privacyRequirements);
     return;
   }
   if (profile.kind === 'optimizer') {
@@ -180,29 +183,34 @@ Examples:
     .requiredOption('--kind <kind>', `Profile kind: ${KINDS.join(', ')}`)
     .requiredOption('--label <label>', 'Label for the new profile')
     .option('--call-config <json|@file>', 'Call configuration (effort / max output tokens / verbosity by complexity), routing kind only: inline JSON or @path')
+    .option('--privacy-requirements <json|@file>', 'Privacy requirements ({zeroRetention, noTraining, regions, verifiedOnly}), routing kind only: inline JSON or @path')
     .addOption(rankingOption('Ranking algorithm (routing profiles only)'))
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
   routerly profiles create --kind routing --label "My Routing"
+  routerly profiles create --kind routing --label "EU only" --privacy-requirements '{"regions":["eu"],"noTraining":true}'
   routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
   routerly profiles create --kind routing --label "Capped" --call-config @call-config.json
   routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
   routerly profiles create --kind security --label "My Guardrails" --json
 `)
-    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; callConfig?: string; json?: boolean }) => {
+    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; callConfig?: string; privacyRequirements?: string; json?: boolean }) => {
       try {
         const kind = parseKind(opts.kind);
         if (opts.rankingAlgorithm !== undefined && kind !== 'routing') {
           fail('--ranking-algorithm is only valid with --kind routing.');
         }
         if (opts.callConfig !== undefined && kind !== 'routing') fail('Error: --call-config only applies to routing profiles.');
+        if (opts.privacyRequirements !== undefined && kind !== 'routing') fail('Error: --privacy-requirements only applies to routing profiles.');
         const callConfig = opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
+        const privacyRequirements = opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('POST', '/api/profiles', {
           kind,
           label: opts.label,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
+          ...(privacyRequirements !== undefined ? { privacyRequirements } : {}),
         });
         if (opts.json) {
           console.log(JSON.stringify(profile, null, 2));
@@ -221,6 +229,8 @@ Examples:
     .addOption(rankingOption('Ranking algorithm (routing profiles only)'))
     .option('--call-config <json|@file>', 'Replace the call configuration (routing profiles only): inline JSON or @path')
     .option('--clear-call-config', 'Remove the call configuration')
+    .option('--privacy-requirements <json|@file>', 'Replace the privacy requirements (routing profiles only): inline JSON or @path')
+    .option('--clear-privacy-requirements', 'Remove the privacy requirements')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -228,18 +238,24 @@ Examples:
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --label "Renamed" --json
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
+  routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
+  routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-privacy-requirements
 `)
-    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; callConfig?: string; clearCallConfig?: boolean; json?: boolean }) => {
+    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; callConfig?: string; clearCallConfig?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean }) => {
       try {
+        if (opts.privacyRequirements !== undefined && opts.clearPrivacyRequirements) fail('Error: --privacy-requirements and --clear-privacy-requirements are mutually exclusive.');
         if (opts.callConfig !== undefined && opts.clearCallConfig) fail('Error: --call-config and --clear-call-config are mutually exclusive.');
-        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.callConfig === undefined && !opts.clearCallConfig) {
-          fail('Error: provide --label, --ranking-algorithm, --call-config and/or --clear-call-config.');
+        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.callConfig === undefined && !opts.clearCallConfig
+          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements) {
+          fail('Error: provide --label, --ranking-algorithm, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements.');
         }
         const callConfig = opts.clearCallConfig ? null : opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
+        const privacyRequirements = opts.clearPrivacyRequirements ? null : opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(id)}`, {
           ...(opts.label !== undefined ? { label: opts.label } : {}),
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
+          ...(privacyRequirements !== undefined ? { privacyRequirements } : {}),
         });
         if (opts.json) {
           console.log(JSON.stringify(profile, null, 2));

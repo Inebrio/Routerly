@@ -1,4 +1,4 @@
-import type { ModelInstance, ProviderConnection, EffectiveModel, Provider } from '@routerly/shared';
+import type { ModelInstance, ProviderConnection, EffectiveModel, Provider, PrivacyMetadata } from '@routerly/shared';
 
 /** Registry id "openai/gpt-4o" → upstream name "gpt-4o". Ids without a slash are returned as-is. */
 export function defaultUpstreamModelId(id: string): string {
@@ -65,6 +65,16 @@ export function resolveEffectiveModel(
 
   if (instance.catalogDefaults !== undefined) {
     result.catalogDefaults = instance.catalogDefaults;
+  }
+
+  if (instance.privacy !== undefined) {
+    result.privacy = instance.privacy;
+  }
+
+  // Per property: the instance's claim, else the connection's. Absent everywhere = unknown.
+  const effectivePrivacy: PrivacyMetadata = { ...connection.privacy, ...instance.privacy };
+  if (Object.keys(effectivePrivacy).length > 0) {
+    result.effectivePrivacy = effectivePrivacy;
   }
 
   return result;

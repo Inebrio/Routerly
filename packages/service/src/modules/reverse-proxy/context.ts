@@ -73,6 +73,8 @@ export interface ProxyContext {
    * plain Router.
    */
   orchestratorId?: string
+  /** Internal: this routing pass found no destination satisfying the privacy requirements (never reaches a client or trace). */
+  privacyBlocked?: boolean
 
   // routing / attempt loop
   candidates?: RoutingCandidate[]

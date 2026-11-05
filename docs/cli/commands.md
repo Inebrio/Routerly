@@ -158,6 +158,7 @@ routerly connections add --provider-id <id> [options]
 | `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
+| `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
 
 ```bash
 routerly connections add --provider-id openai --api-key sk-...
@@ -167,6 +168,8 @@ routerly connections add --provider-id anthropic --label "Anthropic" \
   --credentials-json '{"apiKey":"sk-ant-..."}'
 routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \
   --endpoint https://api.deepseek.com/v1 --api-key sk-...
+routerly connections add --provider-id openai --label "OpenAI EU" --api-key sk-... \
+  --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 ```
 
 An OpenAI-compatible service that has no dedicated provider ID is registered with
@@ -185,11 +188,18 @@ Update a connection; only the fields passed are changed. Accepts the same
 options as `add`. Credential flags replace only the fields passed; the rest of the stored
 credentials are preserved.
 
+| Option | Description |
+|--------|-------------|
+| `--privacy <json\|@file>` | Replace the connection's [privacy claims](../concepts/privacy.md#claims) |
+| `--clear-privacy` | Remove them. Mutually exclusive with `--privacy` (exit 1) |
+
 ```bash
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
 routerly connections edit c1 --provider-name deepseek
 routerly connections edit c1 --api-key sk-new
 routerly connections edit c1 --no-enabled
+routerly connections edit c1 --privacy @privacy.json
+routerly connections edit c1 --clear-privacy
 ```
 
 ### `routerly connections show`
@@ -199,7 +209,7 @@ routerly connections show <id> [--json]
 ```
 
 Show one connection. Credentials are never printed. `Provider name` appears only when the
-connection carries an upstream provider name.
+connection carries an upstream provider name. A **Privacy** block lists each claim (`value`, `source`, `verified`, `expires`, `EXPIRED` when past expiry) or `(not declared)`; `--json` returns the `privacy` object.
 
 ```bash
 routerly connections show c1
@@ -360,6 +370,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000). On `model edit`, `0` resets to the default |
+| `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) overriding the connection's, per property: inline JSON or `@path` |
 
 Azure, AWS Bedrock, Google Vertex, and ChatGPT-web-session providers accept
 additional provider-specific flags (`--azure-resource`, `--aws-region`,
@@ -387,6 +398,18 @@ Same field options as `add`, except `--connection` (rebinding a model to a
 different preconfigured connection is not available from the CLI; use the
 dashboard model form, or the API's `PUT /api/models/:id` with a
 `connectionId` body field). Only specified fields are updated.
+
+| Option | Description |
+|--------|-------------|
+| `--privacy <json\|@file>` | Replace the model's [privacy override](../concepts/privacy.md#where-claims-live) |
+| `--clear-privacy` | Remove it: the connection's claims apply again. Mutually exclusive with `--privacy` (exit 1) |
+
+```bash
+routerly model edit gpt-4o --privacy @privacy.json
+routerly model edit gpt-4o --clear-privacy
+```
+
+`model show` prints the model's own override and its effective claims.
 
 ### `routerly model remove`
 
@@ -563,6 +586,61 @@ Reorder the policy stack. Provide a comma-separated list of types in the desired
 ```bash
 routerly router routing policy reorder my-api health,context,budget-remaining,llm,cheapest
 ```
+
+---
+
+### Privacy - `routerly router privacy`
+
+Require destinations to declare zero retention, no training use and/or an allowed region. Off by default. See [Concepts: Privacy](../concepts/privacy.md).
+
+#### `routerly router privacy show <router>`
+
+```
+routerly router privacy show <router> [--json]
+```
+
+Shows the router's own requirements, the bound profile's, the effective ones, and a table with every destination (`Destination`, `Role`, `Eligible`, `Reasons`, `Claims`). `--json` prints the [diagnostics](../api/management.md#get-router-privacy) object. Requires `router:read`.
+
+```bash
+routerly router privacy show my-api
+```
+
+#### `routerly router privacy set <router>`
+
+```
+routerly router privacy set <router> [options]
+```
+
+Replaces the router's own requirements with the ones you pass. At least one option is required, otherwise the command exits 1.
+
+| Option | Description |
+|--------|-------------|
+| `--zero-retention` | Only destinations that declare zero retention |
+| `--no-training-use` | Only destinations that declare no training use |
+| `--regions <list>` | Only these regions, comma separated (e.g. `eu,ch`) |
+| `--verified-only` | Ignore `operator` claims |
+| `--from-file <path>` | Start from a JSON file; the other options apply on top |
+| `--json` | Print the saved router as JSON |
+
+```bash
+routerly router privacy set my-api --zero-retention --no-training-use
+routerly router privacy set my-api --regions eu,ch --verified-only
+```
+
+**Output on success** (example):
+```
+✓ Privacy requirements saved for "my-api": zero-retention, no-training-use.
+```
+
+The service validates the shape; a `400` or `403` prints the error to stderr and exits 1. If the router is bound to a routing profile, the profile's requirements still apply on top. Requires `router:write`.
+
+#### `routerly router privacy clear <router>`
+
+```
+routerly router privacy clear <router> [--json]
+```
+
+Removes the router's own requirements (a bound profile's stay). Output: `✓ Privacy requirements cleared for "my-api".` Requires `router:write`.
 
 ---
 
@@ -1418,7 +1496,7 @@ routerly profiles show <id> [--json]
 
 Show full details of one profile. There is no single-item GET endpoint for profiles; `show` fetches the full list and filters client-side by ID.
 
-Prints the common fields (`id`, `kind`, `label`, `builtin`, `version`, and `baseId` if the profile was cloned), followed by a kind-specific block: policies and the call configuration for `routing`, the pipeline in execution order for `optimizer`, guardrail rules and PII policies for `security`.
+Prints the common fields (`id`, `kind`, `label`, `builtin`, `version`, and `baseId` if the profile was cloned), followed by a kind-specific block: policies, the call configuration and the privacy requirements for `routing`, the pipeline in execution order for `optimizer`, guardrail rules and PII policies for `security`.
 
 The selector and the fallback strategy of a routing profile are engine internals and are not printed; `--json` returns the stored profile as the API serves it, both fields included.
 
@@ -1446,12 +1524,14 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 | `--label <label>` | Label for the new profile - required |
 | `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`); with another kind the command exits 1 |
 | `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path` |
+| `--privacy-requirements <json\|@file>` | Routing kind only: [privacy requirements](../concepts/privacy.md#requirements) as inline JSON or `@path` |
 | `--json` | Output the created profile as raw JSON |
 
 ```bash
 routerly profiles create --kind routing --label "My Routing"
 routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
 routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
+routerly profiles create --kind routing --label "EU only" --privacy-requirements '{"regions":["eu"],"noTraining":true}'
 routerly profiles create --kind security --label "My Guardrails" --json
 ```
 
@@ -1465,10 +1545,10 @@ Requires `profiles:manage` permission.
 ### `routerly profiles update`
 
 ```
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--call-config <json|@file> | --clear-call-config] [--json]
+routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--call-config <json|@file> | --clear-call-config] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
 ```
 
-Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--call-config` or `--clear-call-config` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --call-config and/or --clear-call-config.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
+Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--call-config`, `--clear-call-config`, `--privacy-requirements` or `--clear-privacy-requirements` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
 
 | Option | Description |
 |--------|-------------|
@@ -1476,12 +1556,15 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--call
 | `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`) |
 | `--call-config <json\|@file>` | Replace the [call configuration](../concepts/call-configuration.md), `routing` profiles only |
 | `--clear-call-config` | Remove the call configuration |
+| `--privacy-requirements <json\|@file>` | Replace the [privacy requirements](../concepts/privacy.md#requirements), `routing` profiles only |
+| `--clear-privacy-requirements` | Remove them. Mutually exclusive with `--privacy-requirements` |
 | `--json` | Output the updated profile as raw JSON |
 
 ```bash
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --ranking-algorithm default
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
+routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
 ```
 
 **Output on success:**

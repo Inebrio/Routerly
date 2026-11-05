@@ -388,6 +388,8 @@ PATCH /api/connections/:id
 { "label": "Renamed", "credentials": { "oauthPlain": "new-access-token" } }
 ```
 
+`privacy` (on create and update): the connection's [privacy claims](../concepts/privacy.md#claims), `{ retention?, training?, region? }`. On update, omit it to keep the stored value, send `null` to clear it, send an object to replace it. See [Privacy metadata](#privacy-metadata-connection-instance-and-model-field).
+
 Sending `"label": ""` regenerates the name from the provider; sending a name
 another connection already uses returns `400 label_taken`.
 
@@ -611,6 +613,7 @@ POST /api/profiles
 - `label`: display name (required, non-empty)
 - `rankingAlgorithm`: `routing` only, `default` (the only id today); absent means
   `default`. Any other value is a `400`
+- `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)
@@ -1260,6 +1263,113 @@ pass-through entry. See
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
+
+### Privacy requirements (router and profile field) {#privacy-requirements-router-and-profile-field}
+
+A router, and a routing profile, may carry optional `privacyRequirements`: the retention, training and region a destination must declare to serve it. See [Concepts: Privacy](../concepts/privacy.md) for behaviour.
+
+Accepted by `POST /api/routers` and `PUT /api/routers/:id` (permission `router:write`, every router kind), `POST /api/profiles` and `PATCH /api/profiles/:id` (permission `profiles:manage`, routing kind only). Omit it on update to keep the stored value; send `null` to clear it; send an object to replace it.
+
+```json
+{ "privacyRequirements": { "zeroRetention": true, "noTraining": true, "regions": ["eu", "ch"], "verifiedOnly": true } }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `zeroRetention` | boolean | Destination `retention` must be `zero` |
+| `noTraining` | boolean | Destination `training` must be `excluded` |
+| `regions` | string[] | Non-empty. Each `^[a-z0-9-]{2,32}$`. Destination `region` must be one of them |
+| `verifiedOnly` | boolean | `operator` claims do not satisfy |
+
+Unknown fields are rejected.
+
+```bash
+curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"privacyRequirements":{"regions":["eu"],"noTraining":true}}'
+```
+
+**Errors**: `400` `{ "error": "Invalid privacyRequirements", "details": ... }` on a router route; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+
+### Privacy metadata (connection, instance and model field) {#privacy-metadata-connection-instance-and-model-field}
+
+`privacy` holds the declared claims of a destination: `{ retention?, training?, region? }`. A missing property is unknown.
+
+Accepted by `POST /api/connections` and `PATCH /api/connections/:id`, `POST /api/instances` and `PATCH /api/instances/:id` (permission `connections:manage`), and `POST /api/models` and `PUT /api/models/:id` (permission `model:write`). On a connection it is the plan's claims; on an instance or model it overrides the connection's, property by property. On update, omit it to keep the stored value, send `null` to clear it.
+
+```json
+{
+  "privacy": {
+    "retention": { "value": "retained", "source": "operator", "verifiedAt": "2026-01-15" },
+    "training":  { "value": "excluded", "source": "verified", "verifiedAt": "2026-01-15", "reference": "https://example.com/dpa" },
+    "region":    { "value": "eu", "source": "verified", "verifiedAt": "2026-01-15", "expiresAt": "2027-01-15" }
+  }
+}
+```
+
+| Claim field | Type | Description |
+|-------------|------|-------------|
+| `value` | string | `retention`: `zero` or `retained`. `training`: `excluded` or `used`. `region`: `^[a-z0-9-]{2,32}$` |
+| `source` | `verified` \| `operator` | Required |
+| `verifiedAt` | ISO date | Required |
+| `expiresAt` | ISO date | Optional. Default: `verifiedAt` + 365 days |
+| `reference` | string | Optional, up to 500 characters. Never a secret |
+
+Unknown fields are rejected. `GET /api/models` returns `privacy` (the model's own override) and `effectivePrivacy` (per property, the model's claim if any, else the connection's; read only, never accepted on input).
+
+**Errors**: `400` `{ "error": "Invalid privacy", "details": ... }` on the model routes, the usual `400` invalid-body response on the connection and instance routes. Also `403` insufficient permissions.
+
+### Get Router Privacy
+
+```
+GET /api/routers/:id/privacy
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`)
+
+Returns the privacy requirements in force for a router and the eligibility of every destination.
+
+```bash
+curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "requirements": {
+    "effective": { "noTraining": true, "regions": ["eu"] },
+    "router": { "regions": ["eu"] },
+    "profile": { "id": "8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31", "label": "No training", "value": { "noTraining": true } },
+    "active": true
+  },
+  "destinations": [
+    {
+      "modelId": "m-eu",
+      "role": "candidate",
+      "eligible": true,
+      "reasons": [],
+      "claims": {
+        "region": { "value": "eu", "source": "verified", "verifiedAt": "2026-01-15", "origin": "connection", "expired": false },
+        "training": { "value": "excluded", "source": "verified", "verifiedAt": "2026-01-15", "origin": "connection", "expired": false }
+      }
+    },
+    { "modelId": "m-unknown", "role": "candidate", "eligible": false, "reasons": ["training_unknown", "region_unknown"], "claims": {} }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `requirements.effective` | Router, bound profile and orchestrator requirements merged (strictest) |
+| `requirements.router` | The router's own, or `null` |
+| `requirements.profile` | Only when a routing profile is bound |
+| `requirements.active` | `false` means every destination is eligible |
+| `destinations[].role` | `candidate`, `routing-llm`, `guardrail` or `semantic-intent` |
+| `destinations[].routerId` | Orchestrator only: the candidate router the model belongs to |
+| `destinations[].reasons` | Empty when eligible. See [reasons](../concepts/privacy.md#requirements) |
+| `destinations[].claims` | Effective claims, each with `origin` (`connection` or `model`) and `expired` |
+| `passthrough` | Only on a passthrough router with active requirements: `{ "eligible": false, "reason": "passthrough_unverifiable" }` |
+
+**Errors**: `404` router not found · `403` insufficient permissions
 
 ### Call Configuration (router and profile field) {#call-configuration-router-and-profile-field}
 

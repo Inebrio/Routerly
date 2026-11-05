@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
         'concepts/routers',
         'concepts/routing',
         'concepts/call-configuration',
+        'concepts/privacy',
         'concepts/budgets-and-limits',
         'concepts/notifications',
         'concepts/security',

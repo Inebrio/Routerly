@@ -19,6 +19,7 @@ import { readConfig } from '../config/loader.js';
 import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/execute.js';
 import { trackUsage } from '../usage/tracker.js';
 import { classifyIntent } from '../routing/intent/classifier.js';
+import { PrivacyIneligibleError } from '../routing/privacy.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
 import type { GuardrailConfig, GuardrailRule } from '@routerly/shared';
 
@@ -301,6 +302,29 @@ describe('checkGuardrails — semantic budget pre-gate (#77 C4)', () => {
     const result = await checkGuardrails('request', 'x', baseConfig([semanticRule]), pctx);
     expect(result.evaluated).toContainEqual(expect.objectContaining({ rule: `semantic:${judgeModel.id}`, outcome: 'skipped', reason: 'model-not-found' }));
     expect(mockCheckBudget).not.toHaveBeenCalled();
+  });
+});
+
+// ─── Privacy gate on the semantic embedding model ────────────────────────────
+
+describe('checkGuardrails — semantic privacy gate', () => {
+  const semanticRule: GuardrailRule = { type: 'semantic', target: 'request', config: { embeddingModelId: judgeModel.id, examples: ['x'], threshold: 0.8 } } as any;
+
+  it('skips (never embeds) a model the privacy requirements exclude, instead of failing the request', async () => {
+    mockModels([judgeModel]);
+    mockCheckBudget.mockRejectedValueOnce(new PrivacyIneligibleError(judgeModel.id, ['retention_unknown']));
+
+    const result = await checkGuardrails('request', 'secret text', baseConfig([semanticRule]), pctx);
+
+    expect(mockClassifyIntent).not.toHaveBeenCalled();
+    expect(result.triggered).toBeUndefined();
+    expect(result.evaluated).toContainEqual(expect.objectContaining({ rule: `semantic:${judgeModel.id}`, outcome: 'skipped' }));
+  });
+
+  it('still propagates a budget error (only privacy refusals are skipped)', async () => {
+    mockModels([judgeModel]);
+    mockCheckBudget.mockRejectedValueOnce(new BudgetExceededError(judgeModel.id));
+    await expect(checkGuardrails('request', 'x', baseConfig([semanticRule]), pctx)).rejects.toBeInstanceOf(BudgetExceededError);
   });
 });
 

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
 import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import type { PrivacyMetadata } from '@routerly/shared';
+import { useAuth } from '../AuthContext';
+import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
 
@@ -198,6 +201,9 @@ export function ModelFormPage() {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
   const [connectionId, setConnectionId] = useState('');
+  // The model's own override; undefined until touched, then a save keeps the stored value.
+  const canWrite = useAuth().can('model:write');
+  const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
 
   useEffect(() => {
     async function init() {
@@ -477,6 +483,7 @@ export function ModelFormPage() {
     setIsCustomModel(customModel);
     setIsEmbeddingModel(model.capabilities?.embedding === true);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
+    setPrivacy(model.privacy);
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
 
@@ -589,6 +596,8 @@ export function ModelFormPage() {
     if (!finalId) { setErr(t('models.form.errors.idRequired')); setSaving(false); return; }
     if (isCloning && models.some(m => m.id === finalId)) { setErr(t('models.form.errors.duplicateId', { id: finalId })); setSaving(false); return; }
     if (connMode === 'preconfigured' && !connectionId) { setErr(t('models.form.errors.selectConnection')); setSaving(false); return; }
+    if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); setSaving(false); return; }
+    const privacyPayload = privacyForSave(privacy);
 
     const pricingTiersPayload: PricingTier[] = tierRows
       .filter(t => t.above && t.input && t.output)
@@ -640,6 +649,8 @@ export function ModelFormPage() {
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
           .map(rowToLimit),
         ...(isEmbeddingModel ? { capabilities: { embedding: true } } : {}),
+        // null clears the override on update; on create an unset override is simply omitted.
+        ...(privacyPayload ? { privacy: privacyPayload } : editingModelId ? { privacy: null } : {}),
       };
 
       if (editingModelId) {
@@ -1043,6 +1054,13 @@ export function ModelFormPage() {
                 </button>
               </div>
             )}
+          </div>
+
+          <div className="form-section">
+            <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canWrite}
+              inherited={connections.find(c => c.id === (connMode === 'preconfigured' ? connectionId : `conn-for-${editingModelId ?? ''}`))?.privacy}
+              showInherited />
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: -4 }}>{t('privacy.metadata.ownHint')}</p>
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>

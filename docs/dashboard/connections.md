@@ -103,6 +103,12 @@ instance bound to it. There is no per-model override of connection-level
 settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection).
 :::
 
+### Privacy
+
+The connection form has a **Privacy** section with three rows: **Retention**, **Training** and **Region**. Each row has a value (**Unknown** by default, which declares nothing), a **Source** (**Verified** or **Operator**), a **Verified on** date, an optional **Expires on** date (empty means 365 days after verification) and an optional **Reference** (URL or note, never a secret). **Verified on** is required once a value is set; a region must be 2 to 32 lowercase letters, digits or hyphens. An error blocks saving.
+
+An unset property is unknown and never satisfies a router's [privacy requirements](../concepts/privacy.md). A selection on declared metadata is not a legal certification. Without `connections:manage` the section is read-only.
+
 ### Removing a Connection
 
 Click the **Remove** (trash) icon. You will be asked to confirm; the dialog

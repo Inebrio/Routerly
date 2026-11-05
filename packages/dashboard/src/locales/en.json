@@ -2883,5 +2883,123 @@
       "yes": "yes",
       "no": "no"
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "disclaimer": "Eligibility is a selection on the metadata declared here. It is not a legal certification, and Routerly does not verify it against the provider.",
+    "property": {
+      "retention": "Retention",
+      "training": "Training",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Unknown",
+      "retention": {
+        "zero": "Zero retention",
+        "retained": "Retained"
+      },
+      "training": {
+        "excluded": "Excluded from training",
+        "used": "May be used for training"
+      }
+    },
+    "source": {
+      "verified": "Verified",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Value",
+      "source": "Source",
+      "verifiedAt": "Verified on",
+      "expiresAt": "Expires on",
+      "reference": "Reference",
+      "regionPlaceholder": "e.g. eu, us, eu-west-1",
+      "referencePlaceholder": "URL or note (never a secret)",
+      "expiresPlaceholder": "default: 365 days after verification"
+    },
+    "metadata": {
+      "hint": "What the provider commits to for this connection. An unset property is unknown and never satisfies a requirement.",
+      "inherited": "Inherited from the connection: {{value}}",
+      "inheritedNone": "Not declared on the connection (unknown)",
+      "ownHint": "Declaring a value here overrides the connection for this model."
+    },
+    "errors": {
+      "invalid": "Fix the privacy metadata errors before saving.",
+      "verifiedAtRequired": "Verified-on date is required",
+      "verifiedAtInvalid": "Invalid date",
+      "expiresAtInvalid": "Invalid date",
+      "region": "Use 2-32 characters: lowercase letters, digits and hyphens",
+      "referenceTooLong": "At most 500 characters",
+      "regionInvalid": "Invalid region code: lowercase letters, digits and hyphens, 2-32 characters",
+      "loadFailed": "Could not load the privacy diagnostics."
+    },
+    "requirements": {
+      "title": "Privacy requirements",
+      "hint": "Destinations that do not satisfy every requirement are excluded from routing and from internal calls. Unknown, expired or unverified metadata never satisfies.",
+      "zeroRetention": "Zero retention",
+      "zeroRetentionHint": "The provider must not retain prompts or outputs.",
+      "noTraining": "No training use",
+      "noTrainingHint": "The provider must not use prompts or outputs for training.",
+      "regions": "Allowed regions",
+      "regionsHint": "Exact match against the declared region code (eu-west-1 is not eu). Press Enter to add.",
+      "regionsPlaceholder": "Add a region code",
+      "addRegion": "Add",
+      "removeRegion": "Remove {{region}}",
+      "verifiedOnly": "Verified claims only",
+      "verifiedOnlyHint": "Operator-declared claims do not satisfy.",
+      "none": "No requirements: every destination is eligible.",
+      "fromProfile": "From profile",
+      "fromProfileHint": "The bound profile \"{{label}}\" adds these requirements. They are merged with the router's own: the strictest combination applies.",
+      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies."
+    },
+    "eligibility": {
+      "title": "Destination eligibility",
+      "inactive": "No privacy requirements are active, so every destination is eligible.",
+      "effective": "Effective requirements",
+      "destination": "Destination",
+      "roleCol": "Role",
+      "status": "Status",
+      "reasons": "Reasons",
+      "claims": "Declared claims",
+      "eligible": "Eligible",
+      "excluded": "Excluded",
+      "unknownClaim": "unknown",
+      "expired": "expired",
+      "expires": "until {{date}}",
+      "empty": "This router has no destinations.",
+      "loading": "Loading eligibility...",
+      "role": {
+        "candidate": "Candidate",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Semantic intent"
+      },
+      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible."
+    },
+    "reason": {
+      "retention_unknown": "Retention unknown",
+      "retention_expired": "Retention claim expired",
+      "retention_unverified": "Retention only operator-declared",
+      "retention_mismatch": "Retention not zero",
+      "training_unknown": "Training unknown",
+      "training_expired": "Training claim expired",
+      "training_unverified": "Training only operator-declared",
+      "training_mismatch": "May be used for training",
+      "region_unknown": "Region unknown",
+      "region_expired": "Region claim expired",
+      "region_unverified": "Region only operator-declared",
+      "region_mismatch": "Region not allowed",
+      "passthrough_unverifiable": "Passthrough cannot be verified"
+    },
+    "trace": {
+      "routerTitle": "Privacy filter",
+      "checkedTitle": "Privacy check",
+      "blockedTitle": "Privacy blocked",
+      "required": "Required",
+      "eligible": "Eligible",
+      "excluded": "Excluded",
+      "none": "none",
+      "call": "Call"
+    }
   }
 }

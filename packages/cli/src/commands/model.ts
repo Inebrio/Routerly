@@ -4,6 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import type { ModelConfig, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
+import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 
 // ─── Interactive wizard helpers ───────────────────────────────────────────────
 
@@ -139,6 +140,22 @@ function parseTimeoutOpt(raw: string | undefined): number | undefined {
   return parseInt(raw, 10);
 }
 
+/** Resolves --privacy / --clear-privacy to the request value: undefined = unchanged, null = clear. */
+function parsePrivacyOpts(opts: { privacy?: string; clearPrivacy?: boolean }): unknown {
+  if (opts.privacy !== undefined && opts.clearPrivacy) {
+    console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
+    process.exit(1);
+  }
+  if (opts.clearPrivacy) return null;
+  if (opts.privacy === undefined) return undefined;
+  try {
+    return readPrivacyArg(opts.privacy);
+  } catch (err) {
+    console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+    process.exit(1);
+  }
+}
+
 export function makeModelCommand(): Command {
   const cmd = new Command('model').description('Manage LLM provider models');
 
@@ -242,6 +259,11 @@ Examples:
         ? (Object.entries(m.fieldOverrides) as [CatalogField, boolean | undefined][]).filter(([, v]) => v).map(([k]) => k)
         : [];
 
+      console.log(chalk.bold('\nPrivacy (own override):'));
+      printPrivacy(m.privacy);
+      console.log(chalk.bold('\nPrivacy (effective):'));
+      printPrivacy(m.effectivePrivacy);
+
       console.log(chalk.bold('\nCatalog tracking:'));
       if (overriddenKeys.length > 0) {
         console.log('  Overridden fields:');
@@ -315,6 +337,7 @@ Examples:
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
+    .option('--privacy <json|@file>', 'Privacy metadata override (retention, training, region claims): inline JSON or @path')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
@@ -322,9 +345,10 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string;
+      cfClearance?: string; timeout?: string; privacy?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       const preset = PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
       const inputPerMillion = opts.inputPrice ? parseFloat(opts.inputPrice) : preset?.inputPerMillion;
@@ -406,6 +430,7 @@ Examples:
         // The API reads flat price fields, not a nested `cost` object.
         ...cost,
         ...(timeout ? { timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         ...(limits?.length ? { limits } : {}),
         ...(opts.connection
           ? { connectionId }
@@ -484,6 +509,10 @@ Examples:
 
   # Edit limits and pricing tiers interactively
   routerly model edit gpt-4o --interactive
+
+  # Override the connection's privacy claims, or go back to inheriting them
+  routerly model edit gpt-4o --privacy @privacy.json
+  routerly model edit gpt-4o --clear-privacy
 `)
     .option('--new-id <id>', 'Change the model ID')
     .option('--provider <provider>', 'Change provider')
@@ -497,12 +526,15 @@ Examples:
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
+    .option('--privacy <json|@file>', 'Replace the privacy metadata override (retention, training, region claims): inline JSON or @path')
+    .option('--clear-privacy', 'Remove the privacy metadata override (the connection claims apply again)')
     .action(async (id: string, opts: {
       newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       // Fetch existing model
       let existing: ModelConfig;
       try {
@@ -554,6 +586,7 @@ Examples:
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
         ...(timeout !== undefined ? { timeout: timeout === 0 ? null : timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         // PUT clears limits when the body omits them: resend the existing ones.
         ...(limits !== undefined ? { limits }
           : (existing as ModelConfig & { limits?: Limit[] }).limits?.length ? { limits: (existing as ModelConfig & { limits?: Limit[] }).limits } : {}),

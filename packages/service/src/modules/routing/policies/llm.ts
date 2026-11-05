@@ -196,7 +196,7 @@ async function repairRoutingResponse(
   }
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -298,6 +298,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(traceId !== undefined ? { traceId } : {}),
       ...(emit !== undefined ? { emit } : {}),
       ...(log !== undefined ? { log } : {}),
+      ...(privacy !== undefined ? { privacyExtra: privacy } : {}),
     };
 
     log?.info(

@@ -8,6 +8,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { privacyMetadataSchema } from '../routing/privacy.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -195,6 +196,8 @@ const connectionSchema = z.object({
   credentials: credentialFieldsSchema,
   endpoint: z.string().optional(),
   enabled: z.boolean(),
+  // null clears the stored declaration (PATCH); on create it means "none".
+  privacy: privacyMetadataSchema.nullable().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -262,6 +265,7 @@ const instanceSchema = z.object({
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
   capabilities: capabilitiesSchema.optional(),
+  privacy: privacyMetadataSchema.nullable().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
@@ -312,6 +316,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       label: resolved.label,
       credentials,
     } as ProviderConnection;
+    if (parsed.data.privacy === null) delete connection.privacy;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
@@ -346,6 +351,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    if (parsed.data.privacy === null) delete updated.privacy;
     connections[index] = updated;
     await writeConfig('connections', connections);
     audit(req, 'connection:update', 'success', { id: req.params.id });
@@ -383,6 +389,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
     const instances = await readConfig('instances');
     const instance = { id: uuidv4(), ...parsed.data } as ModelInstance;
+    if (parsed.data.privacy === null) delete instance.privacy;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -399,6 +406,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
     const updated = { ...instances[index]!, ...parsed.data } as ModelInstance;
+    if (parsed.data.privacy === null) delete updated.privacy;
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id });

@@ -662,3 +662,43 @@ describe('passthroughHandler usage tracking', () => {
     expect(mockTrackUsage).not.toHaveBeenCalled()
   })
 })
+
+describe('passthroughHandler privacy requirements', () => {
+  const embed = { method: 'POST' as const, url: '/v1/embeddings', headers: { 'content-type': 'application/json' }, payload: JSON.stringify({ model: 'gpt-4o', input: 'hello' }) }
+
+  function modelsWithPrivacy(privacy?: unknown) {
+    const { instances, connections } = splitModelsIntoInstancesConnections([openaiModel])
+    mockReadConfig.mockImplementation(async (key: string) => {
+      if (key === 'connections') return connections.map((c) => ({ ...c, ...(privacy ? { privacy } : {}) })) as any
+      if (key === 'instances') return instances as any
+      return [] as any
+    })
+  }
+
+  it('refuses with the OpenAI 503 and never calls upstream when the picked model is undeclared', async () => {
+    const mockFetch = vi.fn()
+    vi.stubGlobal('fetch', mockFetch)
+    modelsWithPrivacy()
+    const app = await buildApp({ ...testRouter, privacyRequirements: { zeroRetention: true } })
+    const res = await app.inject(embed)
+    await app.close()
+    vi.unstubAllGlobals()
+
+    expect(res.statusCode).toBe(503)
+    expect(res.json().error.type).toBe('server_error')
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('forwards when the picked model satisfies the requirements', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', mockFetch)
+    modelsWithPrivacy({ retention: { value: 'zero', source: 'verified', verifiedAt: new Date().toISOString().slice(0, 10) } })
+    const app = await buildApp({ ...testRouter, privacyRequirements: { zeroRetention: true } })
+    const res = await app.inject(embed)
+    await app.close()
+    vi.unstubAllGlobals()
+
+    expect(res.statusCode).toBe(200)
+    expect(mockFetch).toHaveBeenCalledOnce()
+  })
+})

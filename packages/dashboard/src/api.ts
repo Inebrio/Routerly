@@ -1,5 +1,6 @@
-import type { PermissionCheckStatus, RankingAlgorithmId } from '@routerly/shared';
+import type { PermissionCheckStatus, RankingAlgorithmId, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
+export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
 
@@ -231,6 +232,9 @@ export interface Model {
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
   capabilities?: ModelCapabilities;
   fieldOverrides?: Partial<Record<string, boolean>>;
+  /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
+  privacy?: PrivacyMetadata;
+  effectivePrivacy?: PrivacyMetadata;
   catalogDefaults?: {
     inputPerMillion?: number;
     outputPerMillion?: number;
@@ -298,6 +302,7 @@ export const createModel = (data: {
   limits?: Limit[];
   capabilities?: ModelCapabilities;
   fieldOverrides?: Partial<Record<string, boolean>>;
+  privacy?: PrivacyMetadata | null;
 }) => request<Model>('/models', { method: 'POST', body: JSON.stringify(data) });
 export const updateModel = (id: string, data: {
   id?: string;
@@ -313,6 +318,7 @@ export const updateModel = (id: string, data: {
   limits?: Limit[];
   capabilities?: ModelCapabilities;
   fieldOverrides?: Partial<Record<string, boolean>>;
+  privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
@@ -429,6 +435,7 @@ export const createRouter = (data: {
   rankingAlgorithm?: RankingAlgorithmId;
   models: { modelId: string; prompt?: string }[];
   timeoutMs?: number;
+  privacyRequirements?: PrivacyRequirements | null;
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
@@ -448,7 +455,9 @@ export const updateRouter = (id: string, data: {
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   callConfig?: CallConfig;
+  privacyRequirements?: PrivacyRequirements | null;
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
 export const updateRouterToken = (id: string, tokenId: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
@@ -1053,17 +1062,18 @@ export interface Connection {
   credentials?: Record<string, string>;
   endpoint?: string;
   enabled: boolean;
+  privacy?: PrivacyMetadata;
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean;
+  endpoint?: string; enabled: boolean; privacy?: PrivacyMetadata;
 }) => request<Connection>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean;
+  endpoint?: string; enabled: boolean; privacy: PrivacyMetadata | null;
 }>) => request<Connection>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
@@ -1131,13 +1141,13 @@ export type {
 
 /** Body of a create: kind and label are required, the rest defaults server-side. */
 export type CreateProfileBody =
-  | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'>>)
+  | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'>> & { privacyRequirements?: PrivacyRequirements })
   | ({ kind: 'optimizer'; label: string } & Partial<Pick<OptimizerProfile, 'optimizers'>>)
   | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>);
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> & { privacyRequirements: PrivacyRequirements | null } &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;

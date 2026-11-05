@@ -138,6 +138,10 @@ Models linked to the catalog show status badges on editable fields:
 
 The override status is saved with the model; if you edit the same model again, your locks persist.
 
+### Privacy
+
+The model form has the same **Privacy** section as the connection form, as an override. A property you leave on **Unknown** shows `Inherited from the connection: <value>` (or `Not declared on the connection (unknown)`); declaring a value overrides the connection for this model only. See [Concepts: Privacy](../concepts/privacy.md#where-claims-live). Without `model:write` the section is read-only.
+
 ### Cloning a Model
 
 Click the **Clone** icon to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.

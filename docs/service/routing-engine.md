@@ -59,6 +59,10 @@ resolved is a documented follow-up, not yet scheduled.
 
 ---
 
+## Privacy Filter
+
+When the effective [privacy requirements](../concepts/privacy.md) are active, candidates that do not satisfy them are removed before resilience, limits and policies, and the trace records `router:privacy`. If none is left the request fails with `503` and the message `No destination of this router satisfies its privacy requirements.`; the passthrough raw-forward fallback is not used. Each attempt is checked again (`privacy:checked`), and internal calls (routing model, guardrail judge, embeddings) are checked before they are made (`privacy:blocked`).
+
 ## Available Policies
 
 ### `context`

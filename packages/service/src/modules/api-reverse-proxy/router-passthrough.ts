@@ -2,7 +2,8 @@ import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastif
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import type { RouterConfig } from '@routerly/shared';
-import { requestTypeFromPath } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, requestTypeFromPath } from '@routerly/shared';
+import type { TraceEntry } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
@@ -11,6 +12,7 @@ import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
 import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
+import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 
 /**
  * RTR-03 Passthrough: forwards the client's own upstream credential
@@ -91,6 +93,7 @@ export async function forwardPassthroughRaw(
   body: Buffer | undefined,
   reply: FastifyReply,
   log: FastifyBaseLogger,
+  emit?: (entry: TraceEntry) => void,
 ): Promise<void> {
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
@@ -102,6 +105,16 @@ export async function forwardPassthroughRaw(
       return;
     }
     const { family, base, requestType } = match;
+
+    // The client's own credential goes straight to the real endpoint: Routerly cannot see its plan,
+    // region or retention, so under active privacy requirements this destination is never eligible.
+    if (isActive(await resolvePrivacyRequirements(router))) {
+      log.warn({ routerId: router.id }, 'passthrough refused: router has privacy requirements');
+      emit?.({ panel: 'router-request', message: 'privacy:blocked', details: { modelId: PASSTHROUGH_MODEL_ID, reasons: ['passthrough_unverifiable'] } });
+      const refusal = privacyRefusal(family);
+      reply.code(refusal.status).send(refusal.body);
+      return;
+    }
 
     const targetUrl = base + path;
 

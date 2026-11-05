@@ -1,10 +1,11 @@
-import { PASSTHROUGH_MODEL_ID, type ResilienceStore } from '@routerly/shared'
-import { defineModule, shortCircuit, type Processor, type RouterlyModule } from '../../core/index.js'
+import { PASSTHROUGH_MODEL_ID, type PrivacyRequirements, type ResilienceStore } from '@routerly/shared'
+import { defineModule, shortCircuit, type Processor, type RouterlyModule, type ShortCircuit } from '../../core/index.js'
 import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
-import type { ProxyContext } from '../reverse-proxy/context.js'
+import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
+import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { addRoutingDecision } from './routingMemoryStore.js'
@@ -31,8 +32,16 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     Buffer.from(JSON.stringify(ctx.original)),
     ctx.reply,
     ctx.log,
+    ctx.emit,
   )
   ctx.result = { kind: 'block' }
+}
+
+/** No destination satisfies the privacy requirements: the lane's own 503 shape, never a substitution. */
+function blockForPrivacy(ctx: ProxyContext): ShortCircuit<ProxyResult> {
+  ctx.privacyBlocked = true
+  ctx.result = { kind: 'block', ...privacyRefusal(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai') }
+  return shortCircuit(ctx.result)
 }
 
 // Store resolution is optional-safe: if the resilience module isn't registered in a given
@@ -54,6 +63,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // no_models_available on its empty `models`) — its candidate Routers are scored
       // separately by `forwardToRouter` (RTR-02), never through this model-oriented path.
       if (ctx.router.kind === 'orchestrator') return
+      // Requirements of the orchestrator this call is forwarded through, added to the router's own.
+      const privacyExtra: PrivacyRequirements | undefined = ctx.orchestratorId
+        ? await resolveOrchestratorPrivacy(ctx.orchestratorId)
+        : undefined
       if (ctx.router.kind === 'passthrough') {
         const sentinelIdx = ctx.router.models.findIndex((m) => m.modelId === PASSTHROUGH_MODEL_ID)
         if (sentinelIdx === 0) {
@@ -76,11 +89,13 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
             ctx.traceId,
             ctx.conversationId,
             resilienceStore,
+            privacyExtra,
           )
           ctx.candidates = models
           setCallDecision(ctx, callDecision)
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err)
+          if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
           if (NO_ELIGIBLE_CANDIDATE_PREFIXES.some((prefix) => message.startsWith(prefix))) {
             await forwardPassthroughFallback(ctx)
             return
@@ -101,11 +116,13 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           ctx.traceId,
           ctx.conversationId,
           resilienceStore,
+          privacyExtra,
         )
         ctx.candidates = models
         setCallDecision(ctx, callDecision)
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
+        if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {
           // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
@@ -131,6 +148,24 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       }
     },
   }
+}
+
+// Per-candidate eligibility, re-evaluated on the fresh model metadata at attempt time (it may have
+// expired since routing) and on every branch of upstream.execute (direct-fetch oauth forwards included).
+// Like budget.upstream it drops the candidate locally: no upstream call, no resilience fault.
+const privacyUpstream: Processor<ProxyContext> = {
+  id: 'privacy.upstream',
+  phase: 'upstream.prepare',
+  async run(ctx) {
+    if (ctx.result) return
+    const attempt = ctx.attempt
+    if (!attempt) return
+    const requirements = await resolvePrivacyRequirements(ctx.router, ctx.orchestratorId)
+    if (!isActive(requirements)) return
+    const { eligible, reasons } = evaluatePrivacy(attempt.model.effectivePrivacy, requirements)
+    ctx.emit?.({ panel: 'request', message: 'privacy:checked', details: { model: attempt.model.id, eligible, reasons } })
+    if (!eligible) delete (ctx as { attempt?: unknown }).attempt
+  },
 }
 
 const memory: Processor<ProxyContext> = {
@@ -166,5 +201,6 @@ export const routingModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
+    pipeline.contribute(privacyUpstream)
   },
 })

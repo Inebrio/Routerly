@@ -204,6 +204,13 @@ export type {
 export type { NotificationEvent, RankingAlgorithmId } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
+// Privacy metadata and routing requirements
+export { PRIVACY_CLAIM_DEFAULT_VALIDITY_DAYS } from './types/config.js';
+export type {
+  PrivacyProperty, PrivacySource, PrivacyClaim, PrivacyMetadata, PrivacyRequirements,
+  PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics,
+} from './types/config.js';
+
 // Update channel vocabulary: 'latest' | 'current' | 'next' | 'stable' | 'develop'
 export {
   UPDATE_CHANNELS, normalizeUpdateChannel,

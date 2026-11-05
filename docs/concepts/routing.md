@@ -263,6 +263,10 @@ cloned any more.
 
 A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
 
+### Privacy requirements
+
+A router or routing profile can restrict the candidates to destinations that declare zero retention, no training use and/or an allowed region. Ineligible models are removed before the policies score anything, and checked again on every attempt. See [Concepts: Privacy](./privacy.md).
+
 ### Selectors
 
 The selector picks one model from the candidates the policy layer scored (and

@@ -5,6 +5,7 @@ import { requestTypeFromPath } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { resolveRouterByToken, extractRouterToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
+import { evaluatePrivacy, isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 
 /**
  * Transparent pass-through proxy.
@@ -203,6 +204,17 @@ export async function passthroughHandler(
       error: 'no_upstream',
       message: 'router has no resolvable models for pass-through',
     });
+  }
+
+  // The picked model is never swapped for an eligible one: the client addressed this model.
+  const privacy = await resolvePrivacyRequirements(router);
+  if (isActive(privacy)) {
+    const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, privacy);
+    if (!eligible) {
+      request.log.warn({ routerId: router.id, modelId: model.id, reasons }, 'pass-through refused: model does not satisfy the privacy requirements');
+      const refusal = privacyRefusal('openai');
+      return reply.code(refusal.status).send(refusal.body);
+    }
   }
 
   const targetUrl = buildUpstreamUrl(model, url);

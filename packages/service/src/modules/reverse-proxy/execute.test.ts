@@ -1980,3 +1980,44 @@ describe('call settings (ROUT-306)', () => {
     expect(adapter.chatCompletion.mock.calls[1]![2].callSettings).toEqual({})
   })
 })
+
+describe('privacy gate (checkBudget)', () => {
+  const zeroReq = { zeroRetention: true }
+  const declared = (): any => ({ ...makeModel('m1'), effectivePrivacy: { retention: { value: 'zero', source: 'verified', verifiedAt: new Date().toISOString().slice(0, 10) } } })
+  const privateCtx = (over: any = {}) => makeCtx({ router: { ...makeRouter(), privacyRequirements: zeroReq }, ...over })
+
+  it('refuses an undeclared model before any budget check or upstream call', async () => {
+    const chat = vi.fn()
+    mockGetProvider.mockReturnValue({ chatCompletion: chat } as any)
+    mockIsAllowed.mockResolvedValue(true)
+    const emitted: any[] = []
+    await expect(llmChat({ messages: [] } as any, makeModel('m1'), privateCtx({ emit: (e: any) => emitted.push(e) }))).rejects.toThrow(/^privacy_ineligible: m1 \(retention_unknown\)/)
+    expect(chat).not.toHaveBeenCalled()
+    expect(mockIsAllowed).not.toHaveBeenCalled()
+    expect(emitted).toContainEqual(expect.objectContaining({ message: 'privacy:blocked', details: { modelId: 'm1', callType: 'completion', reasons: ['retention_unknown'] } }))
+  })
+
+  it('lets a conforming model through', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    await expect(llmChat({ messages: [] } as any, declared(), privateCtx())).resolves.toBeDefined()
+  })
+
+  it('also gates internal (non-candidate) calls such as routing, via ctx.privacyExtra', async () => {
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] }, privacyExtra: zeroReq })
+    await expect(llmChat({ messages: [] } as any, makeModel('m1'), ctx)).rejects.toThrow(/^privacy_ineligible/)
+    expect(mockIsAllowedForRouting).not.toHaveBeenCalled()
+  })
+
+  it('gates streaming and messages entry points too', async () => {
+    await expect(llmStream({ messages: [] } as any, makeModel('m1'), privateCtx())).rejects.toThrow(/^privacy_ineligible/)
+    await expect(llmMessages({ messages: [] } as any, makeModel('m1'), privateCtx())).rejects.toThrow(/^privacy_ineligible/)
+  })
+
+  it('no requirement: no effect (backward compatible)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel('m1'), makeCtx())).resolves.toBeDefined()
+  })
+})

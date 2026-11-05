@@ -252,3 +252,32 @@ describe('routerPassthroughRoutes', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
   });
 });
+
+describe('routerPassthroughRoutes privacy requirements', () => {
+  it('refuses raw-forward (503, family error shape) and never calls fetch under active requirements', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: { zeroRetention: true } }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error.type).toBe('server_error');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('a requirements object that requests nothing ({}) does not block', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })));
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: {} }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(200);
+  });
+});

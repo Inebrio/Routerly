@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -10,6 +10,8 @@ import {
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
+import { useAuth } from '../AuthContext';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -59,6 +61,9 @@ export function ConnectionFormPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // undefined until the operator touches the editor: then a save keeps the stored value.
+  const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const canManage = useAuth().can('connections:manage');
 
   useEffect(() => {
     async function init() {
@@ -77,6 +82,7 @@ export function ConnectionFormPage() {
             setProviderName(conn.providerName ?? '');
             setLabel(conn.label);
             setEnabled(conn.enabled);
+            setPrivacy(conn.privacy);
             const c = conn.credentials ?? {};
             setValues({
               ...emptyCredentialValues(),
@@ -123,6 +129,7 @@ export function ConnectionFormPage() {
   }
 
   async function handleSave() {
+    if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
@@ -151,6 +158,7 @@ export function ConnectionFormPage() {
           label: label.trim(),
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
+          privacy: privacyForSave(privacy),
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         await updateConnection(id, patch);
@@ -164,6 +172,7 @@ export function ConnectionFormPage() {
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
           credentials,
+          ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
         });
       }
       navigate('/dashboard/connections');
@@ -287,6 +296,10 @@ export function ConnectionFormPage() {
             {isEditing && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
+          </div>
+
+          <div className="form-section">
+            <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
           </div>
 
           <div style={{ display: 'flex', gap: 8 }}>

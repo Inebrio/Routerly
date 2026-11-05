@@ -4,7 +4,8 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX } from '@routerly/shared';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
-import type { CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
+import type { PrivacyRequirements, RouterPrivacyDiagnostics, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -1256,6 +1257,106 @@ Examples:
   return cmd;
 }
 
+// ─── privacy ─────────────────────────────────────────────────────────────────
+
+interface PrivacySetOpts {
+  zeroRetention?: boolean; trainingUse?: boolean; regions?: string; verifiedOnly?: boolean; fromFile?: string; json?: boolean;
+}
+
+/** Router PUT needs the identity fields; mirrors `callConfigBody`. */
+function privacyBody(router: RouterConfig, privacyRequirements: PrivacyRequirements | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, privacyRequirements };
+}
+
+function makePrivacyCommand(): Command {
+  const cmd = new Command('privacy').description('Manage the privacy requirements a destination must satisfy to serve this router (retention, training use, region)');
+
+  cmd.command('show <router>')
+    .description('Show the privacy requirements in force and which destinations are eligible')
+    .option('--json', 'Output the diagnostics as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy show my-api
+  routerly router privacy show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const diagnostics = await api<RouterPrivacyDiagnostics>('GET', `/api/routers/${encodeURIComponent(router.id)}/privacy`);
+        if (opts.json) {
+          console.log(JSON.stringify(diagnostics, null, 2));
+          return;
+        }
+        printPrivacyDiagnostics(router.name, diagnostics);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description("Replace the router's own privacy requirements with the ones you pass")
+    .option('--zero-retention', 'Only destinations whose provider does not retain prompts')
+    .option('--no-training-use', 'Only destinations whose provider does not train on prompts')
+    .option('--regions <list>', 'Only destinations in these regions (comma separated codes, e.g. eu,ch)')
+    .option('--verified-only', 'Ignore claims declared by the operator, accept only verified ones')
+    .option('--from-file <path>', 'Start from a JSON file; the other options are applied on top')
+    .option('--json', 'Output the saved router as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy set my-api --zero-retention --no-training-use
+  routerly router privacy set my-api --regions eu,ch --verified-only
+  routerly router privacy set my-api --from-file privacy-requirements.json
+`)
+    .action(async (nameOrId: string, opts: PrivacySetOpts) => {
+      try {
+        // Commander turns --no-training-use into `trainingUse: false`.
+        const noTraining = opts.trainingUse === false;
+        if (!opts.zeroRetention && !noTraining && opts.regions === undefined && !opts.verifiedOnly && !opts.fromFile) {
+          cliFail('Error: nothing to set. Pass at least one option (see --help); use `router privacy clear` to remove the requirements.');
+        }
+        const req: Record<string, unknown> = opts.fromFile ? readPrivacyArg(`@${opts.fromFile}`, 'privacy requirements') as Record<string, unknown> : {};
+        if (typeof req !== 'object' || req === null || Array.isArray(req)) cliFail('Error: the privacy requirements file must contain a JSON object.');
+        if (opts.zeroRetention) req['zeroRetention'] = true;
+        if (noTraining) req['noTraining'] = true;
+        if (opts.verifiedOnly) req['verifiedOnly'] = true;
+        if (opts.regions !== undefined) req['regions'] = opts.regions.split(',').map(r => r.trim()).filter(Boolean);
+
+        const router = await resolveRouter(nameOrId);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, req as PrivacyRequirements));
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Privacy requirements saved for "${router.name}": ${formatRequirements(saved.privacyRequirements ?? req as PrivacyRequirements)}.`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description("Remove the router's own privacy requirements")
+    .option('--json', 'Output the saved router as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Privacy requirements cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -1608,6 +1709,7 @@ Examples:
   // ── subgroups ────────────────────────────────────────────────────────────────
   cmd.addCommand(makeRoutingCommand());
   cmd.addCommand(makeCallConfigCommand());
+  cmd.addCommand(makePrivacyCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makeTokenSubCommand());
   cmd.addCommand(makeMemberCommand());  

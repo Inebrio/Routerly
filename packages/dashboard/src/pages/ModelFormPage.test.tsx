@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
 
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock('../api', () => ({
   getModels: vi.fn(),
   createModel: vi.fn(),
@@ -2145,7 +2146,7 @@ describe('ModelFormPage — error handling', () => {
     // With empty catalog, provider select has no options, but page still renders
     await waitFor(() => {
       // No crash — still shows the form structure
-      expect(screen.queryByText('Load failed') ?? screen.queryByRole('combobox')).toBeTruthy();
+      expect(screen.queryByText('Load failed') ?? screen.queryAllByRole('combobox').length > 0).toBeTruthy();
     });
   });
 });

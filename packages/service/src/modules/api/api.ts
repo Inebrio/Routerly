@@ -12,7 +12,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig } from '@routerly/shared';
+import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -48,6 +48,8 @@ import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema } from '../routing/call-config.js';
+import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
+import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
@@ -132,7 +134,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -777,6 +779,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       capabilities?: ModelCapabilities;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
+      /** Own privacy override of this model; PUT accepts null to clear it. */
+      privacy?: PrivacyMetadata | null;
       /** @deprecated use limits */ dailyBudget?: number;
       /** @deprecated use limits */ weeklyBudget?: number;
       /** @deprecated use limits */ monthlyBudget?: number;
@@ -791,6 +795,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    const parsedPrivacy = privacyMetadataSchema.nullable().optional().safeParse(req.body.privacy);
+    if (!parsedPrivacy.success) return reply.status(400).send({ error: 'Invalid privacy', details: parsedPrivacy.error.flatten() });
     const instances = await readConfig('instances');
     if (instances.find(i => i.id === req.body.id)) {
       return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
@@ -877,6 +883,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.capabilities ? { capabilities: req.body.capabilities } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults ? { catalogDefaults: req.body.catalogDefaults } : {}),
+      ...(parsedPrivacy.data ? { privacy: parsedPrivacy.data as PrivacyMetadata } : {}),
     };
     instances.push(instance);
     await writeConfig('instances', instances);
@@ -908,6 +915,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       capabilities?: ModelCapabilities;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
+      /** Own privacy override of this model; PUT accepts null to clear it. */
+      privacy?: PrivacyMetadata | null;
       /** @deprecated use limits */ dailyBudget?: number;
       /** @deprecated use limits */ weeklyBudget?: number;
       /** @deprecated use limits */ monthlyBudget?: number;
@@ -917,6 +926,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    // undefined keeps the stored override, null clears it, an object replaces it.
+    const parsedPrivacy = privacyMetadataSchema.nullable().optional().safeParse(req.body.privacy);
+    if (!parsedPrivacy.success) return reply.status(400).send({ error: 'Invalid privacy', details: parsedPrivacy.error.flatten() });
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) {
@@ -1037,6 +1049,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const overrides = inferFieldOverrides(req.body, existing);
+    const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
     const instance: ModelInstance = {
       id: newId,
       connectionId,
@@ -1071,6 +1084,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.catalogDefaults
         ? { catalogDefaults: req.body.catalogDefaults }
         : existing.catalogDefaults !== undefined ? { catalogDefaults: existing.catalogDefaults } : {}),
+      ...(nextPrivacy ? { privacy: nextPrivacy as PrivacyMetadata } : {}),
     };
     instances[index] = instance;
     await writeConfig('instances', instances);
@@ -1291,12 +1305,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
       callConfig?: CallConfig | null;
+      privacyRequirements?: PrivacyRequirements | null;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    let privacyRequirements: PrivacyRequirements | undefined;
+    if (req.body.privacyRequirements != null) {
+      const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
+      if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+      privacyRequirements = parsed.data as PrivacyRequirements;
+    }
     // undefined = unset, null = nothing to store, an object is validated.
     let callConfig: CallConfig | undefined;
     if (req.body.callConfig != null) {
@@ -1385,6 +1406,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(callConfig ? { callConfig } : {}),
+      ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
     };
@@ -1446,6 +1468,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
       callConfig?: CallConfig | null;
+      privacyRequirements?: PrivacyRequirements | null;
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
       kind?: RouterKind;
@@ -1461,6 +1484,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = callConfigSchema.safeParse(req.body.callConfig);
       if (!parsed.success) return reply.status(400).send({ error: 'Invalid callConfig', details: parsed.error.flatten() });
       callConfigUpdate = parsed.data as CallConfig;
+    }
+    let privacyUpdate: PrivacyRequirements | null | undefined;
+    if (req.body.privacyRequirements === null) privacyUpdate = null;
+    else if (req.body.privacyRequirements !== undefined) {
+      const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
+      if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+      privacyUpdate = parsed.data as PrivacyRequirements;
     }
     // Routing a router's events to external channels is a privileged sub-operation.
     if (req.body.notifications !== undefined && !requirePerm(req, 'notification:write', reply)) return;
@@ -1612,8 +1642,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notifChannels = req.body.notifications === null ? [] : notificationChannels ?? routers[index]!.notifications?.channels ?? [];
       const notificationsUpdate: { notifications?: { channels: string[] } } = notifChannels.length ? { notifications: { channels: notifChannels } } : {};
 
-      const { guardrails: _g, pii: _p, optimizers: _o, notifications: _n, kind: _k, candidates: _c, callConfig: existingCallConfig, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, notifications: _n, kind: _k, candidates: _c, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
+      const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
         ...existing,
         name: trimmedName,
@@ -1633,6 +1664,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...piiUpdate,
         ...optimizersUpdate,
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
+        ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}),
         ...notificationsUpdate,
         ...(kind !== 'router' ? { kind } : {}),
         ...(kind === 'orchestrator' ? candidatesUpdate : {}),
@@ -1930,6 +1962,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     return reply.status(204).send();
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/routers/:id/privacy', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const router = (await readConfig('routers')).find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'Router not found' });
+    return reply.send(await buildPrivacyDiagnostics(router));
   });
 
   // ── Playground presets (#99) ──────────────────────────────────────────────

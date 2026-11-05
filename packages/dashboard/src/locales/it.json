@@ -2882,5 +2882,123 @@
       "yes": "sì",
       "no": "no"
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "disclaimer": "L'idoneità è una selezione sui metadati dichiarati qui. Non è una certificazione legale e Routerly non la verifica presso il provider.",
+    "property": {
+      "retention": "Conservazione",
+      "training": "Addestramento",
+      "region": "Regione"
+    },
+    "value": {
+      "unknown": "Sconosciuto",
+      "retention": {
+        "zero": "Zero conservazione",
+        "retained": "Conservati"
+      },
+      "training": {
+        "excluded": "Esclusi dall'addestramento",
+        "used": "Possibile uso per addestramento"
+      }
+    },
+    "source": {
+      "verified": "Verificato",
+      "operator": "Operatore"
+    },
+    "field": {
+      "value": "Valore",
+      "source": "Fonte",
+      "verifiedAt": "Verificato il",
+      "expiresAt": "Scade il",
+      "reference": "Riferimento",
+      "regionPlaceholder": "es. eu, us, eu-west-1",
+      "referencePlaceholder": "URL o nota (mai un segreto)",
+      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica"
+    },
+    "metadata": {
+      "hint": "Ciò a cui il provider si impegna per questa connessione. Una proprietà non impostata è sconosciuta e non soddisfa mai un requisito.",
+      "inherited": "Ereditato dalla connessione: {{value}}",
+      "inheritedNone": "Non dichiarato sulla connessione (sconosciuto)",
+      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello."
+    },
+    "errors": {
+      "invalid": "Correggi gli errori nei metadati di privacy prima di salvare.",
+      "verifiedAtRequired": "La data di verifica è obbligatoria",
+      "verifiedAtInvalid": "Data non valida",
+      "expiresAtInvalid": "Data non valida",
+      "region": "Usa 2-32 caratteri: lettere minuscole, cifre e trattini",
+      "referenceTooLong": "Al massimo 500 caratteri",
+      "regionInvalid": "Codice regione non valido: lettere minuscole, cifre e trattini, 2-32 caratteri",
+      "loadFailed": "Impossibile caricare la diagnostica privacy."
+    },
+    "requirements": {
+      "title": "Requisiti di privacy",
+      "hint": "Le destinazioni che non soddisfano tutti i requisiti sono escluse dal routing e dalle chiamate interne. Metadati sconosciuti, scaduti o non verificati non soddisfano mai.",
+      "zeroRetention": "Zero conservazione",
+      "zeroRetentionHint": "Il provider non deve conservare prompt o risposte.",
+      "noTraining": "Nessun uso per addestramento",
+      "noTrainingHint": "Il provider non deve usare prompt o risposte per l'addestramento.",
+      "regions": "Regioni consentite",
+      "regionsHint": "Corrispondenza esatta con il codice regione dichiarato (eu-west-1 non è eu). Premi Invio per aggiungere.",
+      "regionsPlaceholder": "Aggiungi un codice regione",
+      "addRegion": "Aggiungi",
+      "removeRegion": "Rimuovi {{region}}",
+      "verifiedOnly": "Solo dichiarazioni verificate",
+      "verifiedOnlyHint": "Le dichiarazioni dell'operatore non soddisfano.",
+      "none": "Nessun requisito: ogni destinazione è idonea.",
+      "fromProfile": "Dal profilo",
+      "fromProfileHint": "Il profilo associato \"{{label}}\" aggiunge questi requisiti. Vengono uniti a quelli del router: vale la combinazione più restrittiva.",
+      "mergeNote": "I requisiti del router e del profilo associato vengono uniti; vale il più restrittivo."
+    },
+    "eligibility": {
+      "title": "Idoneità delle destinazioni",
+      "inactive": "Nessun requisito di privacy attivo: ogni destinazione è idonea.",
+      "effective": "Requisiti effettivi",
+      "destination": "Destinazione",
+      "roleCol": "Ruolo",
+      "status": "Stato",
+      "reasons": "Motivi",
+      "claims": "Dichiarazioni",
+      "eligible": "Idonea",
+      "excluded": "Esclusa",
+      "unknownClaim": "sconosciuto",
+      "expired": "scaduto",
+      "expires": "fino al {{date}}",
+      "empty": "Questo router non ha destinazioni.",
+      "loading": "Caricamento idoneità...",
+      "role": {
+        "candidate": "Candidato",
+        "routing-llm": "LLM di routing",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Intento semantico"
+      },
+      "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router."
+    },
+    "reason": {
+      "retention_unknown": "Conservazione sconosciuta",
+      "retention_expired": "Dichiarazione di conservazione scaduta",
+      "retention_unverified": "Conservazione solo dichiarata dall'operatore",
+      "retention_mismatch": "Conservazione non zero",
+      "training_unknown": "Addestramento sconosciuto",
+      "training_expired": "Dichiarazione di addestramento scaduta",
+      "training_unverified": "Addestramento solo dichiarato dall'operatore",
+      "training_mismatch": "Possibile uso per addestramento",
+      "region_unknown": "Regione sconosciuta",
+      "region_expired": "Dichiarazione di regione scaduta",
+      "region_unverified": "Regione solo dichiarata dall'operatore",
+      "region_mismatch": "Regione non consentita",
+      "passthrough_unverifiable": "Passthrough non verificabile"
+    },
+    "trace": {
+      "routerTitle": "Filtro privacy",
+      "checkedTitle": "Controllo privacy",
+      "blockedTitle": "Bloccato dalla privacy",
+      "required": "Richiesto",
+      "eligible": "Idonee",
+      "excluded": "Escluse",
+      "none": "nessuna",
+      "call": "Chiamata"
+    }
   }
 }
