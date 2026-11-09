@@ -914,3 +914,53 @@ describe('DELETE /api/instances/:id', () => {
   })
 })
 
+
+describe('OpenAI OAuth login routes (ROUT-699)', () => {
+  const login = { method: 'POST' as const, url: '/api/oauth/openai/login', payload: {} }
+
+  it('forbids starting a login without connections:manage', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ ...login, headers: auth('connections:read') })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('forbids poll and cancel without connections:manage; unknown id is 404 with it', async () => {
+    const app = await buildApp()
+    const ro = auth('connections:read')
+    expect((await app.inject({ method: 'GET', url: '/api/oauth/openai/login/x', headers: ro })).statusCode).toBe(403)
+    expect((await app.inject({ method: 'DELETE', url: '/api/oauth/openai/login/x', headers: ro })).statusCode).toBe(403)
+    const rw = auth('connections:manage')
+    expect((await app.inject({ method: 'GET', url: '/api/oauth/openai/login/x', headers: rw })).statusCode).toBe(404)
+    await app.close()
+  })
+
+  it('starts a login with connections:manage (no tokens in the response)', async () => {
+    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ device_auth_id: 'd', user_code: 'AB-12', interval: '5' }), { status: 200 }))
+    const app = await buildApp()
+    const res = await app.inject({ ...login, headers: auth('connections:manage') })
+    await app.close()
+    f.mockRestore()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({ status: 'pending', userCode: 'AB-12' })
+    expect(JSON.stringify(res.json())).not.toContain('device_auth_id')
+  })
+
+  it('rejects creating an openai-oauth connection with neither login nor auth file', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'openai-oauth', label: 'o', credentials: {}, enabled: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('oauth_credentials_required')
+  })
+
+  it('model listing needs connections:read and an openai-oauth connection', async () => {
+    const app = await buildApp()
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/models', headers: auth('model:read') })).statusCode).toBe(403)
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/models', headers: auth('connections:read') })).statusCode).toBe(404)
+    await app.close()
+  })
+})

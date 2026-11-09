@@ -905,11 +905,31 @@ export const updateNotificationChannel = (id: string, patch: Record<string, unkn
 export const deleteNotificationChannel = (id: string) =>
   request<void>(`/notifications/channels/${id}`, { method: 'DELETE' });
 
-export const testOpenAIOAuth = (authFilePath?: string) =>
+export const testOpenAIOAuth = (authFilePath?: string, connectionId?: string) =>
   request<{ ok: boolean; accountId?: string; expiresAt?: string | null; error?: string }>(
     '/test/openai-oauth',
-    { method: 'POST', body: JSON.stringify({ authFilePath }) },
+    { method: 'POST', body: JSON.stringify({ authFilePath, connectionId }) },
   );
+
+export interface OpenAILogin {
+  loginId: string;
+  status: 'pending' | 'completed' | 'expired' | 'denied' | 'cancelled' | 'error';
+  verificationUrl: string;
+  userCode: string;
+  expiresAt: string;
+  interval: number;
+  connectionId?: string;
+  error?: string;
+}
+
+export const startOpenAILogin = (body: { label?: string | undefined; connectionId?: string | undefined }) =>
+  request<OpenAILogin>('/oauth/openai/login', { method: 'POST', body: JSON.stringify(body) });
+
+export const getOpenAILogin = (loginId: string) =>
+  request<OpenAILogin>(`/oauth/openai/login/${encodeURIComponent(loginId)}`);
+
+export const cancelOpenAILogin = (loginId: string) =>
+  request<OpenAILogin>(`/oauth/openai/login/${encodeURIComponent(loginId)}`, { method: 'DELETE' });
 
 // ── Profile (current user) ────────────────────────────────────────────────
 export interface Me {

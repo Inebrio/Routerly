@@ -10,7 +10,7 @@ import { trackUsage } from '../../usage/tracker.js';
 import { calculateCost } from '../../../lib/cost.js';
 import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
-import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
+import { resolveOpenAIOAuthCredential, withRefreshLock } from '../../provider/openai-oauth.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -59,7 +59,7 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
     body: body.toString(),
   });
   if (!res.ok) {
-    throw new Error(`token refresh failed: HTTP ${res.status}`);
+    throw new Error(`token refresh failed: HTTP ${res.status}${res.status === 400 || res.status === 401 ? ' — the login in the auth file was revoked or already rotated, sign in again' : ''}`);
   }
   const data = (await res.json()) as Record<string, unknown>;
   return {
@@ -70,30 +70,58 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
   };
 }
 
+/** Turns a file/parse failure on an imported auth.json into an actionable message (no permission advice). */
+export function describeAuthFileError(path: string, err: unknown): Error {
+  const code = (err as NodeJS.ErrnoException)?.code;
+  if (code === 'ENOENT') return new Error(`auth file not found: ${path}. The path is read on the machine (or container) running Routerly: mount the file there, or connect the account with the built-in login instead`);
+  if (code === 'EACCES' || code === 'EPERM') return new Error(`auth file ${path} is not accessible by the Routerly service user. Provide a copy owned by that user, or connect the account with the built-in login instead`);
+  if (err instanceof SyntaxError) return new Error(`auth file ${path} is not valid JSON`);
+  return err instanceof Error ? err : new Error(String(err));
+}
+
+/** Parses an auth.json and checks it carries a refreshable ChatGPT login. */
+export function parseCodexAuth(path: string, raw: string): CodexAuth {
+  let auth: CodexAuth;
+  try { auth = JSON.parse(raw) as CodexAuth; } catch (e) { throw describeAuthFileError(path, e); }
+  const t = auth?.tokens;
+  if (!t || typeof t.access_token !== 'string' || typeof t.refresh_token !== 'string' || !t.access_token || !t.refresh_token) {
+    throw new Error(`auth file ${path} has no ChatGPT login (tokens.access_token / tokens.refresh_token missing): sign in with \`codex login\` on that host, or use the built-in login`);
+  }
+  return auth;
+}
+
 export async function resolveCodexToken(
   authFilePath: string,
   log: FastifyBaseLogger,
 ): Promise<{ accessToken: string; accountId: string }> {
   const resolved = resolvePath(authFilePath);
-  const raw = await readFile(resolved, 'utf-8');
-  const auth = JSON.parse(raw) as CodexAuth;
-  let tokens = auth.tokens;
+  return withRefreshLock(`file:${resolved}`, async () => {
+    let raw: string;
+    try { raw = await readFile(resolved, 'utf-8'); } catch (e) { throw describeAuthFileError(resolved, e); }
+    const auth = parseCodexAuth(resolved, raw);
+    let tokens = auth.tokens;
 
-  const exp = jwtExp(tokens.access_token);
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (exp > 0 && exp - nowSec < REFRESH_BUFFER_SECONDS) {
-    log.info({ expires_in: exp - nowSec }, 'openai-oauth token expiring, refreshing');
-    try {
-      tokens = await refreshTokens(tokens);
-      const updated: CodexAuth = { ...auth, tokens, last_refresh: new Date().toISOString() };
-      await writeFile(resolved, JSON.stringify(updated, null, 2), 'utf-8');
-      log.info('openai-oauth token refreshed and saved');
-    } catch (err) {
-      log.warn({ err }, 'openai-oauth token refresh failed, using existing token');
+    const exp = jwtExp(tokens.access_token);
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (exp > 0 && exp - nowSec < REFRESH_BUFFER_SECONDS) {
+      log.info({ expires_in: exp - nowSec }, 'openai-oauth token expiring, refreshing');
+      try {
+        tokens = await refreshTokens(tokens);
+        const updated: CodexAuth = { ...auth, tokens, last_refresh: new Date().toISOString() };
+        try {
+          await writeFile(resolved, JSON.stringify(updated, null, 2), 'utf-8');
+        } catch (e) {
+          // The refresh token was rotated but cannot be saved: surface it, never silently lose it.
+          throw new Error(`token refreshed but auth file ${resolved} is not writable (${(e as NodeJS.ErrnoException).code ?? 'write error'}): the login will break at next refresh; use a writable copy or the built-in login`);
+        }
+        log.info('openai-oauth token refreshed and saved');
+      } catch (err) {
+        if (String((err as Error).message).startsWith('token refreshed but')) throw err; // already expired: nothing usable
+        log.warn({ err }, 'openai-oauth token refresh failed, using existing token');
+      }
     }
-  }
-
-  return { accessToken: tokens.access_token, accountId: tokens.account_id };
+    return { accessToken: tokens.access_token, accountId: tokens.account_id || accountIdFromJwt(tokens.access_token) };
+  });
 }
 
 function accountIdFromJwt(token: string): string {
@@ -128,7 +156,22 @@ export async function resolveOpenAICodexAuth(
     if (stored.split('.').length === 3) return { accessToken: stored, accountId: accountIdFromJwt(stored) };
     return resolveCodexToken(stored, log);
   }
-  return resolveCodexToken(DEFAULT_AUTH_PATH, log);
+  return resolveCodexToken(DEFAULT_AUTH_PATH, log); // legacy connections saved with a blank path
+}
+
+/**
+ * Models the ChatGPT/Codex backend offers to THIS account (not the paid-API catalog).
+ * Billing note: usage counts against the subscription quota, not per-token API billing.
+ */
+export async function listCodexAccountModels(accessToken: string, accountId: string): Promise<Array<{ id: string; displayName?: string }>> {
+  const res = await fetch(`${CHATGPT_BASE}/backend-api/codex/models?client_version=1.0.0`, {
+    headers: { Authorization: `Bearer ${accessToken}`, originator: 'codex_cli_rs', ...(accountId ? { 'chatgpt-account-id': accountId } : {}) },
+  });
+  if (!res.ok) throw new Error(`account model listing failed: HTTP ${res.status}${res.status === 401 || res.status === 403 ? ' — the account login is no longer valid, reconnect it' : ''}`);
+  const data = (await res.json()) as { models?: Array<Record<string, unknown>> };
+  return (data.models ?? [])
+    .filter((m) => typeof m['slug'] === 'string' && m['visibility'] !== 'hide')
+    .map((m) => ({ id: m['slug'] as string, ...(typeof m['display_name'] === 'string' ? { displayName: m['display_name'] } : {}) }));
 }
 
 /** Renders chat message content (plain string or OpenAI part list) as text. */

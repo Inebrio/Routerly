@@ -302,15 +302,15 @@
         "oauthTokenLabel": "Subscription OAuth Token",
         "authFilePathLabel": "Auth file path",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (default)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Use your Claude Pro/Max subscription.",
         "anthropicRunCommandStep": "Run this command and copy the token it prints:",
         "anthropicPasteTokenStep": "Paste the token into the <em>Subscription OAuth Token</em> field below.",
         "termsNote": "Regenerate when it expires. Subscription use via a gateway may be against the provider's Terms.",
         "openaiTitle": "Use your ChatGPT Plus/Pro subscription via the Codex app.",
         "openaiLoginStep": "Log in to the Codex desktop app with your ChatGPT Plus/Pro account.",
-        "openaiAutoRefreshStep": "Routerly reads your access token from <code>~/.codex/auth.json</code> and refreshes it automatically. No manual copy/paste needed.",
-        "openaiAuthFilePathStep": "Leave the <em>Auth file path</em> field blank to use the default, or enter a custom path if your Codex app stores auth elsewhere.",
+        "openaiAutoRefreshStep": "Connect your account from the Connections page: Routerly stores the login in its data directory and refreshes it automatically. Alternatively import a Codex <code>auth.json</code> by its path.",
+        "openaiAuthFilePathStep": "Enter the <em>Auth file path</em> of an existing Codex login file on the Routerly host to import it.",
         "openaiTermsNote": "Subscription use via a gateway may be against the provider's Terms."
       },
       "copyCode": {
@@ -1805,7 +1805,19 @@
       "oauth": {
         "unknown": "unknown",
         "accountExpires": "Account: {{account}} — expires {{expires}}",
-        "unknownError": "Unknown error"
+        "unknownError": "Unknown error",
+        "connectTitle": "Connect your OpenAI account",
+        "connectDesc": "Sign in with the ChatGPT account whose subscription Routerly should use. Credentials are stored in the Routerly data directory and refreshed automatically. Usage counts against the ChatGPT subscription quota, not the OpenAI API.",
+        "connectButton": "Connect account",
+        "reconnectButton": "Reconnect account",
+        "openUrl": "Open this page and enter the code:",
+        "waiting": "Waiting for authorization…",
+        "connected": "Account connected.",
+        "cancelLogin": "Cancel",
+        "retry": "Try again",
+        "failed": "Login {{status}}",
+        "importTitle": "Import an existing Codex auth.json (advanced)",
+        "importDesc": "Use a Codex login file already present on the Routerly host. The file is read and refreshed in place, so it must be readable and writable by the Routerly process; Routerly refreshes the token it contains, which can sign out the Codex app using the same file."
       },
       "errors": {
         "notFound": "Connection not found",

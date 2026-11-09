@@ -3009,12 +3009,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── POST /api/test/openai-oauth ─────────────────────────────────────────────
-  fastify.post<{ Body: { authFilePath?: string } }>('/api/test/openai-oauth', async (req, reply) => {
+  fastify.post<{ Body: { authFilePath?: string; connectionId?: string } }>('/api/test/openai-oauth', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
-    const { resolveCodexToken } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
-    const authFilePath = req.body?.authFilePath || '~/.codex/auth.json';
+    const { resolveOpenAICodexAuth, resolveCodexToken } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
     try {
-      const { accessToken, accountId } = await resolveCodexToken(authFilePath, req.log);
+      let auth: { accessToken: string; accountId: string };
+      if (req.body?.connectionId) {
+        const c = (await readConfig('connections')).find((x) => x.id === req.body.connectionId);
+        if (!c || c.providerId !== 'openai-oauth') return reply.status(404).send({ error: 'Not found' });
+        const cr = c.credentials as Record<string, unknown>;
+        auth = await resolveOpenAICodexAuth({ connectionId: c.id, authFilePath: cr['authFilePath'], oauthEnc: cr['oauthEnc'], refreshEnc: cr['refreshEnc'] } as never, req.log);
+      } else {
+        auth = await resolveCodexToken(req.body?.authFilePath || '~/.codex/auth.json', req.log);
+      }
+      const { accessToken, accountId } = auth;
       const payloadB64 = accessToken.split('.')[1] ?? '';
       const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf-8')) as Record<string, unknown>;
       const exp = typeof payload['exp'] === 'number' ? payload['exp'] : 0;

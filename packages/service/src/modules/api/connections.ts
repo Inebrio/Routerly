@@ -8,6 +8,8 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
+import { resolveOpenAICodexAuth, listCodexAccountModels } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -299,7 +301,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
     const credentials = buildConnectionCredentials(parsed.data.providerId, parsed.data.credentials ?? {});
     // An anthropic-oauth connection without its token can never work: reject it at creation.
-    // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
+    // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
+    if (parsed.data.providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
+      return reply.status(400).send({ error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' });
+    }
     if (parsed.data.providerId === 'anthropic-oauth' && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
@@ -364,6 +369,56 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     await writeConfig('connections', filtered);
     audit(req, 'connection:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // OPENAI OAUTH: device login + account models
+  // ══════════════════════════════════════════════════════════════════════════
+
+  const loginErr = (reply: FastifyReply, err: unknown) =>
+    reply.status((err as { statusCode?: number }).statusCode ?? 500).send({ error: 'login_failed', message: err instanceof Error ? err.message : String(err) });
+
+  fastify.post<{ Body: unknown }>('/api/oauth/openai/login', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const parsed = z.object({ label: z.string().max(100).optional(), connectionId: z.string().optional() }).safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    try {
+      const s = await startOpenAILogin(parsed.data);
+      audit(req, 'connection:oauth-login-start', 'success', { loginId: s.loginId, ...(parsed.data.connectionId ? { id: parsed.data.connectionId } : {}) });
+      return reply.send(s);
+    } catch (err) { return loginErr(reply, err); }
+  });
+
+  fastify.get<{ Params: { loginId: string } }>('/api/oauth/openai/login/:loginId', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const s = await pollOpenAILogin(req.params.loginId);
+    if (!s) return reply.status(404).send({ error: 'Not found' });
+    if (s.status === 'completed') audit(req, 'connection:oauth-login', 'success', { id: s.connectionId });
+    return reply.send(s);
+  });
+
+  fastify.delete<{ Params: { loginId: string } }>('/api/oauth/openai/login/:loginId', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const s = cancelOpenAILogin(req.params.loginId);
+    if (!s) return reply.status(404).send({ error: 'Not found' });
+    audit(req, 'connection:oauth-login-cancel', 'success', { loginId: s.loginId });
+    return reply.send(s);
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    const c = (await readConfig('connections')).find((x) => x.id === req.params.id);
+    if (!c) return reply.status(404).send({ error: 'Not found' });
+    if (c.providerId !== 'openai-oauth') return reply.status(400).send({ error: 'unsupported', message: 'Account model discovery is available for openai-oauth connections only' });
+    try {
+      const cr = c.credentials as Record<string, unknown>;
+      const { accessToken, accountId } = await resolveOpenAICodexAuth(
+        { connectionId: c.id, authFilePath: cr['authFilePath'], oauthEnc: cr['oauthEnc'], refreshEnc: cr['refreshEnc'] } as never, req.log,
+      );
+      return reply.send({ models: await listCodexAccountModels(accessToken, accountId) });
+    } catch (err) {
+      return reply.status(502).send({ error: 'discovery_failed', message: err instanceof Error ? err.message : String(err) });
+    }
   });
 
   // ══════════════════════════════════════════════════════════════════════════

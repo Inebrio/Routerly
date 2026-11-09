@@ -241,7 +241,7 @@ export function ConnectionCredentialsFields(props: Props) {
                 value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
                 placeholder={
                   editing ? 'Leave blank to keep existing path'
-                  : '~/.codex/auth.json (default)'
+                  : '/path/to/auth.json'
                 }
                 style={{ flex: 1 }} />
               <button type="button"

@@ -275,5 +275,101 @@ Examples:
       }
     });
 
+  // ── connections login (OpenAI account, device-code flow) ──
+  interface LoginSnapshot {
+    loginId: string; status: string; verificationUrl: string; userCode: string;
+    expiresAt: string; interval: number; connectionId?: string; error?: string;
+  }
+  const printLogin = (s: LoginSnapshot, json?: boolean): void => {
+    if (json) { console.log(JSON.stringify(s, null, 2)); return; }
+    console.log(`Status: ${s.status}${s.connectionId ? ` (connection ${s.connectionId})` : ''}${s.error ? ` — ${s.error}` : ''}`);
+  };
+  const fail = (err: unknown): never => {
+    console.error(chalk.red(`Error: ${(err as Error).message}`));
+    process.exit(1);
+  };
+
+  cmd.command('login')
+    .description('Connect an OpenAI account (ChatGPT subscription) with the device-code login')
+    .option('--label <label>', 'Name of the new connection')
+    .option('--connection <id>', 'Re-authenticate this existing openai-oauth connection')
+    .option('--no-wait', 'Print the code and exit; check later with `connections login-status <loginId>`')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Opens no browser: visit the printed URL on any device and enter the code.
+Usage is billed against the ChatGPT subscription quota, not the OpenAI API.
+Credentials are stored in the Routerly data directory (works as non-root, survives restarts).
+
+Examples:
+  routerly connections login --label "My ChatGPT"
+  routerly connections login --connection c1
+  routerly connections login --no-wait --json
+`)
+    .action(async (opts: { label?: string; connection?: string; wait: boolean; json?: boolean }) => {
+      try {
+        let s = await api<LoginSnapshot>('POST', '/api/oauth/openai/login', { label: opts.label, connectionId: opts.connection });
+        if (!opts.wait) { printLogin(s, true); return; }
+        if (!opts.json) {
+          console.log(`Open ${chalk.cyan(s.verificationUrl)} and enter the code: ${chalk.bold(s.userCode)}`);
+          console.log(chalk.gray('Waiting for authorization (Ctrl-C to cancel)…'));
+        }
+        const cancel = (): void => {
+          void api('DELETE', `/api/oauth/openai/login/${encodeURIComponent(s.loginId)}`).finally(() => process.exit(130));
+        };
+        process.once('SIGINT', cancel);
+        while (s.status === 'pending') {
+          await new Promise(r => setTimeout(r, Math.max(1, s.interval) * 1000));
+          s = await api<LoginSnapshot>('GET', `/api/oauth/openai/login/${encodeURIComponent(s.loginId)}`);
+        }
+        process.off('SIGINT', cancel);
+        if (opts.json) console.log(JSON.stringify(s, null, 2));
+        else if (s.status === 'completed') console.log(chalk.green(`✓ OpenAI account connected (connection ${s.connectionId}).`));
+        else console.error(chalk.red(`Login ${s.status}${s.error ? `: ${s.error}` : ''}`));
+        if (s.status !== 'completed') process.exit(1);
+      } catch (err) { fail(err); }
+    });
+
+  cmd.command('login-status <loginId>')
+    .description('Show the state of a pending OpenAI login')
+    .option('--json', 'Output as JSON')
+    .action(async (loginId: string, opts: { json?: boolean }) => {
+      try {
+        printLogin(await api<LoginSnapshot>('GET', `/api/oauth/openai/login/${encodeURIComponent(loginId)}`), opts.json);
+      } catch (err) { fail(err); }
+    });
+
+  cmd.command('login-cancel <loginId>')
+    .description('Cancel a pending OpenAI login')
+    .action(async (loginId: string) => {
+      try {
+        await api('DELETE', `/api/oauth/openai/login/${encodeURIComponent(loginId)}`);
+        console.log(chalk.green('✓ Login cancelled.'));
+      } catch (err) { fail(err); }
+    });
+
+  cmd.command('test <id>')
+    .description('Check that the credentials of an openai-oauth connection work')
+    .option('--json', 'Output as JSON')
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ ok: boolean; error?: string }>('POST', '/api/test/openai-oauth', { connectionId: id });
+        if (opts.json) console.log(JSON.stringify(r, null, 2));
+        else if (r.ok) console.log(chalk.green('✓ Credentials valid.'));
+        else console.error(chalk.red(`Credentials not valid: ${r.error ?? 'unknown error'}`));
+        if (!r.ok) process.exit(1);
+      } catch (err) { fail(err); }
+    });
+
+  cmd.command('models <id>')
+    .description('List the models available to the account behind an openai-oauth connection')
+    .option('--json', 'Output as JSON')
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ models: Array<{ id: string; displayName?: string }> }>('GET', `/api/connections/${encodeURIComponent(id)}/models`);
+        if (opts.json) console.log(JSON.stringify(r.models, null, 2));
+        else for (const m of r.models) console.log(m.displayName ? `${m.id}  ${chalk.gray(m.displayName)}` : m.id);
+      } catch (err) { fail(err); }
+    });
+
   return cmd;
 }

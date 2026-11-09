@@ -10,6 +10,7 @@ import {
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { OpenAILoginPanel } from '../components/OpenAILoginPanel';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -110,7 +111,7 @@ export function ConnectionFormPage() {
   async function handleTestOAuth() {
     setOauthTest({ status: 'testing' });
     try {
-      const res = await testOpenAIOAuth(values.apiKey || undefined);
+      const res = await testOpenAIOAuth(values.apiKey || undefined, values.apiKey ? undefined : id);
       if (res.ok) {
         const expStr = res.expiresAt ? new Date(res.expiresAt).toLocaleString() : t('connections.form.oauth.unknown');
         setOauthTest({ status: 'ok', msg: t('connections.form.oauth.accountExpires', { account: res.accountId, expires: expStr }) });
@@ -274,6 +275,13 @@ export function ConnectionFormPage() {
               </div>
             </div>
 
+            {providerId === 'openai-oauth' && (
+              <>
+                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={() => navigate('/dashboard/connections')} />
+                <h4 className="section-title" style={{ marginTop: 16 }}>{t('connections.form.oauth.importTitle')}</h4>
+                <p className="section-desc">{t('connections.form.oauth.importDesc')}</p>
+              </>
+            )}
             <ConnectionCredentialsFields
               provider={providerId}
               values={values}
@@ -290,7 +298,7 @@ export function ConnectionFormPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button type="submit" className="btn btn-primary" disabled={saving || (providerId === 'openai-oauth' && !isEditing && !values.apiKey)}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
             </button>
             <button type="button" className="btn btn-secondary" onClick={goBack}>

@@ -70,7 +70,7 @@ ask for the same things in the same order.
 |----------|--------|
 | API-key providers (`openai`, `anthropic`, `ollama`, `custom`, …) | **API Key / Token** (masked, with a show/hide toggle) |
 | `anthropic-oauth` | **Subscription OAuth Token**, with instructions to generate it via `claude setup-token` |
-| `openai-oauth` | **Auth file path** (stored per connection and used by chat and the model Test; blank means `~/.codex/auth.json`) plus a **Test** button that reports the account and token expiry |
+| `openai-oauth` | A **Connect account** panel: it shows a link and a code, you authorize on any device with your ChatGPT account, and the connection is created with credentials stored in the Routerly data directory (works as non-root in Docker, survives restart and container recreation, refreshed automatically). On an existing connection the same panel reconnects the account. Under **Import an existing Codex auth.json (advanced)** you can instead point to a Codex login file on the Routerly host (the file must be readable and writable by the Routerly process; sharing it with the Codex app can sign that app out when the token is refreshed). A **Test** button reports the account and token expiry. Usage counts against the ChatGPT subscription quota, not the OpenAI API |
 | `openai-web`, `anthropic-web` | the session token for that provider, an optional **cf_clearance**, and an unofficial-provider warning |
 | `azure-openai` | **Azure Resource Name**, **Deployment ID**, **API Version** |
 | `bedrock` | **AWS Region**, **AWS Access Key ID**, **AWS Secret Access Key**, optional **Session Token** |

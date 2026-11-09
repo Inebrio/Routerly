@@ -389,3 +389,48 @@ describe('connections remove', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('internal error'));
   });
 });
+
+// ── OpenAI account login ──────────────────────────────────────────────────────
+
+describe('connections login / test / models', () => {
+  const snap = { loginId: 'l1', status: 'pending', verificationUrl: 'https://auth.openai.com/codex/device', userCode: 'ABCD-1234', expiresAt: 'x', interval: 1 };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('login --no-wait prints the snapshot and does not poll', async () => {
+    mockApi.mockResolvedValueOnce(snap);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login', '--no-wait', '--label', 'X']);
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/oauth/openai/login', { label: 'X', connectionId: undefined });
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('ABCD-1234'));
+  });
+
+  it('login polls until completed', async () => {
+    mockApi.mockResolvedValueOnce(snap).mockResolvedValueOnce({ ...snap, status: 'completed', connectionId: 'c9' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login']);
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/oauth/openai/login/l1');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c9'));
+  });
+
+  it('login-cancel calls DELETE', async () => {
+    mockApi.mockResolvedValueOnce(undefined);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login-cancel', 'l1']);
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/oauth/openai/login/l1');
+  });
+
+  it('models --json prints the list', async () => {
+    mockApi.mockResolvedValueOnce({ models: [{ id: 'gpt-5' }] });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1', '--json']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('gpt-5'));
+  });
+
+  it('test exits 1 when credentials are not ok', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'reconnect' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'test', 'c1']);
+    expect(exit).toHaveBeenCalledWith(1);
+    exit.mockRestore();
+  });
+});
