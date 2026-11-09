@@ -914,3 +914,58 @@ describe('DELETE /api/instances/:id', () => {
   })
 })
 
+
+
+describe('GitHub Copilot connection routes', () => {
+  it('device-code: 403 without connections:manage, 200 with it', async () => {
+    const app = await buildApp()
+    const denied = await app.inject({ method: 'POST', url: '/api/connections/github-copilot/device-code', headers: auth('connections:read') })
+    expect(denied.statusCode).toBe(403)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ device_code: 'dc', user_code: 'AB-12', verification_uri: 'https://github.com/login/device', expires_in: 900, interval: 5 }))))
+    const ok = await app.inject({ method: 'POST', url: '/api/connections/github-copilot/device-code', headers: auth('connections:manage') })
+    vi.unstubAllGlobals()
+    await app.close()
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().userCode).toBe('AB-12')
+  })
+
+  it('device-poll: 400 without deviceCode, 403 without permission', async () => {
+    const app = await buildApp()
+    const bad = await app.inject({ method: 'POST', url: '/api/connections/github-copilot/device-poll', headers: auth('connections:manage'), payload: {} })
+    const denied = await app.inject({ method: 'POST', url: '/api/connections/github-copilot/device-poll', headers: auth('connections:read'), payload: { deviceCode: 'x' } })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(denied.statusCode).toBe(403)
+  })
+
+  it('rejects a github-copilot connection created without its token', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/connections', headers: auth('connections:manage'), payload: { providerId: 'github-copilot', credentials: {}, enabled: true } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+
+  it('stores the GitHub token encrypted and never returns it', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/connections', headers: auth('connections:manage'), payload: { providerId: 'github-copilot', credentials: { oauthPlain: 'gho_x' }, enabled: true } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.stringify(res.json())).not.toContain('gho_x')
+    expect(JSON.stringify(mockWriteConfig.mock.calls[0]![1])).not.toContain('gho_x')
+  })
+
+  it('upstream-models: 403 without connections:read, 400 for other providers', async () => {
+    const app = await buildApp()
+    const denied = await app.inject({ method: 'GET', url: '/api/connections/c1/upstream-models', headers: auth('users:read') })
+    expect(denied.statusCode).toBe(403)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [testUser]
+      if (t === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:read'] }]
+      if (t === 'connections') return [{ id: 'c1', providerId: 'openai', credentials: {}, enabled: true }]
+      return []
+    })
+    const res = await app.inject({ method: 'GET', url: '/api/connections/c1/upstream-models', headers: { authorization: 'Bearer valid-jwt-token' } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+})

@@ -275,5 +275,70 @@ Examples:
       }
     });
 
+  // ── connections authorize ──
+  cmd.command('authorize')
+    .description('Authorize a GitHub Copilot connection through the GitHub device flow')
+    .option('--label <label>', 'Label for the new connection (default: generated)')
+    .option('--connection <id>', 'Re-authorize an existing github-copilot connection instead of creating one')
+    .addHelpText('after', `
+Examples:
+  routerly connections authorize --label "Copilot"
+  routerly connections authorize --connection c1
+`)
+    .action(async (opts: { label?: string; connection?: string }) => {
+      try {
+        const d = await api<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+          'POST', '/api/connections/github-copilot/device-code');
+        console.log(`Open ${chalk.cyan(d.verificationUri)} and enter the code: ${chalk.bold(d.userCode)}`);
+        console.log(chalk.gray('Waiting for authorization...'));
+        let interval = d.interval;
+        const deadline = Date.now() + d.expiresIn * 1000;
+        let token: string | undefined;
+        while (!token) {
+          if (Date.now() > deadline) throw new Error('device code expired; run the command again');
+          await new Promise(r => setTimeout(r, interval * 1000));
+          const r = await api<{ status: string; accessToken?: string }>(
+            'POST', '/api/connections/github-copilot/device-poll', { deviceCode: d.deviceCode });
+          if (r.status === 'authorized' && r.accessToken) token = r.accessToken;
+          else if (r.status === 'slow_down') interval += 5;
+          else if (r.status === 'expired') throw new Error('device code expired; run the command again');
+          else if (r.status === 'denied') throw new Error('authorization denied on GitHub');
+        }
+        const credentials = { oauthPlain: token };
+        if (opts.connection) {
+          await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(opts.connection)}`, { credentials });
+          console.log(chalk.green(`✓ Connection "${opts.connection}" re-authorized.`));
+        } else {
+          const created = await api<ProviderConnection>('POST', '/api/connections', {
+            providerId: 'github-copilot', ...(opts.label ? { label: opts.label } : {}), credentials, enabled: true,
+          });
+          console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── connections models ──
+  cmd.command('models <id>')
+    .description('List the models the upstream account offers (github-copilot connections)')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly connections models c1
+  routerly connections models c1 --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ models: string[] }>('GET', `/api/connections/${encodeURIComponent(id)}/upstream-models`);
+        if (opts.json) console.log(JSON.stringify(r.models, null, 2));
+        else console.log(r.models.join('\n'));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   return cmd;
 }

@@ -1811,6 +1811,19 @@
         "loadFailed": "Impossibile caricare la connessione",
         "updateFailed": "Impossibile aggiornare la connessione",
         "createFailed": "Impossibile creare la connessione"
+      },
+      "copilot": {
+        "termsNote": "Usa un abbonamento GitHub Copilot con lo stesso accesso delle estensioni per editor. L'integrazione non è ufficiale: verifica che il piano Copilot e i termini della tua organizzazione consentano l'uso tramite gateway prima di attivarla.",
+        "authorize": "Autorizza con GitHub",
+        "reauthorize": "Riautorizza con GitHub",
+        "openStep": "Apri",
+        "waiting": "In attesa dell'autorizzazione su GitHub…",
+        "authorized": "Autorizzato. Salva la connessione per memorizzare il token.",
+        "expired": "Il codice è scaduto. Riavvia l'autorizzazione.",
+        "denied": "Autorizzazione negata su GitHub.",
+        "authorizeFirst": "Autorizza con GitHub prima di salvare.",
+        "showModels": "Mostra i modelli dell'account",
+        "noModels": "L'account non espone modelli."
       }
     }
   },
@@ -1977,7 +1990,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abbonamento Pro/Max)",
-        "openaiOauth": "OpenAI (abbonamento ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (abbonamento ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Salva modifiche",
       "createClone": "Crea clone",

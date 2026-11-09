@@ -8,6 +8,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { startCopilotDeviceFlow, pollCopilotDeviceFlow, listCopilotModels } from '../provider/github-copilot.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -300,7 +301,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const credentials = buildConnectionCredentials(parsed.data.providerId, parsed.data.credentials ?? {});
     // An anthropic-oauth connection without its token can never work: reject it at creation.
     // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
-    if (parsed.data.providerId === 'anthropic-oauth' && !credentials.oauthEnc) {
+    if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
     if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
@@ -350,6 +351,47 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     await writeConfig('connections', connections);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     return reply.send(redactConnection(updated));
+  });
+
+  // ── GitHub Copilot: device-flow authorization and account model list ─────────
+  // The GitHub token is returned once to the authorized caller, who stores it via the
+  // connection create/patch call (oauthPlain). It is never logged or audited.
+  fastify.post('/api/connections/github-copilot/device-code', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    try {
+      const d = await startCopilotDeviceFlow();
+      audit(req, 'connection:github-copilot:device-code', 'success');
+      return reply.send(d);
+    } catch (err) {
+      return reply.status(502).send({ error: 'github_unreachable', message: (err as Error).message });
+    }
+  });
+
+  fastify.post<{ Body: unknown }>('/api/connections/github-copilot/device-poll', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const parsed = z.object({ deviceCode: z.string().min(1) }).safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    try {
+      const r = await pollCopilotDeviceFlow(parsed.data.deviceCode);
+      if (r.status === 'authorized') audit(req, 'connection:github-copilot:authorized', 'success');
+      return reply.send(r);
+    } catch (err) {
+      return reply.status(502).send({ error: 'github_unreachable', message: (err as Error).message });
+    }
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/upstream-models', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'Not found' });
+    if (connection.providerId !== 'github-copilot') {
+      return reply.status(400).send({ error: 'unsupported_provider', message: 'Account model list is available for github-copilot connections only' });
+    }
+    try {
+      return reply.send({ models: await listCopilotModels(connection) });
+    } catch (err) {
+      return reply.status(502).send({ error: 'upstream_error', message: (err as Error).message });
+    }
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/connections/:id', async (req, reply) => {

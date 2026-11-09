@@ -10,6 +10,8 @@ import {
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
+import { useAuth } from '../AuthContext';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -47,6 +49,7 @@ export function ConnectionFormPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const isEditing = Boolean(id);
+  const { can } = useAuth();
 
   const [providers, setProviders] = useState<ProviderDescriptor[]>([]);
   const [providerId, setProviderId] = useState('');
@@ -123,10 +126,15 @@ export function ConnectionFormPage() {
   }
 
   async function handleSave() {
+    if (providerId === 'github-copilot' && !isEditing && !values.oauthToken) {
+      setErr(t('connections.form.copilot.authorizeFirst'));
+      return;
+    }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
       ...(values.apiKey ? { apiKey: values.apiKey } : {}),
+      ...(values.oauthToken ? { oauthPlain: values.oauthToken } : {}),
       ...(values.cfClearance ? { cfClearance: values.cfClearance } : {}),
       ...(values.azureResourceName ? { azureResourceName: values.azureResourceName } : {}),
       ...(values.azureDeploymentId ? { azureDeploymentId: values.azureDeploymentId } : {}),
@@ -274,6 +282,13 @@ export function ConnectionFormPage() {
               </div>
             </div>
 
+            {providerId === 'github-copilot' ? (
+              <GithubCopilotAuth
+                connectionId={id}
+                canManage={can('connections:manage')}
+                onToken={token => setValues(v => ({ ...v, oauthToken: token }))}
+              />
+            ) : (
             <ConnectionCredentialsFields
               provider={providerId}
               values={values}
@@ -284,6 +299,7 @@ export function ConnectionFormPage() {
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
             />
+            )}
             {isEditing && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}

@@ -176,6 +176,20 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'github-copilot',
+  value: {
+    id: 'github-copilot',
+    label: 'GitHub Copilot',
+    protocol: 'openai',
+    supportLevel: 'oauth',
+    nativeCapabilities: {
+      vision: true,
+      functionCalling: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'openai-web',
   value: {
     id: 'openai-web',

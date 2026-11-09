@@ -1810,6 +1810,19 @@
         "loadFailed": "Зареждането на връзката е неуспешно",
         "updateFailed": "Актуализирането на връзката е неуспешно",
         "createFailed": "Създаването на връзката е неуспешно"
+      },
+      "copilot": {
+        "termsNote": "Uses a GitHub Copilot subscription through the same sign-in the editor extensions use. Copilot is an unofficial integration: check that your Copilot plan and your organization's terms allow use through a gateway before enabling it.",
+        "authorize": "Authorize with GitHub",
+        "reauthorize": "Re-authorize with GitHub",
+        "openStep": "Open",
+        "waiting": "Waiting for you to authorize on GitHub…",
+        "authorized": "Authorized. Save the connection to store the token.",
+        "expired": "The code expired. Start the authorization again.",
+        "denied": "Authorization denied on GitHub.",
+        "authorizeFirst": "Authorize with GitHub before saving.",
+        "showModels": "Show account models",
+        "noModels": "The account exposes no models."
       }
     }
   },
@@ -1974,7 +1987,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro абонамент)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro абонамент)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Запазване на промените",
       "createClone": "Създаване на клон",

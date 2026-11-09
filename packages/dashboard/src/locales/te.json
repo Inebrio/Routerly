@@ -1810,6 +1810,19 @@
         "loadFailed": "కనెక్షన్‌ను లోడ్ చేయడం విఫలమైంది",
         "updateFailed": "కనెక్షన్‌ను నవీకరించడం విఫలమైంది",
         "createFailed": "కనెక్షన్‌ను సృష్టించడం విఫలమైంది"
+      },
+      "copilot": {
+        "termsNote": "Uses a GitHub Copilot subscription through the same sign-in the editor extensions use. Copilot is an unofficial integration: check that your Copilot plan and your organization's terms allow use through a gateway before enabling it.",
+        "authorize": "Authorize with GitHub",
+        "reauthorize": "Re-authorize with GitHub",
+        "openStep": "Open",
+        "waiting": "Waiting for you to authorize on GitHub…",
+        "authorized": "Authorized. Save the connection to store the token.",
+        "expired": "The code expired. Start the authorization again.",
+        "denied": "Authorization denied on GitHub.",
+        "authorizeFirst": "Authorize with GitHub before saving.",
+        "showModels": "Show account models",
+        "noModels": "The account exposes no models."
       }
     }
   },
@@ -1974,7 +1987,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "మార్పులను సేవ చేయండి",
       "createClone": "నకలు సృష్టించండి",

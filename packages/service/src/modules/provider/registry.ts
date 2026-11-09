@@ -5,6 +5,7 @@ import { OpenAIAdapter } from './openai.js';
 import { AnthropicAdapter } from './anthropic.js';
 import { AnthropicOAuthAdapter } from './anthropic-oauth.js';
 import { OpenAIOAuthAdapter } from './openai-oauth.js';
+import { GithubCopilotAdapter } from './github-copilot.js';
 import { OpenAIWebAdapter } from './openai-web.js';
 import { AnthropicWebAdapter } from './anthropic-web.js';
 import { GeminiAdapter } from './gemini.js';
@@ -25,6 +26,7 @@ export const providerRegistry = new AlterableRegistry<ProviderAdapter>();
 
 providerRegistry.contribute({ id: 'openai', value: new OpenAIAdapter() });
 providerRegistry.contribute({ id: 'openai-oauth', value: new OpenAIOAuthAdapter() });
+providerRegistry.contribute({ id: 'github-copilot', value: new GithubCopilotAdapter() });
 // ponytail: unofficial web adapters, session key from browser cookies, may violate ToS
 providerRegistry.contribute({ id: 'openai-web', value: new OpenAIWebAdapter() });
 providerRegistry.contribute({ id: 'anthropic', value: new AnthropicAdapter() });

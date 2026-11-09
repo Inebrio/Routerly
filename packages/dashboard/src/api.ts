@@ -1102,6 +1102,14 @@ export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
   endpoint?: string; enabled: boolean;
 }>) => request<Connection>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const startGithubCopilotDeviceFlow = () =>
+  request<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+    '/connections/github-copilot/device-code', { method: 'POST' });
+export const pollGithubCopilotDeviceFlow = (deviceCode: string) =>
+  request<{ status: 'pending' | 'slow_down' | 'expired' | 'denied' } | { status: 'authorized'; accessToken: string }>(
+    '/connections/github-copilot/device-poll', { method: 'POST', body: JSON.stringify({ deviceCode }) });
+export const getConnectionUpstreamModels = (id: string) =>
+  request<{ models: string[] }>(`/connections/${encodeURIComponent(id)}/upstream-models`);
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Personal MCP surface (tools + tokens of the signed-in user) ──────────────

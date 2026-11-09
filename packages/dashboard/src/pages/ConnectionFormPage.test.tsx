@@ -9,6 +9,13 @@ vi.mock('../api', () => ({
   updateConnection: vi.fn(),
   getProviderDescriptors: vi.fn(),
   testOpenAIOAuth: vi.fn(),
+  startGithubCopilotDeviceFlow: vi.fn(),
+  pollGithubCopilotDeviceFlow: vi.fn(),
+  getConnectionUpstreamModels: vi.fn(),
+}));
+
+vi.mock('../AuthContext', () => ({
+  useAuth: () => ({ can: () => true }),
 }));
 
 const mockNavigate = vi.fn();
@@ -18,7 +25,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ConnectionFormPage } from './ConnectionFormPage';
-import { getConnections, createConnection, updateConnection, getProviderDescriptors } from '../api';
+import { getConnections, createConnection, updateConnection, getProviderDescriptors, startGithubCopilotDeviceFlow, pollGithubCopilotDeviceFlow } from '../api';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockCreateConnection = vi.mocked(createConnection as (...a: unknown[]) => Promise<unknown>);
@@ -394,5 +401,38 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({
       providerId: 'openai', providerName: '',
     })));
+  });
+});
+
+describe('ConnectionFormPage — github-copilot', () => {
+  const copilot = makeDescriptor({ id: 'github-copilot', label: 'GitHub Copilot', supportLevel: 'oauth' });
+
+  it('runs the device flow and creates the connection with the GitHub token', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([copilot]);
+    vi.mocked(startGithubCopilotDeviceFlow).mockResolvedValue({ deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 });
+    vi.mocked(pollGithubCopilotDeviceFlow).mockResolvedValue({ status: 'authorized', accessToken: 'gho_x' });
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+
+    await user.click(screen.getByRole('button', { name: /authorize with github/i }));
+    await waitFor(() => expect(screen.queryByText(/Authorized\./)).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+
+    await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({
+      providerId: 'github-copilot', credentials: { oauthPlain: 'gho_x' },
+    })));
+  });
+
+  it('refuses to create without authorizing first', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([copilot]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+
+    await waitFor(() => expect(screen.queryByText('Authorize with GitHub before saving.')).not.toBeNull());
+    expect(mockCreateConnection).not.toHaveBeenCalled();
   });
 });

@@ -143,6 +143,22 @@ routerly connections list
 routerly connections list --json
 ```
 
+### `routerly connections authorize`
+
+```
+routerly connections authorize [--label <label>] [--connection <id>]
+```
+
+Authorizes a GitHub Copilot connection with the GitHub device flow: prints a code and `https://github.com/login/device`, waits until you confirm it, then creates a `github-copilot` connection (or, with `--connection <id>`, replaces the token of an existing one). The token is never printed. Requires `connections:manage`. See the [GitHub Copilot guide](../guides/github-copilot.md).
+
+### `routerly connections models`
+
+```
+routerly connections models <id> [--json]
+```
+
+Lists the models the upstream account offers for a `github-copilot` connection. Requires `connections:read`. Exits 1 with the API error for other providers or when the authorization expired.
+
 ### `routerly connections add`
 
 ```

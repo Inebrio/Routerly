@@ -145,6 +145,7 @@ export const SUBSCRIPTION_INSTRUCTIONS: Record<SubscriptionProvider, React.React
 export interface CredentialValues {
   endpoint: string;
   apiKey: string;
+  oauthToken?: string;
   cfClearance: string;
   azureResourceName: string; azureDeploymentId: string; azureApiVersion: string;
   awsRegion: string; awsAccessKeyId: string; awsSecretAccessKey: string; awsSessionToken: string;
@@ -153,7 +154,7 @@ export interface CredentialValues {
 
 export function emptyCredentialValues(): CredentialValues {
   return {
-    endpoint: '', apiKey: '', cfClearance: '',
+    endpoint: '', apiKey: '', oauthToken: '', cfClearance: '',
     azureResourceName: '', azureDeploymentId: '', azureApiVersion: '',
     awsRegion: '', awsAccessKeyId: '', awsSecretAccessKey: '', awsSessionToken: '',
     vertexProjectId: '', vertexLocation: '', vertexServiceAccountKey: '',

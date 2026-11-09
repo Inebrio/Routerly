@@ -389,3 +389,42 @@ describe('connections remove', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('internal error'));
   });
 });
+
+describe('connections authorize / models', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('runs the device flow and creates the connection with the token', async () => {
+    mockApi
+      .mockResolvedValueOnce({ deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 })
+      .mockResolvedValueOnce({ status: 'pending' })
+      .mockResolvedValueOnce({ status: 'authorized', accessToken: 'gho_x' })
+      .mockResolvedValueOnce({ id: 'c9', label: 'Copilot' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--label', 'Copilot']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({
+      providerId: 'github-copilot', label: 'Copilot', credentials: { oauthPlain: 'gho_x' },
+    }));
+    const printed = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
+    expect(printed).toContain('ABCD-1234');
+    expect(printed).not.toContain('gho_x');
+  });
+
+  it('exits 1 when GitHub denies the authorization', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi
+      .mockResolvedValueOnce({ deviceCode: 'dc', userCode: 'A', verificationUri: 'u', expiresIn: 900, interval: 0 })
+      .mockResolvedValueOnce({ status: 'denied' });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize'])).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+    exit.mockRestore();
+  });
+
+  it('lists upstream models', async () => {
+    mockApi.mockResolvedValueOnce({ models: ['gpt-4o', 'claude-sonnet-4'] });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1']);
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/connections/c1/upstream-models');
+    expect(console.log).toHaveBeenCalledWith('gpt-4o\nclaude-sonnet-4');
+  });
+});
