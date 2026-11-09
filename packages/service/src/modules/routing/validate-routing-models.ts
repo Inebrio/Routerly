@@ -27,8 +27,11 @@ export async function validateRoutingModels(next: RoutingModelSource, previous?:
   const already = new Set(previous ? routingModelRefs(previous) : []);
   const added = routingModelRefs(next).filter(id => !already.has(id));
   if (added.length === 0) return null;
-  const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
-  const unknown = added.filter(id => !known.has(id));
-  if (unknown.length === 0) return null;
-  return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
+  const byId = new Map((await listEffectiveModelsIncludingDisabled()).map(m => [m.id, m]));
+  const unknown = added.filter(id => !byId.has(id));
+  if (unknown.length > 0) return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
+  // Anthropic accepts a subscription token only from Claude Code: any scoring call is rejected (429).
+  const oauth = added.filter(id => byId.get(id)?.provider === 'anthropic-oauth');
+  if (oauth.length === 0) return null;
+  return `Routing model${oauth.length > 1 ? 's' : ''} cannot use an anthropic-oauth subscription (only usable pass-through): ${oauth.join(', ')}. Pick a model on an API-key connection.`;
 }
