@@ -12,12 +12,13 @@ import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages
 
 /**
  * Ollama adapter — uses the OpenAI-compatible endpoint exposed by Ollama.
- * No API key required. Default endpoint: http://localhost:11434/v1
+ * API key optional (required by Ollama Cloud, ollama-cloud provider). Default endpoint: http://localhost:11434/v1
  */
 export class OllamaAdapter implements ProviderAdapter {
   private getClient(model: ModelConfig): OpenAI {
     const baseURL = model.endpoint || 'http://localhost:11434/v1';
-    return new OpenAI({ apiKey: 'ollama', baseURL, timeout: model.timeout ?? 60000, maxRetries: 0 });
+    // Ollama Cloud (and any authenticated proxy) needs the connection key as Bearer; local Ollama ignores it.
+    return new OpenAI({ apiKey: model.apiKey || 'ollama', baseURL, timeout: model.timeout ?? 60000, maxRetries: 0 });
   }
 
   private getUpstreamModelId(model: ModelConfig): string {

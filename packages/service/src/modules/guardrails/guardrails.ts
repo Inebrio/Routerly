@@ -274,7 +274,7 @@ async function checkRule(
       // Budget pre-gate the embedding call like the judge path (#77 BUG-4 parity):
       // an over-limit router must fail before we spend the embedding, same as topic/moderation.
       await checkBudget(model, makeGuardrailCtx(pctx, log));
-      const embType = model.provider === 'ollama' ? 'ollama' as const : 'openai' as const;
+      const embType = model.provider.startsWith('ollama') ? 'ollama' as const : 'openai' as const;
       try {
         // getEmbeddingProvider is used internally by classifyIntent; call here validates the config
         void getEmbeddingProvider(embType, model.endpoint, model.apiKey);

@@ -176,6 +176,23 @@ describe('POST /api/connections', () => {
     expect(res.json().error).toBe('oauth_token_required')
   })
 
+  it('ollama-cloud requires an API key (400) and accepts one (ROUT-649)', async () => {
+    const app = await buildApp()
+    const missing = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: {}, enabled: true },
+    })
+    const ok = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: { apiKey: 'k-secret' }, enabled: true },
+    })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(missing.json().error).toBe('api_key_required')
+    expect(ok.statusCode).toBe(200)
+    expect(JSON.stringify(ok.json())).not.toContain('k-secret')
+  })
+
   it('rejects a web provider connection without a token (400 cookie_required)', async () => {
     const app = await buildApp()
     const res = await app.inject({

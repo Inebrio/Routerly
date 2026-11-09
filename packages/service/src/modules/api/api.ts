@@ -1166,9 +1166,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Params: { id: string } }>('/api/models/:id/test', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
     const t0 = Date.now();
+    let provider: string | undefined;
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
       const model = await loadEffectiveModel(req.params.id);
+      provider = model?.provider;
       if (!model) return reply.status(404).send({ error: 'Not found' });
       if (model.provider === 'openai-oauth') {
         // Same call as the chat lane (Codex backend, same credential), so Test and traffic agree.
@@ -1182,7 +1184,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (model.capabilities?.embedding === true) {
         // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.
         const embedder = getEmbeddingProvider(
-          model.provider === 'ollama' ? 'ollama' : 'openai', model.endpoint, model.apiKey);
+          model.provider.startsWith('ollama') ? 'ollama' : 'openai', model.endpoint, model.apiKey);
         await embedder.embed(['ping'], model.upstreamModelId ?? model.id);
         return reply.send({ ok: true, latencyMs: Date.now() - t0 });
       }
@@ -1196,7 +1198,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.send({ ok: true, latencyMs: Date.now() - t0 });
     } catch (err) {
       req.log.warn({ modelId: req.params.id, err: err instanceof Error ? err.message : String(err) }, 'model test failed');
-      return reply.send({ ok: false, latencyMs: Date.now() - t0, error: err instanceof Error ? err.message : String(err) });
+      const message = err instanceof Error ? err.message : String(err);
+      const hint = provider === 'ollama-cloud' && /\b401\b/.test(message)
+        ? ' (Ollama Cloud rejected the API key: create one at https://ollama.com/settings/keys)' : '';
+      return reply.send({ ok: false, latencyMs: Date.now() - t0, error: message + hint });
     }
   });
 

@@ -303,6 +303,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.providerId === 'anthropic-oauth' && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
+    // Ollama Cloud rejects every request without a key (401): refuse the connection up front.
+    if (parsed.data.providerId === 'ollama-cloud' && !credentials.apiKey) {
+      return reply.status(400).send({
+        error: 'api_key_required',
+        message: 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys',
+      });
+    }
     if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
       return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
     }

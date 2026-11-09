@@ -273,14 +273,20 @@ export function ConnectionCredentialsFields(props: Props) {
                 : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
                 : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
                 : provider === 'ollama' ? 'not required for local models'
+                : provider === 'ollama-cloud' ? 'Ollama Cloud API key'
                 : 'sk-…'
               }
-              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth')}
+              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || provider === 'ollama-cloud')}
               style={{ paddingRight: 40 }} />
             <button type="button" onClick={() => setShowToken(v => !v)}
               style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
               {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
+          </div>
+        )}
+        {provider === 'ollama-cloud' && (
+          <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            Create a key at <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer">ollama.com/settings/keys</a>. Default endpoint: https://ollama.com/v1
           </div>
         )}
       </div>

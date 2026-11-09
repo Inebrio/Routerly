@@ -12,6 +12,8 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+**Ollama Cloud provider** (`ollama-cloud`, ROUT-649): connect to ollama.com with an API key (default endpoint `https://ollama.com/v1`). Chat, streaming, messages and embeddings send the key as `Authorization: Bearer`; local `ollama` connections are unchanged. The key is required, and a 401 in the model test points to ollama.com/settings/keys.
+
 
 - **Decision models (TypeSafe AI).** New `typesafe` provider: configure a connection and a model (`jev-latest`) from the API, `routerly connections add` / `routerly model add` and the dashboard, and test it. The model carries `capabilities.decision: true` (derived from the provider, additive field in `GET /api/models`, `/api/models/catalog` and provider descriptors, new `decision` descriptor protocol). Decision models are excluded from chat routing and chat model pickers and trigger a router warning; a decision-model failure never fails a client request. No wire-format change (ROUT-244).
 - **UAT catalog lint.** `npm run uat:lint` (`docs/uat/lint.mjs`) checks every case against the real code: heading and fields, duplicate ids, `routerly` commands and flags, `METHOD /path` routes, status codes of `/api/*` routes and quoted texts. It is part of the Definition of Done and runs at release close with `--strict`. About 150 cases were realigned to current behaviour, one was removed (ROUT-632).

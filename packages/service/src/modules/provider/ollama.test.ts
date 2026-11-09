@@ -24,6 +24,23 @@ function makeModel(id = 'llama3.1', caps?: Partial<NonNullable<ModelConfig['capa
 
 const adapter = new OllamaAdapter()
 
+describe('OllamaAdapter api key (ROUT-649)', () => {
+  it('sends the connection key to the OpenAI client for ollama-cloud', async () => {
+    const OpenAI = (await import('openai')).default as unknown as ReturnType<typeof vi.fn>
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: {} })
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'Hi' }] },
+      { ...makeModel('gpt-oss:120b'), provider: 'ollama-cloud', endpoint: 'https://ollama.com/v1', apiKey: 'k-cloud' })
+    expect(OpenAI.mock.calls[0]![0]).toMatchObject({ apiKey: 'k-cloud', baseURL: 'https://ollama.com/v1' })
+  })
+
+  it('keeps the placeholder key for local ollama without a key', async () => {
+    const OpenAI = (await import('openai')).default as unknown as ReturnType<typeof vi.fn>
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: {} })
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'Hi' }] }, makeModel())
+    expect(OpenAI.mock.calls[0]![0]).toMatchObject({ apiKey: 'ollama' })
+  })
+})
+
 describe('OllamaAdapter.chatCompletion', () => {
   it('calls OpenAI-compat endpoint with ollama normalizations', async () => {
     mockCreate.mockResolvedValue({

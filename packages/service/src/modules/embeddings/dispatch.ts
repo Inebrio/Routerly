@@ -14,7 +14,7 @@ export function getEmbeddingProvider(
     case 'openai':
       return new OpenAIEmbeddingProvider(endpoint, apiKey);
     case 'ollama':
-      return new OllamaEmbeddingProvider(endpoint);
+      return new OllamaEmbeddingProvider(endpoint, apiKey);
     default: {
       const _exhaustive: never = type;
       throw new Error(`Unknown embedding provider type: "${String(_exhaustive)}"`);

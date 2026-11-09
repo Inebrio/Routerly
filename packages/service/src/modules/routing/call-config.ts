@@ -151,7 +151,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth']);
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'ollama-cloud', 'custom',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
 ]);
 

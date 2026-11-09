@@ -150,6 +150,17 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'ollama-cloud',
+  value: {
+    id: 'ollama-cloud',
+    label: 'Ollama Cloud',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {},
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'custom',
   value: {
     id: 'custom',
