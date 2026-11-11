@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
+- **CLI: interactive prompts without a terminal fail cleanly.** With stdin closed (`</dev/null`, a pipe at EOF, a script) every Inquirer prompt (`auth login`, `router pii add`, `clients configure`, `permissions fix`, model and guardrail wizards) now prints `Error: input closed before the prompt was answered (no interactive terminal)…` on stderr and exits 1 instead of a stack trace with exit 0; `routerly update run` without `--yes` does the same instead of exiting 0 without updating.
 - **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
 
 ### Added
