@@ -15,6 +15,7 @@ export type {
   RollingUnit,
   BudgetThresholds,
   ModelCapabilities,
+  CapabilityKey,
   ModelConfig,
   EffectiveModel,
   RouterModelRef,
@@ -192,7 +193,7 @@ export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './cl
 // Notification event taxonomy (runtime value + derived type)
 export {
   RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
-  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
+  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities,
 } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)

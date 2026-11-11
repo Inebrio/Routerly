@@ -1,4 +1,4 @@
-import type { CatalogField, CatalogDefaults } from '@routerly/shared';
+import { normalizeCapabilities, type CatalogField, type CatalogDefaults } from '@routerly/shared';
 import { catalogFetcher } from './fetcher.js';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
@@ -36,7 +36,7 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
         })),
       } : {}),
       ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
-      ...(entry.capabilities !== undefined ? { capabilities: entry.capabilities } : {}),
+      ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
     };
 
     const overrides: Partial<Record<CatalogField, boolean>> = model.fieldOverrides ?? {};

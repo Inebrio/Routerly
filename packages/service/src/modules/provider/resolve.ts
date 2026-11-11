@@ -1,5 +1,5 @@
 import { getProviderDescriptor } from './descriptor.js';
-import type { ModelInstance, ProviderConnection, EffectiveModel, Provider } from '@routerly/shared';
+import { normalizeCapabilities, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider } from '@routerly/shared';
 
 /** Registry id "openai/gpt-4o" → upstream name "gpt-4o". Ids without a slash are returned as-is. */
 export function defaultUpstreamModelId(id: string): string {
@@ -58,7 +58,7 @@ export function resolveEffectiveModel(
   }
 
   if (instance.capabilities !== undefined) {
-    result.capabilities = instance.capabilities;
+    result.capabilities = normalizeCapabilities(instance.capabilities);
   }
 
   if (instance.conformance !== undefined) {

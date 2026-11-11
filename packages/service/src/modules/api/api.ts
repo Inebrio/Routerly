@@ -19,7 +19,8 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog } from '../catalog/sync.js';
 import { z } from 'zod';
@@ -120,6 +121,8 @@ function inferFieldOverrides(
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
   existing?: ModelInstance,
+  /** Capabilities the request sets (`value` undefined = cleared); omit when the request leaves them alone. */
+  capabilities?: { value: ModelCapabilities | undefined },
 ): Partial<Record<CatalogField, boolean>> | undefined {
   if (body.fieldOverrides !== undefined) return body.fieldOverrides;
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -129,6 +132,7 @@ function inferFieldOverrides(
   if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost.cachePerMillion) pinned.cachePerMillion = true;
   if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost.pricingTiers)) pinned.pricingTiers = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
+  if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
   if (!Object.keys(pinned).length) return existing?.fieldOverrides;
   return { ...existing?.fieldOverrides, ...pinned };
 }
@@ -836,7 +840,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       timeout?: number | null;
       pricingTiers?: PricingTier[];
       limits?: Limit[];
-      capabilities?: ModelCapabilities;
+      /** `null` or `{}` clears the stored capabilities */
+      capabilities?: ModelCapabilities | null;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
       /** @deprecated use limits */ dailyBudget?: number;
@@ -853,6 +858,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    const capsParsed = req.body.capabilities == null ? undefined : capabilitiesSchema.safeParse(req.body.capabilities);
+    if (capsParsed && !capsParsed.success) {
+      return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
+    }
+    const bodyCaps = capsParsed?.success ? toStoredCapabilities(capsParsed.data) : undefined;
     const instances = await readConfig('instances');
     if (instances.find(i => i.id === req.body.id)) {
       return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
@@ -922,7 +932,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       await writeConfig('connections', connections);
     }
 
-    const overrides = inferFieldOverrides(req.body);
+    const overrides = inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined);
     const instance: ModelInstance = {
       id: req.body.id,
       connectionId,
@@ -936,7 +946,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       contextWindow: req.body.contextWindow ?? 0,
       ...(typeof req.body.timeout === 'number' ? { timeout: req.body.timeout } : {}),
       ...(resolvedLimits?.length ? { limits: resolvedLimits } : {}),
-      ...(req.body.capabilities ? { capabilities: req.body.capabilities } : {}),
+      ...(bodyCaps ? { capabilities: bodyCaps } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults ? { catalogDefaults: req.body.catalogDefaults } : {}),
     };
@@ -967,7 +977,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       timeout?: number | null;
       pricingTiers?: PricingTier[];
       limits?: Limit[];
-      capabilities?: ModelCapabilities;
+      /** `null` or `{}` clears the stored capabilities */
+      capabilities?: ModelCapabilities | null;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
       /** @deprecated use limits */ dailyBudget?: number;
@@ -979,6 +990,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    const capsParsed = req.body.capabilities == null ? undefined : capabilitiesSchema.safeParse(req.body.capabilities);
+    if (capsParsed && !capsParsed.success) {
+      return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
+    }
+    const bodyCaps = capsParsed?.success ? toStoredCapabilities(capsParsed.data) : undefined;
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) {
@@ -1098,7 +1114,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       await writeConfig('connections', connections);
     }
 
-    const overrides = inferFieldOverrides(req.body, existing);
+    const overrides = inferFieldOverrides(req.body, existing, req.body.capabilities !== undefined ? { value: bodyCaps } : undefined);
     const instance: ModelInstance = {
       id: newId,
       connectionId,
@@ -1126,8 +1142,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? (existing.timeout !== undefined ? { timeout: existing.timeout } : {})
         : req.body.timeout === null ? {} : { timeout: req.body.timeout }),
       ...((resolvedLimits ?? existing.limits)?.length ? { limits: resolvedLimits ?? existing.limits } : {}),
-      ...(req.body.capabilities
-        ? { capabilities: req.body.capabilities }
+      // Omitted keeps the stored capabilities; `null` or `{}` clears them.
+      ...(req.body.capabilities !== undefined
+        ? (bodyCaps ? { capabilities: bodyCaps } : {})
         : existing.capabilities !== undefined ? { capabilities: existing.capabilities } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults
