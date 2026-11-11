@@ -18,6 +18,12 @@ describe('validateRoutingModels', () => {
     const msg = await validateRoutingModels({ policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'anthropic/claude-haiku-5-5', fallbackModelIds: ['anthropic-oauth/claude-haiku-5-5'] } } as any] })
     expect(msg).toMatch(/anthropic-oauth/)
   })
+  it('rejects it as guardrail judge or fallback, only when added', async () => {
+    const g = (modelId: string) => ({ guardrails: { rules: [{ config: { modelId, fallbackModelIds: [] } }] } })
+    expect(await validateRoutingModels(g('anthropic-oauth/claude-haiku-5-5'))).toMatch(/anthropic-oauth/)
+    expect(await validateRoutingModels(g('anthropic-oauth/claude-haiku-5-5'), g('anthropic-oauth/claude-haiku-5-5'))).toBeNull()
+    expect(await validateRoutingModels(g('anthropic/claude-haiku-5-5'))).toBeNull()
+  })
   it('accepts an API-key model', async () => {
     expect(await validateRoutingModels({ routingModelId: 'anthropic/claude-haiku-5-5' })).toBeNull()
   })
