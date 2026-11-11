@@ -242,6 +242,14 @@ describe('syncModelsFromCatalog', () => {
       expect(written().capabilities).toEqual({ vision: true });
     });
 
+    it('imports a legacy functionCalling catalog flag as tools', async () => {
+      const m = makeModel();
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { functionCalling: true, streaming: true } as any }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ tools: true, streaming: true });
+    });
+
     it('maps pricingTiers fields correctly', async () => {
       const m = makeModel();
       mockGet.mockResolvedValue(openaiCatalog([{
