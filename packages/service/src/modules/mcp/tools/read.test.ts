@@ -249,14 +249,17 @@ describe('usageSummaryTool', () => {
 
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
-    mockReadUsageRecords.mockResolvedValue([
+    const fixture = [
       { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, outputTokens: 40 },
       { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
       { routerId: 'proj-1', timestamp: new Date(now - 48 * 3_600_000).toISOString(), cost: 9, inputTokens: 9, outputTokens: 9 },
-    ] as never)
+    ] as unknown as Array<{ timestamp: string }>
+    // the real store applies the window; the mock must too
+    mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
+      fixture.filter((r) => opts?.sinceMs === undefined || new Date(r.timestamp).getTime() >= opts.sinceMs)) as never)
 
     const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx)
 

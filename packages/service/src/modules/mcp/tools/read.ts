@@ -142,10 +142,8 @@ export const usageSummaryTool: McpToolEntry = {
     if ('error' in resolved) return resolved.error
 
     const since = Date.now() - windowHours * 3_600_000
-    const records = await readUsageRecords()
-    const scoped = records.filter(
-      (r) => r.routerId === resolved.router.id && new Date(r.timestamp).getTime() >= since,
-    )
+    const records = await readUsageRecords({ sinceMs: since })
+    const scoped = records.filter((r) => r.routerId === resolved.router.id)
     return jsonResult({
       routerId: resolved.router.id,
       windowHours,

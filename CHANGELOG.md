@@ -13,6 +13,8 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
+- **Routing overhead no longer grows with the usage history.** The `health`, `performance`, `fairness` and `rate-limit` policies, the orchestrator scoring and the MCP usage summary re-read and re-parsed the whole `usage.ndjson` on every request (≈ +490 ms p50 at ~11k records). Usage is now served from an in-memory mirror refreshed incrementally (only appended bytes are parsed; a retention rewrite triggers a full reload) and these readers ask only for their own time window. No wire-format change.
+
 - **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
 
 ### Added
