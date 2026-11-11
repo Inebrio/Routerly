@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
+- **Anthropic JSON mode.** `response_format: {type: "json_object"}` on `anthropic` and `anthropic-oauth` models is no longer ignored: the request gets a system instruction so the reply is a bare JSON object instead of a markdown-fenced block. No change to the client wire format (ROUT-728).
 - **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
 
 ### Added

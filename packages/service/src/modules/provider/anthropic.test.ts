@@ -1334,3 +1334,37 @@ describe('AnthropicAdapter callSettings (ROUT-306)', () => {
     expect((mockCreate.mock.calls[0]![0] as Record<string, unknown>).output_config).toEqual({ effort: 'medium' })
   })
 })
+
+describe('AnthropicAdapter json_object response_format', () => {
+  const ok = { id: 'm', model: 'claude-haiku-4-5', content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn',
+    usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }
+  const rf = { type: 'json_object' } as const
+
+  it('adds a JSON instruction to a string system prompt and sends no response_format', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const p = mockCreate.mock.calls.at(-1)![0]
+    expect(p.system).toMatch(/^Be brief\.\n\nRespond with a single valid JSON object/)
+    expect(p).not.toHaveProperty('response_format')
+  })
+
+  it('creates the system prompt when absent and appends a block to an array system prompt', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const a = new AnthropicAdapter()
+    await a.chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system).toMatch(/JSON object/)
+    await a.chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: [{ type: 'text', text: 'S' }] }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const sys = mockCreate.mock.calls.at(-1)![0].system
+    expect(sys).toHaveLength(2)
+    expect(sys[1].text).toMatch(/JSON object/)
+  })
+
+  it('leaves the request untouched without json_object', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: { type: 'text' },
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system).toBeUndefined()
+  })
+})

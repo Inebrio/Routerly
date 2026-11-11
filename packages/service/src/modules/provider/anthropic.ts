@@ -13,6 +13,8 @@ import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
 const LEGACY_THINKING_MODEL = /claude-(3|(opus|sonnet|haiku)-4(?!-[6-9]))/;
 
+const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
+
 export class AnthropicAdapter implements ProviderAdapter {
   protected getClient(model: ModelConfig): Anthropic {
     const apiKey = model.apiKey ?? '';
@@ -179,6 +181,21 @@ export class AnthropicAdapter implements ProviderAdapter {
     if (toolChoice) params.tool_choice = toolChoice;
   }
 
+  /**
+   * OpenAI `response_format: {type:'json_object'}` has no Anthropic equivalent: structured outputs
+   * need a schema and prefill is rejected by recent models. The portable form is a system
+   * instruction, otherwise the model wraps the JSON in a markdown fence.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  private applyJsonMode(params: any, request: ChatCompletionRequest): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    if ((request as any).response_format?.type !== 'json_object') return;
+    const text = JSON_MODE_INSTRUCTION;
+    if (params.system === undefined) params.system = text;
+    else if (typeof params.system === 'string') params.system = `${params.system}\n\n${text}`;
+    else params.system = [...params.system, { type: 'text', text }];
+  }
+
   /** Anthropic stop_reason → OpenAI finish_reason. */
   private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' {
     if (stopReason === 'tool_use') return 'tool_calls';
@@ -235,6 +252,7 @@ export class AnthropicAdapter implements ProviderAdapter {
       params.system = this.convertSystem(systemMessage.content as string | any[]);
     }
     this.applyTools(params, request);
+    this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts);
 
@@ -309,6 +327,7 @@ export class AnthropicAdapter implements ProviderAdapter {
       params.system = this.convertSystem(systemMessage.content as string | any[]);
     }
     this.applyTools(params, request);
+    this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts);
 
