@@ -1991,7 +1991,11 @@
         "embeddingModel": "એમ્બેડિંગ મોડલ",
         "embeddingModelHint": "આ મોડલ વેક્ટર એમ્બેડિંગ ઉત્પાદિત કરે છે (ચેટ પૂર્ણતાઓ નહીં)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "જાહેર નથી",
+        "yes": "હા",
+        "no": "ના",
+        "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."
       },
       "pricing": {
         "title": "ભાવ અને સંદર્ભ",

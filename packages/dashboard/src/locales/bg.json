@@ -1991,7 +1991,11 @@
         "embeddingModel": "Модел за вграждания",
         "embeddingModelHint": "Този модел генерира векторни вграждания (не завършвания на чат)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Не е декларирано",
+        "yes": "Да",
+        "no": "Не",
+        "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
       },
       "pricing": {
         "title": "Цени и контекст",

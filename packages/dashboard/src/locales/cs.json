@@ -1991,7 +1991,11 @@
         "embeddingModel": "Embedding model",
         "embeddingModelHint": "Tento model generuje vektorové embeddingy (nikoli chatové odpovědi)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Neuvedeno",
+        "yes": "Ano",
+        "no": "Ne",
+        "declaredHint": "Neuvedeno = neznámé: model zůstává způsobilý. Ne zvolte jen tehdy, když to model neumí: požadavky, které to vyžadují, tento model přeskočí."
       },
       "pricing": {
         "title": "Ceny a kontext",

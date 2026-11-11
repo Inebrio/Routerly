@@ -1991,7 +1991,11 @@
         "embeddingModel": "Insluitingsmodel",
         "embeddingModelHint": "Dit model genereert vectorinsluitingen (geen chat-voltooiingen)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Niet opgegeven",
+        "yes": "Ja",
+        "no": "Nee",
+        "declaredHint": "Niet opgegeven = onbekend: het model blijft geschikt. Kies alleen Nee als het model het niet kan: verzoeken die het nodig hebben slaan dit model over."
       },
       "pricing": {
         "title": "Prijsstelling & context",

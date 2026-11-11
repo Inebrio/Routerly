@@ -1991,7 +1991,11 @@
         "embeddingModel": "Embedding-model",
         "embeddingModelHint": "Denne model genererer vektor-embeddings (ikke chat-completions)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Ikke angivet",
+        "yes": "Ja",
+        "no": "Nej",
+        "declaredHint": "Ikke angivet = ukendt: modellen forbliver egnet. Vælg Nej kun hvis modellen ikke kan: forespørgsler, der kræver det, springer modellen over."
       },
       "pricing": {
         "title": "Prissætning og kontekst",

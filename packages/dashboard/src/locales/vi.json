@@ -1991,7 +1991,11 @@
         "embeddingModel": "Mô hình nhúng",
         "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Chưa khai báo",
+        "yes": "Có",
+        "no": "Không",
+        "declaredHint": "Chưa khai báo = chưa rõ: mô hình vẫn đủ điều kiện. Chỉ chọn Không nếu mô hình không làm được: các yêu cầu cần khả năng này sẽ bỏ qua mô hình."
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",

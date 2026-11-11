@@ -1991,7 +1991,11 @@
         "embeddingModel": "Модель вбудовування",
         "embeddingModelHint": "Ця модель генерує вектор вбудовування (не завершення чату)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Не заявлено",
+        "yes": "Так",
+        "no": "Ні",
+        "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."
       },
       "pricing": {
         "title": "Ціна й контекст",

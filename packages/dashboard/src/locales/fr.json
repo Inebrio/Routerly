@@ -1991,7 +1991,11 @@
         "embeddingModel": "Modèle d'incorporation",
         "embeddingModelHint": "Ce modèle génère des incorporations vectorielles (pas des complétions de chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Non déclarée",
+        "yes": "Oui",
+        "no": "Non",
+        "declaredHint": "Non déclarée = inconnue : le modèle reste éligible. Choisissez Non seulement si le modèle en est incapable : les requêtes qui en ont besoin ignoreront ce modèle."
       },
       "pricing": {
         "title": "Tarification & contexte",

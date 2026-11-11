@@ -212,11 +212,15 @@ export interface PricingTier {
 }
 
 export interface ModelCapabilities {
+  tools?: boolean;
+  /** @deprecated legacy name of `tools` */
+  functionCalling?: boolean;
   thinking?: boolean;
   vision?: boolean;
-  functionCalling?: boolean;
   json?: boolean;
   embedding?: boolean;
+  streaming?: boolean;
+  audio?: boolean;
   /** Decision model (derived from the provider): answers questions, cannot serve chat. */
   decision?: boolean;
 }

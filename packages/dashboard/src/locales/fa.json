@@ -1991,7 +1991,11 @@
         "embeddingModel": "مدل امبدینگ",
         "embeddingModelHint": "این مدل بردارهای امبدینگ تولید می‌کند (نه تکمیل‌های گفتگو)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "اعلام نشده",
+        "yes": "بله",
+        "no": "خیر",
+        "declaredHint": "اعلام نشده = ناشناخته: مدل همچنان واجد شرایط است. فقط اگر مدل نمی‌تواند، خیر را انتخاب کنید: درخواست‌هایی که به آن نیاز دارند این مدل را رد می‌کنند."
       },
       "pricing": {
         "title": "قیمت‌گذاری و زمینه",

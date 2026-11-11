@@ -60,7 +60,7 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Context Window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
    - **Pricing Tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- check all that apply
+   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio). *Not declared* keeps the model eligible; *No* excludes it for requests that need the capability. Decision is shown read-only
 
 3. Click **Save**
 
