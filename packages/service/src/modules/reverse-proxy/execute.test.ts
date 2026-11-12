@@ -1980,3 +1980,38 @@ describe('call settings (ROUT-306)', () => {
     expect(adapter.chatCompletion.mock.calls[1]![2].callSettings).toEqual({})
   })
 })
+
+describe('content capture of streamed answers and extra calls (ROUT-439)', () => {
+  it('llmStream puts the accumulated answer text on model:success', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* s() {
+      yield { choices: [{ delta: { content: 'Hel' } }] }
+      yield { choices: [{ delta: { content: 'lo' } }] }
+    }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(s()) } as any)
+    const emitted: any[] = []
+    const result = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    for await (const _ of result.chunks) { /* consume */ }
+    expect(emitted.find(e => e.message === 'model:success')?.content?.responseText).toBe('Hello')
+  })
+
+  it('llmChat judge call carries prompt messages and answer text', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    const emitted: any[] = []
+    const messages = [{ role: 'user', content: 'judge this' }]
+    await llmChat({ messages } as any, makeModel(), makeCtx({ callType: 'judge', emit: (e: any) => emitted.push(e) }))
+    expect(emitted.find(e => e.message === 'model:request')?.content?.messages).toEqual(messages)
+    expect(emitted.find(e => e.message === 'model:success')?.content?.responseText).toBe('Hello')
+  })
+
+  it('llmChat main completion carries no content on model events', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    const emitted: any[] = []
+    await llmChat({ messages: [{ role: 'user', content: 'x' }] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    expect(emitted.find(e => e.message === 'model:request')?.content).toBeUndefined()
+    expect(emitted.find(e => e.message === 'model:success')?.content).toBeUndefined()
+  })
+})

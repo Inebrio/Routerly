@@ -7,7 +7,8 @@
  * changed the text is found by comparing two consecutive snapshots.
  *
  * Streaming: a stream is not buffered here (that would change its timing); the
- * provider's answer of a streamed call is captured by `model:success`, and the
+ * provider's answer of a streamed call is captured by `model:success` (`responseText`,
+ * accumulated while the chunks pass through), and the
  * returned text is only snapshotted for non-streaming JSON results.
  */
 import type { Processor } from '../../core/index.js'

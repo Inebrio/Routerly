@@ -79,9 +79,14 @@ describe('content capture (ROUT-439)', () => {
     expect(ctx.captureRoutingContent).toBe(true)
     ctx.emit!({ panel: 'router-request', message: 'policy:llm', details: {}, content: { prompt: 'route this' } })
     ctx.emit!({ panel: 'response', message: 'model:success', details: {}, content: { responseText: 'answer' } })
+    // the routing LLM call itself, through the shared executor
+    ctx.emit!({ panel: 'router-response', message: 'model:success', details: { callType: 'routing' }, content: { responseText: 'gpt-x' } })
+    ctx.emit!({ panel: 'router-response', message: 'model:success', details: { callType: 'guardrail' }, content: { responseText: 'safe' } })
     const t = getTrace('t')!
     expect(t[0]!.content).toEqual({ prompt: 'route this' })
     expect(t[1]!.content).toBeUndefined()
+    expect(t[2]!.content).toEqual({ responseText: 'gpt-x' })
+    expect(t[3]!.content).toBeUndefined()
     const off = ctxOf({ traceId: 't2', router: { id: 'r', routingProfileId: 'p-off' } })
     await ingressOf(pipe).run(off)
     expect(off.captureRoutingContent).toBe(false)
