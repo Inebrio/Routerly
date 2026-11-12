@@ -158,6 +158,7 @@ routerly connections add --provider-id <id> [options]
 | `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
+| `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
 routerly connections add --provider-id openai --api-key sk-...
@@ -191,6 +192,16 @@ routerly connections edit c1 --provider-name deepseek
 routerly connections edit c1 --api-key sk-new
 routerly connections edit c1 --no-enabled
 ```
+
+### `routerly connections sync`
+
+```
+routerly connections sync <idOrLabel> [--json]
+```
+
+Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable, restored and skipped. Fails with exit code 1 if catalog sync is off for the connection.
+
+`connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
 ### `routerly connections show`
 
@@ -340,7 +351,17 @@ Prints the active account alias, email, role, and server URL. With `--json`, pri
 ### `routerly model list`
 
 ```
-routerly model list [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable>] [--json]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--connection <idOrLabel>` | Only the models of this connection |
+| `--status <status>` | Only models in this state: `enabled` (routable), `disabled` (includes new models), `new` (loaded from the catalog and not yet enabled or disabled), `unavailable` (withdrawn from the catalog) |
+| `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
+
+```bash
+routerly model list --connection openai --status new --json
 ```
 
 **Columns:**
@@ -348,6 +369,7 @@ routerly model list [--json]
 - **Provider** - provider name
 - **Endpoint** - base URL (custom endpoint or provider default)
 - **Catalog** - tracking status: `(catalog)` (auto-synced), `(partial override)` (some fields locked), or empty (no catalog entry)
+- **Status** - `enabled`, `disabled`, `new` or `unavailable (removed|deprecated)`
 - **Conformance** - `unverified`, or `conformant` / `limited` with the date of the last `model conformance` run
 - **Connection ID** - ID of the `routerly connections` entry backing this model, or `-` if the model has no matching connection (not yet migrated, or the caller lacks `connections:read`)
 
@@ -441,6 +463,22 @@ Same field options as `add`, except `--connection` (rebinding a model to a
 different preconfigured connection is not available from the CLI; use the
 dashboard model form, or the API's `PUT /api/models/:id` with a
 `connectionId` body field). Only specified fields are updated.
+
+### `routerly model enable` / `routerly model disable`
+
+```
+routerly model enable [ids...] [--connection <idOrLabel>] [--new] [--json]
+routerly model disable [ids...] [--connection <idOrLabel>] [--json]
+```
+
+Enable or disable models for routing (needs `model:write`). `--connection` targets every model of that connection; with `--new` only the models loaded from the catalog and not yet reviewed. Acting on a model clears its "new" mark. All-or-nothing: an unknown id changes nothing.
+
+```bash
+routerly model enable --connection openai --new
+routerly model disable openai/gpt-4o
+```
+
+`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated)`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
 ### `routerly model remove`
 

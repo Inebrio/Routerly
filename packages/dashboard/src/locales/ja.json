@@ -218,7 +218,8 @@
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。"
       },
-      "selectModel": "モデルを選択"
+      "selectModel": "モデルを選択",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -1267,7 +1268,8 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況"
+        "logs": "使用状況",
+        "test": "Test"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -1455,7 +1457,9 @@
         "empty": "ターゲットモデルが構成されていません。",
         "addTarget": "ターゲットモデルを追加",
         "passthroughLabel": "パススルー(生転送)",
-        "passthroughNotRemovable": "パススルーエントリは削除できません"
+        "passthroughNotRemovable": "パススルーエントリは削除できません",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "例外",
@@ -1806,7 +1810,8 @@
         "label": "ラベル",
         "provider": "プロバイダー",
         "endpoint": "エンドポイント",
-        "status": "ステータス"
+        "status": "ステータス",
+        "models": "Models"
       },
       "status": {
         "enabled": "有効",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "モデル",
         "edit": "編集",
-        "remove": "削除"
+        "remove": "削除",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "接続の読み込みに失敗しました",
         "updateFailed": "接続の更新に失敗しました",
         "createFailed": "接続の作成に失敗しました"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "キャッシュ書き込み $/1M",
         "optional": "(オプション)",
         "contextWindow": "コンテキストウィンドウ",
-        "contextWindowHint": "(トークン、オプション)"
+        "contextWindowHint": "(トークン、オプション)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "すべてのプロバイダー",
         "allConnections": "すべての接続",
-        "searchPlaceholder": "モデルをフィルター..."
+        "searchPlaceholder": "モデルをフィルター...",
+        "allStatuses": "All statuses"
       },
       "discover": "発見",
       "addModel": "モデルを追加",
@@ -2063,7 +2088,8 @@
         "output": "出力 $/1M",
         "cache": "キャッシュ $/1M",
         "context": "コンテキストサイズ",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "テスト",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "モデル",
       "registered": "登録済み",
       "routers": "ルーター",
-      "active": "アクティブ"
+      "active": "アクティブ",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "クライアントを接続",

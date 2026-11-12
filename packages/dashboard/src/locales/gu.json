@@ -218,7 +218,8 @@
         "semantic-intent": "એમ્બેડિંગ્સ વાપરીને વિનંતીને સમર્થક ઉદ્દેશ્યથી વર્ગીકરણ કરે છે, પછી ઉમેદવાર પૂલને તે ઉદ્દેશ્યમાં મેપ કરેલ મોડલ્સ સીમિત કરે છે. આત્મવિશ્વાસીય મેચ પૂલને હાર્ડ-ફિલ્ટર કરે છે; અસ્પષ્ટ મેચ ટોપ-2 પૂલ્સ મર્જ કરે છે; અજ્ઞાત વિનંતીઓ બધા ઉમેદવારો દ્વારા પાસ કરે છે.",
         "model-preference": "જ્યારે ક્લાયંટ ચોક્કસ મોડલ વિનંતી કરે છે (routerly/ada નહીં), તો તે મોડલને ગઠીને બોનસ સ્કોર આપે છે. જ્યારે કોઈ તરફ વ્યક્ત કરવામાં આવતું નથી, તો નીતિ ધર્ફર્ર કરે છે. સૂચીમાં સ્થાન પસંદગીની અન્ય નીતિઓ સામે વજન નક્કી કરે છે."
       },
-      "selectModel": "મોડલ પસંદ કરો"
+      "selectModel": "મોડલ પસંદ કરો",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
@@ -1267,7 +1268,8 @@
         "security": "સુરક્ષા",
         "token": "ટોકન",
         "users": "વપરાશકર્તાઓ",
-        "logs": "ઉપયોગ"
+        "logs": "ઉપયોગ",
+        "test": "Test"
       },
       "backToRouters": "રાઉટર્સ પર પાછલું",
       "backToRoutersTitle": "રાઉટર્સ પર પાછલું",
@@ -1455,7 +1457,9 @@
         "empty": "કોઈ લક્ષ્ય મોડલ્સ ગઠીત નથી.",
         "addTarget": "લક્ષ્ય મોડલ ઉમેરો",
         "passthroughLabel": "પાસ-થ્રુ (કાચું ફોરવર્ડ)",
-        "passthroughNotRemovable": "પાસ-થ્રુ એન્ટ્રી દૂર કરી શકાતી નથી"
+        "passthroughNotRemovable": "પાસ-થ્રુ એન્ટ્રી દૂર કરી શકાતી નથી",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "અપવાદો",
@@ -1806,7 +1810,8 @@
         "label": "લેબલ",
         "provider": "પ્રદાતા",
         "endpoint": "એન્ડપોઇન્ટ",
-        "status": "સ્થિતિ"
+        "status": "સ્થિતિ",
+        "models": "Models"
       },
       "status": {
         "enabled": "સક્ષમ",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "મોડલ્સ",
         "edit": "સંપાદિત કરો",
-        "remove": "દૂર કરો"
+        "remove": "દૂર કરો",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "કનેક્શન લોડ નિષ્ફળ",
         "updateFailed": "કનેક્શન અપડેટ નિષ્ફળ",
         "createFailed": "કનેક્શન બનાવવું નિષ્ફળ"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "કેશ લખો $/1M",
         "optional": "(વૈક.)",
         "contextWindow": "સંદર્ભ વિંડો",
-        "contextWindowHint": "(ટોકન્સ, વૈકલ્પિક)"
+        "contextWindowHint": "(ટોકન્સ, વૈકલ્પિક)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "અગ્રણી — ભાવ સ્તરો",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "બધા પ્રદાતાઓ",
         "allConnections": "બધા કનેક્શન્સ",
-        "searchPlaceholder": "ફિલ્ટર મોડલ્સ…"
+        "searchPlaceholder": "ફિલ્ટર મોડલ્સ…",
+        "allStatuses": "All statuses"
       },
       "discover": "શોધો",
       "addModel": "મોડલ ઉમેરો",
@@ -2063,7 +2088,8 @@
         "output": "આઉટપુટ $/1M",
         "cache": "કેશ $/1M",
         "context": "સંદર્ભ કદ",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "પરીક્ષણ",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "મોડલ્સ",
       "registered": "નોધણી",
       "routers": "રાઉટર્સ",
-      "active": "સક્રિય"
+      "active": "સક્રિય",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "ક્લાયંટ કનેક્ટ કરો",

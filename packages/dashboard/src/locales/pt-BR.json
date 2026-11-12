@@ -218,7 +218,8 @@
         "semantic-intent": "Classifica a solicitação por intenção semântica usando embeddings, depois restringe o pool de candidatos aos modelos mapeados para essa intenção. Correspondências confiantes filtram rigidamente o pool; correspondências ambíguas mesclam os 2 principais pools; solicitações desconhecidas passam todos os candidatos.",
         "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), premia esse modelo com uma pontuação de bônus configurável. Quando nenhuma preferência é expressa, a política se abstém. A posição na lista controla o quanto a preferência pesa contra outras políticas."
       },
-      "selectModel": "Selecionar modelo"
+      "selectModel": "Selecionar modelo",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -1267,7 +1268,8 @@
         "security": "Segurança",
         "token": "Token",
         "users": "Usuários",
-        "logs": "Uso"
+        "logs": "Uso",
+        "test": "Test"
       },
       "backToRouters": "Voltar a Roteadores",
       "backToRoutersTitle": "Voltar a roteadores",
@@ -1455,7 +1457,9 @@
         "empty": "Nenhum modelo de destino configurado.",
         "addTarget": "Adicionar Modelo de Destino",
         "passthroughLabel": "Passagem direta (encaminhamento bruto)",
-        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida"
+        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Exceções",
@@ -1806,7 +1810,8 @@
         "label": "Rótulo",
         "provider": "Provedor",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Habilitado",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modelos",
         "edit": "Editar",
-        "remove": "Remover"
+        "remove": "Remover",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Falha ao carregar conexão",
         "updateFailed": "Falha ao atualizar conexão",
         "createFailed": "Falha ao criar conexão"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "Escrita de cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Janela de Contexto",
-        "contextWindowHint": "(tokens, opcional)"
+        "contextWindowHint": "(tokens, opcional)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avançado — Níveis de preços",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "Todos os provedores",
         "allConnections": "Todas as conexões",
-        "searchPlaceholder": "Filtrar modelos…"
+        "searchPlaceholder": "Filtrar modelos…",
+        "allStatuses": "All statuses"
       },
       "discover": "Descobrir",
       "addModel": "Adicionar Modelo",
@@ -2063,7 +2088,8 @@
         "output": "Saída $/1M",
         "cache": "Cache $/1M",
         "context": "Tamanho do Contexto",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Testar",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "Modelos",
       "registered": "registrado",
       "routers": "Roteadores",
-      "active": "ativo"
+      "active": "ativo",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Conectar um cliente",

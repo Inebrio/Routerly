@@ -218,7 +218,8 @@
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
         "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות."
       },
-      "selectModel": "בחר מודל"
+      "selectModel": "בחר מודל",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "החל על",
@@ -1267,7 +1268,8 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "שימוש"
+        "logs": "שימוש",
+        "test": "Test"
       },
       "backToRouters": "חזרה לנתבים",
       "backToRoutersTitle": "חזרה לנתבים",
@@ -1455,7 +1457,9 @@
         "empty": "לא הוגדרו מודלי יעד.",
         "addTarget": "הוסף מודל יעד",
         "passthroughLabel": "מעבר ישיר (העברה גולמית)",
-        "passthroughNotRemovable": "לא ניתן להסיר את רשומת המעבר הישיר"
+        "passthroughNotRemovable": "לא ניתן להסיר את רשומת המעבר הישיר",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "חריגים",
@@ -1806,7 +1810,8 @@
         "label": "תווית",
         "provider": "ספק",
         "endpoint": "נקודת קצה",
-        "status": "סטטוס"
+        "status": "סטטוס",
+        "models": "Models"
       },
       "status": {
         "enabled": "מופעל",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "מודלים",
         "edit": "ערוך",
-        "remove": "הסר"
+        "remove": "הסר",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "טעינת החיבור נכשלה",
         "updateFailed": "עדכון החיבור נכשל",
         "createFailed": "יצירת החיבור נכשלה"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "כתיבת מטמון $/1M",
         "optional": "(אופצ.)",
         "contextWindow": "חלון הקשר",
-        "contextWindowHint": "(טוקנים, אופציונלי)"
+        "contextWindowHint": "(טוקנים, אופציונלי)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "מתקדם — שכבות תמחור",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "כל הספקים",
         "allConnections": "כל החיבורים",
-        "searchPlaceholder": "סנן מודלים…"
+        "searchPlaceholder": "סנן מודלים…",
+        "allStatuses": "All statuses"
       },
       "discover": "גילוי",
       "addModel": "הוסף מודל",
@@ -2063,7 +2088,8 @@
         "output": "פלט $/1M",
         "cache": "מטמון $/1M",
         "context": "גודל הקשר",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "בדיקה",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "מודלים",
       "registered": "רשומים",
       "routers": "נתבים",
-      "active": "פעילים"
+      "active": "פעילים",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "חבר לקוח",

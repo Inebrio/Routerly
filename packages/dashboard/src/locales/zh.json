@@ -218,7 +218,8 @@
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。"
       },
-      "selectModel": "选择模型"
+      "selectModel": "选择模型",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -1267,7 +1268,8 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用"
+        "logs": "使用",
+        "test": "Test"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -1455,7 +1457,9 @@
         "empty": "未配置目标模型。",
         "addTarget": "添加目标模型",
         "passthroughLabel": "直通(原始转发)",
-        "passthroughNotRemovable": "直通条目无法删除"
+        "passthroughNotRemovable": "直通条目无法删除",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "例外",
@@ -1806,7 +1810,8 @@
         "label": "标签",
         "provider": "提供商",
         "endpoint": "端点",
-        "status": "状态"
+        "status": "状态",
+        "models": "Models"
       },
       "status": {
         "enabled": "已启用",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "模型",
         "edit": "编辑",
-        "remove": "删除"
+        "remove": "删除",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "未能加载连接",
         "updateFailed": "未能更新连接",
         "createFailed": "未能创建连接"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "缓存写入 $/1M",
         "optional": "(选项)",
         "contextWindow": "上下文窗口",
-        "contextWindowHint": "(令牌，可选)"
+        "contextWindowHint": "(令牌，可选)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "所有提供商",
         "allConnections": "所有连接",
-        "searchPlaceholder": "过滤模型..."
+        "searchPlaceholder": "过滤模型...",
+        "allStatuses": "All statuses"
       },
       "discover": "发现",
       "addModel": "添加模型",
@@ -2063,7 +2088,8 @@
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",
         "context": "上下文大小",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "测试",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "模型",
       "registered": "已注册",
       "routers": "路由器",
-      "active": "活跃"
+      "active": "活跃",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "连接客户端",

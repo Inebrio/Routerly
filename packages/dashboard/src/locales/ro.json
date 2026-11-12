@@ -218,7 +218,8 @@
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici."
       },
-      "selectModel": "Selectează model"
+      "selectModel": "Selectează model",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -1267,7 +1268,8 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "logs": "Utilizare"
+        "logs": "Utilizare",
+        "test": "Test"
       },
       "backToRouters": "Înapoi la rutere",
       "backToRoutersTitle": "Înapoi la rutere",
@@ -1455,7 +1457,9 @@
         "empty": "Niciun model țintă configurat.",
         "addTarget": "Adaugă model țintă",
         "passthroughLabel": "Transmitere directă (redirecționare brută)",
-        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată"
+        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Excepții",
@@ -1806,7 +1810,8 @@
         "label": "Etichetă",
         "provider": "Furnizor",
         "endpoint": "Punct terminal",
-        "status": "Stare"
+        "status": "Stare",
+        "models": "Models"
       },
       "status": {
         "enabled": "Activat",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modele",
         "edit": "Editează",
-        "remove": "Elimină"
+        "remove": "Elimină",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Nu s-a putut încărca conexiune",
         "updateFailed": "Nu s-a putut actualiza conexiune",
         "createFailed": "Nu s-a putut crea conexiune"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "Scriere cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Fereastră context",
-        "contextWindowHint": "(jetoane, opțional)"
+        "contextWindowHint": "(jetoane, opțional)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "Toți furnizorii",
         "allConnections": "Toate conexiunile",
-        "searchPlaceholder": "Filtrează modele…"
+        "searchPlaceholder": "Filtrează modele…",
+        "allStatuses": "All statuses"
       },
       "discover": "Descoperă",
       "addModel": "Adaugă model",
@@ -2063,7 +2088,8 @@
         "output": "Ieșire $/1M",
         "cache": "Cache $/1M",
         "context": "Dimensiune context",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "Modele",
       "registered": "înregistrate",
       "routers": "Rutere",
-      "active": "active"
+      "active": "active",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Conectează un client",

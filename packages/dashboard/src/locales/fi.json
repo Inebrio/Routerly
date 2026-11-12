@@ -218,7 +218,8 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna."
       },
-      "selectModel": "Valitse malli"
+      "selectModel": "Valitse malli",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -1267,7 +1268,8 @@
         "security": "Turvallisuus",
         "token": "Token",
         "users": "Käyttäjät",
-        "logs": "Käyttö"
+        "logs": "Käyttö",
+        "test": "Test"
       },
       "backToRouters": "Takaisin reitittimiin",
       "backToRoutersTitle": "Takaisin reitittimiin",
@@ -1455,7 +1457,9 @@
         "empty": "Kohdemalleja ei ole määritetty.",
         "addTarget": "Lisää kohdemalli",
         "passthroughLabel": "Läpivienti (raakavälitys)",
-        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa"
+        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Poikkeukset",
@@ -1806,7 +1810,8 @@
         "label": "Nimike",
         "provider": "Palveluntarjoaja",
         "endpoint": "Päätepiste",
-        "status": "Tila"
+        "status": "Tila",
+        "models": "Models"
       },
       "status": {
         "enabled": "Käytössä",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Mallit",
         "edit": "Muokkaa",
-        "remove": "Poista"
+        "remove": "Poista",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Yhteyden lataaminen epäonnistui",
         "updateFailed": "Yhteyden päivittäminen epäonnistui",
         "createFailed": "Yhteyden luominen epäonnistui"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "Välimuistikirjoitus $/1M",
         "optional": "(valinn.)",
         "contextWindow": "Kontekstiikkuna",
-        "contextWindowHint": "(tokenia, valinnainen)"
+        "contextWindowHint": "(tokenia, valinnainen)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Lisäasetukset — Hinnoitteluportaat",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "Kaikki palveluntarjoajat",
         "allConnections": "Kaikki yhteydet",
-        "searchPlaceholder": "Suodata malleja…"
+        "searchPlaceholder": "Suodata malleja…",
+        "allStatuses": "All statuses"
       },
       "discover": "Selaa",
       "addModel": "Lisää malli",
@@ -2063,7 +2088,8 @@
         "output": "Tuloste $/1M",
         "cache": "Välimuisti $/1M",
         "context": "Kontekstin koko",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Testaa",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "Mallit",
       "registered": "rekisteröity",
       "routers": "Reitittimet",
-      "active": "aktiivinen"
+      "active": "aktiivinen",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Yhdistä asiakas",
