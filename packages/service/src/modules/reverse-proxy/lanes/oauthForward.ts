@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
-import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
+import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } from '@routerly/shared';
 import { protocolError } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
@@ -14,7 +14,7 @@ import { calculateCost } from '../../../lib/cost.js';
 export interface PassthroughScrub { effective: EffectivePii; emit?: (entry: TraceEntry) => void }
 
 /** Trace hooks of the request: lets the verbatim lane report the call it forwards. */
-export interface PassthroughTrace { traceId: string; emit?: (entry: TraceEntry) => void; captureContent?: boolean }
+export interface PassthroughTrace { traceId: string; emit?: (entry: TraceEntry) => void; captureContent?: boolean; compactor?: CompactorCallStat }
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
 function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, latencyMs: number, ok: boolean, errorMessage?: string): void {
@@ -253,6 +253,7 @@ export async function forwardAnthropicOAuth(
       ...(tokenId ? { tokenId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
+      ...(trace?.compactor ? { compactor: trace.compactor } : {}),
     }).catch(() => {});
   };
 
@@ -368,6 +369,7 @@ export async function forwardAnthropicApiKey(
       ...(tokenId ? { tokenId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
+      ...(trace?.compactor ? { compactor: trace.compactor } : {}),
     }).catch(() => {});
   };
 

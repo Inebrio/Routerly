@@ -651,11 +651,13 @@ describe('UsagePage — records table', () => {
     vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([
       makeRecord({ id: 'r-guard', callType: 'guardrail' }),
       makeRecord({ id: 'r-judge', callType: 'judge' }),
+      makeRecord({ id: 'r-compact', callType: 'compaction' }),
     ]));
     renderPage();
     await waitFor(() => {
       expect(screen.getByText('guardrail')).toBeTruthy();
       expect(screen.getByText('judge')).toBeTruthy();
+      expect(screen.getByText('compaction')).toBeTruthy();
     });
   });
 
@@ -1826,6 +1828,12 @@ describe('UsagePage — savings (T209)', () => {
     // Time saved was never explainable from the numbers on screen, so it is gone.
     expect(screen.queryByText('Time saved')).toBeNull();
     expect(screen.getByText('1.2k cut by optimizers')).toBeTruthy();
+  });
+
+  it('adds the compactor tokens to the tokens card, apart from the optimizers', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: { ...SAVINGS, compactor: { calls: 2, tokensSaved: 3400, summaryCostUsd: 0 } } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('1.2k cut by optimizers · 3.4k cut by the compactor')).toBeTruthy());
   });
 
   it('sums the per-model tokens into one compact card', async () => {
