@@ -132,6 +132,9 @@ function plan(messages: Message[], budget: number): Plan {
   return { changed: true, newMessages, before, after: tokensOf(newMessages) }
 }
 
+/** Shared with the compactor's truncate-oldest policy; same trim, sized by the caller. */
+export { plan as planTrim }
+
 /** Pre-optimize message array per context, read back by recover/validate. */
 const originals = new WeakMap<ProxyContext, Message[]>()
 
