@@ -2062,13 +2062,15 @@
         "input": "इनपुट $/1M",
         "output": "आउटपुट $/1M",
         "cache": "कॅश $/1M",
-        "context": "संदर्भ आकार"
+        "context": "संदर्भ आकार",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Clone",
         "edit": "Edit",
-        "remove": "Remove"
+        "remove": "Remove",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← मागील",
@@ -2124,6 +2126,15 @@
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "प्रोफाइल आढळला नाही.",
         "loadFailed": "प्रोफाइल लोड करणे अयशस्वी",
         "saveFailed": "प्रोफाइल सेव करणे अयशस्वी"
+      },
+      "selector": {
+        "label": "निवडकर्ता",
+        "argmax": "सर्वाधिक गुण (argmax)",
+        "weightedRandom": "भारित यादृच्छिक",
+        "argmaxHint": "नेहमी सर्वाधिक गुण असलेले मॉडेल निवडतो.",
+        "weightedRandomHint": "गुणांनुसार भारित यादृच्छिक निवड: जास्त गुणांचे मॉडेल अधिक वेळा निवडले जातात."
       }
     }
   },

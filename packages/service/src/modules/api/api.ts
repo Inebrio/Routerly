@@ -31,6 +31,8 @@ import { getProviderAdapter } from '../provider/registry.js';
 import { getEmbeddingProvider } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
 import { loadEffectiveModel } from '../reverse-proxy/execute.js';
+import { runConformance } from '../conformance/runner.js';
+import { invokerFor } from '../conformance/invoker.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
 import { sendTestNotification } from '../notifications/sender.js';
@@ -142,7 +144,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults',
+  'fieldOverrides', 'catalogDefaults', 'conformance',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -1219,6 +1221,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).
+  fastify.post<{ Params: { id: string } }>('/api/models/:id/conformance', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const model = await loadEffectiveModel(req.params.id);
+    if (!model) return reply.status(404).send({ error: 'Not found' });
+    if (model.capabilities?.embedding === true || model.capabilities?.decision === true) {
+      return reply.status(400).send({ error: 'Conformance runs only on chat models' });
+    }
+    const result = await runConformance(invokerFor(model, req.log), model.capabilities);
+    await updateConfig('instances', (instances) =>
+      instances.map(i => (i.id === req.params.id ? { ...i, conformance: result } : i)));
+    return reply.send(result);
+  });
+
   fastify.delete<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const instances = await readConfig('instances');
@@ -1801,6 +1817,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'optimizers:read', reply)) return;
     return reply.send({
       runtimeInstalled: llmlingua2Model.isRuntimeInstalled(),
+      runtimeError: llmlingua2Model.runtimeProblem() ?? undefined,
       checkpoints: llmlingua2Model.checkpointStates(),
     });
   });
@@ -1811,8 +1828,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // than fetched, since fetching is what costs the disk.
   fastify.post<{ Body: { key?: string } }>('/api/optimizers/llmlingua2/model', async (req, reply) => {
     if (!requirePerm(req, 'optimizers:manage', reply)) return;
-    if (!llmlingua2Model.isRuntimeInstalled()) {
-      return reply.status(409).send({ error: '@huggingface/transformers is not installed on the service host' });
+    const runtimeError = llmlingua2Model.runtimeProblem();
+    if (runtimeError) {
+      return reply.status(409).send({ error: runtimeError });
     }
     const started = llmlingua2Model.startDownload(req.body?.key);
     if (!started.ok) return reply.status(400).send({ error: started.error });

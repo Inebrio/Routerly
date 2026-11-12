@@ -2062,13 +2062,15 @@
         "input": "Eingabe $/1M",
         "output": "Ausgabe $/1M",
         "cache": "Cache $/1M",
-        "context": "Kontextgröße"
+        "context": "Kontextgröße",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonen",
         "edit": "Bearbeiten",
-        "remove": "Entfernen"
+        "remove": "Entfernen",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Zurück",
@@ -2124,6 +2126,15 @@
           "cooldown": "Abklingzeit {{time}}",
           "lockout": "Sperre {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Profil nicht gefunden.",
         "loadFailed": "Profil konnte nicht geladen werden",
         "saveFailed": "Profil konnte nicht gespeichert werden"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Höchste Bewertung (argmax)",
+        "weightedRandom": "Gewichtet zufällig",
+        "argmaxHint": "Wählt immer das Modell mit der höchsten Bewertung.",
+        "weightedRandomHint": "Wählt zufällig, gewichtet nach Bewertung: Modelle mit höherer Bewertung werden häufiger gewählt."
       }
     }
   },

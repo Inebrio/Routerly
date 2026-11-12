@@ -2062,13 +2062,15 @@
         "input": "Вход $/1M",
         "output": "Изход $/1M",
         "cache": "Кеш $/1M",
-        "context": "Размер на контекста"
+        "context": "Размер на контекста",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Тест",
         "clone": "Клониране",
         "edit": "Редактиране",
-        "remove": "Премахване"
+        "remove": "Премахване",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Предишна",
@@ -2124,6 +2126,15 @@
           "cooldown": "изчакване {{time}}",
           "lockout": "блокиране {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Профилът не е намерен.",
         "loadFailed": "Зареждането на профила е неуспешно",
         "saveFailed": "Запазването на профила е неуспешно"
+      },
+      "selector": {
+        "label": "Селектор",
+        "argmax": "Най-висок резултат (argmax)",
+        "weightedRandom": "Претеглен случаен избор",
+        "argmaxHint": "Винаги избира модела с най-висок резултат.",
+        "weightedRandomHint": "Избира на случаен принцип, претеглен по резултат: моделите с по-висок резултат се избират по-често."
       }
     }
   },

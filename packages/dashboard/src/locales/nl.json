@@ -2062,13 +2062,15 @@
         "input": "Invoer $/1M",
         "output": "Uitvoer $/1M",
         "cache": "Cache $/1M",
-        "context": "Contextgrootte"
+        "context": "Contextgrootte",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonen",
         "edit": "Bewerken",
-        "remove": "Verwijderen"
+        "remove": "Verwijderen",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Vorige",
@@ -2124,6 +2126,15 @@
           "cooldown": "cooldown {{time}}",
           "lockout": "vergrendeling {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Profiel niet gevonden.",
         "loadFailed": "Kan profiel niet laden",
         "saveFailed": "Kan profiel niet opslaan"
+      },
+      "selector": {
+        "label": "Selector",
+        "argmax": "Hoogste score (argmax)",
+        "weightedRandom": "Gewogen willekeurig",
+        "argmaxHint": "Kiest altijd het model met de hoogste score.",
+        "weightedRandomHint": "Kiest willekeurig, gewogen op score: modellen met een hogere score worden vaker gekozen."
       }
     }
   },

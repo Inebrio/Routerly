@@ -2062,13 +2062,15 @@
         "input": "Entrée $/1M",
         "output": "Sortie $/1M",
         "cache": "Cache $/1M",
-        "context": "Taille du contexte"
+        "context": "Taille du contexte",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Cloner",
         "edit": "Modifier",
-        "remove": "Supprimer"
+        "remove": "Supprimer",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Précédent",
@@ -2124,6 +2126,15 @@
           "cooldown": "refroidissement {{time}}",
           "lockout": "blocage {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Profil non trouvé.",
         "loadFailed": "Impossible de charger le profil",
         "saveFailed": "Impossible d'enregistrer le profil"
+      },
+      "selector": {
+        "label": "Sélecteur",
+        "argmax": "Meilleur score (argmax)",
+        "weightedRandom": "Aléatoire pondéré",
+        "argmaxHint": "Choisit toujours le modèle avec le meilleur score.",
+        "weightedRandomHint": "Choisit au hasard, pondéré par le score : les modèles les mieux notés sont choisis plus souvent."
       }
     }
   },

@@ -2062,13 +2062,15 @@
         "input": "Masukan $/1M",
         "output": "Keluaran $/1M",
         "cache": "Cache $/1M",
-        "context": "Ukuran Konteks"
+        "context": "Ukuran Konteks",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Tes",
         "clone": "Klon",
         "edit": "Edit",
-        "remove": "Hapus"
+        "remove": "Hapus",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Sebelumnya",
@@ -2124,6 +2126,15 @@
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Profil tidak ditemukan.",
         "loadFailed": "Gagal memuat profil",
         "saveFailed": "Gagal menyimpan profil"
+      },
+      "selector": {
+        "label": "Pemilih",
+        "argmax": "Skor tertinggi (argmax)",
+        "weightedRandom": "Rawak berpemberat",
+        "argmaxHint": "Sentiasa memilih model dengan skor tertinggi.",
+        "weightedRandomHint": "Memilih secara rawak berpemberat skor: model dengan skor lebih tinggi lebih kerap dipilih."
       }
     }
   },

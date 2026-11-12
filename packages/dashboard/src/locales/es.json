@@ -2062,13 +2062,15 @@
         "input": "Entrada $/1M",
         "output": "Salida $/1M",
         "cache": "Caché $/1M",
-        "context": "Tamaño de contexto"
+        "context": "Tamaño de contexto",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Probar",
         "clone": "Clonar",
         "edit": "Editar",
-        "remove": "Eliminar"
+        "remove": "Eliminar",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Anterior",
@@ -2124,6 +2126,15 @@
           "cooldown": "espera {{time}}",
           "lockout": "bloqueo {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2899,6 +2910,13 @@
         "notFound": "Perfil no encontrado.",
         "loadFailed": "No se pudo cargar el perfil",
         "saveFailed": "No se pudo guardar el perfil"
+      },
+      "selector": {
+        "label": "Selector",
+        "argmax": "Mayor puntuación (argmax)",
+        "weightedRandom": "Aleatorio ponderado",
+        "argmaxHint": "Elige siempre el modelo con la puntuación más alta.",
+        "weightedRandomHint": "Elige al azar ponderado por puntuación: los modelos con mayor puntuación se eligen más a menudo."
       }
     }
   },
