@@ -1,6 +1,7 @@
-# HANDOFF ROUT-722
+# HANDOFF ROUT-721
 
-- Il conflitto del merge candidate era stantio: `feature/ROUT-722` contiene già `origin/release/0.6.1` (ancestor), `git merge origin/release/0.6.1` = "Already up to date". Nessun rebase necessario, nessun conflitto (CHANGELOG incluso).
-- Il lavoro funzionale (corpus fisso, runner, `routerly model conformance <id>`, persistenza per modello, avviso unverified/limited in API/CLI/dashboard) è già in release/0.6.1 via ROUT-713. Nessuna modifica di codice in questo item.
-- Test rilanciati (verdi): `npm test -w packages/service -- conformance` (5), `npm test -w packages/cli -- model` (130).
-- AC4 README: nessuna modifica; doc in docs/reference/provider-compatibility.md.
+- Rebase del branch su origin/release/0.6.1 eseguito senza conflitti (CHANGELOG.md incluso: una sola riga aggiunta in Fixed).
+- La pipeline `provider/compat` (normalize) e la migrazione di ROUT-703/704 sono gia' in release/0.6.1 tramite il merge di ROUT-713. Il branch porta solo il commit docs: `docs/api/management.md` senza `GET /api/models/:id` inesistente + riga CHANGELOG.
+- Dashboard/CLI: non impattati da questo diff (solo docs).
+- Test: `npm test -w packages/service` -> 220 file, 4418 test verdi.
+- Resta: nulla.
