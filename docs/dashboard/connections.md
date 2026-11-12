@@ -38,6 +38,13 @@ and **Discover models**. A connection without models shows an empty state.
 Models bound to no listed connection appear below the table under **Models
 without a connection**. On narrow screens the Endpoint column is hidden.
 
+"Models without a connection" means models with no `connectionId`, or with a
+`connectionId` that `GET /connections` does not return (for example a user who
+has `model:read` but not `connections:read`). Model instances whose connection
+no longer exists in the configuration (dangling instances) are discarded by
+the service (`GET /api/models` never returns them), so the dashboard cannot
+show them. Fix them in the configuration files.
+
 Each row also has a **Models** button (opening the Models page filtered to
 that connection, see [Models on a Connection](#models-on-a-connection)), and,
 with `connections:manage`, **Edit** and **Remove** buttons.

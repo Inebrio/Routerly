@@ -304,6 +304,14 @@ describe('ConnectionsPage — provider/model tree', () => {
     expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
   });
 
+  it('lists a model whose connectionId is missing from /connections as orphan (reduced permissions)', async () => {
+    mockGetModels.mockResolvedValue([model('gpt-a', 'c1'), model('ghost', 'conn-not-listed')]);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /My OpenAI/ }));
+    expect(screen.getByText('ghost')).not.toBeNull();
+    expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
+  });
+
   it('empty connection shows the empty state and an add-model link', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: /Empty one/ }));
