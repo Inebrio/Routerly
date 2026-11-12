@@ -85,6 +85,15 @@ The Playground trace and the request log show, in the request panel:
 
 When the compactor produced a decision for the final attempt, the usage record carries it as `compactor` (model, window, target, tokens before and after, outcome, steps).
 
+## Usage report and recap
+
+- `GET /api/usage?savings=1` and [`routerly report savings`](../cli/commands.md#routerly-report-savings) return a `compactor` block (`calls`, `tokensSaved`, `summaryCostUsd`), separate from the optimizer figures. The calls of the summary model, once `llm-summary` does something, are usage records with `callType: "compaction"` (filter with `--caller compaction`).
+- The `trace:recap` entry carries `details.compactor` (`checks`, `skipped`, `outcome`, `modelId`, `tokensBefore`, `tokensAfter`, `steps`, `applied`, `savedTokens`), taken from the last check of the request.
+
+## Preview
+
+The MCP tool `route_preview` adds a `compactor` object to every candidate model of a router of kind `router`. It is a dry decision from the estimated input size and the candidate's context window, in the same order as the real check: `fits`, `would-compact` (the policies would be tried; a dry run cannot promise the result ends under the window), `would-skip` (over the window, nothing to compact, a later candidate exists), `unchecked` (no known window, or the last candidate) or `disabled` (context check off). Nothing is compacted, no model is called.
+
 ## Context routing policy: soft mode
 
 The `context` [routing policy](./routing.md#context) normally excludes a model whose window is smaller than the request. With the compactor active, it can keep such a model as a candidate instead.

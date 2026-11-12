@@ -78,7 +78,7 @@ Routerly sits between your applications and your LLM providers. It is the layer 
 
 - **Decide**: composable routing policies score every candidate model, and every decision can be explained (routing trace, Playground, per-call usage records). Routing is one function of the layer, not the whole of it.
 - **Control**: roles and permissions, per-router and per-token budgets, guardrails, PII scrubbing, audit log, notifications.
-- **Stay transparent**: clients change only the base URL. Routerly adds no custom headers and no non-standard fields, and returns the provider's response as it received it. The only payload changes are the ones you switch on yourself (PII scrubbing, guardrail steering, token optimizers), each off unless configured.
+- **Stay transparent**: clients change only the base URL. Routerly adds no custom headers and no non-standard fields, and returns the provider's response as it received it. The only payload changes are the ones you switch on yourself (PII scrubbing, guardrail steering, token optimizers, context compaction), each off unless configured.
 
 No database and no Redis: configuration lives in JSON files.
 
@@ -92,6 +92,7 @@ No database and no Redis: configuration lives in JSON files.
 - **Budgets and cost tracking.** Every request is priced per token; hard limits (hourly, daily, weekly, monthly, yearly and rolling windows) at model, router and token level block overspending before the call. There are no organisation or team budget groups: a team is a router with its tokens.
 - **Guardrails and PII scrubbing.** Rule-based and judge-based content guardrails, and PII policies, on requests, responses, or both.
 - **8 token optimizers** (`session-dedup`, `ccr`, `rtk`, `headroom`, `json-table`, `relevance`, `caveman`, `llmlingua-2`), off by default, enabled per router.
+- **Compactor.** Fits the request into the context window of the model of each attempt, after routing, with ordered policies by loss class (`lossless` and `recoverable` by default, `lossy` opt-in). Off by default; a context check that skips a candidate whose window cannot hold the request is on by default. Visible in the request trace, `routerly report savings` and the MCP `route_preview` tool.
 - **Experiments.** A/B test whole routers against each other (model sets, profiles, optimizer pipelines, guardrails) without any client change.
 - **Resilience.** Automatic fallback to the next candidate on provider errors or timeouts.
 - **Roles and permissions.** Custom roles over 26 granular permissions, per-user two-factor authentication, router members.
@@ -277,6 +278,7 @@ Full documentation is available at **[https://doc.routerly.ai](https://doc.route
 | [Budgets & Limits](docs/concepts/budgets-and-limits.md) | Cost caps and enforcement |
 | [Security policies](docs/concepts/security.md) | Guardrails and PII scrubbing |
 | [Optimizers](docs/concepts/optimizers.md) | Token optimizers |
+| [Compactor](docs/concepts/compactor.md) | Per-attempt context compaction and context check |
 | [Experiments](docs/concepts/experiments.md) | A/B tests between routers |
 | [MCP](docs/concepts/mcp.md) | MCP server and tokens |
 | [Notifications](docs/concepts/notifications.md) | Channels and events |

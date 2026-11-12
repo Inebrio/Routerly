@@ -3088,7 +3088,7 @@ routerly report usage [options]
 | `--period <period>` | `daily`, `weekly`, `monthly` (default: `monthly`) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
-| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge` |
+| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--session-id <id>` | Filter by session ID |
 | `--end-user <id>` | Filter by end-user ID |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
@@ -3128,7 +3128,7 @@ routerly report calls [options]
 | `--limit <n>` | Number of records to return (default: 20) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
-| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge` |
+| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
@@ -3202,6 +3202,11 @@ What the optimizers removed
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘
 
+What the compactor did
+Calls compacted: 37
+Tokens saved:    412,880 (estimated, before/after compaction)
+Summary cost:    $0.000000
+
 Costs are the observed tokens repriced, times are estimated from each model's own throughput in the period.
 ```
 
@@ -3209,6 +3214,7 @@ Reading the two tables:
 
 - **If everything had gone to one model** is a counterfactual, one row per enabled target model. `Saved` is positive when the routing came out cheaper than sending everything to that model and negative (red) when it did not, which is the expected shape for a cheap local model. `Would take` reads `no sample` when that model produced no output tokens in the period, so there is no throughput to estimate from, and `Time saved` then shows `-`. `Tokens saved` is an estimate from the ratio between tokenizer families, not a re-tokenization: Routerly does not retain prompts.
 - The lines under the table are the **summary**, the same figures the dashboard [Overview](../dashboard/overview.md#the-saving-cards) shows as cards. Each one is anchored on the costliest paid baseline, the worst case routing avoided, and names it. The second cost line repeats the comparison against the cheapest paid baseline, which is usually negative: sending everything to the cheapest model always costs less than routing, and costs quality. Free models are left out entirely: a saving measured against a local model that costs nothing says nothing about what routing avoided paying. Token savings are kept apart on purpose, what the optimizers really removed against what a different tokenizer would have counted.
+- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), and `Summary cost` is what the summary model calls cost. `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd }`, next to `optimizers`.
 - **What the optimizers removed** is measured on the calls as they were served, not repriced. It is printed only when at least one optimizer changed a call in the period, and stays empty for records written before 0.4.0, which carry no per-optimizer numbers. A non-zero `Rolled back` count is highlighted: those results were rejected by the safety gate, which means that optimizer's threshold is too aggressive for this traffic. Tune it with [`routerly optimizers config`](#routerly-optimizers-config).
 
 When nothing in the window can be compared, the command prints `No comparable calls for period: <period>` instead of a table of zeros. When the traffic belongs to routers with no enabled target model, the headline still prints and the counterfactual is replaced by `No target model to compare against.`

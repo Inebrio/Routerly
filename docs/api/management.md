@@ -1599,7 +1599,7 @@ An invalid block returns `400` with `{ "error": "Invalid compactor config", "det
 
 The `context` routing policy in a router's or profile's `policies` accepts `config` `{ allowCompaction?: boolean, feasibilityRatio?: number > 1, compactScore?: number 0..1 }`; an invalid value returns `400` with `Invalid context policy config: <path>: <message>`.
 
-The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel, and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`).
+The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel (the `trace:recap` summarises them in `details.compactor`: `{ checks, skipped, outcome, modelId, tokensBefore, tokensAfter, steps, applied, savedTokens }`, taken from the last check), and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`).
 
 ### Optimizers (router field) {#optimizers-router-field}
 
@@ -1867,7 +1867,7 @@ Query parameters:
 | `model` | string | Filter by model ID |
 | `modelIds` | string | Comma-separated model IDs to filter by |
 | `tokenIds` | string | Comma-separated router token IDs to filter by. Matches the token the call authenticated with, so a router's traffic can be narrowed to one client. Records written before 0.4.0 carry no `tokenId` and are excluded whenever this filter is set |
-| `callType` | string | Who made the call: `completion` (the client), `routing`, or `guardrail`. `completion` also matches legacy records with no `callType` field |
+| `callType` | string | Who made the call: `completion` (the client), `routing`, `guardrail`, `judge`, or `compaction`. `completion` also matches legacy records with no `callType` field |
 | `requestType` | string | What was asked for, from the endpoint the client hit: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio`. `chat` also matches records written before 0.4.0, which had no `requestType` field |
 | `outcome` | string | `success`, `error`, `budget_exceeded`, `timeout`, `blocked`. `error` matches records that are neither `success` nor `blocked` |
 | `limit` | number | Max records to return (default: 100) |
@@ -1995,6 +1995,7 @@ Add `savings=1` to `GET /api/usage` to get a `savings` object alongside the rest
 | `cache.cost` | USD those cached tokens saved against the same model's full input price |
 | `baselines` | One counterfactual per baseline model, cheapest first |
 | `optimizers` | One entry per optimizer that changed at least one compared call, most tokens saved first |
+| `compactor` | What the [compactor](../concepts/compactor.md) did, apart from `optimizers`: `{ calls, tokensSaved, summaryCostUsd }`. Always present (zeros when it did nothing) |
 
 Each optimizer entry:
 
@@ -2011,6 +2012,16 @@ records each optimizer's own before/after token estimate on the usage record
 as the request is served. The array is empty when no record in the window
 carries optimizer stats, which is the case for every record written before
 0.4.0.
+
+Compactor block:
+
+| Field | Description |
+|-------|-------------|
+| `calls` | Compared calls whose `compactor.outcome` is `compacted` or `target-missed` |
+| `tokensSaved` | Sum over those calls of `tokensBefore - tokensAfter` (never negative), the compactor's own estimate |
+| `summaryCostUsd` | USD paid for the successful `callType: "compaction"` records in the window (the summary model calls). A cached summary writes no record and costs 0 |
+
+`compaction` records are Routerly overhead like routing and guardrail calls: they are not part of the compared calls. Their cost is summed over every record in the window, whatever the other filters leave out of the comparison.
 
 Each baseline entry:
 
@@ -2146,7 +2157,7 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
-| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
+| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
 curl -s http://localhost:3000/api/traces/$TRACE_ID \

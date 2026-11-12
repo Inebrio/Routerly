@@ -3017,6 +3017,24 @@ describe('GET /api/usage', () => {
       expect(b.savings.baselines.map((x: any) => x.modelId)).toEqual(['cheap', 'expensive'])
     })
 
+    it('always carries a compactor block, zeros when nothing was compacted', async () => {
+      const b = await get('savings=1')
+      expect(b.savings.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0 })
+    })
+
+    it('reports compactor calls, tokens saved and summary cost, apart from the optimizers', async () => {
+      const compactor = { modelId: 'cheap', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted', steps: [] }
+      const b = await get('savings=1', {
+        records: [
+          { ...records[0], compactor },
+          { id: 'u3', timestamp: now, routerId: 'p1', modelId: 'cheap', inputTokens: 500, outputTokens: 50, cost: 0.0007, outcome: 'success', callType: 'compaction', latencyMs: 300 },
+        ],
+      })
+      expect(b.savings.compactor).toEqual({ calls: 1, tokensSaved: 4000, summaryCostUsd: 0.0007 })
+      expect(b.savings.comparedCalls).toBe(1) // the summary call is Routerly overhead, not client workload
+      expect(b.savings.optimizers).toEqual([])
+    })
+
     it('requires report:read like the rest of the route', async () => {
       mockVerifyToken.mockReturnValue({ sub: 'noperm-id' } as any)
       mockReadConfig.mockImplementation(async (t: string) => {

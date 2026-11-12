@@ -161,6 +161,7 @@ describe('routePreviewTool', () => {
   })
 
   it('returns ordered candidate ids/weights and the trace for the auth router', async () => {
+    mockModels([model()])
     mockRouteRequest.mockResolvedValue({
       models: [
         { model: 'openai/gpt-4o', weight: 2 },
@@ -176,7 +177,7 @@ describe('routePreviewTool', () => {
 
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
-    expect(parsed.models).toEqual([
+    expect(parsed.models.map((m: { model: string; weight: number }) => ({ model: m.model, weight: m.weight }))).toEqual([
       { model: 'openai/gpt-4o', weight: 2 },
       { model: 'anthropic/claude', weight: 1 },
     ])
@@ -184,6 +185,53 @@ describe('routePreviewTool', () => {
     // routeRequest is called with the resolved router, minimal request.
     const call = mockRouteRequest.mock.calls[0]!
     expect(call[1]).toBe(router)
+  })
+
+  describe('compactor dry decision', () => {
+    const big = 'x'.repeat(40_000) // ~10k estimated tokens
+    const messages = [{ role: 'user', content: big }]
+    const compactingRouter = {
+      ...router,
+      compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
+    } as unknown as RouterConfig
+
+    beforeEach(() => {
+      mockModels([
+        model({ id: 'small', contextWindow: 4000 }),
+        model({ id: 'large', contextWindow: 128000 }),
+        { ...model({ id: 'nowin' }), contextWindow: undefined } as unknown as ModelConfig,
+      ])
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'small', weight: 2 }, { model: 'large', weight: 1 }, { model: 'nowin', weight: 0 }],
+        trace: [],
+      } as never)
+    })
+
+    it('adds a per-candidate decision from the candidate window, keeping the candidate fields', async () => {
+      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [compactingRouter] }))
+      const { models } = JSON.parse(res.content[0]!.text)
+      expect(models[0]).toMatchObject({ model: 'small', weight: 2, compactor: { decision: 'would-compact', fits: false, wouldCompact: true, estimatedTokens: 10000, window: 4000, target: 3200 } })
+      expect(models[1]).toMatchObject({ model: 'large', compactor: { decision: 'fits', fits: true, wouldCompact: false, window: 128000 } })
+      expect(models[2].compactor).toEqual({ decision: 'unchecked', fits: true, wouldCompact: false, estimatedTokens: 10000 })
+    })
+
+    it('without a compactor, an over-window candidate would be skipped unless it is the last one', async () => {
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'small', weight: 2 }, { model: 'small', weight: 1 }],
+        trace: [],
+      } as never)
+      const res = await routePreviewTool.handler({ messages }, authCtx)
+      const { models } = JSON.parse(res.content[0]!.text)
+      expect(models.map((m: { compactor: { decision: string } }) => m.compactor.decision)).toEqual(['would-skip', 'unchecked'])
+    })
+
+    it('omits the field for orchestrators and passthrough routers', async () => {
+      for (const kind of ['orchestrator', 'passthrough']) {
+        const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [{ ...router, kind } as unknown as RouterConfig] }))
+        const { models } = JSON.parse(res.content[0]!.text)
+        expect(models.every((m: Record<string, unknown>) => !('compactor' in m))).toBe(true)
+      }
+    })
   })
 
   it('resolves an explicit routerId against the accessible routers only', async () => {

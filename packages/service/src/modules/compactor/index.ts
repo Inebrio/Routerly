@@ -4,11 +4,9 @@ import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
 import { estimateInputTokens } from '../routing/policies/context.js'
+import { DEFAULT_CLASSES, DEFAULT_TARGET_PERCENT } from './preview.js'
 import { POLICIES } from './policies/index.js'
 import { stripThinking } from './policies/thinking.js'
-
-const DEFAULT_TARGET_PERCENT = 80
-const DEFAULT_CLASSES = ['lossless', 'recoverable']
 
 type StepStat = CompactorCallStat['steps'][number]
 
