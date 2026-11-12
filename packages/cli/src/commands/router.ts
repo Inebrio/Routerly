@@ -2,9 +2,9 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
-import type { PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -1394,6 +1394,185 @@ Examples:
   return cmd;
 }
 
+// ─── compactor ───────────────────────────────────────────────────────────────
+
+const COMPACTOR_MODES: readonly CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
+const COMPACTOR_CLASSES: readonly OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
+
+function collect(value: string, previous: string[] = []): string[] {
+  return [...previous, value];
+}
+
+function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
+  if ((COMPACTOR_POLICY_IDS as readonly string[]).includes(raw)) return raw as CompactorPolicyId;
+  return cliFail(`Error: ${flag} must name a compactor policy, one of: ${COMPACTOR_POLICY_IDS.join(', ')}. Got "${raw}".`);
+}
+
+interface CompactorSetOpts {
+  mode?: string; target?: string; classes?: string; summaryModel?: string; contextCheck?: string;
+  enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
+}
+
+/** Merges the `set` options onto the stored compactor (or an empty one) and validates the local part. */
+function applyCompactorOptions(stored: CompactorConfig | undefined, opts: CompactorSetOpts): CompactorConfig {
+  const cfg: CompactorConfig = structuredClone(stored ?? { mode: 'never', policies: [] });
+  if (opts.mode !== undefined) {
+    if (!(COMPACTOR_MODES as readonly string[]).includes(opts.mode)) cliFail(`Error: --mode must be one of: ${COMPACTOR_MODES.join(', ')}.`);
+    cfg.mode = opts.mode as CompactorMode;
+  }
+  if (opts.target !== undefined) {
+    const n = Number(opts.target);
+    if (!Number.isInteger(n) || n < 10 || n > 100) cliFail('Error: --target must be an integer from 10 to 100 (percent of the context window).');
+    cfg.targetPercent = n;
+  }
+  if (opts.classes !== undefined) {
+    const classes = opts.classes.split(',').map(c => c.trim()).filter(Boolean);
+    const bad = classes.find(c => !(COMPACTOR_CLASSES as readonly string[]).includes(c));
+    if (!classes.length || bad) cliFail(`Error: --classes must be a comma-separated list of: ${COMPACTOR_CLASSES.join(', ')}${bad ? `. Got "${bad}"` : ''}.`);
+    cfg.allowedClasses = [...new Set(classes)] as OptimizerClass[];
+  }
+  if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
+  if (opts.contextCheck !== undefined) {
+    if (opts.contextCheck !== 'on' && opts.contextCheck !== 'off') cliFail('Error: --context-check must be on or off.');
+    cfg.contextCheck = opts.contextCheck === 'on';
+  }
+  const setEnabled = (flag: string, raw: string, enabled: boolean) => {
+    const id = pickPolicyId(flag, raw);
+    const step = cfg.policies.find(p => p.id === id);
+    if (step) step.enabled = enabled; else cfg.policies.push({ id, enabled });
+  };
+  for (const id of opts.enable ?? []) setEnabled('--enable', id, true);
+  for (const id of opts.disable ?? []) setEnabled('--disable', id, false);
+  for (const pair of opts.keep ?? []) {
+    const [rawId, rawN, ...rest] = pair.split('=');
+    const n = Number(rawN);
+    if (rawId === undefined || rawN === undefined || rest.length || rawN.trim() === '' || !Number.isInteger(n) || n < 0) {
+      cliFail(`Error: --keep entries must look like <policy>=<n> with n an integer >= 0. Got "${pair}".`);
+    }
+    const id = pickPolicyId('--keep', rawId);
+    const step = cfg.policies.find(p => p.id === id);
+    if (!step) cliFail(`Error: --keep ${id}: the policy is not in the list. Add it first with --enable ${id} (or --disable ${id}).`);
+    step.keep = n;
+  }
+  if (opts.order !== undefined) {
+    const ids = opts.order.split(',').map(s => s.trim()).filter(Boolean).map(id => pickPolicyId('--order', id));
+    if (new Set(ids).size !== ids.length) cliFail('Error: --order lists a policy twice.');
+    const missing = ids.find(id => !cfg.policies.some(p => p.id === id));
+    if (missing) cliFail(`Error: --order ${missing}: the policy is not in the list. Add it first with --enable ${missing} (or --disable ${missing}).`);
+    cfg.policies = [...ids.map(id => cfg.policies.find(p => p.id === id)!), ...cfg.policies.filter(p => !ids.includes(p.id))];
+  }
+  return cfg;
+}
+
+function printCompactor(cfg: CompactorConfig | undefined): void {
+  if (!cfg) {
+    console.log('Compactor not configured (mode never, context check on)');
+    return;
+  }
+  const label = (s: string) => chalk.gray(s.padEnd(15));
+  console.log(`  ${label('Mode:')}${cfg.mode}`);
+  console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
+  console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
+  console.log(`  ${label('Classes:')}${(cfg.allowedClasses ?? ['lossless', 'recoverable']).join(', ')}`);
+  if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
+  console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
+  cfg.policies.forEach((p, i) => {
+    const state = p.enabled ? chalk.green('on ') : chalk.yellow('off');
+    const keep = p.keep !== undefined ? ` keep=${p.keep}` : '';
+    console.log(`    ${i + 1}. ${state} ${p.id} ${chalk.gray(`(${COMPACTOR_CATALOG[p.id].klass})`)}${keep}`);
+  });
+}
+
+/** Router PUT needs the identity fields; mirrors `callConfigBody`. */
+function compactorBody(router: RouterConfig, compactor: CompactorConfig | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, compactor };
+}
+
+function makeCompactorCommand(): Command {
+  const cmd = new Command('compactor').description('Manage context compaction: shrink the request to fit the chosen model before each attempt');
+
+  cmd.command('show <router>')
+    .description('Show the compactor configuration of a router')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor show my-api
+  routerly router compactor show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: router.compactor ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.bold(`\nCompactor — ${router.name}`));
+        printCompactor(router.compactor);
+        console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description('Create or modify the router compactor (only the options you pass change)')
+    .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
+    .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
+    .option('--classes <list>', `Policy classes allowed to run, comma-separated: ${COMPACTOR_CLASSES.join(', ')}`)
+    .option('--summary-model <id>', 'Model used by the llm-summary policy')
+    .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
+    .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
+    .option('--disable <policy>', 'Disable a policy, kept in the list (repeatable)', collect)
+    .option('--order <ids>', 'Run the listed policies first, in this order (comma-separated)')
+    .option('--keep <policy=n>', 'Recent turns/results a policy leaves untouched (repeatable)', collect)
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
+  routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
+  routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+  routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
+`)
+    .action(async (nameOrId: string, opts: CompactorSetOpts) => {
+      try {
+        if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const router = await resolveRouter(nameOrId);
+        const cfg = applyCompactorOptions(router.compactor, opts);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Compactor saved for "${router.name}" (mode ${cfg.mode}).`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description('Remove the compactor configuration of a router')
+    .option('--json', 'Output the result as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Compactor cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -1750,6 +1929,7 @@ Examples:
   // ── subgroups ────────────────────────────────────────────────────────────────
   cmd.addCommand(makeRoutingCommand());
   cmd.addCommand(makeCallConfigCommand());
+  cmd.addCommand(makeCompactorCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makePassthroughCommand());
   cmd.addCommand(makeTokenSubCommand());
