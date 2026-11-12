@@ -18,6 +18,7 @@ the change itself — never reconstructed after the fact. See
 ### Fixed
 
 - **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
+- **Service crash under concurrent requests.** Usage writes are now serialized in-process and a failed usage write is logged instead of propagating, so an `ELOCKED` on `usage.ndjson` can no longer terminate the service or fail a request (ROUT-737).
 - **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
 - **Management API docs.** `docs/api/management.md` no longer documents a `GET /api/models/:id` route, which does not exist; a single model, including its `conformance` result, is read from `GET /api/models` (ROUT-713).
 
