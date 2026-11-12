@@ -218,7 +218,15 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir."
       },
-      "selectModel": "Model seçin"
+      "selectModel": "Model seçin",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Tətbiq et",

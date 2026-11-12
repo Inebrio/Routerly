@@ -13,6 +13,7 @@ import { isChatModel } from '../utils/models';
 import type { CallConfig } from '@routerly/shared';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
+import { policiesConfigError } from '../components/routingPolicyValidation';
 import {
   OptimizerStepsEditor, buildOptimizerSteps, mergeOptimizerRows, type OptimizerRow,
 } from '../components/OptimizerStepsEditor';
@@ -128,7 +129,7 @@ export function ProfileFormPage() {
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
   const securityInvalid = Object.keys(regexErrorsByRule).length > 0 || moderationErrorIds.size > 0;
   const readOnly = builtin || !canManage;
-  const saveDisabled = saving || !label.trim() || (kind === 'security' && securityInvalid) || (kind === 'routing' && !!callConfigError(callConfig));
+  const saveDisabled = saving || !label.trim() || (kind === 'security' && securityInvalid) || (kind === 'routing' && (!!callConfigError(callConfig) || !!policiesConfigError(policies)));
 
   function configBody() {
     if (kind === 'routing') {

@@ -218,7 +218,15 @@
         "semantic-intent": "จำแนกคำขอตามความตั้งใจเชิงความหมายโดยใช้การฝังตัว จากนั้นจำกัดสระสมัครให้เฉพาะรุ่นที่แมปกับความตั้งใจนั้น การจับคู่ที่มั่นใจสูงตัวกรองแบบฮาร์ด การจับคู่ที่คลุมเครือจะรวมสระด้านบน คำขอที่ไม่รู้จักจะส่งผ่านผู้สมัครทั้งหมด",
         "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน"
       },
-      "selectModel": "เลือกรุ่น"
+      "selectModel": "เลือกรุ่น",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "นำไปใช้กับ",

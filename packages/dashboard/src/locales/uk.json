@@ -218,7 +218,15 @@
         "semantic-intent": "Класифікує запит за семантичним наміром, використовуючи вбудовування, потім обмежує кандидатський пул моделями, відображеними до того наміру. Впевнені матчі жорстко фільтрують пул; неоднозначні матчі об'єднують топ-2 пули; невідомі запити пропускають всіх кандидатів.",
         "model-preference": "Коли клієнт запитує конкретну модель (не routerly/ada), надає настроювальну бонусну оцінку цій моделі. Коли переважу не виражено, політика утримується. Позиція в списку контролює, наскільки переважу важить проти інших політик."
       },
-      "selectModel": "Вибрати модель"
+      "selectModel": "Вибрати модель",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Застосувати до",

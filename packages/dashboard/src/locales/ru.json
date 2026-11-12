@@ -218,7 +218,15 @@
         "semantic-intent": "Классифицирует запрос по семантическому намерению с использованием внедрений, а затем ограничивает пул кандидатов моделями, сопоставленными с этим намерением. Уверенные совпадения жёстко фильтруют пул; неоднозначные совпадения объединяют лучшие 2 пула; неизвестные запросы пропускают всех кандидатов.",
         "model-preference": "Когда клиент запрашивает определённую модель (не routerly/ada), присваивает настраиваемый бонус к этой модели. Когда предпочтение не выражено, политика воздерживается. Позиция в списке контролирует, насколько предпочтение имеет вес против других политик."
       },
-      "selectModel": "Выбрать модель"
+      "selectModel": "Выбрать модель",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Применить к",

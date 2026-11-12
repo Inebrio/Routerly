@@ -218,7 +218,15 @@
         "semantic-intent": "ایمبیڈنگ کا استعمال کرتے ہوئے درخواست کو سیمانٹک مقصد سے درجہ بندی کرتا ہے، پھر امیدواروں کے پول کو اس مقصد سے منسلک ماڈلز تک محدود کرتا ہے۔ متانی مماثلت مشکل فلٹر۔",
         "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔"
       },
-      "selectModel": "ماڈل منتخب کریں"
+      "selectModel": "ماڈل منتخب کریں",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",

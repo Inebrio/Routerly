@@ -218,7 +218,15 @@
         "semantic-intent": "এম্বেডিং ব্যবহার করে শব্দার্থিক অভিপ্রায় দ্বারা অনুরোধ শ্রেণীবদ্ধ করে, তারপর প্রার্থী পুলকে সেই অভিপ্রায়ে ম্যাপ করা মডেলগুলিতে সীমাবদ্ধ করে। আত্মবিশ্বাসী ম্যাচগুলি পুলকে কঠিন-ফিল্টার করে; অস্পষ্ট ম্যাচগুলি শীর্ষ-২ পুলগুলি একত্রিত করে; অজানা অনুরোধগুলি সমস্ত প্রার্থীদের অনুমতি দেয়।",
         "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।"
       },
-      "selectModel": "মডেল নির্বাচন করুন"
+      "selectModel": "মডেল নির্বাচন করুন",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",

@@ -218,7 +218,15 @@
         "semantic-intent": "ఎంబెడింగ్‌ల ఉపయోగించి సెమాంటిక్ ఉద్దేశ్యం ద్వారా అభ్యర్థనను వర్గీకరిస్తుంది, ఆ ఉద్దేశ్యానికి మ్యాప్ చేసిన మోడల్‌లకు అభ్యర్థీ పూల్‌ను పరిమితం చేస్తుంది. నిశ్చితమైన ఉపసరాలు పూల్‌ను కఠినంగా ఫిల్టర్ చేస్తాయి; అస్పష్టమైన ఉపసరాలు టాప్-2 పూల్‌లను విలీనం చేస్తాయి; తెలియని అభ్యర్థనలు అన్ని అభ్యర్థులను పాస్ చేస్తాయి.",
         "model-preference": "క్లయింట్ నిర్దిష్ట మోడల్‌ను అభ్యర్థించినప్పుడు (routerly/ada కాకుండా), ఆ మోడల్‌కు కాన్ఫిగర్‌బుల్ బోనస్ స్కోర్‌ను అందిస్తుంది. ఎటువంటి ఆదరణ వ్యక్త చేయకపోతే, విధానం దూరంగా ఉంటుంది. జాబితాలో స్థానం ఇతర విధానాలకు వ్యతిరేకంగా ఆదరణ ఎంత బరువుకు నియంత్రిస్తుంది."
       },
-      "selectModel": "మోడల్‌ను ఎంచుకోండి"
+      "selectModel": "మోడల్‌ను ఎంచుకోండి",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",

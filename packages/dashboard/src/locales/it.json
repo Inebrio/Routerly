@@ -219,7 +219,15 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la politica non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre politiche."
       },
-      "selectModel": "Seleziona modello"
+      "selectModel": "Seleziona modello",
+      "context": {
+        "allowCompaction": "Consenti compattazione",
+        "allowCompactionHint": "Invece di escludere un modello con finestra di contesto troppo piccola, lascia che il Compactor riduca la richiesta. Ha effetto solo quando il Compactor del router è attivo.",
+        "feasibilityRatio": "Rapporto di fattibilità",
+        "compactScore": "Punteggio con compattazione",
+        "ratioInvalid": "Il rapporto di fattibilità deve essere maggiore di 1.",
+        "scoreInvalid": "Il punteggio di compattazione deve essere tra 0 e 1."
+      }
     },
     "securityRules": {
       "applyTo": "Applica a",
