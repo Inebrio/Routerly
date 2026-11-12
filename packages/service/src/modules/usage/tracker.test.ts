@@ -269,6 +269,15 @@ describe('trackUsage', () => {
     expect(record).not.toHaveProperty('optimizers')
   })
 
+  it('writes the compactor stat under `compactor` and omits it when absent (ROUT-729)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const stat = { modelId: 'm', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 6000, outcome: 'compacted', steps: [] }
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', compactor: stat as any })
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].compactor).toEqual(stat)
+    expect(mockAppendUsageRecord.mock.calls[1]![0]).not.toHaveProperty('compactor')
+  })
+
   it('stamps the experiment and variant that routed the call (T71)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({

@@ -83,6 +83,18 @@ export type {
   LlmLinguaCheckpoint,
 } from './types/optimizers.js';
 
+// Compactor contract (ROUT-729) — plain data
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
+export type {
+  CompactorMode,
+  CompactorPolicyId,
+  CompactorPolicyStep,
+  CompactorConfig,
+  CompactorPolicyMeta,
+  CompactorCallStat,
+  ContextPolicyConfig,
+} from './types/compactor.js';
+
 // Shipped preview conversations — plain data, no real prompt is ever recorded.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';

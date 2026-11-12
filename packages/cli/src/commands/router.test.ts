@@ -4135,3 +4135,185 @@ describe('router passthrough exception', () => {
     expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
   });
 });
+
+// ─── router compactor ────────────────────────────────────────────────────────
+
+describe('router compactor', () => {
+  const comp = {
+    mode: 'if-needed',
+    targetPercent: 70,
+    policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: false }],
+  };
+  let out: string[];
+  let err: string[];
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'compactor', ...args]);
+  const putBody = () => mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as Record<string, unknown>;
+
+  beforeEach(() => {
+    out = [];
+    err = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { err.push(a.join(' ')); });
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+  });
+  afterEach(() => exitSpy.mockRestore());
+
+  it('show --json prints the stored compactor', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: comp });
+  });
+
+  it('show --json prints compactor null when none is set', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: null });
+  });
+
+  it('show without a compactor prints the default line', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('Compactor not configured (mode never, context check on)');
+  });
+
+  it('show prints mode, target, classes and the ordered policies', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    await run('show', 'my-api');
+    const text = out.join('\n');
+    expect(text).toContain('if-needed');
+    expect(text).toContain('70%');
+    expect(text).toContain('lossless, recoverable');
+    expect(text.indexOf('clear-tool-results')).toBeLessThan(text.indexOf('condense'));
+    expect(text).toContain('keep=5');
+  });
+
+  it('set starts from mode never and no policies, then applies the options', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--classes', 'lossless,lossy', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
+    expect(putBody()).toEqual({
+      name: 'my-api', models: [],
+      compactor: {
+        mode: 'always', targetPercent: 60, allowedClasses: ['lossless', 'lossy'], contextCheck: false,
+        summaryModelId: 'openai/gpt-4o-mini',
+        policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
+      },
+    });
+  });
+
+  it('set merges onto the stored config: enable existing, disable adds, keep sets', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', 'condense', '--disable', 'truncate-oldest', '--keep', 'condense=2');
+    expect(putBody().compactor).toEqual({
+      mode: 'if-needed', targetPercent: 70,
+      policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: true, keep: 2 }, { id: 'truncate-oldest', enabled: false }],
+    });
+  });
+
+  it('set --order puts the listed ids first and keeps the rest in relative order', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--order', 'truncate-oldest,condense');
+    expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'condense', 'clear-tool-results']);
+  });
+
+  it('set --order can use a policy added by --enable in the same call', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', 'truncate-oldest', '--order', 'truncate-oldest');
+    expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'clear-tool-results', 'condense']);
+  });
+
+  it('set --json prints the stored compactor returned by the PUT', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, compactor: comp });
+    await run('set', 'my-api', '--mode', 'if-needed', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: comp });
+  });
+
+  it('set accepts --summary-model without llm-summary enabled (the API decides)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--summary-model', 'm1');
+    expect((putBody().compactor as { summaryModelId: string }).summaryModelId).toBe('m1');
+  });
+
+  it.each([
+    [['--mode', 'sometimes'], '--mode must be one of: never, if-needed, over-threshold, always'],
+    [['--target', '5'], '--target must be an integer from 10 to 100'],
+    [['--target', '101'], '--target must be an integer from 10 to 100'],
+    [['--target', 'abc'], '--target must be an integer from 10 to 100'],
+    [['--classes', 'lossless,heavy'], '--classes must be'],
+    [['--context-check', 'maybe'], '--context-check must be on or off'],
+    [['--enable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--disable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--order', 'condense,shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--order', 'condense,condense'], 'twice'],
+    [['--order', 'llm-summary'], 'not in the list'],
+    [['--keep', 'condense'], '--keep entries must look like'],
+    [['--keep', 'condense=-1'], '--keep entries must look like'],
+    [['--keep', 'condense=x'], '--keep entries must look like'],
+    [['--keep', 'llm-summary=2'], 'not in the list'],
+    [[], 'nothing to set'],
+  ])('set %j exits 1 with a message on stderr, without writing', async (args, msg) => {
+    mockApi.mockResolvedValue([{ ...baseRouter, compactor: comp }]);
+    await expect(run('set', 'my-api', ...args)).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain(msg);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(out).toEqual([]);
+  });
+
+  it('set exits 1 and prints the service message on 400', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new ApiError(400, 'Invalid compactor config: summaryModelId "x" is not a known model'));
+    await expect(run('set', 'my-api', '--summary-model', 'x', '--enable', 'llm-summary')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('not a known model');
+  });
+
+  it('set exits 1 on 403 with the API message on stderr and nothing on stdout', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden: Required permission: optimizers:manage'));
+    await expect(run('set', 'my-api', '--mode', 'always')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('optimizers:manage');
+    expect(out).toEqual([]);
+  });
+
+  it('clear PUTs compactor null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: null });
+    expect(out.join('\n')).toContain('cleared');
+  });
+
+  it('clear --json prints compactor null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: null });
+  });
+
+  it('clear exits 1 on 403', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    await expect(run('clear', 'my-api')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Forbidden');
+  });
+
+  it('exits 1 for an unknown router', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('show', 'nope')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('nope');
+  });
+});

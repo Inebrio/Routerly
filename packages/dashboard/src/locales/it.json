@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} in · {{out}} out · {{cached}} da cache",
       "tokenSub": "{{in}} in · {{out}} out",
       "cutByOptimizers": "{{value}} risparmiati dagli optimizer",
-      "fewerThanAlways": "{{value}} in meno rispetto a usare sempre {{model}}, stimato"
+      "fewerThanAlways": "{{value}} in meno rispetto a usare sempre {{model}}, stimato",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Scarica",
@@ -219,7 +220,15 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la politica non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre politiche."
       },
-      "selectModel": "Seleziona modello"
+      "selectModel": "Seleziona modello",
+      "context": {
+        "allowCompaction": "Consenti compattazione",
+        "allowCompactionHint": "Invece di escludere un modello con finestra di contesto troppo piccola, lascia che il Compactor riduca la richiesta. Ha effetto solo quando il Compactor del router è attivo.",
+        "feasibilityRatio": "Rapporto di fattibilità",
+        "compactScore": "Punteggio con compattazione",
+        "ratioInvalid": "Il rapporto di fattibilità deve essere maggiore di 1.",
+        "scoreInvalid": "Il punteggio di compattazione deve essere tra 0 e 1."
+      }
     },
     "securityRules": {
       "applyTo": "Applica a",
@@ -349,7 +358,8 @@
         "guardrails": "Guardrail",
         "pii": "PII",
         "optimizers": "Optimizer",
-        "routerOverhead": "Overhead del router"
+        "routerOverhead": "Overhead del router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routing AI",
@@ -424,7 +434,19 @@
       "bytes": "Byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Algoritmo di ranking",
-      "orchestratorRecap": "CLASSIFICA ORCHESTRATORE"
+      "orchestratorRecap": "CLASSIFICA ORCHESTRATORE",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -1269,7 +1291,8 @@
         "token": "Token",
         "users": "Utenti",
         "logs": "Utilizzo",
-        "test": "Test"
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Torna ai router",
       "backToRoutersTitle": "Torna ai router",
@@ -1336,6 +1359,16 @@
           "p95Latency": "Latenza p95",
           "errors": "Errori"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1696,7 +1729,8 @@
         "success": "Successo",
         "blocked": "Bloccato",
         "error": "Errore",
-        "resetButton": "Reimposta filtri"
+        "resetButton": "Reimposta filtri",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Costo totale",
@@ -1790,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Adatta la richiesta alla finestra di contesto del modello scelto a ogni tentativo. Gira dopo il routing, separato dagli optimizer.",
+      "noPermission": "Non hai il permesso di vedere il compactor.",
+      "off": "Compactor disattivato",
+      "offHint": "Le richieste sono inviate così come sono. Attivalo per compattare le richieste che non entrano nella finestra del modello scelto.",
+      "enable": "Attiva compactor",
+      "turnOff": "Disattiva",
+      "contextCheck": {
+        "label": "Controllo contesto",
+        "hint": "Salta un candidato la cui finestra non contiene la richiesta (nessuna chiamata al provider)"
+      },
+      "mode": "Quando compattare",
+      "modes": {
+        "never": "Mai",
+        "if-needed": "Solo se necessario",
+        "over-threshold": "Oltre il target",
+        "always": "Sempre"
+      },
+      "target": "Target (% della finestra del modello scelto)",
+      "summaryModel": "Modello per il riassunto",
+      "noSummaryModel": "Nessun modello",
+      "classes": "Classi di perdita consentite",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recuperabile",
+        "lossy": "Con perdita"
+      },
+      "policies": {
+        "title": "Policy",
+        "subtitle": "(dalla meno alla più distruttiva, si ferma sotto il target)",
+        "empty": "Nessuna policy. Aggiungine una sotto.",
+        "enableAria": "Abilita {{label}}",
+        "keep": "Mantieni ultimi",
+        "keepAuto": "auto",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
+        "remove": "Rimuovi {{label}}",
+        "add": "+ Aggiungi policy"
+      },
+      "save": "Salva",
+      "saving": "Salvataggio...",
+      "saved": "Salvato",
+      "errors": {
+        "loadFailed": "Impossibile caricare i modelli",
+        "saveFailed": "Errore nel salvataggio del compactor",
+        "targetRange": "Il target deve essere un intero da 10 a 100.",
+        "summaryModelRequired": "Scegli un modello per il riassunto: la policy LLM summary è attiva."
+      }
     }
   },
   "connections": {
@@ -2489,13 +2573,15 @@
         "completion": "Completamento",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Valutatore"
+        "judge": "Valutatore",
+        "compaction": "Compattazione"
       },
       "callerBadge": {
         "completion": "Completamento",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Valutatore"
+        "judge": "Valutatore",
+        "compaction": "compattazione"
       },
       "errors": {
         "loadFailedPrefix": "Impossibile caricare i dati di utilizzo:",
@@ -2565,7 +2651,8 @@
         "identity": "Identità",
         "tokensAndCost": "Token e costo",
         "performanceAndOutcome": "Performance ed esito",
-        "traceLog": "Log di traccia"
+        "traceLog": "Log di traccia",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID record",
@@ -2596,7 +2683,19 @@
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventi",
       "noTrace": "Nessuna traccia disponibile. I dati di traccia vengono catturati solo per le nuove chiamate.",
-      "routedByException": "Eccezione Passthrough"
+      "routedByException": "Eccezione Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2625,6 +2724,7 @@
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },

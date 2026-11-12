@@ -642,7 +642,10 @@ Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-li
 ```bash
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```
+
+The `context` policy accepts `allowCompaction` (boolean), `feasibilityRatio` (number greater than 1) and `compactScore` (number from 0 to 1); see [Compactor](../concepts/compactor.md#context-routing-policy-soft-mode). An invalid value is rejected on stderr with exit code 1, for example `Error: Invalid context policy config: feasibilityRatio: Too small: expected number to be >1`.
 
 #### `routerly router routing policy disable <router> <type>`
 
@@ -655,6 +658,63 @@ Reorder the policy stack. Provide a comma-separated list of types in the desired
 ```bash
 routerly router routing policy reorder my-api health,context,budget-remaining,llm,cheapest
 ```
+
+---
+
+### Compactor - `routerly router compactor`
+
+Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
+
+#### `routerly router compactor show <router>`
+
+Show the router's compactor. `--json` prints `{ "compactor": <config> }`, or `{ "compactor": null }` when none is set.
+
+```
+$ routerly router compactor show my-api
+
+Compactor — my-api
+  Mode:          over-threshold
+  Context check: on
+  Target:        70% of the context window
+  Classes:       lossless, recoverable, lossy
+  Policies:
+    1. on  clear-tool-results (recoverable) keep=5
+    2. on  condense (recoverable)
+    3. on  truncate-oldest (lossy)
+```
+
+Without a compactor: `Compactor not configured (mode never, context check on)`.
+
+#### `routerly router compactor set <router>`
+
+Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies. At least one option is required.
+
+| Option | Description |
+|--------|-------------|
+| `--mode <mode>` | `never`, `if-needed`, `over-threshold` or `always` |
+| `--target <percent>` | Percent of the model's context window to aim for, integer 10 to 100 (default 80) |
+| `--classes <list>` | Comma-separated policy classes allowed to run: `lossless`, `recoverable`, `lossy` (default `lossless,recoverable`) |
+| `--summary-model <id>` | Model used by the `llm-summary` policy |
+| `--context-check <on\|off>` | Skip an attempt whose model cannot hold the request (default `on`) |
+| `--enable <policy>` | Enable a policy, appended to the list if absent. Repeatable. Policies: `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest` |
+| `--disable <policy>` | Disable a policy, kept in the list. Repeatable |
+| `--order <ids>` | Run the listed policies first, in this order, comma-separated. Each must already be in the list |
+| `--keep <policy=n>` | Recent turns or results the policy leaves untouched, integer >= 0. Repeatable. The policy must already be in the list |
+| `--json` | Print the stored compactor as JSON |
+
+```bash
+routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
+routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
+routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+```
+
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+
+#### `routerly router compactor clear <router>`
+
+Removes the compactor. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`.
+
+`set` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
 
 ---
 
@@ -3072,7 +3132,7 @@ routerly report usage [options]
 | `--period <period>` | `daily`, `weekly`, `monthly` (default: `monthly`) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
-| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge` |
+| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--session-id <id>` | Filter by session ID |
 | `--end-user <id>` | Filter by end-user ID |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
@@ -3112,7 +3172,7 @@ routerly report calls [options]
 | `--limit <n>` | Number of records to return (default: 20) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
-| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge` |
+| `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
@@ -3186,6 +3246,11 @@ What the optimizers removed
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘
 
+What the compactor did
+Calls compacted: 37
+Tokens saved:    412,880 (estimated, before/after compaction)
+Summary cost:    $0.000000
+
 Costs are the observed tokens repriced, times are estimated from each model's own throughput in the period.
 ```
 
@@ -3193,6 +3258,7 @@ Reading the two tables:
 
 - **If everything had gone to one model** is a counterfactual, one row per enabled target model. `Saved` is positive when the routing came out cheaper than sending everything to that model and negative (red) when it did not, which is the expected shape for a cheap local model. `Would take` reads `no sample` when that model produced no output tokens in the period, so there is no throughput to estimate from, and `Time saved` then shows `-`. `Tokens saved` is an estimate from the ratio between tokenizer families, not a re-tokenization: Routerly does not retain prompts.
 - The lines under the table are the **summary**, the same figures the dashboard [Overview](../dashboard/overview.md#the-saving-cards) shows as cards. Each one is anchored on the costliest paid baseline, the worst case routing avoided, and names it. The second cost line repeats the comparison against the cheapest paid baseline, which is usually negative: sending everything to the cheapest model always costs less than routing, and costs quality. Free models are left out entirely: a saving measured against a local model that costs nothing says nothing about what routing avoided paying. Token savings are kept apart on purpose, what the optimizers really removed against what a different tokenizer would have counted.
+- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), and `Summary cost` is what the summary model calls cost. `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd }`, next to `optimizers`.
 - **What the optimizers removed** is measured on the calls as they were served, not repriced. It is printed only when at least one optimizer changed a call in the period, and stays empty for records written before 0.4.0, which carry no per-optimizer numbers. A non-zero `Rolled back` count is highlighted: those results were rejected by the safety gate, which means that optimizer's threshold is too aggressive for this traffic. Tune it with [`routerly optimizers config`](#routerly-optimizers-config).
 
 When nothing in the window can be compared, the command prints `No comparable calls for period: <period>` instead of a table of zeros. When the traffic belongs to routers with no enabled target model, the headline still prints and the counterfactual is replaced by `No target model to compare against.`

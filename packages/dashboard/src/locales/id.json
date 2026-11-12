@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} masuk · {{out}} keluar · {{cached}} dicache",
       "tokenSub": "{{in}} masuk · {{out}} keluar",
       "cutByOptimizers": "{{value}} dipotong oleh optimizer",
-      "fewerThanAlways": "{{value}} lebih sedikit dibanding selalu {{model}}, diperkirakan"
+      "fewerThanAlways": "{{value}} lebih sedikit dibanding selalu {{model}}, diperkirakan",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Diunduh",
@@ -219,7 +220,15 @@
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain."
       },
       "selectModel": "Pilih model",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -349,7 +358,8 @@
         "guardrails": "Penjaga",
         "pii": "PII",
         "optimizers": "Optimizer",
-        "routerOverhead": "Overhead router"
+        "routerOverhead": "Overhead router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routing AI",
@@ -424,7 +434,19 @@
       "bytes": "byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1269,7 +1291,8 @@
         "token": "Token",
         "users": "Pengguna",
         "logs": "Penggunaan",
-        "test": "Test"
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -1336,6 +1359,16 @@
           "p95Latency": "latensi p95",
           "errors": "Kesalahan"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1696,7 +1729,8 @@
         "success": "Sukses",
         "blocked": "Diblokir",
         "error": "Kesalahan",
-        "resetButton": "Reset filter"
+        "resetButton": "Reset filter",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Total Biaya",
@@ -1790,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -2565,7 +2649,8 @@
         "identity": "Identitas",
         "tokensAndCost": "Token & Biaya",
         "performanceAndOutcome": "Performa & Hasil",
-        "traceLog": "Jejak Log"
+        "traceLog": "Jejak Log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID Catatan",
@@ -2596,7 +2681,19 @@
       "eventCount": "{{count}} acara",
       "eventCount_other": "{{count}} acara",
       "noTrace": "Tidak ada jejak yang tersedia. Data jejak ditangkap untuk panggilan baru saja.",
-      "routedByException": "Pengecualian Passthrough"
+      "routedByException": "Pengecualian Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

@@ -171,6 +171,18 @@ export {
   llmLinguaCheckpoint,
 } from './types/optimizers.js';
 
+// Compactor contract (ROUT-729)
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
+export type {
+  CompactorMode,
+  CompactorPolicyId,
+  CompactorPolicyStep,
+  CompactorConfig,
+  CompactorPolicyMeta,
+  CompactorCallStat,
+  ContextPolicyConfig,
+} from './types/compactor.js';
+
 // Synthetic preview conversations. Routerly never records real prompts, so these
 // are the only sample material the dashboard and the CLI offer.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';

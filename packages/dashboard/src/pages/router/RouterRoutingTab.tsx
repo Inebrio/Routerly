@@ -11,6 +11,7 @@ import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
+import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
 
@@ -253,6 +254,12 @@ export function RouterRoutingTab() {
 
     if (!profileAssigned && callConfigError(callConfig)) {
       setErr(t(callConfigError(callConfig)!, { min: 16, max: 1000000 }));
+      return;
+    }
+
+    const policyErr = profileAssigned ? undefined : policiesConfigError(policies);
+    if (policyErr) {
+      setErr(t(policyErr));
       return;
     }
 

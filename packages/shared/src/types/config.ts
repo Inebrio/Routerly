@@ -1,6 +1,7 @@
 // ─── Config types ────────────────────────────────────────────────────────────
 
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
+import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
 
 export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
@@ -768,6 +769,8 @@ export interface RouterConfig {
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
   optimizers?: OptimizerConfig;
+  /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
+  compactor?: CompactorConfig;
   /**
    * Capture prompts and model answers in this router's traces. Off by default:
    * a trace carries metadata only (models, scores, tokens, cost, latency).
@@ -1365,18 +1368,18 @@ export interface TraceEntry {
 
 export type CallOutcome = 'success' | 'error' | 'budget_exceeded' | 'timeout' | 'blocked';
 
-export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge'] as const;
+export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction'] as const;
 
 export type CallType = (typeof CALL_TYPES)[number];
 
 /**
- * True for a call the client actually asked for. Routing, guardrail and judge
+ * True for a call the client actually asked for. Routing, guardrail, judge and compaction
  * calls are Routerly's own overhead: every "what did the client spend" figure
  * excludes them. Records written before `callType` existed carry none, and back
  * then everything tracked was a completion.
  */
 export function isCompletionCall(callType?: CallType): boolean {
-  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge';
+  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction';
 }
 
 /**
@@ -1449,6 +1452,8 @@ export interface UsageRecord {
    * the prompt are listed, so the field is absent on the vast majority of records.
    */
   optimizers?: OptimizerCallStat[];
+  /** What the compactor did to this attempt (context check and compaction). Absent on passthrough and on records written before the compactor. */
+  compactor?: CompactorCallStat;
   /** Experiment the call was routed by, when the client used an experiment token (T70). */
   experimentId?: string;
   /** Variant of that experiment the rotation picked. Always set together with `experimentId`. */

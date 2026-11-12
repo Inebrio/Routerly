@@ -3018,6 +3018,24 @@ describe('GET /api/usage', () => {
       expect(b.savings.baselines.map((x: any) => x.modelId)).toEqual(['cheap', 'expensive'])
     })
 
+    it('always carries a compactor block, zeros when nothing was compacted', async () => {
+      const b = await get('savings=1')
+      expect(b.savings.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0 })
+    })
+
+    it('reports compactor calls, tokens saved and summary cost, apart from the optimizers', async () => {
+      const compactor = { modelId: 'cheap', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted', steps: [] }
+      const b = await get('savings=1', {
+        records: [
+          { ...records[0], compactor },
+          { id: 'u3', timestamp: now, routerId: 'p1', modelId: 'cheap', inputTokens: 500, outputTokens: 50, cost: 0.0007, outcome: 'success', callType: 'compaction', latencyMs: 300 },
+        ],
+      })
+      expect(b.savings.compactor).toEqual({ calls: 1, tokensSaved: 4000, summaryCostUsd: 0.0007 })
+      expect(b.savings.comparedCalls).toBe(1) // the summary call is Routerly overhead, not client workload
+      expect(b.savings.optimizers).toEqual([])
+    })
+
     it('requires report:read like the rest of the route', async () => {
       mockVerifyToken.mockReturnValue({ sub: 'noperm-id' } as any)
       mockReadConfig.mockImplementation(async (t: string) => {
@@ -14602,6 +14620,191 @@ describe('Optimizers API', () => {
     await app.close()
     expect(res.statusCode).toBe(201)
     expect((res.json() as Record<string, unknown>)['optimizers']).toEqual(optimizersBody)
+  })
+
+  // ── Context policy soft-mode config (ROUT-757) ──
+  const putPolicies = (app: Awaited<ReturnType<typeof buildApp>>, config: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+  })
+
+  it('PUT /api/routers/:id accepts a valid context policy config (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const cfg = { allowCompaction: true, feasibilityRatio: 2.5, compactScore: 0.5 }
+    const res = await putPolicies(app, cfg)
+    const edge = await putPolicies(app, { compactScore: 0 })
+    const none = await putPolicies(app, undefined)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(edge.statusCode).toBe(200)
+    expect(none.statusCode).toBe(200)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', policies: [{ type: 'context', enabled: true, config: cfg }] }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id returns 403 for policies without router:write', async () => {
+    const roRole = { id: 'ro', name: 'RO', permissions: ['router:read'] }
+    const roUser = { id: 'ro-id', email: 'ro@x.com', passwordHash: '$2b$12$h', roleId: 'ro', routerIds: [] }
+    authAs(roUser, [roRole])
+    const app = await buildApp()
+    const res = await putPolicies(app, { allowCompaction: true })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid context policy config', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { feasibilityRatio: 1 }, { feasibilityRatio: 0.5 }, { feasibilityRatio: '2' },
+      { compactScore: 1.5 }, { compactScore: -0.1 },
+      { allowCompaction: 'yes' }, { allowCompaction: 1 },
+      'nope',
+    ]
+    for (const cfg of bad) {
+      const res = await putPolicies(app, cfg)
+      expect(res.statusCode).toBe(400)
+      expect((res.json() as { error: string }).error).toContain('Invalid context policy config')
+    }
+    await app.close()
+  })
+
+  it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = (config: unknown) => app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+    })
+    const ok = await post({ allowCompaction: true, feasibilityRatio: 3 })
+    const bad = await post({ feasibilityRatio: 1 })
+    await app.close()
+    expect(ok.statusCode).toBe(201)
+    expect(bad.statusCode).toBe(400)
+  })
+
+  // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
+  const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
+  const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], compactor }),
+  })
+
+  it('PUT /api/routers/:id persists compactor with optimizers:manage (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', compactor: compactorBody }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id keeps the stored compactor when the field is absent, clears it on null', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, compactor: compactorBody }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const keep = await app.inject({
+      method: 'PUT', url: '/api/routers/p1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [] }),
+    })
+    const clear = await putCompactor(app, null)
+    await app.close()
+    expect(keep.statusCode).toBe(200)
+    expect((keep.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(clear.statusCode).toBe(200)
+    expect((clear.json() as Record<string, unknown>)['compactor']).toBeUndefined()
+  })
+
+  it('PUT /api/routers/:id returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid compactor body', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { ...compactorBody, mode: 'sometimes' },
+      { ...compactorBody, targetPercent: 5 },
+      { ...compactorBody, allowedClasses: ['nuclear'] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true }, { id: 'condense', enabled: false }] },
+      { ...compactorBody, policies: [{ id: 'nope', enabled: true }] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true, keep: -1 }] },
+    ]
+    for (const body of bad) expect((await putCompactor(app, body)).statusCode).toBe(400)
+    await app.close()
+  })
+
+  it('PUT /api/routers/:id returns 400 when llm-summary is enabled without a known summaryModelId', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const policies = [{ id: 'llm-summary', enabled: true }]
+    const missing = await putCompactor(app, { ...compactorBody, policies })
+    const unknown = await putCompactor(app, { ...compactorBody, policies, summaryModelId: 'ghost-model' })
+    // A disabled llm-summary does not need a model.
+    const disabled = await putCompactor(app, { ...compactorBody, policies: [{ id: 'llm-summary', enabled: false }] })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(unknown.statusCode).toBe(400)
+    expect((unknown.json() as { error: string }).error).toContain('ghost-model')
+    expect(disabled.statusCode).toBe(200)
+  })
+
+  it('POST /api/routers persists compactor with optimizers:manage (201)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+  })
+
+  it('POST /api/routers returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(403)
   })
 
   it('GET /api/optimizers lists installed optimizers with optimizers:read (200)', async () => {
