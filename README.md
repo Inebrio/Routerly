@@ -157,7 +157,6 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 - No SSO: dashboard users are local accounts.
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing is one-way: scrubbed values are not restored in the response.
-- The `fallbackStrategy` setting is stored but not applied to retries; on error the next candidate is tried.
 - No published measure of the latency Routerly adds.
 - The JSON audit log keeps 10,000 entries or 90 days.
 - No proof of high-availability deployments: one instance, JSON files.

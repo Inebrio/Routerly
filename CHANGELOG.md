@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Added
 
+- **Routing profiles: fallback strategy now drives retries.** The proxy retry loop reads the profile's `fallbackStrategy` on both lanes: `next-best` (default) moves to the next candidate, `retry-after-cooldown` waits 2 s and retries the same model (max 2 retries per request, skipped for models on health cooldown and for deterministic 4xx), `abort` returns the provider error at the first failure. Built-in Fast now behaves as declared. The field is editable again in the dashboard (with an abort warning) and with `routerly profiles create|update --fallback-strategy`; `profiles show|list` print it. Each decision is a `router:fallback` trace entry; no wire-format change (ROUT-682).
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
 - **Models API: `verifiedCapabilities` and `verifiedAt`.** `GET /api/models` entries of checked models now also carry `verifiedCapabilities` and `verifiedAt`, flat aliases of `conformance.verified` and `conformance.verifiedAt`; `conformance` is unchanged (ROUT-723).
 
