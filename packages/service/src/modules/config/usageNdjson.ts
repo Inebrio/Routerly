@@ -12,6 +12,18 @@ export const LOCK_RETRIES = { retries: 10, minTimeout: 50, maxTimeout: 500 };
 
 let tmpCounter = 0;
 
+// In-process FIFO for every operation that takes the usage lock. Without it N
+// concurrent requests all poll the file lock and the ones that outlast the
+// retry budget reject with ELOCKED; queued here only one waiter at a time
+// competes for the file lock (which still guards against other processes).
+// ponytail: unbounded in-memory queue; a bounded buffer if usage writes ever stall for long.
+let lockQueue: Promise<unknown> = Promise.resolve();
+function serialized<T>(fn: () => Promise<T>): Promise<T> {
+  const run = lockQueue.then(fn, fn);
+  lockQueue = run.catch(() => {});
+  return run;
+}
+
 function isNodeError(err: unknown): err is NodeJS.ErrnoException {
   return err instanceof Error && 'code' in err;
 }
@@ -193,7 +205,11 @@ async function publishUsageNdjson(filePath: string, records: UsageRecord[]): Pro
  * for the occasional full-rewrite callers (the retention
  * sweep), never the per-request append path.
  */
-export async function writeUsageNdjson(records: UsageRecord[]): Promise<void> {
+export function writeUsageNdjson(records: UsageRecord[]): Promise<void> {
+  return serialized(() => writeUsageNdjsonLocked(records));
+}
+
+async function writeUsageNdjsonLocked(records: UsageRecord[]): Promise<void> {
   const filePath = CONFIG_PATHS.usage;
   await ensureFileExists(filePath);
   let release: (() => Promise<void>) | undefined;
@@ -210,8 +226,12 @@ export async function writeUsageNdjson(records: UsageRecord[]): Promise<void> {
  * whole point of the NDJSON switch (AC2): each write's cost does not grow
  * with the total history size.
  */
-export async function appendUsageRecordsNdjson(records: UsageRecord[]): Promise<void> {
-  if (records.length === 0) return;
+export function appendUsageRecordsNdjson(records: UsageRecord[]): Promise<void> {
+  if (records.length === 0) return Promise.resolve();
+  return serialized(() => appendUsageRecordsLocked(records));
+}
+
+async function appendUsageRecordsLocked(records: UsageRecord[]): Promise<void> {
   const filePath = CONFIG_PATHS.usage;
   await ensureFileExists(filePath);
   const lines = records.map((r) => JSON.stringify(r)).join('\n') + '\n';
@@ -238,8 +258,12 @@ export async function appendUsageRecordsNdjson(records: UsageRecord[]): Promise<
  *
  * Returns the number of records removed.
  */
-export async function applyUsageRetention(policy: UsageRetentionConfig): Promise<number> {
-  if (!policy.maxAgeDays && !policy.maxSizeMb) return 0;
+export function applyUsageRetention(policy: UsageRetentionConfig): Promise<number> {
+  if (!policy.maxAgeDays && !policy.maxSizeMb) return Promise.resolve(0);
+  return serialized(() => applyUsageRetentionLocked(policy));
+}
+
+async function applyUsageRetentionLocked(policy: UsageRetentionConfig): Promise<number> {
   const filePath = CONFIG_PATHS.usage;
   await ensureFileExists(filePath);
   let release: (() => Promise<void>) | undefined;

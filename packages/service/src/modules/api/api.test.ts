@@ -59,6 +59,7 @@ vi.mock('../optimizers/llmlingua2/model.js', () => ({
     { key: 'bert-multilingual-q8', label: 'BERT multilingual, quantized', repo: 'test/model', dtype: 'q8', sizeMb: 182, license: 'x', note: 'y', state: 'absent' },
   ]),
   isRuntimeInstalled: vi.fn(() => true),
+  runtimeProblem: vi.fn(() => null),
   startDownload: vi.fn(() => ({ ok: true })),
 }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
@@ -14784,14 +14785,19 @@ describe('Optimizers API', () => {
 
   it('refuses a download when the optional runtime is missing (409)', async () => {
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(false)
+    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue('onnxruntime-node cannot be loaded on this host (ERR_DLOPEN_FAILED)')
     authAs(adminUser)
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/optimizers/llmlingua2/model', headers: adminAuthHeaders(),
     })
+    const info = await app.inject({ method: 'GET', url: '/api/optimizers/llmlingua2/model', headers: adminAuthHeaders() })
     await app.close()
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(true)
+    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue(null)
     expect(res.statusCode).toBe(409)
+    expect(res.json().error).toContain('ERR_DLOPEN_FAILED')
+    expect(info.json()).toMatchObject({ runtimeInstalled: false, runtimeError: expect.stringContaining('ERR_DLOPEN_FAILED') })
   })
 
   it('refuses a download request without optimizers:manage (403)', async () => {
@@ -15037,6 +15043,27 @@ describe('POST /api/models/:id/conformance', () => {
     expect(body.cases.find((c: { id: string }) => c.id === 'tool-call').status).toBe('skip')
     const stored = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1] as Array<{ id: string; conformance: { status: string } }>
     expect(stored[0]!.conformance.status).toBe(body.status)
+  })
+
+  it('GET /api/models exposes verifiedCapabilities and verifiedAt from the stored run (ROUT-723)', async () => {
+    setupAdminAuth()
+    const conformance = { verifiedAt: '2026-11-01T10:00:00.000Z', status: 'limited', verified: { streaming: true, functionCalling: false }, cases: [] }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return [{ ...instance, conformance }, { ...instance, id: 'inst-conf-2' }]
+      if (t === 'connections') return [connection]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+    await app.close()
+    const [verified, never] = res.json()
+    expect(verified.verifiedCapabilities).toEqual({ streaming: true, functionCalling: false })
+    expect(verified.verifiedAt).toBe('2026-11-01T10:00:00.000Z')
+    expect(verified.conformance.status).toBe('limited')
+    expect(never.verifiedCapabilities).toBeUndefined()
+    expect(never.verifiedAt).toBeUndefined()
   })
 
   it('404 for an unknown model', async () => {

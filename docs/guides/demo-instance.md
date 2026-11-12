@@ -9,12 +9,12 @@ Checklist to get a Routerly instance ready to present: real models, ready-made r
 
 ## 1. Models
 
-Add three or more real models with valid provider keys (for example `openai/gpt-4.1-nano`, `anthropic/claude-haiku-4-5`, `gemini/gemini-3.5-flash`) and set their prices, otherwise Usage shows a cost of `$0.0000`:
+Add three or more real models with valid provider keys (for example `openai/gpt-5-nano`, `anthropic/claude-haiku-4-5`, `gemini/gemini-3.5-flash`) and set their prices, otherwise Usage shows a cost of `$0.0000`:
 
 ```bash
-curl -X PUT "$URL/api/models/openai%2Fgpt-4.1-nano" \
+curl -X PUT "$URL/api/models/openai%2Fgpt-5-nano" \
   -H "authorization: Bearer $ADMIN_JWT" -H 'content-type: application/json' \
-  -d '{"provider":"openai","inputPerMillion":0.1,"outputPerMillion":0.4}'
+  -d '{"provider":"openai","inputPerMillion":0.05,"outputPerMillion":0.4}'
 ```
 
 ## 2. Routers
@@ -22,7 +22,7 @@ curl -X PUT "$URL/api/models/openai%2Fgpt-4.1-nano" \
 ```bash
 # standard router with the three models
 curl -X POST "$URL/api/routers" -H "authorization: Bearer $ADMIN_JWT" -H 'content-type: application/json' \
-  -d '{"name":"demo-default","models":[{"modelId":"openai/gpt-4.1-nano"},{"modelId":"anthropic/claude-haiku-4-5"},{"modelId":"gemini/gemini-3.5-flash"}]}'
+  -d '{"name":"demo-default","models":[{"modelId":"openai/gpt-5-nano"},{"modelId":"anthropic/claude-haiku-4-5"},{"modelId":"gemini/gemini-3.5-flash"}]}'
 # passthrough router
 curl -X POST "$URL/api/routers" -H "authorization: Bearer $ADMIN_JWT" -H 'content-type: application/json' \
   -d '{"name":"demo-passthrough","kind":"passthrough","models":[]}'

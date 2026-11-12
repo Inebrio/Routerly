@@ -295,3 +295,17 @@ describe('ROUT-740 — incremental in-memory read', () => {
     expect((performance.now() - t0) / 20).toBeLessThan(5);
   });
 });
+
+describe('concurrent appends', () => {
+  it('keeps every record with no ELOCKED when appends exceed the lock retry budget', async () => {
+    const lockfile = (await import('proper-lockfile')).default;
+    const ids = Array.from({ length: 200 }, (_, i) => `c${i}`);
+    // An external holder keeps the file lock for a while: without the in-process queue
+    // 200 pollers would exhaust the retries and reject.
+    await fsPromises.writeFile(pathState.usage, '', { flag: 'a' });
+    const release = await lockfile.lock(pathState.usage);
+    setTimeout(() => void release(), 300);
+    await Promise.all(ids.map((id) => appendUsageRecordsNdjson([makeRecord(id)])));
+    expect((await readUsageNdjson()).map((r) => r.id).sort()).toEqual([...ids].sort());
+  });
+});
