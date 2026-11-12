@@ -26,7 +26,7 @@ The installer defaults to the **`current`** channel — the latest production-re
 curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --channel latest
 
 # Pin to a specific version
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.5.4
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.1
 ```
 
 After the installer finishes, the service is already running (unless you passed `--no-daemon`). Check it with:
