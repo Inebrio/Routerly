@@ -13,6 +13,7 @@ import {
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
 import { makeApiTokenCommand } from './api-token.js';
+import { ask } from '../prompt.js';
 
 interface LoginResponse {
   token: string;
@@ -80,8 +81,7 @@ Examples:
 
       // Prompt for missing credentials
       if (!email || !password) {
-        const { default: inquirer } = await import('inquirer');
-        const answers = await inquirer.prompt([
+        const answers = await ask([
           ...(!email ? [{ type: 'input', name: 'email', message: 'Email:' }] : []),
           ...(!password ? [{ type: 'password', name: 'password', message: 'Password:', mask: '*' }] : []),
         ]);
@@ -96,8 +96,7 @@ Examples:
         // Handle 2FA challenge (service returns HTTP 202 with requiresTotp: true)
         if (res.requiresTotp) {
           console.log(chalk.yellow('Two-factor authentication required.'));
-          const { default: inq } = await import('inquirer');
-          const { totpCode } = await inq.prompt([{
+          const { totpCode } = await ask([{
             type: 'input',
             name: 'totpCode',
             message: 'Enter your 6-digit authenticator code (or backup code):',
@@ -112,7 +111,6 @@ Examples:
           if (payload.exp) expiresAt = payload.exp;
         } catch { /* keep default */ }
 
-        const { default: inquirer } = await import('inquirer');
         const accounts = await listAccounts();
         const existing = new Set(accounts.map(a => a.alias));
 
@@ -131,7 +129,7 @@ Examples:
 
         // Step 1: check if this email is already in use (regardless of --alias)
         if (sameEmail) {
-          const { action } = await inquirer.prompt([{
+          const { action } = await ask([{
             type: 'select',
             name: 'action',
             message: `Email "${email}" is already saved as account "${sameEmail.alias}". What do you want to do?`,
@@ -155,7 +153,7 @@ Examples:
         } else if (opts.alias) {
           // New email, --alias provided: check alias conflict
           if (existing.has(opts.alias)) {
-            const { action } = await inquirer.prompt([{
+            const { action } = await ask([{
               type: 'select',
               name: 'action',
               message: `Alias "${opts.alias}" is already in use. What do you want to do?`,
