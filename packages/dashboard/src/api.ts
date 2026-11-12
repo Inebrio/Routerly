@@ -1,4 +1,4 @@
-import type { CompactorConfig, CallType, ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 
 const BASE = '/api';
@@ -558,6 +558,8 @@ export interface UsageRecord {
   routedBy?: 'exception';
   /** Call configuration decision applied to this call (absent when none). */
   callConfig?: AppliedCallConfig;
+  /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
+  compactor?: CompactorCallStat;
 }
 
 import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';

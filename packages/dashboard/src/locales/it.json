@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} in · {{out}} out · {{cached}} da cache",
       "tokenSub": "{{in}} in · {{out}} out",
       "cutByOptimizers": "{{value}} risparmiati dagli optimizer",
-      "fewerThanAlways": "{{value}} in meno rispetto a usare sempre {{model}}, stimato"
+      "fewerThanAlways": "{{value}} in meno rispetto a usare sempre {{model}}, stimato",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Scarica",
@@ -357,7 +358,8 @@
         "guardrails": "Guardrail",
         "pii": "PII",
         "optimizers": "Optimizer",
-        "routerOverhead": "Overhead del router"
+        "routerOverhead": "Overhead del router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routing AI",
@@ -432,7 +434,19 @@
       "bytes": "Byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Algoritmo di ranking",
-      "orchestratorRecap": "CLASSIFICA ORCHESTRATORE"
+      "orchestratorRecap": "CLASSIFICA ORCHESTRATORE",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -1344,6 +1358,16 @@
           "p95Latency": "Latenza p95",
           "errors": "Errori"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1702,7 +1726,8 @@
         "success": "Successo",
         "blocked": "Bloccato",
         "error": "Errore",
-        "resetButton": "Reimposta filtri"
+        "resetButton": "Reimposta filtri",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Costo totale",
@@ -2574,7 +2599,8 @@
         "identity": "Identità",
         "tokensAndCost": "Token e costo",
         "performanceAndOutcome": "Performance ed esito",
-        "traceLog": "Log di traccia"
+        "traceLog": "Log di traccia",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID record",
@@ -2605,7 +2631,19 @@
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventi",
       "noTrace": "Nessuna traccia disponibile. I dati di traccia vengono catturati solo per le nuove chiamate.",
-      "routedByException": "Eccezione Passthrough"
+      "routedByException": "Eccezione Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

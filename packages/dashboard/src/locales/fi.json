@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} sisään · {{out}} ulos · {{cached}} välimuistista",
       "tokenSub": "{{in}} sisään · {{out}} ulos",
       "cutByOptimizers": "{{value}} vähennetty optimoijilla",
-      "fewerThanAlways": "{{value}} vähemmän kuin aina {{model}}, arvioitu"
+      "fewerThanAlways": "{{value}} vähemmän kuin aina {{model}}, arvioitu",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Latautunut",
@@ -356,7 +357,8 @@
         "guardrails": "Suojakaiteet",
         "pii": "PII",
         "optimizers": "Optimoijat",
-        "routerOverhead": "Reitittimen lisäkuormitus"
+        "routerOverhead": "Reitittimen lisäkuormitus",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI-reititys",
@@ -431,7 +433,19 @@
       "bytes": "tavut",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95-vasteaika",
           "errors": "Virheet"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Onnistui",
         "blocked": "Estetty",
         "error": "Virhe",
-        "resetButton": "Nollaa suodattimet"
+        "resetButton": "Nollaa suodattimet",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Kokonaiskustannus",
@@ -2569,7 +2594,8 @@
         "identity": "Tunnistetiedot",
         "tokensAndCost": "Tokenit ja kustannus",
         "performanceAndOutcome": "Suorituskyky ja tulos",
-        "traceLog": "Jäljitysloki"
+        "traceLog": "Jäljitysloki",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Tietueen ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} tapahtuma",
       "eventCount_other": "{{count}} tapahtumaa",
       "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
-      "routedByException": "Passthrough-poikkeus"
+      "routedByException": "Passthrough-poikkeus",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

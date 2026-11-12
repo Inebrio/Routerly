@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ورودی · {{out}} خروجی · {{cached}} کش‌شده",
       "tokenSub": "{{in}} ورودی · {{out}} خروجی",
       "cutByOptimizers": "{{value}} توسط بهینه‌سازها حذف شد",
-      "fewerThanAlways": "{{value}} کمتر از همیشه {{model}}، تخمینی"
+      "fewerThanAlways": "{{value}} کمتر از همیشه {{model}}، تخمینی",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "بارگیری‌شده",
@@ -356,7 +357,8 @@
         "guardrails": "محافظ‌ها",
         "pii": "اطلاعات شخصی",
         "optimizers": "بهینه‌سازها",
-        "routerOverhead": "سربار روتر"
+        "routerOverhead": "سربار روتر",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "مسیریابی هوش مصنوعی",
@@ -431,7 +433,19 @@
       "bytes": "بایت",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "تأخیر p95",
           "errors": "خطاها"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "موفق",
         "blocked": "مسدود",
         "error": "خطا",
-        "resetButton": "بازنشانی فیلترها"
+        "resetButton": "بازنشانی فیلترها",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "هزینه کل",
@@ -2569,7 +2594,8 @@
         "identity": "هویت",
         "tokensAndCost": "توکن‌ها و هزینه",
         "performanceAndOutcome": "عملکرد و نتیجه",
-        "traceLog": "گزارش ردیابی"
+        "traceLog": "گزارش ردیابی",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "شناسه رکورد",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} رویداد",
       "eventCount_other": "{{count}} رویداد",
       "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
-      "routedByException": "استثنای Passthrough"
+      "routedByException": "استثنای Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

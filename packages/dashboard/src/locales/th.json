@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ใน · {{out}} ออก · {{cached}} แคช",
       "tokenSub": "{{in}} ใน · {{out}} ออก",
       "cutByOptimizers": "{{value}} ตัดโดยตัวปรับปรุง",
-      "fewerThanAlways": "{{value}} น้อยกว่าการใช้ {{model}} เสมอ โดยประมาณ"
+      "fewerThanAlways": "{{value}} น้อยกว่าการใช้ {{model}} เสมอ โดยประมาณ",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ดาวน์โหลดแล้ว",
@@ -356,7 +357,8 @@
         "guardrails": "ป้องกันเนื้อหา",
         "pii": "PII",
         "optimizers": "ตัวปรับปรุง",
-        "routerOverhead": "โครงส่วนค่าใช้จ่าย"
+        "routerOverhead": "โครงส่วนค่าใช้จ่าย",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "การกำหนดเส้นทาง AI",
@@ -431,7 +433,19 @@
       "bytes": "ไบต์",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 ความล่าช้า",
           "errors": "ข้อผิดพลาด"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "สำเร็จ",
         "blocked": "ถูกบล็อก",
         "error": "ข้อผิดพลาด",
-        "resetButton": "รีเซ็ตตัวกรอง"
+        "resetButton": "รีเซ็ตตัวกรอง",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "ต้นทุนรวม",
@@ -2569,7 +2594,8 @@
         "identity": "ข้อมูลประจำตัว",
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
-        "traceLog": "บันทึกการติดตาม"
+        "traceLog": "บันทึกการติดตาม",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "เรกคอร์ด ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} เหตุการณ์",
       "eventCount_other": "{{count}} เหตุการณ์",
       "noTrace": "ไม่มีการติดตามที่มี ข้อมูลการติดตามจะถูกจับสำหรับการโทรใหม่เท่านั้น",
-      "routedByException": "ข้อยกเว้น Passthrough"
+      "routedByException": "ข้อยกเว้น Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

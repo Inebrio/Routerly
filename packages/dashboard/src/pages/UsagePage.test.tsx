@@ -1830,6 +1830,12 @@ describe('UsagePage — savings (T209)', () => {
     expect(screen.getByText('1.2k cut by optimizers')).toBeTruthy();
   });
 
+  it('adds the compactor tokens to the tokens card, apart from the optimizers', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: { ...SAVINGS, compactor: { calls: 2, tokensSaved: 3400, summaryCostUsd: 0 } } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('1.2k cut by optimizers · 3.4k cut by the compactor')).toBeTruthy());
+  });
+
   it('sums the per-model tokens into one compact card', async () => {
     // The summary ships no token totals, so the card adds up the same per-model
     // breakdown the table below it renders.

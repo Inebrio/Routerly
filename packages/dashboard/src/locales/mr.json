@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} इन · {{out}} आउट · {{cached}} कैश किया गया",
       "tokenSub": "{{in}} इन · {{out}} आउट",
       "cutByOptimizers": "{{value}} ऑप्टिमाइज़र द्वारा काट दिया गया",
-      "fewerThanAlways": "हमेशा {{model}} की तुलना में {{value}} कम, अनुमानित"
+      "fewerThanAlways": "हमेशा {{model}} की तुलना में {{value}} कम, अनुमानित",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Downloaded",
@@ -356,7 +357,8 @@
         "guardrails": "Guardrails",
         "pii": "PII",
         "optimizers": "Optimizers",
-        "routerOverhead": "Router overhead"
+        "routerOverhead": "Router overhead",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI मार्गनिर्देशन",
@@ -431,7 +433,19 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 विलंब",
           "errors": "Errors"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Success",
         "blocked": "Blocked",
         "error": "Error",
-        "resetButton": "फिल्टर रिसेट करा"
+        "resetButton": "फिल्टर रिसेट करा",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "एकूण खर्च",
@@ -2569,7 +2594,8 @@
         "identity": "Identity",
         "tokensAndCost": "टोकन्स आणि खर्च",
         "performanceAndOutcome": "कार्यक्षमता आणि परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रेकॉर्ड ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} event",
       "eventCount_other": "{{count}} events",
       "noTrace": "कोणतेही ट्रेस उपलब्ध नाही. ट्रेस डेटा फक्त नवीन कॉल्ससाठी कॅप्चर केला जातो।",
-      "routedByException": "Passthrough अपवाद"
+      "routedByException": "Passthrough अपवाद",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

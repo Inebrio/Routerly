@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} vstup · {{out}} výstup · {{cached}} v cache",
       "tokenSub": "{{in}} vstup · {{out}} výstup",
       "cutByOptimizers": "{{value}} znížené optimalizátormi",
-      "fewerThanAlways": "{{value}} menej ako vždy {{model}}, odhadované"
+      "fewerThanAlways": "{{value}} menej ako vždy {{model}}, odhadované",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Stiahnuté",
@@ -356,7 +357,8 @@
         "guardrails": "Chránidlá",
         "pii": "PII",
         "optimizers": "Optimalizátory",
-        "routerOverhead": "Režie smerovaciho modulu"
+        "routerOverhead": "Režie smerovaciho modulu",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Smerovanie AI",
@@ -431,7 +433,19 @@
       "bytes": "bajty",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 latencie",
           "errors": "Chyby"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Úspech",
         "blocked": "Zablokované",
         "error": "Chyba",
-        "resetButton": "Resetovať filtre"
+        "resetButton": "Resetovať filtre",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Celkové náklady",
@@ -2569,7 +2594,8 @@
         "identity": "Identita",
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledok",
-        "traceLog": "Stopa záznam"
+        "traceLog": "Stopa záznam",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} udalosť",
       "eventCount_other": "{{count}} udalostí",
       "noTrace": "Žiadna stopa nie je dostupná. Údaje stopy sú zachytené len pre nové volania.",
-      "routedByException": "Výnimka Passthrough"
+      "routedByException": "Výnimka Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

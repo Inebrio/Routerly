@@ -18,7 +18,7 @@ The top row shows aggregated totals for the selected filter set:
 | Card | Description |
 |------|-------------|
 | **Total Cost** | USD cost of all successful calls in the period. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
-| **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line; otherwise it is the estimated difference against always using the comparison model. |
+| **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total Calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion Calls** | Main model inference calls, with their total cost |
 | **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost |
@@ -61,7 +61,7 @@ change, not every two seconds.
 | **Router** | Filter to a specific router |
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
-| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, or an experiment judge |
+| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, or the compactor (`Compaction`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
@@ -138,7 +138,7 @@ many records the active filters kept out of the period's total.
 | Router | The router the request belonged to, with the token the call came in on underneath it |
 | Model | Provider model used |
 | Type | What the call asked for: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
-| Caller | Who made the call: `completion` (the client), `router`, `guardrail`, or `judge` |
+| Caller | Who made the call: `completion` (the client), `router`, `guardrail`, `judge`, or `compaction` |
 | In / Out | Input and output token counts |
 | Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001` |
 | Latency | Total response time |
@@ -174,6 +174,8 @@ A call diverted by a [passthrough exception](../concepts/architecture.md#passthr
 The trace view reads on two levels: a **summary card** at the top of the page,
 and the **trace log** below it.
 
+A call the compactor touched also gets a **Compactor** card between the Identity cards and the trace log: outcome, model, context window, target, tokens before and after, a table of the steps it ran (with their outcome and whether the result came from cache) and, when a summary was made, the summary model and its cost. The card is absent on passthrough calls and on records written before the compactor existed.
+
 #### Summary
 
 The card is built from the `trace:recap` entry the service writes when the
@@ -186,6 +188,7 @@ request finishes, so it never disagrees with the log below it. It carries:
 | Guardrails | Rules configured, triggered, skipped, injected, and the rule that blocked the request |
 | PII | How many entities were redacted on the request and on the response |
 | Optimizers | Steps run, applied, rolled back, and tokens saved |
+| Compactor | Shown only when the compactor ran: outcome of the last check, model, tokens before and after, steps applied out of run, and tokens saved. Separate from Optimizers; the summary call's cost is in Router overhead |
 | Router overhead | Calls the router itself made and what they cost -- kept out of the request's own numbers |
 | Errors | One row per failed attempt: model and error |
 
@@ -239,6 +242,8 @@ Every module on the path writes its own entries. The ones you meet most often:
 | `pii:scrubbed` | PII was detected and replaced in the request or response |
 | `compactor:check` | Per attempt of a router: whether the request fits the model's context window, and the outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`) |
 | `compactor:step` | One row per compactor policy visited: tokens before and after, and the reason when it did nothing |
+| `compactor:check` | The compactor's decision for one attempt: outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`), model, window, target, tokens before and after, and the summary model, cost and cache hit when a summary was made |
+| `compactor:step` | One row per compactor policy: outcome (`applied`, `noop`, `skipped-class`, `failed`), tokens before and after, and whether the result came from cache |
 | `optimizer:step` | One row per optimizer step: tokens before and after, tokens saved, duration, and the reason when a step was skipped or rolled back |
 | `budget:checked` | The limit check before the upstream call -- the model, whether it was allowed, and every violated limit (metric, window, current, limit) |
 | `egress:sent` | What was written back to the client: kind, protocol, status, encoding, frames and bytes for a stream, or the error |

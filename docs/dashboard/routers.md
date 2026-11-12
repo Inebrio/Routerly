@@ -165,6 +165,8 @@ The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier,
 
 ---
 
+**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Logs tab type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+
 ## Optimizer Tab
 
 Configure this router's prompt/context optimizer pipeline: a per-router,

@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ইনপুট · {{out}} আউটপুট · {{cached}} ক্যাশ করা",
       "tokenSub": "{{in}} ইনপুট · {{out}} আউটপুট",
       "cutByOptimizers": "অপ্টিমাইজার দ্বারা {{value}} কাটা",
-      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত"
+      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
@@ -356,7 +357,8 @@
         "guardrails": "গার্ডরেইল",
         "pii": "PII",
         "optimizers": "অপ্টিমাইজার",
-        "routerOverhead": "রাউটার ওভারহেড"
+        "routerOverhead": "রাউটার ওভারহেড",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "এআই রাউটিং",
@@ -431,7 +433,19 @@
       "bytes": "বাইট",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 বিলম্ব",
           "errors": "ত্রুটি"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "সাফল্য",
         "blocked": "ব্লক করা",
         "error": "ত্রুটি",
-        "resetButton": "ফিল্টার রিসেট করুন"
+        "resetButton": "ফিল্টার রিসেট করুন",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "মোট খরচ",
@@ -2569,7 +2594,8 @@
         "identity": "পরিচয়",
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
-        "traceLog": "ট্রেস লগ"
+        "traceLog": "ট্রেস লগ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "রেকর্ড আইডি",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} ইভেন্ট",
       "eventCount_other": "{{count}} ইভেন্ট",
       "noTrace": "কোন ট্রেস উপলব্ধ নেই। ট্রেস ডেটা নতুন কল জন্য ক্যাপচার করা হয়।",
-      "routedByException": "Passthrough ব্যতিক্রম"
+      "routedByException": "Passthrough ব্যতিক্রম",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

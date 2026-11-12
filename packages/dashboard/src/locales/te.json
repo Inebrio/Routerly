@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} in · {{out}} out · {{cached}} cached",
       "tokenSub": "{{in}} in · {{out}} out",
       "cutByOptimizers": "{{value}} ఆప్టిమైజర్‌ల ద్వారా కత్తిరించారు",
-      "fewerThanAlways": "{{value}} ఎప్పుడూ {{model}} కంటే తక్కువ, అంచనా"
+      "fewerThanAlways": "{{value}} ఎప్పుడూ {{model}} కంటే తక్కువ, అంచనా",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "డౌన్‌లోడ్ చేసారు",
@@ -356,7 +357,8 @@
         "guardrails": "గార్డ్‌రెయిల్‌లు",
         "pii": "PII",
         "optimizers": "ఆప్టిమైజర్‌లు",
-        "routerOverhead": "రౌటర్ ఓవర్‌హెడ్"
+        "routerOverhead": "రౌటర్ ఓవర్‌హెడ్",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI రూటింగ్",
@@ -431,7 +433,19 @@
       "bytes": "బైట్‌లు",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 లేటెన్సీ",
           "errors": "ఉద్దాటనలు"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "విజయం",
         "blocked": "బ్లాక్ చేసారు",
         "error": "ఉద్దాటన",
-        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి"
+        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "మొత్తం ధర",
@@ -2569,7 +2594,8 @@
         "identity": "గుర్తింపు",
         "tokensAndCost": "టోకెన్‌లు & ధర",
         "performanceAndOutcome": "పనితీరు & ఫలితం",
-        "traceLog": "ట్రేస్ లాగ్"
+        "traceLog": "ట్రేస్ లాగ్",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "రికార్డ్ ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} ఈవెంట్",
       "eventCount_other": "{{count}} ఈవెంట్‌లు",
       "noTrace": "ఎటువంటి ట్రేస్ అందుబాటులో లేదు. ట్రేస్ డేటా కేవలం నవీన కాల్‌ల కోసం సంగ్రహించిన.",
-      "routedByException": "Passthrough మినహాయింపు"
+      "routedByException": "Passthrough మినహాయింపు",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

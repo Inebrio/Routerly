@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} giriş · {{out}} çıxış · {{cached}} keşdən",
       "tokenSub": "{{in}} giriş · {{out}} çıxış",
       "cutByOptimizers": "{{value}} optimizatorlar tərəfindən azaldıldı",
-      "fewerThanAlways": "həmişə {{model}} istifadə etməkdən {{value}} az, təxmini"
+      "fewerThanAlways": "həmişə {{model}} istifadə etməkdən {{value}} az, təxmini",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Yükləndi",
@@ -356,7 +357,8 @@
         "guardrails": "Mühafizələr",
         "pii": "PII",
         "optimizers": "Optimizatorlar",
-        "routerOverhead": "Router yükü"
+        "routerOverhead": "Router yükü",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI Yönləndirmə",
@@ -431,7 +433,19 @@
       "bytes": "baytlar",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 gecikmə",
           "errors": "Xətalar"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Uğurlu",
         "blocked": "Bloklandı",
         "error": "Xəta",
-        "resetButton": "Filtrləri sıfırla"
+        "resetButton": "Filtrləri sıfırla",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Ümumi Dəyər",
@@ -2569,7 +2594,8 @@
         "identity": "Kimlik",
         "tokensAndCost": "Tokenlər və Dəyər",
         "performanceAndOutcome": "Performans və Nəticə",
-        "traceLog": "İz Jurnalı"
+        "traceLog": "İz Jurnalı",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Qeyd ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} hadisə",
       "eventCount_other": "{{count}} hadisə",
       "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır.",
-      "routedByException": "Passthrough istisnası"
+      "routedByException": "Passthrough istisnası",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} vào · {{out}} ra · {{cached}} đã lưu vào bộ nhớ cache",
       "tokenSub": "{{in}} vào · {{out}} ra",
       "cutByOptimizers": "{{value}} được giảm bởi trình tối ưu hóa",
-      "fewerThanAlways": "{{value}} ít hơn luôn {{model}}, ước tính"
+      "fewerThanAlways": "{{value}} ít hơn luôn {{model}}, ước tính",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Đã tải xuống",
@@ -356,7 +357,8 @@
         "guardrails": "Tường lửa",
         "pii": "PII",
         "optimizers": "Trình tối ưu hóa",
-        "routerOverhead": "Tính chế độ bộ định tuyến"
+        "routerOverhead": "Tính chế độ bộ định tuyến",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Định tuyến AI",
@@ -431,7 +433,19 @@
       "bytes": "byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "độ trễ p95",
           "errors": "Lỗi"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Thành công",
         "blocked": "Bị chặn",
         "error": "Lỗi",
-        "resetButton": "Đặt lại bộ lọc"
+        "resetButton": "Đặt lại bộ lọc",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Tổng chi phí",
@@ -2569,7 +2594,8 @@
         "identity": "Danh tính",
         "tokensAndCost": "Token & Chi phí",
         "performanceAndOutcome": "Hiệu suất & Kết quả",
-        "traceLog": "Nhật ký vết"
+        "traceLog": "Nhật ký vết",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID bản ghi",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} sự kiện",
       "eventCount_other": "{{count}} sự kiện",
       "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
-      "routedByException": "Ngoại lệ Passthrough"
+      "routedByException": "Ngoại lệ Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

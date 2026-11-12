@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ind · {{out}} ud · {{cached}} cachet",
       "tokenSub": "{{in}} ind · {{out}} ud",
       "cutByOptimizers": "{{value}} skåret af optimeringer",
-      "fewerThanAlways": "{{value}} færre end altid {{model}}, estimeret"
+      "fewerThanAlways": "{{value}} færre end altid {{model}}, estimeret",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Downloadet",
@@ -356,7 +357,8 @@
         "guardrails": "Barrierer",
         "pii": "PII",
         "optimizers": "Optimeringer",
-        "routerOverhead": "Router-overhead"
+        "routerOverhead": "Router-overhead",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI-routing",
@@ -431,7 +433,19 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95-svartid",
           "errors": "Fejl"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Succes",
         "blocked": "Blokeret",
         "error": "Fejl",
-        "resetButton": "Nulstil filtre"
+        "resetButton": "Nulstil filtre",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Samlet omkostning",
@@ -2569,7 +2594,8 @@
         "identity": "Identitet",
         "tokensAndCost": "Tokens og omkostning",
         "performanceAndOutcome": "Ydelse og udfald",
-        "traceLog": "Trace-log"
+        "traceLog": "Trace-log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} hændelse",
       "eventCount_other": "{{count}} hændelser",
       "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
-      "routedByException": "Passthrough-undtagelse"
+      "routedByException": "Passthrough-undtagelse",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

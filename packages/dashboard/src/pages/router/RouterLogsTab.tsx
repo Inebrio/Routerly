@@ -28,7 +28,7 @@ export function RouterLogsTab() {
   const [loading, setLoading]     = useState(true);
   const [dateRange, setDateRange] = useFilterState<DateRange>({ key: `router-${routerId}-filters-dateRange`, defaultValue: { from: '', to: '', label: 'This month' }, deserialize: parseStoredRange });
   const [modelIds, setModelIds]   = useFilterState<string[]>({ key: `router-${routerId}-filters-modelIds`, defaultValue: [] });
-  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'completion' | 'routing'>({ key: `router-${routerId}-filters-callType`, defaultValue: 'all' });
+  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'completion' | 'routing' | 'compaction'>({ key: `router-${routerId}-filters-callType`, defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: `router-${routerId}-filters-outcome`, defaultValue: 'all' });
   const [lastUpdated, setLastUpdated]       = useState<Date | null>(null);
   const [pollInterval, setPollInterval]     = useFilterState<number>({ key: `router-${routerId}-filters-pollInterval`, defaultValue: 30_000 });
@@ -164,13 +164,13 @@ export function RouterLogsTab() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             <FilterLabel>{t('routers.logs.filters.type')}</FilterLabel>
             <div style={{ display: 'flex', gap: 4 }}>
-              {(['all', 'completion', 'routing'] as const).map(f => (
+              {(['all', 'completion', 'routing', 'compaction'] as const).map(f => (
                 <button
                   key={f}
                   className={`btn btn-sm ${callTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setCallTypeFilter(f)}
                 >
-                  {f === 'all' ? t('routers.logs.filters.all') : f === 'completion' ? t('routers.logs.filters.completion') : t('routers.logs.filters.router')}
+                  {f === 'all' ? t('routers.logs.filters.all') : f === 'completion' ? t('routers.logs.filters.completion') : f === 'compaction' ? t('routers.logs.filters.compaction') : t('routers.logs.filters.router')}
                 </button>
               ))}
             </div>

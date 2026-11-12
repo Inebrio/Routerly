@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} input · {{out}} output · {{cached}} cached",
       "tokenSub": "{{in}} input · {{out}} output",
       "cutByOptimizers": "{{value}} binawas ng mga optimizer",
-      "fewerThanAlways": "{{value}} mas kaunti kaysa sa palaging {{model}}, tinatayang halaga"
+      "fewerThanAlways": "{{value}} mas kaunti kaysa sa palaging {{model}}, tinatayang halaga",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Na-download",
@@ -356,7 +357,8 @@
         "guardrails": "Guardrails",
         "pii": "PII",
         "optimizers": "Mga Optimizer",
-        "routerOverhead": "Overhead ng router"
+        "routerOverhead": "Overhead ng router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI Routing",
@@ -431,7 +433,19 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 latency",
           "errors": "Mga Error"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "Tagumpay",
         "blocked": "Nahadlangan",
         "error": "Error",
-        "resetButton": "I-reset ang mga filter"
+        "resetButton": "I-reset ang mga filter",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Kabuuang Gastos",
@@ -2569,7 +2594,8 @@
         "identity": "Pagkakakilanlan",
         "tokensAndCost": "Tokens at Gastos",
         "performanceAndOutcome": "Performance at Kinalabasan",
-        "traceLog": "Trace Log"
+        "traceLog": "Trace Log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Record ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}} kaganapan",
       "eventCount_other": "{{count}} kaganapan",
       "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
-      "routedByException": "Passthrough exception"
+      "routedByException": "Passthrough exception",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

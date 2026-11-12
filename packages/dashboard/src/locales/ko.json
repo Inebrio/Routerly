@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} 입력 · {{out}} 출력 · {{cached}} 캐시됨",
       "tokenSub": "{{in}} 입력 · {{out}} 출력",
       "cutByOptimizers": "{{value}} 최적화기에서 제거됨",
-      "fewerThanAlways": "{{value}} {{model}}보다 더 적음, 추정"
+      "fewerThanAlways": "{{value}} {{model}}보다 더 적음, 추정",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "다운로드됨",
@@ -356,7 +357,8 @@
         "guardrails": "가드레일",
         "pii": "개인정보",
         "optimizers": "최적화기",
-        "routerOverhead": "라우터 오버헤드"
+        "routerOverhead": "라우터 오버헤드",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI 라우팅",
@@ -431,7 +433,19 @@
       "bytes": "바이트",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1343,6 +1357,16 @@
           "p95Latency": "p95 레이턴시",
           "errors": "오류"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1701,7 +1725,8 @@
         "success": "성공",
         "blocked": "차단됨",
         "error": "오류",
-        "resetButton": "필터 재설정"
+        "resetButton": "필터 재설정",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "총 비용",
@@ -2569,7 +2594,8 @@
         "identity": "식별",
         "tokensAndCost": "토큰 & 비용",
         "performanceAndOutcome": "성능 & 결과",
-        "traceLog": "추적 로그"
+        "traceLog": "추적 로그",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "기록 ID",
@@ -2600,7 +2626,19 @@
       "eventCount": "{{count}}개 이벤트",
       "eventCount_other": "{{count}}개 이벤트",
       "noTrace": "추적 사용 가능하지 않습니다. 추적 데이터는 새 호출에 대해서만 캡처됩니다.",
-      "routedByException": "Passthrough 예외"
+      "routedByException": "Passthrough 예외",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
