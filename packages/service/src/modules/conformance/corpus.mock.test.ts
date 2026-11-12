@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { ModelConfig } from '@routerly/shared';
+import type { EffectiveModel } from '@routerly/shared';
 import { runConformance } from './runner.js';
 import { CORPUS } from './corpus.js';
 import { invokerFor } from './invoker.js';
@@ -47,10 +47,10 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>(r => server.close(() => r())));
 
-const model = (): ModelConfig => ({
-  id: 'groq/mock-model', name: 'mock', provider: 'groq', endpoint, apiKey: 'mock-key',
+const model = (): EffectiveModel => ({
+  id: 'groq/mock-model', name: 'mock', provider: 'groq', endpoint, apiKey: 'mock-key', connectionId: 'mock-conn',
   cost: { inputPerMillion: 0, outputPerMillion: 0 },
-}) as ModelConfig;
+}) as EffectiveModel;
 const log = { info() {}, warn() {}, error() {}, debug() {} } as never;
 
 describe('conformance corpus on a mock provider', () => {
