@@ -1593,7 +1593,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
     if (stored) {
       const routingModelsError = await validateRoutingModels(
-        { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies },
+        { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
       if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
