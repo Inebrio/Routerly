@@ -155,6 +155,11 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
   for (const f of MODEL_SAFE_FIELDS) {
     if (model[f] !== undefined) out[f] = model[f];
   }
+  // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
+  if (model.conformance) {
+    out.verifiedCapabilities = model.conformance.verified;
+    out.verifiedAt = model.conformance.verifiedAt;
+  }
   return out;
 }
 

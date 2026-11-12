@@ -8,6 +8,7 @@ import type { ClientIntegration } from '../clients/index.js';
 import { restoreBackup, listBackups } from '../lib/safe-file.js';
 import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from '@routerly/shared';
 import type { ClientMeta, RouterConfig, SupportState } from '@routerly/shared';
+import { ask } from '../prompt.js';
 
 const MCP_TOKEN_PLACEHOLDER = '<YOUR_MCP_TOKEN>';
 
@@ -49,8 +50,7 @@ async function resolveRouterForConfigure(explicit: string | undefined): Promise<
     console.error(chalk.red('No routers found. Create one first: routerly router create --name <name>'));
     process.exit(1);
   }
-  const { default: inquirer } = await import('inquirer');
-  const { routerId } = await inquirer.prompt([{
+  const { routerId } = await ask([{
     type: 'select',
     name: 'routerId',
     message: 'Select a router to configure:',
@@ -229,8 +229,7 @@ Examples:
         const account = await requireAccount();
 
         if (!opts.token && !opts.yes) {
-          const { default: inquirer } = await import('inquirer');
-          const { proceed } = await inquirer.prompt([{
+          const { proceed } = await ask([{
             type: 'confirm',
             name: 'proceed',
             message: `Mint a new Routerly token for router "${router.name}" to configure ${integration.label}?`,
