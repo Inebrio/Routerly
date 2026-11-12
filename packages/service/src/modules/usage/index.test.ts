@@ -66,7 +66,7 @@ describe('usage module', () => {
       const dflt = (mockStrip.mock.calls[0] as unknown as [(r: { timestamp: string }) => boolean])[0]
       expect(dflt(ago(23))).toBe(false)
       expect(dflt(ago(25))).toBe(true)
-      await usageModule.stop!({} as never)
+      await usageModule.stop!()
     } finally {
       vi.useRealTimers()
     }
