@@ -6,7 +6,8 @@
 - CLI: `routerly model show <id> --json` stampa il modello cosi' come arriva dall'API, quindi include i due campi (test aggiunto).
 - Dashboard: nessun cambio; badge/data/azione Verifica leggono gia' `conformance` (AC3 gia' provato in test).
 - Docs: `docs/api/management.md` documenta i due campi. README valutato: non serve modifica (AC5).
-- Rebase precedente su `release/0.6.1` gia' fatto, nessun conflitto.
+- Rebase sul `release/0.6.1` locale (964295fd, include ROUT-713/737/721/722/748): scartati i commit duplicati di ROUT-713/ROUT-737 gia' presenti in release; conflitto HANDOFF.md risolto; CHANGELOG.md e docs/api/management.md ora mergiano puliti.
+- CHANGELOG: voce in [Unreleased] > Added per `verifiedCapabilities`/`verifiedAt`.
 
 ## Resta
 - Nulla di codice.
