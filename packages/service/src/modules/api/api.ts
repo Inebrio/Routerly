@@ -776,7 +776,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'Forbidden', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
-      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions };
+      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
+      const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
+      if (tgt && req.dashUser.routerIds && !req.dashUser.routerIds.has(tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
+        return reply.status(403).send({ error: 'Forbidden', message: 'Router not assigned to this user' });
+      }
       req.apiTokenExpiresAt = auth.token.expiresAt;
       void recordApiTokenUse(req, auth.user, auth.token);
       return;
