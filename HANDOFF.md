@@ -1,16 +1,19 @@
-# HANDOFF ROUT-728
+# HANDOFF ROUT-728 — sviluppo (rework conflitto merge candidate)
 
-## Cosa fatto
-- Fix Anthropic `response_format: json_object`: `applyJsonMode` in `provider/anthropic.ts` (chat e stream) aggiunge istruzione di sistema "un solo oggetto JSON, senza markdown"; `provider/json-fence.ts` toglie un singolo fence markdown che avvolge l'intera risposta se il modello lo emette comunque. anthropic-oauth eredita.
-- CHANGELOG e `docs/reference/provider-compatibility.md` aggiornati.
-- Rework merge candidate: `release/0.6.1` (locale 964295fd e origin 514b3833) e' gia' antenato di HEAD; `git merge-tree` con release senza conflitti; nessun marker in CHANGELOG.md (entrambe le voci Fixed presenti).
-- Dashboard/CLI: not_impacted (fix interno al provider, nessun cambio di wire verso il client).
+## Cosa è stato fatto
+- Il conflitto veniva dal branch `release/0.6.1` **locale** (avanti rispetto a `origin/release/0.6.1`, già incluso): conteneva ROUT-723 (voce CHANGELOG nella stessa sezione).
+- Merge di `release/0.6.1` locale nel branch feature (commit `chore: merge release/0.6.1 locale nel branch feature (ROUT-728)`).
+  - `CHANGELOG.md`: auto-merge pulito; rispetto a release/0.6.1 l'unica differenza è la voce **Anthropic JSON mode (ROUT-728)** in `### Fixed`.
+  - `HANDOFF.md`: conflitto risolto tenendo la versione del branch, poi riscritto (questo file).
+- Codice del fix invariato: `packages/service/src/modules/provider/anthropic.ts`, `json-fence.ts` + test.
 
-## Come provare
-- `npm test -w packages/service -- anthropic json-fence capability` -> 8 file, 227 test verdi.
-- Reale: `routerly model conformance claude-haiku-4-5` (anthropic e anthropic-oauth), caso json-mode PASS.
+## Test
+- `npm test -w packages/service`: 221 file, 4432 test, tutti verdi.
 
 ## Cosa resta
-- json_schema Anthropic e json mode bedrock/vertex/gemini: ROUT-730.
-- Aggiornare la riga "limited" in provider-compatibility.md dopo la prova reale.
-- README non necessario (AC3).
+- Nulla di codice. Dashboard/CLI: not_impacted (fix interno al provider Anthropic).
+- Fase test: conformance reale `routerly model conformance` su claude-haiku-4-5 (anthropic e anthropic-oauth), json-mode PASS.
+
+## Come provare
+- `git merge-tree --write-tree release/0.6.1 HEAD` → nessun conflitto.
+- `npm test -w packages/service -- anthropic json-fence`
