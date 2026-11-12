@@ -2127,7 +2127,21 @@
         "description": "Usage limits for this model. Multiple rules can be combined.",
         "metric": "Metric",
         "type": "Type",
-        "addLimit": "Add limit"
+        "addLimit": "Add limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        }
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",

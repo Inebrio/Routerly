@@ -110,6 +110,10 @@ Track usage over a sliding time window:
 | `rolling_week` | Last 7 days |
 | `rolling_month` | Last 30 days |
 
+### Session and N-day windows (model limits)
+
+For subscription-style quotas a model limit can also use `windowType: "session"` (`sessionHours`: the window opens at the first use after the previous one ended and resets after that many hours, e.g. 5) or `windowType: "days"` (`periodDays` + `anchorDate`: fixed N-day periods counted from the start date). A model whose session/period quota is exhausted is excluded from routing until the reset. `routerly model limits <id>` and the model page show remaining quota and reset time; values are estimates computed by Routerly from its own usage records.
+
 ---
 
 ## Limit Modes (per-router and per-token budgets)

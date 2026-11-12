@@ -229,7 +229,13 @@ export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed boundary, 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': fixed duration in hours, starting at the first use after the previous session ended (e.g. 5) */
+  sessionHours?: number;
+  /** 'days': length in days of each period (e.g. 7, 30) */
+  periodDays?: number;
+  /** 'days': ISO date the first period starts at; periods repeat every `periodDays` from here */
+  anchorDate?: string;
   /** Calendar period — used when windowType === 'period' */
   period?: LimitPeriod;
   /** Number of units for rolling window — used when windowType === 'rolling' */

@@ -1463,3 +1463,15 @@ describe('model conformance', () => {
     expect(text).toContain('limited 2026-11-11');
   });
 });
+
+describe('model limits (ROUT-683)', () => {
+  it('prints remaining quota, reset time and source', async () => {
+    mockApi.mockResolvedValueOnce([{ metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, resetsAt: '2026-01-01T14:00:00.000Z', source: 'estimated' }]);
+    const { out } = await run('limits', 'claude');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/models/claude/limits');
+    const text = out.join('\n');
+    expect(text).toContain('session 5h');
+    expect(text).toContain('2026-01-01T14:00:00.000Z');
+    expect(text).toContain('estimated');
+  });
+});

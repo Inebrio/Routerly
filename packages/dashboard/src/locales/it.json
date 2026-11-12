@@ -2127,7 +2127,21 @@
         "description": "Limiti di utilizzo per questo modello. Più regole possono essere combinate.",
         "metric": "Metrica",
         "type": "Tipo",
-        "addLimit": "Aggiungi limite"
+        "addLimit": "Aggiungi limite",
+        "windowSession": "Sessione (ore dal primo uso)",
+        "windowDays": "N giorni da una data di inizio",
+        "sessionHours": "Durata sessione (ore)",
+        "periodDays": "Giorni / data di inizio",
+        "anchorDate": "Inizio del primo periodo",
+        "status": {
+          "window": "Finestra",
+          "used": "Usato",
+          "remaining": "Residuo",
+          "resetsAt": "Si azzera il",
+          "source": "Fonte",
+          "source_estimated": "Stimato da Routerly",
+          "source_provider": "Letto dal provider"
+        }
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abbonamento Pro/Max)",

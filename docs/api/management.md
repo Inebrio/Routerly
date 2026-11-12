@@ -245,6 +245,14 @@ DELETE /api/models/:id
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 
+### Model Limit Status
+
+```
+GET /api/models/:id/limits
+```
+
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session) and `source` (`estimated` = computed by Routerly from its usage records). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Invalid limits are rejected with `400` and a message naming the field.
+
 ### Run Model Conformance
 
 ```

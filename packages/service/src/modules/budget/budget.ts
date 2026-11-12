@@ -115,40 +115,81 @@ function applyResolution(level: LevelResolution | null, inherited: Limit[]): Lim
   return level.limits;                                         // replace
 }
 
+/** End of the calendar period that starts at `start` (next natural boundary). */
+function endOfPeriod(period: LimitPeriod, start: Date): Date {
+  const d = new Date(start);
+  switch (period) {
+    case 'hourly':  d.setHours(d.getHours() + 1); break;
+    case 'daily':   d.setDate(d.getDate() + 1); break;
+    case 'weekly':  d.setDate(d.getDate() + 7); break;
+    case 'monthly': d.setMonth(d.getMonth() + 1); break;
+    case 'yearly':  d.setFullYear(d.getFullYear() + 1); break;
+  }
+  return d;
+}
+
+interface LimitWindow {
+  /** Records with timestamp >= start count. null = nothing counts (idle session). */
+  start: Date | null;
+  /** When the counter goes back to zero. null = unknown / nothing to reset. */
+  resetsAt: Date | null;
+  label: string;
+}
+
+/**
+ * Resolve the active window of a limit. Pure. Windows: calendar `period`, `rolling`,
+ * `session` (fixed duration from the first use after the previous session ended) and
+ * `days` (fixed N-day periods counted from `anchorDate`, UTC arithmetic so DST-safe).
+ * `records` must be the model's successful records (only used to find the session start
+ * and the oldest rolling record).
+ */
+function windowFor(lim: Limit, records: UsageRecord[], now: Date): LimitWindow {
+  if (lim.windowType === 'session') {
+    const dur = (lim.sessionHours ?? 5) * 3_600_000;
+    let begin: number | null = null;
+    const times = records.map(r => new Date(r.timestamp).getTime()).sort((x, y) => x - y);
+    for (const t of times) if (begin === null || t >= begin + dur) begin = t;
+    const label = `session ${lim.sessionHours ?? 5}h`;
+    if (begin === null || now.getTime() >= begin + dur) return { start: null, resetsAt: null, label };
+    return { start: new Date(begin), resetsAt: new Date(begin + dur), label };
+  }
+  if (lim.windowType === 'days') {
+    const dur = (lim.periodDays ?? 30) * 86_400_000;
+    const anchor = lim.anchorDate ? new Date(lim.anchorDate).getTime() : 0;
+    const k = Math.floor((now.getTime() - anchor) / dur);
+    return { start: new Date(anchor + k * dur), resetsAt: new Date(anchor + (k + 1) * dur), label: `${lim.periodDays ?? 30} days` };
+  }
+  if (lim.windowType === 'rolling') {
+    const amount = lim.rollingAmount ?? 1;
+    const unit   = lim.rollingUnit   ?? 'day';
+    const dur = amount * (ROLLING_UNIT_MS[unit] ?? 86_400_000);
+    const start = new Date(now.getTime() - dur);
+    const oldest = records.map(r => new Date(r.timestamp).getTime()).filter(t => t >= start.getTime()).sort((x, y) => x - y)[0];
+    return { start, resetsAt: oldest === undefined ? null : new Date(oldest + dur), label: `rolling ${amount} ${unit}${amount !== 1 ? 's' : ''}` };
+  }
+  // 'period' or legacy object with `window` field
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const period = lim.period ?? legacyWindowToPeriod((lim as any).window as string | undefined);
+  const start = startOfPeriod(period, now);
+  return { start, resetsAt: endOfPeriod(period, start), label: period };
+}
+
+function measure(lim: Limit, records: UsageRecord[], start: Date | null): number {
+  if (!start) return 0;
+  const w = records.filter(r => new Date(r.timestamp) >= start);
+  return lim.metric === 'cost'          ? w.reduce((s, r) => s + (r.cost ?? 0), 0) :
+         lim.metric === 'calls'         ? w.length :
+         lim.metric === 'input_tokens'  ? w.reduce((s, r) => s + r.inputTokens, 0) :
+         lim.metric === 'output_tokens' ? w.reduce((s, r) => s + r.outputTokens, 0) :
+         /* total_tokens */               w.reduce((s, r) => s + r.inputTokens + r.outputTokens, 0);
+}
+
 /**
  * Check whether a set of Limit rules is satisfied by usage records.
  * Returns true if all limits pass (or no limits configured).
- * Handles both new-format limits (windowType: 'period'|'rolling') and
- * legacy limits (window: string) for backward compatibility.
  */
 function checkLimits(limits: Limit[], records: UsageRecord[], now: Date): boolean {
-  for (const lim of limits) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const legacyWindow = (lim as any).window as string | undefined;
-
-    let start: Date;
-    if (lim.windowType === 'rolling') {
-      const amount = lim.rollingAmount ?? 1;
-      const unit   = lim.rollingUnit   ?? 'day';
-      start = new Date(now.getTime() - amount * (ROLLING_UNIT_MS[unit] ?? 86_400_000));
-    } else {
-      // 'period' or legacy object with `window` field
-      const period = lim.period ?? legacyWindowToPeriod(legacyWindow);
-      start = startOfPeriod(period, now);
-    }
-
-    const windowRecords = records.filter(r => new Date(r.timestamp) >= start);
-
-    const total =
-      lim.metric === 'cost'         ? windowRecords.reduce((s, r) => s + (r.cost ?? 0), 0) :
-      lim.metric === 'calls'        ? windowRecords.length :
-      lim.metric === 'input_tokens' ? windowRecords.reduce((s, r) => s + r.inputTokens, 0) :
-      lim.metric === 'output_tokens'? windowRecords.reduce((s, r) => s + r.outputTokens, 0) :
-      /* total_tokens */              windowRecords.reduce((s, r) => s + r.inputTokens + r.outputTokens, 0);
-
-    if (total >= lim.value) return false;
-  }
-  return true;
+  return limits.every(lim => measure(lim, records, windowFor(lim, records, now).start) < lim.value);
 }
 
 // ─── Public API ────────────────────────────────────────────────────────────────
@@ -164,6 +205,10 @@ export interface LimitSnapshot {
   current: number;
   /** Quota rimanente (value - current) */
   remaining: number;
+  /** Quando il contatore si azzera (ISO); assente se non c'è nulla da azzerare (es. sessione inattiva) */
+  resetsAt?: string;
+  /** Origine del dato: 'estimated' = calcolato da Routerly sui propri registri; 'provider' = letto dal provider */
+  source: 'estimated' | 'provider';
 }
 
 /**
@@ -174,38 +219,16 @@ export interface LimitSnapshot {
  */
 export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Date): LimitSnapshot[] {
   return limits.map(lim => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const legacyWindow = (lim as any).window as string | undefined;
-
-    let start: Date;
-    let windowLabel: string;
-
-    if (lim.windowType === 'rolling') {
-      const amount = lim.rollingAmount ?? 1;
-      const unit   = lim.rollingUnit   ?? 'day';
-      start = new Date(now.getTime() - amount * (ROLLING_UNIT_MS[unit] ?? 86_400_000));
-      windowLabel = `rolling ${amount} ${unit}${amount !== 1 ? 's' : ''}`;
-    } else {
-      const period = lim.period ?? legacyWindowToPeriod(legacyWindow);
-      start = startOfPeriod(period, now);
-      windowLabel = period;
-    }
-
-    const windowRecords = records.filter(r => new Date(r.timestamp) >= start);
-
-    const current =
-      lim.metric === 'cost'          ? windowRecords.reduce((s, r) => s + (r.cost ?? 0), 0) :
-      lim.metric === 'calls'         ? windowRecords.length :
-      lim.metric === 'input_tokens'  ? windowRecords.reduce((s, r) => s + r.inputTokens, 0) :
-      lim.metric === 'output_tokens' ? windowRecords.reduce((s, r) => s + r.outputTokens, 0) :
-      /* total_tokens */               windowRecords.reduce((s, r) => s + r.inputTokens + r.outputTokens, 0);
-
+    const w = windowFor(lim, records, now);
+    const current = measure(lim, records, w.start);
     return {
       metric: lim.metric,
-      window: windowLabel,
+      window: w.label,
       value: lim.value,
       current: +current.toFixed(6),
       remaining: +(lim.value - current).toFixed(6),
+      ...(w.resetsAt ? { resetsAt: w.resetsAt.toISOString() } : {}),
+      source: 'estimated' as const,
     };
   });
 }
@@ -242,6 +265,18 @@ export async function getLimitUsageSnapshot(
   );
 
   return snapshotLimits(limits, relevant, now);
+}
+
+/**
+ * Quota status of a model's own limits across ALL routers: a provider quota
+ * (subscription window, monthly allowance) is shared by every router, so usage is
+ * not scoped per router. Values are Routerly estimates from its own usage records.
+ */
+export async function getModelLimitStatus(model: ModelConfig): Promise<LimitSnapshot[]> {
+  const limits = model.limits?.length ? model.limits : legacyToLimits(model.globalThresholds);
+  if (!limits.length) return [];
+  const records = (await readUsageRecords()) as UsageRecord[];
+  return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date());
 }
 
 /**

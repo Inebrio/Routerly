@@ -13,6 +13,7 @@ vi.mock('../api', () => ({
   getProviders: vi.fn(),
   getConnections: vi.fn(),
   getProviderDescriptors: vi.fn(),
+  getModelLimits: vi.fn(),
 }));
 
 vi.mock('../components/SearchableSelect', () => ({
@@ -44,7 +45,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
+import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
@@ -170,6 +171,7 @@ beforeEach(() => {
   mockCreateModel.mockResolvedValue({});
   mockUpdateModel.mockResolvedValue({});
   mockGetConnections.mockResolvedValue([]);
+  vi.mocked(getModelLimits).mockResolvedValue([]);
   mockGetDescriptors.mockResolvedValue([]);
 });
 
@@ -1672,6 +1674,24 @@ describe('ModelFormPage — edit provider-specific models', () => {
     await waitFor(() => {
       expect(screen.getByText('Cost (USD)')).toBeTruthy();
     });
+  });
+
+  it('shows remaining quota, reset time and source for a session limit (ROUT-683)', async () => {
+    const model = makeModel({
+      id: 'openai/gpt-5.2',
+      limits: [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10 }],
+    });
+    mockGetModels.mockResolvedValue([model]);
+    vi.mocked(getModelLimits).mockResolvedValue([
+      { metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, resetsAt: '2026-01-01T14:00:00.000Z', source: 'estimated' },
+    ]);
+
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+
+    const table = await screen.findByTestId('limit-status');
+    expect(table.textContent).toContain('session 5h');
+    expect(table.textContent).toContain('4 / 10');
+    expect(table.textContent).toContain('Estimated by Routerly');
   });
 
   it('loads model with globalThresholds (legacy format)', async () => {

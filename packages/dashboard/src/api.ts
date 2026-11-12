@@ -197,7 +197,11 @@ export type LimitsMode = 'replace' | 'extend' | 'disable';
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed (resets at midnight/Monday/1st…), 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': hours from the first use; 'days': N-day periods counted from anchorDate */
+  sessionHours?: number;
+  periodDays?: number;
+  anchorDate?: string;
   period?: LimitPeriod;
   rollingAmount?: number;
   rollingUnit?: RollingUnit;
@@ -271,6 +275,9 @@ export interface CatalogEntry {
   isConfigured: boolean;
 }
 
+/** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider' }
+export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 
 export type ProviderCatalog = Record<string, {
