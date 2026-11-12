@@ -309,7 +309,8 @@ effective routing profile at request time: if the router has a
 `routingProfileId` set, that profile's policies/selector/fallback are used
 instead of the router's own inline policy list; otherwise the router's own
 inline policies run through the default selector/fallback behaviour described
-above (argmax-equivalent, no live fallback wiring, see the caution below).
+above (argmax-equivalent selector, `next-best` fallback; see
+[Fallback Strategies](#fallback-strategies)).
 
 ### Built-in Profiles
 

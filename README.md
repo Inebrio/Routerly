@@ -93,7 +93,7 @@ No database and no Redis: configuration lives in JSON files.
 - **Guardrails and PII scrubbing.** Rule-based and judge-based content guardrails, and PII policies, on requests, responses, or both.
 - **8 token optimizers** (`session-dedup`, `ccr`, `rtk`, `headroom`, `json-table`, `relevance`, `caveman`, `llmlingua-2`), off by default, enabled per router.
 - **Experiments.** A/B test whole routers against each other (model sets, profiles, optimizer pipelines, guardrails) without any client change.
-- **Resilience.** Automatic fallback to the next candidate on provider errors or timeouts.
+- **Resilience.** Automatic fallback to the next candidate on provider errors or timeouts. A routing profile's `fallbackStrategy` (`next-best`, `retry-after-cooldown`, `abort`) is applied to the live retry loop.
 - **Roles and permissions.** Custom roles over 26 granular permissions, per-user two-factor authentication, router members.
 - **Audit log** of management actions.
 - **Notifications** to the in-app inbox, email (SMTP, SES, SendGrid, Azure, Google) and webhooks (generic, Slack, Teams, PagerDuty, Discord).

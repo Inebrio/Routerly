@@ -68,3 +68,15 @@ describe('README and docs intro stay aligned with the product', () => {
     for (const id of [...ids, ...hosted]) expect(help, id).toContain(id)
   })
 })
+
+describe('fallbackStrategy docs describe live behaviour (ROUT-682)', () => {
+  it.each(['README.md', 'docs/service/routing-engine.md'])('%s no longer claims fallback is not wired', (p) => {
+    expect(read(p)).not.toMatch(/no live fallback wiring/i)
+  })
+
+  it('README and routing-engine name all three strategies', () => {
+    for (const p of ['README.md', 'docs/service/routing-engine.md']) {
+      for (const s of ['next-best', 'retry-after-cooldown', 'abort']) expect(read(p)).toContain(s)
+    }
+  })
+})
