@@ -1,0 +1,133 @@
+# ROUT-642 — Analisi UX/UI: provider, connessioni e modelli, e proposta di vista ad albero
+
+Stato: proposta, da confermare da Carlo prima di implementare. Nessuna modifica al codice.
+
+## 0. Metodo e limiti delle prove
+
+- Le prove sono **percorsi ricostruiti dal codice della dashboard** (file:riga citati) e dalla struttura delle rotte (`packages/dashboard/src/App.tsx`).
+- **Limite dichiarato**: all'item non era assegnata alcuna box con la build installata (`rtr2 box host` risponde «nessuna box assegnata»), quindi **non sono stati catturati screenshot** a 1280 px e 390 px. Gli screenshot vanno raccolti nella verifica (fase Test) su una box, con la lista in sez. 8. Ogni problema qui sotto ha comunque un riferimento riproducibile (rotta + file) e un passo per riprodurlo.
+- Convenzione: **passaggio** = un click, un cambio pagina o un campo da compilare obbligatorio.
+
+## 1. Inventario schermate
+
+| Schermata | Rotta | Permessi | Righe |
+|---|---|---|---|
+| Elenco provider (connessioni) | `/dashboard/connections` | `connections:read` (vedere), `connections:manage` (azioni) | `ConnectionsPage.tsx` 166 |
+| Form connessione | `/connections/new`, `/connections/:id/edit` | `connections:manage` | `ConnectionFormPage.tsx` 304 |
+| Elenco modelli + tab Salute | `/dashboard/models` (`?tab=health`, `?provider=`, `?connection=`) | `model:read`; `model:write`, `resilience:manage`, `report:read`, `connections:read` | `ModelsPage.tsx` 748 |
+| Form modello | `/models/new` (`?clone=`, `?provider=&modelId=`, `?connection=`), `/models/:id` | `model:write` | `ModelFormPage.tsx` 1082 |
+| Discovery (catalogo) | `/dashboard/models/discover` | `model:read` | `ModelDiscoveryPage.tsx` 358 |
+
+Voci di menu (`App.tsx:158-159`): «Providers» (connessioni) e «Models», due voci separate.
+
+### Campi e azioni
+
+- **Connessioni (lista)**: colonne etichetta, provider (+nome custom), endpoint, stato; azioni: icona «modelli» (link a `/models?connection=`), modifica, elimina (conferma), clic riga = modifica. Il tasto aggiungi è solo in barra. Nessun conteggio modelli, nessun prezzo, nessuna salute.
+- **Connessione (form)**: provider, nome provider (custom), etichetta, credenziali/endpoint, toggle abilitata, salva/annulla. Non mostra quali modelli la usano.
+- **Modelli (lista)**: filtri provider, connessione, ricerca; colonne id, provider, endpoint, input/output/cache $/M, contesto, conformance; azioni: test, verifica conformance, clona, modifica, elimina; pulsanti Discovery e Aggiungi modello; paginazione. Tab Salute: stato, circuito, error rate, p95, richieste, cooldown, reset.
+- **Modello (form)**: 5 sezioni lunghe — Identificazione (id Routerly, provider upstream, modello upstream/preset), Connessione (preconfigurata o custom), Capabilities (decision/embedding), Prezzi (input/output/cache/cache write per M, contesto, timeout, tier per soglia), Limiti. Test connessione. Un solo salvataggio finale.
+- **Discovery**: catalogo con filtri contesto, prezzo, «solo configurati», «solo embedding», reset; ordinamento colonne; azione per riga → apre il form modello precompilato.
+
+## 2. Compiti principali: percorso attuale e passaggi (AC3 — colonna «dopo» nella sez. 5)
+
+| # | Compito | Percorso attuale | Passaggi |
+|---|---|---|---|
+| T1 | Aggiungere un provider **e** i suoi modelli | Menu Providers → Aggiungi → compila form (provider, etichetta, chiave) → Salva → torna in elenco → icona modelli (`/models?connection=`) → Aggiungi modello (connessione già nel filtro) → form 5 sezioni → Salva; ripeti per ogni modello | 8 + 4 per ogni modello aggiuntivo |
+| T2 | Importare dal catalogo | Menu Models → Discovery → filtra → riga → form precompilato (provider+modelId) → scegliere la connessione (non precompilata, solo provider) → Salva → ritorno a `/models` (si perde la posizione in Discovery) → rientrare in Discovery per il successivo | 6 + 4 per ogni modello successivo |
+| T3 | Cambiare prezzo o capabilities | Menu Models → (filtro/ricerca) → modifica → sezione Prezzi/Capabilities → Salva | 5 |
+| T4 | Disattivare un modello | Il modello **non ha un flag enabled**: l'unico modo è eliminarlo (Models → riga → elimina → conferma) oppure disabilitare l'**intera connessione** (Providers → modifica → toggle → Salva) | 4 (elimina, irreversibile) / 5 (connessione, effetto su tutti i suoi modelli) |
+| T5 | Capire cosa usa una connessione | Providers → icona modelli → elenco filtrato; per prezzi e salute servono altre due viste (tab Salute, filtro ripetuto) | 3 (+3 per la salute) |
+| T6 | Capire a quale connessione appartiene un modello / lo stato | Models → riga: la colonna mostra provider ed endpoint, non l'etichetta connessione né se è abilitata | 2 + apertura form (3) |
+
+## 3. Problemi di usabilità (ogni problema = percorso riproducibile; AC2)
+
+Prova = rotta + riferimento codice; screenshot da catturare in fase Test (sez. 8).
+
+| ID | Problema | Prova / come riprodurre |
+|---|---|---|
+| P1 | **Rimbalzo Providers ↔ Models**: due voci di menu per la stessa gerarchia; per aggiungere modelli a una connessione nuova si cambia sezione due volte | `App.tsx:158-159`; `ConnectionFormPage.tsx:169` torna sempre a elenco connessioni, mai ai suoi modelli. Riprodurre T1 |
+| P2 | **Duplicazione di filtri**: lo stato `?connection=` è un filtro della lista modelli, non una vista della connessione; l'icona «modelli» è un link-filtro | `ConnectionsPage.tsx:~121`, `ModelsPage.tsx:156,201` |
+| P3 | **Informazioni nascoste**: la lista connessioni non mostra n. modelli né salute; la lista modelli non mostra etichetta connessione né se la connessione è disattivata | colonne `ConnectionsPage.tsx:~85`, `ModelsPage.tsx:507-515` |
+| P4 | **Disattivazione modello assente**: solo eliminazione (distruttiva) o spegnimento dell'intera connessione | `ModelsPage.tsx:576` (solo `remove`); nessun campo enabled nel form |
+| P5 | **Import dal catalogo non conserva il contesto**: dopo il salvataggio si va a `/models`, la Discovery perde filtri/posizione; la connessione non è precompilata | `ModelDiscoveryPage.tsx:275,316`; `ModelFormPage.tsx:655` (`navigate('/dashboard/models')`). Riprodurre T2 con 3 modelli |
+| P6 | **Form modello molto lungo** (1082 righe, 5 sezioni, tier, limiti): per cambiare un prezzo si attraversa tutto il form | `ModelFormPage.tsx:694-857`. Riprodurre T3 |
+| P7 | **Tabella larga su telefono**: connessioni `minWidth:700` + colonne azioni; modelli ha 10 colonne; a 390 px scorrimento orizzontale e icone-azione piccole | `ConnectionsPage.tsx:~84`; `ModelsPage.tsx:505-515`. Verificare a 390 px / 1280 px |
+| P8 | **Accessibilità**: righe cliccabili `<tr onClick>` senza ruolo/tabindex, quindi non raggiungibili da tastiera; azioni solo icona con `title` (nessun `aria-label`); intestazioni ordinabili `<th onClick>` non focalizzabili; stato connessione solo colore+testo piccolo; tab come bottoni senza `role="tab"` | `ConnectionsPage.tsx:~99-103,~128`; `ModelsPage.tsx:394,437-438,524,562-576` |
+| P9 | **Azioni con effetti diversi nella stessa riga** (test, conformance, clona, modifica, elimina) senza raggruppamento: 5 icone adiacenti, elimina a fianco di modifica | `ModelsPage.tsx:562-576` |
+| P10 | **Salute separata dall'albero**: lo stato di un modello si vede in un tab diverso dalla lista che lo gestisce | `ModelsPage.tsx:144,437` |
+
+## 4. Soluzione proposta: vista ad albero (invariata la logica)
+
+Principio: **una sola pagina «Providers & Models»** con albero connessione → modelli, azioni inline. Rotte, API, permessi, form esistenti restano; cambia solo la composizione.
+
+```
+┌ Providers & Models ────────────── [+ Provider] [Catalogo] [ricerca…] ┐
+│ ▾ ● OpenAI "Principale"  https://api.openai.com   3 modelli  ✔ ok    │
+│     [Modifica] [Disattiva] [+ Modello] [Importa da catalogo]          │
+│   ├ gpt-4o        $2.5/$10  ctx 128k  ✔ conformance  ● ok   ⋯ menu   │
+│   ├ gpt-4o-mini   $0.15/$0.6 ctx 128k ✔              ● ok   ⋯ menu   │
+│   └ o3            $2/$8     ctx 200k  —              ◌ cooldown 40s  │
+│ ▸ ○ Anthropic "Team" (disabilitata)                    2 modelli      │
+│ ▸ ● Ollama locale                                      0 modelli      │
+└────────────────────────────────────────────────────────────────────────┘
+⋯ menu riga: Modifica · Clona · Test · Conformance · Elimina (separato)
+Clic su riga → pannello laterale (drawer) con i 4 gruppi del form: Identità / Prezzi / Capabilities / Limiti
+Telefono (390 px): albero a una colonna, la riga modello diventa scheda
+  (id + 2 metriche + menu ⋯); drawer a tutto schermo.
+```
+
+Cosa cambia: composizione della pagina, riga modello con salute accorpata, azioni raggruppate, import dal catalogo **per connessione** (provider+connessione precompilati, si resta nel catalogo dopo il salvataggio), vista salute integrata nella riga (il tab resta per il dettaglio).
+
+### Flussi prima/dopo e passaggi (AC3)
+
+| # | Compito | Prima | Dopo | Come |
+|---|---|---|---|---|
+| T1 | Provider + modelli | 8 (+4/modello) | 5 (+2/modello) | «+ Provider» → salva → resta nell'albero con nodo aperto → «+ Modello» (connessione precompilata) → drawer → salva |
+| T2 | Import dal catalogo | 6 (+4/modello) | 4 (+1/modello) | «Importa» sul nodo → selezione multipla nel catalogo → conferma; resta nel catalogo |
+| T3 | Cambio prezzo/capabilities | 5 | 3 | clic riga → drawer sezione Prezzi → salva (modifica inline per il solo prezzo: opzionale, 2) |
+| T4 | Disattivare un modello | 4 (distruttivo) | 2 | menu ⋯ → «Disattiva» (richiede campo `enabled` sul modello: vedi rischi) |
+| T5 | Cosa usa una connessione | 3 (+3 salute) | 1 | espandere il nodo: modelli, prezzi, salute visibili |
+| T6 | Connessione di un modello | 5 | 0 | è il genitore nell'albero |
+
+### Invarianti
+
+- **API e logica**: nessuna modifica a routing, endpoint, calcolo costi, conformance. L'albero usa `getConnections` + `getModels` già esistenti, raggruppando lato client per `connection`.
+- **Permessi**: senza `connections:read` si mostra la lista modelli piatta raggruppata per provider (come oggi); senza `model:write`/`connections:manage` azioni nascoste come oggi.
+- **Segreti**: nessun campo nuovo; chiavi/token restano **non mostrati**, come in `redactModelSecrets` e nel form connessione attuale. La vista non aggiunge nulla di sensibile.
+- Rotte attuali mantenute (redirect `connections` e `models` verso la nuova vista), CLI invariata.
+
+### Rischi
+
+1. T4 richiede un campo `enabled` per modello (modifica a API/schema: additiva, opzionale, default true). Da decidere se includerlo o limitarsi alla disattivazione della connessione.
+2. Albero con molte connessioni/modelli: serve ricerca, espansione persistente (localStorage) e virtualizzazione solo oltre ~200 righe.
+3. Regressione dei test esistenti delle 4 pagine (ModelsPage 93 test): vanno migrati, non riscritti da zero.
+4. Accessibilità del pattern albero (`role="tree"`, frecce da tastiera): va fatto bene, o è peggio di una tabella.
+
+## 5. Alternative
+
+| | Descrizione | Pro | Contro |
+|---|---|---|---|
+| **A** albero unico connessione→modelli (sez. 4) | pagina nuova, drawer | risolve P1-P5,P10; passaggi T1 8→5, T5 3→1 | più lavoro; migrazione test; pattern albero accessibile da curare |
+| **B** tabella modelli raggruppata per connessione, filtro persistente | si tiene `ModelsPage`, si aggiungono righe-gruppo con azioni connessione | costo basso, riuso della tabella e test | niente drawer: P6 resta; mobile resta con 10 colonne (P7) |
+| **C** miglioramenti incrementali | conteggio modelli e salute in connessioni, connessione precompilata da Discovery, `aria`/tastiera, ritorno a Discovery | rischio minimo, rilasciabile subito | non elimina il rimbalzo P1: due sezioni restano |
+
+**Raccomandazione**: **C subito** (sotto-item 1, sono correzioni a basso rischio che servono anche ad A), poi **A** a fasi. B scartata: dà metà del beneficio di A con metà del costo ma lascia P6/P7, e produrrebbe lavoro da rifare per A.
+
+## 6. Sotto-item di implementazione proposti (da creare in Backlog «Da decidere»)
+
+1. **Quick win (C)**: conteggio modelli e salute nella lista connessioni; connessione precompilata e ritorno a Discovery dopo il salvataggio; correzioni accessibilità (tastiera righe, `aria-label` azioni, `role=tab`). Dashboard.
+2. **Vista albero in sola lettura**: nuova pagina connessioni→modelli con salute, ricerca, espansione persistente, layout 390/1280 px, permessi come oggi. Dashboard.
+3. **Azioni inline e drawer**: menu ⋯ per riga, drawer di modifica con le sezioni del form esistente, + Modello dal nodo. Dashboard.
+4. **Import dal catalogo per connessione**: selezione multipla, resta nel catalogo. Dashboard.
+5. **Disattivazione modello**: campo `enabled` opzionale (API + shared) rispettato dal routing, toggle in albero, `routerly model` CLI (`enable/disable`). Service + CLI + Dashboard — **richiede decisione di Carlo** (rischio 1).
+6. **Migrazione test e redirect rotte, documentazione**. Dashboard.
+
+Impatto CLI: solo il sotto-item 5; gli altri non toccano la CLI.
+
+## 7. Cosa serve da Carlo
+
+Conferma di: (a) raccomandazione C poi A; (b) sì/no al campo `enabled` per modello; (c) creazione dei sotto-item 1-6 (qui sopra proposti: la CLI `rtr2` non offre un comando per crearli, vanno creati in Plane in Backlog «Da decidere»).
+
+## 8. Screenshot da raccogliere in fase Test (box con build installata)
+
+Per ciascuna rotta della sez. 1 a 1280 px e 390 px: `connections`, `connections/new`, `models`, `models?tab=health`, `models/new`, `models/discover`. Salvarli in `docs/analisi/ROUT-642/` con nome `<rotta>-<larghezza>.png` e verificare i problemi P7 (layout) e P8 (tastiera: Tab sulla riga non entra).
