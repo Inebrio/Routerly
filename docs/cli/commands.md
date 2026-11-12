@@ -240,7 +240,7 @@ routerly auth login [options]
 |--------|-------------|
 | `--url <url>` | Service URL (default: value from installation) |
 | `--email <email>` | Your dashboard email address |
-| `--password <password>` | Your password (prompted interactively if omitted) |
+| `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`) instead of email and password. The account expires with the token and has no refresh token |
 
@@ -1573,7 +1573,7 @@ Show full details of one profile. There is no single-item GET endpoint for profi
 
 Prints the common fields (`id`, `kind`, `label`, `builtin`, `version`, and `baseId` if the profile was cloned), followed by a kind-specific block: policies and the call configuration for `routing`, the pipeline in execution order for `optimizer`, guardrail rules and PII policies for `security`.
 
-A routing profile also prints its `selector` (`argmax` or `weighted-random`). The fallback strategy is an engine internal and is not printed; `--json` returns the stored profile as the API serves it, both fields included.
+A routing profile also prints its `selector` (`argmax` or `weighted-random`) and its `fallback strategy`; `--json` returns the stored profile as the API serves it. `profiles list` appends the selector and the fallback strategy to the routing summary.
 
 ```
 id:               d969e975-e7e2-42e3-96ba-d71f806a91b6
@@ -1583,6 +1583,7 @@ builtin:          no
 version:          1
 selector:         weighted-random
 ranking algorithm: default
+fallback strategy: next-best
 ```
 
 ```bash
@@ -1598,7 +1599,7 @@ Requires `profiles:read` permission.
 ### `routerly profiles create`
 
 ```
-routerly profiles create --kind <kind> --label <label> [--ranking-algorithm <id>] [--selector <type>] [--json]
+routerly profiles create --kind <kind> --label <label> [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--json]
 ```
 
 Create an empty profile of the given kind. The CLI has no editor for profile bodies: fill the new profile in from the dashboard, or use `clone` to start from a preset.
@@ -1609,6 +1610,7 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 | `--label <label>` | Label for the new profile - required |
 | `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`); with another kind the command exits 1 |
 | `--selector <type>` | `routing` profiles only: `argmax` (default) or `weighted-random`, see [Selectors](../concepts/routing.md#selectors). With another kind the command exits 1 |
+| `--fallback-strategy <strategy>` | `next-best` (default), `retry-after-cooldown` or `abort`, `routing` profiles only; with another kind the command exits 1. `abort` prints a warning on stderr: the request fails at the first provider error. See [Fallback Strategies](../concepts/routing.md#fallback-strategies) |
 | `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path` |
 | `--json` | Output the created profile as raw JSON |
 
@@ -1616,6 +1618,7 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 routerly profiles create --kind routing --label "My Routing"
 routerly profiles create --kind routing --label "Spread" --selector weighted-random
 routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
+routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
 routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
 routerly profiles create --kind security --label "My Guardrails" --json
 ```
@@ -1628,22 +1631,24 @@ routerly profiles create --kind security --label "My Guardrails" --json
 **Error cases:**
 - A selector other than the two valid ones, including the removed `cheapest`, `lowest-latency` and `round-robin`: `error: option '--selector <type>' argument 'cheapest' is invalid. Allowed choices are argmax, weighted-random.` (exit 1, no request is sent)
 - `--selector` with a kind other than `routing`: `Error: --selector only applies to routing profiles.`
+- `--fallback-strategy` with a kind other than `routing`: `--fallback-strategy is only valid with --kind routing.` (exit 1)
 
 Requires `profiles:manage` permission.
 
 ### `routerly profiles update`
 
 ```
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--call-config <json|@file> | --clear-call-config] [--json]
+routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--json]
 ```
 
-Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--call-config` or `--clear-call-config` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --call-config and/or --clear-call-config.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
+Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config` or `--clear-call-config` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
 
 | Option | Description |
 |--------|-------------|
 | `--label <label>` | New label |
 | `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`) |
 | `--selector <type>` | Selector, `routing` profiles only: `argmax` or `weighted-random`. Any other value exits 1 as for `create` |
+| `--fallback-strategy <strategy>` | `next-best`, `retry-after-cooldown` or `abort`, `routing` profiles only; `abort` prints a warning on stderr |
 | `--call-config <json\|@file>` | Replace the [call configuration](../concepts/call-configuration.md), `routing` profiles only |
 | `--clear-call-config` | Remove the call configuration |
 | `--json` | Output the updated profile as raw JSON |
@@ -1651,6 +1656,7 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--sele
 ```bash
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --ranking-algorithm default
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --selector weighted-random
+routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --fallback-strategy retry-after-cooldown
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
 ```

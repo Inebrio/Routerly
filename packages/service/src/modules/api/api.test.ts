@@ -15248,6 +15248,27 @@ describe('POST /api/models/:id/conformance', () => {
     expect(stored[0]!.conformance.status).toBe(body.status)
   })
 
+  it('GET /api/models exposes verifiedCapabilities and verifiedAt from the stored run (ROUT-723)', async () => {
+    setupAdminAuth()
+    const conformance = { verifiedAt: '2026-11-01T10:00:00.000Z', status: 'limited', verified: { streaming: true, functionCalling: false }, cases: [] }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return [{ ...instance, conformance }, { ...instance, id: 'inst-conf-2' }]
+      if (t === 'connections') return [connection]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+    await app.close()
+    const [verified, never] = res.json()
+    expect(verified.verifiedCapabilities).toEqual({ streaming: true, functionCalling: false })
+    expect(verified.verifiedAt).toBe('2026-11-01T10:00:00.000Z')
+    expect(verified.conformance.status).toBe('limited')
+    expect(never.verifiedCapabilities).toBeUndefined()
+    expect(never.verifiedAt).toBeUndefined()
+  })
+
   it('404 for an unknown model', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))

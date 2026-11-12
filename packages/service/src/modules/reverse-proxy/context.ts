@@ -11,7 +11,7 @@ import type {
   UsageInfo,
 } from '@routerly/shared'
 import type { EffectivePii } from '../pii/piiScrubber.js'
-import type { TraceEntry } from '@routerly/shared'
+import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
 
@@ -80,6 +80,8 @@ export interface ProxyContext {
 
   // routing / attempt loop
   candidates?: RoutingCandidate[]
+  /** Fallback strategy of the routing profile that scored `candidates`; absent = next-best. */
+  fallbackStrategy?: FallbackStrategyType
   attempt?: { model: ModelConfig; candidate: RoutingCandidate }
   /** Set by `compactor.apply` (upstream.prepare) with the reason: the lane skips this attempt without calling the provider. Cleared by the lane. */
   skipAttempt?: string | undefined

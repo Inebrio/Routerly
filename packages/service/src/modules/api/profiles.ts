@@ -159,8 +159,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
-    if (parsed.data.kind === 'routing') {
-      const modelsError = await validateRoutingModels({ policies: parsed.data.policies as RoutingPolicy[] });
+    if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
+      const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
+        ? { policies: parsed.data.policies as RoutingPolicy[] }
+        : { guardrails: parsed.data.guardrails });
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
@@ -209,6 +211,14 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       const modelsError = await validateRoutingModels(
         { policies: (parsed.data as { policies: RoutingPolicy[] }).policies },
         { policies: current.policies },
+      );
+      if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
+      const modelsError = await validateRoutingModels(
+        { guardrails: (parsed.data as { guardrails: { rules: { config?: unknown }[] } }).guardrails },
+        { guardrails: current.guardrails },
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
