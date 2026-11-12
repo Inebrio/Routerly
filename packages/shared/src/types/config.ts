@@ -142,6 +142,8 @@ export interface ModelInstance {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: 'removed' | 'deprecated';
+  /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
+  autoDisabled?: boolean;
 }
 
 /** A model is routable unless the operator disabled it or the catalog no longer offers it. */

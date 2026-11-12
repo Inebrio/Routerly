@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import type { ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
-import { modelStatus, resolveConnection } from '../lib/model-status.js';
+import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
@@ -231,6 +231,8 @@ Examples:
       console.log(chalk.bold(`\nModel: ${m.id}`));
       console.log(line('Provider', m.provider));
       console.log(line('Status', modelStatus(m as ModelConfig & Partial<ModelInstance>)));
+      const usedBy = await routersUsingModel(m.id);
+      if (usedBy.length) console.log(line('Used by routers', usedBy.join(', ')));
       console.log(line('Endpoint', m.endpoint ?? ''));
       if (m.contextWindow) console.log(line('Context window', `${m.contextWindow.toLocaleString()} tokens`));
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));

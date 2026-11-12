@@ -1,3 +1,5 @@
+import { routerUsesModel } from '@routerly/shared';
+import type { ModelInstance, RouterConfig } from '@routerly/shared';
 import { api } from '../api.js';
 
 /** Availability state of a model as shown by the CLI (same rule as the MCP `status` field). */
@@ -17,4 +19,17 @@ export async function resolveConnection(idOrLabel: string): Promise<{ id: string
   const match = conns.find(c => c.id === idOrLabel) ?? conns.find(c => c.label === idOrLabel);
   if (!match) throw new Error(`Connection '${idOrLabel}' not found, see \`routerly connections list\``);
   return match;
+}
+
+/** Instances by id. Best-effort: without `connections:read` the map is empty and no status is shown. */
+export async function instancesById(): Promise<Map<string, ModelInstance>> {
+  try { return new Map((await api<ModelInstance[]>('GET', '/api/instances')).map(i => [i.id, i])); }
+  catch { return new Map(); }
+}
+
+/** Names of the routers that use the model (directly or through a token). Best-effort: empty without router read access. */
+export async function routersUsingModel(modelId: string): Promise<string[]> {
+  try {
+    return (await api<RouterConfig[]>('GET', '/api/routers')).filter(r => routerUsesModel(r, modelId)).map(r => r.name ?? r.id);
+  } catch { return []; }
 }

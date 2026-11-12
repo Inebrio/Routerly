@@ -136,8 +136,8 @@ type Unavailability = { modelId: string; connectionId: string; reason: 'removed'
 /**
  * Loads and tracks the catalog models of every connection with `catalogSync` on: new catalog
  * models are created disabled + new, catalog-sourced models the catalog dropped or deprecated
- * are flagged `unavailable` (and cleared when they return). `enabled` is never touched.
- * A provider key missing from the catalog, or an empty one, changes nothing for that connection.
+ * are flagged `unavailable` and disabled (re-enabled when they return, only if sync disabled them).
+ * A failed catalog fetch, a provider key missing from the catalog, or an empty one, changes nothing for that connection.
  */
 export async function syncConnectionsFromCatalog(
   pkgVersion: string,
@@ -145,6 +145,8 @@ export async function syncConnectionsFromCatalog(
 ): Promise<CatalogSyncSummary> {
   const summary: CatalogSyncSummary = { added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false };
   const catalog = await catalogFetcher.get(pkgVersion).catch((): ProviderCatalog => ({}));
+  // A failing repo leaves only the built-in catalog: applying it would wrongly drop repo-only models.
+  if (catalogFetcher.getStatus().some(s => s.enabled && s.error)) return summary;
 
   const seenAdds = new Map<string, string[]>();
   const nowUnavailable: Unavailability[] = [];
@@ -206,8 +208,16 @@ export async function syncConnectionsFromCatalog(
         const entry = byUpstream.get(upstreamOf(inst));
         const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated' : undefined;
         if (want === inst.unavailable) return;
-        const { unavailable: was, ...rest } = inst;
-        next[idx] = want ? { ...rest, unavailable: want } : rest;
+        const { unavailable: was, autoDisabled: wasAuto, ...rest } = inst;
+        if (want) {
+          next[idx] = {
+            ...rest, unavailable: want,
+            ...(inst.enabled !== false ? { enabled: false, autoDisabled: true } : wasAuto ? { autoDisabled: true } : {}),
+          };
+        } else {
+          const { enabled: _e, ...restored } = rest;
+          next[idx] = wasAuto ? restored : rest; // absent enabled = enabled
+        }
         changed = true;
         if (want && !was) {
           summary.unavailable.push(inst.id);

@@ -179,6 +179,14 @@ describe('routerly model show', () => {
     expect(out.join('\n')).toContain('Pricing');
   });
 
+  it('lists the routers that use the model', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/routers' ? [{ id: 'r1', name: 'r437', models: [{ modelId: 'gpt-4o' }] }, { id: 'r2', name: 'other', models: [] }] : [baseModel]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toMatch(/Used by routers\s+r437/);
+    mockApi.mockReset();
+  });
+
   it('outputs JSON with --json flag', async () => {
     mockApi.mockResolvedValue([baseModel]);
     const { out } = await run('show', 'gpt-4o', '--json');

@@ -1,14 +1,13 @@
-# HANDOFF ROUT-437 (ritorno da Testing: D1)
+# HANDOFF ROUT-437 (ritorno da Testing: D1, D2, D3)
 
 ## Fatto
-- D1: `routerly model edit <id> --reset <campo>` non rimanda piu' il prezzo piatto del campo resettato (commit 2091355b), quindi il servizio (`applyCatalogReset`, api.ts) applica subito il valore del catalogo. Il fix non era nel build testato (1e1e1867).
-- Test CLI `model.test.ts` (133) e suite `packages/service/src/modules/api` (1224) verdi.
+- D1 (AC3): sync.ts: un modello catalog rimosso/deprecato passa a `enabled:false` + `unavailable` + `autoDisabled:true` (nuovo campo opzionale ModelInstance). Al rientro, se `autoDisabled`, torna abilitato (enabled assente); un modello disabilitato a mano o ancora "new" resta disabilitato. `POST /api/models/state` azzera `autoDisabled`; `PUT /api/models/:id` lo conserva.
+- D2 (AC3, CLI): `model show` stampa "Used by routers"; `router show` e `router model list` mostrano lo stato (unavailable/disabled). Best-effort senza permessi di lettura. Dashboard gia' copriva badge + tooltip router (ModelsPage, RouterRoutingTab).
+- D3 (AC8): `syncConnectionsFromCatalog` non fa nulla (`catalogAvailable:false`) se un repo catalogo abilitato ha errore (il fallback BUILTIN_CATALOG faceva sparire i modelli del repo).
+- Test: service catalog+api (1321), CLI model/router/connections (493) verdi; tsc cli e service ok. CHANGELOG aggiornato.
 
 ## Da provare
-`model edit X --input-price 9.99` poi `model edit X --reset inputPerMillion` -> `model show X` deve mostrare il prezzo del catalogo, campo "catalog".
-Resto dell'item invariato (AC1-AC9 gia' PASS nel test precedente). Dashboard/CLI: impacted, coperti.
-
-## Rebase/merge
-Merge di origin/release/0.6.1 fatto; unico conflitto CHANGELOG.md (tenute entrambe le voci). Test CLI model (140) e service api (1230) verdi.
-
-Rebase/merge su release/0.6.1 verificato: nessun conflitto residuo, test CLI model verdi (140).
+1. providers.json senza un modello abilitato + `catalog refresh` -> `model show` = `enabled:false`, `unavailable (removed)`, "Used by routers"; `router model list` mostra Status; rientro -> riabilitato.
+2. Repo catalogo 404 + `catalog refresh` -> nessun modello unavailable, nessun evento.
+3. Non provati in test precedente: dashboard AC1-AC5, AC6, AC7, 204 di AC9, deprecazione AC3.
+Dashboard/CLI: impacted, coperti.

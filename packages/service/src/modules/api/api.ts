@@ -874,7 +874,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (unknown.length) throw new ConfigUpdateAbort(404, { error: `Unknown model(s): ${unknown.join(', ')}`, unknown });
       return instances.map(i => {
         if (!target.has(i.id)) return i;
-        const { isNew: _acted, ...rest } = i;
+        const { isNew: _acted, autoDisabled: _manual, ...rest } = i;
         return { ...rest, enabled };
       });
     });
@@ -1202,6 +1202,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(existing.source !== undefined ? { source: existing.source } : {}),
       ...(existing.isNew !== undefined ? { isNew: existing.isNew } : {}),
       ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
+      ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
     };
     applyCatalogReset(instance, existing, overrides, req.body);
     instances[index] = instance;

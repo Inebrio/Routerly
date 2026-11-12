@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
 vi.mock('./fetcher.js', () => ({
-  catalogFetcher: { get: vi.fn() },
+  catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => {
   const readConfig = vi.fn<(key: string) => Promise<unknown>>();
@@ -27,6 +27,7 @@ import { logAudit } from '../audit/logger.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
 
 const mockGet = vi.mocked(catalogFetcher.get);
+const mockStatus = vi.mocked(catalogFetcher.getStatus);
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
 
@@ -72,6 +73,7 @@ function openaiCatalog(models: Array<{ id: string; input: number; output: number
 beforeEach(() => {
   vi.clearAllMocks();
   mockWriteConfig.mockResolvedValue(undefined as never);
+  mockStatus.mockReturnValue([]);
 });
 
 describe('syncModelsFromCatalog', () => {
@@ -574,12 +576,12 @@ describe('syncConnectionsFromCatalog', () => {
   describe('availability', () => {
     const run = (opts?: Parameters<typeof syncConnectionsFromCatalog>[1]) => syncConnectionsFromCatalog('0.6.0', opts);
 
-    it('flags a catalog model the catalog dropped as removed and keeps enabled untouched', async () => {
+    it('disables and flags a catalog model the catalog dropped as removed', async () => {
       const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [catalogInst({ enabled: true, isNew: undefined })] });
       mockGet.mockResolvedValue(cat({ id: 'other', input: 1, output: 2 }));
       const summary = await run();
       expect(summary.unavailable).toEqual(['openai/gpt-4o']);
-      expect(state.instances[0]).toMatchObject({ unavailable: 'removed', enabled: true });
+      expect(state.instances[0]).toMatchObject({ unavailable: 'removed', enabled: false, autoDisabled: true });
     });
 
     it('flags a deprecated catalog model as deprecated', async () => {
@@ -597,7 +599,28 @@ describe('syncConnectionsFromCatalog', () => {
       const summary = await run();
       expect(summary.restored).toEqual(['openai/gpt-4o']);
       expect(state.instances[0]).not.toHaveProperty('unavailable');
-      expect(state.instances[0].enabled).toBe(true);
+      expect(state.instances[0]).not.toHaveProperty('autoDisabled');
+      expect(state.instances[0].enabled).not.toBe(false);
+    });
+
+    it('does not re-enable a model the operator disabled before it went unavailable', async () => {
+      const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [catalogInst({ isNew: undefined })] });
+      mockGet.mockResolvedValue(cat({ id: 'other', input: 1, output: 2 }));
+      await run();
+      expect(state.instances[0]).not.toHaveProperty('autoDisabled');
+      mockGet.mockResolvedValue(cat({ id: 'gpt-4o', input: 5, output: 15 }));
+      await run();
+      expect(state.instances[0].enabled).toBe(false);
+    });
+
+    it('applies nothing when a catalog repo fails (built-in fallback would drop repo-only models)', async () => {
+      const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [catalogInst({ enabled: true })] });
+      mockGet.mockResolvedValue(cat({ id: 'other', input: 1, output: 2 }));
+      mockStatus.mockReturnValue([{ url: 'u', enabled: true, error: 'Failed to fetch: 404' }] as any);
+      const summary = await run();
+      expect(summary).toEqual({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false });
+      expect(state.instances[0]).toMatchObject({ enabled: true });
+      expect(state.instances[0]).not.toHaveProperty('unavailable');
     });
 
     it('a never-enabled model that disappears and returns ends disabled and new', async () => {

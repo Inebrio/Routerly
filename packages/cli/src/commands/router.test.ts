@@ -1677,6 +1677,22 @@ describe('routing policy reorder', () => {
 
 // ─── model subcommands ─────────────────────────────────────────────────────────
 
+describe('model list status', () => {
+  it('shows Unavailable for a router model the catalog dropped', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/instances'
+        ? [{ id: 'openai/gone', unavailable: 'removed', enabled: false }, { id: 'openai/ok' }]
+        : [{ ...baseRouter, models: [{ modelId: 'openai/gone' }, { modelId: 'openai/ok' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('unavailable (removed)');
+    expect(out).toContain('enabled');
+    mockApi.mockReset();
+  });
+});
+
 describe('model list', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
