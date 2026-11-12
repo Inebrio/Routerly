@@ -1816,6 +1816,17 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     )
   })
 
+  it('a failing routing (scoring) call is not recorded in the resilience store', async () => {
+    const store = makeFakeStore(99)
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, error: { type: 'rate_limit_error' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(sdkErr) } as any)
+    const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-no-health'), ctx)).rejects.toThrow('rate limited')
+    expect(store.records).toHaveLength(0)
+  })
+
   it('llmChat failure records a classified fault built from an SDK-shaped error (status/headers/error body)', async () => {
     const store = makeFakeStore(99)
     setResilienceStore(store)

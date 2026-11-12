@@ -186,6 +186,27 @@ describe('ModelFormPage — decision provider (ROUT-244)', () => {
   });
 });
 
+describe('ModelFormPage — deprecated catalog models (ROUT-743)', () => {
+  it('hides deprecated models from the preset dropdown', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-5-nano' })).toBeTruthy());
+    expect(screen.queryByRole('option', { name: 'gpt-4.1-nano' })).toBeNull();
+  });
+
+  it('keeps a deprecated model selectable when it is the one being prefilled', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new?provider=openai&modelId=gpt-4.1-nano');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4.1-nano' })).toBeTruthy());
+  });
+});
+
 describe('ModelFormPage — ?provider + ?modelId prefill', () => {
   it('prefills anthropic provider and a known preset model id + pricing', async () => {
     renderPage('/dashboard/models/new?provider=anthropic&modelId=claude-fable-5');
