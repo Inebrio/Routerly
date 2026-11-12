@@ -76,6 +76,10 @@ export function ProfileFormPage() {
   const [models, setModels] = useState<Model[]>([]);
   // undefined until touched: the save then leaves the stored value alone.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
+  // Text capture of this profile's routing/judge calls (ROUT-439). Sent only when changed: it needs trace:capture.
+  const [traceContent, setTraceContent] = useState(false);
+  const [storedTraceContent, setStoredTraceContent] = useState(false);
+  const canCapture = can('trace:capture');
 
   // Optimizer
   const [rows, setRows] = useState<OptimizerRow[]>([]);
@@ -94,6 +98,8 @@ export function ProfileFormPage() {
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
       setCallConfig(p.callConfig);
+      setTraceContent(p.traceContent === true);
+      if (!isCreate) setStoredTraceContent(p.traceContent === true);
     } else if (p.kind === 'optimizer') {
       setRows(mergeOptimizerRows(p.optimizers.steps, installedOptimizers));
     } else {
@@ -132,7 +138,7 @@ export function ProfileFormPage() {
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }) };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -223,6 +229,24 @@ export function ProfileFormPage() {
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, marginBottom: 0 }}>
                   {t(`profiles.form.selector.${selector === 'argmax' ? 'argmaxHint' : 'weightedRandomHint'}`)}
                 </p>
+              </div>
+            )}
+
+            {kind === 'routing' && !isCreate && (
+              <div className="form-group" style={{ marginTop: 24 }}>
+                <label className="form-label">{t('profiles.form.traceContent.label')}</label>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>{t('profiles.form.traceContent.hint')}</p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={traceContent}
+                    disabled={readOnly || !canCapture}
+                    onChange={e => setTraceContent(e.target.checked)}
+                    style={{ width: 14, height: 14, accentColor: 'var(--primary)' }}
+                  />
+                  {t('profiles.form.traceContent.toggle')}
+                </label>
+                {!canCapture && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
             )}
 

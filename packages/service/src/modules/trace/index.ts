@@ -15,14 +15,20 @@ import { publishTrace, TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '.
 import { makeTraceStreamHandler } from './routes.js'
 import { readConfig } from '../config/loader.js'
 import { printTrace, setTraceLogLevel } from './console.js'
+import { contentSnapshots } from './snapshots.js'
 import { buildRecap } from './recap.js'
-import { closeTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceEvent } from './store.js'
+import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceEvent } from './store.js'
 
 /**
  * The id a caller may put on the request to follow its own trace on the side
  * channel. `x-routerly-trace: 1` is the legacy opt-in to the (now removed)
  * response header and carries no id, so it reads as "no correlation".
  */
+function headerValue(headers: Record<string, unknown>, name: string): string {
+  const raw = headers[name]
+  return typeof raw === 'string' ? raw.trim() : ''
+}
+
 export function correlationIdFrom(headers: Record<string, unknown>): string | undefined {
   const raw = headers['x-routerly-trace']
   const value = typeof raw === 'string' ? raw.trim() : ''
@@ -34,16 +40,26 @@ function makeIngress(events: EventBus): Processor<ProxyContext> {
     id: 'trace.ingress',
     phase: 'ingress',
     weight: -100, // the buffer must exist before any other processor emits into it.
-    run(ctx) {
+    async run(ctx) {
       // The request header is this module's business, so the transport lanes stay
       // free of trace concerns: they only build the context.
       const correlationId = correlationIdFrom(ctx.req?.headers ?? {})
       if (correlationId) ctx.correlationId = correlationId
       // Prompts and answers are captured only where the router asked for it.
-      ctx.captureContent = ctx.router?.traceContent === true
+      // The Playground asks for a live-only capture: the text reaches the viewer's
+      // side channel but is never stored (AC7).
+      ctx.captureLive = headerValue(ctx.req?.headers ?? {}, 'x-routerly-capture') === 'live'
+      const routerCapture = ctx.router?.traceContent === true
+      ctx.captureContent = routerCapture || ctx.captureLive
+      const profileId = ctx.router?.routingProfileId
+      if (profileId && !routerCapture) {
+        const profile = (await readConfig('profiles')).find((p) => p.id === profileId)
+        ctx.captureRoutingContent = profile?.kind === 'routing' && profile.traceContent === true
+      }
       openTrace(ctx.traceId, {
         routerId: ctx.routerId,
         ...(correlationId ? { correlationId } : {}),
+        ...(ctx.captureLive && !routerCapture ? { liveOnly: true } : {}),
       })
       ctx.emit = (entry) => publishTrace(events, ctx, entry)
     },
@@ -68,7 +84,7 @@ function makeFinalize(events: EventBus): Processor<ProxyContext> {
       // stamping and the same bus as everything else, and the buffer is live, so it
       // is part of the snapshot read on the next line.
       ctx.emit?.(buildRecap(buffered, Date.now() - (getTraceStartedAt(ctx.traceId) ?? Date.now())))
-      const entries = getTrace(ctx.traceId) ?? []
+      const entries = getPersistableTrace(ctx.traceId) ?? []
       // The finished trace, announced once. Exporters (integrations) subscribe here
       // instead of following every single entry.
       const completed: TraceCompletedEvent = {
@@ -100,6 +116,7 @@ export const traceModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makeIngress(events))
     pipeline.contribute(makeFinalize(events))
+    for (const p of contentSnapshots) pipeline.contribute(p)
 
     // tryResolve, not resolve: the pipeline-only compositions used by the reverse-proxy
     // tests register no API registry, and tracing must work there too.

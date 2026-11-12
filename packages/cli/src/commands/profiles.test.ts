@@ -361,6 +361,15 @@ describe('profiles update', () => {
     expect(lines.join('\n')).toContain('Updated routing profile "My Custom" (version 2)');
   });
 
+  it('PATCHes traceContent on and off (ROUT-439)', async () => {
+    mockApi.mockResolvedValue({ ...userProfile, version: 2 });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1', '--trace-content']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { traceContent: true });
+    await makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1', '--no-trace-content']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { traceContent: false });
+  });
+
   it('sends label and algorithm together and prints parseable JSON with --json', async () => {
     const updated = { ...userProfile, version: 2, label: 'Renamed', rankingAlgorithm: 'default' };
     mockApi.mockResolvedValueOnce(updated);

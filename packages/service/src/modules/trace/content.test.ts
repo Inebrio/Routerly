@@ -1,0 +1,109 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.js'
+import { PROXY_PIPELINE } from '../../core/tokens.js'
+import type { ProxyContext } from '../reverse-proxy/context.js'
+import { getPersistableTrace, getTrace, resetTraceStore } from './store.js'
+import { traceModule } from './index.js'
+import { publishTrace } from './publish.js'
+import { makeTraceStreamHandler } from './routes.js'
+import { contentSnapshots } from './snapshots.js'
+
+vi.mock('../config/loader.js', () => ({
+  readConfig: vi.fn(async (k: string) => (k === 'profiles' ? [{ id: 'p-on', kind: 'routing', traceContent: true }, { id: 'p-off', kind: 'routing' }] : {})),
+}))
+
+async function pipeline() {
+  const container = new ServiceContainer()
+  const events = new EventBus()
+  container.register(PROXY_PIPELINE, new ProcessorRegistry<ProxyContext>())
+  await traceModule.register({ container, events })
+  return { events, pipe: container.resolve(PROXY_PIPELINE) }
+}
+const ingressOf = (pipe: ProcessorRegistry<ProxyContext>) => pipe.orderedFor('ingress').find((p) => p.id === 'trace.ingress')!
+
+const ctxOf = (over: Record<string, unknown> = {}) =>
+  ({ traceId: 't', routerId: 'r', req: { headers: {} }, router: { id: 'r' }, request: { messages: [{ role: 'user', content: 'hello' }] }, ...over }) as unknown as ProxyContext
+
+describe('content capture (ROUT-439)', () => {
+  beforeEach(() => resetTraceStore())
+
+  it('off by default: no text reaches the buffer, snapshots emit nothing (AC1)', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf()
+    await ingressOf(pipe).run(ctx)
+    for (const s of contentSnapshots) await s.run(ctx)
+    ctx.emit!({ panel: 'response', message: 'model:success', details: {}, content: { responseText: 'x' } })
+    expect(JSON.stringify(getTrace('t'))).not.toContain('hello')
+    expect(JSON.stringify(getTrace('t'))).not.toContain('"x"')
+  })
+
+  it('router switch on: snapshots show the text phase by phase and do not alter the request (AC2, AC6)', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true } })
+    const before = JSON.stringify(ctx.request)
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots[0]!.run(ctx)
+    ;(ctx.request as any).messages = [{ role: 'user', content: '[EMAIL]' }] // a pre-processing step rewrites it
+    await contentSnapshots[1]!.run(ctx)
+    const t = getTrace('t')!
+    expect(t.map((e) => e.message)).toEqual(['content:received', 'content:preprocessed'])
+    expect((t[0]!.content as any).messages[0].content).toBe('hello')
+    expect((t[1]!.content as any).messages[0].content).toBe('[EMAIL]')
+    expect(before).toContain('hello') // snapshot copied, never referenced
+    expect((t[0]!.content as any).messages).not.toBe(before)
+  })
+
+  it('live capture (Playground): visible on the bus, absent from the persistable copy (AC7)', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ req: { headers: { 'x-routerly-capture': 'live' } } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots[0]!.run(ctx)
+    expect(JSON.stringify(getTrace('t'))).toContain('hello')
+    expect(JSON.stringify(getPersistableTrace('t'))).not.toContain('hello')
+    expect(getPersistableTrace('t')).toHaveLength(1)
+  })
+
+  it('a router with its own switch persists the text even when the header is sent', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, req: { headers: { 'x-routerly-capture': 'live' } } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots[0]!.run(ctx)
+    expect(JSON.stringify(getPersistableTrace('t'))).toContain('hello')
+  })
+
+  it('routing profile switch: only routing/judge text passes, the router stays off (AC3)', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ router: { id: 'r', routingProfileId: 'p-on' } })
+    await ingressOf(pipe).run(ctx)
+    expect(ctx.captureContent).toBe(false)
+    expect(ctx.captureRoutingContent).toBe(true)
+    ctx.emit!({ panel: 'router-request', message: 'policy:llm', details: {}, content: { prompt: 'route this' } })
+    ctx.emit!({ panel: 'response', message: 'model:success', details: {}, content: { responseText: 'answer' } })
+    const t = getTrace('t')!
+    expect(t[0]!.content).toEqual({ prompt: 'route this' })
+    expect(t[1]!.content).toBeUndefined()
+    const off = ctxOf({ traceId: 't2', router: { id: 'r', routingProfileId: 'p-off' } })
+    await ingressOf(pipe).run(off)
+    expect(off.captureRoutingContent).toBe(false)
+  })
+
+  it('publishTrace drops content when neither switch is on', () => {
+    const events = new EventBus()
+    const seen: any[] = []
+    events.subscribe('trace/**', (_t, p) => seen.push(p))
+    publishTrace(events, { traceId: 't' }, { panel: 'request', message: 'policy:llm', details: {}, content: { a: 1 } })
+    expect(seen[0].entry.content).toBeUndefined()
+  })
+
+  it('SSE stream withholds the text from a caller without trace:read, gives it to one with', async () => {
+    for (const [perms, expectText] of [[['report:read'], false], [['report:read', 'trace:read'], true]] as const) {
+      const events = new EventBus()
+      const written: string[] = []
+      const reply: any = { status: () => reply, send: () => {}, hijack: () => {}, raw: { setHeader() {}, flushHeaders() {}, write: (c: string) => written.push(c) } }
+      await makeTraceStreamHandler(events)({ dashUser: { permissions: perms }, query: {}, raw: { on() {} } }, reply)
+      events.publish('trace/x/y/z', { traceId: 't', entry: { panel: 'request', message: 'content:received', details: {}, content: { m: 'secret' } } })
+      expect(written.join('')).toContain('content:received')
+      expect(written.join('').includes('secret')).toBe(expectText)
+    }
+  })
+})

@@ -726,6 +726,8 @@
         "noLimit": "No limit",
         "maxAgeDays": "Max age (days)",
         "maxSizeMb": "Max size (MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces. Default 24, 0 = never kept. The text is then deleted automatically.",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit."
       },
       "internationalization": {
@@ -846,7 +848,9 @@
         "optimizersRead": "Optimizers – Read",
         "optimizersManage": "Optimizers – Manage",
         "experimentsRead": "Experiments – Read",
-        "experimentsManage": "Experiments – Manage"
+        "experimentsManage": "Experiments – Manage",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "For this channel type, targets do not change delivery (the endpoint is fixed). They filter which events are logged in the audit trail per recipient.",
@@ -2851,7 +2855,9 @@
       "optimizersRead": "Optimizers – Read",
       "optimizersManage": "Optimizers – Manage",
       "experimentsRead": "Experiments – Read",
-      "experimentsManage": "Experiments – Manage"
+      "experimentsManage": "Experiments – Manage",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "Failed to load roles",
@@ -2921,6 +2927,11 @@
         "weightedRandom": "Weighted random",
         "argmaxHint": "Always picks the model with the highest score.",
         "weightedRandomHint": "Picks randomly, weighted by score: higher-scoring models are chosen more often."
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       }
     }
   },
@@ -3049,5 +3060,12 @@
       "yes": "yes",
       "no": "no"
     }
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
   }
 }

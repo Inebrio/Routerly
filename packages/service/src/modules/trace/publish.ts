@@ -22,7 +22,12 @@ export interface TraceOrigin {
   correlationId?: string
   /** Router opt-in. False (the default) drops `entry.content` here, before anyone sees it. */
   captureContent?: boolean
+  /** Routing profile opt-in: only the routing/judge calls' text passes. */
+  captureRoutingContent?: boolean
 }
+
+/** Modules whose entries are the routing decision and judge calls (the profile's own prompts). */
+const ROUTING_MODULES = new Set(['policy', 'routing', 'judge'])
 
 /**
  * Published once, at the end of a request, with the whole trace. Outside the
@@ -64,7 +69,7 @@ export function publishTrace(events: EventBus, origin: TraceOrigin, entry: Trace
   const { content, ...metadata } = entry
   const stamped: TraceEntry = {
     ...metadata,
-    ...(origin.captureContent && content ? { content } : {}),
+    ...((origin.captureContent || (origin.captureRoutingContent && ROUTING_MODULES.has(seg(module)))) && content ? { content } : {}),
     at: Date.now(),
     module: seg(module),
     ...(origin.phase ? { phase: origin.phase } : {}),

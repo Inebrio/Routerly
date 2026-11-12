@@ -34,11 +34,11 @@ async function buildApp() {
 const testUser = { id: 'test-user-id', email: 'test@example.com', roleId: 'test-role', routerIds: [] }
 
 /** Grants exactly one permission via a custom role; `data` seeds the remaining config reads. */
-function authWith(perm: string, data: Record<string, any[]> = {}) {
+function authWith(perm: string | string[], data: Record<string, any[]> = {}) {
   mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
   mockReadConfig.mockImplementation(async (type: string) => {
     if (type === 'users') return [testUser]
-    if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm] }]
+    if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm].flat() }]
     return data[type] ?? []
   })
   return { authorization: 'Bearer valid-jwt-token' }
@@ -639,5 +639,18 @@ describe('routing profile callConfig', () => {
     await app.close()
     expect(bad.statusCode).toBe(400)
     expect(forbidden.statusCode).toBe(403)
+  })
+})
+
+describe('PATCH /api/profiles/:id traceContent (ROUT-439)', () => {
+  it('needs trace:capture on top of profiles:manage; off by default; audited', async () => {
+    const app = await buildApp()
+    const no = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { traceContent: true } })
+    expect(no.statusCode).toBe(403)
+    expect(userProfile).not.toHaveProperty('traceContent')
+    const yes = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile] }), payload: { traceContent: true } })
+    await app.close()
+    expect(yes.statusCode).toBe(200)
+    expect(yes.json().traceContent).toBe(true)
   })
 })
