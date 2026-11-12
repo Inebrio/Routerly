@@ -89,6 +89,68 @@ function policyTypeLabel(t: TFunction, type: string): string {
   return key ? t(key) : type;
 }
 
+/** Plain text of one chat message: a string, or the text parts of a multimodal content array. */
+function messageText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(p => (p && typeof p === 'object' && typeof (p as { text?: unknown }).text === 'string')
+      ? (p as { text: string }).text
+      : JSON.stringify(p)).join('\n');
+  }
+  return JSON.stringify(content, null, 2);
+}
+
+/** The answer text of a JSON result body (OpenAI choices or Anthropic content blocks), when there is one. */
+function bodyText(body: unknown): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  const b = body as any;
+  const openai = b?.choices?.[0]?.message?.content;
+  if (typeof openai === 'string') return openai;
+  if (Array.isArray(b?.content)) {
+    const text = b.content.filter((c: { type?: string }) => c?.type === 'text').map((c: { text?: string }) => c.text ?? '').join('\n');
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/**
+ * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
+ * the answer body as text with the full JSON one click away, anything else as JSON.
+ * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
+ */
+export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const { messages, body, ...rest } = content;
+  const box: React.CSSProperties = {
+    margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+    background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
+    color: 'var(--text-primary)',
+  };
+  const text = body !== undefined ? bodyText(body) : undefined;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
+      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      {Array.isArray(messages) && messages.map((m, i) => {
+        const msg = (m ?? {}) as { role?: unknown; content?: unknown };
+        return (
+          <div key={i} style={box}>
+            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{String(msg.role ?? '?')}</div>
+            {messageText(msg.content)}
+          </div>
+        );
+      })}
+      {text !== undefined && <div style={box}>{text}</div>}
+      {body !== undefined && (
+        <details>
+          <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.responseJson')}</summary>
+          <pre style={{ ...box, margin: '4px 0 0' }}>{JSON.stringify(body, null, 2)}</pre>
+        </details>
+      )}
+      {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
+    </div>
+  );
+}
+
 export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const { t } = useTranslation();
   const isModelPrompt  = e.message === 'model:prompt';
@@ -121,7 +183,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const isContentSnapshot = e.message.startsWith('content:');
+  const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
 
   const preStyle: React.CSSProperties = {
@@ -202,7 +266,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             </>
           )}
 
-          {/* Response text (solo chiamate routing) */}
+          {/* Prompt of an extra call (routing, guardrail, judge) */}
+          {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
+
+          {/* Response text (extra calls and streamed answers) */}
           {responseText != null && (
             <>
               <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
@@ -687,11 +754,17 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
+      ) : isContentSnapshot ? (
+        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+
       ) : (
-        <details>
-          <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
-          <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
-        </details>
+        <>
+          <details>
+            <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
+            <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
+          </details>
+          {hasContent && <CapturedContent content={e.content!} />}
+        </>
       )}
     </div>
   );

@@ -362,6 +362,7 @@
       "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
+      "capturedText": "Captured text",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
