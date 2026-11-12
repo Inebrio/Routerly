@@ -18,3 +18,8 @@
 - `npm test -w packages/cli -- model` (131 ok)
 - `npm test -w packages/dashboard -- ModelsPage` (93 ok)
 - Box: `curl -H "Authorization: Bearer <admin>" http://<box>:3000/api/models | jq '.[] | {id, verifiedCapabilities, verifiedAt}'` dopo `POST /api/models/<id>/conformance`.
+
+## Aggiornamento merge (conflitto CHANGELOG)
+- Mergiato release/0.6.1 nel branch; unico conflitto CHANGELOG.md (voce DeepSeek + voce "Pass-through traces"), tenute entrambe le righe in `### Fixed`.
+- Test: `npm test -w packages/service -- src/modules/provider` → 22 file, 508 test verdi.
+- Resta: prova reale UAT-20-04 su box (deepseek-flash, deepseek-v4-pro, custom con https://api.deepseek.com/v1) nel turno di test.
