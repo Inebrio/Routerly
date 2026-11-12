@@ -187,6 +187,14 @@ describe('routerly model show', () => {
     expect(parsed.provider).toBe('openai');
   });
 
+  it('--json carries verifiedCapabilities and verifiedAt from the API (ROUT-723)', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, verifiedCapabilities: { streaming: true }, verifiedAt: '2026-11-01T10:00:00.000Z' }]);
+    const { out } = await run('show', 'gpt-4o', '--json');
+    const parsed = JSON.parse(out.join('\n'));
+    expect(parsed.verifiedCapabilities).toEqual({ streaming: true });
+    expect(parsed.verifiedAt).toBe('2026-11-01T10:00:00.000Z');
+  });
+
   it('exits 1 when model not found', async () => {
     mockApi.mockResolvedValue([baseModel]);
     const { err } = await run('show', 'nonexistent');

@@ -11,12 +11,22 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+
+- **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
+- **Models API: `verifiedCapabilities` and `verifiedAt`.** `GET /api/models` entries of checked models now also carry `verifiedCapabilities` and `verifiedAt`, flat aliases of `conformance.verified` and `conformance.verifiedAt`; `conformance` is unchanged (ROUT-723).
+
 ### Fixed
 
+- **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
+- **Service crash under concurrent requests.** Usage writes are now serialized in-process and a failed usage write is logged instead of propagating, so an `ELOCKED` on `usage.ndjson` can no longer terminate the service or fail a request (ROUT-737).
+- **CLI: interactive prompts without a terminal fail cleanly.** With stdin closed (`</dev/null`, a pipe at EOF, a script) every Inquirer prompt (`auth login`, `router pii add`, `clients configure`, `permissions fix`, model and guardrail wizards) now prints `Error: input closed before the prompt was answered (no interactive terminal)…` on stderr and exits 1 instead of a stack trace with exit 0; `routerly update run` without `--yes` does the same instead of exiting 0 without updating.
 - **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
+- **Management API docs.** `docs/api/management.md` no longer documents a `GET /api/models/:id` route, which does not exist; a single model, including its `conformance` result, is read from `GET /api/models` (ROUT-713).
 
 ### Added
 
+- **Security profile "None".** Routers > Security > Profile can now apply no profile rules: the new built-in `security-none` preset applies no guardrails or PII policies and ignores the router's stored Custom rules (ROUT-697).
 - **Selector restricted to `argmax` and `weighted-random`.** A selector now only receives the scores computed by the policies and picks among the remaining candidates; it never reads cost, latency, history or counters (that is what policies are for). `cheapest`, `lowest-latency` and `round-robin` are removed, together with their dead code. The selector is editable again in the dashboard profile form and shown in the profile list (ROUT-681).
 - **CLI: `routerly profiles create|update --selector <argmax|weighted-random>`.** Routing profiles only; an invalid value is rejected on stderr with exit code 1 and the list of valid values. `profiles show` prints the selector and `profiles list` includes it in the summary (ROUT-681).
 - **Management API: removed selector values are rejected.** `POST /api/profiles` and `PATCH /api/profiles/:id` answer 400 for `cheapest`, `lowest-latency` and `round-robin` with `selector "<value>" was removed: use "argmax" with the "<cheapest|performance|fairness>" policy`; any other unknown value lists the valid ones. Payload shape and permissions unchanged (ROUT-681).
@@ -53,6 +63,7 @@ the change itself — never reconstructed after the fact. See
 - **Catalog sync removes dropped fields.** When the catalog no longer carries `cache`, `cacheWrite`, `pricingTiers`, `contextWindow` (reset to 0 = unknown) or `capabilities` for a model, the sync now removes them from the model unless the field is overridden, so cost and `catalogDefaults` no longer diverge (ROUT-645).
 
 - **DeepSeek fallback mid-conversation.** A request with `tools` whose history has assistant turns without `reasoning_content` (coming from another model) no longer fails with HTTP 400; the adapter sends `thinking: {"type":"disabled"}` in that case only (unless the client set `thinking`). DeepSeek is recognised by provider `deepseek` or by a `*.deepseek.com` endpoint on a `custom` model.
+- **Pass-through traces were empty.** Requests forwarded verbatim to `anthropic-oauth` / `anthropic` models ended with `trace:recap` `incomplete`, 0 attempts and 0 tokens, and the usage record carried no trace. The trace now reports the attempt, the outcome, tokens, cost and latency once the response is relayed, plus prompt and answer text when the router has `traceContent` on. No wire-format change (ROUT-710).
 - **`router show` and `router routing show` display the bound profile.** A router using a routing profile showed "none enabled" / "No routing policies configured" although the profile's policies were in force. The CLI now prints the routing and optimizer profile (label, id, version) and the effective policies; `routing show --json` gains `routingProfile`. The dashboard Routing tab lists the profile's policies read-only and the Routers list shows them in the Policies column. Without `profiles:read` the id is shown instead of an error (ROUT-685).
 
 - **Policies read the Anthropic body correctly.** On `/v1/messages` the `context` policy now counts `system`, `tools`, `tool_use` input and `tool_result` content (it used to see only text blocks), `capability` detects `image` blocks (vision:false models are excluded), and `semantic-intent` classifies the last user text block of an array content instead of ignoring it.
