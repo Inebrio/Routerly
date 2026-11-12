@@ -147,6 +147,8 @@ Available policies: `cheapest`, `health`, `performance`, `capability`, `context`
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
+The `context` policy, when enabled, shows an **Allow compaction** toggle. With it on, **Feasibility ratio** (a number above 1, placeholder 2) and **Compaction score** (0 to 1, placeholder 0.8) appear. Empty fields keep the service defaults. A ratio of 1 or less, or a score outside 0 to 1, blocks the save. The toggle only has an effect when the router's [Compactor](#compactor-tab) is active. The same fields appear in the routing profile form. They are hidden for orchestrators.
+
 ### Call Configuration
 
 Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
@@ -300,6 +302,31 @@ declined to run reads **skipped:** followed by its own reason (no context
 window for the model, no repeated message, text that is not English, no JSON
 array long enough, the checkpoint not downloaded). Both tell a zero saving
 apart from a threshold set too aggressively.
+
+---
+
+## Compactor Tab
+
+Fit requests into the context window of the model chosen for each attempt. Shown for routers of kind `router` only. See [Concepts: Compactor](../concepts/compactor.md).
+
+**Required permission:** `optimizers:read` to view the tab; `router:write` and `optimizers:manage` to edit. Without both write permissions the form is disabled and there is no Save button.
+
+When the router has no compactor, the tab shows **Compactor off** and an **Enable compactor** button. Requests are sent as they are, and only the context check runs.
+
+When enabled, the tab has:
+
+| Field | Meaning |
+|-------|---------|
+| **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
+| **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always` |
+| **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
+| **Summary model** | Model for the LLM summary policy. Enabled only when that policy is on |
+| **Allowed loss classes** | Lossless, Recoverable, Lossy. Lossy is off by default |
+| **Policies** | Ordered list, run top to bottom, least to most destructive. Each row has an enable switch, its class badge, a **Keep last** field, move up and down, and remove. **+ Add policy** adds a missing one |
+
+**Save** stores the compactor. **Turn off** removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
+
+The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
 
 ---
 

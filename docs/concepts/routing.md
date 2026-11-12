@@ -90,6 +90,16 @@ Filters models by required capabilities (`vision`, `functionCalling`, `thinking`
 
 Filters out models whose context window is smaller than the current request's estimated token count.
 
+**Config options:**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `allowCompaction` | `boolean` | `false` | Soft mode. When the router's [compactor](./compactor.md) is active, a model whose window is too small stays a candidate (score at most `compactScore`) instead of being excluded. |
+| `feasibilityRatio` | `number` (> 1) | `2` | In soft mode, estimate divided by window above which the model is excluded anyway. |
+| `compactScore` | `number` (0 to 1) | `0.8` | In soft mode, the score of a model that needs compaction. |
+
+Soft mode has no effect on a router without an active compactor (mode other than `never` and at least one enabled policy). Independently of this policy, every router also runs a [context check](./compactor.md#context-check-on-by-default) before each attempt.
+
 **Use when:** you send long documents or long conversations, and some of your models have smaller context windows.
 
 ### `llm`

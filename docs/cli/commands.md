@@ -604,7 +604,10 @@ Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-li
 ```bash
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```
+
+The `context` policy accepts `allowCompaction` (boolean), `feasibilityRatio` (number greater than 1) and `compactScore` (number from 0 to 1); see [Compactor](../concepts/compactor.md#context-routing-policy-soft-mode). An invalid value is rejected on stderr with exit code 1, for example `Error: Invalid context policy config: feasibilityRatio: Too small: expected number to be >1`.
 
 #### `routerly router routing policy disable <router> <type>`
 
@@ -617,6 +620,63 @@ Reorder the policy stack. Provide a comma-separated list of types in the desired
 ```bash
 routerly router routing policy reorder my-api health,context,budget-remaining,llm,cheapest
 ```
+
+---
+
+### Compactor - `routerly router compactor`
+
+Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
+
+#### `routerly router compactor show <router>`
+
+Show the router's compactor. `--json` prints `{ "compactor": <config> }`, or `{ "compactor": null }` when none is set.
+
+```
+$ routerly router compactor show my-api
+
+Compactor — my-api
+  Mode:          over-threshold
+  Context check: on
+  Target:        70% of the context window
+  Classes:       lossless, recoverable, lossy
+  Policies:
+    1. on  clear-tool-results (recoverable) keep=5
+    2. on  condense (recoverable)
+    3. on  truncate-oldest (lossy)
+```
+
+Without a compactor: `Compactor not configured (mode never, context check on)`.
+
+#### `routerly router compactor set <router>`
+
+Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies. At least one option is required.
+
+| Option | Description |
+|--------|-------------|
+| `--mode <mode>` | `never`, `if-needed`, `over-threshold` or `always` |
+| `--target <percent>` | Percent of the model's context window to aim for, integer 10 to 100 (default 80) |
+| `--classes <list>` | Comma-separated policy classes allowed to run: `lossless`, `recoverable`, `lossy` (default `lossless,recoverable`) |
+| `--summary-model <id>` | Model used by the `llm-summary` policy |
+| `--context-check <on\|off>` | Skip an attempt whose model cannot hold the request (default `on`) |
+| `--enable <policy>` | Enable a policy, appended to the list if absent. Repeatable. Policies: `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest` |
+| `--disable <policy>` | Disable a policy, kept in the list. Repeatable |
+| `--order <ids>` | Run the listed policies first, in this order, comma-separated. Each must already be in the list |
+| `--keep <policy=n>` | Recent turns or results the policy leaves untouched, integer >= 0. Repeatable. The policy must already be in the list |
+| `--json` | Print the stored compactor as JSON |
+
+```bash
+routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
+routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
+routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+```
+
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+
+#### `routerly router compactor clear <router>`
+
+Removes the compactor. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`.
+
+`set` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
 
 ---
 

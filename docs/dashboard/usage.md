@@ -237,6 +237,8 @@ Every module on the path writes its own entries. The ones you meet most often:
 | `guardrail:response-triggered` | A response-side rule matched with log action (response continued) |
 | `pii:evaluated` | After every PII scan, on the request and on the response -- active policies, entity types looked for, how many message contents were scanned, and per-entity redaction counts |
 | `pii:scrubbed` | PII was detected and replaced in the request or response |
+| `compactor:check` | Per attempt of a router: whether the request fits the model's context window, and the outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`) |
+| `compactor:step` | One row per compactor policy visited: tokens before and after, and the reason when it did nothing |
 | `optimizer:step` | One row per optimizer step: tokens before and after, tokens saved, duration, and the reason when a step was skipped or rolled back |
 | `budget:checked` | The limit check before the upstream call -- the model, whether it was allowed, and every violated limit (metric, window, current, limit) |
 | `egress:sent` | What was written back to the client: kind, protocol, status, encoding, frames and bytes for a stream, or the error |
