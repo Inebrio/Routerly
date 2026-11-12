@@ -5,9 +5,9 @@ import { api, ApiError } from '../api.js';
 import type { ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection } from '../lib/model-status.js';
+import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
-import { ask } from '../prompt.js';
 
 function conformanceLabel(c: ConformanceResult | undefined): string {
   if (!c) return chalk.gray('unverified');

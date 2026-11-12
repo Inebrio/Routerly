@@ -7,3 +7,8 @@
 ## Da provare
 `model edit X --input-price 9.99` poi `model edit X --reset inputPerMillion` -> `model show X` deve mostrare il prezzo del catalogo, campo "catalog".
 Resto dell'item invariato (AC1-AC9 gia' PASS nel test precedente). Dashboard/CLI: impacted, coperti.
+
+## Rebase/merge
+Merge di origin/release/0.6.1 fatto; unico conflitto CHANGELOG.md (tenute entrambe le voci). Test CLI model (140) e service api (1230) verdi.
+
+Rebase/merge su release/0.6.1 verificato: nessun conflitto residuo, test CLI model verdi (140).
