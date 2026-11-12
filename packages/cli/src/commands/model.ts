@@ -7,6 +7,7 @@ import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection } from '../lib/model-status.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
+import { ask } from '../prompt.js';
 
 function conformanceLabel(c: ConformanceResult | undefined): string {
   if (!c) return chalk.gray('unverified');
@@ -17,7 +18,6 @@ function conformanceLabel(c: ConformanceResult | undefined): string {
 // ─── Interactive wizard helpers ───────────────────────────────────────────────
 
 async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
-  const { default: inquirer } = await import('inquirer');
   const limits: Limit[] = [...existing];
 
   const display = () => limits.length === 0
@@ -29,7 +29,7 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
     console.log(chalk.bold('\nCurrent limits:'));
     console.log(display());
 
-    const { action } = await inquirer.prompt([{
+    const { action } = await ask([{
       type: 'select', name: 'action', message: 'Limits:',
       choices: [
         { name: 'Add a limit', value: 'add' },
@@ -41,7 +41,7 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
     if (action === 'done') break;
 
     if (action === 'remove') {
-      const { idx } = await inquirer.prompt([{
+      const { idx } = await ask([{
         type: 'select', name: 'idx', message: 'Which limit to remove?',
         choices: limits.map((l, i) => ({ name: `${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.value}`, value: i })),
       }]);
@@ -49,22 +49,22 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
       continue;
     }
 
-    const { metric, windowType } = await inquirer.prompt([
+    const { metric, windowType } = await ask([
       { type: 'select', name: 'metric', message: 'Metric:', choices: ['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens'] },
       { type: 'select', name: 'windowType', message: 'Window type:', choices: [{ name: 'period (calendar boundary)', value: 'period' }, { name: 'rolling (sliding window)', value: 'rolling' }] },
     ]);
 
     let limitEntry: Limit;
     if (windowType === 'period') {
-      const { period } = await inquirer.prompt([
+      const { period } = await ask([
         { type: 'select', name: 'period', message: 'Period:', choices: ['hourly', 'daily', 'weekly', 'monthly', 'yearly'] },
       ]);
-      const { value } = await inquirer.prompt([
+      const { value } = await ask([
         { type: 'input', name: 'value', message: `Max ${metric} per ${period}:`, validate: (v: string) => !isNaN(parseFloat(v)) || 'Must be a number' },
       ]);
       limitEntry = { metric, windowType: 'period', period, value: parseFloat(value) };
     } else {
-      const { rollingAmount, rollingUnit, value } = await inquirer.prompt([
+      const { rollingAmount, rollingUnit, value } = await ask([
         { type: 'input', name: 'rollingAmount', message: 'Window size (number):', validate: (v: string) => !isNaN(parseInt(v)) || 'Must be an integer' },
         { type: 'select', name: 'rollingUnit', message: 'Window unit:', choices: ['second', 'minute', 'hour', 'day', 'week', 'month'] },
         { type: 'input', name: 'value', message: `Max ${metric}:`, validate: (v: string) => !isNaN(parseFloat(v)) || 'Must be a number' },
@@ -77,7 +77,6 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
 }
 
 async function promptPricingTiers(existing: PricingTier[] = []): Promise<PricingTier[]> {
-  const { default: inquirer } = await import('inquirer');
   const tiers: PricingTier[] = [...existing];
 
   const display = () => tiers.length === 0
@@ -89,7 +88,7 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
     console.log(chalk.bold('\nCurrent pricing tiers:'));
     console.log(display());
 
-    const { action } = await inquirer.prompt([{
+    const { action } = await ask([{
       type: 'select', name: 'action', message: 'Pricing tiers:',
       choices: [
         { name: 'Add a tier', value: 'add' },
@@ -101,7 +100,7 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
     if (action === 'done') break;
 
     if (action === 'remove') {
-      const { idx } = await inquirer.prompt([{
+      const { idx } = await ask([{
         type: 'select', name: 'idx', message: 'Which tier to remove?',
         choices: tiers.map((t, i) => ({ name: `${t.metric} > ${t.above}: $${t.inputPerMillion}/$${t.outputPerMillion}`, value: i })),
       }]);
@@ -109,7 +108,7 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
       continue;
     }
 
-    const answers = await inquirer.prompt([
+    const answers = await ask([
       { type: 'input', name: 'metric', message: 'Metric (e.g. context_tokens):', default: 'context_tokens' },
       { type: 'input', name: 'above', message: 'Apply when metric exceeds:', validate: (v: string) => !isNaN(parseInt(v)) || 'Must be a number' },
       { type: 'input', name: 'inputPerMillion', message: 'Input price $/1M:', validate: (v: string) => !isNaN(parseFloat(v)) || 'Must be a number' },

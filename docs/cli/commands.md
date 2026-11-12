@@ -250,7 +250,7 @@ routerly auth login [options]
 |--------|-------------|
 | `--url <url>` | Service URL (default: value from installation) |
 | `--email <email>` | Your dashboard email address |
-| `--password <password>` | Your password (prompted interactively if omitted) |
+| `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`) instead of email and password. The account expires with the token and has no refresh token |
 

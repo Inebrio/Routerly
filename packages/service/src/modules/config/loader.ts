@@ -322,7 +322,13 @@ export async function appendUsageRecord(record: UsageRecord): Promise<void> {
 export async function appendUsageRecords(records: UsageRecord[]): Promise<void> {
   if (process.env['ROUTERLY_SKIP_TRACKING']) return; // ponytail: env guard, skips write in e2e/test runs
   if (records.length === 0) return;
-  await appendUsageRecordsNdjson(records);
+  // Usage accounting must never fail a request or crash the process: several
+  // callers fire trackUsage without awaiting it, so a rejection here would be unhandled.
+  try {
+    await appendUsageRecordsNdjson(records);
+  } catch (err) {
+    console.error(`[usage] failed to write ${records.length} usage record(s): ${(err as Error).message}`);
+  }
 }
 
 /**
