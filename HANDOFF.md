@@ -13,3 +13,6 @@
 
 ## Cosa resta
 - Nulla: candidate ora fast-forward su release/0.6.1. Rifare box deploy e advance in fase test.
+
+## Rebase su release/0.6.1
+Merge di release/0.6.1 nel branch: unico conflitto CHANGELOG.md (entrambe le voci "Fixed" mantenute). Test service anthropic+capability verdi (222). Dashboard/CLI: not_impacted.
