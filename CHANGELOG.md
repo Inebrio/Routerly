@@ -14,6 +14,7 @@ the change itself — never reconstructed after the fact. See
 ### Added
 
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
+- **Models API: `verifiedCapabilities` and `verifiedAt`.** `GET /api/models` entries of checked models now also carry `verifiedCapabilities` and `verifiedAt`, flat aliases of `conformance.verified` and `conformance.verifiedAt`; `conformance` is unchanged (ROUT-723).
 
 ### Fixed
 

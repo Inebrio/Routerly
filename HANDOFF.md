@@ -1,15 +1,20 @@
-# HANDOFF ROUT-721
+# HANDOFF ROUT-723
 
-## Cosa fatto
-- Rebase su `release/0.6.1` locale (a0f7102f, include ROUT-713, ROUT-737, ROUT-722). Unico conflitto: HANDOFF.md (add/add con quello di ROUT-722), risolto tenendo questo.
-- Il commit docs (`docs/api/management.md` senza `GET /api/models/:id` + riga CHANGELOG) e' stato scartato dal rebase: identico gia' presente in release tramite ROUT-713 (6f4faf67).
-- La pipeline `provider/compat` (normalize) e la migrazione di ROUT-703/704 sono gia' in release via ROUT-713.
-- Diff residuo verso release/0.6.1: solo questo HANDOFF.md.
-- Dashboard/CLI: non impattati (dichiarato not_impacted).
+## Fatto
+- Ritorno 1 (AC1): `GET /api/models` (e le risposte di create/update modello) ora espone i campi piatti `verifiedCapabilities` e `verifiedAt`, alias di `conformance.verified` e `conformance.verifiedAt` dell'ultima verifica. `conformance` resta invariato (cambio additivo, nessuna rottura per dashboard/CLI esistenti). Modello mai verificato: campi assenti.
+  - Codice: `packages/service/src/modules/api/api.ts` (`redactModelSecrets`).
+- CLI: `routerly model show <id> --json` stampa il modello cosi' come arriva dall'API, quindi include i due campi (test aggiunto).
+- Dashboard: nessun cambio; badge/data/azione Verifica leggono gia' `conformance` (AC3 gia' provato in test).
+- Docs: `docs/api/management.md` documenta i due campi. README valutato: non serve modifica (AC5).
+- Rebase sul `release/0.6.1` locale (964295fd, include ROUT-713/737/721/722/748): scartati i commit duplicati di ROUT-713/ROUT-737 gia' presenti in release; conflitto HANDOFF.md risolto; CHANGELOG.md e docs/api/management.md ora mergiano puliti.
+- CHANGELOG: voce in [Unreleased] > Added per `verifiedCapabilities`/`verifiedAt`.
+
+## Resta
+- Nulla di codice.
 
 ## Come provare
-- `npm test -w packages/service -- normalize messages-compat responses-compat registry` -> 8 file, 137 test verdi.
-- `grep -rnE "GET /api/models/:id\b[^/]" docs README.md` -> nessun risultato (in src restano solo i test di `/api/models/:id/apikey`, endpoint diverso ed esistente).
-
-## Cosa resta
-- Nulla: candidate ora fast-forward su release/0.6.1. Rifare box deploy e advance in fase test.
+- `npm ci --ignore-scripts && npm run build -w packages/shared`
+- `npm test -w packages/service -- api.test conformance` (873 ok, include il caso "GET /api/models exposes verifiedCapabilities and verifiedAt")
+- `npm test -w packages/cli -- model` (131 ok)
+- `npm test -w packages/dashboard -- ModelsPage` (93 ok)
+- Box: `curl -H "Authorization: Bearer <admin>" http://<box>:3000/api/models | jq '.[] | {id, verifiedCapabilities, verifiedAt}'` dopo `POST /api/models/<id>/conformance`.
