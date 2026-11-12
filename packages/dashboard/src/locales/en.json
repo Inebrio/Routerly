@@ -2438,13 +2438,15 @@
         "completion": "Completion",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Judge"
+        "judge": "Judge",
+        "compaction": "Compaction"
       },
       "callerBadge": {
         "completion": "completion",
         "routing": "router",
         "guardrail": "guardrail",
-        "judge": "judge"
+        "judge": "judge",
+        "compaction": "compaction"
       },
       "errors": {
         "loadFailedPrefix": "Failed to load usage data:",
@@ -2574,6 +2576,7 @@
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },

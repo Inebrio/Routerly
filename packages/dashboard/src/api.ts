@@ -1,4 +1,4 @@
-import type { ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CallType, ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 
 const BASE = '/api';
@@ -541,7 +541,7 @@ export interface TraceEntry {
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
   inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
-  callType?: 'routing' | 'completion' | 'guardrail' | 'judge';
+  callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;
   trace?: TraceEntry[];

@@ -134,7 +134,7 @@ export function UsageRecordPage() {
                     background: isRouting ? 'rgba(99,102,241,0.12)' : 'rgba(59,130,246,0.12)',
                     color: isRouting ? 'var(--accent)' : 'var(--primary)',
                   }}>
-                    {isRouting ? 'router' : 'completion'}
+                    {t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}
                   </span>
                 }
               />

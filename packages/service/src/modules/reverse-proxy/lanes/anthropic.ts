@@ -4,7 +4,7 @@ import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@route
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop } from '../candidate-loop.js'
+import { runCandidateLoop, hasLaterCandidate } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
@@ -85,12 +85,6 @@ function deferredFailure(ctx: ProxyContext, sent: unknown): boolean {
   ctx.attemptError = new Error(f.message)
   ctx.attemptResponse = { status: f.status, body: f.body }
   return true
-}
-
-/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
-function hasLaterCandidate(ctx: ProxyContext): boolean {
-  const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
-  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
 }
 
 // ─── upstream.execute: passthrough forward OR toChat+llmChat/llmStream (anthropic.ts L220-286) ──
@@ -271,6 +265,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       ctx.attempt = { model, candidate }
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget
       if (ctx.result) return true
+      if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)
       if (ctx.result) { forgetUpstreamError(ctx.router.id); return true }
       const ar = ctx.attemptResponse

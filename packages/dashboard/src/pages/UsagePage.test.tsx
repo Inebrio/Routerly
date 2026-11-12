@@ -651,11 +651,13 @@ describe('UsagePage — records table', () => {
     vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([
       makeRecord({ id: 'r-guard', callType: 'guardrail' }),
       makeRecord({ id: 'r-judge', callType: 'judge' }),
+      makeRecord({ id: 'r-compact', callType: 'compaction' }),
     ]));
     renderPage();
     await waitFor(() => {
       expect(screen.getByText('guardrail')).toBeTruthy();
       expect(screen.getByText('judge')).toBeTruthy();
+      expect(screen.getByText('compaction')).toBeTruthy();
     });
   });
 

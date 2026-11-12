@@ -325,7 +325,7 @@ export function RouterLogsTab() {
                             background: isRouting ? 'rgba(99,102,241,0.12)' : 'rgba(59,130,246,0.12)',
                             color: isRouting ? 'var(--accent)' : 'var(--primary)',
                           }}>
-                            {isRouting ? t('routers.logs.typeRouter') : t('routers.logs.typeCompletion')}
+                            {isRouting ? t('routers.logs.typeRouter') : (r.callType ?? 'completion') === 'completion' ? t('routers.logs.typeCompletion') : t(`usage.page.callerBadge.${r.callType}`)}
                           </span>
                         </td>
                         <td>{r.inputTokens}</td>

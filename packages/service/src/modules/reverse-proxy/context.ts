@@ -79,6 +79,8 @@ export interface ProxyContext {
   // routing / attempt loop
   candidates?: RoutingCandidate[]
   attempt?: { model: ModelConfig; candidate: RoutingCandidate }
+  /** Set by `compactor.apply` (upstream.prepare) with the reason: the lane skips this attempt without calling the provider. Cleared by the lane. */
+  skipAttempt?: string | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error

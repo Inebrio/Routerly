@@ -13,6 +13,8 @@ the change itself — never reconstructed after the fact. See
 
 ### Added
 
+- **Compactor: context check.** A new `compactor` field on router `POST /api/routers` and `PUT /api/routers/:id` (kind `router`; setting it needs `router:write` and `optimizers:manage`, `null` clears it, an absent field keeps the stored one) configures per-attempt context handling. This first step ships the context check; compaction of the request follows in the same feature (ROUT-729).
+- **Behaviour change: context check on by default.** Before each attempt of a router, the request size is estimated against the context window of the model about to be called. A candidate whose window cannot hold the request is skipped without calling the provider when a later candidate exists; the last candidate is always called, so the client still gets the provider's own error. Models without a known window are never skipped. The request payload is never modified. Opt out per router with `compactor.contextCheck: false` (ROUT-729).
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
 
 ### Fixed

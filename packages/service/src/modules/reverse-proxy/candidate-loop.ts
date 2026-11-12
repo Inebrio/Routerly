@@ -10,6 +10,8 @@
  * #8) and per use (the plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop,
  * task 3).
  */
+import type { ProxyContext } from './context.js'
+
 export interface CandidateLoopItem {
   // Optional: the Orchestrator's candidate loop (`orchestrate.ts`) always passes
   // `presorted: true` and its items (`OrchestratorCandidateRef`) carry no `weight` —
@@ -52,4 +54,10 @@ export async function runCandidateLoop<T>(
     if (produced) return;
   }
   onExhausted();
+}
+
+/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
+export function hasLaterCandidate(ctx: ProxyContext): boolean {
+  const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
+  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
 }

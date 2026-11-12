@@ -251,6 +251,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
 
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget: per-candidate isAllowed
       if (ctx.result) return true                       // budget block short-circuits
+      if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)  // openai:upstream sets ctx.result on success
 
       if (ctx.result) {

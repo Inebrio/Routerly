@@ -275,7 +275,7 @@ export async function loadEffectiveModel(id: string): Promise<EffectiveModel | u
 /** Mappa callType → panel SSE per le trace entry */
 function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
   // guardrail judge calls share the router panels (internal, not the user completion).
-  return callType === 'routing' || callType === 'guardrail'
+  return callType === 'routing' || callType === 'guardrail' || callType === 'compaction'
     ? { req: 'router-request', res: 'router-response' }
     : { req: 'request', res: 'response' };
 }

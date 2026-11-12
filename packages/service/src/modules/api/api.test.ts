@@ -14603,6 +14603,123 @@ describe('Optimizers API', () => {
     expect((res.json() as Record<string, unknown>)['optimizers']).toEqual(optimizersBody)
   })
 
+  // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
+  const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
+  const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], compactor }),
+  })
+
+  it('PUT /api/routers/:id persists compactor with optimizers:manage (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', compactor: compactorBody }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id keeps the stored compactor when the field is absent, clears it on null', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, compactor: compactorBody }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const keep = await app.inject({
+      method: 'PUT', url: '/api/routers/p1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [] }),
+    })
+    const clear = await putCompactor(app, null)
+    await app.close()
+    expect(keep.statusCode).toBe(200)
+    expect((keep.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(clear.statusCode).toBe(200)
+    expect((clear.json() as Record<string, unknown>)['compactor']).toBeUndefined()
+  })
+
+  it('PUT /api/routers/:id returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid compactor body', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { ...compactorBody, mode: 'sometimes' },
+      { ...compactorBody, targetPercent: 5 },
+      { ...compactorBody, allowedClasses: ['nuclear'] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true }, { id: 'condense', enabled: false }] },
+      { ...compactorBody, policies: [{ id: 'nope', enabled: true }] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true, keep: -1 }] },
+    ]
+    for (const body of bad) expect((await putCompactor(app, body)).statusCode).toBe(400)
+    await app.close()
+  })
+
+  it('PUT /api/routers/:id returns 400 when llm-summary is enabled without a known summaryModelId', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const policies = [{ id: 'llm-summary', enabled: true }]
+    const missing = await putCompactor(app, { ...compactorBody, policies })
+    const unknown = await putCompactor(app, { ...compactorBody, policies, summaryModelId: 'ghost-model' })
+    // A disabled llm-summary does not need a model.
+    const disabled = await putCompactor(app, { ...compactorBody, policies: [{ id: 'llm-summary', enabled: false }] })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(unknown.statusCode).toBe(400)
+    expect((unknown.json() as { error: string }).error).toContain('ghost-model')
+    expect(disabled.statusCode).toBe(200)
+  })
+
+  it('POST /api/routers persists compactor with optimizers:manage (201)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+  })
+
+  it('POST /api/routers returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
   it('GET /api/optimizers lists installed optimizers with optimizers:read (200)', async () => {
     installFakeRegistry()
     authAs(adminUser)

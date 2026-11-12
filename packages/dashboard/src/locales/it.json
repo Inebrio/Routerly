@@ -2437,13 +2437,15 @@
         "completion": "Completamento",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Valutatore"
+        "judge": "Valutatore",
+        "compaction": "Compattazione"
       },
       "callerBadge": {
         "completion": "Completamento",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Valutatore"
+        "judge": "Valutatore",
+        "compaction": "compattazione"
       },
       "errors": {
         "loadFailedPrefix": "Impossibile caricare i dati di utilizzo:",
@@ -2573,6 +2575,7 @@
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
