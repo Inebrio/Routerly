@@ -276,6 +276,10 @@ export async function scoreCandidates(
   });
   emit?.(profileEntry);
 
+  // The context policy keeps an over-window model alive only if the router compactor can act at all.
+  const compactorActive = router.compactor !== undefined && router.compactor !== null
+    && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
+
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
     policiesWithWeight.map(async ({ type, weight, config }) => {
@@ -285,7 +289,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);

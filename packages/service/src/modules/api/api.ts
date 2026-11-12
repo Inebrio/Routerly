@@ -52,7 +52,7 @@ import { mcpApiRoutes } from './mcp.js';
 import { apiTokenRoutes, authenticateApiToken, recordApiTokenUse, API_TOKEN_PREFIX } from './api-tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema } from '../routing/call-config.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -1507,6 +1507,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // concurrent creation can never observe a stale list or silently lose
     // this router (or have this one silently lose a concurrent sibling), and two
     // concurrent passthrough creations can never collide on slug either.
+    const contextPolicyError = contextPolicyConfigError(req.body.policies);
+    if (contextPolicyError) return reply.status(400).send({ error: contextPolicyError });
     const routingModelsError = await validateRoutingModels(req.body);
     if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
     let createdRouter: RouterConfig = router;
@@ -1668,7 +1670,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // Policies: omitted body = leave unchanged and unvalidated — a legacy record
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
-        const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
+        const policiesError = validateOrchestratorPolicies(kind, req.body.policies) ?? contextPolicyConfigError(req.body.policies);
         if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
       }
       // Normalize `models` for the resolved kind before validation/storage. Unlike

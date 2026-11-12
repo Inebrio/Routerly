@@ -14603,6 +14603,74 @@ describe('Optimizers API', () => {
     expect((res.json() as Record<string, unknown>)['optimizers']).toEqual(optimizersBody)
   })
 
+  // ── Context policy soft-mode config (ROUT-757) ──
+  const putPolicies = (app: Awaited<ReturnType<typeof buildApp>>, config: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+  })
+
+  it('PUT /api/routers/:id accepts a valid context policy config (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const cfg = { allowCompaction: true, feasibilityRatio: 2.5, compactScore: 0.5 }
+    const res = await putPolicies(app, cfg)
+    const edge = await putPolicies(app, { compactScore: 0 })
+    const none = await putPolicies(app, undefined)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(edge.statusCode).toBe(200)
+    expect(none.statusCode).toBe(200)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', policies: [{ type: 'context', enabled: true, config: cfg }] }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id returns 403 for policies without router:write', async () => {
+    const roRole = { id: 'ro', name: 'RO', permissions: ['router:read'] }
+    const roUser = { id: 'ro-id', email: 'ro@x.com', passwordHash: '$2b$12$h', roleId: 'ro', routerIds: [] }
+    authAs(roUser, [roRole])
+    const app = await buildApp()
+    const res = await putPolicies(app, { allowCompaction: true })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid context policy config', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { feasibilityRatio: 1 }, { feasibilityRatio: 0.5 }, { feasibilityRatio: '2' },
+      { compactScore: 1.5 }, { compactScore: -0.1 },
+      { allowCompaction: 'yes' }, { allowCompaction: 1 },
+      'nope',
+    ]
+    for (const cfg of bad) {
+      const res = await putPolicies(app, cfg)
+      expect(res.statusCode).toBe(400)
+      expect((res.json() as { error: string }).error).toContain('Invalid context policy config')
+    }
+    await app.close()
+  })
+
+  it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = (config: unknown) => app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+    })
+    const ok = await post({ allowCompaction: true, feasibilityRatio: 3 })
+    const bad = await post({ feasibilityRatio: 1 })
+    await app.close()
+    expect(ok.statusCode).toBe(201)
+    expect(bad.statusCode).toBe(400)
+  })
+
   // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
   const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
   const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
