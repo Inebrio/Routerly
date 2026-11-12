@@ -1367,4 +1367,35 @@ describe('AnthropicAdapter json_object response_format', () => {
       messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
     expect(mockCreate.mock.calls.at(-1)![0].system).toBeUndefined()
   })
+
+  it('strips a wrapping markdown fence from the reply', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('{"a": 1}')
+  })
+
+  it('keeps the fence when json_object was not requested', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto',
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('```json\n{"a": 1}\n```')
+  })
+
+  it('strips the fence from a streamed reply', async () => {
+    const parts = ['``', '`json\n{"a"', ': 1}\n``', '`']
+    const events = [
+      { type: 'message_start', message: { id: 'msg-j', usage: { input_tokens: 5 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text' } },
+      ...parts.map((text) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1 } },
+    ]
+    mockCreate.mockReturnValue({ [Symbol.asyncIterator]: async function* () { for (const e of events) yield e } })
+    let out = ''
+    for await (const c of new AnthropicAdapter().streamCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())) {
+      out += (c as { choices: { delta: { content?: string } }[] }).choices[0]!.delta.content ?? ''
+    }
+    expect(out).toBe('{"a": 1}')
+  })
 })

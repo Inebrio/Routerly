@@ -213,7 +213,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Newer models: drop non-default `temperature`/`top_p`/`top_k`. `[AN3]`
 - Do not send assistant prefill on Claude 4.6 and later. `[AN1]`
 - Strict schemas: drop minimum/maximum/multipleOf, minLength/maxLength, array constraints beyond `minItems` 0/1, external `$ref`; set `additionalProperties:false`. `[AN2]`
-- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system`. `json_schema` is not translated yet. (ROUT-728)
+- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system` and, because models can still wrap the reply, removes one markdown code fence that encloses the whole reply (chat and streaming). The fence is only removed when the client sent `json_object`. `json_schema` is not translated yet. (ROUT-728)
 
 ### gemini (OpenAI compat)
 - `reasoning_effort`: `minimal` and `low` both mean low; `none` only on 2.5 (drop elsewhere). `[GE1]`

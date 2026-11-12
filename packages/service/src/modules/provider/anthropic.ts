@@ -8,6 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import { stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
@@ -196,6 +197,12 @@ export class AnthropicAdapter implements ProviderAdapter {
     else params.system = [...params.system, { type: 'text', text }];
   }
 
+  /** In JSON mode the model may still wrap its answer in one markdown fence: drop it. */
+  private jsonModeText(request: ChatCompletionRequest, text: string): string {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    return (request as any).response_format?.type === 'json_object' ? stripJsonFence(text) : text;
+  }
+
   /** Anthropic stop_reason → OpenAI finish_reason. */
   private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' {
     if (stopReason === 'tool_use') return 'tool_calls';
@@ -283,7 +290,7 @@ export class AnthropicAdapter implements ProviderAdapter {
           index: 0,
           message: {
             role: 'assistant',
-            content: textContent?.type === 'text' ? textContent.text : '',
+            content: this.jsonModeText(request, textContent?.type === 'text' ? textContent.text : ''),
             ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
           },
           finish_reason: this.finishReason(response.stop_reason),
@@ -345,6 +352,15 @@ export class AnthropicAdapter implements ProviderAdapter {
 
     // Track which content block index is which type (thinking vs text vs tool_use)
     const blockTypes = new Map<number, 'thinking' | 'text' | 'tool_use'>();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    const fenceStripper = (request as any).response_format?.type === 'json_object' ? new JsonFenceStripper() : null;
+    const textChunk = (content: string) => ({
+      id,
+      object: 'chat.completion.chunk',
+      created,
+      model: responseModel,
+      choices: [{ index: 0, delta: { content }, finish_reason: null }],
+    } as unknown as StreamChunk);
     // Anthropic numbers every content block; OpenAI numbers tool calls only, so
     // tool_use blocks get their own counter.
     const toolSlots = new Map<number, number>();
@@ -439,21 +455,12 @@ export class AnthropicAdapter implements ProviderAdapter {
             ],
           } as unknown as StreamChunk;
         } else if (blockType === 'text' && event.delta.type === 'text_delta') {
-          yield {
-            id,
-            object: 'chat.completion.chunk',
-            created,
-            model: responseModel,
-            choices: [
-              {
-                index: 0,
-                delta: { content: event.delta.text },
-                finish_reason: null,
-              },
-            ],
-          } as unknown as StreamChunk;
+          const text: string = fenceStripper ? fenceStripper.push(event.delta.text) : event.delta.text;
+          if (text !== '' || !fenceStripper) yield textChunk(text);
         }
       } else if (event.type === 'message_delta') {
+        const tail = fenceStripper?.end();
+        if (tail) yield textChunk(tail);
         const outputTokens = event.usage?.output_tokens ?? 0;
         const totalInputTokens = inputTokens + cacheReadTokens + cacheCreationTokens;
         const finish_reason = event.delta.stop_reason ? this.finishReason(event.delta.stop_reason) : null;
