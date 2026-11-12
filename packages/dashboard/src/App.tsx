@@ -25,6 +25,7 @@ import { RouterFormOrchestrator } from './pages/router/RouterFormOrchestrator';
 import { RouterFormPassthrough } from './pages/router/RouterFormPassthrough';
 import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
+import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterLogsTab } from './pages/router/RouterLogsTab';
@@ -634,6 +635,7 @@ const router = createBrowserRouter([
               { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
+              { path: 'compactor', element: <RouterCompactorTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <RouterLogsTab /> },
