@@ -444,4 +444,13 @@ describe('connections --catalog-sync', () => {
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--no-catalog-sync']);
     expect(mockApi.mock.calls[0]![2]).toMatchObject({ catalogSync: false });
   });
+
+  it('add --json prints the connection with the sync summary and no credentials', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai', credentials: { apiKey: 'sk-***' }, sync: { added: ['openai/gpt-4o-mini'], unavailable: [], restored: [], skipped: [], catalogAvailable: true } });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--json']);
+    const out = JSON.parse(String(log.mock.calls[0]![0]));
+    expect(out.sync.added).toEqual(['openai/gpt-4o-mini']);
+    expect(out).not.toHaveProperty('credentials');
+  });
 });

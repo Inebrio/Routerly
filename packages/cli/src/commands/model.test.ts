@@ -168,6 +168,54 @@ describe('routerly model list', () => {
   });
 });
 
+describe('routerly model list filters and --json (ROUT-437)', () => {
+  const models = [
+    { ...baseModel, id: 'openai/gpt-4o-mini', enabled: false },
+    { ...baseModel, id: 'openai/gpt-4.1-nano', enabled: true },
+    { ...baseModel, id: 'other/x', enabled: true },
+  ];
+  const instances = [
+    { id: 'openai/gpt-4o-mini', connectionId: 'c1', enabled: false, isNew: true, source: 'catalog' },
+    { id: 'openai/gpt-4.1-nano', connectionId: 'c1', enabled: true, source: 'catalog', unavailable: 'removed' },
+    { id: 'other/x', connectionId: 'c2' },
+  ];
+  beforeEach(() => {
+    mockApi.mockImplementation((_m: string, path: string) => {
+      if (path === '/api/models') return Promise.resolve(models);
+      if (path === '/api/instances') return Promise.resolve(instances);
+      if (path === '/api/connections') return Promise.resolve([{ id: 'c1', label: 'openai' }, { id: 'c2', label: 'other' }]);
+      return Promise.reject(new Error(`unexpected path ${path}`));
+    });
+  });
+
+  it('--connection --json lists only that connection with availability fields', async () => {
+    const { out } = await run('list', '--connection', 'openai', '--json');
+    const list = JSON.parse(out.join('\n'));
+    expect(list.map((m: { id: string }) => m.id)).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4.1-nano']);
+    expect(list[0]).toMatchObject({ enabled: false, isNew: true, source: 'catalog', connectionId: 'c1', status: 'new' });
+    expect(list[1]).toMatchObject({ unavailable: 'removed', status: 'unavailable (removed)' });
+    expect(list[0]).not.toHaveProperty('limits');
+  });
+
+  it('--status filters by state', async () => {
+    const pick = async (s: string) => JSON.parse((await run('list', '--status', s, '--json')).out.join('\n')).map((m: { id: string }) => m.id);
+    expect(await pick('new')).toEqual(['openai/gpt-4o-mini']);
+    expect(await pick('disabled')).toEqual(['openai/gpt-4o-mini']);
+    expect(await pick('unavailable')).toEqual(['openai/gpt-4.1-nano']);
+    expect(await pick('enabled')).toEqual(['other/x']);
+  });
+
+  it('rejects an unknown --status', async () => {
+    const { err } = await run('list', '--status', 'bogus');
+    expect(err.join(' ')).toContain('--status must be one of');
+  });
+
+  it('prints a filter message when nothing matches', async () => {
+    const { out } = await run('list', '--connection', 'other', '--status', 'new');
+    expect(out.join(' ')).toContain('No models match the filter');
+  });
+});
+
 // ── model show ────────────────────────────────────────────────────────────────
 
 describe('routerly model show', () => {

@@ -158,6 +158,7 @@ routerly connections add --provider-id <id> [options]
 | `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
+| `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
 routerly connections add --provider-id openai --api-key sk-...
@@ -350,7 +351,17 @@ Prints the active account alias, email, role, and server URL. With `--json`, pri
 ### `routerly model list`
 
 ```
-routerly model list [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable>] [--json]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--connection <idOrLabel>` | Only the models of this connection |
+| `--status <status>` | Only models in this state: `enabled` (routable), `disabled` (includes new models), `new` (loaded from the catalog and not yet enabled or disabled), `unavailable` (withdrawn from the catalog) |
+| `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
+
+```bash
+routerly model list --connection openai --status new --json
 ```
 
 **Columns:**
@@ -358,6 +369,7 @@ routerly model list [--json]
 - **Provider** - provider name
 - **Endpoint** - base URL (custom endpoint or provider default)
 - **Catalog** - tracking status: `(catalog)` (auto-synced), `(partial override)` (some fields locked), or empty (no catalog entry)
+- **Status** - `enabled`, `disabled`, `new` or `unavailable (removed|deprecated)`
 - **Conformance** - `unverified`, or `conformant` / `limited` with the date of the last `model conformance` run
 - **Connection ID** - ID of the `routerly connections` entry backing this model, or `-` if the model has no matching connection (not yet migrated, or the caller lacks `connections:read`)
 

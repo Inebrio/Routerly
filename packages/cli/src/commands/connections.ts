@@ -123,6 +123,7 @@ Examples:
     .option('--no-enabled', 'Add disabled')
     .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom and azure-openai)')
     .option('--no-catalog-sync', 'Do not load models from the catalog')
+    .option('--json', 'Output the created connection as JSON (includes the "sync" summary: added/unavailable/restored/skipped)')
     .addHelpText('after', `
 Examples:
   routerly connections add --provider-id openai --api-key sk-...
@@ -136,7 +137,7 @@ Examples:
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
 `)
     .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean;
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -164,6 +165,11 @@ Examples:
 
       try {
         const created = await api<ProviderConnection & { sync?: CatalogSyncSummary }>('POST', '/api/connections', body);
+        if (opts.json) {
+          const { credentials: _c, ...safe } = created as ProviderConnection & { credentials?: unknown };
+          console.log(JSON.stringify(safe, null, 2));
+          return;
+        }
         console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
         printLoadedHint(created.label, created.sync);
       } catch (err) {

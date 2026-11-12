@@ -9,6 +9,18 @@ import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
 
+const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable'] as const;
+type ModelStatusFilter = typeof MODEL_STATUS_FILTERS[number];
+
+function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown }, status: ModelStatusFilter): boolean {
+  switch (status) {
+    case 'enabled': return m.enabled !== false && !m.unavailable;
+    case 'disabled': return m.enabled === false;
+    case 'new': return m.isNew === true;
+    case 'unavailable': return !!m.unavailable;
+  }
+}
+
 function conformanceLabel(c: ConformanceResult | undefined): string {
   if (!c) return chalk.gray('unverified');
   const date = c.verifiedAt.slice(0, 10);
@@ -153,17 +165,21 @@ export function makeModelCommand(): Command {
   // ── model list ──
   cmd.command('list')
     .description('List all registered models')
+    .option('--connection <idOrLabel>', 'Only the models of this connection')
+    .option('--status <status>', `Only models in this state (${MODEL_STATUS_FILTERS.join('|')}; "disabled" includes new models)`)
+    .option('--json', 'Output raw JSON (adds a "status" field)')
     .addHelpText('after', `
 Examples:
   routerly model list
+  routerly model list --connection openai --status new --json
 `)
-    .action(async () => {
+    .action(async (opts: { connection?: string; status?: string; json?: boolean }) => {
       try {
-        const models = await api<ModelConfig[]>('GET', '/api/models');
-        if (models.length === 0) {
-          console.log(chalk.yellow('No models registered yet. Use `routerly model add` to add one.'));
-          return;
+        if (opts.status && !(MODEL_STATUS_FILTERS as readonly string[]).includes(opts.status)) {
+          throw new Error(`--status must be one of: ${MODEL_STATUS_FILTERS.join(', ')}`);
         }
+        let models = await api<ModelConfig[]>('GET', '/api/models');
+        const conn = opts.connection ? await resolveConnection(opts.connection) : undefined;
         // GET /api/models only ever returns legacy standalone models (no connectionId field).
         // Models migrated to the connection/instance system keep the same id as their
         // ModelInstance, so the owning connection is resolved by matching instance.id === model.id.
@@ -176,6 +192,33 @@ Examples:
           instanceById = new Map(instances.map(i => [i.id, i]));
         } catch { /* no connections:read permission or endpoint unavailable — column stays blank */ }
 
+        // Availability flags: the instance wins over the flat model (same rule as `model show`).
+        const flagsOf = (m: ModelConfig) => ({ ...(m as ModelConfig & Partial<ModelInstance>), ...instanceById.get(m.id) });
+        if (conn) models = models.filter(m => (connectionByModelId.get(m.id) ?? (m as { connectionId?: string }).connectionId) === conn.id);
+        if (opts.status) models = models.filter(m => matchesStatus(flagsOf(m), opts.status as ModelStatusFilter));
+
+        if (opts.json) {
+          console.log(JSON.stringify(models.map(m => {
+            const f = flagsOf(m);
+            return {
+              ...m,
+              connectionId: connectionByModelId.get(m.id) ?? f.connectionId,
+              enabled: f.enabled !== false,
+              ...(f.isNew !== undefined ? { isNew: f.isNew } : {}),
+              ...(f.source !== undefined ? { source: f.source } : {}),
+              ...(f.unavailable !== undefined ? { unavailable: f.unavailable } : {}),
+              status: modelStatus(f),
+            };
+          }), null, 2));
+          return;
+        }
+        if (models.length === 0) {
+          console.log(chalk.yellow(opts.connection || opts.status
+            ? 'No models match the filter.'
+            : 'No models registered yet. Use `routerly model add` to add one.'));
+          return;
+        }
+
         const table = new Table({
           head: ['ID', 'Provider', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
@@ -187,7 +230,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(m.cost?.inputPerMillion), fmtUsd(m.cost?.outputPerMillion), catalogLabel, modelStatus(instanceById.get(m.id) ?? m), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, m.endpoint, fmtUsd(m.cost?.inputPerMillion), fmtUsd(m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
