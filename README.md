@@ -108,7 +108,7 @@ Routerly sits between your applications and your providers.
 4. The provider's response goes back unchanged. Routerly adds no header and no field.
 5. The call, its cost and its trace are stored.
 
-Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers. Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote.
+Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers, context compaction (the compactor). Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote. See [Compactor](docs/concepts/compactor.md).
 
 Details: [Architecture](docs/concepts/architecture.md), [Routers](docs/concepts/routers.md), [Budgets](docs/concepts/budgets-and-limits.md), [Security policies](docs/concepts/security.md), [Dashboard](docs/dashboard/overview.md), [CLI](docs/cli/commands.md), [API](docs/api/overview.md).
 
