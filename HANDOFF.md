@@ -1,15 +1,19 @@
 # HANDOFF ROUT-723
 
 ## Fatto
-- Rebase del branch `feature/ROUT-723` su `release/0.6.1` (FETCH_HEAD): nessun conflitto (CHANGELOG.md incluso), 2 commit riapplicati (ROUT-713 docs, ROUT-737 usage).
-- Le superfici di ROUT-723 sono gia' in release da ROUT-713 (nome "conformance"): `POST /api/models/:id/conformance`, `conformance` nella lista modelli (risultato + data), permessi `model:read`/`model:write` in `api.ts`, CLI `model list|show|conformance`, pagina Modelli con badge, data e azione Verifica.
-- Nessun codice nuovo necessario nel branch.
+- Ritorno 1 (AC1): `GET /api/models` (e le risposte di create/update modello) ora espone i campi piatti `verifiedCapabilities` e `verifiedAt`, alias di `conformance.verified` e `conformance.verifiedAt` dell'ultima verifica. `conformance` resta invariato (cambio additivo, nessuna rottura per dashboard/CLI esistenti). Modello mai verificato: campi assenti.
+  - Codice: `packages/service/src/modules/api/api.ts` (`redactModelSecrets`).
+- CLI: `routerly model show <id> --json` stampa il modello cosi' come arriva dall'API, quindi include i due campi (test aggiunto).
+- Dashboard: nessun cambio; badge/data/azione Verifica leggono gia' `conformance` (AC3 gia' provato in test).
+- Docs: `docs/api/management.md` documenta i due campi. README valutato: non serve modifica (AC5).
+- Rebase precedente su `release/0.6.1` gia' fatto, nessun conflitto.
 
 ## Resta
-- Nulla di codice. AC3 (Playwright tema chiaro/scuro) da provare in fase test.
+- Nulla di codice.
 
 ## Come provare
 - `npm ci --ignore-scripts && npm run build -w packages/shared`
-- `npm test -w packages/service -- usageNdjson loader api.test conformance` (927 ok)
-- `npm test -w packages/cli -- model` (130 ok)
+- `npm test -w packages/service -- api.test conformance` (873 ok, include il caso "GET /api/models exposes verifiedCapabilities and verifiedAt")
+- `npm test -w packages/cli -- model` (131 ok)
 - `npm test -w packages/dashboard -- ModelsPage` (93 ok)
+- Box: `curl -H "Authorization: Bearer <admin>" http://<box>:3000/api/models | jq '.[] | {id, verifiedCapabilities, verifiedAt}'` dopo `POST /api/models/<id>/conformance`.
