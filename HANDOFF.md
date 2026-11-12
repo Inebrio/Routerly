@@ -1,15 +1,15 @@
-# HANDOFF ROUT-721
+# HANDOFF ROUT-723
 
-## Cosa fatto
-- Rebase su `release/0.6.1` locale (a0f7102f, include ROUT-713, ROUT-737, ROUT-722). Unico conflitto: HANDOFF.md (add/add con quello di ROUT-722), risolto tenendo questo.
-- Il commit docs (`docs/api/management.md` senza `GET /api/models/:id` + riga CHANGELOG) e' stato scartato dal rebase: identico gia' presente in release tramite ROUT-713 (6f4faf67).
-- La pipeline `provider/compat` (normalize) e la migrazione di ROUT-703/704 sono gia' in release via ROUT-713.
-- Diff residuo verso release/0.6.1: solo questo HANDOFF.md.
-- Dashboard/CLI: non impattati (dichiarato not_impacted).
+## Fatto
+- Rebase del branch `feature/ROUT-723` su `release/0.6.1` (FETCH_HEAD): nessun conflitto (CHANGELOG.md incluso), 2 commit riapplicati (ROUT-713 docs, ROUT-737 usage).
+- Le superfici di ROUT-723 sono gia' in release da ROUT-713 (nome "conformance"): `POST /api/models/:id/conformance`, `conformance` nella lista modelli (risultato + data), permessi `model:read`/`model:write` in `api.ts`, CLI `model list|show|conformance`, pagina Modelli con badge, data e azione Verifica.
+- Nessun codice nuovo necessario nel branch.
+
+## Resta
+- Nulla di codice. AC3 (Playwright tema chiaro/scuro) da provare in fase test.
 
 ## Come provare
-- `npm test -w packages/service -- normalize messages-compat responses-compat registry` -> 8 file, 137 test verdi.
-- `grep -rnE "GET /api/models/:id\b[^/]" docs README.md` -> nessun risultato (in src restano solo i test di `/api/models/:id/apikey`, endpoint diverso ed esistente).
-
-## Cosa resta
-- Nulla: candidate ora fast-forward su release/0.6.1. Rifare box deploy e advance in fase test.
+- `npm ci --ignore-scripts && npm run build -w packages/shared`
+- `npm test -w packages/service -- usageNdjson loader api.test conformance` (927 ok)
+- `npm test -w packages/cli -- model` (130 ok)
+- `npm test -w packages/dashboard -- ModelsPage` (93 ok)
