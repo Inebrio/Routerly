@@ -1,20 +1,15 @@
-# HANDOFF ROUT-723
+# HANDOFF ROUT-762
 
 ## Fatto
-- Ritorno 1 (AC1): `GET /api/models` (e le risposte di create/update modello) ora espone i campi piatti `verifiedCapabilities` e `verifiedAt`, alias di `conformance.verified` e `conformance.verifiedAt` dell'ultima verifica. `conformance` resta invariato (cambio additivo, nessuna rottura per dashboard/CLI esistenti). Modello mai verificato: campi assenti.
-  - Codice: `packages/service/src/modules/api/api.ts` (`redactModelSecrets`).
-- CLI: `routerly model show <id> --json` stampa il modello cosi' come arriva dall'API, quindi include i due campi (test aggiunto).
-- Dashboard: nessun cambio; badge/data/azione Verifica leggono gia' `conformance` (AC3 gia' provato in test).
-- Docs: `docs/api/management.md` documenta i due campi. README valutato: non serve modifica (AC5).
-- Rebase sul `release/0.6.1` locale (964295fd, include ROUT-713/737/721/722/748): scartati i commit duplicati di ROUT-713/ROUT-737 gia' presenti in release; conflitto HANDOFF.md risolto; CHANGELOG.md e docs/api/management.md ora mergiano puliti.
-- CHANGELOG: voce in [Unreleased] > Added per `verifiedCapabilities`/`verifiedAt`.
+- File fuori dal repo prodotto: `/opt/routerly/ops/rtr` (backup `rtr.bak-20261112-rout762`), nuovo test `/opt/routerly/ops/test_deploy.py`.
+- `KILL_ORPHANS`: dopo `systemctl stop`, TERM poi KILL a ogni `node` con cwd `*/packages/service/dist` (copre `node index.js` a mano). Usato in `deploy()` e `box_clean()`.
+- `deploy()`: `rm -f .deployed-sha` prima dello stop; `.deployed-sha` scritto solo dopo health ok e controllo pid/cgroup (AC2). Il controllo pid in ascolto su :3000 era gia' presente.
+- AC3 README: non serve (comportamento interno di `rtr uat deploy`, non documentato nel README). AC4: nessuna immagine Docker toccata, non necessaria.
+- Dashboard/CLI: not_impacted (script operativo fuori prodotto).
 
-## Resta
-- Nulla di codice.
+## Resta (fase test)
+- AC1 su uat-box: avviare `node index.js` a mano con cwd `/root/.routerly/app/packages/service/dist`, `rtr uat deploy` di un commit diverso, poi `ss -ltnp 'sport = :3000'`: pid = MainPID dell'unita'.
+- AC2: deploy con health forzato a fallire, poi `cat /root/.routerly/app/.deployed-sha` (assente).
 
 ## Come provare
-- `npm ci --ignore-scripts && npm run build -w packages/shared`
-- `npm test -w packages/service -- api.test conformance` (873 ok, include il caso "GET /api/models exposes verifiedCapabilities and verifiedAt")
-- `npm test -w packages/cli -- model` (131 ok)
-- `npm test -w packages/dashboard -- ModelsPage` (93 ok)
-- Box: `curl -H "Authorization: Bearer <admin>" http://<box>:3000/api/models | jq '.[] | {id, verifiedCapabilities, verifiedAt}'` dopo `POST /api/models/<id>/conformance`.
+- `cd /opt/routerly/ops && python3 test_deploy.py && python3 test_workers.py` (verdi)
