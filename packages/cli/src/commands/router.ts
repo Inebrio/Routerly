@@ -5,6 +5,7 @@ import { api, ApiError } from '../api.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX } from '@routerly/shared';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import { ask } from '../prompt.js';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -1074,10 +1075,8 @@ function rulesSummary(rule: GuardrailRule): string {
 }
 
 async function runAddRuleWizard(): Promise<GuardrailRule> {
-  const { default: inquirer } = await import('inquirer');
-
   // ponytail: Inquirer 13 prompt() has no generic overload — cast after
-  const typeAns = await inquirer.prompt([{
+  const typeAns = await ask([{
     type: 'select',
     name: 'type',
     message: 'Rule type:',
@@ -1096,7 +1095,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   let target: 'request' | 'response' | 'both' | undefined;
   let inject = false;
   if (type === 'topic' || type === 'moderation') {
-    const scopeAns = await inquirer.prompt([{
+    const scopeAns = await ask([{
       type: 'checkbox',
       name: 'scope',
       message: 'Apply to:',
@@ -1112,7 +1111,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     inject = scopeAns.scope.includes('inject');
     target = req && res ? 'both' : req ? 'request' : res ? 'response' : undefined;
   } else {
-    const targetAns = await inquirer.prompt([{
+    const targetAns = await ask([{
       type: 'select',
       name: 'target',
       message: 'Apply to:',
@@ -1130,7 +1129,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   let config: GuardrailRule['config'];
 
   if (type === 'regex') {
-    const ans = await inquirer.prompt([{
+    const ans = await ask([{
       type: 'input',
       name: 'patterns',
       message: 'Patterns (comma-separated regex):',
@@ -1140,7 +1139,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     config = rc;
 
   } else if (type === 'semantic') {
-    const ans = await inquirer.prompt([
+    const ans = await ask([
       { type: 'input', name: 'embeddingModelId', message: 'Embedding model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
       { type: 'input', name: 'examples', message: 'Example texts to block (comma-separated):', validate: (v: string) => v.trim().length > 0 || 'At least one example required' },
       { type: 'input', name: 'threshold', message: 'Similarity threshold (0-1, default 0.82):', default: '0.82' },
@@ -1150,7 +1149,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
       examples: ans.examples.split(',').map((s: string) => s.trim()).filter(Boolean),
       threshold: parseFloat(ans.threshold),
     };
-    const fbSemantic = await inquirer.prompt([{
+    const fbSemantic = await ask([{
       type: 'input',
       name: 'fallbackModelIds',
       message: 'Fallback embedding model IDs (comma-separated, leave empty for none):',
@@ -1161,12 +1160,12 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     config = sc;
 
   } else if (type === 'topic') {
-    const topicAns = await inquirer.prompt([
+    const topicAns = await ask([
       { type: 'input', name: 'allowedTopics', message: 'Allowed topics (describe in natural language):', validate: (v: string) => v.trim().length > 0 || 'Required' },
     ]) as { allowedTopics: string };
     const tc: TopicGuardConfig = { allowedTopics: topicAns.allowedTopics.trim() };
     if (!injectOnly) {
-      const jAns = await inquirer.prompt([
+      const jAns = await ask([
         { type: 'input', name: 'modelId', message: 'Judge model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
         { type: 'input', name: 'threshold', message: 'On-topic score threshold (0-1, default 0.5):', default: '0.5' },
         { type: 'input', name: 'fallbackModelIds', message: 'Fallback judge model IDs (comma-separated, leave empty for none):', default: '' },
@@ -1181,7 +1180,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   } else {
     // moderation — instructions/policy required (inject-only injects it; judged uses it as
     // the classifier prompt). Mirrors the dashboard's mandatory Custom instructions field.
-    const spAns = await inquirer.prompt([{
+    const spAns = await ask([{
       type: 'input',
       name: 'systemPrompt',
       message: 'Moderation policy (plain words; the judge scores how much content violates it):',
@@ -1189,7 +1188,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     }]) as { systemPrompt: string };
     const mc: ModerationGuardConfig = { systemPrompt: spAns.systemPrompt.trim() };
     if (!injectOnly) {
-      const jAns = await inquirer.prompt([
+      const jAns = await ask([
         { type: 'input', name: 'modelId', message: 'Judge model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
         { type: 'input', name: 'threshold', message: 'Harm score threshold (0-1, default 0.5):', default: '0.5' },
         { type: 'input', name: 'fallbackModelIds', message: 'Fallback judge model IDs (comma-separated, leave empty for none):', default: '' },
@@ -1883,12 +1882,11 @@ Examples:
 `)
     .action(async (nameOrId: string) => {
       try {
-        const { default: inquirer } = await import('inquirer');
         const router = await resolveRouter(nameOrId);
         const pii = (router as RouterConfig & { pii?: PiiConfig }).pii ?? { policies: [] };
         const policies = [...(pii.policies ?? [])];
 
-        const ans = await inquirer.prompt([
+        const ans = await ask([
           { type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] },
           { type: 'input', name: 'entities', message: 'Entity types to detect (comma-separated, e.g. EMAIL,PHONE,SSN — leave empty for none):', default: '' },
           { type: 'input', name: 'customPatterns', message: 'Custom regex patterns (comma-separated — leave empty for none):', default: '' },
@@ -1896,7 +1894,7 @@ Examples:
 
         let outputBufferSize: number | undefined;
         if (ans.target === 'response' || ans.target === 'both') {
-          const bufAns = await inquirer.prompt([{
+          const bufAns = await ask([{
             type: 'input',
             name: 'outputBufferSize',
             message: 'Streaming output buffer size in chars (default 30):',
