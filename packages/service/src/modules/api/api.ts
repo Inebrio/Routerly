@@ -795,18 +795,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.url === '/api/auth/refresh') return;
     if (req.url === '/api/auth/2fa/verify') return;
     if (req.url.startsWith('/api/setup/')) return;
-    if (req.url === '/api/system/info') return;
+    // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
+    const isInfo = req.url.split('?')[0] === '/api/system/info';
+    const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
 
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
-      return reply.status(401).send({ error: 'Unauthorized' });
+      return unauth();
     }
     const jwtToken = authHeader.slice(7);
 
     if (jwtToken.startsWith(API_TOKEN_PREFIX)) {
       // Automation token: scope ∩ owner's role. It may not mint tokens, change credentials or touch 2FA.
       const auth = await authenticateApiToken(jwtToken);
-      if (!auth.ok) return reply.status(401).send({ error: 'Unauthorized' });
+      if (!auth.ok) return unauth();
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'Forbidden', message: 'API tokens cannot manage tokens, credentials or 2FA' });
@@ -822,12 +824,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const payload = verifyToken(jwtToken);
-    if (!payload) return reply.status(401).send({ error: 'Unauthorized' });
+    if (!payload) return unauth();
 
     const userId = payload['sub'] as string;
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const user = users.find(u => u.id === userId);
-    if (!user) return reply.status(401).send({ error: 'Unauthorized' });
+    if (!user) return unauth();
 
     const allRoles = getEffectiveRoles(customRoles);
     req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: user.routerIds?.length ? new Set(user.routerIds) : null };
@@ -2645,8 +2647,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── GET /api/system/info ───────────────────────────────────────────────────
-  fastify.get('/api/system/info', async (_req, reply) => {
+  fastify.get('/api/system/info', async (req, reply) => {
     const settings = await readConfig('settings');
+    const channel = normalizeUpdateChannel(settings.channel).channel;
+    if (!req.dashUser) return reply.send({ version: pkgVersion, channel });
     return reply.send({
       version: pkgVersion,
       nodeVersion: process.version,
@@ -2654,7 +2658,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       configDir: CONFIG_PATHS.config,
       dataDir: CONFIG_PATHS.data,
       uptimeSeconds: Math.floor(process.uptime()),
-      channel: normalizeUpdateChannel(settings.channel).channel,
+      channel,
       rawChannel: settings.channel ?? 'latest',
       isDocker: process.env['ROUTERLY_DOCKER'] === '1',
       updateInfo: updateChecker.getLastResult(),

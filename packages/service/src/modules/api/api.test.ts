@@ -909,21 +909,41 @@ describe('POST /api/setup/first-admin', () => {
 // ─── System info ──────────────────────────────────────────────────────────────
 
 describe('GET /api/system/info', () => {
-  it('returns system info (no auth required)', async () => {
+  it('anonymous: only version and channel (ROUT-408 AC1)', async () => {
     mockReadConfig.mockResolvedValue({} as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info' })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
-    expect(typeof body.version).toBe('string')
-    expect(typeof body.nodeVersion).toBe('string')
+    expect(Object.keys(body).sort()).toEqual(['channel', 'version'])
+  })
+
+  it('invalid bearer is treated as anonymous, not 401 (ROUT-408)', async () => {
+    mockVerifyToken.mockReturnValue(null as any)
+    mockReadConfig.mockResolvedValue({} as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(Object.keys(JSON.parse(res.body)).sort()).toEqual(['channel', 'version'])
+  })
+
+  it('valid session: full payload (ROUT-408 AC2)', async () => {
+    setupAdminAuth()
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    for (const k of ['version', 'channel', 'nodeVersion', 'platform', 'configDir', 'dataDir', 'uptimeSeconds', 'rawChannel', 'isDocker', 'updateInfo']) expect(body).toHaveProperty(k)
   })
 
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
-    mockReadConfig.mockResolvedValue({ channel: 'stable' } as any)
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)
     const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/system/info' })
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
@@ -933,9 +953,10 @@ describe('GET /api/system/info', () => {
   })
 
   it('reports channel and rawChannel identically for a stored canonical channel (RC-4 AC2)', async () => {
-    mockReadConfig.mockResolvedValue({ channel: 'current' } as any)
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'current' }) as any)
     const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/system/info' })
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
