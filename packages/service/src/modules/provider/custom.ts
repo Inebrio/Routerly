@@ -15,15 +15,34 @@ import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages
  * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
  * classifier sees the real HTTP status and retry-after instead of a generic fault.
  */
-async function upstreamError(response: Response): Promise<Error> {
+async function upstreamError(response: Response, provider: string): Promise<Error> {
   const text = await response.text().catch(() => '');
   let body: unknown;
   try { body = JSON.parse(text); } catch { /* non-JSON body */ }
-  return Object.assign(new Error(`Custom provider returned ${response.status}: ${text}`), {
+  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
     status: response.status,
     headers: Object.fromEntries(response.headers),
     ...(body !== undefined ? { error: body } : {}),
   });
+}
+
+/**
+ * DeepSeek thinking mode (default on) returns 400 when `tools` are sent and an earlier assistant turn
+ * lacks `reasoning_content` (history from another model). Disable thinking, only in that case, unless
+ * the client chose a thinking mode itself. https://api-docs.deepseek.com/guides/thinking_mode
+ */
+function isDeepseek(model: ModelConfig): boolean {
+  if (model.provider === 'deepseek') return true;
+  try { return new URL(model.endpoint ?? '').hostname.endsWith('deepseek.com'); } catch { return false; }
+}
+
+function deepseekThinking(model: ModelConfig, body: { tools?: unknown[]; messages?: unknown[]; thinking?: unknown }): { thinking?: { type: 'disabled' } } {
+  if (!isDeepseek(model) || body.thinking !== undefined || !body.tools?.length) return {};
+  const missing = (body.messages ?? []).some((m) => {
+    const x = m as { role?: string; reasoning_content?: unknown };
+    return x.role === 'assistant' && !x.reasoning_content;
+  });
+  return missing ? { thinking: { type: 'disabled' } } : {};
 }
 
 /**
@@ -66,12 +85,12 @@ export class CustomAdapter implements ProviderAdapter {
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
       // `stream` stays exactly as the client sent it.
-      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel }),
+      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel, ...deepseekThinking(model, rest) }),
       signal: AbortSignal.timeout(model.timeout ?? 60000),
     });
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {
-      throw await upstreamError(response);
+      throw await upstreamError(response, model.provider);
     }
     return response.json() as Promise<ChatCompletionResponse>;
   }
@@ -96,12 +115,12 @@ export class CustomAdapter implements ProviderAdapter {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
-      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true }),
+      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true, ...deepseekThinking(model, rest) }),
       signal: ctl.signal,
     }).finally(() => clearTimeout(timer));
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {
-      throw await upstreamError(response);
+      throw await upstreamError(response, model.provider);
     }
     if (!response.body) {
       throw new Error('Custom provider returned no response body for streaming.');
@@ -154,6 +173,7 @@ export class CustomAdapter implements ProviderAdapter {
       messages: openAIMessages,
       model: upstreamModel,
       stream: false,
+      ...deepseekThinking(model, { ...rest, messages: openAIMessages }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     } as any);
     return openAIToAnthropicResponse(response, upstreamModel);
