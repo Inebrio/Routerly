@@ -15,6 +15,7 @@ type ProviderModel = {
   cacheWrite?: number;
   contextWindow?: number;
   notes?: string;
+  deprecated?: boolean;
   pricingTiers?: Array<{
     metric: string;
     above: number;
@@ -739,7 +740,7 @@ export function ModelFormPage() {
                 <label className="form-label">{t('models.form.identification.modelPreset')}</label>
                 {providerModels.length > 0 ? (
                   <SearchableSelect
-                    options={[...providerModels.map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
+                    options={[...providerModels.filter(m => !m.deprecated || m.id === form.id).map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
                     value={isCustomModel ? '__custom__' : form.id}
                     onChange={handleModelChange}
                   />
