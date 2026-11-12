@@ -83,3 +83,15 @@ export interface CompactorCallStat {
   }[];
   summary?: { modelId: string; costUsd: number; cached: boolean; inputTokens: number; outputTokens: number };
 }
+
+/** Config of the `context` routing policy (RoutingPolicy.config when type === 'context'). */
+export interface ContextPolicyConfig {
+  /** Let an over-window request stay a candidate when the router compactor can shrink it. Default false. */
+  allowCompaction?: boolean;
+  /** Estimated tokens / window above which the model is excluded even with compaction. Must be > 1. Default 2. */
+  feasibilityRatio?: number;
+  /** Point given to a model that needs compaction, 0..1. Default 0.8. */
+  compactScore?: number;
+}
+
+export const CONTEXT_POLICY_DEFAULTS = { feasibilityRatio: 2, compactScore: 0.8 } as const;

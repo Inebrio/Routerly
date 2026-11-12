@@ -83,7 +83,7 @@ export type {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729) — plain data
-export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from './types/compactor.js';
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
 export type {
   CompactorMode,
   CompactorPolicyId,
@@ -91,6 +91,7 @@ export type {
   CompactorConfig,
   CompactorPolicyMeta,
   CompactorCallStat,
+  ContextPolicyConfig,
 } from './types/compactor.js';
 
 // Shipped preview conversations — plain data, no real prompt is ever recorded.

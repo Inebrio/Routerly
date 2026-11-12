@@ -172,7 +172,7 @@ export {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729)
-export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from './types/compactor.js';
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
 export type {
   CompactorMode,
   CompactorPolicyId,
@@ -180,6 +180,7 @@ export type {
   CompactorConfig,
   CompactorPolicyMeta,
   CompactorCallStat,
+  ContextPolicyConfig,
 } from './types/compactor.js';
 
 // Synthetic preview conversations. Routerly never records real prompts, so these
