@@ -6,6 +6,7 @@ import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
 import { estimateInputTokens } from '../routing/policies/context.js'
 import { DEFAULT_CLASSES, DEFAULT_TARGET_PERCENT } from './preview.js'
 import { POLICIES } from './policies/index.js'
+import type { PolicyReport } from './policies/types.js'
 import { stripThinking } from './policies/thinking.js'
 
 type StepStat = CompactorCallStat['steps'][number]
@@ -22,13 +23,14 @@ async function runPolicies(
   cfg: CompactorConfig,
   start: number,
   target: number | undefined,
-): Promise<{ after: number; steps: StepStat[]; applied: boolean }> {
+): Promise<{ after: number; steps: StepStat[]; applied: boolean; summary?: CompactorCallStat['summary'] }> {
   const allowed = cfg.allowedClasses ?? DEFAULT_CLASSES
   const overhead = estimateInputTokens({ ...ctx.request, messages: [] })
   const budget = target === undefined ? Infinity : target - overhead
   const steps: StepStat[] = []
   let after = start
   let applied = false
+  let summary: CompactorCallStat['summary']
 
   const report = (step: StepStat, extra: { reason?: string } = {}): void => {
     steps.push(step)
@@ -56,29 +58,34 @@ async function runPolicies(
     // First rewrite of this request: keep the pristine messages for the next attempt.
     ctx.compactorSnapshot ??= { messages: structuredClone(ctx.request.messages as Message[]) }
     const before = ctx.request.messages as Message[]
+    const extra: PolicyReport = {}
+    // `cached` only means something for a step that called (or reused) a summary.
+    const cachedFlag = (): { cached?: boolean } => (extra.cached === undefined ? {} : { cached: extra.cached })
     try {
-      const next = await run({ ctx, messages: before, keep: step.keep, budget })
+      const next = await run({ ctx, messages: before, keep: step.keep, budget, report: extra })
+      summary = extra.summary ?? summary
       if (next === before) {
-        report(stat('noop'))
+        report({ ...stat('noop'), ...cachedFlag() })
         continue
       }
       ctx.request.messages = next
       const est = estimateInputTokens(ctx.request)
       if (est >= after) {
         ctx.request.messages = before // a policy must shrink the request; one that does not is dropped
-        report(stat('noop'), { reason: 'no-gain' })
+        report({ ...stat('noop'), ...cachedFlag() }, { reason: 'no-gain' })
         continue
       }
-      report(stat('applied', est))
+      report({ ...stat('applied', est), ...cachedFlag() })
       after = est
       applied = true
     } catch (err) {
+      summary = extra.summary ?? summary
       ctx.request.messages = before
       ctx.log.warn?.({ err, policy: step.id }, 'compactor policy threw, skipping (fail-open)')
       report(stat('failed'), { reason: err instanceof Error ? err.message : String(err) })
     }
   }
-  return { after, steps, applied }
+  return { after, steps, applied, ...(summary ? { summary } : {}) }
 }
 
 /**
@@ -127,8 +134,9 @@ export const compactorApply: Processor<ProxyContext> = {
     let steps: StepStat[] = []
     let applied = false
     let thinkingStripped = 0
+    let summary: CompactorCallStat['summary']
     if (trigger) {
-      ;({ after, steps, applied } = await runPolicies(ctx, cfg, estimatedTokens, target))
+      ;({ after, steps, applied, summary } = await runPolicies(ctx, cfg, estimatedTokens, target))
       if (applied && (attempt.model.provider === 'anthropic' || attempt.model.provider === 'anthropic-oauth')) {
         const stripped = stripThinking(ctx.request.messages as Message[])
         ctx.request.messages = stripped.messages
@@ -176,6 +184,7 @@ export const compactorApply: Processor<ProxyContext> = {
         tokensAfter: after,
         outcome,
         steps,
+        ...(summary ? { summary } : {}),
       }
     }
 
@@ -191,6 +200,7 @@ export const compactorApply: Processor<ProxyContext> = {
         ...(reason ? { reason } : {}),
         ...(trigger ? { tokensBefore: estimatedTokens, tokensAfter: after } : {}),
         ...(thinkingStripped ? { thinkingStripped } : {}),
+        ...(summary ? { summary } : {}),
       },
     })
   },

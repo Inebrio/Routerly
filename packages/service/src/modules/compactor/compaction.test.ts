@@ -166,10 +166,10 @@ describe('compactor.apply policies', () => {
     expect(stepIds(ctx)).toEqual(['clear-tool-results:skipped-class', 'condense:skipped-class', 'truncate-oldest:skipped-class'])
   })
 
-  it('llm-summary, once allowed, reports noop/not-implemented (not failed) until it ships', async () => {
+  it('llm-summary without a summary model fails open (the detailed cases live in llm-summary.test.ts)', async () => {
     const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossy'], policies: [{ id: 'llm-summary', enabled: true }] }) })
     await compactorApply.run(ctx)
-    expect(entries(ctx, 'compactor:step')[0]).toMatchObject({ id: 'llm-summary', outcome: 'noop', reason: 'not-implemented' })
+    expect(entries(ctx, 'compactor:step')[0]).toMatchObject({ id: 'llm-summary', outcome: 'failed', reason: 'summary-model-not-configured' })
   })
 
   it('a disabled step is traced as skipped and never counted in the stat', async () => {

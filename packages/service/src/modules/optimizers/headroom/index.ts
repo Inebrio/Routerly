@@ -103,6 +103,9 @@ function rounds(turn: Message[]): { head: Message[]; rounds: Message[][] } {
   return { head: turn.slice(0, first), rounds: out }
 }
 
+/** Shared with the compactor's llm-summary policy; same round split. */
+export { rounds as splitRounds }
+
 /**
  * Drop the oldest turns, each in full (never split a turn), until the prompt
  * fits `budget` or only the newest turn remains. An agent session is ONE turn

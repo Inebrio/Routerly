@@ -53,9 +53,21 @@ In every mode except `always`, policies run in list order and stop as soon as th
 | `clear-tool-results` | recoverable | Replaces the content of old tool results with `[Old tool result content cleared]`. Tool call and result pairs keep their ids. `keep` (default 3) is how many of the newest results stay intact. |
 | `condense` | recoverable | Condenses old turns into one compact block. `keep` (default 3) is how many of the newest turns stay verbatim. |
 | `truncate-oldest` | lossy | Drops the oldest whole turns until the request fits. The newest turn always survives. `keep` is not used. |
-| `llm-summary` | lossy | Listed in the catalog and accepted in the configuration. It currently reports `noop` (`not-implemented`) and changes nothing. |
+| `llm-summary` | lossy | Asks the router's `summaryModelId` for a summary of the oldest turns and replaces them with it. `keep` (default 3) is how many of the newest turns stay verbatim. See [LLM summary](#llm-summary). |
 
 A policy whose class is not in `allowedClasses` is skipped and reported as `skipped-class`. A policy that does not shrink the request, or that throws, is dropped and the request is left as it was.
+
+### LLM summary
+
+`llm-summary` is the only policy that calls a model, so it is lossy and off unless `lossy` is in `allowedClasses` and `summaryModelId` names a model of the instance.
+
+- **What is summarized.** Every turn older than the newest `keep`. A tool call and its result always go together. When the conversation is a single long agent turn, the oldest tool rounds of that turn are folded instead and the opening prompt stays. The system messages and the newest turns are never touched.
+- **What the model receives instead.** One summary, merged into a user message so the shape stays valid on every API (OpenAI chat, Responses, Anthropic): `[Summary of earlier conversation]` followed by the text. The prompt that asks for the summary is fixed in the service.
+- **The summary call is a normal Routerly model call, not a client request.** It does not go through the pipeline, so it is never compacted itself and has no `compactor:check`. It appears in the router panels of the trace and as its own usage record with `callType: "compaction"` and its cost. It is subject to the same budgets as other internal calls (routing, judge).
+- **Cost on the completion.** The completion's `compactor` stat carries `summary` (`modelId`, `costUsd`, `cached`, `inputTokens`, `outputTokens`), and the `compactor:check` entry shows it too.
+- **Session cache.** The summary is kept in memory per conversation (the `x-routerly-conversation-id` header when the client sends one, otherwise router, token and first message), together with a hash of the messages it covers. When the same conversation comes back with new turns, the cached summary is reused: the step is `applied` with `cached: true`, costs 0 and writes no `compaction` usage record. If the cached summary is no longer enough, only the messages after it are summarized, on top of it. Because the cached prefix stays identical between turns, provider prompt caches keep working on it. The cache holds up to 1000 conversations for 6 hours and is lost on restart, which costs one extra summary.
+- **Fails open.** A refused budget, an error, an empty answer or no answer within 60 seconds makes the step `failed` (with the reason) and the next policy runs. The client never sees an error because of the summary.
+- **Latency.** A summary adds one model round trip before the request is sent. A cached summary does not.
 
 ### Outcome of an attempt
 
@@ -87,7 +99,7 @@ When the compactor produced a decision for the final attempt, the usage record c
 
 ## Usage report and recap
 
-- `GET /api/usage?savings=1` and [`routerly report savings`](../cli/commands.md#routerly-report-savings) return a `compactor` block (`calls`, `tokensSaved`, `summaryCostUsd`), separate from the optimizer figures. The calls of the summary model, once `llm-summary` does something, are usage records with `callType: "compaction"` (filter with `--caller compaction`).
+- `GET /api/usage?savings=1` and [`routerly report savings`](../cli/commands.md#routerly-report-savings) return a `compactor` block (`calls`, `tokensSaved`, `summaryCostUsd`), separate from the optimizer figures. The calls of the summary model are usage records with `callType: "compaction"` (filter with `--caller compaction`).
 - The `trace:recap` entry carries `details.compactor` (`checks`, `skipped`, `outcome`, `modelId`, `tokensBefore`, `tokensAfter`, `steps`, `applied`, `savedTokens`), taken from the last check of the request.
 
 ## Preview
