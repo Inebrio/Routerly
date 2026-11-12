@@ -6958,6 +6958,13 @@ describe('PUT /api/models/:id — optional fields', () => {
       expect(storedInstance().capabilities).toBeUndefined()
     })
 
+    it('keeps stored capabilities when the body carries only the derived decision key', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
+      expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ tools: true, vision: false })
+      expect(storedInstance().fieldOverrides?.capabilities).toBeUndefined()
+    })
+
     it('pins fieldOverrides.capabilities when the request changes them', async () => {
       setupAdminAuth(); seedGpt4()
       await putModel({ capabilities: { tools: false } })

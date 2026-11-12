@@ -995,6 +995,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
     }
     const bodyCaps = capsParsed?.success ? toStoredCapabilities(capsParsed.data) : undefined;
+    // Only derived keys (e.g. `decision`) sent back by a client change nothing: omitted, not "clear".
+    const capsTouched = req.body.capabilities !== undefined
+      && !(capsParsed?.success && Object.keys(capsParsed.data).length > 0 && bodyCaps === undefined);
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) {
@@ -1114,7 +1117,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       await writeConfig('connections', connections);
     }
 
-    const overrides = inferFieldOverrides(req.body, existing, req.body.capabilities !== undefined ? { value: bodyCaps } : undefined);
+    const overrides = inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined);
     const instance: ModelInstance = {
       id: newId,
       connectionId,
@@ -1143,7 +1146,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         : req.body.timeout === null ? {} : { timeout: req.body.timeout }),
       ...((resolvedLimits ?? existing.limits)?.length ? { limits: resolvedLimits ?? existing.limits } : {}),
       // Omitted keeps the stored capabilities; `null` or `{}` clears them.
-      ...(req.body.capabilities !== undefined
+      ...(capsTouched
         ? (bodyCaps ? { capabilities: bodyCaps } : {})
         : existing.capabilities !== undefined ? { capabilities: existing.capabilities } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
