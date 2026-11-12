@@ -15,7 +15,7 @@
 
 ![A decision trace: two candidate models, scores per policy, the ranking and the result](docs/assets/decision-trace.png)
 
-[Quick proof](#quick-proof) · [Recipes](#three-recipes) · [Clients](#works-with-your-clients) · [Who it is for](#who-it-is-for) · [How it works](#how-it-works) · [Benchmark](#benchmark) · [Comparison](#how-it-compares) · [Limits](#known-limits) · [License](#license)
+[Quick proof](#quick-proof) · [Recipes](#three-recipes) · [Clients](#works-with-your-clients) · [Who it is for](#who-it-is-for) · [How it works](#how-it-works) · [Benchmark](#benchmark) · [Comparison](#how-it-compares) · [Limits](#known-limits) · [Help the project](#help-the-project) · [License](#license)
 
 ---
 
@@ -37,6 +37,8 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
 The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
+
+If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps other people find the project.
 
 ---
 
@@ -163,8 +165,17 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 ---
 
+## Help the project
+
+- **Try it and report what breaks.** Open an [issue](https://github.com/Inebrio/Routerly/issues/new/choose) with the Routerly version (`routerly --version`), how you installed it, your OS, the steps to reproduce and the error or log lines. Remove API keys and router tokens first.
+- **Share your setup.** Tell us in [Discussions](https://github.com/Inebrio/Routerly/discussions) which client you connect and which policies you combine. Real configurations decide what we test next.
+- **Star the repository** if Routerly is useful to you.
+- **Contribute code or docs.** Start from [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
 ## License
 
 [AGPL-3.0](LICENSE). Draft summary, to be read with the license text: sending requests to Routerly does not by itself change the license of your application. If you modify Routerly and let others use the modified version over a network, you must offer them its source. For a commercial license: carlo.satta@routerly.ai.
 
-Documentation: [doc.routerly.ai](https://doc.routerly.ai). Security reports: [SECURITY.md](SECURITY.md). Contributing and releases: [Releasing](docs/contributing/releasing.md).
+Documentation: [doc.routerly.ai](https://doc.routerly.ai). Security reports: [SECURITY.md](SECURITY.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -37,6 +37,22 @@ describe('README and docs intro stay aligned with the product', () => {
     const date = /Verified on (\d{4}-\d{2}-\d{2})/
     expect(readme.match(date)?.[1]).toBeTruthy()
     expect(readme.match(date)?.[1]).toBe(intro.match(date)?.[1])
+  })
+
+  it('README asks for help only after the quick proof and in its own section', () => {
+    const star = readme.indexOf('star on GitHub')
+    expect(star).toBeGreaterThan(readme.indexOf('## Quick proof'))
+    expect(star).toBeLessThan(readme.indexOf('## Three recipes'))
+    const help = readme.indexOf('## Help the project')
+    expect(help).toBeGreaterThan(readme.indexOf('## Known limits'))
+    expect(help).toBeLessThan(readme.indexOf('## License'))
+    expect(readme).toContain('https://github.com/Inebrio/Routerly/issues/new/choose')
+  })
+
+  it.each(['README.md', 'CONTRIBUTING.md'])('%s relative links point to existing files', f => {
+    const links = [...read(f).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)].map(m => m[1]!).filter(l => !/^https?:/.test(l))
+    expect(links.length).toBeGreaterThan(0)
+    for (const l of links) expect(() => statSync(join(root, l)), l).not.toThrow()
   })
 
   it.each([['README.md', readme], ['docs/intro.md', intro]])('%s pins the installer to a 0.6.x version', (_name, text) => {
