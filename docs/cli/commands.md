@@ -329,7 +329,7 @@ routerly auth switch <alias>
 ```
 
 Sets the active account for subsequent commands.
-
+ The `routerly` wrapper written by the installer keeps a `ROUTERLY_HOME` already set by the caller (it only falls back to the install default when unset).
 The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
 
 ```

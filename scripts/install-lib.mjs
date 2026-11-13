@@ -88,3 +88,10 @@ export function targetProblem(dir) {
   if (fs.readdirSync(dir).length > 0) return `${dir} is not empty and is not a Routerly install`;
   return null;
 }
+
+/** ROUT-412 — CLI wrapper: the caller's ROUTERLY_HOME wins over the install default (per-session accounts). */
+export function cliWrapper(win32, homeExpr, cliEntry) {
+  return win32
+    ? `@echo off\nif not defined ROUTERLY_HOME set ROUTERLY_HOME=${homeExpr}\nnode "${cliEntry}" %*\n`
+    : `#!/bin/sh\nexport ROUTERLY_HOME="\${ROUTERLY_HOME:-${homeExpr}}"\nexec node "${cliEntry}" "$@"\n`;
+}
