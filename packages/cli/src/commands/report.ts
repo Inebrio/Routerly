@@ -274,13 +274,13 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: $${data.summary.totalCost.toFixed(6)} USD`) +
+        console.log(chalk.bold(`\nTotal: ${fmtUsd(data.summary.totalCost, 6)} USD`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / $${(s.completionCost ?? 0).toFixed(6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / $${(s.routingCost ?? 0).toFixed(6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / $${(s.guardrailCost ?? 0).toFixed(6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost ?? 0, 6)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / ${fmtUsd(s.routingCost ?? 0, 6)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost ?? 0, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
 
@@ -409,7 +409,7 @@ Examples:
             `${(row.successRate * 100).toFixed(1)}%`,
             `${row.avgLatencyMs}ms`,
             `$${row.avgCostPer1kTokens.toFixed(4)}`,
-            `$${row.totalCost.toFixed(6)}`,
+            `${fmtUsd(row.totalCost, 6)}`,
           ]);
         });
         console.log(table.toString());
@@ -549,7 +549,7 @@ Examples:
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, ${fmtUsd(data.totals.cost, 6)} USD`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -604,12 +604,12 @@ Examples:
 
         console.log(chalk.bold(`\nSavings Report — ${opts.period.toUpperCase()}\n`));
         console.log(chalk.gray('Compared calls: ') + savings.comparedCalls);
-        console.log(chalk.gray('Actual cost:    ') + `$${savings.comparedCost.toFixed(6)}`);
+        console.log(chalk.gray('Actual cost:    ') + `${fmtUsd(savings.comparedCost, 6)}`);
         console.log(chalk.gray('Tokens:         ') +
           `${savings.comparedInputTokens.toLocaleString()} in / ${savings.comparedOutputTokens.toLocaleString()} out`);
         if (savings.cache.inputTokens > 0) {
           console.log(chalk.gray('Prompt cache:   ') +
-            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, $${(savings.cache.cost ?? 0).toFixed(6)} saved`);
+            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, ${fmtUsd(savings.cache.cost ?? 0, 6)} saved`);
         }
 
         if (savings.baselines.length === 0) {
@@ -653,7 +653,7 @@ Examples:
           console.log(chalk.bold('\nWhat the compactor did'));
           console.log(chalk.gray('Calls compacted: ') + compactor.calls);
           console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
-          console.log(chalk.gray('Summary cost:    ') + `$${compactor.summaryCostUsd.toFixed(6)}`);
+          console.log(chalk.gray('Summary cost:    ') + `${fmtUsd(compactor.summaryCostUsd, 6)}`);
         }
 
         if (opts.trend) printSavingsTrend(data.series);
