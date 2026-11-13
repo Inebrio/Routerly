@@ -335,13 +335,16 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
     expect(screen.queryByTestId('injection-warning')).toBeNull();
 
     await userEvent.click(screen.getByTestId('rule-scope-inject'));
+    // banner only for inject-only rules (no block target)
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
   });
 
-  it('unchecking inject removes injection-warning banner', async () => {
+  it('adding a block target removes injection-warning banner', async () => {
     renderTab();
 
     const addSelect = await waitFor(() =>
@@ -351,9 +354,11 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
 
     await waitFor(() => screen.getByTestId('rule-scope-inject'));
     await userEvent.click(screen.getByTestId('rule-scope-inject')); // check
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
     await waitFor(() => expect(screen.queryByTestId('injection-warning')).not.toBeNull());
 
-    await userEvent.click(screen.getByTestId('rule-scope-inject')); // uncheck
+    await userEvent.click(screen.getByTestId('rule-scope-request')); // adds block target
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).toBeNull();
@@ -502,6 +507,24 @@ describe('RouterSecurityTab — injection-warning banner', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
+  });
+
+  it('no injection-warning when the inject rule is disabled', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, enabled: false, block: false, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
+  });
+
+  it('no injection-warning when the inject rule also blocks (target set)', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, target: 'response' as const, block: true, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
   });
 });
 
