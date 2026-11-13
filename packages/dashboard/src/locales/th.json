@@ -2097,7 +2097,11 @@
         "embeddingModel": "รุ่นการฝังตัว",
         "embeddingModelHint": "รุ่นนี้สร้างการฝังเวกเตอร์ (ไม่ใช่การเติมเต็มแชท)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "ไม่ได้ประกาศ",
+        "yes": "ใช่",
+        "no": "ไม่",
+        "declaredHint": "ไม่ได้ประกาศ = ไม่ทราบ: โมเดลยังคงถูกเลือกได้ เลือก ไม่ เฉพาะเมื่อโมเดลทำไม่ได้: คำขอที่ต้องใช้ความสามารถนี้จะข้ามโมเดลนี้"
       },
       "pricing": {
         "title": "ราคา & บริบท",

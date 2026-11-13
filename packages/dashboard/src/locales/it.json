@@ -2097,7 +2097,11 @@
         "embeddingModel": "Modello di embedding",
         "embeddingModelHint": "Questo modello genera embedding vettoriali (nessun chat completion)",
         "decisionModel": "Modello decisionale",
-        "decisionModelHint": "Questo modello risponde a domande con opzioni predefinite (non genera testo). Non può servire richieste chat ed è escluso dagli elenchi dei modelli chat."
+        "decisionModelHint": "Questo modello risponde a domande con opzioni predefinite (non genera testo). Non può servire richieste chat ed è escluso dagli elenchi dei modelli chat.",
+        "notDeclared": "Non dichiarata",
+        "yes": "Sì",
+        "no": "No",
+        "declaredHint": "Non dichiarata = sconosciuta: il modello resta idoneo. Scegli No solo se il modello non ne è capace: le richieste che la richiedono salteranno questo modello."
       },
       "pricing": {
         "title": "Prezzi e contesto",

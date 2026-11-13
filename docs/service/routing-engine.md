@@ -158,8 +158,10 @@ Detected capabilities:
 | Capability | Trigger |
 |------------|---------|
 | `vision` | Request contains a message with an `image_url` content part |
-| `functionCalling` | Request contains `tools` or `functions` |
+| `tools` | Request contains `tools` or `functions` (legacy declaration name: `functionCalling`) |
 | `json` | `response_format.type === 'json_object'` |
+| `streaming` | Request has `stream: true` |
+| `audio` | Request contains a message with an `input_audio` content part |
 
 Models that do not declare a capability (i.e. the field is absent) are assumed compatible — only an explicit `false` triggers exclusion.
 

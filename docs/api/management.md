@@ -181,7 +181,7 @@ POST /api/models
   "inputPerMillion": 0.25,
   "outputPerMillion": 2.0,
   "contextWindow": 128000,
-  "capabilities": { "functionCalling": true, "json": true },
+  "capabilities": { "tools": true, "json": true },
   "fieldOverrides": { "inputPerMillion": true }
 }
 ```
@@ -260,7 +260,7 @@ Runs the provider conformance corpus against the model through the production ad
 {
   "verifiedAt": "2026-11-11T10:00:00.000Z",
   "status": "limited",
-  "verified": { "functionCalling": true, "json": false, "streaming": true },
+  "verified": { "tools": true, "json": false, "streaming": true },
   "cases": [
     { "id": "json-mode", "status": "fail", "detail": "400 ...", "durationMs": 412 }
   ]
@@ -317,14 +317,14 @@ dashboard to populate the provider dropdown when creating a connection.
     "label": "OpenAI",
     "protocol": "openai",
     "supportLevel": "native",
-    "nativeCapabilities": { "vision": true, "functionCalling": true, "json": true }
+    "nativeCapabilities": { "vision": true, "tools": true, "json": true }
   },
   {
     "id": "anthropic-oauth",
     "label": "Anthropic (OAuth)",
     "protocol": "anthropic",
     "supportLevel": "oauth",
-    "nativeCapabilities": { "thinking": true, "vision": true, "functionCalling": true, "json": true }
+    "nativeCapabilities": { "thinking": true, "vision": true, "tools": true, "json": true }
   }
 ]
 ```
@@ -333,7 +333,7 @@ dashboard to populate the provider dropdown when creating a connection.
 - `id` - provider identifier, used as `providerId` on a connection
 - `protocol` - wire protocol the connection speaks: `openai`, `anthropic`, `gemini`, or `custom`
 - `supportLevel` - how credentials are supplied: `native` (plain API key), `compatible` (OpenAI-compatible custom endpoint, plain API key), `oauth` (OAuth access/refresh token pair, encrypted at rest), `web` (browser session cookie, encrypted at rest)
-- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
+- `nativeCapabilities` - capability flags (`tools`, `thinking`, `vision`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
 
 **Errors**: `403` insufficient permissions
 
@@ -493,7 +493,7 @@ GET /api/instances
     "cost": { "inputPerMillion": 0.25, "outputPerMillion": 2.0 },
     "contextWindow": 128000,
     "limits": [],
-    "capabilities": { "functionCalling": true, "json": true }
+    "capabilities": { "tools": true, "json": true }
   }
 ]
 ```
@@ -515,7 +515,7 @@ POST /api/instances
   "cost": { "inputPerMillion": 0.25, "outputPerMillion": 2.0 },
   "contextWindow": 128000,
   "limits": [],
-  "capabilities": { "functionCalling": true, "json": true }
+  "capabilities": { "tools": true, "json": true }
 }
 ```
 
@@ -525,7 +525,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
+- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. Requires `model:write` (models) or `connections:manage` (instances).
 
 **Response `200`:** the created instance.
 
@@ -3247,9 +3247,9 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 GET /api/system/info
 ```
 
-No authentication required.
+No authentication required, but the response has two levels. Without a valid `Authorization: Bearer` (or with an invalid/expired one) only `{ "version", "channel" }` is returned — enough for the login page. With a valid session or API token the full payload below is returned.
 
-**Response:**
+**Response (authenticated):**
 ```json
 {
   "version": "0.2.0",

@@ -2097,7 +2097,11 @@
         "embeddingModel": "Model osadzania",
         "embeddingModelHint": "Ten model generuje wektory osadzające (a nie uzupełnienia czatu)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Nie zadeklarowano",
+        "yes": "Tak",
+        "no": "Nie",
+        "declaredHint": "Nie zadeklarowano = nieznane: model pozostaje dostępny. Wybierz Nie tylko wtedy, gdy model tego nie potrafi: żądania, które tego wymagają, pominą ten model."
       },
       "pricing": {
         "title": "Ceny i kontekst",

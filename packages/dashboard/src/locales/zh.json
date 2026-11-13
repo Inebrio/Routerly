@@ -2097,7 +2097,11 @@
         "embeddingModel": "嵌入模型",
         "embeddingModelHint": "此模型生成向量嵌入(不是聊天完成)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "未声明",
+        "yes": "是",
+        "no": "否",
+        "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"
       },
       "pricing": {
         "title": "定价和上下文",

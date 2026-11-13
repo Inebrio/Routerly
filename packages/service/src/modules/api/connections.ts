@@ -9,6 +9,7 @@ import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
+import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
@@ -259,14 +260,6 @@ const limitSchema = z.object({
   value: z.number(),
 });
 
-const capabilitiesSchema = z.object({
-  thinking: z.boolean().optional(),
-  vision: z.boolean().optional(),
-  functionCalling: z.boolean().optional(),
-  json: z.boolean().optional(),
-  embedding: z.boolean().optional(),
-});
-
 const instanceSchema = z.object({
   connectionId: z.string(),
   upstreamModelId: z.string(),
@@ -274,7 +267,7 @@ const instanceSchema = z.object({
   contextWindow: z.number(),
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
-  capabilities: capabilitiesSchema.optional(),
+  capabilities: capabilitiesSchema.nullable().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
@@ -421,7 +414,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
     const instances = await readConfig('instances');
-    const instance = { id: uuidv4(), ...parsed.data } as ModelInstance;
+    const { capabilities, ...data } = parsed.data;
+    const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+    const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -437,7 +432,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
-    const updated = { ...instances[index]!, ...parsed.data } as ModelInstance;
+    // `capabilities: null` or `{}` clears them.
+    const { capabilities, ...data } = parsed.data;
+    const updated = { ...instances[index]!, ...data } as ModelInstance;
+    if (capabilities !== undefined) {
+      const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+      if (stored) updated.capabilities = stored; else delete updated.capabilities;
+    }
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id });
