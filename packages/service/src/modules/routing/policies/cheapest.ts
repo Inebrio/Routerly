@@ -12,11 +12,15 @@ import type { PolicyFn } from './types.js';
  * più caro ottiene 0.1 — il segnale è graduale, non binario.
  *
  * Costo medio = (inputPerMillion + outputPerMillion) / 2.
+ * Prezzo non configurato (0, assente o non numerico, es. Ollama) = costo 0 =
+ * gratuito: ottiene 1.0, mai escluso (ROUT-510).
  */
+const price = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+
 export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
   const costs = candidates.map(c => ({
     id: c.model.id,
-    avgCost: (c.model.cost.inputPerMillion + c.model.cost.outputPerMillion) / 2,
+    avgCost: (price(c.model.cost?.inputPerMillion) + price(c.model.cost?.outputPerMillion)) / 2,
   }));
 
   // Reference minimo solo tra modelli a pagamento (costo > 0).

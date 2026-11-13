@@ -66,6 +66,8 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
+**Models without a price are free.** A model whose price is not configured (zero, missing or not a number, for example a local Ollama model) counts as cost 0: it scores 1.0 and is never excluded. Paid models score at most 0.5 when such a model is a candidate. If you do not want a local model to win on cost, give it a price or leave `cheapest` off the router.
+
 **Use when:** cost control is the primary concern.
 
 ### `health`

@@ -87,4 +87,16 @@ describe('cheapestPolicy', () => {
     const priceyScore = result.routing.find(r => r.model === 'pricey')!.point
     expect(priceyScore).toBeCloseTo(0.1, 5)
   })
+
+  it('unpriced model (missing/NaN cost, e.g. Ollama) is free and beats a paid one (ROUT-510)', async () => {
+    const noCost = { ...makeModel('ollama', 0, 0), cost: undefined } as unknown as ModelConfig
+    const nan = makeModel('nan', NaN, NaN)
+    const result = await cheapestPolicy(makeInput([
+      { model: noCost }, { model: nan }, { model: makeModel('paid', 2, 2) },
+    ]))
+    const pt = (id: string) => result.routing.find(r => r.model === id)!.point
+    expect(pt('ollama')).toBe(1.0)
+    expect(pt('nan')).toBe(1.0)
+    expect(pt('paid')).toBe(0.5)
+  })
 })
