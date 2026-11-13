@@ -1987,10 +1987,16 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
   })
 })
 
+// ROUT-553: router model ids must exist in the registry (connections + instances).
+const REG_CONNS = [{ id: 'reg-c', enabled: true, provider: 'openai', name: 'reg' }]
+const REG_INSTS = ['gpt-4o', 'gpt4'].map(id => ({ id, connectionId: 'reg-c', upstreamModelId: id, cost: {}, contextWindow: 0 }))
+
 describe('POST /api/routers — passthrough kind (RTR-03)', () => {
   it('accepts a passthrough router created with real models alongside the auto-inserted pass-through entry', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return []
@@ -2012,6 +2018,8 @@ describe('POST /api/routers — passthrough kind (RTR-03)', () => {
   it('issues a Routerly token when created with a real model (PR-E AC1)', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return []
@@ -2134,22 +2142,36 @@ describe('router models not in the registry (ROUT-276)', () => {
   }
   const hdr = () => ({ ...adminAuthHeaders(), 'content-type': 'application/json' })
 
-  it('POST returns 201 with a warning naming the unknown model', async () => {
+  it('POST returns 400 naming the unknown model (ROUT-553)', async () => {
     setup([])
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/routers', headers: hdr(), payload: JSON.stringify({ name: 'R', models: [{ modelId: 'nope/does-not-exist' }] }) })
     await app.close()
-    expect(res.statusCode).toBe(201)
-    expect(res.json().warnings).toEqual(['Model "nope/does-not-exist" is not in the model registry'])
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('Unknown model id: nope/does-not-exist')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
-  it('PUT returns 200 with a warning naming the unknown model', async () => {
+  it('PUT returns 400 for a new unknown model, but keeps ids already stored', async () => {
+    setup([{ id: 'r1', name: 'R', tokens: [], members: [], models: [{ modelId: 'old/orphan' }] }])
+    const app = await buildApp()
+    const bad = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', models: [{ modelId: 'typo/x' }] }) })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json().error).toBe('Unknown model id: typo/x')
+    const keep = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R2', models: [{ modelId: 'old/orphan' }] }) })
+    await app.close()
+    expect(keep.statusCode).toBe(200)
+  })
+
+  it('POST/PUT return 400 for an unknown routing policy type', async () => {
     setup([{ id: 'r1', name: 'R', tokens: [], members: [], models: [] }])
     const app = await buildApp()
-    const res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', models: [{ modelId: 'typo/x' }] }) })
+    const post = await app.inject({ method: 'POST', url: '/api/routers', headers: hdr(), payload: JSON.stringify({ name: 'R', policies: [{ type: 'nonexistent', enabled: true }] }) })
+    const put = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ policies: [{ type: 'nonexistent', enabled: true }] }) })
     await app.close()
-    expect(res.statusCode).toBe(200)
-    expect(res.json().warnings).toEqual(['Model "typo/x" is not in the model registry'])
+    expect(post.statusCode).toBe(400)
+    expect(post.json().error).toContain('Unknown routing policy type: nonexistent')
+    expect(put.statusCode).toBe(400)
   })
 
   it('omits warnings when no model is listed', async () => {
@@ -2232,6 +2254,8 @@ describe('PUT /api/routers/:id — passthrough kind (RTR-03)', () => {
     setupAdminAuth()
     const target = { id: 'pt-1', name: 'PT', kind: 'passthrough', slug: 'my-openai', tokens: [], members: [], models: [{ modelId: PASSTHROUGH_MODEL_ID }] }
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return [target]
@@ -6387,6 +6411,8 @@ describe('PUT /api/routers/:id — additional branches (lines 471, 481, 491)', (
     setupAdminAuth()
     const router = { id: 'p1', name: 'Test', tokens: [], members: [], models: [] }
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return [router]
@@ -8472,6 +8498,8 @@ describe('POST /api/routers — model without prompt (line 436 FALSE branch)', (
   it('creates router with model that has no prompt', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return []
@@ -8498,6 +8526,8 @@ describe('PUT /api/routers/:id — model without prompt (line 476 FALSE branch)'
     setupAdminAuth()
     const router = { id: 'p1', name: 'Test', tokens: [], members: [], models: [] }
     mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return [router]
@@ -10814,6 +10844,21 @@ describe('PUT /api/settings — usageRetention', () => {
     }))
   })
 
+  it('rejects an unknown key inside usageRetention with 400 (ROUT-553)', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(readConfigStub())
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/settings',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ usageRetention: { days: 'abc' } }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('accepts an empty usageRetention object — clears both sub-fields, not rejected', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -12375,6 +12420,8 @@ describe('DELETE /api/integrations/:id', () => {
     expect(res.statusCode).toBe(204)
     const written = mockWriteConfig.mock.calls.find(c => c[0] === 'settings')
     expect((written![1] as any).integrations).toHaveLength(0)
+    // ROUT-553: removing the Prometheus integration turns /metrics off
+    expect((written![1] as any).metricsEnabled).toBe(false)
   })
 
   it('returns 404 for unknown integration', async () => {

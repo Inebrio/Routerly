@@ -9,7 +9,7 @@
  *
  * Runs once per startup on every stored router. Idempotent.
  */
-import { readFile, writeFile, rename, unlink, access } from 'node:fs/promises';
+import { readFile, writeFile, rename, unlink, access, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RouterConfig, GuardrailConfig, PiiConfig, GuardrailRule, PiiPolicy, Settings, UsageRecord } from '@routerly/shared';
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
@@ -416,6 +416,7 @@ export async function migrateUsageToNdjson(): Promise<number> {
   await rename(tmpPath, CONFIG_PATHS.usage);
   // Safety net: retire the old file, never delete it outright.
   await rename(CONFIG_PATHS.usageLegacyJson, `${CONFIG_PATHS.usageLegacyJson}.migrated`);
+  await chmod(`${CONFIG_PATHS.usageLegacyJson}.migrated`, 0o600).catch(() => {});
 
   return usageRecords.length;
 }

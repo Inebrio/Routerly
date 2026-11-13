@@ -22,7 +22,7 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
 
 const createTokenSchema = z.object({
   name: z.string().trim().min(1).max(60),
-  expiresAt: z.string().datetime().optional(),
+  expiresAt: z.string().datetime().refine(v => new Date(v).getTime() > Date.now(), { message: 'expiresAt must be in the future' }).optional(),
 }).strict();
 
 /** Dashboard-facing view of a registry entry. Never exposes the handler or DI token. */

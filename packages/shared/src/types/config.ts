@@ -397,7 +397,8 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export type RoutingPolicyType = 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference'] as const;
+export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;

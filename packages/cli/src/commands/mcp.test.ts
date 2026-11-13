@@ -424,6 +424,15 @@ describe('mcp token create', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('rejects a past --expires before calling the API (ROUT-553)', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(
+      makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'ci', '--expires', '2020-01-01']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('outputs raw JSON with --json', async () => {
     const created = { ...tokenRow, token: 'sk-rt-mcp-raw' };
     mockApi.mockResolvedValueOnce(created);

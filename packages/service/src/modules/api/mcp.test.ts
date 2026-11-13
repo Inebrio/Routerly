@@ -187,6 +187,17 @@ describe('POST /api/me/mcp-tokens', () => {
     expect(res.json().expiresAt).toBe('2027-01-01T00:00:00.000Z')
   })
 
+  it('rejects an expiry in the past (400)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/me/mcp-tokens',
+      payload: { name: 'old', expiresAt: '2020-01-01T00:00:00.000Z' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+
   it('rejects a duplicate name, case-insensitively (409)', async () => {
     const app = await buildApp()
     const res = await app.inject({

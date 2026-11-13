@@ -274,6 +274,10 @@ Examples:
             console.error(chalk.red('Error: --expires must be a valid date, e.g. 2027-01-01.'));
             process.exit(1);
           }
+          if (parsed.getTime() <= Date.now()) {
+            console.error(chalk.red('Error: --expires must be in the future.'));
+            process.exit(1);
+          }
           expiresAt = parsed.toISOString();
         }
 
