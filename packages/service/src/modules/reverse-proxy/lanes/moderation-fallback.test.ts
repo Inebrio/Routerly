@@ -93,3 +93,73 @@ describe.each([['openai', openaiAttempt], ['anthropic', anthropicAttempt]] as co
     expect(calls).toEqual(['a1', 'b1'])
   })
 })
+
+// Refusal marker inside a normal answer (200 / stream), ROUT-630.
+describe.each([['openai', openaiAttempt], ['anthropic', anthropicAttempt]] as const)('%s lane refusal marker', (protocol, lane) => {
+  const refusedJson = protocol === 'openai'
+    ? { choices: [{ finish_reason: 'content_filter', message: { content: '' } }] }
+    : { stop_reason: 'refusal', content: [] }
+  async function* chunks(...cs: unknown[]) { for (const c of cs) yield c }
+  const collect = async (r: AsyncIterable<unknown>) => { const o: unknown[] = []; for await (const c of r) o.push(c); return o }
+
+  function ctxWith(setting: boolean | undefined, models: string[], make: (id: string) => unknown, calls: string[]) {
+    const ctx = {
+      protocol, router: { id: 'r-m', kind: 'router', ...(setting !== undefined ? { moderationFallback: setting } : {}) },
+      candidates: models.map((model) => ({ model, weight: 1 })), request: { model: 'r-m' },
+      log: { info: vi.fn(), warn: vi.fn() }, emit: vi.fn(),
+    } as unknown as ProxyContext
+    runPhase.mockImplementation(async (phase: string) => {
+      if (phase !== 'upstream.execute') return
+      const id = ctx.attempt!.model.id
+      calls.push(id)
+      ctx.result = make(id) as never
+    })
+    return ctx
+  }
+
+  it('json: setting on moves to another provider and answers from it', async () => {
+    const calls: string[] = []
+    const ctx = ctxWith(true, ['a1', 'b1'], (id) => ({ kind: 'json', status: 200, body: id === 'a1' ? refusedJson : { id: 'ok' } }), calls)
+    await lane.run(ctx)
+    expect(calls).toEqual(['a1', 'b1'])
+    expect(ctx.result).toMatchObject({ kind: 'json', body: { id: 'ok' } })
+    expect(logAudit).toHaveBeenCalledWith(expect.objectContaining({ result: 'success', details: expect.objectContaining({ from: 'a1', to: 'b1' }) }))
+  })
+
+  it('json: setting off returns the refusal untouched', async () => {
+    const calls: string[] = []
+    const ctx = ctxWith(undefined, ['a1', 'b1'], () => ({ kind: 'json', status: 200, body: refusedJson }), calls)
+    await lane.run(ctx)
+    expect(calls).toEqual(['a1'])
+    expect(ctx.result).toMatchObject({ kind: 'json', body: refusedJson })
+  })
+
+  it('json: no substitute answers -> the first refusal is returned', async () => {
+    const calls: string[] = []
+    const ctx = ctxWith(true, ['a1', 'b1'], () => ({ kind: 'json', status: 200, body: refusedJson }), calls)
+    await lane.run(ctx)
+    expect(calls).toEqual(['a1', 'b1'])
+    expect(ctx.result).toMatchObject({ kind: 'json', body: refusedJson })
+  })
+
+  it('stream: refusal before any content moves on; a stream with content is replayed whole', async () => {
+    const calls: string[] = []
+    const good = [{ choices: [{ delta: { role: 'assistant' } }] }, { choices: [{ delta: { content: 'hi' } }] }, { choices: [{ delta: {}, finish_reason: 'stop' }] }]
+    const ctx = ctxWith(true, ['a1', 'b1'], (id) => ({
+      kind: 'stream',
+      body: id === 'a1' ? chunks({ choices: [{ delta: {}, finish_reason: 'content_filter' }] }) : chunks(...good),
+    }), calls)
+    await lane.run(ctx)
+    expect(calls).toEqual(['a1', 'b1'])
+    expect(await collect(ctx.result!.body as AsyncIterable<unknown>)).toEqual(good)
+  })
+
+  it('stream: refusal after content already flowing is not a fallback trigger', async () => {
+    const calls: string[] = []
+    const s = [{ choices: [{ delta: { content: 'x' } }] }, { choices: [{ delta: {}, finish_reason: 'content_filter' }] }]
+    const ctx = ctxWith(true, ['a1', 'b1'], () => ({ kind: 'stream', body: chunks(...s) }), calls)
+    await lane.run(ctx)
+    expect(calls).toEqual(['a1'])
+    expect(await collect(ctx.result!.body as AsyncIterable<unknown>)).toEqual(s)
+  })
+})

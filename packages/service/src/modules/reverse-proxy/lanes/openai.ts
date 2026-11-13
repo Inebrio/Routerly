@@ -256,6 +256,10 @@ export const openaiAttempt: Processor<ProxyContext> = {
       if (ctx.result) return true                       // budget block short-circuits
       await pipeline.runPhase('upstream.execute', ctx)  // openai:upstream sets ctx.result on success
 
+      if (ctx.result && await moderation.inspect(model)) {
+        if (model.id === primaryModelId) primaryFailed = true
+        return false
+      }
       if (ctx.result) {
         forgetUpstreamError(router.id)
         moderation.onSuccess(model)
@@ -285,9 +289,11 @@ export const openaiAttempt: Processor<ProxyContext> = {
       // Nothing was written to the client yet (candidates fail before the first chunk), so the
       // streaming and non-streaming requests get the same HTTP error.
       if (ctx.stream) ctx.emit?.({ panel: 'response', message: 'model:error', details: { error: 'All candidates unavailable or budget-exhausted' } })
-      const refusal = moderation.exhausted() ?? clientError
-      if (refusal) {
-        ctx.result = { kind: 'block', status: refusal.status, body: refusal.body }
+      const refused = moderation.exhausted()
+      if (refused) {
+        ctx.result = refused
+      } else if (clientError) {
+        ctx.result = { kind: 'block', status: clientError.status, body: clientError.body }
       } else {
         ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
       }

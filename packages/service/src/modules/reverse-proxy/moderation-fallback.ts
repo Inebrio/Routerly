@@ -2,7 +2,7 @@ import type { ModelConfig } from '@routerly/shared'
 import { classifyUpstreamError } from '../resilience/classifier.js'
 import { logAudit } from '../audit/logger.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
-import type { ProxyContext } from './context.js'
+import type { ProxyContext, ProxyResult } from './context.js'
 
 /** Substitutes tried after a moderation refusal, per request. */
 export const MAX_MODERATION_SUBSTITUTES = 2
@@ -22,7 +22,43 @@ export function resetModerationMemory(): void {
   recentRefusals.clear()
 }
 
-type Outcome = { status: number; body: unknown }
+type Chunk = { choices?: Array<{ finish_reason?: string | null; delta?: Record<string, unknown> }> }
+
+/** Structural refusal in a complete response: OpenAI content_filter / message.refusal, Anthropic stop_reason refusal. */
+export function isRefusalBody(body: unknown): boolean {
+  const b = body as { stop_reason?: string; choices?: Array<{ finish_reason?: string | null; message?: { refusal?: unknown } }> } | null
+  if (!b || typeof b !== 'object') return false
+  if (b.stop_reason === 'refusal') return true
+  const c = b.choices?.[0]
+  return c?.finish_reason === 'content_filter' || (typeof c?.message?.refusal === 'string' && c.message.refusal !== '')
+}
+
+/**
+ * Reads a chunk stream up to its first content (or end). Returns whether it ended as a refusal
+ * before any content, plus an equivalent stream replaying what was read (nothing was sent to the client yet).
+ */
+async function peekStream(src: AsyncIterable<unknown>): Promise<{ refusal: boolean; stream: AsyncGenerator<unknown> }> {
+  const it = src[Symbol.asyncIterator]()
+  const buffered: unknown[] = []
+  let refusal = false
+  for (;;) {
+    const r = await it.next()
+    if (r.done) break
+    buffered.push(r.value)
+    const ch = (r.value as Chunk).choices?.[0]
+    const d = ch?.delta ?? {}
+    if (d['content'] || d['tool_calls'] || d['function_call'] || d['reasoning_content'] || d['reasoning']) break
+    if (d['refusal'] || ch?.finish_reason === 'content_filter') { refusal = true; break }
+    if (ch?.finish_reason) break
+  }
+  async function* replay(): AsyncGenerator<unknown> { yield* buffered; for (;;) { const r = await it.next(); if (r.done) return; yield r.value } }
+  return { refusal, stream: replay() }
+}
+
+async function drain(r: ProxyResult): Promise<void> {
+  if (r.kind !== 'stream' || !r.body) return
+  try { for await (const _ of r.body as AsyncIterable<unknown>) void _ } catch { /* already refused; usage logging best effort */ }
+}
 
 /**
  * Per-request moderation fallback state, shared by the OpenAI and Anthropic candidate loops.
@@ -33,7 +69,7 @@ type Outcome = { status: number; body: unknown }
 export function createModerationFallback(ctx: ProxyContext, protocol: 'openai' | 'anthropic') {
   const router = ctx.router
   const enabled = router.moderationFallback === true
-  let refused: { model: ModelConfig; outcome: Outcome; reason: string } | undefined
+  let refused: { model: ModelConfig; result: ProxyResult; reason: string } | undefined
   const refusedProviders = new Set<string>()
   let substitutes = 0
 
@@ -73,22 +109,49 @@ export function createModerationFallback(ctx: ProxyContext, protocol: 'openai' |
       refusedProviders.add(model.provider)
       if (refused) return false
       const msg = ctx.attemptError instanceof Error ? ctx.attemptError.message : String(ctx.attemptError)
-      refused = { model, outcome: { status: ar.status, body: upstreamErrorBody(protocol, ar.status, ar.body) }, reason: msg.slice(0, 300) }
+      refused = { model, result: { kind: 'block', status: ar.status, body: upstreamErrorBody(protocol, ar.status, ar.body) }, reason: msg.slice(0, 300) }
       if (enabled) return false
-      ctx.result = { kind: 'block', ...refused.outcome }
+      ctx.result = refused.result
+      return true
+    },
+
+    /**
+     * Call after a candidate produced ctx.result. A refusal marker inside a normal answer (setting on,
+     * substitutes left, nothing sent to the client yet) is parked and ctx.result cleared: returns true
+     * when the loop must go on with the next candidate.
+     */
+    async inspect(model: ModelConfig): Promise<boolean> {
+      const res = ctx.result
+      if (!enabled || !res || substitutes >= MAX_MODERATION_SUBSTITUTES) return false
+      let marker = false
+      if (res.kind === 'json') marker = isRefusalBody(res.body)
+      else if (res.kind === 'stream' && res.body) {
+        const p = await peekStream(res.body as AsyncIterable<unknown>)
+        marker = p.refusal
+        ctx.result = { ...res, body: p.stream }
+      }
+      if (!marker) return false
+      recentRefusals.set(`${router.id}\0${model.id}`, Date.now() + RECENT_REFUSAL_TTL_MS)
+      refusedProviders.add(model.provider)
+      const parked = ctx.result!
+      delete ctx.result
+      if (refused) await drain(parked)
+      else refused = { model, result: parked, reason: 'refusal marker in response' }
       return true
     },
 
     /** Call when a candidate produced the result. */
     onSuccess(model: ModelConfig): void {
-      if (refused) record(model.id)
+      if (!refused) return
+      if (refused.result.kind === 'stream') void drain(refused.result)
+      record(model.id)
     },
 
     /** The original refusal to return when no substitute answered, if there was one. */
-    exhausted(): Outcome | undefined {
+    exhausted(): ProxyResult | undefined {
       if (!refused) return undefined
       record(null)
-      return refused.outcome
+      return refused.result
     },
   }
 }

@@ -275,6 +275,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget
       if (ctx.result) return true
       await pipeline.runPhase('upstream.execute', ctx)
+      if (ctx.result && await moderation.inspect(model)) return false
       if (ctx.result) { forgetUpstreamError(ctx.router.id); moderation.onSuccess(model); return true }
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
@@ -292,10 +293,10 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       return false
     }, () => {
       // Exhausted, no events on the Anthropic lane (decision #8).
-      const refusal = moderation.exhausted() ?? clientError
-      ctx.result = refusal
-        ? { kind: 'block', status: refusal.status, body: refusal.body }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } }
+      const refused = moderation.exhausted()
+      ctx.result = refused ?? (clientError
+        ? { kind: 'block', status: clientError.status, body: clientError.body }
+        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } })
     })
   },
 }
