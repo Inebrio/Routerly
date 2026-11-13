@@ -4,8 +4,8 @@ Stato: proposta, da confermare da Carlo prima di implementare. Nessuna modifica 
 
 ## 0. Metodo e limiti delle prove
 
-- Le prove sono **percorsi ricostruiti dal codice della dashboard** (file:riga citati) e dalla struttura delle rotte (`packages/dashboard/src/App.tsx`).
-- **Limite dichiarato**: all'item non era assegnata alcuna box con la build installata (`rtr2 box host` risponde «nessuna box assegnata»), quindi **non sono stati catturati screenshot** a 1280 px e 390 px. Gli screenshot vanno raccolti nella verifica (fase Test) su una box, con la lista in sez. 8. Ogni problema qui sotto ha comunque un riferimento riproducibile (rotta + file) e un passo per riprodurlo.
+- Le prove sono di due tipi, indicati per ogni problema nella sez. 3: **[B]** riprodotto in browser sulla build installata 5d18c346 (box 192.168.1.31, viewport 1280 e 390 px, screenshot in `docs/analisi/ROUT-642/`, file `<rotta>-<larghezza>.png`); **[C]** ricostruito dal codice (file:riga) e dalle rotte (`packages/dashboard/src/App.tsx`), non riprodotto in browser.
+- Rotte reali: tutte sotto `/dashboard/` (`App.tsx:577,580`). `/connections/new` senza prefisso non è una rotta della dashboard: risponde 401 e mostra errori in console.
 - Convenzione: **passaggio** = un click, un cambio pagina o un campo da compilare obbligatorio.
 
 ## 1. Inventario schermate
@@ -13,9 +13,9 @@ Stato: proposta, da confermare da Carlo prima di implementare. Nessuna modifica 
 | Schermata | Rotta | Permessi | Righe |
 |---|---|---|---|
 | Elenco provider (connessioni) | `/dashboard/connections` | `connections:read` (vedere), `connections:manage` (azioni) | `ConnectionsPage.tsx` 166 |
-| Form connessione | `/connections/new`, `/connections/:id/edit` | `connections:manage` | `ConnectionFormPage.tsx` 304 |
+| Form connessione | `/dashboard/connections/new`, `/dashboard/connections/:id/edit` | `connections:manage` | `ConnectionFormPage.tsx` 304 |
 | Elenco modelli + tab Salute | `/dashboard/models` (`?tab=health`, `?provider=`, `?connection=`) | `model:read`; `model:write`, `resilience:manage`, `report:read`, `connections:read` | `ModelsPage.tsx` 748 |
-| Form modello | `/models/new` (`?clone=`, `?provider=&modelId=`, `?connection=`), `/models/:id` | `model:write` | `ModelFormPage.tsx` 1082 |
+| Form modello | `/dashboard/models/new` (`?clone=`, `?provider=&modelId=`, `?connection=`), `/dashboard/models/:id` | `model:write` | `ModelFormPage.tsx` 1082 |
 | Discovery (catalogo) | `/dashboard/models/discover` | `model:read` | `ModelDiscoveryPage.tsx` 358 |
 
 Voci di menu (`App.tsx:158-159`): «Providers» (connessioni) e «Models», due voci separate.
@@ -41,20 +41,20 @@ Voci di menu (`App.tsx:158-159`): «Providers» (connessioni) e «Models», due 
 
 ## 3. Problemi di usabilità (ogni problema = percorso riproducibile; AC2)
 
-Prova = rotta + riferimento codice; screenshot da catturare in fase Test (sez. 8).
+Prova = rotta + riferimento codice; [B] = confermato in browser con screenshot (sez. 8), [C] = solo da codice.
 
 | ID | Problema | Prova / come riprodurre |
 |---|---|---|
-| P1 | **Rimbalzo Providers ↔ Models**: due voci di menu per la stessa gerarchia; per aggiungere modelli a una connessione nuova si cambia sezione due volte | `App.tsx:158-159`; `ConnectionFormPage.tsx:169` torna sempre a elenco connessioni, mai ai suoi modelli. Riprodurre T1 |
-| P2 | **Duplicazione di filtri**: lo stato `?connection=` è un filtro della lista modelli, non una vista della connessione; l'icona «modelli» è un link-filtro | `ConnectionsPage.tsx:~121`, `ModelsPage.tsx:156,201` |
-| P3 | **Informazioni nascoste**: la lista connessioni non mostra n. modelli né salute; la lista modelli non mostra etichetta connessione né se la connessione è disattivata | colonne `ConnectionsPage.tsx:~85`, `ModelsPage.tsx:507-515` |
-| P4 | **Disattivazione modello assente**: solo eliminazione (distruttiva) o spegnimento dell'intera connessione | `ModelsPage.tsx:576` (solo `remove`); nessun campo enabled nel form |
-| P5 | **Import dal catalogo non conserva il contesto**: dopo il salvataggio si va a `/models`, la Discovery perde filtri/posizione; la connessione non è precompilata | `ModelDiscoveryPage.tsx:275,316`; `ModelFormPage.tsx:655` (`navigate('/dashboard/models')`). Riprodurre T2 con 3 modelli |
-| P6 | **Form modello molto lungo** (1082 righe, 5 sezioni, tier, limiti): per cambiare un prezzo si attraversa tutto il form | `ModelFormPage.tsx:694-857`. Riprodurre T3 |
-| P7 | **Tabella larga su telefono**: connessioni `minWidth:700` + colonne azioni; modelli ha 10 colonne; a 390 px scorrimento orizzontale e icone-azione piccole | `ConnectionsPage.tsx:~84`; `ModelsPage.tsx:505-515`. Verificare a 390 px / 1280 px |
-| P8 | **Accessibilità**: righe cliccabili `<tr onClick>` senza ruolo/tabindex, quindi non raggiungibili da tastiera; azioni solo icona con `title` (nessun `aria-label`); intestazioni ordinabili `<th onClick>` non focalizzabili; stato connessione solo colore+testo piccolo; tab come bottoni senza `role="tab"` | `ConnectionsPage.tsx:~99-103,~128`; `ModelsPage.tsx:394,437-438,524,562-576` |
-| P9 | **Azioni con effetti diversi nella stessa riga** (test, conformance, clona, modifica, elimina) senza raggruppamento: 5 icone adiacenti, elimina a fianco di modifica | `ModelsPage.tsx:562-576` |
-| P10 | **Salute separata dall'albero**: lo stato di un modello si vede in un tab diverso dalla lista che lo gestisce | `ModelsPage.tsx:144,437` |
+| P1 [C] | **Rimbalzo Providers ↔ Models**: due voci di menu per la stessa gerarchia; per aggiungere modelli a una connessione nuova si cambia sezione due volte | `App.tsx:158-159`; `ConnectionFormPage.tsx:169` torna sempre a elenco connessioni, mai ai suoi modelli. Riprodurre T1 |
+| P2 [C] | **Duplicazione di filtri**: lo stato `?connection=` è un filtro della lista modelli, non una vista della connessione; l'icona «modelli» è un link-filtro | `ConnectionsPage.tsx:~121`, `ModelsPage.tsx:156,201` |
+| P3 [C] | **Informazioni nascoste**: la lista connessioni non mostra n. modelli né salute; la lista modelli non mostra etichetta connessione né se la connessione è disattivata | colonne `ConnectionsPage.tsx:~85`, `ModelsPage.tsx:507-515` |
+| P4 [C] | **Disattivazione modello assente**: solo eliminazione (distruttiva) o spegnimento dell'intera connessione | `ModelsPage.tsx:576` (solo `remove`); nessun campo enabled nel form |
+| P5 [C] | **Import dal catalogo non conserva il contesto**: dopo il salvataggio si va a `/models`, la Discovery perde filtri/posizione; la connessione non è precompilata | `ModelDiscoveryPage.tsx:275,316`; `ModelFormPage.tsx:655` (`navigate('/dashboard/models')`). Riprodurre T2 con 3 modelli |
+| P6 [C] | **Form modello molto lungo** (1082 righe, 5 sezioni, tier, limiti): per cambiare un prezzo si attraversa tutto il form | `ModelFormPage.tsx:694-857`. Riprodurre T3 |
+| P7 [B] | **Tabella larga su telefono**: connessioni `minWidth:700` + colonne azioni; modelli ha 10 colonne; a 390 px scorrimento orizzontale e icone-azione piccole | `ConnectionsPage.tsx:~84`; `ModelsPage.tsx:505-515`. Confermato: a 1280 px la tabella modelli è tagliata a destra (colonna CACHE fuori schermo, `models-1280.png`); a 390 px la tabella connessioni è tagliata (colonna PROVIDER, `connections-390.png`) |
+| P8 [B] | **Accessibilità**: righe cliccabili `<tr onClick>` senza ruolo/tabindex, quindi non raggiungibili da tastiera; azioni solo icona con `title` (nessun `aria-label`); intestazioni ordinabili `<th onClick>` non focalizzabili; stato connessione solo colore+testo piccolo; tab come bottoni senza `role="tab"` | `ConnectionsPage.tsx:~99-103,~128`; `ModelsPage.tsx:394,437-438,524,562-576` |
+| P9 [C] | **Azioni con effetti diversi nella stessa riga** (test, conformance, clona, modifica, elimina) senza raggruppamento: 5 icone adiacenti, elimina a fianco di modifica | `ModelsPage.tsx:562-576` |
+| P10 [C] | **Salute separata dall'albero**: lo stato di un modello si vede in un tab diverso dalla lista che lo gestisce | `ModelsPage.tsx:144,437` |
 
 ## 4. Soluzione proposta: vista ad albero (invariata la logica)
 
@@ -128,6 +128,7 @@ Impatto CLI: solo il sotto-item 5; gli altri non toccano la CLI.
 
 Conferma di: (a) raccomandazione C poi A; (b) sì/no al campo `enabled` per modello; (c) creazione dei sotto-item 1-6 (qui sopra proposti: la CLI `rtr2` non offre un comando per crearli, vanno creati in Plane in Backlog «Da decidere»).
 
-## 8. Screenshot da raccogliere in fase Test (box con build installata)
+## 8. Screenshot raccolti (build 5d18c346, box 192.168.1.31)
 
-Per ciascuna rotta della sez. 1 a 1280 px e 390 px: `connections`, `connections/new`, `models`, `models?tab=health`, `models/new`, `models/discover`. Salvarli in `docs/analisi/ROUT-642/` con nome `<rotta>-<larghezza>.png` e verificare i problemi P7 (layout) e P8 (tastiera: Tab sulla riga non entra).
+In `docs/analisi/ROUT-642/`, a 1280 px e 390 px: `connections`, `connections-new`, `models`, `models-health`, `models-new`, `models-discover` (rotte `/dashboard/connections`, `/dashboard/connections/new`, `/dashboard/models`, `/dashboard/models?tab=health`, `/dashboard/models/new`, `/dashboard/models/discover`).
+Esiti: P7 confermato (layout), P8 confermato (DOM: righe cliccabili senza `tabindex`/`role`). P1, P4, P5, P6 (e P2, P3, P9, P10) restano **[C]**: percorsi multi-passaggio ricostruiti dal codice, non registrati in browser; la verifica di dettaglio avviene nel sotto-item di implementazione corrispondente.
