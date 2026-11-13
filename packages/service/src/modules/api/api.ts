@@ -12,7 +12,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException } from '@routerly/shared';
+import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -52,7 +52,7 @@ import { mcpApiRoutes } from './mcp.js';
 import { apiTokenRoutes, authenticateApiToken, recordApiTokenUse, API_TOKEN_PREFIX } from './api-tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema } from '../routing/call-config.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -92,6 +92,18 @@ async function unknownModelWarnings(models: { modelId: string }[]): Promise<stri
     ...ids.filter(id => decision.has(id)).map(id => `Model "${id}" is a decision model and cannot serve chat requests`),
   ];
   return warnings.length ? warnings : undefined;
+}
+
+/** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
+async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } | { error: Record<string, unknown> }> {
+  const parsed = compactorConfigSchema.safeParse(raw);
+  if (!parsed.success) return { error: { error: 'Invalid compactor config', details: parsed.error.issues } };
+  const cfg = parsed.data as CompactorConfig;
+  if (cfg.summaryModelId && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled)) {
+    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.summaryModelId);
+    if (!known) return { error: { error: `Invalid compactor config: summaryModelId "${cfg.summaryModelId}" is not a known model` } };
+  }
+  return { data: cfg };
 }
 
 
@@ -1469,6 +1481,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       guardrails?: GuardrailConfig;
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
+      compactor?: CompactorConfig | null;
       callConfig?: CallConfig | null;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -1485,6 +1498,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // Setting the optimizers pipeline is a privileged sub-operation of router write.
     if (req.body.optimizers != null && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // Same gate for the compactor: it rewrites prompts the way an optimizer does.
+    if (req.body.compactor != null && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -1515,6 +1530,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = optimizerConfigSchema.safeParse(req.body.optimizers);
       if (!parsed.success) return reply.status(400).send({ error: 'Invalid optimizers config', details: parsed.error.issues });
       optimizers = parsed.data as OptimizerConfig;
+    }
+    let compactor: CompactorConfig | undefined;
+    if (req.body.compactor != null) {
+      const parsed = await parseCompactor(req.body.compactor);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      compactor = parsed.data;
     }
 
     const userId = req.dashUser!.id;
@@ -1563,6 +1584,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(guardrails ? { guardrails } : {}),
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
+      ...(compactor ? { compactor } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
@@ -1573,6 +1595,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // concurrent creation can never observe a stale list or silently lose
     // this router (or have this one silently lose a concurrent sibling), and two
     // concurrent passthrough creations can never collide on slug either.
+    const contextPolicyError = contextPolicyConfigError(req.body.policies);
+    if (contextPolicyError) return reply.status(400).send({ error: contextPolicyError });
     const routingModelsError = await validateRoutingModels(req.body);
     if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
     let createdRouter: RouterConfig = router;
@@ -1624,6 +1648,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       guardrails?: GuardrailConfig | null;
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
+      compactor?: CompactorConfig | null;
       callConfig?: CallConfig | null;
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
@@ -1655,6 +1680,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // Changing the optimizers pipeline (set or clear) is a privileged sub-operation.
     if (req.body.optimizers !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
+    let compactorUpdate: CompactorConfig | undefined;
+    if (req.body.compactor != null) {
+      const parsed = await parseCompactor(req.body.compactor);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      compactorUpdate = parsed.data;
+    }
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -1725,7 +1758,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // Policies: omitted body = leave unchanged and unvalidated — a legacy record
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
-        const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
+        const policiesError = validateOrchestratorPolicies(kind, req.body.policies) ?? contextPolicyConfigError(req.body.policies);
         if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
       }
       // Normalize `models` for the resolved kind before validation/storage. Unlike
@@ -1797,12 +1830,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       } else if (routers[index]!.optimizers) {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };
       }
+      const compactorNext = req.body.compactor === null ? undefined : compactorUpdate ?? routers[index]!.compactor;
 
       // undefined = keep stored override; null or [] = clear; array = replace.
       const notifChannels = req.body.notifications === null ? [] : notificationChannels ?? routers[index]!.notifications?.channels ?? [];
       const notificationsUpdate: { notifications?: { channels: string[] } } = notifChannels.length ? { notifications: { channels: notifChannels } } : {};
 
-      const { guardrails: _g, pii: _p, optimizers: _o, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       updated = {
         ...existing,
@@ -1822,6 +1856,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,
+        ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
         ...notificationsUpdate,
         ...(kind !== 'router' ? { kind } : {}),

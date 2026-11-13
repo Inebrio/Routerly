@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} we · {{out}} wy · {{cached}} w pamięci podręcznej",
       "tokenSub": "{{in}} we · {{out}} wy",
       "cutByOptimizers": "{{value}} zmniejszono przez optymalizatory",
-      "fewerThanAlways": "{{value}} mniej niż zawsze {{model}}, szacunkowe"
+      "fewerThanAlways": "{{value}} mniej niż zawsze {{model}}, szacunkowe",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Pobrano",
@@ -219,7 +220,15 @@
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk."
       },
       "selectModel": "Wybierz model",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Zastosuj do",
@@ -349,7 +358,8 @@
         "guardrails": "Zabezpieczenia",
         "pii": "PII",
         "optimizers": "Optymalizatory",
-        "routerOverhead": "Narzut routera"
+        "routerOverhead": "Narzut routera",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routing AI",
@@ -424,7 +434,19 @@
       "bytes": "bajty",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1269,7 +1291,8 @@
         "token": "Token",
         "users": "Użytkownicy",
         "logs": "Użycie",
-        "test": "Test"
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Powrót do routerów",
       "backToRoutersTitle": "Powrót do routerów",
@@ -1336,6 +1359,16 @@
           "p95Latency": "opóźnienie p95",
           "errors": "Błędy"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1696,7 +1729,8 @@
         "success": "Powodzenie",
         "blocked": "Zablokowane",
         "error": "Błąd",
-        "resetButton": "Resetuj filtry"
+        "resetButton": "Resetuj filtry",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Koszt razem",
@@ -1790,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -2565,7 +2649,8 @@
         "identity": "Tożsamość",
         "tokensAndCost": "Tokeny i koszt",
         "performanceAndOutcome": "Wydajność i wynik",
-        "traceLog": "Dziennik śladu"
+        "traceLog": "Dziennik śladu",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Identyfikator rekordu",
@@ -2596,7 +2681,19 @@
       "eventCount": "{{count}} zdarzenie",
       "eventCount_other": "{{count}} zdarzeń",
       "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń.",
-      "routedByException": "Wyjątek Passthrough"
+      "routedByException": "Wyjątek Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

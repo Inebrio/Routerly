@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} में · {{out}} आउट · {{cached}} कैश किया गया",
       "tokenSub": "{{in}} में · {{out}} आउट",
       "cutByOptimizers": "ऑप्टिमाइज़र द्वारा {{value}} काट दिया गया",
-      "fewerThanAlways": "हमेशा {{model}}, अनुमानित से {{value}} कम"
+      "fewerThanAlways": "हमेशा {{model}}, अनुमानित से {{value}} कम",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "डाउनलोड किया गया",
@@ -219,7 +220,15 @@
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), तो उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर प्रदान करता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति दूर हो जाती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन करती है।"
       },
       "selectModel": "मॉडल चुनें",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -349,7 +358,8 @@
         "guardrails": "गार्डरेल",
         "pii": "PII",
         "optimizers": "ऑप्टिमाइज़र",
-        "routerOverhead": "राउटर ओवरहेड"
+        "routerOverhead": "राउटर ओवरहेड",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI राउटिंग",
@@ -424,7 +434,19 @@
       "bytes": "बाइट",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1269,7 +1291,8 @@
         "token": "टोकन",
         "users": "उपयोगकर्ता",
         "logs": "उपयोग",
-        "test": "Test"
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "राउटर पर वापस जाएं",
       "backToRoutersTitle": "राउटर पर वापस",
@@ -1336,6 +1359,16 @@
           "p95Latency": "p95 विलंबता",
           "errors": "त्रुटियां"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1696,7 +1729,8 @@
         "success": "सफलता",
         "blocked": "अवरुद्ध",
         "error": "त्रुटि",
-        "resetButton": "फ़िल्टर रीसेट करें"
+        "resetButton": "फ़िल्टर रीसेट करें",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "कुल लागत",
@@ -1790,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -2565,7 +2649,8 @@
         "identity": "पहचान",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रिकॉर्ड ID",
@@ -2596,7 +2681,19 @@
       "eventCount": "{{count}} इवेंट",
       "eventCount_other": "{{count}} इवेंट",
       "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा नए कॉल के लिए कैप्चर किया जाता है।",
-      "routedByException": "Passthrough अपवाद"
+      "routedByException": "Passthrough अपवाद",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

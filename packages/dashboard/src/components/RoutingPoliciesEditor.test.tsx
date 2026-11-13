@@ -1,0 +1,68 @@
+import React, { useState } from 'react';
+import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
+import { contextPolicyError, policiesConfigError } from './routingPolicyValidation';
+
+let latest: PolicyItem[] = [];
+
+function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
+  const [policies, setPolicies] = useState(initial);
+  latest = policies;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { rankingAlgorithmContext: context })} />;
+}
+
+const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
+
+describe('context policy compaction fields', () => {
+  it('hides ratio and score until allowCompaction is on, then stores values', () => {
+    render(<Harness initial={[ctx()]} />);
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(latest[0]!.config).toEqual({ allowCompaction: true });
+    const [ratio, score] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect(ratio!.placeholder).toBe('2');
+    expect(score!.placeholder).toBe('0.8');
+    fireEvent.change(ratio!, { target: { value: '3' } });
+    fireEvent.change(score!, { target: { value: '0.6' } });
+    expect(latest[0]!.config).toEqual({ allowCompaction: true, feasibilityRatio: 3, compactScore: 0.6 });
+  });
+
+  it('omits emptied fields and drops everything when toggled off', () => {
+    render(<Harness initial={[ctx({ allowCompaction: true, feasibilityRatio: 3 })]} />);
+    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '' } });
+    expect(latest[0]!.config).toEqual({ allowCompaction: true });
+    expect('feasibilityRatio' in latest[0]!.config!).toBe(false);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(latest[0]!.config).toBeUndefined();
+  });
+
+  it('shows an inline error for an invalid ratio and score', () => {
+    render(<Harness initial={[ctx({ allowCompaction: true })]} />);
+    const [ratio, score] = screen.getAllByRole('spinbutton');
+    fireEvent.change(ratio!, { target: { value: '1' } });
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.context.ratioInvalid');
+    fireEvent.change(ratio!, { target: { value: '2' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.change(score!, { target: { value: '1.5' } });
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.context.scoreInvalid');
+  });
+
+  it('is hidden in orchestrator context', () => {
+    render(<Harness initial={[ctx({ allowCompaction: true })]} context="orchestrator" />);
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+  });
+});
+
+describe('contextPolicyError', () => {
+  it('mirrors server bounds', () => {
+    expect(contextPolicyError(undefined)).toBeUndefined();
+    expect(contextPolicyError({ feasibilityRatio: 1.01, compactScore: 0 })).toBeUndefined();
+    expect(contextPolicyError({ compactScore: 1 })).toBeUndefined();
+    expect(contextPolicyError({ feasibilityRatio: 1 })).toBeDefined();
+    expect(contextPolicyError({ feasibilityRatio: NaN })).toBeDefined();
+    expect(contextPolicyError({ compactScore: -0.1 })).toBeDefined();
+  });
+});
