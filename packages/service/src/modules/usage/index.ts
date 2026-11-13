@@ -60,7 +60,7 @@ export const usageModule: RouterlyModule = defineModule({
           outputTokens: 0,
           latencyMs: 0,
           outcome: 'blocked',
-          callType: isBudget ? 'chat' : 'guardrail',
+          callType: isBudget ? 'completion' : 'guardrail',
           traceId: ctx.traceId,
           ...(isBudget ? {} : { guardrailTriggered: blockedBy }),
           blockedBy,

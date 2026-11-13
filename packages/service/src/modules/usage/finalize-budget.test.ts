@@ -21,12 +21,12 @@ async function run(blockedBy?: string) {
 }
 
 describe('usage.finalize: budget rejection (ROUT-532)', () => {
-  it('records a blocked chat call without guardrailTriggered', async () => {
+  it('records a blocked completion call without guardrailTriggered', async () => {
     mockTrack.mockClear()
     await run('budget')
     expect(mockTrack).toHaveBeenCalledTimes(1)
     const arg = mockTrack.mock.calls[0]![0]
-    expect(arg).toMatchObject({ outcome: 'blocked', callType: 'chat', blockedBy: 'budget' })
+    expect(arg).toMatchObject({ outcome: 'blocked', callType: 'completion', blockedBy: 'budget' })
     expect(arg.guardrailTriggered).toBeUndefined()
   })
   it('guardrail block keeps callType guardrail', async () => {
