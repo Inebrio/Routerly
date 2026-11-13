@@ -6,6 +6,7 @@ import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_M
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
+import { instancesById, modelStatus } from '../lib/model-status.js';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -564,12 +565,15 @@ Examples:
           console.log(chalk.yellow('No models configured for this router.'));
           return;
         }
+        const instances = await instancesById();
         const table = new Table({
-          head: ['Model ID', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['Model ID', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
-          table.push([formatModelId(m.modelId), prompt]);
+          const inst = instances.get(m.modelId);
+          const status = inst ? modelStatus(inst) : chalk.gray('—');
+          table.push([formatModelId(m.modelId), inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -1486,9 +1490,12 @@ Examples:
         if (router.models.length === 0) {
           console.log(chalk.gray('    (none)'));
         } else {
+          const instances = await instancesById();
           for (const m of router.models) {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
-            console.log(`    • ${m.modelId}${prompt}`);
+            const inst = instances.get(m.modelId);
+            const flag = inst && (inst.enabled === false || inst.unavailable) ? chalk.yellow(` [${modelStatus(inst)}]`) : '';
+            console.log(`    • ${m.modelId}${flag}${prompt}`);
           }
         }
 

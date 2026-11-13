@@ -218,7 +218,8 @@
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
       },
-      "selectModel": "Vybrat model"
+      "selectModel": "Vybrat model",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Použít na",
@@ -1267,7 +1268,8 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Využití"
+        "logs": "Využití",
+        "test": "Test"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -1455,7 +1457,9 @@
         "empty": "Nejsou nastaveny žádné cílové modely.",
         "addTarget": "Přidat cílový model",
         "passthroughLabel": "Průchod (nezpracované předání)",
-        "passthroughNotRemovable": "Položku průchodu nelze odstranit"
+        "passthroughNotRemovable": "Položku průchodu nelze odstranit",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Výjimky",
@@ -1806,7 +1810,8 @@
         "label": "Popisek",
         "provider": "Poskytovatel",
         "endpoint": "Koncový bod",
-        "status": "Stav"
+        "status": "Stav",
+        "models": "Models"
       },
       "status": {
         "enabled": "Povoleno",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modely",
         "edit": "Upravit",
-        "remove": "Odstranit"
+        "remove": "Odstranit",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Nepodařilo se načíst připojení",
         "updateFailed": "Nepodařilo se aktualizovat připojení",
         "createFailed": "Nepodařilo se vytvořit připojení"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "Zápis do mezipaměti $/1M",
         "optional": "(volit.)",
         "contextWindow": "Kontextové okno",
-        "contextWindowHint": "(tokeny, volitelné)"
+        "contextWindowHint": "(tokeny, volitelné)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "Všichni poskytovatelé",
         "allConnections": "Všechna připojení",
-        "searchPlaceholder": "Filtrovat modely…"
+        "searchPlaceholder": "Filtrovat modely…",
+        "allStatuses": "All statuses"
       },
       "discover": "Objevit",
       "addModel": "Přidat model",
@@ -2063,7 +2088,8 @@
         "output": "Výstup $/1M",
         "cache": "Mezipaměť $/1M",
         "context": "Velikost kontextu",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "Modely",
       "registered": "registrováno",
       "routers": "Routery",
-      "active": "aktivní"
+      "active": "aktivní",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Připojit klienta",
@@ -2917,6 +2972,25 @@
         "weightedRandom": "Vážený náhodný výběr",
         "argmaxHint": "Vždy vybere model s nejvyšším skóre.",
         "weightedRandomHint": "Vybírá náhodně podle skóre: modely s vyšším skóre jsou vybírány častěji."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

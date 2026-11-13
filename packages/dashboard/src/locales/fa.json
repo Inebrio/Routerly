@@ -218,7 +218,8 @@
         "semantic-intent": "درخواست را بر اساس قصد معنایی با استفاده از امبدینگ‌ها طبقه‌بندی می‌کند، سپس مجموعه گزینه‌ها را به مدل‌های نگاشت‌شده به آن قصد محدود می‌کند. تطبیق‌های مطمئن مجموعه را به‌طور سخت فیلتر می‌کنند؛ تطبیق‌های مبهم دو مجموعه برتر را ادغام می‌کنند؛ درخواست‌های ناشناخته همه گزینه‌ها را عبور می‌دهند.",
         "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد."
       },
-      "selectModel": "انتخاب مدل"
+      "selectModel": "انتخاب مدل",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -1267,7 +1268,8 @@
         "security": "امنیت",
         "token": "توکن",
         "users": "کاربران",
-        "logs": "مصرف"
+        "logs": "مصرف",
+        "test": "Test"
       },
       "backToRouters": "بازگشت به روترها",
       "backToRoutersTitle": "بازگشت به روترها",
@@ -1455,7 +1457,9 @@
         "empty": "هیچ مدل هدفی پیکربندی نشده است.",
         "addTarget": "افزودن مدل هدف",
         "passthroughLabel": "عبور مستقیم (ارسال خام)",
-        "passthroughNotRemovable": "ورودی عبور مستقیم قابل حذف نیست"
+        "passthroughNotRemovable": "ورودی عبور مستقیم قابل حذف نیست",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "استثناها",
@@ -1806,7 +1810,8 @@
         "label": "برچسب",
         "provider": "ارائه‌دهنده",
         "endpoint": "نقطه پایانی",
-        "status": "وضعیت"
+        "status": "وضعیت",
+        "models": "Models"
       },
       "status": {
         "enabled": "فعال",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "مدل‌ها",
         "edit": "ویرایش",
-        "remove": "حذف"
+        "remove": "حذف",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "بارگذاری اتصال ناموفق بود",
         "updateFailed": "به‌روزرسانی اتصال ناموفق بود",
         "createFailed": "ایجاد اتصال ناموفق بود"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "نوشتن کش $/۱ میلیون",
         "optional": "(اختیاری)",
         "contextWindow": "پنجره زمینه",
-        "contextWindowHint": "(توکن، اختیاری)"
+        "contextWindowHint": "(توکن، اختیاری)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "پیشرفته — سطوح قیمت‌گذاری",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "همه ارائه‌دهندگان",
         "allConnections": "همه اتصالات",
-        "searchPlaceholder": "فیلتر مدل‌ها…"
+        "searchPlaceholder": "فیلتر مدل‌ها…",
+        "allStatuses": "All statuses"
       },
       "discover": "کشف",
       "addModel": "افزودن مدل",
@@ -2063,7 +2088,8 @@
         "output": "خروجی $/۱ میلیون",
         "cache": "کش $/۱ میلیون",
         "context": "اندازه زمینه",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "آزمایش",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "مدل‌ها",
       "registered": "ثبت‌شده",
       "routers": "روترها",
-      "active": "فعال"
+      "active": "فعال",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "اتصال یک کلاینت",
@@ -2917,6 +2972,25 @@
         "weightedRandom": "تصادفی وزن‌دار",
         "argmaxHint": "همیشه مدل با بالاترین امتیاز را انتخاب می‌کند.",
         "weightedRandomHint": "به‌صورت تصادفی و وزن‌دار بر اساس امتیاز انتخاب می‌کند: مدل‌های با امتیاز بالاتر بیشتر انتخاب می‌شوند."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

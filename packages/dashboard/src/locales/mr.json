@@ -218,7 +218,8 @@
         "semantic-intent": "एम्बेडिंग का उपयोग करके शब्दार्थ इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे पर मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास से मेल खाता है कठोर-फिल्टर पूल; अस्पष्ट मिलान शीर्ष-2 पूल विलय करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर देता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति अलग रहती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन रखती है।"
       },
-      "selectModel": "मॉडल चुनें"
+      "selectModel": "मॉडल चुनें",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -1267,7 +1268,8 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage"
+        "logs": "Usage",
+        "test": "Test"
       },
       "backToRouters": "राउटर वर परत",
       "backToRoutersTitle": "राउटरमध्ये परत",
@@ -1455,7 +1457,9 @@
         "empty": "कोणतेही लक्ष्य मॉडेल कॉन्फिगर नाही.",
         "addTarget": "लक्ष्य मॉडेल जोडा",
         "passthroughLabel": "पास-थ्रू (कच्चे फॉरवर्ड)",
-        "passthroughNotRemovable": "पास-थ्रू नोंद काढली जाऊ शकत नाही"
+        "passthroughNotRemovable": "पास-थ्रू नोंद काढली जाऊ शकत नाही",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "अपवाद",
@@ -1806,7 +1810,8 @@
         "label": "Label",
         "provider": "Provider",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Enabled",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Models",
         "edit": "Edit",
-        "remove": "Remove"
+        "remove": "Remove",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "कनेक्शन लोड करणे अयशस्वी",
         "updateFailed": "कनेक्शन अपडेट करणे अयशस्वी",
         "createFailed": "कनेक्शन तयार करणे अयशस्वी"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2002,7 +2024,9 @@
         "cacheWritePerMillion": "कॅश लेखन $/1M",
         "optional": "(opt.)",
         "contextWindow": "संदर्भ विंडो",
-        "contextWindowHint": "(टोकन्स, वैकल्पिक)"
+        "contextWindowHint": "(टोकन्स, वैकल्पिक)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "प्रगत — किंमत स्तर",
@@ -2046,7 +2070,8 @@
       "filters": {
         "allProviders": "सर्व प्रदाते",
         "allConnections": "सर्व कनेक्शन्स",
-        "searchPlaceholder": "मॉडेल्स फिल्टर करा…"
+        "searchPlaceholder": "मॉडेल्स फिल्टर करा…",
+        "allStatuses": "All statuses"
       },
       "discover": "Discover",
       "addModel": "मॉडेल जोडा",
@@ -2063,7 +2088,8 @@
         "output": "आउटपुट $/1M",
         "cache": "कॅश $/1M",
         "context": "संदर्भ आकार",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2135,6 +2161,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2357,8 @@
       "models": "Models",
       "registered": "registered",
       "routers": "Routers",
-      "active": "active"
+      "active": "active",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "क्लायंट कनेक्ट करा",
@@ -2917,6 +2972,25 @@
         "weightedRandom": "भारित यादृच्छिक",
         "argmaxHint": "नेहमी सर्वाधिक गुण असलेले मॉडेल निवडतो.",
         "weightedRandomHint": "गुणांनुसार भारित यादृच्छिक निवड: जास्त गुणांचे मॉडेल अधिक वेळा निवडले जातात."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

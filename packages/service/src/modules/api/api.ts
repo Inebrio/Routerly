@@ -19,9 +19,9 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { routerUsesModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
 import { catalogFetcher } from '../catalog/fetcher.js';
-import { syncModelsFromCatalog } from '../catalog/sync.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace } from '../trace/store.js';
 import { setTraceLogLevel } from '../trace/console.js';
@@ -144,7 +144,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'enabled', 'source', 'isNew', 'unavailable', 'conformance',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -155,6 +155,7 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
   for (const f of MODEL_SAFE_FIELDS) {
     if (model[f] !== undefined) out[f] = model[f];
   }
+  out['enabled'] = model.enabled !== false;
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
   if (model.conformance) {
     out.verifiedCapabilities = model.conformance.verified;
@@ -163,6 +164,40 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
   return out;
 }
 
+const modelStateBodySchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).max(1000)
+    .refine(ids => new Set(ids).size === ids.length, { message: 'ids must be unique' }),
+  enabled: z.boolean(),
+});
+
+const CATALOG_FIELDS: readonly CatalogField[] = [
+  'inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities',
+];
+
+/**
+ * A field that goes from pinned to unpinned takes the catalog value right away (not at the next sync),
+ * unless the same request sets it explicitly. Mutates `instance`.
+ */
+function applyCatalogReset(
+  instance: ModelInstance,
+  existing: ModelInstance,
+  overrides: Partial<Record<CatalogField, boolean>> | undefined,
+  body: Record<string, unknown>,
+): void {
+  const defaults = instance.catalogDefaults;
+  if (!defaults) return;
+  for (const f of CATALOG_FIELDS) {
+    if (existing.fieldOverrides?.[f] !== true || overrides?.[f] === true) continue;
+    if (defaults[f] === undefined || body[f] !== undefined) continue;
+    if (f === 'contextWindow') instance.contextWindow = defaults[f]!;
+    else if (f === 'capabilities') instance.capabilities = defaults[f]!;
+    else instance.cost = { ...instance.cost, [f]: defaults[f] };
+  }
+}
+
+function auditActor(req: FastifyRequest): { id: string; email: string; endpoint: string } {
+  return { id: req.dashUser?.id ?? 'unknown', email: req.dashUser?.email ?? 'unknown', endpoint: `${req.method} ${req.url}` };
+}
 
 /**
  * The [since, until] window of a `period` query (daily|weekly|monthly|custom|anything else = all time).
@@ -332,7 +367,7 @@ async function verifyPassword(
 // ── Module augmentation ───────────────────────────────────────────────────────
 declare module 'fastify' {
   interface FastifyRequest {
-    dashUser: { id: string; email: string; roleId: string; permissions: Permission[] } | null;
+    dashUser: { id: string; email: string; roleId: string; permissions: Permission[]; routerIds: Set<string> | null } | null;
     /** Set only when the request authenticated with a management-API token. */
     apiTokenExpiresAt?: string;
   }
@@ -402,6 +437,13 @@ function toRouterResponse(router: RouterConfig, routers: RouterConfig[], showTok
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
+}
+
+/** Usage records of the routers the caller may reach (ROUT-596). */
+async function scopedUsage(req: FastifyRequest) {
+  const ids = req.dashUser?.routerIds;
+  const records = await readConfig('usage');
+  return ids ? records.filter(r => ids.has(r.routerId)) : records;
 }
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply, alsoAllowed: Permission[] = []): boolean {
@@ -769,7 +811,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'Forbidden', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
-      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions };
+      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
+      const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
+      if (tgt && req.dashUser.routerIds && !req.dashUser.routerIds.has(tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
+        return reply.status(403).send({ error: 'Forbidden', message: 'Router not assigned to this user' });
+      }
       req.apiTokenExpiresAt = auth.token.expiresAt;
       void recordApiTokenUse(req, auth.user, auth.token);
       return;
@@ -784,7 +830,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!user) return reply.status(401).send({ error: 'Unauthorized' });
 
     const allRoles = getEffectiveRoles(customRoles);
-    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles) };
+    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: user.routerIds?.length ? new Set(user.routerIds) : null };
+
+    // A user assigned to specific routers cannot touch the others (ROUT-596).
+    const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
+    if (target && req.dashUser.routerIds && !req.dashUser.routerIds.has(target) && (await readConfig('routers')).some(p => p.id === target)) {
+      return reply.status(403).send({ error: 'Forbidden', message: 'Router not assigned to this user' });
+    }
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
     if (!user.totpEnabled && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
@@ -824,6 +876,30 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const models = await listEffectiveModelsIncludingDisabled();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
     return reply.send(models.map(redactModelSecrets));
+  });
+
+  // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
+  fastify.post<{ Body: unknown }>('/api/models/state', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const parsed = modelStateBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    const { ids, enabled } = parsed.data;
+    const target = new Set(ids);
+    const updated = await updateConfig('instances', (instances) => {
+      const known = new Set(instances.map(i => i.id));
+      const unknown = ids.filter(id => !known.has(id));
+      if (unknown.length) throw new ConfigUpdateAbort(404, { error: `Unknown model(s): ${unknown.join(', ')}`, unknown });
+      return instances.map(i => {
+        if (!target.has(i.id)) return i;
+        const { isNew: _acted, autoDisabled: _manual, ...rest } = i;
+        return { ...rest, enabled };
+      });
+    });
+    audit(req, enabled ? 'model:enable' : 'model:disable', 'success', { ids });
+    const connections = new Map((await readConfig('connections')).map(c => [c.id, c]));
+    const models = updated.filter(i => target.has(i.id) && connections.has(i.connectionId))
+      .map(i => resolveEffectiveModel(i, connections.get(i.connectionId)!));
+    return reply.send({ models: models.map(redactModelSecrets) });
   });
 
   fastify.post<{
@@ -1138,7 +1214,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.catalogDefaults
         ? { catalogDefaults: req.body.catalogDefaults }
         : existing.catalogDefaults !== undefined ? { catalogDefaults: existing.catalogDefaults } : {}),
+      // Availability state is not editable here: keep it, or a price edit would enable a disabled model.
+      ...(existing.enabled !== undefined ? { enabled: existing.enabled } : {}),
+      ...(existing.source !== undefined ? { source: existing.source } : {}),
+      ...(existing.isNew !== undefined ? { isNew: existing.isNew } : {}),
+      ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
+      ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
     };
+    applyCatalogReset(instance, existing, overrides, req.body);
     instances[index] = instance;
     await writeConfig('instances', instances);
 
@@ -1245,9 +1328,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const instances = await readConfig('instances');
     const target = instances.find(i => i.id === req.params.id);
     if (!target) return reply.status(404).send({ error: 'Not found' });
-    const usedBy = (await readConfig('routers')).filter(r =>
-      (r.models ?? []).some(m => m.modelId === req.params.id) ||
-      (r.tokens ?? []).some(t => (t.models ?? []).some(m => m.modelId === req.params.id)));
+    const usedBy = (await readConfig('routers')).filter(r => routerUsesModel(r, req.params.id));
     if (usedBy.length) {
       return reply.status(409).send({ error: `Model "${req.params.id}" is used by router(s): ${usedBy.map(r => r.name ?? r.id).join(', ')}. Remove it from them first.`, usedBy: usedBy.map(r => r.id) });
     }
@@ -1314,6 +1395,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     catalogFetcher.invalidate();
     try { await catalogFetcher.get(pkgVersion); } catch { /* best-effort */ }
     await syncModelsFromCatalog(pkgVersion).catch(() => {});
+    await syncConnectionsFromCatalog(pkgVersion, { actor: auditActor(req) }).catch(() => {});
     audit(req, 'catalog:refresh', 'success');
     return reply.send(catalogFetcher.getStatus());
   });
@@ -1324,6 +1406,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (current.length > 0 && current.every(s => s.lastChecked === null && s.enabled !== false)) {
       try { await catalogFetcher.get(pkgVersion); } catch { /* best-effort */ }
       await syncModelsFromCatalog(pkgVersion).catch(() => {});
+      await syncConnectionsFromCatalog(pkgVersion).catch(() => {});
     }
     return reply.send(catalogFetcher.getStatus());
   });
@@ -1371,7 +1454,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const showTokens = ['token:read', 'token:write', 'router:write'].some(p => req.dashUser?.permissions.includes(p as Permission));
     // Strip the full token; clients use tokenSnippet for display. Orchestrators
     // additionally get their candidates opacity-limited (AC7).
-    return reply.send(routers.map(p => toRouterResponse(p, routers, showTokens)));
+    return reply.send(routers.filter(p => req.dashUser?.routerIds?.has(p.id) ?? true).map(p => toRouterResponse(p, routers, showTokens)));
   });
 
   fastify.post<{
@@ -2251,7 +2334,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; outcome?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const records = await readConfig('usage');
+    const records = await scopedUsage(req);
     const { period = 'monthly', routerId, routerIds, modelIds, tokenIds, callType, requestType, outcome, from, to, endUserId, sessionId } = req.query;
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '100', 10) || 100));
@@ -2455,7 +2538,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── GET /api/usage/:id ────────────────────────────────────────────────────
-  fastify.get<{ Params: { id: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await readConfig('usage');
+  fastify.get<{ Params: { id: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await scopedUsage(req);
     // Also resolvable by trace id, so a notification carrying only `traceId` can
     // link straight to the request that produced it (T53).
     const record = records.find(r => r.id === req.params.id) ??
@@ -2525,7 +2608,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── GET /api/sessions (#94) ──────────────────────────────────────────────
   fastify.get<{ Querystring: { routerId?: string; limit?: string; cursor?: string } }>('/api/sessions', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const records = await readConfig('usage');
+    const records = await scopedUsage(req);
     const { routerId, limit: limitStr, cursor } = req.query;
     const limit = Math.min(100, Math.max(1, parseInt(limitStr ?? '20', 10) || 20));
 
@@ -2553,7 +2636,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── GET /api/sessions/:id/requests (#94) ────────────────────────────────
   fastify.get<{ Params: { id: string } }>('/api/sessions/:id/requests', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const records = await readConfig('usage');
+    const records = await scopedUsage(req);
     const requests = records
       .filter(r => r.sessionId === req.params.id)
       .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
@@ -3073,7 +3156,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/health/providers', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     // health/observability: must still account for disabled models
-    const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('usage')]);
+    const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), scopedUsage(req)]);
 
     const now = Date.now();
     const fiveMinAgo = now - 300_000;
@@ -3134,7 +3217,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Querystring: { period?: string; routerId?: string; from?: string; to?: string } }>('/api/leaderboard', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     // health/observability: must still account for disabled models
-    const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('usage')]);
+    const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), scopedUsage(req)]);
     const { period = 'monthly', routerId, from, to } = req.query;
 
     const now = new Date();
