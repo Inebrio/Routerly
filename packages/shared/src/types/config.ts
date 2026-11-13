@@ -1,6 +1,7 @@
 // ─── Config types ────────────────────────────────────────────────────────────
 
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
+import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
 
 export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
@@ -20,6 +21,26 @@ export interface ProviderConnection {
   credentials: Record<string, unknown>;
   endpoint?: string;
   enabled: boolean;
+  /** Load and track this provider's models from the catalog. Absent = off (existing connections never auto-load). */
+  catalogSync?: boolean;
+  /** Upstream model ids the catalog sync already offered on this connection; a deleted model is not re-added. */
+  catalogSeen?: string[];
+}
+
+/** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
+export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai'] as const;
+
+/** Result of one catalog sync run on a connection (or the total of a run). */
+export interface CatalogSyncSummary {
+  /** Model instance ids created. */
+  added: string[];
+  /** Model instance ids newly flagged unavailable. */
+  unavailable: string[];
+  /** Model instance ids whose unavailable flag was cleared. */
+  restored: string[];
+  skipped: { upstreamModelId: string; reason: 'id_taken' }[];
+  /** False when the provider key is missing from the catalog or the catalog is empty. */
+  catalogAvailable: boolean;
 }
 
 /**
@@ -114,6 +135,21 @@ export interface ModelInstance {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** Absent = enabled. A disabled model is never routed to. */
+  enabled?: boolean;
+  /** Created by catalog sync. Absent = created by hand. */
+  source?: 'catalog';
+  /** Catalog-added and the operator has not acted on it yet (implies disabled). */
+  isNew?: boolean;
+  /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
+  unavailable?: 'removed' | 'deprecated';
+  /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
+  autoDisabled?: boolean;
+}
+
+/** A model is routable unless the operator disabled it or the catalog no longer offers it. */
+export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
+  return m.enabled !== false && !m.unavailable;
 }
 
 export interface PricingTier {
@@ -210,19 +246,42 @@ export interface BudgetThresholds {
   monthly?: number;
 }
 
+/** Every capability a model can declare, in display order. `decision` is derived from the provider, never user-set. */
+export const CAPABILITY_KEYS = ['tools', 'thinking', 'vision', 'json', 'embedding', 'streaming', 'audio', 'decision'] as const;
+export type CapabilityKey = typeof CAPABILITY_KEYS[number];
+
+/**
+ * Capabilities a model declares. An absent flag means unknown and is treated as compatible;
+ * only an explicit `false` excludes the model from a request that needs the capability.
+ */
 export interface ModelCapabilities {
+  /** Tool/function calling. Replaces the legacy `functionCalling`. */
+  tools?: boolean;
+  /** @deprecated Legacy name of `tools`; accepted on input and normalized by {@link normalizeCapabilities}. */
+  functionCalling?: boolean;
   /** Whether the model supports extended thinking (e.g. claude-3-7-sonnet, claude-opus-4) */
   thinking?: boolean;
   /** Whether the model supports image/vision inputs */
   vision?: boolean;
-  /** Whether the model supports tool/function calling */
-  functionCalling?: boolean;
   /** Whether the model supports JSON-mode output (response_format: json_object) */
   json?: boolean;
   /** Whether the model is an embedding model */
   embedding?: boolean;
+  /** Whether the model supports streamed (SSE) responses */
+  streaming?: boolean;
+  /** Whether the model accepts audio input */
+  audio?: boolean;
   /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
   decision?: boolean;
+}
+
+/** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
+export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
+export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
+  if (caps === undefined || caps.functionCalling === undefined) return caps;
+  const { functionCalling, ...rest } = caps;
+  return { ...rest, tools: rest.tools ?? functionCalling };
 }
 
 export interface ModelConfig {
@@ -273,6 +332,14 @@ export interface ModelConfig {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** Absent = enabled. A disabled model is never routed to. */
+  enabled?: boolean;
+  /** Created by catalog sync. Absent = created by hand. */
+  source?: 'catalog';
+  /** Catalog-added and the operator has not acted on it yet (implies disabled). */
+  isNew?: boolean;
+  /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
+  unavailable?: 'removed' | 'deprecated';
 }
 
 /** Effective model computed from ModelInstance + ProviderConnection. Carries connectionId so resilience keys can target the real connection. */
@@ -727,6 +794,8 @@ export interface RouterConfig {
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
   optimizers?: OptimizerConfig;
+  /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
+  compactor?: CompactorConfig;
   /**
    * Capture prompts and model answers in this router's traces. Off by default:
    * a trace carries metadata only (models, scores, tokens, cost, latency).
@@ -736,6 +805,12 @@ export interface RouterConfig {
   callConfig?: CallConfig;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
   exceptions?: PassthroughException[];
+}
+
+/** True when the router references the model directly or through one of its tokens. */
+export function routerUsesModel(router: RouterConfig, modelId: string): boolean {
+  return (router.models ?? []).some(m => m.modelId === modelId) ||
+    (router.tokens ?? []).some(t => (t.models ?? []).some(m => m.modelId === modelId));
 }
 
 /**
@@ -1231,6 +1306,8 @@ export const NOTIFICATION_EVENTS = [
   'auth.token_invalid',
   'config.model_added',
   'config.model_deleted',
+  'config.model_unavailable',
+  'config.model_restored',
   'config.router_created',
   'config.router_deleted',
   'budget.threshold_reached',
@@ -1322,18 +1399,18 @@ export interface TraceEntry {
 
 export type CallOutcome = 'success' | 'error' | 'budget_exceeded' | 'timeout' | 'blocked';
 
-export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge'] as const;
+export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction'] as const;
 
 export type CallType = (typeof CALL_TYPES)[number];
 
 /**
- * True for a call the client actually asked for. Routing, guardrail and judge
+ * True for a call the client actually asked for. Routing, guardrail, judge and compaction
  * calls are Routerly's own overhead: every "what did the client spend" figure
  * excludes them. Records written before `callType` existed carry none, and back
  * then everything tracked was a completion.
  */
 export function isCompletionCall(callType?: CallType): boolean {
-  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge';
+  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction';
 }
 
 /**
@@ -1406,6 +1483,8 @@ export interface UsageRecord {
    * the prompt are listed, so the field is absent on the vast majority of records.
    */
   optimizers?: OptimizerCallStat[];
+  /** What the compactor did to this attempt (context check and compaction). Absent on passthrough and on records written before the compactor. */
+  compactor?: CompactorCallStat;
   /** Experiment the call was routed by, when the client used an experiment token (T70). */
   experimentId?: string;
   /** Variant of that experiment the rotation picked. Always set together with `experimentId`. */

@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ইনপুট · {{out}} আউটপুট · {{cached}} ক্যাশ করা",
       "tokenSub": "{{in}} ইনপুট · {{out}} আউটপুট",
       "cutByOptimizers": "অপ্টিমাইজার দ্বারা {{value}} কাটা",
-      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত"
+      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
@@ -218,7 +219,16 @@
         "semantic-intent": "এম্বেডিং ব্যবহার করে শব্দার্থিক অভিপ্রায় দ্বারা অনুরোধ শ্রেণীবদ্ধ করে, তারপর প্রার্থী পুলকে সেই অভিপ্রায়ে ম্যাপ করা মডেলগুলিতে সীমাবদ্ধ করে। আত্মবিশ্বাসী ম্যাচগুলি পুলকে কঠিন-ফিল্টার করে; অস্পষ্ট ম্যাচগুলি শীর্ষ-২ পুলগুলি একত্রিত করে; অজানা অনুরোধগুলি সমস্ত প্রার্থীদের অনুমতি দেয়।",
         "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।"
       },
-      "selectModel": "মডেল নির্বাচন করুন"
+      "selectModel": "মডেল নির্বাচন করুন",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",
@@ -348,7 +358,8 @@
         "guardrails": "গার্ডরেইল",
         "pii": "PII",
         "optimizers": "অপ্টিমাইজার",
-        "routerOverhead": "রাউটার ওভারহেড"
+        "routerOverhead": "রাউটার ওভারহেড",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "এআই রাউটিং",
@@ -423,7 +434,19 @@
       "bytes": "বাইট",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1267,7 +1290,9 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "logs": "ব্যবহার"
+        "logs": "ব্যবহার",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "রাউটারে ফিরুন",
       "backToRoutersTitle": "রাউটারে ফিরুন",
@@ -1334,6 +1359,16 @@
           "p95Latency": "p95 বিলম্ব",
           "errors": "ত্রুটি"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1455,7 +1490,9 @@
         "empty": "কোন লক্ষ্য মডেল কনফিগার করা হয়নি।",
         "addTarget": "লক্ষ্য মডেল যোগ করুন",
         "passthroughLabel": "পাস-থ্রু (কাঁচা ফরওয়ার্ড)",
-        "passthroughNotRemovable": "পাস-থ্রু এন্ট্রি সরানো যাবে না"
+        "passthroughNotRemovable": "পাস-থ্রু এন্ট্রি সরানো যাবে না",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "ব্যতিক্রম",
@@ -1692,7 +1729,8 @@
         "success": "সাফল্য",
         "blocked": "ব্লক করা",
         "error": "ত্রুটি",
-        "resetButton": "ফিল্টার রিসেট করুন"
+        "resetButton": "ফিল্টার রিসেট করুন",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "মোট খরচ",
@@ -1786,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1894,8 @@
         "label": "লেবেল",
         "provider": "প্রদানকারী",
         "endpoint": "শেষ পয়েন্ট",
-        "status": "অবস্থা"
+        "status": "অবস্থা",
+        "models": "Models"
       },
       "status": {
         "enabled": "সক্ষম",
@@ -1815,7 +1904,20 @@
       "actions": {
         "models": "মডেল",
         "edit": "সম্পাদনা করুন",
-        "remove": "সরান"
+        "remove": "সরান",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1961,10 @@
         "loadFailed": "সংযোগ লোড করতে ব্যর্থ",
         "updateFailed": "সংযোগ আপডেট করতে ব্যর্থ",
         "createFailed": "সংযোগ তৈরি করতে ব্যর্থ"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2097,11 @@
         "embeddingModel": "এম্বেডিং মডেল",
         "embeddingModelHint": "এই মডেল ভেক্টর এম্বেডিং তৈরি করে (চ্যাট সমাপ্তি নয়)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "ঘোষিত নয়",
+        "yes": "হ্যাঁ",
+        "no": "না",
+        "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"
       },
       "pricing": {
         "title": "মূল্য নির্ধারণ এবং প্রসঙ্গ",
@@ -2002,7 +2112,9 @@
         "cacheWritePerMillion": "ক্যাশ লেখা $/1M",
         "optional": "(opt.)",
         "contextWindow": "প্রসঙ্গ উইন্ডো",
-        "contextWindowHint": "(টোকেন, ঐচ্ছিক)"
+        "contextWindowHint": "(টোকেন, ঐচ্ছিক)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "উন্নত — মূল্য নির্ধারণ স্তর",
@@ -2046,7 +2158,8 @@
       "filters": {
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
-        "searchPlaceholder": "মডেল ফিল্টার..."
+        "searchPlaceholder": "মডেল ফিল্টার...",
+        "allStatuses": "All statuses"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",
@@ -2063,7 +2176,8 @@
         "output": "আউটপুট $/1M",
         "cache": "ক্যাশ $/1M",
         "context": "প্রসঙ্গ আকার",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "পরীক্ষা",
@@ -2135,6 +2249,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2445,8 @@
       "models": "মডেল",
       "registered": "নিবন্ধিত",
       "routers": "রাউটার",
-      "active": "সক্রিয়"
+      "active": "সক্রিয়",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "একটি ক্লায়েন্ট সংযোগ করুন",
@@ -2510,7 +2653,8 @@
         "identity": "পরিচয়",
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
-        "traceLog": "ট্রেস লগ"
+        "traceLog": "ট্রেস লগ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "রেকর্ড আইডি",
@@ -2541,7 +2685,19 @@
       "eventCount": "{{count}} ইভেন্ট",
       "eventCount_other": "{{count}} ইভেন্ট",
       "noTrace": "কোন ট্রেস উপলব্ধ নেই। ট্রেস ডেটা নতুন কল জন্য ক্যাপচার করা হয়।",
-      "routedByException": "Passthrough ব্যতিক্রম"
+      "routedByException": "Passthrough ব্যতিক্রম",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {

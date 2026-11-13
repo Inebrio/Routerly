@@ -76,6 +76,12 @@ const OPTIMIZER_COLORS: Record<string, string> = {
   'applied': '#4ade80', 'unchanged': '#94a3b8', 'skipped': '#94a3b8', 'rolled-back': '#f59e0b',
 };
 
+const COMPACTOR_COLORS: Record<string, string> = {
+  'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
+  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8', 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
+  'disabled': '#94a3b8', 'failed': '#ef4444',
+};
+
 const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'llm': 'common.trace.policyType.llm',
   'rate-limit': 'common.trace.policyType.rateLimit',
@@ -171,12 +177,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPiiEvaluated = e.message === 'pii:evaluated';
   const isGuardrailInjected = e.message === 'guardrail:injected';
   const isOptimizerStep = e.message === 'optimizer:step';
+  const isCompactorCheck = e.message === 'compactor:check';
+  const isCompactorStep = e.message === 'compactor:step';
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isBudgetChecked || isEgressSent || isCallConfig;
+    || isOptimizerStep || isCompactorCheck || isCompactorStep || isBudgetChecked || isEgressSent || isCallConfig;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -685,6 +693,46 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               : []),
             ...(e.details?.saved != null ? [[t('common.trace.saved'), t('common.trace.tok', { value: String(e.details.saved) })] as [string, React.ReactNode]] : []),
             ...(e.details?.ms != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+        </Box>
+
+      ) : isCompactorCheck ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.check')}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.modelId ? [[t('common.trace.compactor.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
+            ...(e.details?.contextWindow != null ? [[t('common.trace.compactor.window'), String(e.details.contextWindow)] as [string, React.ReactNode]] : []),
+            ...(e.details?.target != null ? [[t('common.trace.compactor.target'), String(e.details.target)] as [string, React.ReactNode]] : []),
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : e.details?.estimatedTokens != null ? [[t('common.trace.compactor.estimated'), String(e.details.estimatedTokens)] as [string, React.ReactNode]] : []),
+            ...(e.details?.thinkingStripped ? [[t('common.trace.compactor.thinkingStripped'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+          {e.details?.summary && (
+            <Facts items={[
+              [t('common.trace.compactor.summaryModel'), String(e.details.summary.modelId ?? '—')],
+              ...(e.details.summary.costUsd != null ? [[t('common.trace.compactor.summaryCost'), `$${Number(e.details.summary.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
+              ...(e.details.summary.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ]} />
+          )}
+        </Box>
+
+      ) : isCompactorStep ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.step', { id: String(e.details?.id ?? '') })}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : []),
+            ...(e.details?.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
             ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
         </Box>

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import type { ProviderRepo } from '@routerly/shared';
+import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -25,7 +25,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean; decision?: boolean };
+    capabilities?: ModelCapabilities;
     pricingTiers?: Array<{
       metric: string;
       above: number;

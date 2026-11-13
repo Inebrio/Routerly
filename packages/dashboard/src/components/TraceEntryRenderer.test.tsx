@@ -1269,3 +1269,37 @@ describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
     expect(screen.queryByText('Captured text')).toBeNull();
   });
 });
+
+describe('TraceEntryRenderer — compactor', () => {
+  it('renders compactor:check with outcome, model, tokens and optional summary', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'compacted', modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, estimatedTokens: 9000, tokensBefore: 9000, tokensAfter: 5000, summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false } },
+    }} />);
+    expect(screen.getByText('COMPACTOR CHECK')).toBeTruthy();
+    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('9000 → 5000')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+  });
+
+  it('renders compactor:check without tokensBefore or summary', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'fits', modelId: 'm', estimatedTokens: 100 },
+    }} />);
+    expect(screen.getByText('fits')).toBeTruthy();
+    expect(screen.getByText('100')).toBeTruthy();
+    expect(screen.queryByText('summary model')).toBeNull();
+  });
+
+  it('renders compactor:step with outcome, tokens, cached and reason', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:step', panel: 'request',
+      details: { id: 'summarize', outcome: 'failed', tokensBefore: 10, tokensAfter: 10, cached: true, reason: 'timeout' },
+    }} />);
+    expect(screen.getByText('COMPACTOR summarize')).toBeTruthy();
+    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('timeout')).toBeTruthy();
+    expect(screen.getByText('cached')).toBeTruthy();
+  });
+});

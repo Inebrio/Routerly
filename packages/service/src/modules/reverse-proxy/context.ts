@@ -1,6 +1,8 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
 import type {
   ChatCompletionRequest,
+  CompactorCallStat,
+  Message,
   ModelConfig,
   OptimizerCallStat,
   RouterConfig,
@@ -85,6 +87,12 @@ export interface ProxyContext {
   /** Fallback strategy of the routing profile that scored `candidates`; absent = next-best. */
   fallbackStrategy?: FallbackStrategyType
   attempt?: { model: ModelConfig; candidate: RoutingCandidate }
+  /** Set by `compactor.apply` (upstream.prepare) with the reason: the lane skips this attempt without calling the provider. Cleared by the lane. */
+  skipAttempt?: string | undefined
+  /** Pristine `messages` of the request, cloned by `compactor.apply` before its first rewrite and restored before every later attempt. */
+  compactorSnapshot?: { messages: Message[] }
+  /** What `compactor.apply` did to the current attempt (the last attempt's wins); threaded into the usage record. Unset when it did not compact. */
+  compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error

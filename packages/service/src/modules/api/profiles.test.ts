@@ -92,6 +92,62 @@ describe('GET /api/profiles', () => {
 
 // ─── POST /api/profiles ──────────────────────────────────────────────────────
 
+describe('context policy config on profiles (ROUT-757)', () => {
+  const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
+
+  it('POST accepts a valid config (201) and stores it as sent', async () => {
+    const app = await buildApp()
+    const cfg = { allowCompaction: true, feasibilityRatio: 3, compactScore: 0.6 }
+    const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCtx(cfg) })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect(JSON.parse(res.body).policies[0].config).toEqual(cfg)
+  })
+
+  it('POST without profiles:manage returns 403', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCtx({ allowCompaction: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('POST and PATCH reject ratio <= 1, score outside 0..1 and non-boolean allowCompaction (400)', async () => {
+    const app = await buildApp()
+    const bad = [{ feasibilityRatio: 1 }, { feasibilityRatio: 'x' }, { compactScore: 1.1 }, { compactScore: -1 }, { allowCompaction: 'true' }]
+    for (const cfg of bad) {
+      const post = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCtx(cfg) })
+      expect(post.statusCode).toBe(400)
+      const patch = await app.inject({
+        method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }),
+        payload: { policies: [{ type: 'context', enabled: true, config: cfg }] },
+      })
+      expect(patch.statusCode).toBe(400)
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    await app.close()
+  })
+
+  it('PATCH accepts a valid config (200)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }),
+      payload: { policies: [{ type: 'context', enabled: true, config: { allowCompaction: true } }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('PATCH without profiles:manage returns 403', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:read', { profiles: [userProfile] }),
+      payload: { policies: [{ type: 'context', enabled: true, config: { allowCompaction: true } }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+})
+
 describe('POST /api/profiles', () => {
   it('creates a routing profile from a full body', async () => {
     const app = await buildApp()
