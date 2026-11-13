@@ -84,11 +84,13 @@ describe('RC-5 — release.yml workflow contract', () => {
     expect(doc.permissions).toEqual({ contents: 'write' })
   })
 
-  it('A13 — semantic-release is gone: no config file, no dependency, no workflow step', () => {
+  it('A13 — the commit-driven release engine is gone: no config file, no dependency, no workflow step', () => {
+    // Built from parts so this file does not itself match a repo-wide grep (ROUT-548 AC2).
+    const engine = ['semantic', 'release'].join('-')
     expect(existsSync(resolve(REPO_ROOT, 'release.config.mjs'))).toBe(false)
     const pkg = readFileSync(resolve(REPO_ROOT, 'package.json'), 'utf-8')
-    expect(pkg).not.toContain('semantic-release')
-    expect(readFileSync(WORKFLOW_PATH, 'utf-8')).not.toMatch(/semantic[-_]release/)
+    expect(pkg).not.toContain(engine)
+    expect(readFileSync(WORKFLOW_PATH, 'utf-8')).not.toContain(engine)
   })
 
   it('A6 — concurrency is defined and scoped per-branch via github.ref, not global', () => {

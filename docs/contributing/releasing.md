@@ -52,7 +52,7 @@ npm version X.Y.Z --allow-same-version --workspaces --include-workspace-root --n
 node scripts/sync-module-versions.mjs
 ```
 
-Commit as `chore: stamp version X.Y.Z`. The publish job overwrites it with the version typed at dispatch.
+Commit as `chore: stamp version X.Y.Z`. The publish job stamps again in its own working tree with the version typed at dispatch, so that version always wins over the one in git.
 
 ## Module manifests carry the product version, not their own
 
@@ -111,9 +111,11 @@ tag scheme — a version tagged `v1.5.3` is the same object whether it was
 first published from `develop` or later promoted onto `next` or `main`.
 
 **Versions are chosen by hand.** Up to 0.6.0 the version was computed from the
-commit history; that caused the 0.x problems
-that motivated the change (a breaking change producing a major, channels
-resolving different versions). Nothing computes a version any more.
+commit history, which caused two 0.x problems: a breaking change produced a
+major, and the channels resolved different versions. Since 0.6.1 nothing
+computes a version: the maintainer types it when dispatching the release.
+The release notes come from the conventional commits since the previous tag,
+rendered by `git-cliff` (`cliff.toml`).
 
 **Channel names.** The CLI, the config, the management API and the
 installers accept exactly five values: `latest`, `current`, `next`,
@@ -162,7 +164,7 @@ itself.
 
 ## Triggering a release
 
-`release.yml` has no push trigger — `on:` names only `workflow_dispatch: {}`.
+`release.yml` has no push trigger — `on:` names only `workflow_dispatch`, with one required `version` input.
 Nothing runs on `git push`, to `main`, `next`, `develop`, or any other
 branch. A maintainer starts a release explicitly, choosing the branch to
 release from via the ref picker:
