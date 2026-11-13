@@ -99,6 +99,8 @@ When the weighted error rate exceeds `circuitBreaker`, the model's score drops t
 | `halfLifeMinutes` | `5` | Exponential decay half-life — smaller values weight recent errors more |
 | `pseudoCounts` | `2` | Bayesian smoothing counts (prior successes) |
 | `circuitBreaker` | `0.9` | Weighted error rate threshold that trips the circuit breaker |
+| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model is excluded (`0` disables) |
+| `cooldownSeconds` | `120` | Exclusion lasts this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
 
 Models with no recent records get score `1.0` (optimistic exploration).
 

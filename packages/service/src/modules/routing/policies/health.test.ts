@@ -135,4 +135,38 @@ describe('healthPolicy', () => {
     // With the single (error) record in-window, weighted error rate is 1.
     expect(result.routing[0]!.weightedErrorRate).toBe(1)
   })
+
+  describe('consecutive errors + cooldown', () => {
+    const run = async (recs: UsageRecord[], cfg?: any) => {
+      mockReadConfig.mockResolvedValue(recs)
+      return healthPolicy(makeInput([{ model: makeModel('a') }], cfg))
+    }
+    const ok = (m: number) => makeRecord('a', m, 'success')
+    const ko = (m: number) => makeRecord('a', m, 'error')
+
+    it('excludes after 3 consecutive errors inside cooldown', async () => {
+      const r = await run([ok(10), ko(0.5), ko(0.4), ko(0.3)], { circuitBreaker: 1.1 })
+      expect(r.excludes).toEqual(['a'])
+    })
+    it('timeout counts as error', async () => {
+      const r = await run([ok(10), ko(0.5), ko(0.4), makeRecord('a', 0.3, 'timeout')], { circuitBreaker: 1.1 })
+      expect(r.excludes).toEqual(['a'])
+    })
+    it('cooldown expired → probe allowed', async () => {
+      const r = await run([ok(10), ko(5), ko(4), ko(3)], { circuitBreaker: 1.1 })
+      expect(r.excludes).toBeUndefined()
+    })
+    it('success in the series → not excluded', async () => {
+      const r = await run([ko(0.5), ok(0.4), ko(0.3)], { circuitBreaker: 1.1 })
+      expect(r.excludes).toBeUndefined()
+    })
+    it('blocked ignored', async () => {
+      const r = await run([ko(0.5), ko(0.4), makeRecord('a', 0.35, 'blocked'), ko(0.3)], { circuitBreaker: 1.1 })
+      expect(r.excludes).toEqual(['a'])
+    })
+    it('consecutiveErrors=0 disables', async () => {
+      const r = await run([ok(10), ko(0.5), ko(0.4), ko(0.3)], { circuitBreaker: 1.1, consecutiveErrors: 0 })
+      expect(r.excludes).toBeUndefined()
+    })
+  })
 })
