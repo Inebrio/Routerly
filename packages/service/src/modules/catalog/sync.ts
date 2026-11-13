@@ -1,4 +1,4 @@
-import { routerUsesModel } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities } from '@routerly/shared';
 import type { CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
 import { catalogFetcher } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
@@ -29,7 +29,7 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
       })),
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
-    ...(entry.capabilities !== undefined ? { capabilities: entry.capabilities } : {}),
+    ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
     ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
   };
 }

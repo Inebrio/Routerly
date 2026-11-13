@@ -495,8 +495,8 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    expect(checkbox.checked).toBe(true);
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    expect(checkbox.value).toBe('yes');
   });
 });
 
@@ -1257,13 +1257,30 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ embedding: true });
+  });
+
+  it('sends every declared capability, including an explicit No', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('openai');
+    });
+
+    await user.selectOptions(screen.getByLabelText('tools'), 'no');
+    await user.selectOptions(screen.getByLabelText('vision'), 'yes');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ tools: false, vision: true });
   });
 
   it('sends pricingTiers when tier has above+input+output', async () => {
@@ -1774,8 +1791,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
       expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('loads model with fieldOverrides and catalogDefaults', async () => {
@@ -2020,8 +2037,8 @@ describe('ModelFormPage — capabilities', () => {
       if (all[0]!.value !== 'anthropic') throw new Error('not yet');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('checking embedding checkbox in form sets override', async () => {
@@ -2033,12 +2050,12 @@ describe('ModelFormPage — capabilities', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
-    // Now uncheck (toggles override off — capabilities reset path)
-    await user.click(checkbox);
-    expect(checkbox).toBeTruthy();
+    // Back to undeclared
+    await user.selectOptions(checkbox, '');
+    expect((checkbox as HTMLSelectElement).value).toBe('');
   });
 });
 
@@ -2103,7 +2120,7 @@ describe('ModelFormPage — FieldBadge', () => {
     });
   });
 
-  it('FieldBadge Reset for capabilities resets embedding checkbox', async () => {
+  it('FieldBadge Reset for capabilities resets embedding select', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',
       fieldOverrides: { capabilities: true },
@@ -2118,18 +2135,8 @@ describe('ModelFormPage — FieldBadge', () => {
       expect(screen.getByText('Override')).toBeTruthy();
     });
 
-    // The Reset button lives inside <label htmlFor="cap-embedding">. Clicking it causes:
-    // 1. button onClick: setOverride('capabilities', false)
-    // 2. click bubbles to label → label activates checkbox → onChange: setOverride('capabilities', true)
-    // Net result: override stays true. Block step 2 by intercepting the label click.
-    const label = document.querySelector('label[for="cap-embedding"]') as HTMLLabelElement;
-    const block = (e: Event) => e.preventDefault();
-    label?.addEventListener('click', block, true); // capture phase, before label activates input
-
     const resetBtn = screen.getByText('Reset');
     fireEvent.click(resetBtn);
-
-    label?.removeEventListener('click', block, true);
 
     await waitFor(() => {
       expect(screen.queryByText('Override')).toBeNull();
@@ -2225,7 +2232,7 @@ describe('ModelFormPage — error handling', () => {
     // With empty catalog, provider select has no options, but page still renders
     await waitFor(() => {
       // No crash — still shows the form structure
-      expect(screen.queryByText('Load failed') ?? screen.queryByRole('combobox')).toBeTruthy();
+      expect(screen.queryByText('Load failed') ?? screen.queryAllByRole('combobox')[0]).toBeTruthy();
     });
   });
 });

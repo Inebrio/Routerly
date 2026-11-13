@@ -2097,7 +2097,11 @@
         "embeddingModel": "Embedding model",
         "embeddingModelHint": "Ang model na ito ay gumagawa ng vector embeddings (hindi chat completions)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Hindi idineklara",
+        "yes": "Oo",
+        "no": "Hindi",
+        "declaredHint": "Hindi idineklara = hindi alam: kwalipikado pa rin ang model. Piliin ang Hindi kung hindi talaga kaya ng model: lalaktawan ito ng mga request na nangangailangan nito."
       },
       "pricing": {
         "title": "Presyo at context",

@@ -2097,7 +2097,11 @@
         "embeddingModel": "एम्बेडिंग मॉडल",
         "embeddingModelHint": "यह मॉडल वेक्टर एम्बेडिंग उत्पन्न करता है (चैट पूर्णता नहीं)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "घोषित नहीं",
+        "yes": "हाँ",
+        "no": "नहीं",
+        "declaredHint": "घोषित नहीं = अज्ञात: मॉडल पात्र रहता है। नहीं तभी चुनें जब मॉडल यह न कर सके: जिन अनुरोधों को यह चाहिए वे इस मॉडल को छोड़ देंगे।"
       },
       "pricing": {
         "title": "मूल्य निर्धारण और संदर्भ",

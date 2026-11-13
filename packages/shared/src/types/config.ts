@@ -262,19 +262,42 @@ export interface BudgetThresholds {
   monthly?: number;
 }
 
+/** Every capability a model can declare, in display order. `decision` is derived from the provider, never user-set. */
+export const CAPABILITY_KEYS = ['tools', 'thinking', 'vision', 'json', 'embedding', 'streaming', 'audio', 'decision'] as const;
+export type CapabilityKey = typeof CAPABILITY_KEYS[number];
+
+/**
+ * Capabilities a model declares. An absent flag means unknown and is treated as compatible;
+ * only an explicit `false` excludes the model from a request that needs the capability.
+ */
 export interface ModelCapabilities {
+  /** Tool/function calling. Replaces the legacy `functionCalling`. */
+  tools?: boolean;
+  /** @deprecated Legacy name of `tools`; accepted on input and normalized by {@link normalizeCapabilities}. */
+  functionCalling?: boolean;
   /** Whether the model supports extended thinking (e.g. claude-3-7-sonnet, claude-opus-4) */
   thinking?: boolean;
   /** Whether the model supports image/vision inputs */
   vision?: boolean;
-  /** Whether the model supports tool/function calling */
-  functionCalling?: boolean;
   /** Whether the model supports JSON-mode output (response_format: json_object) */
   json?: boolean;
   /** Whether the model is an embedding model */
   embedding?: boolean;
+  /** Whether the model supports streamed (SSE) responses */
+  streaming?: boolean;
+  /** Whether the model accepts audio input */
+  audio?: boolean;
   /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
   decision?: boolean;
+}
+
+/** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
+export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
+export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
+  if (caps === undefined || caps.functionCalling === undefined) return caps;
+  const { functionCalling, ...rest } = caps;
+  return { ...rest, tools: rest.tools ?? functionCalling };
 }
 
 export interface ModelConfig {
