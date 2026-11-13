@@ -78,6 +78,7 @@ Each budget limit tracks one metric:
 | `input_tokens` | Total input tokens consumed |
 | `output_tokens` | Total output tokens generated |
 | `total_tokens` | Sum of input and output tokens |
+| `provider_units` | Provider-defined units (e.g. GitHub Copilot premium requests): each successful call counts `unitsPerCall` units (default 1, e.g. the model's premium-request multiplier) |
 
 ---
 
@@ -112,7 +113,28 @@ Track usage over a sliding time window:
 
 ### Session and N-day windows (model limits)
 
-For subscription-style quotas a model limit can also use `windowType: "session"` (`sessionHours`: the window opens at the first use after the previous one ended and resets after that many hours, e.g. 5) or `windowType: "days"` (`periodDays` + `anchorDate`: fixed N-day periods counted from the start date). A model whose session/period quota is exhausted is excluded from routing until the reset. `routerly model limits <id>` and the model page show remaining quota and reset time; values are estimates computed by Routerly from its own usage records.
+For subscription-style quotas a model limit can also use `windowType: "session"` (`sessionHours`: the window opens at the first use after the previous one ended and resets after that many hours, e.g. 5) or `windowType: "days"` (`periodDays` + `anchorDate`: fixed N-day periods counted from the start date). A model whose session/period quota is exhausted is excluded from routing until the reset. `routerly model limits <id>` and the model page show remaining quota and reset time.
+
+### Provider quotas on a model
+
+A model limit that mirrors a provider quota (subscription window, monthly allowance) takes three optional fields:
+
+| Field | Meaning |
+|-------|---------|
+| `scope: "global"` | Usage is counted across every router (a provider quota is shared). Without it a model limit counts the current router only, as before. |
+| `providerWindow` | Provider window to read real data from, e.g. `requests`, `tokens`, `input-tokens` (Anthropic API `anthropic-ratelimit-*` headers, OpenAI `x-ratelimit-*` headers) or `unified-5h` / `unified-7d` (Anthropic subscription headers, **not verified** against official documentation: used only if the provider sends them). |
+| `unitsPerCall` | With `metric: "provider_units"`, units one call consumes. |
+
+**Source of the data.** Routerly reads quota headers on every provider response (numbers and reset time only, never request content or credentials). When fresh provider data exists for the limit's `providerWindow`, used = provider utilisation x `value`, reset = provider reset, and the status shows `source: "provider"`; otherwise the value is Routerly's own estimate from its usage records (`source: "estimated"`). Provider data is kept in memory: after a restart the estimate is used until the next response. The estimate only sees traffic through the gateway (see the [analysis](../analysis/provider-limits.md)).
+
+**Limits from the provider catalog.** A catalog entry can declare known limits of a model, each with a mandatory `source` (URL or document). A limit without `source` is ignored: the catalog never invents values and a model without a sourced limit stays without limits. Catalog limits apply when the model has no limits of its own and are shown with their reference.
+
+```json
+{ "id": "example-model", "input": 0, "output": 0,
+  "limits": [{ "metric": "provider_units", "windowType": "period", "period": "monthly", "value": 300, "source": "https://docs.github.com/en/copilot/concepts/billing/copilot-requests" }] }
+```
+
+**Routing.** A model whose quota is used up is excluded until `resetsAt` and readmitted automatically at the reset. Near the limit, the `budget-remaining` policy can penalise the model with `nearLimit` and `penalty` (scores only, see [Routing](./routing.md#budget-remaining)).
 
 ---
 
@@ -199,4 +221,4 @@ Each team calls Routerly with its own token. The 201st research call in a month 
 
 ## Notifications
 
-You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. See [Concepts: Notifications](./notifications.md) for setup.
+You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. Model quotas (a model's own limits, counted across routers or read from the provider) raise `budget.quota_threshold_reached` at 80%, `budget.quota_exhausted` and `budget.quota_reset`, once per window. See [Concepts: Notifications](./notifications.md) for setup.

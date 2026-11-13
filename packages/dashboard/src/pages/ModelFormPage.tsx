@@ -49,7 +49,15 @@ type LimitRow = {
   periodDays: string;
   anchorDate: string;
   value: string;
+  /** Provider quota fields (ROUT-683) */
+  unitsPerCall?: string;
+  global?: boolean;
+  providerWindow?: string;
+  reference?: string;
 };
+
+/** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
+const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
 
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
@@ -57,6 +65,7 @@ const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'input_tokens',  labelKey: 'routers.token.edit.limitMetric.input_tokens' },
   { value: 'output_tokens', labelKey: 'routers.token.edit.limitMetric.output_tokens'},
   { value: 'total_tokens',  labelKey: 'routers.token.edit.limitMetric.total_tokens' },
+  { value: 'provider_units', labelKey: 'models.form.limits.providerUnits' },
 ];
 
 const PERIOD_OPTION_KEYS: { value: LimitPeriod; labelKey: string }[] = [
@@ -83,6 +92,18 @@ const EMPTY_LIMIT_ROW: LimitRow = {
 
 /** Convert a row to the API Limit object */
 function rowToLimit(r: LimitRow): Limit {
+  const base = baseRowToLimit(r);
+  const q = isQuotaRow(r);
+  return {
+    ...base,
+    ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
+    ...(q && r.global ? { scope: 'global' as const } : {}),
+    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(r.reference ? { reference: r.reference } : {}),
+  };
+}
+
+function baseRowToLimit(r: LimitRow): Limit {
   if (r.windowType === 'session') {
     return { metric: r.metric, windowType: 'session', sessionHours: parseFloat(r.sessionHours) || 5, value: parseFloat(r.value) };
   }
@@ -97,6 +118,16 @@ function rowToLimit(r: LimitRow): Limit {
 
 /** Convert a saved Limit back to a row (handles old `window` field for backward compat) */
 function limitToRow(l: Limit): LimitRow {
+  return {
+    ...baseLimitToRow(l),
+    ...(l.unitsPerCall !== undefined ? { unitsPerCall: String(l.unitsPerCall) } : {}),
+    ...(l.scope === 'global' ? { global: true } : {}),
+    ...(l.providerWindow ? { providerWindow: l.providerWindow } : {}),
+    ...(l.reference ? { reference: l.reference } : {}),
+  };
+}
+
+function baseLimitToRow(l: Limit): LimitRow {
   const base = { sessionHours: String(l.sessionHours ?? 5), periodDays: String(l.periodDays ?? 7), anchorDate: (l.anchorDate ?? new Date().toISOString()).slice(0, 10) };
   if (l.windowType === 'session' || l.windowType === 'days') {
     return { metric: l.metric, windowType: l.windowType, period: 'daily', rollingAmount: '24', rollingUnit: 'hour', ...base, value: String(l.value) };
@@ -197,7 +228,8 @@ export function ModelFormPage() {
   const [loading, setLoading] = useState(isEditing);
   const [limitStatus, setLimitStatus] = useState<LimitStatus[]>([]);
   useEffect(() => {
-    if (editingModelId) getModelLimits(editingModelId).then(setLimitStatus).catch(() => setLimitStatus([]));
+    // A model with no own limits can still have catalog-declared ones: open the section to show them.
+    if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
   }, [editingModelId]);
   const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string }>(null);
 
@@ -546,7 +578,7 @@ export function ModelFormPage() {
         ];
 
     setLimitRows(resolvedLimits);
-    setShowLimits(resolvedLimits.length > 0);
+    setShowLimits(v => v || resolvedLimits.length > 0);
 
     if (model.cost.pricingTiers?.length) {
       setTierRows(model.cost.pricingTiers.map(t => ({
@@ -1014,7 +1046,7 @@ export function ModelFormPage() {
                         <td>{r.metric}</td><td>{r.window}</td><td>{r.current} / {r.value}</td>
                         <td style={r.remaining <= 0 ? { color: 'var(--danger, #e5484d)' } : undefined}>{r.remaining}</td>
                         <td>{r.resetsAt ? new Date(r.resetsAt).toLocaleString() : '—'}</td>
-                        <td>{t(`models.form.limits.status.source_${r.source}`)}</td>
+                        <td title={r.reference}>{t(`models.form.limits.status.source_${r.source}`)}{r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}</td>
                       </tr>
                     ))}</tbody>
                   </table>
@@ -1096,6 +1128,29 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
+                      {isQuotaRow(lim) && (
+                        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                          {lim.metric === 'provider_units' && (
+                            <div className="form-group" style={{ margin: 0 }}>
+                              <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.unitsPerCall')}</label>
+                              <input className="form-input" type="number" min="0" step="any" value={lim.unitsPerCall ?? '1'}
+                                aria-label={t('models.form.limits.unitsPerCall')}
+                                onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
+                            </div>
+                          )}
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                            {t('models.form.limits.globalScope')}
+                          </label>
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                              aria-label={t('models.form.limits.providerWindow')}
+                              onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
+                          </div>
+                          {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

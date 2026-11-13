@@ -480,6 +480,18 @@ routerly model disable openai/gpt-4o
 
 `model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated)`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
+### `routerly model limits`
+
+```
+routerly model limits <id> [--json]
+```
+
+Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window.
+
+```bash
+routerly model limits anthropic/claude-sonnet-5-5
+```
+
 ### `routerly model remove`
 
 ```

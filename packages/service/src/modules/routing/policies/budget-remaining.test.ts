@@ -106,3 +106,18 @@ describe('budgetRemainingPolicy', () => {
     expect(aScore).toBeGreaterThan(bScore)
   })
 })
+
+describe('nearLimitScore (ROUT-683, scores only)', () => {
+  it('no config = plain headroom', async () => {
+    const { nearLimitScore } = await import('./budget-remaining.js')
+    expect(nearLimitScore(0.1)).toBe(0.1)
+    expect(nearLimitScore(1.5)).toBe(1)
+  })
+  it('penalises a model past nearLimit, leaves others alone', async () => {
+    const { nearLimitScore } = await import('./budget-remaining.js')
+    const cfg = { nearLimit: 0.8, penalty: 0.5 }
+    expect(nearLimitScore(0.1, cfg)).toBeCloseTo(0.05)
+    expect(nearLimitScore(0.5, cfg)).toBe(0.5)
+    expect(nearLimitScore(0, cfg)).toBe(0)
+  })
+})

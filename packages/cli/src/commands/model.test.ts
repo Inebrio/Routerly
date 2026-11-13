@@ -1474,4 +1474,35 @@ describe('model limits (ROUT-683)', () => {
     expect(text).toContain('2026-01-01T14:00:00.000Z');
     expect(text).toContain('estimated');
   });
+
+  it('distinguishes provider data from estimates and shows the catalog reference', async () => {
+    mockApi.mockResolvedValueOnce([
+      { metric: 'calls', window: 'session 5h (unified-5h)', value: 100, current: 42, remaining: 58, resetsAt: '2026-01-01T14:00:00.000Z', source: 'provider', scope: 'global' },
+      { metric: 'provider_units', window: 'monthly', value: 300, current: 20, remaining: 280, source: 'estimated', reference: 'https://docs.example/plans' },
+    ]);
+    const { out } = await run('limits', 'claude');
+    const text = out.join('\n');
+    expect(text).toContain('provider');
+    expect(text).toContain('estimated');
+    expect(text).toContain('https://docs.example/plans');
+  });
+
+  it('wizard: provider_units session limit asks units, sharing and provider window', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    vi.doMock('inquirer', () => ({
+      default: {
+        prompt: vi.fn()
+          .mockResolvedValueOnce({ action: 'add' })
+          .mockResolvedValueOnce({ metric: 'provider_units', windowType: 'session' })
+          .mockResolvedValueOnce({ sessionHours: '5', value: '45' })
+          .mockResolvedValueOnce({ unitsPerCall: '2', global: true, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ action: 'done' })
+          .mockResolvedValueOnce({ action: 'done' }),
+      },
+    }));
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--interactive']);
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['limits']).toEqual(expect.arrayContaining([{ metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 45, unitsPerCall: 2, scope: 'global', providerWindow: 'unified-5h' }]));
+    vi.doUnmock('inquirer');
+  });
 });

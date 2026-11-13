@@ -190,7 +190,7 @@ export const setupFirstAdmin = (email: string, password: string) =>
 
 // ── Models ────────────────────────────────────────────────────────────────
 // ── Limits ───────────────────────────────────────────────────────────────────
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 export type LimitPeriod = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month';
 export type LimitsMode = 'replace' | 'extend' | 'disable';
@@ -202,6 +202,14 @@ export interface Limit {
   sessionHours?: number;
   periodDays?: number;
   anchorDate?: string;
+  /** 'provider_units': units one call consumes (e.g. premium-request multiplier) */
+  unitsPerCall?: number;
+  /** 'global': counted across every router (provider quota) */
+  scope?: 'router' | 'global';
+  /** Provider-reported window to read real data from (e.g. unified-5h) */
+  providerWindow?: string;
+  /** Source of the value (limits declared by the provider catalog) */
+  reference?: string;
   period?: LimitPeriod;
   rollingAmount?: number;
   rollingUnit?: RollingUnit;
@@ -276,7 +284,7 @@ export interface CatalogEntry {
 }
 
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
-export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider' }
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 

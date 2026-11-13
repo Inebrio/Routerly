@@ -33,6 +33,8 @@ export type ProviderCatalog = Record<string, {
       output: number;
       cache?: number;
     }>;
+    /** Known usage limits (same shape as a model Limit) with the mandatory `source` of the value. */
+    limits?: Array<Record<string, unknown> & { source?: string }>;
   }>;
 }>;
 

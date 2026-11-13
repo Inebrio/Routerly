@@ -134,6 +134,8 @@ Distributes requests across models to balance load, or ensures that cheaper mode
 
 Scores models by how much of their associated budget is still available. Models with more remaining budget get higher scores.
 
+**Config (optional):** `{"nearLimit": 0.8, "penalty": 0.5}` takes half of the score off a model that has used 80% or more of any limit (provider quotas included). Scores only: exclusion of an exhausted model is done by the limit check, not by the policy.
+
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
 ### `model-preference`

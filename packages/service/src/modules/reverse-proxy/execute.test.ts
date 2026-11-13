@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
 vi.mock('../provider/registry.js', () => ({ getProviderAdapter: vi.fn() }))
-vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), isAllowedForRoutingModel: vi.fn(), getLimitUsageSnapshot: vi.fn().mockResolvedValue([]) }))
+vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), isAllowedForRoutingModel: vi.fn(), getLimitUsageSnapshot: vi.fn().mockResolvedValue([]), getModelLimitStatus: vi.fn().mockResolvedValue([]) }))
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }))
@@ -12,10 +12,10 @@ vi.mock('../provider/openai-oauth.js', () => ({ resolveOpenAIOAuthCredential: vi
 vi.mock('../provider/anthropic-web.js', () => ({ resolveAnthropicWebCredential: vi.fn() }))
 vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn() }))
 
-import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError } from './execute.js'
+import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
 import { getProviderAdapter } from '../provider/registry.js'
-import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot } from '../budget/budget.js'
+import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
 import { emitEvent } from '../notifications/emitter.js'
 import { readConfig } from '../config/loader.js'
@@ -1989,5 +1989,29 @@ describe('call settings (ROUT-306)', () => {
     expect(adapter.chatCompletion.mock.calls[0]![0].max_tokens).toBe(777)
     expect(adapter.chatCompletion.mock.calls[1]![0]).toBe(req)
     expect(adapter.chatCompletion.mock.calls[1]![2].callSettings).toEqual({})
+  })
+})
+
+describe('checkModelQuotaAlerts (ROUT-683)', () => {
+  const model = { id: 'claude-sub', provider: 'anthropic' } as never
+  const snap = (current: number, value = 10) => ({ metric: 'calls' as const, window: 'session 5h', value, current, remaining: value - current, resetsAt: '2026-01-01T14:00:00.000Z', source: 'estimated' as const })
+  const events = () => mockEmitEvent.mock.calls.map(c => c[0])
+
+  afterEach(() => { resetQuotaAlertState(); mockEmitEvent.mockClear() })
+
+  it('threshold once, exhausted once, reset when the window frees up; numbers only', async () => {
+    const m = vi.mocked(getModelLimitStatus)
+    m.mockResolvedValueOnce([snap(5)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual([])
+    m.mockResolvedValueOnce([snap(8)]); await checkModelQuotaAlerts(model)
+    m.mockResolvedValueOnce([snap(9)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached'])
+    m.mockResolvedValueOnce([snap(10)]); await checkModelQuotaAlerts(model)
+    m.mockResolvedValueOnce([snap(10)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_exhausted'])
+    m.mockResolvedValueOnce([snap(1)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_exhausted', 'budget.quota_reset'])
+    const details = mockEmitEvent.mock.calls[1]![2] as Record<string, unknown>
+    expect(Object.keys(details).sort()).toEqual(['current', 'limit', 'metric', 'modelId', 'pct', 'resetsAt', 'source', 'window'])
   })
 })

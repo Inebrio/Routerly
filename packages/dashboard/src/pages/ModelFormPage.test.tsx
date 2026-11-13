@@ -1694,6 +1694,33 @@ describe('ModelFormPage — edit provider-specific models', () => {
     expect(table.textContent).toContain('Estimated by Routerly');
   });
 
+  it('distinguishes provider data from estimates and shows the catalog source (ROUT-683)', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    vi.mocked(getModelLimits).mockResolvedValue([
+      { metric: 'calls', window: 'session 5h (unified-5h)', value: 100, current: 42, remaining: 58, resetsAt: '2026-01-01T14:00:00.000Z', source: 'provider', scope: 'global' },
+      { metric: 'provider_units', window: 'monthly', value: 300, current: 20, remaining: 280, source: 'estimated', reference: 'https://docs.example/plans' },
+    ]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const table = await screen.findByTestId('limit-status');
+    expect(table.textContent).toContain('Read from provider');
+    expect(table.textContent).toContain('Estimated by Routerly');
+    expect(table.textContent).toContain('https://docs.example/plans');
+  });
+
+  it('keeps provider quota fields of a limit on save (ROUT-683)', async () => {
+    const user = userEvent.setup();
+    const lim = { metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 45, unitsPerCall: 2, scope: 'global', providerWindow: 'unified-5h' };
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits: [lim] })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const units = await screen.findByLabelText('Units per call') as HTMLInputElement;
+    expect(units.value).toBe('2');
+    expect((screen.getByLabelText('Provider window (real data)') as HTMLInputElement).value).toBe('unified-5h');
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(payload.limits).toEqual([lim]);
+  });
+
   it('loads model with globalThresholds (legacy format)', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',

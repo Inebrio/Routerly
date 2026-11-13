@@ -206,7 +206,7 @@ Distributes traffic evenly across candidates by penalising models that have rece
 
 Scores models by how much budget headroom they have left across all configured limits (global thresholds, router budgets, token budgets). The score is the minimum headroom ratio across all active limits: `(limit - used) / limit`. A model with 80% budget remaining scores `0.8`; a fully exhausted model scores `0.0`.
 
-No configuration options (reads limits from the router and model config).
+Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose used share is at or above `nearLimit` scores `headroom x (1 - penalty)`. Unset = plain headroom. The policy never excludes.
 
 **Use when:** you want to spread spending across multiple models before any single one runs dry.
 

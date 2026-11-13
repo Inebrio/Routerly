@@ -7,6 +7,8 @@ import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective
 import { defaultUpstreamModelId } from '../provider/resolve.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
+import { limitSchema } from '../budget/limit-schema.js';
+import type { Limit } from '@routerly/shared';
 
 type CatalogModel = ProviderCatalog[string]['models'][number];
 
@@ -28,7 +30,24 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
     ...(entry.capabilities !== undefined ? { capabilities: entry.capabilities } : {}),
+    ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
   };
+}
+
+/**
+ * Limits a catalog entry declares. A limit without a `source` (or not valid) is
+ * dropped: the catalog never invents a value, so a model without a sourced limit
+ * stays without limits. Catalog limits are a provider quota: counted across routers.
+ */
+export function catalogLimits(entry: CatalogModel): Limit[] {
+  const out: Limit[] = [];
+  for (const raw of entry.limits ?? []) {
+    const { source, ...rest } = raw;
+    if (typeof source !== 'string' || !source.trim()) continue;
+    const r = limitSchema.safeParse(rest);
+    if (r.success) out.push({ scope: 'global', ...r.data, reference: source.trim() } as Limit);
+  }
+  return out;
 }
 
 export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean> {

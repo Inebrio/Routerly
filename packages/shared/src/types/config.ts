@@ -190,10 +190,12 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
+  limits?: Limit[];
 }
 
-/** What dimension is being measured for a limit */
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+/** What dimension is being measured for a limit. `provider_units`: provider-defined units (e.g. premium requests), calls x `unitsPerCall`. */
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 
 /**
  * How a limit override at a given level interacts with parent limits.
@@ -243,6 +245,14 @@ export interface Limit {
   /** Time unit for rolling window — used when windowType === 'rolling' */
   rollingUnit?: RollingUnit;
   value: number;
+  /** 'provider_units': units one call consumes (e.g. a premium-request multiplier). Default 1. */
+  unitsPerCall?: number;
+  /** 'global': usage counted across every router (a provider quota is shared). Default: per router. */
+  scope?: 'router' | 'global';
+  /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
+  providerWindow?: string;
+  /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
+  reference?: string;
 }
 
 /** @deprecated Use Limit[] instead */
@@ -1288,6 +1298,9 @@ export const NOTIFICATION_EVENTS = [
   'budget.threshold_reached',
   'budget.exceeded',
   'budget.reset',
+  'budget.quota_threshold_reached',
+  'budget.quota_exhausted',
+  'budget.quota_reset',
   'system.startup',
   'system.shutdown',
   'system.update_available',

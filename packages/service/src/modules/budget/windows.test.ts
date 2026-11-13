@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { snapshotLimits } from './budget.js'
+import { recordProviderQuota, clearProviderQuota } from './provider-quota.js'
 import type { Limit, UsageRecord } from '@routerly/shared'
 
 const rec = (iso: string, cost = 1): UsageRecord => ({
@@ -46,5 +47,57 @@ describe('resetsAt for existing windows', () => {
     const r = snapshotLimits([{ metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'hour', value: 5 }],
       [rec(new Date(now.getTime() - 20 * 60_000).toISOString())], now)[0]!
     expect(new Date(r.resetsAt!).getTime()).toBe(now.getTime() + 40 * 60_000)
+  })
+})
+
+describe('ROUT-683: units, scope, provider source', () => {
+  const now = new Date('2026-01-01T12:00:00Z')
+  const other = (iso: string): UsageRecord => ({ ...rec(iso), routerId: 'other' }) as UsageRecord
+
+  it('provider_units = calls x unitsPerCall', () => {
+    const s = snapshotLimits([{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 10, value: 300 }],
+      [rec('2026-01-01T10:00:00Z'), rec('2026-01-01T11:00:00Z')], now)[0]!
+    expect(s.current).toBe(20)
+    expect(s.remaining).toBe(280)
+  })
+
+  it('per-router limits count only that router; scope global counts every router', () => {
+    const recs = [rec('2026-01-01T10:00:00Z'), other('2026-01-01T11:00:00Z')]
+    const base: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 2 }
+    expect(snapshotLimits([base], recs, now, { routerId: 'r' })[0]!.current).toBe(1)
+    const g = snapshotLimits([{ ...base, scope: 'global' }], recs, now, { routerId: 'r' })[0]!
+    expect(g.current).toBe(2)
+    expect(g.remaining).toBe(0)
+    expect(g.scope).toBe('global')
+  })
+
+  it('provider-reported data wins over the estimate and is marked as provider', () => {
+    const resetSec = Math.floor(Date.now() / 1000) + 3600
+    recordProviderQuota('m', {
+      'anthropic-ratelimit-unified-5h-utilization': '1',
+      'anthropic-ratelimit-unified-5h-reset': String(resetSec),
+    })
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' }
+    const t = new Date()
+    const p = snapshotLimits([lim], [], t, { modelId: 'm' })[0]!
+    expect(p.source).toBe('provider')
+    expect(p.remaining).toBe(0)
+    expect(p.resetsAt).toBe(new Date(resetSec * 1000).toISOString())
+    // without model scope -> estimate
+    expect(snapshotLimits([lim], [], t)[0]!.source).toBe('estimated')
+    // after the provider's reset the stale data is ignored: model readmitted on the estimate
+    const after = snapshotLimits([lim], [], new Date(resetSec * 1000 + 1000), { modelId: 'm' })[0]!
+    expect(after.source).toBe('estimated')
+    expect(after.remaining).toBe(100)
+    clearProviderQuota()
+  })
+
+  it('exhausted session readmits the model exactly at resetsAt (simulated time)', () => {
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 2 }
+    const recs = [rec('2026-01-01T09:00:00Z'), rec('2026-01-01T09:30:00Z')]
+    const before = snapshotLimits([lim], recs, new Date('2026-01-01T13:59:59Z'))[0]!
+    expect(before.remaining).toBe(0)
+    expect(before.resetsAt).toBe('2026-01-01T14:00:00.000Z')
+    expect(snapshotLimits([lim], recs, new Date('2026-01-01T14:00:00Z'))[0]!.remaining).toBe(2)
   })
 })

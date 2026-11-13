@@ -1,5 +1,6 @@
 import type { Limit, LimitPeriod, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
+import { getProviderQuota } from './provider-quota.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
@@ -68,6 +69,16 @@ function legacyToLimits(thresholds: { daily?: number; weekly?: number; monthly?:
   if (thresholds.weekly  != null) limits.push({ metric: 'cost', windowType: 'period', period: 'weekly',  value: thresholds.weekly  });
   if (thresholds.monthly != null) limits.push({ metric: 'cost', windowType: 'period', period: 'monthly', value: thresholds.monthly });
   return limits;
+}
+
+/**
+ * A model's own limits: its `limits`, else legacy `globalThresholds`, else the limits
+ * the provider catalog declares for it (each carries its `reference`).
+ */
+export function modelLimits(model: ModelConfig): Limit[] {
+  if (model.limits?.length) return model.limits;
+  const legacy = legacyToLimits(model.globalThresholds);
+  return legacy.length ? legacy : (model.catalogDefaults?.limits ?? []);
 }
 
 /**
@@ -181,15 +192,24 @@ function measure(lim: Limit, records: UsageRecord[], start: Date | null): number
          lim.metric === 'calls'         ? w.length :
          lim.metric === 'input_tokens'  ? w.reduce((s, r) => s + r.inputTokens, 0) :
          lim.metric === 'output_tokens' ? w.reduce((s, r) => s + r.outputTokens, 0) :
+         lim.metric === 'provider_units' ? w.length * (lim.unitsPerCall ?? 1) :
          /* total_tokens */               w.reduce((s, r) => s + r.inputTokens + r.outputTokens, 0);
+}
+
+/** Scoping of a snapshot: records are pre-filtered by model; `routerId` narrows per-router limits. */
+export interface SnapshotScope {
+  /** Router the call belongs to: limits without `scope: 'global'` only count this router's records. */
+  routerId?: string;
+  /** Model the limits belong to: enables provider-reported data for limits with `providerWindow`. */
+  modelId?: string;
 }
 
 /**
  * Check whether a set of Limit rules is satisfied by usage records.
  * Returns true if all limits pass (or no limits configured).
  */
-function checkLimits(limits: Limit[], records: UsageRecord[], now: Date): boolean {
-  return limits.every(lim => measure(lim, records, windowFor(lim, records, now).start) < lim.value);
+function checkLimits(limits: Limit[], records: UsageRecord[], now: Date, scope: SnapshotScope = {}): boolean {
+  return snapshotLimits(limits, records, now, scope).every(s => s.remaining > 0);
 }
 
 // ─── Public API ────────────────────────────────────────────────────────────────
@@ -209,6 +229,10 @@ export interface LimitSnapshot {
   resetsAt?: string;
   /** Origine del dato: 'estimated' = calcolato da Routerly sui propri registri; 'provider' = letto dal provider */
   source: 'estimated' | 'provider';
+  /** 'global' = contato su tutti i router */
+  scope?: 'global';
+  /** Fonte del valore del limite (catalogo provider) */
+  reference?: string;
 }
 
 /**
@@ -217,18 +241,23 @@ export interface LimitSnapshot {
  * (Orchestrator candidate, no hierarchy). Pure: no I/O, records are pre-filtered
  * by the caller to whatever scope applies.
  */
-export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Date): LimitSnapshot[] {
+export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Date, scope: SnapshotScope = {}): LimitSnapshot[] {
   return limits.map(lim => {
-    const w = windowFor(lim, records, now);
-    const current = measure(lim, records, w.start);
+    const recs = scope.routerId && lim.scope !== 'global' ? records.filter(r => r.routerId === scope.routerId) : records;
+    const w = windowFor(lim, recs, now);
+    const pq = lim.providerWindow && scope.modelId ? getProviderQuota(scope.modelId, lim.providerWindow, now) : null;
+    const current = pq ? pq.utilization * lim.value : measure(lim, recs, w.start);
+    const resetsAt = pq ? pq.resetsAt : w.resetsAt;
     return {
       metric: lim.metric,
-      window: w.label,
+      window: lim.providerWindow && pq ? `${w.label} (${lim.providerWindow})` : w.label,
       value: lim.value,
       current: +current.toFixed(6),
       remaining: +(lim.value - current).toFixed(6),
-      ...(w.resetsAt ? { resetsAt: w.resetsAt.toISOString() } : {}),
-      source: 'estimated' as const,
+      ...(resetsAt ? { resetsAt: resetsAt.toISOString() } : {}),
+      source: pq ? 'provider' as const : 'estimated' as const,
+      ...(lim.scope === 'global' ? { scope: 'global' as const } : {}),
+      ...(lim.reference ? { reference: lim.reference } : {}),
     };
   });
 }
@@ -247,7 +276,7 @@ export async function getLimitUsageSnapshot(
   if (!routerModelRef) return [];
 
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);
-  const globalLimits  = model.limits?.length ? model.limits : legacyToLimits(model.globalThresholds);
+  const globalLimits  = modelLimits(model);
 
   const routerResolution = resolveLevel(routerModelRef);
   const tokenResolution   = resolveLevel(tokenModelRef);
@@ -261,10 +290,10 @@ export async function getLimitUsageSnapshot(
   const now = new Date();
 
   const relevant = (records as UsageRecord[]).filter(
-    r => r.routerId === router.id && r.modelId === model.id && r.outcome === 'success',
+    r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return snapshotLimits(limits, relevant, now);
+  return snapshotLimits(limits, relevant, now, { routerId: router.id, modelId: model.id });
 }
 
 /**
@@ -273,10 +302,10 @@ export async function getLimitUsageSnapshot(
  * not scoped per router. Values are Routerly estimates from its own usage records.
  */
 export async function getModelLimitStatus(model: ModelConfig): Promise<LimitSnapshot[]> {
-  const limits = model.limits?.length ? model.limits : legacyToLimits(model.globalThresholds);
+  const limits = modelLimits(model);
   if (!limits.length) return [];
   const records = (await readUsageRecords()) as UsageRecord[];
-  return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date());
+  return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date(), { modelId: model.id });
 }
 
 /**
@@ -287,9 +316,7 @@ export async function isAllowedForRoutingModel(
   model: ModelConfig,
   routerId: string,
 ): Promise<boolean> {
-  const limits = model.limits?.length
-    ? model.limits
-    : legacyToLimits(model.globalThresholds);
+  const limits = modelLimits(model);
 
   if (!limits.length) return true;
 
@@ -297,10 +324,10 @@ export async function isAllowedForRoutingModel(
   const now = new Date();
 
   const relevant = (records as UsageRecord[]).filter(
-    r => r.routerId === routerId && r.modelId === model.id && r.outcome === 'success',
+    r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return checkLimits(limits, relevant, now);
+  return checkLimits(limits, relevant, now, { routerId, modelId: model.id });
 }
 
 /**
@@ -317,7 +344,7 @@ export async function isAllowed(
 
   // Build effective limits applying mode: replace | extend | disable
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);
-  const globalLimits  = model.limits?.length ? model.limits : legacyToLimits(model.globalThresholds);
+  const globalLimits  = modelLimits(model);
 
   const routerResolution = resolveLevel(routerModelRef);
   const tokenResolution   = resolveLevel(tokenModelRef);
@@ -332,10 +359,10 @@ export async function isAllowed(
   const now = new Date();
 
   const relevant = (records as UsageRecord[]).filter(
-    r => r.routerId === router.id && r.modelId === model.id && r.outcome === 'success',
+    r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return checkLimits(limits, relevant, now);
+  return checkLimits(limits, relevant, now, { routerId: router.id, modelId: model.id });
 }
 
 /**

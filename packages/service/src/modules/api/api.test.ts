@@ -15500,6 +15500,9 @@ describe('model session/period limits (ROUT-683)', () => {
     [{ metric: 'calls', windowType: 'session', value: 10 }, /sessionHours is required/],
     [{ metric: 'calls', windowType: 'days', periodDays: 7, value: 10 }, /anchorDate is required/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 0 }, /greater than 0/],
+    [{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 0, value: 300 }, /unitsPerCall must be greater than 0/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'Bad Key!' }, /providerWindow must be/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, scope: 'everywhere' }, /limits\[0\]\[scope\]/],
   ])('POST /api/models rejects invalid limit %j with a clear message', async (limit, msg) => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
