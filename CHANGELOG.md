@@ -21,6 +21,8 @@ the change itself — never reconstructed after the fact. See
 
 - **README as landing page.** New positioning, a first proof with a decision-trace image, three routing recipes, a benchmark with its limits, a dated comparison with sources and a list of known limits. Install commands, comparison and tagline in `docs/intro.md` and the quick-start pins aligned to 0.6.1 (ROUT-731).
 
+- **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
+
 ### Fixed
 
 - **Anthropic JSON mode.** `response_format: {type: "json_object"}` on `anthropic` and `anthropic-oauth` models is no longer ignored: the request gets a system instruction asking for a bare JSON object, and when the model still wraps its whole reply in a single markdown code fence (chat and streaming) Routerly removes that fence. This is the only reply change and applies only when the client asked for `json_object` (ROUT-728).
