@@ -609,6 +609,16 @@ describe('routerly model --capabilities', () => {
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false, streaming: true } }));
   });
 
+  it('accepts the legacy functionCalling alias and normalizes it to tools', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'functionCalling,vision=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false } }));
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--capabilities', 'functionCalling=false');
+    expect((mockApi.mock.calls.at(-1)![2] as Record<string, unknown>).capabilities).toEqual({ tools: false });
+  });
+
   it('edit sends {} for an empty value (clear) and omits the field otherwise', async () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
     await run('edit', 'gpt-4o', '--capabilities', '');

@@ -16,19 +16,20 @@ function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
 /**
  * Parse `--capabilities tools,vision=false,streaming`: a bare key means true, `key=false` excludes the
  * model for requests that need it, an empty string clears every declaration. `decision` is derived, not settable.
+ * Legacy `functionCalling` is accepted as an alias of `tools`.
  */
 export function parseCapabilitiesOpt(raw: string): ModelCapabilities {
   const out: Record<string, boolean> = {};
   for (const part of raw.split(',').map(p => p.trim()).filter(Boolean)) {
     const [key, value = 'true', ...extra] = part.split('=');
     const settable = CAPABILITY_KEYS.filter(k => k !== 'decision');
-    if (!settable.includes(key as never) || extra.length || !['true', 'false'].includes(value)) {
+    if (!(settable.includes(key as never) || key === 'functionCalling') || extra.length || !['true', 'false'].includes(value)) {
       console.error(chalk.red(`--capabilities: invalid entry "${part}" (keys: ${settable.join(', ')}; values: true|false)`));
       process.exit(1);
     }
     out[key!] = value === 'true';
   }
-  return out;
+  return normalizeCapabilities(out);
 }
 
 function conformanceLabel(c: ConformanceResult | undefined): string {
