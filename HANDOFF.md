@@ -1,20 +1,11 @@
-# HANDOFF ROUT-723
-
+# HANDOFF ROUT-642 (dopo ritorno 1)
 ## Fatto
-- Ritorno 1 (AC1): `GET /api/models` (e le risposte di create/update modello) ora espone i campi piatti `verifiedCapabilities` e `verifiedAt`, alias di `conformance.verified` e `conformance.verifiedAt` dell'ultima verifica. `conformance` resta invariato (cambio additivo, nessuna rottura per dashboard/CLI esistenti). Modello mai verificato: campi assenti.
-  - Codice: `packages/service/src/modules/api/api.ts` (`redactModelSecrets`).
-- CLI: `routerly model show <id> --json` stampa il modello cosi' come arriva dall'API, quindi include i due campi (test aggiunto).
-- Dashboard: nessun cambio; badge/data/azione Verifica leggono gia' `conformance` (AC3 gia' provato in test).
-- Docs: `docs/api/management.md` documenta i due campi. README valutato: non serve modifica (AC5).
-- Rebase sul `release/0.6.1` locale (964295fd, include ROUT-713/737/721/722/748): scartati i commit duplicati di ROUT-713/ROUT-737 gia' presenti in release; conflitto HANDOFF.md risolto; CHANGELOG.md e docs/api/management.md ora mergiano puliti.
-- CHANGELOG: voce in [Unreleased] > Added per `verifiedCapabilities`/`verifiedAt`.
-
+- Rotte corrette in sez. 1 e 8 (`/dashboard/connections/new`, `/dashboard/models/new`, `/dashboard/models/:id`); nota in sez. 0 su `/connections/new` (401).
+- Screenshot della fase Test copiati in docs/analisi/ROUT-642/ (12 PNG, 1280 e 390 px) e citati nel documento.
+- Problemi marcati [B] (browser: P7, P8, con esiti dalla prova) e [C] (solo da codice: P1-P6, P9, P10); sez. 0, 3 e 8 allineate.
+- Nessun codice modificato (AC5). Dashboard/CLI: not_impacted.
 ## Resta
-- Nulla di codice.
-
+- AC4: rtr2 non ha comando per creare item; i sotto-item 1-6 (sez. 6) vanno creati da Carlo in Backlog «Da decidere». Non risolvibile in sviluppo.
+- Admin temporaneo sulla box 192.168.1.31 da rimuovere (journal box).
 ## Come provare
-- `npm ci --ignore-scripts && npm run build -w packages/shared`
-- `npm test -w packages/service -- api.test conformance` (873 ok, include il caso "GET /api/models exposes verifiedCapabilities and verifiedAt")
-- `npm test -w packages/cli -- model` (131 ok)
-- `npm test -w packages/dashboard -- ModelsPage` (93 ok)
-- Box: `curl -H "Authorization: Bearer <admin>" http://<box>:3000/api/models | jq '.[] | {id, verifiedCapabilities, verifiedAt}'` dopo `POST /api/models/<id>/conformance`.
+- Leggere il documento; aprire docs/analisi/ROUT-642/*.png.

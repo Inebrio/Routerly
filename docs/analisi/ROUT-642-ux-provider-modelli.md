@@ -126,7 +126,7 @@ Impatto CLI: solo il sotto-item 5; gli altri non toccano la CLI.
 
 ## 7. Cosa serve da Carlo
 
-Conferma di: (a) raccomandazione C poi A; (b) sì/no al campo `enabled` per modello; (c) creazione dei sotto-item 1-6 (qui sopra proposti: la CLI `rtr2` non offre un comando per crearli, vanno creati in Plane in Backlog «Da decidere»).
+Conferma di: (a) raccomandazione C poi A; (b) sì/no al campo `enabled` per modello; (c) creazione dei sotto-item 1-6 (creati in Plane come sotto-item di ROUT-642, Backlog «Da decidere»).
 
 ## 8. Screenshot raccolti (build 5d18c346, box 192.168.1.31)
 
