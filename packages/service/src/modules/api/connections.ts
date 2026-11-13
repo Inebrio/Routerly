@@ -275,7 +275,7 @@ const limitSchema = z.object({
 export function validateLimits(limits: unknown): string | null {
   const r = z.array(limitSchema).safeParse(limits);
   if (r.success) return null;
-  const i = r.error.issues[0];
+  const i = r.error.issues[0]!;
   return `limits${i.path.map(p => `[${String(p)}]`).join('')}: ${i.message}`;
 }
 
