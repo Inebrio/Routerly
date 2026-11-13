@@ -2097,7 +2097,11 @@
         "embeddingModel": "এম্বেডিং মডেল",
         "embeddingModelHint": "এই মডেল ভেক্টর এম্বেডিং তৈরি করে (চ্যাট সমাপ্তি নয়)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "ঘোষিত নয়",
+        "yes": "হ্যাঁ",
+        "no": "না",
+        "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"
       },
       "pricing": {
         "title": "মূল্য নির্ধারণ এবং প্রসঙ্গ",

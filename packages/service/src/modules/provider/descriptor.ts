@@ -39,7 +39,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -54,7 +54,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -68,7 +68,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
     // https://api-docs.deepseek.com/guides/thinking_mode
@@ -84,7 +84,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -98,7 +98,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -111,7 +111,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -124,7 +124,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -138,7 +138,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -152,7 +152,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -188,7 +188,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'oauth',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
     // The Responses API validates `pattern` with its own regex engine and rejects valid ECMA patterns (ROUT-703).
@@ -220,7 +220,7 @@ providerDescriptorRegistry.contribute({
     nativeCapabilities: {
       thinking: true,
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -236,7 +236,7 @@ providerDescriptorRegistry.contribute({
     nativeCapabilities: {
       thinking: true,
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -264,7 +264,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -280,7 +280,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -295,7 +295,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },

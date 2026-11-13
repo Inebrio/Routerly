@@ -2097,7 +2097,11 @@
         "embeddingModel": "Upotusmalli",
         "embeddingModelHint": "Tämä malli tuottaa vektoriupotuksia (ei keskustelutäydennyksiä)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Ei ilmoitettu",
+        "yes": "Kyllä",
+        "no": "Ei",
+        "declaredHint": "Ei ilmoitettu = tuntematon: malli pysyy kelpoisena. Valitse Ei vain, jos malli ei osaa: sitä vaativat pyynnöt ohittavat tämän mallin."
       },
       "pricing": {
         "title": "Hinnoittelu ja konteksti",

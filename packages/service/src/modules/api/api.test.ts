@@ -6807,7 +6807,7 @@ describe('POST /api/models — optional fields', () => {
         pricingTiers: [{ upTo: 1000000, inputPerMillion: 3, outputPerMillion: 9 }],
         contextWindow: 128000,
         upstreamModelId: 'openai/gpt-4o',
-        capabilities: { supportsTools: true, supportsSystemPrompt: true, supportsJson: true, supportsImages: false, supportsStreaming: true },
+        capabilities: { tools: true, json: true, vision: false, streaming: true },
         limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }],
       }),
     })
@@ -6924,7 +6924,7 @@ describe('PUT /api/models/:id — optional fields', () => {
         pricingTiers: [{ upTo: 500000, inputPerMillion: 2, outputPerMillion: 6 }],
         contextWindow: 32768,
         upstreamModelId: 'openai/gpt-4-turbo',
-        capabilities: { supportsTools: true, supportsSystemPrompt: true, supportsJson: true, supportsImages: true, supportsStreaming: true },
+        capabilities: { tools: true, json: true, vision: true, streaming: true },
         limits: [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 100 }],
       }),
     })
@@ -6956,6 +6956,60 @@ describe('PUT /api/models/:id — optional fields', () => {
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
     expect(body.contextWindow).toBe(128000)
+  })
+
+  describe('capabilities (ROUT-639)', () => {
+    const putModel = async (extra: Record<string, unknown>) => {
+      const app = await buildApp()
+      const res = await app.inject({
+        method: 'PUT', url: '/api/models/gpt4',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify({ provider: 'openai', endpoint: 'https://api.openai.com/v1', inputPerMillion: 5, outputPerMillion: 15, ...extra }),
+      })
+      await app.close()
+      return res
+    }
+    const storedInstance = () => mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').at(-1)?.[1].find((i: { id: string }) => i.id === 'gpt4')
+
+    it('stores every declared capability, maps functionCalling to tools and drops decision', async () => {
+      setupAdminAuth(); seedGpt4()
+      const res = await putModel({ capabilities: { functionCalling: false, thinking: true, vision: false, audio: true, decision: true } })
+      expect(res.statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ tools: false, thinking: true, vision: false, audio: true })
+      expect(JSON.parse(res.body).capabilities).toMatchObject({ tools: false, thinking: true })
+    })
+
+    it('rejects an unknown capability key with 400', async () => {
+      setupAdminAuth(); seedGpt4()
+      const res = await putModel({ capabilities: { teleport: true } })
+      expect(res.statusCode).toBe(400)
+      expect(res.body).toContain('capabilities')
+    })
+
+    it('clears capabilities with null or {} and keeps them when omitted', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { vision: false } })
+      await putModel({})
+      expect(storedInstance().capabilities).toEqual({ vision: false })
+      expect((await putModel({ capabilities: {} })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+      mockWriteConfig.mockClear()
+      seedGpt4({ capabilities: { vision: false } })
+      expect((await putModel({ capabilities: null })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+    })
+
+    it('keeps stored capabilities when the body carries only the derived decision key', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
+      expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ tools: true, vision: false })
+      expect(storedInstance().fieldOverrides?.capabilities).toBeUndefined()
+    })
+
+    it('pins fieldOverrides.capabilities when the request changes them', async () => {
+      setupAdminAuth(); seedGpt4()
+      await putModel({ capabilities: { tools: false } })
+      expect(storedInstance().fieldOverrides?.capabilities).toBe(true)
+    })
   })
 
   it('preserves existing upstreamModelId when body omits it', async () => {

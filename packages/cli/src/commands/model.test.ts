@@ -72,7 +72,7 @@ const baseModel = {
 const _fullModel = {
   ...baseModel,
   contextWindow: 128_000,
-  capabilities: { vision: true, functionCalling: true, streaming: false },
+  capabilities: { vision: true, tools: true, streaming: false },
   cost: {
     inputPerMillion: 5,
     outputPerMillion: 15,
@@ -273,6 +273,7 @@ describe('routerly model show', () => {
     mockApi.mockResolvedValue([{ ...baseModel, capabilities: { vision: true, functionCalling: false } }]);
     const { out } = await run('show', 'gpt-4o');
     expect(out.join('\n')).toContain('vision');
+    expect(out.join('\n')).toContain('!tools');
   });
 
   it('does not crash when capabilities object has no truthy values', async () => {
@@ -664,6 +665,48 @@ describe('routerly model remove', () => {
 });
 
 // ── model edit ────────────────────────────────────────────────────────────────
+
+describe('routerly model --capabilities', () => {
+  it('add sends parsed capabilities (bare key = true)', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'tools,vision=false,streaming');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false, streaming: true } }));
+  });
+
+  it('accepts the legacy functionCalling alias and normalizes it to tools', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'functionCalling,vision=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false } }));
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--capabilities', 'functionCalling=false');
+    expect((mockApi.mock.calls.at(-1)![2] as Record<string, unknown>).capabilities).toEqual({ tools: false });
+  });
+
+  it('edit sends {} for an empty value (clear) and omits the field otherwise', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--capabilities', '');
+    expect((mockApi.mock.calls.at(-1)![2] as Record<string, unknown>).capabilities).toEqual({});
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--input-price', '3');
+    expect(mockApi.mock.calls.at(-1)![2]).not.toHaveProperty('capabilities');
+  });
+
+  it('rejects unknown keys, non-boolean values and decision', async () => {
+    for (const bad of ['teleport', 'tools=maybe', 'decision']) {
+      mockApi.mockReset();
+      const { err } = await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', bad);
+      expect(err.join(' ')).toContain('--capabilities');
+    }
+  });
+
+  it('list shows a Capabilities column and show --json normalizes functionCalling', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: { functionCalling: false, vision: true } }]);
+    const { out } = await run('show', 'gpt-4o', '--json');
+    expect(JSON.parse(out.join('\n')).capabilities).toEqual({ tools: false, vision: true });
+  });
+});
 
 describe('routerly model edit', () => {
   it('updates a model successfully', async () => {

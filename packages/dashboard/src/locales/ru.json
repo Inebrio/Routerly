@@ -2097,7 +2097,11 @@
         "embeddingModel": "Модель внедрения",
         "embeddingModelHint": "Эта модель генерирует векторные внедрения (не завершения чата)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Не заявлено",
+        "yes": "Да",
+        "no": "Нет",
+        "declaredHint": "Не заявлено = неизвестно: модель остаётся доступной. Выбирайте «Нет», только если модель этого не умеет: запросы, которым это нужно, пропустят эту модель."
       },
       "pricing": {
         "title": "Цены и контекст",
