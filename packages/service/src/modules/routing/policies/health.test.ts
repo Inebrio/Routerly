@@ -150,7 +150,7 @@ describe('healthPolicy dopo resilience reset', () => {
     markHealthReset()
     const out = await healthPolicy(input)
     expect(out.excludes).toBeUndefined()
-    expect(out.routing[0].point).toBe(1)
+    expect(out.routing[0]!.point).toBe(1)
     _clearHealthReset()
     spy.mockRestore()
   })
