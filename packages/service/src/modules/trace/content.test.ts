@@ -128,4 +128,41 @@ describe('content capture (ROUT-439)', () => {
       expect(written.join('').includes('secret')).toBe(expectText)
     }
   })
+
+  it('streamed answer: from-provider / postprocessed / returned show what the step changed, chunks untouched (AC2, AC6)', async () => {
+    const { pipe } = await pipeline()
+    const mk = (c: string) => ({ choices: [{ delta: { content: c } }] })
+    const raw = [mk('contact '), mk('dave@example.com')]
+    async function* src() { yield* raw }
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, result: { kind: 'stream', body: src() } })
+    await ingressOf(pipe).run(ctx)
+    const by = (id: string) => contentSnapshots.find((p) => p.id === id)!
+    await by('trace.content.from-provider').run(ctx)
+    // pii.output: wraps the iterator and rewrites the text
+    const inner = ctx.result!.body as AsyncIterable<any>
+    ctx.result!.body = (async function* () { for await (const c of inner) yield { choices: [{ delta: { content: c.choices[0].delta.content.replace('dave@example.com', '[EMAIL]') } }] } })()
+    await by('trace.content.postprocessed').run(ctx)
+    await by('trace.content.returned').run(ctx)
+    const out: string[] = []
+    for await (const c of ctx.result!.body as AsyncIterable<any>) out.push(c.choices[0].delta.content)
+    expect(out.join('')).toBe('contact [EMAIL]') // client text unchanged by the taps
+    expect(raw[1]!.choices[0]!.delta.content).toBe('dave@example.com')
+    const t = getTrace('t')!
+    expect(t.map((e) => e.message)).toEqual(['content:from-provider', 'content:postprocessed', 'content:returned'])
+    expect((t[0]!.content as any).responseText).toBe('contact dave@example.com')
+    expect((t[1]!.content as any).responseText).toBe('contact [EMAIL]')
+    expect((t[2]!.content as any).responseText).toBe('contact [EMAIL]')
+  })
+
+  it('streamed answer with capture off: no tap, no text (AC1)', async () => {
+    const { pipe } = await pipeline()
+    async function* src() { yield { choices: [{ delta: { content: 'secret' } }] } }
+    const body = src()
+    const ctx = ctxOf({ result: { kind: 'stream', body } })
+    await ingressOf(pipe).run(ctx)
+    for (const s of contentSnapshots) await s.run(ctx)
+    expect(ctx.result!.body).toBe(body)
+    for await (const _ of body) { /* drain */ }
+    expect(JSON.stringify(getTrace('t'))).not.toContain('secret')
+  })
 })
