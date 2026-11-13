@@ -220,6 +220,7 @@
         "model-preference": "Когато клиентът поиска конкретен модел (не routerly/ada), присвоява конфигурируем бонус на този модел. Когато не е изразено предпочитание, политиката се въздържа. Позицията в списъка контролира колко тежи предпочитанието спрямо другите политики."
       },
       "selectModel": "Избор на модел",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "Токен",
         "users": "Потребители",
         "logs": "Използване",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "Назад към Рутери",
@@ -1488,7 +1490,9 @@
         "empty": "Няма конфигурирани целеви модели.",
         "addTarget": "Добавяне на целеви модел",
         "passthroughLabel": "Пропускане (необработено пренасочване)",
-        "passthroughNotRemovable": "Записът за пропускане не може да бъде премахнат"
+        "passthroughNotRemovable": "Записът за пропускане не може да бъде премахнат",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Изключения",
@@ -1890,7 +1894,8 @@
         "label": "Етикет",
         "provider": "Доставчик",
         "endpoint": "Крайна точка",
-        "status": "Статус"
+        "status": "Статус",
+        "models": "Models"
       },
       "status": {
         "enabled": "Активирана",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "Модели",
         "edit": "Редактиране",
-        "remove": "Премахване"
+        "remove": "Премахване",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "Зареждането на връзката е неуспешно",
         "updateFailed": "Актуализирането на връзката е неуспешно",
         "createFailed": "Създаването на връзката е неуспешно"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "Кеш запис $/1M",
         "optional": "(по избор)",
         "contextWindow": "Прозорец на контекста",
-        "contextWindowHint": "(токени, по избор)"
+        "contextWindowHint": "(токени, по избор)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Разширено — Ценови нива",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "Всички доставчици",
         "allConnections": "Всички връзки",
-        "searchPlaceholder": "Филтриране на модели…"
+        "searchPlaceholder": "Филтриране на модели…",
+        "allStatuses": "All statuses"
       },
       "discover": "Откриване",
       "addModel": "Добавяне на модел",
@@ -2147,7 +2172,8 @@
         "output": "Изход $/1M",
         "cache": "Кеш $/1M",
         "context": "Размер на контекста",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Тест",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "Модели",
       "registered": "регистрирани",
       "routers": "Рутери",
-      "active": "активни"
+      "active": "активни",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Свързване на клиент",

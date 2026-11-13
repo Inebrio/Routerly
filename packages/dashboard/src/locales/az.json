@@ -220,6 +220,7 @@
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir."
       },
       "selectModel": "Model seçin",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "Token",
         "users": "İstifadəçilər",
         "logs": "İstifadə",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "Routerlərə qayıt",
@@ -1488,7 +1490,9 @@
         "empty": "Hədəf model konfiqurasiya edilməyib.",
         "addTarget": "Hədəf Model Əlavə Et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
-        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
+        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "İstisnalar",
@@ -1890,7 +1894,8 @@
         "label": "Etiket",
         "provider": "Provayder",
         "endpoint": "Endpoint",
-        "status": "Vəziyyət"
+        "status": "Vəziyyət",
+        "models": "Models"
       },
       "status": {
         "enabled": "Aktiv",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "Modellər",
         "edit": "Redaktə et",
-        "remove": "Sil"
+        "remove": "Sil",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "Bağlantını yükləmək alınmadı",
         "updateFailed": "Bağlantını yeniləmək alınmadı",
         "createFailed": "Bağlantını yaratmaq alınmadı"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "Keş yazma $/1M",
         "optional": "(isteğe bağlı)",
         "contextWindow": "Kontekst Pəncərəsi",
-        "contextWindowHint": "(tokenlər, isteğe bağlı)"
+        "contextWindowHint": "(tokenlər, isteğe bağlı)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "Bütün provayderlər",
         "allConnections": "Bütün bağlantılar",
-        "searchPlaceholder": "Modelləri filtrlə…"
+        "searchPlaceholder": "Modelləri filtrlə…",
+        "allStatuses": "All statuses"
       },
       "discover": "Kəşf et",
       "addModel": "Model Əlavə Et",
@@ -2147,7 +2172,8 @@
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
         "context": "Kontekst Ölçüsü",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Sına",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "Modellər",
       "registered": "qeydiyyatdan keçmiş",
       "routers": "Routerlər",
-      "active": "aktiv"
+      "active": "aktiv",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Müştəri qoşun",

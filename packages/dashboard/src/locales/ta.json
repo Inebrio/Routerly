@@ -220,6 +220,7 @@
         "model-preference": "மாதிரி முன்னுரிமை"
       },
       "selectModel": "மாதிரி தேர்ந்தெடு",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "டோகன்",
         "users": "பயனர்கள்",
         "logs": "பயன்பாடு",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
@@ -1488,7 +1490,9 @@
         "empty": "எந்த இலக்கம் மாதிரிகள் அமைப்பு வேண்டும் இல்லை.",
         "addTarget": "இலக்கம் மாதிரி சேர்க்கவும்",
         "passthroughLabel": "பாஸ்-த்ரூ (மூல அனுப்புதல்)",
-        "passthroughNotRemovable": "பாஸ்-த்ரூ உள்ளீட்டை அகற்ற முடியாது"
+        "passthroughNotRemovable": "பாஸ்-த்ரூ உள்ளீட்டை அகற்ற முடியாது",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "விதிவிலக்குகள்",
@@ -1890,7 +1894,8 @@
         "label": "குறிப்பு",
         "provider": "வழங்குநர்",
         "endpoint": "Endpoint",
-        "status": "நிலை"
+        "status": "நிலை",
+        "models": "Models"
       },
       "status": {
         "enabled": "இயக்கப்பட்ட",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "மாதிரிகள்",
         "edit": "தொகு",
-        "remove": "அகற்று"
+        "remove": "அகற்று",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "இணைப்பு சுமை தவறிவிட்டது",
         "updateFailed": "இணைப்பு புதிப்பிக்க தவறிவிட்டது",
         "createFailed": "இணைப்பு உருவாக்க தவறிவிட்டது"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "கேச் எழுதுக $/1M",
         "optional": "(opt.)",
         "contextWindow": "சூழல் சாளரம்",
-        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)"
+        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "மேம்பட்ட — விலை தளை",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "அனைத்து வழங்குநர்கள்",
         "allConnections": "அனைத்து இணைப்புகள்",
-        "searchPlaceholder": "மாதிரிகளை வடிகட்ட…"
+        "searchPlaceholder": "மாதிரிகளை வடிகட்ட…",
+        "allStatuses": "All statuses"
       },
       "discover": "கண்ட",
       "addModel": "மாதிரி சேர்க்கவும்",
@@ -2147,7 +2172,8 @@
         "output": "வெளியீடு $/1M",
         "cache": "கேச் $/1M",
         "context": "சூழல் அளவு",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "சோதனை",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "மாதிரிகள்",
       "registered": "பதிவு",
       "routers": "திசையாக்குபவர்கள்",
-      "active": "செயல்பாட்டிலுள்ள"
+      "active": "செயல்பாட்டிலுள்ள",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "கிளையன்ட் இணைக்கவும்",

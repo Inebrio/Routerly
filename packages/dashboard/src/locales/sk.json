@@ -220,6 +220,7 @@
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám."
       },
       "selectModel": "Vybrať model",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "Token",
         "users": "Používatelia",
         "logs": "Používanie",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "Späť na Smerovacie moduly",
@@ -1488,7 +1490,9 @@
         "empty": "Žiadne cieľové modely nie sú nakonfigurované.",
         "addTarget": "Pridať cieľový model",
         "passthroughLabel": "Priechod (nespracované predanie)",
-        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť"
+        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Výnimky",
@@ -1890,7 +1894,8 @@
         "label": "Štítok",
         "provider": "Poskytovateľ",
         "endpoint": "Koncový bod",
-        "status": "Stav"
+        "status": "Stav",
+        "models": "Models"
       },
       "status": {
         "enabled": "Povolené",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "Modely",
         "edit": "Upraviť",
-        "remove": "Odstrániť"
+        "remove": "Odstrániť",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "Nepodarilo sa načítať pripojenie",
         "updateFailed": "Nepodarilo sa aktualizovať pripojenie",
         "createFailed": "Nepodarilo sa vytvoriť pripojenie"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "Zápis cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Kontextové okno",
-        "contextWindowHint": "(tokeny, voliteľne)"
+        "contextWindowHint": "(tokeny, voliteľne)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Pokročilé — Cenové stupne",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "Všetci poskytovatelia",
         "allConnections": "Všetky pripojenia",
-        "searchPlaceholder": "Filtrovať modely…"
+        "searchPlaceholder": "Filtrovať modely…",
+        "allStatuses": "All statuses"
       },
       "discover": "Objav",
       "addModel": "Pridať model",
@@ -2147,7 +2172,8 @@
         "output": "Výstup $/1M",
         "cache": "Cache $/1M",
         "context": "Veľkosť kontextu",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "Modely",
       "registered": "registrovaný",
       "routers": "Smerovacie moduly",
-      "active": "aktívny"
+      "active": "aktívny",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Pripojiť klienta",

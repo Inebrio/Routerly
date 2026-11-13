@@ -220,6 +220,7 @@
         "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer."
       },
       "selectModel": "Velg modell",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "Token",
         "users": "Brukere",
         "logs": "Bruk",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "Tilbake til rutere",
@@ -1488,7 +1490,9 @@
         "empty": "Ingen målmodeller konfigurert.",
         "addTarget": "Legg til målmodell",
         "passthroughLabel": "Gjennomstrømning (rå videresending)",
-        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes"
+        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Unntak",
@@ -1890,7 +1894,8 @@
         "label": "Etikett",
         "provider": "Leverandør",
         "endpoint": "Sluttpunkt",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Aktivert",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "Modeller",
         "edit": "Rediger",
-        "remove": "Fjern"
+        "remove": "Fjern",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "Kunne ikke laste forbindelse",
         "updateFailed": "Kunne ikke oppdatere forbindelse",
         "createFailed": "Kunne ikke opprette forbindelse"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "Hurtiglagring skriv $/1M",
         "optional": "(valg.)",
         "contextWindow": "Kontekstvindu",
-        "contextWindowHint": "(tokens, valgfritt)"
+        "contextWindowHint": "(tokens, valgfritt)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avansert - prisnivåer",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "Alle leverandører",
         "allConnections": "Alle forbindelser",
-        "searchPlaceholder": "Filtrer modeller…"
+        "searchPlaceholder": "Filtrer modeller…",
+        "allStatuses": "All statuses"
       },
       "discover": "Oppdag",
       "addModel": "Legg til modell",
@@ -2147,7 +2172,8 @@
         "output": "Output $/1M",
         "cache": "Hurtiglagring $/1M",
         "context": "Kontekststørrelse",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "Modeller",
       "registered": "registrert",
       "routers": "Rutere",
-      "active": "aktiv"
+      "active": "aktiv",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Koble til en klient",

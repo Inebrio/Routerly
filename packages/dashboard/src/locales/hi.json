@@ -220,6 +220,7 @@
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), तो उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर प्रदान करता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति दूर हो जाती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन करती है।"
       },
       "selectModel": "मॉडल चुनें",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "टोकन",
         "users": "उपयोगकर्ता",
         "logs": "उपयोग",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "राउटर पर वापस जाएं",
@@ -1488,7 +1490,9 @@
         "empty": "कोई लक्ष्य मॉडल कॉन्फ़िगर नहीं किए गए।",
         "addTarget": "लक्ष्य मॉडल जोड़ें",
         "passthroughLabel": "पास-थ्रू (कच्चा फ़ॉरवर्ड)",
-        "passthroughNotRemovable": "पास-थ्रू प्रविष्टि हटाई नहीं जा सकती"
+        "passthroughNotRemovable": "पास-थ्रू प्रविष्टि हटाई नहीं जा सकती",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "अपवाद",
@@ -1890,7 +1894,8 @@
         "label": "लेबल",
         "provider": "प्रदाता",
         "endpoint": "एंडपॉइंट",
-        "status": "स्थिति"
+        "status": "स्थिति",
+        "models": "Models"
       },
       "status": {
         "enabled": "सक्षम",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "मॉडल",
         "edit": "संपादित करें",
-        "remove": "हटाएं"
+        "remove": "हटाएं",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "कनेक्शन लोड करने में विफल",
         "updateFailed": "कनेक्शन अपडेट करने में विफल",
         "createFailed": "कनेक्शन बनाने में विफल"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "कैश लिखें $/1M",
         "optional": "(opt.)",
         "contextWindow": "संदर्भ विंडो",
-        "contextWindowHint": "(टोकन, वैकल्पिक)"
+        "contextWindowHint": "(टोकन, वैकल्पिक)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "उन्नत — मूल्य निर्धारण स्तर",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "सभी प्रदाता",
         "allConnections": "सभी कनेक्शन",
-        "searchPlaceholder": "मॉडल फ़िल्टर करें..."
+        "searchPlaceholder": "मॉडल फ़िल्टर करें...",
+        "allStatuses": "All statuses"
       },
       "discover": "खोजें",
       "addModel": "मॉडल जोड़ें",
@@ -2147,7 +2172,8 @@
         "output": "आउटपुट $/1M",
         "cache": "कैश $/1M",
         "context": "संदर्भ आकार",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "परीक्षण",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "मॉडल",
       "registered": "पंजीकृत",
       "routers": "राउटर",
-      "active": "सक्रिय"
+      "active": "सक्रिय",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "एक क्लाइंट कनेक्ट करें",

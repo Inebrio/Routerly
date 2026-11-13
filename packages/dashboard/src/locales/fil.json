@@ -220,6 +220,7 @@
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran."
       },
       "selectModel": "Piliin ang model",
+      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -1290,6 +1291,7 @@
         "token": "Token",
         "users": "Mga User",
         "logs": "Paggamit",
+        "test": "Test",
         "compactor": "Compactor"
       },
       "backToRouters": "Bumalik sa Mga Router",
@@ -1488,7 +1490,9 @@
         "empty": "Walang nakakonfigureng target model.",
         "addTarget": "Magdagdag ng Target Model",
         "passthroughLabel": "Pass-through (hilaw na pagpasa)",
-        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry"
+        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Mga exception",
@@ -1890,7 +1894,8 @@
         "label": "Label",
         "provider": "Provider",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Pinagana",
@@ -1899,7 +1904,20 @@
       "actions": {
         "models": "Mga Model",
         "edit": "I-edit",
-        "remove": "Alisin"
+        "remove": "Alisin",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1943,6 +1961,10 @@
         "loadFailed": "Nabigong i-load ang koneksyon",
         "updateFailed": "Nabigong i-update ang koneksyon",
         "createFailed": "Nabigong gumawa ng koneksyon"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2086,7 +2108,9 @@
         "cacheWritePerMillion": "Cache write $/1M",
         "optional": "(opsyonal)",
         "contextWindow": "Context Window",
-        "contextWindowHint": "(tokens, opsyonal)"
+        "contextWindowHint": "(tokens, opsyonal)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",
@@ -2130,7 +2154,8 @@
       "filters": {
         "allProviders": "Lahat ng provider",
         "allConnections": "Lahat ng koneksyon",
-        "searchPlaceholder": "I-filter ang mga model…"
+        "searchPlaceholder": "I-filter ang mga model…",
+        "allStatuses": "All statuses"
       },
       "discover": "Tuklasin",
       "addModel": "Magdagdag ng Model",
@@ -2147,7 +2172,8 @@
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Context Size",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2219,6 +2245,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2387,7 +2441,8 @@
       "models": "Mga Model",
       "registered": "naka-rehistro",
       "routers": "Mga Router",
-      "active": "aktibo"
+      "active": "aktibo",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Ikonekta ang isang client",
