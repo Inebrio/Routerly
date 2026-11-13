@@ -36,7 +36,7 @@ Each model's position in the routing list contributes a base score:
 weight = total_models - index
 ```
 
-So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order even when no other scoring policies are active.
+So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order only when no other scoring policy is active. As soon as a policy produces scores, models with equal scores are **tied**, and the tie is broken at random (weighted-random inside the tolerance of the `argmax` selector), not by list position. A router with several equivalent models and no policy therefore spreads requests across them. Add a policy (for example `cheapest`) or a single model to get a deterministic choice.
 
 ### Ranking algorithm
 

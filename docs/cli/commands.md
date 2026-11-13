@@ -1533,7 +1533,7 @@ routerly resilience reset [options]
 | `--level <level>` | Resilience level: `provider`, `connection`, or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
 
-Resets circuit-breaker state back to `closed`. Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
+Resets circuit-breaker state back to `closed` and clears the `health` routing policy exclusion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
 Examples:
 

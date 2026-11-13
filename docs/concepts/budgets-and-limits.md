@@ -165,6 +165,8 @@ Routerly skips a model that is over any applicable limit and tries the next one.
 - OpenAI lane (`/v1/chat/completions`, streaming or not): `{"error":{"message":"Usage limit exceeded for every model of this router.","type":"insufficient_quota"}}`
 - Anthropic lane (`/v1/messages`): `{"type":"error","error":{"type":"rate_limit_error","message":"Usage limit exceeded for every model of this router."}}`
 
+**Margin rule.** Routerly compares the spend already recorded in the window with the cap: a model is skipped when `spent >= cap`. It does not estimate the cost of the incoming request (no `max_tokens` projection). A small cap on a token (for example $0.05) is therefore consumed by the usage already recorded in the window: once recorded spend reaches the cap the traffic moves to the next model, even if one more call would cost less than the cap. A single call can still overshoot the cap, because the check happens before the call.
+
 Once the window resets (for example at the start of next month), requests are accepted again. Blocked requests do not appear in usage reports.
 
 ---

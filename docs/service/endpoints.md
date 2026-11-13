@@ -95,9 +95,8 @@ All LLM Proxy errors follow the OpenAI error envelope:
 ```json
 {
   "error": {
-    "message": "Budget exceeded for model gpt-5-mini",
-    "type": "budget_exceeded",
-    "code": "budget_exceeded"
+    "message": "Usage limit exceeded for every model of this router.",
+    "type": "insufficient_quota"
   }
 }
 ```
@@ -107,8 +106,8 @@ Common status codes:
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
-| `503` | No model passed all routing filters (all excluded or over budget) |
-| `503` | Budget exhausted for the router or token |
+| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) |
+| `503` | No model passed the routing filters (all excluded, for example by capability or health) |
 | `504` | Provider timeout |
 
 ---
