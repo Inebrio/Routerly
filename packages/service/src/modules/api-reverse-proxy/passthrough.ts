@@ -254,7 +254,11 @@ export async function passthroughHandler(
   }
 
   upstream.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
+    const k = key.toLowerCase();
+    if (HOP_BY_HOP_RESPONSE.has(k)) return;
+    // claude.ai cookies are not the gateway's: never relay them (ROUT-454).
+    if (k === 'set-cookie' && model.provider === 'anthropic-web') return;
+    reply.header(key, value);
   });
 
   request.log.info(

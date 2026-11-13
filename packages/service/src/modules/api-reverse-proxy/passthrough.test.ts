@@ -268,6 +268,20 @@ describe('passthroughHandler', () => {
     expect(JSON.parse(init.body as string)).toEqual({ model: 'nomic-embed-text', input: 'ciao' })
   })
 
+  it.each([['anthropic-web', undefined], ['anthropic', 'a=b']] as const)('set-cookie of %s upstream relayed: %s (ROUT-454)', async (provider, expected) => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response('{}', { status: 404, headers: { 'content-type': 'application/json', 'set-cookie': 'a=b; Domain=claude.ai' } }),
+    )
+    vi.stubGlobal('fetch', mockFetch)
+    mockModels([{ ...anthropicModel, provider }])
+    const app = await buildApp({ ...testRouter, models: [{ modelId: anthropicModel.id }] })
+    const res = await app.inject({ method: 'POST', url: '/v1/embeddings', headers: { 'content-type': 'application/json' }, payload: '{"model":"claude-3-5-sonnet","input":"x"}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(res.statusCode).toBe(404)
+    expect(res.headers['set-cookie'] === undefined ? undefined : 'a=b').toBe(expected)
+  })
+
   it('proxies unhandled /v1/embeddings to upstream and returns response', async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ object: 'list', data: [] }), {
