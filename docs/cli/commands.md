@@ -330,6 +330,14 @@ routerly auth switch <alias>
 
 Sets the active account for subsequent commands.
 
+The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
+
+```
+export ROUTERLY_HOME=/tmp/routerly-home-session-a
+routerly auth login ...
+routerly auth switch <alias>
+```
+
 ### `routerly auth rename <old-alias> <new-alias>`
 
 ```
