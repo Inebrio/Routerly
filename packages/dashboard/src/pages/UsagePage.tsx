@@ -315,7 +315,7 @@ export function UsagePage() {
   const rankedRows = useMemo(() => {
     if (!stats) return [];
     const entries = Object.entries(stats.byModel).map(([modelId, v]) => {
-      const totalTok = v.inputTokens + v.outputTokens;
+      const totalTok = (v.inputTokens ?? 0) + (v.outputTokens ?? 0);
       const successRate = v.calls > 0 ? v.success / v.calls : 0;
       const costPer1k = totalTok > 0 ? (v.cost * 1000) / totalTok : Infinity;
       // metric: lower is better; Infinity for zero-success or zero-token models
@@ -343,9 +343,9 @@ export function UsagePage() {
   const tokenTotals = useMemo(() => {
     const rows = Object.values(stats?.byModel ?? {});
     return {
-      input: rows.reduce((sum, v) => sum + v.inputTokens, 0),
-      output: rows.reduce((sum, v) => sum + v.outputTokens, 0),
-      cached: rows.reduce((sum, v) => sum + v.cachedInputTokens, 0),
+      input: rows.reduce((sum, v) => sum + (v.inputTokens ?? 0), 0),
+      output: rows.reduce((sum, v) => sum + (v.outputTokens ?? 0), 0),
+      cached: rows.reduce((sum, v) => sum + (v.cachedInputTokens ?? 0), 0),
     };
   }, [stats]);
 
@@ -712,8 +712,8 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }}>{(successRate * 100).toFixed(1)}%</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.avgLatencyMs)} ms</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.p95LatencyMs)} ms</td>
-                            <td style={{ textAlign: 'right' }}>{v.inputTokens.toLocaleString()}</td>
-                            <td style={{ textAlign: 'right' }}>{v.outputTokens.toLocaleString()}</td>
+                            <td style={{ textAlign: 'right' }}>{(v.inputTokens ?? 0).toLocaleString()}</td>
+                            <td style={{ textAlign: 'right' }}>{(v.outputTokens ?? 0).toLocaleString()}</td>
                             <td style={{ textAlign: 'right' }} className="mono">
                               {totalTok > 0 ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
@@ -789,7 +789,7 @@ export function UsagePage() {
                                 </div>
                               )}
                             </td>
-                            <td><span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span></td>
+                            <td><span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId ?? '—'}</span></td>
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                               {/* Records written before requestType existed were all chat calls. */}
                               {requestTypeLabel(r.requestType ?? 'chat')}
@@ -811,10 +811,10 @@ export function UsagePage() {
                                 </span>
                               )}
                             </td>
-                            <td style={numTd}>{r.inputTokens}</td>
-                            <td style={numTd}>{r.outputTokens}</td>
+                            <td style={numTd}>{r.inputTokens ?? 0}</td>
+                            <td style={numTd}>{r.outputTokens ?? 0}</td>
                             <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{r.cost == null ? 'Unknown' : fmtCallCost(r.cost)}</td>
-                            <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs}ms</td>
+                            <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs != null ? `${r.latencyMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>
                             <td>

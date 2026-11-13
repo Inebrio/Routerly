@@ -2658,6 +2658,25 @@ describe('GET /api/usage', () => {
     expect(body.records).toHaveLength(1)
   })
 
+  it('legacy record with model/promptTokens: no "undefined" key in byModel (ROUT-461)', async () => {
+    setupAdminAuth()
+    const records = [
+      { id: 'mal', timestamp: new Date().toISOString(), routerId: 'p1', model: 'deepseek/deepseek-chat', promptTokens: 7, success: true },
+    ]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'usage') return records
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage', headers: adminAuthHeaders() })
+    await app.close()
+    const body = JSON.parse(res.body)
+    expect(Object.keys(body.byModel)).toEqual(['deepseek/deepseek-chat'])
+    expect(body.byModel['deepseek/deepseek-chat'].inputTokens).toBe(0)
+  })
+
   it('keeps cost of deleted models and lists them in deletedModelIds (ROUT-292)', async () => {
     setupAdminAuth()
     const now = new Date().toISOString()
