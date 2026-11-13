@@ -1669,7 +1669,7 @@ describe('POST /api/routers', () => {
     })
     await app.close()
 
-    expect(defaulted.json().timeoutMs).toBe(2000)
+    expect(defaulted.json().timeoutMs).toBe(30000)
     expect(explicitZero.json().timeoutMs).toBe(0)
   })
 

@@ -16,7 +16,7 @@ import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
-import { argValue, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
+import { readSettings, argValue, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -175,15 +175,13 @@ const _candidateSettingsPaths = [
 ];
 // Pick the first path that actually exists; fall back to the user-scope path
 // so that isExistingInstall is false on a fresh machine.
-const existingSettingsPath =
-  _candidateSettingsPaths.find(p => fs.existsSync(p)) ?? _candidateSettingsPaths[0];
-const isExistingInstall = fs.existsSync(existingSettingsPath);
-
-// Read existing config to reuse in update/reinstall flows
-let existingSettings = {};
-if (isExistingInstall) {
-  try { existingSettings = JSON.parse(fs.readFileSync(existingSettingsPath, 'utf-8')); } catch { /* ignore */ }
-}
+// A file that exists but cannot be read (root 0600 seen by non-root) must NOT look
+// like "no install" nor like empty settings: both would drop the dashboard on update.
+const _probed = _candidateSettingsPaths.map(p => ({ p, ...readSettings(p) }));
+const _found = _probed.find(r => r.problem || r.settings) ;
+const existingSettingsPath = _found?.p ?? _candidateSettingsPaths[0];
+const isExistingInstall = !!_found;
+const existingSettings = _found?.settings ?? {};
 
 // Read existing CLI remote URL config
 const existingCliConfigPath = path.join(cliHome, 'config', 'cli.json');
@@ -461,6 +459,8 @@ if (isExistingInstall && YES) {
 }
 
 // For update mode we skip the config wizard and reuse existing settings
+// Unreadable/corrupt settings: stop before touching files or services (uninstall is exempt).
+if (_found?.problem) die(_found.problem);
 const isUpdate = installMode === 'update';
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -849,7 +849,8 @@ if (!fs.existsSync(settingsPath)) {
     dashboardEnabled: installDashboard,
     logLevel: 'info',
     publicUrl,
-    channel: INSTALL_PINNED ? 'custom' : INSTALL_CHANNEL,
+    // pinned installs: 'custom' is not a valid channel (update check 404); follow 'latest' after the pinned install
+    channel: INSTALL_PINNED ? 'latest' : INSTALL_CHANNEL,
   };
   await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600);
   success('settings.json written');

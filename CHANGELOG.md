@@ -28,6 +28,8 @@ the change itself — never reconstructed after the fact. See
 - **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
 
 ### Fixed
+- Installer: an update that cannot read or parse the existing `settings.json` (e.g. system install owned by root, run as non-root) now stops with a clear error instead of silently dropping the dashboard; pinned installs write channel `latest` instead of the invalid `custom` (ROUT-555).
+- Router default TTFT timeout is now 30000 ms everywhere (CLI, API, dashboard), up from 2000 ms (ROUT-555).
 
 - **Anthropic JSON mode.** `response_format: {type: "json_object"}` on `anthropic` and `anthropic-oauth` models is no longer ignored: the request gets a system instruction asking for a bare JSON object, and when the model still wraps its whole reply in a single markdown code fence (chat and streaming) Routerly removes that fence. This is the only reply change and applies only when the client asked for `json_object` (ROUT-728).
 - **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
