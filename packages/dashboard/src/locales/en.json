@@ -1425,7 +1425,7 @@
         "passthroughPathHint": "Becomes part of the URL clients call: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Advanced settings",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. Does not limit total response duration. Set it to 0 to wait as long as the provider takes.",
+        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. With streaming it limits the wait for the first chunk; without streaming it limits the wait for the whole response. Set it to 0 to wait as long as the provider takes.",
         "traceContent": "Trace content",
         "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible to anyone who can read reports.",
         "capturePromptsAndAnswers": "Capture prompts and answers",

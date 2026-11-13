@@ -120,6 +120,12 @@ export class BudgetExceededError extends Error {
 const WEB_PROVIDERS = new Set<string>(['openai-web', 'anthropic-web']);
 const WEB_PROVIDER_MIN_TTFT_MS = 30_000;
 
+/** Router timeout for one completion attempt (0/undefined = disabled); web providers keep their 30 s floor. */
+function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | undefined {
+  const ms = ctx.callType === 'completion' ? ctx.router.timeoutMs : undefined;
+  return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
+}
+
 function callOptions(ctx: LLMCallContext): CallOptions {
   return {
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
@@ -153,7 +159,7 @@ const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:${windo
 
 /** True for the SDK's own request-timeout error (model `timeout` elapsed, APIConnectionTimeoutError). */
 function isUpstreamTimeout(err: unknown): boolean {
-  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message));
+  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message) || /^response timeout after/i.test(err.message));
 }
 
 function isRateLimitError(err: unknown): boolean {
@@ -406,8 +412,20 @@ export async function llmChat(
       : {}),
   });
 
+  // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
+  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  const chatTimeoutMs = routerTimeoutMs(model, ctx);
+  let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const response = await adapter.chatCompletion(request, model, callOptions(ctx));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx));
+    const response = chatTimeoutMs
+      ? await Promise.race([
+          call,
+          new Promise<never>((_, reject) => {
+            chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
+          }),
+        ]).finally(() => clearTimeout(chatTimer))
+      : await call;
     const latencyMs = Date.now() - t0;
     const responseText = isRouting
       ? (response.choices?.[0]?.message?.content ?? undefined)
@@ -591,12 +609,9 @@ export async function llmStream(
 
   const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx))[Symbol.asyncIterator]();
 
-  const routerTtftMs = callType === 'completion' ? ctx.router.timeoutMs : undefined;
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
-  const ttftTimeoutMs = routerTtftMs && WEB_PROVIDERS.has(model.provider)
-    ? Math.max(routerTtftMs, WEB_PROVIDER_MIN_TTFT_MS)
-    : routerTtftMs;
+  const ttftTimeoutMs = routerTimeoutMs(model, ctx);
 
   // Attende il primo chunk per poter misurare il TTFT.
   // Se fallisce qui il chiamante può tentare il candidato successivo.

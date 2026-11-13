@@ -1761,7 +1761,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .requiredOption('--name <name>', 'Router name')
-    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first response byte does not arrive in time; 0 disables it.`)
+    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first chunk (streaming) or the full response (non-streaming) does not arrive in time; 0 disables it.`)
     .option('--routing-model <id>', 'Model ID for routing decisions')
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')

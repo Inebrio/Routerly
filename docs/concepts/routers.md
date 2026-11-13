@@ -107,3 +107,5 @@ routerly router remove "My App"
 :::warning
 Removing a Router deletes all its tokens and budget configuration. Usage records in `usage.ndjson` are preserved for historical reporting.
 :::
+
+> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time. On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.
