@@ -218,7 +218,8 @@
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
         "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer."
       },
-      "selectModel": "Velg modell"
+      "selectModel": "Velg modell",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Bruk på",
@@ -1267,7 +1268,8 @@
         "security": "Sikkerhet",
         "token": "Token",
         "users": "Brukere",
-        "logs": "Bruk"
+        "logs": "Bruk",
+        "test": "Test"
       },
       "backToRouters": "Tilbake til rutere",
       "backToRoutersTitle": "Tilbake til rutere",
@@ -1455,7 +1457,9 @@
         "empty": "Ingen målmodeller konfigurert.",
         "addTarget": "Legg til målmodell",
         "passthroughLabel": "Gjennomstrømning (rå videresending)",
-        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes"
+        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Unntak",
@@ -1806,7 +1810,8 @@
         "label": "Etikett",
         "provider": "Leverandør",
         "endpoint": "Sluttpunkt",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Aktivert",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modeller",
         "edit": "Rediger",
-        "remove": "Fjern"
+        "remove": "Fjern",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Kunne ikke laste forbindelse",
         "updateFailed": "Kunne ikke oppdatere forbindelse",
         "createFailed": "Kunne ikke opprette forbindelse"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2006,7 +2028,9 @@
         "cacheWritePerMillion": "Hurtiglagring skriv $/1M",
         "optional": "(valg.)",
         "contextWindow": "Kontekstvindu",
-        "contextWindowHint": "(tokens, valgfritt)"
+        "contextWindowHint": "(tokens, valgfritt)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avansert - prisnivåer",
@@ -2050,7 +2074,8 @@
       "filters": {
         "allProviders": "Alle leverandører",
         "allConnections": "Alle forbindelser",
-        "searchPlaceholder": "Filtrer modeller…"
+        "searchPlaceholder": "Filtrer modeller…",
+        "allStatuses": "All statuses"
       },
       "discover": "Oppdag",
       "addModel": "Legg til modell",
@@ -2067,7 +2092,8 @@
         "output": "Output $/1M",
         "cache": "Hurtiglagring $/1M",
         "context": "Kontekststørrelse",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2139,6 +2165,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2307,7 +2361,8 @@
       "models": "Modeller",
       "registered": "registrert",
       "routers": "Rutere",
-      "active": "aktiv"
+      "active": "aktiv",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Koble til en klient",
@@ -2921,6 +2976,25 @@
         "weightedRandom": "Vektet tilfeldig",
         "argmaxHint": "Velger alltid modellen med høyest score.",
         "weightedRandomHint": "Velger tilfeldig vektet etter score: modeller med høyere score velges oftere."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

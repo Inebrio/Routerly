@@ -218,7 +218,8 @@
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben."
       },
-      "selectModel": "Modell kiválasztása"
+      "selectModel": "Modell kiválasztása",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -1267,7 +1268,8 @@
         "security": "Biztonság",
         "token": "Token",
         "users": "Felhasználók",
-        "logs": "Használat"
+        "logs": "Használat",
+        "test": "Test"
       },
       "backToRouters": "Vissza az Útválasztókhoz",
       "backToRoutersTitle": "Vissza az útválasztókhoz",
@@ -1455,7 +1457,9 @@
         "empty": "Nincsenek konfigurált célmodellek.",
         "addTarget": "Célmodell Hozzáadása",
         "passthroughLabel": "Áteresztés (nyers továbbítás)",
-        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el"
+        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Kivételek",
@@ -1806,7 +1810,8 @@
         "label": "Címke",
         "provider": "Szolgáltató",
         "endpoint": "Végpont",
-        "status": "Állapot"
+        "status": "Állapot",
+        "models": "Models"
       },
       "status": {
         "enabled": "Engedélyezve",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modellek",
         "edit": "Szerkesztés",
-        "remove": "Eltávolítás"
+        "remove": "Eltávolítás",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "A kapcsolat betöltése sikertelen",
         "updateFailed": "A kapcsolat frissítése sikertelen",
         "createFailed": "A kapcsolat létrehozása sikertelen"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2006,7 +2028,9 @@
         "cacheWritePerMillion": "Gyorsítótár írás $/1M",
         "optional": "(opt.)",
         "contextWindow": "Kontextus Ablak",
-        "contextWindowHint": "(tokenek, nem kötelező)"
+        "contextWindowHint": "(tokenek, nem kötelező)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",
@@ -2050,7 +2074,8 @@
       "filters": {
         "allProviders": "Az összes szolgáltató",
         "allConnections": "Az összes kapcsolat",
-        "searchPlaceholder": "Modellek szűrése…"
+        "searchPlaceholder": "Modellek szűrése…",
+        "allStatuses": "All statuses"
       },
       "discover": "Felfedezés",
       "addModel": "Modell Hozzáadása",
@@ -2067,7 +2092,8 @@
         "output": "Kimenet $/1M",
         "cache": "Gyorsítótár $/1M",
         "context": "Kontextus Méret",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Teszt",
@@ -2139,6 +2165,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2307,7 +2361,8 @@
       "models": "Modellek",
       "registered": "regisztrált",
       "routers": "Útválasztók",
-      "active": "aktív"
+      "active": "aktív",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Kliens Csatlakoztatása",
@@ -2921,6 +2976,25 @@
         "weightedRandom": "Súlyozott véletlen",
         "argmaxHint": "Mindig a legmagasabb pontszámú modellt választja.",
         "weightedRandomHint": "Pontszámmal súlyozva véletlenszerűen választ: a magasabb pontszámú modellek gyakrabban kerülnek kiválasztásra."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

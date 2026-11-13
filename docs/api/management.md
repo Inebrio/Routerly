@@ -158,6 +158,12 @@ GET /api/models
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
+There is no single-model `GET /api/models/:id`; read one model from this list.
+Each entry may also carry:
+- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
+- `fieldOverrides` (if any): object with field names as keys, all values set to `true`
+- `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
+- `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
 
 ### Create Model
 
@@ -192,17 +198,6 @@ POST /api/models
 
 **Errors**: `409` a model with this `id` already exists · `400` `connectionId` given but its provider does not match `provider` · `404` `connectionId` given but not found · `403` insufficient permissions
 
-### Get Model
-
-```
-GET /api/models/:id
-```
-
-**Response includes:**
-- `connectionId`: the connection this model currently resolves against
-- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
-- `fieldOverrides` (if any): object with field names as keys, all values set to `true`
-
 ### Update Model
 
 ```
@@ -224,6 +219,22 @@ Changing a field value automatically sets `fieldOverrides[fieldName] = true`. To
 - Omit `connectionId`: if the model is currently on a shared connection and the body carries no `apiKey`/`cfClearance`, the shared binding is left untouched (a plain field edit does not silently detach the model from its shared connection). If the model is on its own dedicated connection, or the body includes new credentials, the dedicated `conn-for-<id>` connection is created/updated from them (empty `apiKey`/`cfClearance` keeps the currently stored credentials).
 - Renaming a model's `id` (via body `id`) also renames its dedicated connection from `conn-for-<old-id>` to `conn-for-<new-id>` when that connection is still single-model.
 
+### Enable or Disable Models
+
+```
+POST /api/models/state
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
+
+```json
+{ "ids": ["openai/gpt-4o", "openai/gpt-4o-mini"], "enabled": true }
+```
+
+Sets `enabled` on every listed model and clears its `isNew` mark. All-or-nothing: an unknown id returns `404` `{ error, unknown }` and nothing is written. Audited as `model:enable` / `model:disable`. A disabled model, and one with `unavailable` set, is skipped by routing but stays in the routers that list it.
+
+**Response `200`:** `{ models: [...] }` the updated models. **Errors**: `400` invalid body · `403`
+
 ### Delete Model
 
 ```
@@ -242,7 +253,7 @@ POST /api/models/:id/conformance
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
 
-Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` and `GET /api/models/:id` return it as `conformance`; a model that was never checked has no such field.
+Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` returns it as `conformance`; a model that was never checked has no such field.
 
 **Response `200`:**
 ```json
@@ -427,6 +438,22 @@ encrypted counterpart.
 **Response `200`:** the updated connection, `credentials` omitted.
 
 **Errors**: `400` invalid body · `404` connection not found · `403` insufficient permissions
+
+### Sync Connection with the Catalog
+
+```
+POST /api/connections/:id/sync
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`)
+
+Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
+
+**Response `200`:** `{ added: string[], unavailable: string[], restored: string[], skipped: [{ upstreamModelId, reason }], catalogAvailable: boolean }`
+
+**Errors**: `400` `catalog_sync_disabled` · `404` connection not found · `403`
+
+`POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
 ### Delete Connection
 
@@ -1845,6 +1872,8 @@ Query parameters:
 
 `callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
+A user scoped to specific routers (by `routerIds`; router membership does not scope) only gets records of those routers from `/api/usage`, `/api/sessions` and `/api/leaderboard`, only those routers from `GET /api/routers`, and `403` on `/api/routers/:id/...` for any other router. Users without a router scope are not restricted.
+
 All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
 **Response summary object:**
@@ -2110,6 +2139,7 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `budget:checked` | Before every upstream attempt, per candidate model | `{ model, allowed, ms, violated?: [{ metric, window, limit, current }] }`. A candidate refused here is dropped and the router moves to the next one. |
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
+| `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
 | `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |

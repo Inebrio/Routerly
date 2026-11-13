@@ -218,7 +218,8 @@
         "semantic-intent": "এম্বেডিং ব্যবহার করে শব্দার্থিক অভিপ্রায় দ্বারা অনুরোধ শ্রেণীবদ্ধ করে, তারপর প্রার্থী পুলকে সেই অভিপ্রায়ে ম্যাপ করা মডেলগুলিতে সীমাবদ্ধ করে। আত্মবিশ্বাসী ম্যাচগুলি পুলকে কঠিন-ফিল্টার করে; অস্পষ্ট ম্যাচগুলি শীর্ষ-২ পুলগুলি একত্রিত করে; অজানা অনুরোধগুলি সমস্ত প্রার্থীদের অনুমতি দেয়।",
         "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।"
       },
-      "selectModel": "মডেল নির্বাচন করুন"
+      "selectModel": "মডেল নির্বাচন করুন",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",
@@ -1267,7 +1268,8 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "logs": "ব্যবহার"
+        "logs": "ব্যবহার",
+        "test": "Test"
       },
       "backToRouters": "রাউটারে ফিরুন",
       "backToRoutersTitle": "রাউটারে ফিরুন",
@@ -1455,7 +1457,9 @@
         "empty": "কোন লক্ষ্য মডেল কনফিগার করা হয়নি।",
         "addTarget": "লক্ষ্য মডেল যোগ করুন",
         "passthroughLabel": "পাস-থ্রু (কাঁচা ফরওয়ার্ড)",
-        "passthroughNotRemovable": "পাস-থ্রু এন্ট্রি সরানো যাবে না"
+        "passthroughNotRemovable": "পাস-থ্রু এন্ট্রি সরানো যাবে না",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "ব্যতিক্রম",
@@ -1806,7 +1810,8 @@
         "label": "লেবেল",
         "provider": "প্রদানকারী",
         "endpoint": "শেষ পয়েন্ট",
-        "status": "অবস্থা"
+        "status": "অবস্থা",
+        "models": "Models"
       },
       "status": {
         "enabled": "সক্ষম",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "মডেল",
         "edit": "সম্পাদনা করুন",
-        "remove": "সরান"
+        "remove": "সরান",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "সংযোগ লোড করতে ব্যর্থ",
         "updateFailed": "সংযোগ আপডেট করতে ব্যর্থ",
         "createFailed": "সংযোগ তৈরি করতে ব্যর্থ"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2006,7 +2028,9 @@
         "cacheWritePerMillion": "ক্যাশ লেখা $/1M",
         "optional": "(opt.)",
         "contextWindow": "প্রসঙ্গ উইন্ডো",
-        "contextWindowHint": "(টোকেন, ঐচ্ছিক)"
+        "contextWindowHint": "(টোকেন, ঐচ্ছিক)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "উন্নত — মূল্য নির্ধারণ স্তর",
@@ -2050,7 +2074,8 @@
       "filters": {
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
-        "searchPlaceholder": "মডেল ফিল্টার..."
+        "searchPlaceholder": "মডেল ফিল্টার...",
+        "allStatuses": "All statuses"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",
@@ -2067,7 +2092,8 @@
         "output": "আউটপুট $/1M",
         "cache": "ক্যাশ $/1M",
         "context": "প্রসঙ্গ আকার",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "পরীক্ষা",
@@ -2139,6 +2165,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2307,7 +2361,8 @@
       "models": "মডেল",
       "registered": "নিবন্ধিত",
       "routers": "রাউটার",
-      "active": "সক্রিয়"
+      "active": "সক্রিয়",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "একটি ক্লায়েন্ট সংযোগ করুন",
@@ -2921,6 +2976,25 @@
         "weightedRandom": "ওজনযুক্ত র‍্যান্ডম",
         "argmaxHint": "সবসময় সর্বোচ্চ স্কোরের মডেল বেছে নেয়।",
         "weightedRandomHint": "স্কোর অনুযায়ী ওজনযুক্ত র‍্যান্ডম বাছাই: বেশি স্কোরের মডেল বেশি বার নির্বাচিত হয়।"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

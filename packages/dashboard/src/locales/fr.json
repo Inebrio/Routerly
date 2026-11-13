@@ -218,7 +218,8 @@
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques."
       },
-      "selectModel": "Sélectionner un modèle"
+      "selectModel": "Sélectionner un modèle",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Appliquer à",
@@ -1267,7 +1268,8 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Utilisation"
+        "logs": "Utilisation",
+        "test": "Test"
       },
       "backToRouters": "Retour aux routeurs",
       "backToRoutersTitle": "Retour aux routeurs",
@@ -1455,7 +1457,9 @@
         "empty": "Aucun modèle cible configuré.",
         "addTarget": "Ajouter un modèle cible",
         "passthroughLabel": "Transfert direct (retransmission brute)",
-        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée"
+        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Exceptions",
@@ -1806,7 +1810,8 @@
         "label": "Étiquette",
         "provider": "Fournisseur",
         "endpoint": "Point de terminaison",
-        "status": "Statut"
+        "status": "Statut",
+        "models": "Models"
       },
       "status": {
         "enabled": "Activé",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Modèles",
         "edit": "Modifier",
-        "remove": "Supprimer"
+        "remove": "Supprimer",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Impossible de charger la connexion",
         "updateFailed": "Impossible de mettre à jour la connexion",
         "createFailed": "Impossible de créer la connexion"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2006,7 +2028,9 @@
         "cacheWritePerMillion": "Écriture de cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Fenêtre de contexte",
-        "contextWindowHint": "(jetons, optionnel)"
+        "contextWindowHint": "(jetons, optionnel)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avancé - Niveaux de tarification",
@@ -2050,7 +2074,8 @@
       "filters": {
         "allProviders": "Tous les fournisseurs",
         "allConnections": "Toutes les connexions",
-        "searchPlaceholder": "Filtrer les modèles..."
+        "searchPlaceholder": "Filtrer les modèles...",
+        "allStatuses": "All statuses"
       },
       "discover": "Découvrir",
       "addModel": "Ajouter un modèle",
@@ -2067,7 +2092,8 @@
         "output": "Sortie $/1M",
         "cache": "Cache $/1M",
         "context": "Taille du contexte",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2139,6 +2165,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2307,7 +2361,8 @@
       "models": "Modèles",
       "registered": "enregistrés",
       "routers": "Routeurs",
-      "active": "actifs"
+      "active": "actifs",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Connecter un client",
@@ -2921,6 +2976,25 @@
         "weightedRandom": "Aléatoire pondéré",
         "argmaxHint": "Choisit toujours le modèle avec le meilleur score.",
         "weightedRandomHint": "Choisit au hasard, pondéré par le score : les modèles les mieux notés sont choisis plus souvent."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

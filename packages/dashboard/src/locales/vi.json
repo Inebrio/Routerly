@@ -218,7 +218,8 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác."
       },
-      "selectModel": "Chọn mô hình"
+      "selectModel": "Chọn mô hình",
+      "disabledBadge": "Disabled"
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -1267,7 +1268,8 @@
         "security": "Bảo mật",
         "token": "Token",
         "users": "Người dùng",
-        "logs": "Mức sử dụng"
+        "logs": "Mức sử dụng",
+        "test": "Test"
       },
       "backToRouters": "Quay lại bộ định tuyến",
       "backToRoutersTitle": "Quay lại bộ định tuyến",
@@ -1455,7 +1457,9 @@
         "empty": "Chưa cấu hình mô hình mục tiêu nào.",
         "addTarget": "Thêm mô hình mục tiêu",
         "passthroughLabel": "Chuyển tiếp trực tiếp (chuyển tiếp thô)",
-        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp"
+        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Ngoại lệ",
@@ -1806,7 +1810,8 @@
         "label": "Nhãn",
         "provider": "Nhà cung cấp",
         "endpoint": "Điểm cuối",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "models": "Models"
       },
       "status": {
         "enabled": "Được bật",
@@ -1815,7 +1820,20 @@
       "actions": {
         "models": "Mô hình",
         "edit": "Chỉnh sửa",
-        "remove": "Xóa"
+        "remove": "Xóa",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1877,10 @@
         "loadFailed": "Không thể tải kết nối",
         "updateFailed": "Không thể cập nhật kết nối",
         "createFailed": "Không thể tạo kết nối"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -2006,7 +2028,9 @@
         "cacheWritePerMillion": "Bộ nhớ cache ghi $/1M",
         "optional": "(tùy chọn)",
         "contextWindow": "Cửa sổ ngữ cảnh",
-        "contextWindowHint": "(token, tùy chọn)"
+        "contextWindowHint": "(token, tùy chọn)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Nâng cao - Tầng định giá",
@@ -2050,7 +2074,8 @@
       "filters": {
         "allProviders": "Tất cả nhà cung cấp",
         "allConnections": "Tất cả kết nối",
-        "searchPlaceholder": "Lọc mô hình…"
+        "searchPlaceholder": "Lọc mô hình…",
+        "allStatuses": "All statuses"
       },
       "discover": "Khám phá",
       "addModel": "Thêm mô hình",
@@ -2067,7 +2092,8 @@
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",
         "context": "Kích thước ngữ cảnh",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Thử",
@@ -2139,6 +2165,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2307,7 +2361,8 @@
       "models": "Mô hình",
       "registered": "đã được đăng ký",
       "routers": "Bộ định tuyến",
-      "active": "hoạt động"
+      "active": "hoạt động",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Kết nối khách hàng",
@@ -2921,6 +2976,25 @@
         "weightedRandom": "Ngẫu nhiên có trọng số",
         "argmaxHint": "Luôn chọn mô hình có điểm cao nhất.",
         "weightedRandomHint": "Chọn ngẫu nhiên theo trọng số điểm: mô hình có điểm cao hơn được chọn thường xuyên hơn."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
