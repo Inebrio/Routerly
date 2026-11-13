@@ -3247,9 +3247,9 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 GET /api/system/info
 ```
 
-No authentication required.
+No authentication required, but the response has two levels. Without a valid `Authorization: Bearer` (or with an invalid/expired one) only `{ "version", "channel" }` is returned — enough for the login page. With a valid session or API token the full payload below is returned.
 
-**Response:**
+**Response (authenticated):**
 ```json
 {
   "version": "0.2.0",
