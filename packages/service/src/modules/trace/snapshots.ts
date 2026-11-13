@@ -40,6 +40,8 @@ export const contentSnapshots: Processor<ProxyContext>[] = [
   { ...snapshot('trace.content.received', 'ingress', 100, 'content:received', 'request'), after: ['trace.ingress'] },
   snapshot('trace.content.preprocessed', 'request.preprocess', 1000, 'content:preprocessed', 'request'),
   snapshot('trace.content.to-provider', 'upstream.prepare', 1000, 'content:to-provider', 'request'),
+  // before pii.output (-10) and guardrail.response: the answer as received from the provider
+  snapshot('trace.content.from-provider', 'response.postprocess', -1000, 'content:from-provider', 'response'),
   snapshot('trace.content.postprocessed', 'response.postprocess', 1000, 'content:postprocessed', 'response'),
   snapshot('trace.content.returned', 'egress', -1000, 'content:returned', 'response'),
 ]

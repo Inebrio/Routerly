@@ -53,6 +53,23 @@ describe('content capture (ROUT-439)', () => {
     expect((t[0]!.content as any).messages).not.toBe(before)
   })
 
+  it('from-provider snapshot runs before post-processing and shows what the step changed (AC2, AC6)', async () => {
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, result: { kind: 'json', status: 200, body: { choices: [{ message: { content: 'contact dave@example.com' } }] } } })
+    await ingressOf(pipe).run(ctx)
+    const order = pipe.orderedFor('response.postprocess').filter((p) => p.id.startsWith('trace.content.')).map((p) => p.id)
+    expect(order).toEqual(['trace.content.from-provider', 'trace.content.postprocessed'])
+    const fromProvider = contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!
+    const post = contentSnapshots.find((p) => p.id === 'trace.content.postprocessed')!
+    await fromProvider.run(ctx)
+    ;(ctx.result as any).body.choices[0].message.content = 'contact [EMAIL]' // pii.output
+    await post.run(ctx)
+    const t = getTrace('t')!
+    expect(t.map((e) => e.message)).toEqual(['content:from-provider', 'content:postprocessed'])
+    expect(JSON.stringify(t[0]!.content)).toContain('dave@example.com')
+    expect(JSON.stringify(t[1]!.content)).not.toContain('dave@example.com')
+  })
+
   it('live capture (Playground): visible on the bus, absent from the persistable copy (AC7)', async () => {
     const { pipe } = await pipeline()
     const ctx = ctxOf({ req: { headers: { 'x-routerly-capture': 'live' } } })

@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
+
 ### Added
 
 - **Debug capture of prompt and response text per routing system.** Off by default; switched on per router, orchestrator, passthrough (`traceContent`) and per routing profile (routing/judge calls only). The trace now shows the text phase by phase (`content:received`, `content:preprocessed`, `content:to-provider`, `content:postprocessed`, `content:returned`) with the change each step made. New permissions `trace:capture` (enable, retention, delete) and `trace:read` (see the text) apply to API, dashboard and CLI; text is kept `traceContentRetentionHours` (default 24) and can be deleted on demand (`DELETE /api/traces/content`, `routerly report trace-content-delete`); enable/disable/view/delete are audited. The Playground captures live only (header `x-routerly-capture: live`), never stored (ROUT-439).
