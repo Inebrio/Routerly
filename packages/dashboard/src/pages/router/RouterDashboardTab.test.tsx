@@ -245,6 +245,30 @@ describe('RouterDashboardTab — what the optimizers removed', () => {
   });
 });
 
+describe('RouterDashboardTab — what the compactor did', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('shows the empty state when the key is absent (older service) or zero', async () => {
+    mockGetUsage.mockResolvedValue(makeStats());
+    renderTab();
+    await waitFor(() => expect(screen.getByText('What the compactor did')).toBeInTheDocument());
+    expect(screen.getByText('The compactor has not shrunk any request in this period.')).toBeInTheDocument();
+  });
+
+  it('shows calls, tokens saved and summary cost', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      savings: { ...makeStats().savings, compactor: { calls: 4, tokensSaved: 12345, summaryCostUsd: 0.0021 } },
+    }));
+    renderTab();
+    await waitFor(() => expect(screen.getByText('12,345')).toBeInTheDocument());
+    expect(screen.getByText('Calls compacted')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+  });
+});
+
 describe('RouterDashboardTab — without report:read', () => {
   it('does not call getUsage and shows the no-permission message', async () => {
     mockCan.mockImplementation((p: string) => p !== 'report:read');
