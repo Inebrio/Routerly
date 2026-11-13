@@ -24,19 +24,27 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 ## How Routing Works
 
 1. The Router's configured models are loaded as the candidate set.
-2. Policies run in the order they appear in the routing configuration.
-3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest combined score is selected.
+2. Policies run in parallel. The position of a policy in the list sets only its weight (see [Policy weights, abstention and ties](#policy-weights-abstention-and-ties)).
+3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest weighted mean score is selected; ties are broken at random.
 4. If no model passes all filters, Routerly returns a `503` error with a descriptive message.
 
-### Positional Scoring
+### Policy weights, abstention and ties
 
-Each model's position in the routing list contributes a base score:
+The order of the **policies** matters; the order of the **models** does not.
+
+Policies run in parallel, not one after another. Each enabled policy gives every candidate model a score. The position of the policy in the list only sets its weight:
 
 ```
-weight = total_models - index
+weight = total_policies - index
 ```
 
-So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order even when no other scoring policies are active.
+With three policies the weights are 3, 2, 1. The final score of a model is the weighted mean of the policy scores.
+
+- **Abstention:** a policy that gives every model the same score (difference below 0.0001) has no signal. It abstains and does not enter the mean.
+- **Ties:** models whose final scores differ by less than 0.0001 are tied, and the winner is picked at random (weighted by score). If every policy abstains, the pick is uniformly random.
+- **No "first in the list" preference:** the position of a model in the Router's model list gives no advantage. A primary model "at the top" gets a random share of traffic unless a policy prefers it.
+
+To get a deterministic primary model, add a policy that discriminates: [`model-preference`](#model-preference) (explicit primary), [`cheapest`](#cheapest) or [`performance`](#performance).
 
 ### Ranking algorithm
 
@@ -410,4 +418,4 @@ Models:
   2. gpt-5-nano       (no vision)
 ```
 
-Text-only requests → both are candidates → positional scoring picks `gpt-4.1`. Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
+Text-only requests → both are candidates → both score the same, so the pick between them is random (add a `model-preference` policy to always get `gpt-4.1`). Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
