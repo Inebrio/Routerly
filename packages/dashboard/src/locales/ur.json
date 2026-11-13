@@ -1426,6 +1426,7 @@
         "advancedSettings": "اعلیٰ سیٹنگز",
         "ttftTimeout": "TTFT ٹائم آؤٹ (ms)",
         "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ کل ردعمل کی مدت محدود نہیں۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
+        "ttftTimeoutLocalWarning": "Local model: a cold start can exceed this timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "مواد کا نشان",
         "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ وہ استعمال ریکارڈ کے ساتھ ذخیرہ ہوتے ہیں اور کوئی بھی رپورٹ پڑھ سکتا ہے۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",

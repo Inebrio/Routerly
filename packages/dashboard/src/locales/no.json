@@ -1426,6 +1426,7 @@
         "advancedSettings": "Avanserte innstillinger",
         "ttftTimeout": "TTFT tidsavbrudd (ms)",
         "ttftTimeoutHint": "Hvis en modell ikke sender den første svarbyten innen denne tiden, avbryter Routerly den og prøver neste kandidat. Begrenser ikke total responsvarighet. Sett det til 0 for å vente så lenge leverandøren tar.",
+        "ttftTimeoutLocalWarning": "Local model: a cold start can exceed this timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Sporinnhold",
         "traceContentHint": "Spor registrerer alltid metadata (modeller, poengsum, tokens, kostnad, latens). Slå dette på for å også registrere meldingene som sendes og svarene som mottas. De er lagret med brukerposten og synlig for alle som kan lese rapporter.",
         "capturePromptsAndAnswers": "Fang meldinger og svar",

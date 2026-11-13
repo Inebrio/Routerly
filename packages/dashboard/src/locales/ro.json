@@ -1426,6 +1426,7 @@
         "advancedSettings": "Setări avansate",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Nu limitează durata răspunsului total. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutLocalWarning": "Local model: a cold start can exceed this timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Trasare conținut",
         "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și vizibile oricui poate citi rapoarte.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",

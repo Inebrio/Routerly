@@ -1426,6 +1426,7 @@
         "advancedSettings": "Mipangilio ya zamani",
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
+        "ttftTimeoutLocalWarning": "Local model: a cold start can exceed this timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Kuchukuza maudhui",
         "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Husambaza na kukamatia matumizi na kuonekana kwa kila mtu anaweza kusoma ripoti.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",

@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -18,6 +18,12 @@ type OrchestratorCandidateWire = { routerId: string; name: string };
 // ─── Helper: TTFT timeout display ────────────────────────────────────────────
 
 /** 0 means "wait as long as the provider takes", which reads better than "0s". */
+function localTimeoutWarning(timeoutMs: number | undefined, models: RouterModelRef[] | undefined): string | null {
+  return slowProviderTimeoutWarning(timeoutMs, (models ?? []).map(m => m.modelId))
+    ? `Warning: local model with a low timeout; a cold start can fail with "Upstream provider error". Recommended: --timeout ${RECOMMENDED_LOCAL_TIMEOUT_MS} or more.`
+    : null;
+}
+
 function formatTimeout(timeoutMs?: number): string {
   if (timeoutMs === 0) return 'off';
   return `${(timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) / 1000}s`;
@@ -1647,6 +1653,8 @@ Examples:
           console.log(chalk.gray(`  Slug:    `) + router.slug);
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
+        const slowWarn = localTimeoutWarning(router.timeoutMs, router.models);
+        if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -1902,6 +1910,8 @@ Units:    second | minute | hour | day | week | month
           ...(candidates !== undefined ? { candidates } : {}),
         });
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
+        if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(err.message));

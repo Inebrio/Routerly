@@ -1426,6 +1426,7 @@
         "advancedSettings": "הגדרות מתקדמות",
         "ttftTimeout": "זמן פסק (TTFT) (מ״ש)",
         "ttftTimeoutHint": "אם מודל לא שולח את בייט התגובה הראשון בפרק זמן זה, Routerly מבטל אותו ומנסה את המועמד הבא. לא מגביל את משך התגובה הכולל. הגדר ל-0 להמתין כל זמן שהספק דורש.",
+        "ttftTimeoutLocalWarning": "Local model: a cold start can exceed this timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "תוכן עקבה",
         "traceContentHint": "עקבות תמיד רושמות מטא-דאטה (מודלים, ניקודים, טוקנים, עלות, זמן תגובה). הפעל זאת כדי לרשום גם את הפרומפטים שנשלחו והתשובות שהתקבלו. הם נשמרים עם רשומת השימוש וגלויים לכל מי שיכול לקרוא דוחות.",
         "capturePromptsAndAnswers": "לכוד פרומפטים ותשובות",

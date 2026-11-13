@@ -735,6 +735,17 @@ export interface PlaygroundPreset {
  *  answering within two seconds is better replaced by the next candidate. */
 export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
 
+/** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+/** Timeout suggested to routers that include a local provider. */
+export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
+
+/** True when a TTFT timeout (0 = off) is low and the router has a model on a local provider. Model ids are `provider/model`. */
+export function slowProviderTimeoutWarning(timeoutMs: number | undefined, modelIds: string[]): boolean {
+  const t = timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS;
+  return t > 0 && t < 10000 && modelIds.some(id => LOCAL_SLOW_PROVIDERS.includes(id.split('/')[0] ?? ''));
+}
+
 /** A passthrough router rule: requests whose body `model` matches go to one of the router's own models. */
 export interface PassthroughException {
   /** Matched against the request body's `model`. Exact, case-sensitive; `*` = any sequence (incl. empty). */

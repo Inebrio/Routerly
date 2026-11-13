@@ -10,7 +10,7 @@ import { SearchableSelect } from '../../components/SearchableSelect';
 import { CopyBlock } from '../../components/CopyBlock';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { AUTO_MODEL, PLACEHOLDER_TOKEN } from '../connectShared';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -361,6 +361,11 @@ message = client.messages.create(
                   min={0}
                   step={100}
                 />
+                {slowProviderTimeoutWarning(parseInt(form.timeoutMs), (router?.models ?? []).map(m => m.modelId)) && (
+                  <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">
