@@ -3,8 +3,8 @@ import { SELECTOR_TYPES, type RoutingProfile } from '@routerly/shared'
 import { BUILTIN_PROFILES, LEGACY_BUILTIN_PROFILES, DEFAULT_PROFILE_ID, getBuiltin, listBuiltins } from './presets.js'
 
 const ROUTING_IDS = ['auto', 'cheap', 'fast', 'coding']
-const OPTIMIZER_IDS = ['optimizer-safe', 'optimizer-balanced', 'optimizer-aggressive', 'optimizer-none']
-const SECURITY_IDS = ['security-none']
+const OPTIMIZER_IDS = ['optimizer-safe', 'optimizer-balanced', 'optimizer-aggressive']
+const SECURITY_IDS: string[] = []
 const EXPECTED_IDS = [...ROUTING_IDS, ...OPTIMIZER_IDS, ...SECURITY_IDS]
 
 const routing = (id: string): RoutingProfile => getBuiltin(id) as RoutingProfile
@@ -139,19 +139,15 @@ describe('BUILTIN_PROFILES', () => {
     expect(aggressive.slice(0, balanced.length)).toEqual(balanced)
   })
 
-  it('ships an explicit no-optimizer preset with zero steps', () => {
-    const none = getBuiltin('optimizer-none') as { optimizers: { steps: unknown[] } }
-    expect(none.optimizers.steps).toEqual([])
+  it('keeps optimizer-safe as default and ships no "none" presets', () => {
     expect(DEFAULT_PROFILE_ID.optimizer).toBe('optimizer-safe')
+    expect(getBuiltin('optimizer-none')).toBeUndefined()
   })
 
-  // Guardrails and PII rewrite the request, so the only security preset is the
-  // no-op one: no router inherits rules from a preset it never chose.
-  it('ships only the security-none preset, which applies nothing', () => {
-    expect(listBuiltins('security').map(p => p.id)).toEqual(['security-none'])
-    expect(getBuiltin('security-none')).toMatchObject({ guardrails: { rules: [] }, pii: { policies: [] } })
-    expect(getBuiltin('security-standard')).toBeUndefined()
-    expect(getBuiltin('security-strict')).toBeUndefined()
+  // Guardrails and PII rewrite the request: every security profile is user-written.
+  it('ships no security presets', () => {
+    expect(listBuiltins('security')).toEqual([])
+    for (const id of ['security-none', 'security-standard', 'security-strict']) expect(getBuiltin(id)).toBeUndefined()
   })
 })
 

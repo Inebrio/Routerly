@@ -117,36 +117,14 @@ const OPTIMIZER_PRESETS = Object.freeze([
     },
     builtin: true,
   }),
-  // Explicit "run no optimizer". Last, so the dashboard default stays optimizer-safe.
-  Object.freeze({
-    id: 'optimizer-none',
-    kind: 'optimizer',
-    version: 1,
-    label: 'None',
-    optimizers: { steps: [] },
-    builtin: true,
-  }),
 ]) as readonly OptimizerProfile[];
 
 /**
- * The only security preset is "None": it applies no guardrail and no PII policy,
- * so it never rewrites a request. Guardrails and PII policies do rewrite the
- * request, and what a request may be rewritten into is never a default someone
- * inherits without asking for it: every other security profile is written by
- * the user. "None" exists so Profile mode can mean "nothing" without falling
- * back to the router's stored Custom rules.
+ * No security presets: guardrails and PII policies rewrite the request, so every
+ * security profile is written by the user. "No security" is a router with no
+ * security profile selected.
  */
-const SECURITY_PRESETS = Object.freeze([
-  Object.freeze({
-    id: 'security-none',
-    kind: 'security',
-    version: 1,
-    label: 'None',
-    guardrails: { rules: [] },
-    pii: { policies: [] },
-    builtin: true,
-  }),
-]) as readonly SecurityProfile[];
+const SECURITY_PRESETS = Object.freeze([]) as readonly SecurityProfile[];
 
 export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
   ...ROUTING_PRESETS,

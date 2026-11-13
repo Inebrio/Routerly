@@ -20,7 +20,7 @@ import { readConfig, writeConfig } from '../../config/loader.js';
  * policies, selector and fallback strategy, so routing is unchanged. Any other
  * retired preset id is left alone and stays resolvable as a legacy built-in.
  *
- * The two security presets are the exception: they were deleted outright, not
+ * `optimizer-none` and `security-none` are deleted too: see below. The two older security presets are the exception: they were deleted outright, not
  * retired, so a router still pointing at one has the dangling id stripped. The
  * router then runs with no guardrails and no PII policy, which is what "no
  * security profile" has always meant everywhere else.
@@ -50,6 +50,19 @@ export async function migrateProfiles(): Promise<number> {
       changed++;
       const { securityProfileId: _gone, ...rest } = next;
       next = rest;
+    }
+
+    // The "none" presets ignored the router's stored Custom config. Dropping the
+    // id alone would let that config apply, so it is emptied to keep behaviour.
+    if (next.optimizerProfileId === 'optimizer-none') {
+      changed++;
+      const { optimizerProfileId: _gone, ...rest } = next;
+      next = { ...rest, optimizers: { steps: [] } };
+    }
+    if (next.securityProfileId === 'security-none') {
+      changed++;
+      const { securityProfileId: _gone, ...rest } = next;
+      next = { ...rest, guardrails: { rules: [] }, pii: { policies: [] } };
     }
 
     const legacyId = next.profileId;

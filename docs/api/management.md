@@ -573,12 +573,13 @@ unit. Its `kind` decides which fields it carries:
 Every profile also has `id`, `kind`, `label`, `version`, `builtin` and, when it
 was produced by [Clone Profile](#clone-profile), `baseId`.
 
-Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
-`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-`optimizer-none`, which runs no optimizer step; `security-none`). The only security
-preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
-any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
-so every other security profile is user-created. A router either keeps its own inline
+Routerly ships read-only built-ins for routing (`auto`, `cheap`, `fast`, `coding`)
+and optimizer (`optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`). There
+are no security presets: guardrails and PII policies rewrite the request, so every
+security profile is user-created. "None" is not a profile: a router with no profile of
+a kind runs its own inline configuration (empty by default). The former
+`optimizer-none` and `security-none` presets were removed; routers that used them
+were migrated at startup to no profile with an empty inline configuration. A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.

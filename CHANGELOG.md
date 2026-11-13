@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Removed
+
+- **`optimizer-none` and `security-none` profiles.** "None" is now simply no profile selected (Custom mode). At startup, routers bound to either preset are migrated to no profile with an empty inline configuration (no optimizer steps; no guardrails, no PII policies), so runtime behaviour is unchanged; stored Custom steps/rules that the presets used to ignore are discarded. The Profiles page, `GET /api/profiles` and `routerly profiles` no longer list them (ROUT-779).
+
 ### Added
 
 - **Compactor.** A router (kind `router`) can fit the request into the context window of the model of each attempt, after routing. Modes `never`, `if-needed`, `over-threshold` and `always`, a target percent of the window (default 80), and an ordered list of policies (`clear-tool-results`, `condense`, `truncate-oldest`) limited to the allowed loss classes (`lossless` and `recoverable` by default, `lossy` opt-in). Each attempt starts from the original request, and Anthropic thinking blocks are removed when the messages change. The request trace gains `compactor:check` and `compactor:step`, and the usage record a `compactor` object. The `llm-summary` policy (lossy, opt-in) replaces the oldest turns with a summary written by the router's `summaryModelId`: the call is its own usage record (`callType: "compaction"`, with cost), never compacted itself, subject to the budgets, cached per conversation (a cache hit costs 0 and writes no record) and fails open to the next policy (ROUT-756). Configure it with the new `compactor` field on `POST /api/routers` and `PUT /api/routers/:id` (needs `router:write` and `optimizers:manage`, `null` clears it, an absent field keeps the stored one), with `routerly router compactor show|set|clear`, or in the new Router > Compactor tab (ROUT-729).

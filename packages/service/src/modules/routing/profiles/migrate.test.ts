@@ -62,6 +62,29 @@ describe('migrateProfiles', () => {
     expect(store.routers[0]).not.toHaveProperty('securityProfileId')
   })
 
+  it('optimizer-none becomes no profile with empty steps, dropping ignored Custom steps', async () => {
+    const { migrateProfiles } = await import('./migrate.js')
+    store.routers = [router({ optimizerProfileId: 'optimizer-none', optimizers: { steps: [{ id: 'rtk', enabled: true }] } })]
+
+    expect(await migrateProfiles()).toBe(1)
+    expect(store.routers[0]).not.toHaveProperty('optimizerProfileId')
+    expect(store.routers[0]).toMatchObject({ optimizers: { steps: [] } })
+    expect(await migrateProfiles()).toBe(0)
+  })
+
+  it('security-none becomes no profile with empty guardrails and PII', async () => {
+    const { migrateProfiles } = await import('./migrate.js')
+    store.routers = [router({
+      securityProfileId: 'security-none',
+      guardrails: { rules: [{ id: 'r1', type: 'regex', pattern: 's', enabled: true }] } as never,
+      pii: { policies: [{ target: 'request', entities: ['EMAIL'] }] } as never,
+    })]
+
+    expect(await migrateProfiles()).toBe(1)
+    expect(store.routers[0]).not.toHaveProperty('securityProfileId')
+    expect(store.routers[0]).toMatchObject({ guardrails: { rules: [] }, pii: { policies: [] } })
+  })
+
   it('leaves a user-written security profile bound', async () => {
     const { migrateProfiles } = await import('./migrate.js')
     store.routers = [router({ securityProfileId: 's1' })]
