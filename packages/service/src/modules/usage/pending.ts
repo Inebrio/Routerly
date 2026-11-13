@@ -53,6 +53,14 @@ export async function flushTrace(traceId: string): Promise<void> {
   await appendUsageRecords(records)
 }
 
+/**
+ * Records accounted but not yet written. Budget and quota reads add them, so a
+ * call is counted as soon as it ends and not only when its trace closes.
+ */
+export function pendingRecords(): UsageRecord[] {
+  return [...pending.values()].flat()
+}
+
 /** Test seam: drops everything still waiting. */
 export function resetPendingUsage(): void {
   for (const timer of timers.values()) clearTimeout(timer)
