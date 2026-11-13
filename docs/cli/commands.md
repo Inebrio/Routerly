@@ -431,7 +431,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
-| `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` |
+| `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` (`add` only) |
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
@@ -460,7 +460,7 @@ routerly model add --id gpt-4o-mini --provider openai --connection conn-abc123
 routerly model edit <id> [field options]
 ```
 
-Same field options as `add`, except `--connection` (rebinding a model to a
+Same field options as `add`, except `--connection` and the `--daily-budget` / `--monthly-budget` shorthands (use `--limits-json` to change limits) (rebinding a model to a
 different preconfigured connection is not available from the CLI; use the
 dashboard model form, or the API's `PUT /api/models/:id` with a
 `connectionId` body field). Only specified fields are updated.

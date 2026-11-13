@@ -74,7 +74,7 @@ Common error codes:
 | `403` | `forbidden` | Valid token but insufficient permissions |
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
-| `503` | `budget_exceeded` | Request blocked by a budget limit |
+| `429` | `insufficient_quota` | Request blocked by a budget limit (provider-shaped body on the proxy lanes) |
 | `503` | `no_model_available` | All routing candidates filtered out |
 
 ---

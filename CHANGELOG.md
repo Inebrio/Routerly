@@ -29,6 +29,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
+- **Docs: budgets and limits match 0.6.0.** Budget exhaustion is documented as HTTP 429 (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) instead of 503 `budget_exceeded`; `model edit` examples use `--limits-json` (the `--daily/--monthly-budget` shorthands exist on `model add` only); `roles.json` lists the real permission names (ROUT-595).
 - **Anthropic JSON mode.** `response_format: {type: "json_object"}` on `anthropic` and `anthropic-oauth` models is no longer ignored: the request gets a system instruction asking for a bare JSON object, and when the model still wraps its whole reply in a single markdown code fence (chat and streaming) Routerly removes that fence. This is the only reply change and applies only when the client asked for `json_object` (ROUT-728).
 - **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
 - **Service crash under concurrent requests.** Usage writes are now serialized in-process and a failed usage write is logged instead of propagating, so an `ELOCKED` on `usage.ndjson` can no longer terminate the service or fail a request (ROUT-737).

@@ -374,7 +374,7 @@ routerly router model list "My App"
 routerly router model remove "My App" gpt-5-mini
 ```
 
-Budgets are not set here: they live on the model (`routerly model edit <id> --monthly-budget`) or on a Router token. See [Budgets and Limits](./budgets-and-limits.md).
+Budgets are not set here: they live on the model (`routerly model edit <id> --limits-json`) or on a Router token. See [Budgets and Limits](./budgets-and-limits.md).
 
 ---
 
