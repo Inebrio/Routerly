@@ -10832,9 +10832,8 @@ describe('PUT /api/settings — usageRetention', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
-    expect(mockWriteConfig).toHaveBeenCalledWith('settings', expect.objectContaining({
-      usageRetention: {},
-    }))
+    const written = mockWriteConfig.mock.calls.find((c: unknown[]) => c[0] === 'settings')![1] as Record<string, unknown>
+    expect('usageRetention' in written).toBe(false)
   })
 
   it.each([

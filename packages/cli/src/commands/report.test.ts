@@ -297,6 +297,12 @@ describe('report calls', () => {
     expect(out.join('\n')).toMatch(/gpt-4o/);
   });
 
+  it('outputs valid JSON with --json', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    const { out } = await run('calls', '--json');
+    expect(Array.isArray(JSON.parse(out.join('\n')))).toBe(true);
+  });
+
   it('shows - for records without a cost', async () => {
     mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], cost: null }] });
     const { out, err } = await run('calls');

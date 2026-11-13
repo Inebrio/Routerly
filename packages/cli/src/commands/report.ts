@@ -324,7 +324,8 @@ Examples:
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
-    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string }) => {
+    .option('--json', 'Output as JSON')
+    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: 'all' });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -334,6 +335,7 @@ Examples:
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
+        if (opts.json) { console.log(JSON.stringify(limited, null, 2)); return; }
 
         const table = new Table({
           head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Outcome'].map(h => chalk.cyan(h)),
