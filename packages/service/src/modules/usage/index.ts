@@ -47,6 +47,7 @@ export const usageModule: RouterlyModule = defineModule({
         // Completion / stream / messages / passthrough usage is self-tracked upstream, do not re-record.
         const blockedBy = ctx.blockedBy
         if (!blockedBy) return
+        const isBudget = blockedBy === 'budget' // limit rejection, not a guardrail rule
         // usage attribution: still account for disabled-connection models
         const models = await listEffectiveModelsIncludingDisabled()
         const firstModelId = ctx.router.models?.[0]?.modelId
@@ -59,9 +60,9 @@ export const usageModule: RouterlyModule = defineModule({
           outputTokens: 0,
           latencyMs: 0,
           outcome: 'blocked',
-          callType: 'guardrail',
+          callType: isBudget ? 'chat' : 'guardrail',
           traceId: ctx.traceId,
-          guardrailTriggered: blockedBy,
+          ...(isBudget ? {} : { guardrailTriggered: blockedBy }),
           blockedBy,
           ...(ctx.token ? { tokenId: ctx.token.id } : {}),
         }).catch(() => {})
