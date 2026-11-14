@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
