@@ -1,5 +1,6 @@
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
-import { getProviderDescriptor, type CompatProfile } from '../descriptor.js';
+import { compatProfileFor, type CompatProfile } from '../descriptor.js';
+import { restoreReasoning } from './reasoning-replay.js';
 
 /** Maps whose keys are user-chosen names, not schema keywords. */
 const NAME_MAPS = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas']);
@@ -34,8 +35,9 @@ function sanitizeTools(tools: unknown, keywords: readonly string[]): unknown {
 }
 
 /**
- * Applies a provider's compat profile to an OpenAI-shaped request. Pure: the input is not
- * mutated and, when the profile asks for nothing that applies, the same object comes back.
+ * Applies a provider's compat profile to an OpenAI-shaped request. The input is not mutated and,
+ * when the profile asks for nothing that applies, the same object comes back. The one outside input
+ * is the reasoning store (reasoning-replay.ts), read to restore `reasoningPassback.field`.
  * Every transformation is data in the profile; default is a verbatim forward.
  */
 export function normalizeRequest(request: ChatCompletionRequest, profile: CompatProfile | undefined): ChatCompletionRequest {
@@ -49,9 +51,14 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
   }
 
   const pb = profile.reasoningPassback;
-  if (pb && Array.isArray(r.tools) && r.tools.length
+  if (pb) {
+    // Restore first (works with or without tools); only what is still missing triggers the fallback.
+    const restored = restoreReasoning(out.messages, pb.field);
+    if (restored !== out.messages) set({ messages: restored });
+  }
+  if (pb?.disableWith && Array.isArray(r.tools) && r.tools.length
     && !pb.clientFields.some(f => r[f] !== undefined)
-    && request.messages.some((m: any) => m.role === 'assistant' && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
+    && out.messages.some((m: any) => m.role === 'assistant' && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
     set(pb.disableWith);
   }
 
@@ -63,5 +70,5 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
 
 /** Normalizes for the provider of `model`. Unknown provider → verbatim. */
 export function normalizeForModel(request: ChatCompletionRequest, model: ModelConfig): ChatCompletionRequest {
-  return normalizeRequest(request, getProviderDescriptor(model.provider)?.compat);
+  return normalizeRequest(request, compatProfileFor(model));
 }

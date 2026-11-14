@@ -10,10 +10,11 @@ export interface CompatProfile {
   /** JSON Schema keywords the provider rejects in tool `parameters`; removed before sending. */
   schemaDropKeywords?: string[];
   /**
-   * The provider rejects tool turns whose assistant history lacks `field` (reasoning that must be
-   * passed back). When the client chose no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
+   * The provider wants the previous assistant turn's reasoning back in `field` (ROUT-704): it is restored
+   * from what the gateway remembered. If it is still missing and the provider rejects that (`disableWith`
+   * set), and the client chose no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
    */
-  reasoningPassback?: { field: string; clientFields: string[]; disableWith: Record<string, unknown> };
+  reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
   /** Top-level request params the provider rejects. */
   dropParams?: string[];
 }
@@ -314,6 +315,15 @@ providerDescriptorRegistry.contribute({
 
 export function getProviderDescriptor(id: ProviderId): ProviderDescriptor | undefined {
   return providerDescriptorRegistry.get(id);
+}
+
+/** Compat profile of the model's provider; a custom endpoint on deepseek.com gets DeepSeek's. */
+export function compatProfileFor(model: { provider: ProviderId; endpoint?: string | undefined }): CompatProfile | undefined {
+  const own = providerDescriptorRegistry.get(model.provider)?.compat;
+  if (own || model.provider !== 'custom') return own;
+  try {
+    return new URL(model.endpoint ?? '').hostname.endsWith('deepseek.com') ? providerDescriptorRegistry.get('deepseek')?.compat : undefined;
+  } catch { return undefined; }
 }
 
 export function isKnownProvider(id: ProviderId): boolean {
