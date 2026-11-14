@@ -25,6 +25,7 @@
       "routers": "Bộ định tuyến",
       "experiments": "Thí nghiệm",
       "usage": "Mức sử dụng",
+      "timeline": "Timeline",
       "playground": "Sân chơi",
       "settings": "Cài đặt",
       "connectApp": "Kết nối ứng dụng",
@@ -420,7 +421,21 @@
       "encoding": "mã hóa",
       "frames": "khung",
       "bytes": "byte",
-      "policiesFailed": "Policies failed and were left out of the ranking"
+      "policiesFailed": "Policies failed and were left out of the ranking",
+      "rankingAlgorithm": "Ranking algorithm",
+      "orchestratorRecap": "ORCHESTRATOR RANKING"
+    },
+    "rankingAlgorithm": {
+      "title": "Ranking algorithm",
+      "hint": "How the policy results are turned into the order in which models are tried.",
+      "fromProfile": "from profile",
+      "options": {
+        "default": {
+          "label": "Default",
+          "description": "Weighted mean of the policy scores, best score first.",
+          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+        }
+      }
     }
   },
   "profile": {
@@ -432,6 +447,7 @@
       "profile": "Hồ sơ",
       "notifications": "Thông báo",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Tùy chỉnh"
     },
     "notifications": {
@@ -615,6 +631,54 @@
         "errors": {
           "createFailed": "Không thể tạo token",
           "copyFailed": "Sao chép không thành công, chọn và sao chép token thủ công."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1203,7 +1267,7 @@
         "security": "Bảo mật",
         "token": "Token",
         "users": "Người dùng",
-        "logs": "Nhật ký"
+        "logs": "Mức sử dụng"
       },
       "backToRouters": "Quay lại bộ định tuyến",
       "backToRoutersTitle": "Quay lại bộ định tuyến",
@@ -1392,6 +1456,22 @@
         "addTarget": "Thêm mô hình mục tiêu",
         "passthroughLabel": "Chuyển tiếp trực tiếp (chuyển tiếp thô)",
         "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp"
+      },
+      "exceptions": {
+        "title": "Ngoại lệ",
+        "description": "Yêu cầu có mô hình khớp một quy tắc sẽ được gửi đến mô hình đã chọn thay vì chuyển tiếp nguyên trạng. Khớp đầu tiên được áp dụng. Dùng * làm ký tự đại diện. Chỉ áp dụng cho yêu cầu xác thực bằng token.",
+        "empty": "Không có ngoại lệ: mọi yêu cầu được chuyển tiếp nguyên trạng.",
+        "noRealModels": "Hãy thêm một mô hình vào router này trước: ngoại lệ chỉ có thể trỏ đến mô hình của router.",
+        "add": "Thêm ngoại lệ",
+        "match": "Mẫu tên mô hình",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Mô hình đích",
+        "remove": "Xóa ngoại lệ",
+        "errors": {
+          "matchRequired": "Mỗi ngoại lệ cần một mẫu.",
+          "duplicateMatch": "Trùng khớp \"{{match}}\".",
+          "targetMissing": "Đích của ngoại lệ \"{{match}}\" không phải là mô hình của router này."
+        }
       }
     },
     "optimizer": {
@@ -1506,6 +1586,10 @@
         "perModelLimitsHint": "Ghi đè các giới hạn toàn cộng và bộ định tuyến cho yêu cầu sử dụng token này.",
         "noTargetModels": "Thêm mô hình mục tiêu trong tab Định tuyến trước tiên.",
         "noOverride": "không ghi đè",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Không có giới hạn",
         "noLimitsSet": "Không có giới hạn được đặt - kế thừa từ cha mẹ. Thêm giới hạn bên dưới để ghi đè.",
         "metric": "Số liệu",
@@ -1828,7 +1912,8 @@
       "badges": {
         "configured": "Được cấu hình",
         "embedding": "nhúng",
-        "runsLocally": "Chạy cục bộ"
+        "runsLocally": "Chạy cục bộ",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Trước",
@@ -1904,7 +1989,9 @@
         "title": "Khả năng",
         "description": "Chỉ định loại và khả năng của mô hình này.",
         "embeddingModel": "Mô hình nhúng",
-        "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)"
+        "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",
@@ -1975,13 +2062,15 @@
         "input": "Đầu vào $/1M",
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",
-        "context": "Kích thước ngữ cảnh"
+        "context": "Kích thước ngữ cảnh",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Thử",
         "clone": "Sao chép",
         "edit": "Chỉnh sửa",
-        "remove": "Xóa"
+        "remove": "Xóa",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Trước",
@@ -2037,6 +2126,15 @@
           "cooldown": "thời gian hạ nhiệt {{time}}",
           "lockout": "khóa {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2369,7 +2467,8 @@
         "outputTokens": "Token đầu ra",
         "costPer1k": "Chi phí / 1K",
         "cost": "Chi phí (USD)",
-        "bestCostPerformance": "Hiệu suất chi phí tốt nhất"
+        "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
+        "deleted": "deleted"
       },
       "showMoreModels": "Hiển thị {{count}} mô hình khác",
       "showMoreModels_other": "Hiển thị {{count}} mô hình khác",
@@ -2435,12 +2534,86 @@
         "piiRedacted": "PII bị làm mờ",
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Định tuyến bởi"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",
       "eventCount_other": "{{count}} sự kiện",
-      "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ."
+      "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
+      "routedByException": "Ngoại lệ Passthrough"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -2737,6 +2910,13 @@
         "notFound": "Không tìm thấy hồ sơ.",
         "loadFailed": "Không thể tải hồ sơ",
         "saveFailed": "Không thể lưu hồ sơ"
+      },
+      "selector": {
+        "label": "Bộ chọn",
+        "argmax": "Điểm cao nhất (argmax)",
+        "weightedRandom": "Ngẫu nhiên có trọng số",
+        "argmaxHint": "Luôn chọn mô hình có điểm cao nhất.",
+        "weightedRandomHint": "Chọn ngẫu nhiên theo trọng số điểm: mô hình có điểm cao hơn được chọn thường xuyên hơn."
       }
     }
   },
@@ -2813,6 +2993,57 @@
       "modelDescription": "cho phép Routerly chọn. Bất kỳ ID mô hình nào từ",
       "modelsLink": "Mô hình",
       "worksToo": "trang cũng hoạt động."
+    }
+  },
+  "callConfig": {
+    "title": "Call configuration",
+    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
+    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
+    "enable": "Enable call configuration",
+    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
+    "fromProfile": "From profile",
+    "tierColumn": "Complexity",
+    "unset": "Unset",
+    "clientPolicy": "If the client already sets it",
+    "keep": "Keep client value",
+    "override": "Override with router value",
+    "mediumFromTokens": "Medium from (input tokens)",
+    "highFromTokens": "High from (input tokens)",
+    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
+    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
+    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
+    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "tier": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "setting": {
+      "effort": "Effort",
+      "maxOutputTokens": "Max output tokens",
+      "verbosity": "Verbosity"
+    },
+    "reason": {
+      "client_kept": "client value kept",
+      "unsupported": "not supported by the model",
+      "invalid": "invalid value"
+    },
+    "trace": {
+      "title": "CALL CONFIGURATION",
+      "tier": "tier",
+      "source": {
+        "router": "router",
+        "profile": "profile"
+      },
+      "inputTokens": "Input tokens (est.)",
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
+      "none": "no settings",
+      "yes": "yes",
+      "no": "no"
     }
   }
 }

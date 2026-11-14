@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
@@ -24,7 +24,12 @@ vi.mock('../AuthContext', () => ({
 // The three config editors are covered by their own tests; here they only need
 // to prove the right one is mounted for the selected kind.
 vi.mock('../components/RoutingPoliciesEditor', () => ({
-  RoutingPoliciesEditor: () => <div data-testid="routing-editor" />,
+  RoutingPoliciesEditor: ({ rankingAlgorithm, onRankingAlgorithmChange }: { rankingAlgorithm?: string; onRankingAlgorithmChange?: (v: string) => void }) => (
+    <div data-testid="routing-editor">
+      <span data-testid="ranking">{rankingAlgorithm}</span>
+      <button type="button" onClick={() => onRankingAlgorithmChange?.('alt')}>pick-alt</button>
+    </div>
+  ),
   mkPolicyId: () => 'pid',
 }));
 vi.mock('../components/OptimizerStepsEditor', () => ({
@@ -78,7 +83,7 @@ const routingProfile = {
 const customRouting = {
   id: 'mine', kind: 'routing', version: 1, label: 'Mine', builtin: false,
   policies: [{ type: 'health', enabled: true }],
-  selector: 'cheapest', fallbackStrategy: 'abort',
+  selector: 'weighted-random', fallbackStrategy: 'abort',
 };
 const optimizerProfile = {
   id: 'opt', kind: 'optimizer', version: 1, label: 'Opt', builtin: false,
@@ -141,11 +146,12 @@ describe('ProfileFormPage — create', () => {
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
   });
 
-  it('creates a routing profile on the engine defaults, with no selector knobs on screen', async () => {
+  it('creates a routing profile on the engine defaults, selector shown as argmax', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
-    expect(screen.queryByLabelText('Selector')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Selector')).toHaveValue('argmax');
+    expect(screen.getByText(/always picks the model with the highest score/i)).toBeInTheDocument();
     expect(screen.queryByLabelText('Fallback strategy')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Label'), 'My Routing');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
@@ -222,7 +228,7 @@ describe('ProfileFormPage — edit', () => {
     await user.type(screen.getByLabelText('Label'), 'Renamed');
     await user.click(screen.getByRole('button', { name: /save profile/i }));
     await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith('mine', {
-      label: 'Renamed', policies: [{ type: 'health', enabled: true }], selector: 'cheapest', fallbackStrategy: 'abort',
+      label: 'Renamed', policies: [{ type: 'health', enabled: true }], selector: 'weighted-random', fallbackStrategy: 'abort',
     }));
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
   });
@@ -237,9 +243,29 @@ describe('ProfileFormPage — edit', () => {
     }));
   });
 
+  it('offers exactly two selectors and saves the chosen one', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/profiles/new');
+    await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
+    await user.type(screen.getByLabelText('Label'), 'R');
+    const sel = screen.getByLabelText('Selector');
+    expect(within(sel).getAllByRole('option').map(o => o.textContent)).toEqual(['Highest score (argmax)', 'Weighted random']);
+    await user.selectOptions(sel, 'weighted-random');
+    expect(screen.getByText(/picks randomly, weighted by score/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ selector: 'weighted-random' })));
+  });
+
+  it('edit preloads the stored selector', async () => {
+    renderPage('/dashboard/profiles/mine');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
+    expect(screen.getByLabelText('Selector')).toHaveValue('weighted-random');
+  });
+
   it('built-in profiles are read-only', async () => {
     renderPage('/dashboard/profiles/auto');
     await waitFor(() => expect(screen.getByLabelText('Label')).toBeDisabled());
+    expect(screen.getByLabelText('Selector')).toBeDisabled();
     expect(screen.getByText(/Built-in profiles cannot be edited/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save profile/i })).not.toBeInTheDocument();
   });
@@ -284,5 +310,33 @@ describe('ProfileFormPage — edit', () => {
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     await user.click(screen.getByRole('button', { name: /back to profiles/i }));
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
+  });
+});
+
+describe('ProfileFormPage — ranking algorithm', () => {
+  it('loads the stored value and omits it from the payload when unchanged', async () => {
+    mockGetProfiles.mockResolvedValue([{ ...customRouting, rankingAlgorithm: 'alt' }]);
+    renderPage('/dashboard/profiles/mine');
+    await waitFor(() => expect(screen.getByTestId('ranking')).toHaveTextContent('alt'));
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalled());
+    expect(mockUpdateProfile.mock.calls[0]![1]).not.toHaveProperty('rankingAlgorithm');
+  });
+
+  it('sends the new value when changed on edit', async () => {
+    renderPage('/dashboard/profiles/mine');
+    await waitFor(() => expect(screen.getByTestId('ranking')).toHaveTextContent('default'));
+    await userEvent.click(screen.getByRole('button', { name: 'pick-alt' }));
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith('mine', expect.objectContaining({ rankingAlgorithm: 'alt' })));
+  });
+
+  it('sends a non-default pick on create', async () => {
+    renderPage('/dashboard/profiles/new');
+    await waitFor(() => screen.getByTestId('routing-editor'));
+    await userEvent.type(screen.getByLabelText('Label'), 'X');
+    await userEvent.click(screen.getByRole('button', { name: 'pick-alt' }));
+    await userEvent.click(screen.getByRole('button', { name: /save|create/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ rankingAlgorithm: 'alt' })));
   });
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
@@ -8,6 +9,9 @@ import {
   type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer, type Model,
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
+import { isChatModel } from '../utils/models';
+import type { CallConfig } from '@routerly/shared';
+import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import {
   OptimizerStepsEditor, buildOptimizerSteps, mergeOptimizerRows, type OptimizerRow,
@@ -15,6 +19,7 @@ import {
 import {
   SecurityRulesEditor, normalizeGuardActions, validateSecurityRules, type RuleWithId,
 } from '../components/SecurityRulesEditor';
+import { SearchableSelect } from '../components/SearchableSelect';
 import { KIND_LABELS } from './ProfilesPage';
 import { useAuth } from '../AuthContext';
 import { uuid } from '../utils/uuid';
@@ -63,9 +68,14 @@ export function ProfileFormPage() {
   // a question they had no way to answer. They are still round-tripped so editing
   // a profile that was created with other values does not silently reset them.
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
+  const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  // Value stored on the server; on create/clone it stays 'default' so a non-default pick is sent.
+  const [storedRanking, setStoredRanking] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
   const [selector, setSelector] = useState<SelectorType>('argmax');
   const [fallbackStrategy, setFallbackStrategy] = useState<FallbackStrategyType>('next-best');
   const [models, setModels] = useState<Model[]>([]);
+  // undefined until touched: the save then leaves the stored value alone.
+  const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
 
   // Optimizer
   const [rows, setRows] = useState<OptimizerRow[]>([]);
@@ -79,8 +89,11 @@ export function ProfileFormPage() {
     setKind(p.kind);
     if (p.kind === 'routing') {
       setPolicies(p.policies.map(pol => ({ ...pol, internalId: mkPolicyId() })));
+      setRankingAlgorithm(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+      if (!isCreate) setStoredRanking(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
+      setCallConfig(p.callConfig);
     } else if (p.kind === 'optimizer') {
       setRows(mergeOptimizerRows(p.optimizers.steps, installedOptimizers));
     } else {
@@ -94,7 +107,7 @@ export function ProfileFormPage() {
     setLoading(true);
     Promise.all([getProfiles(), getModels().catch(() => []), getInstalledOptimizers().catch(() => [])])
       .then(([list, ms, opts]) => {
-        setModels(ms);
+        setModels(ms.filter(isChatModel));
         const source = list.find(p => p.id === (isCreate ? baseId : id));
         if (!isCreate && !source) {
           setError(t('profiles.form.errors.notFound'));
@@ -115,11 +128,11 @@ export function ProfileFormPage() {
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
   const securityInvalid = Object.keys(regexErrorsByRule).length > 0 || moderationErrorIds.size > 0;
   const readOnly = builtin || !canManage;
-  const saveDisabled = saving || !label.trim() || (kind === 'security' && securityInvalid);
+  const saveDisabled = saving || !label.trim() || (kind === 'security' && securityInvalid) || (kind === 'routing' && !!callConfigError(callConfig));
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -194,7 +207,29 @@ export function ProfileFormPage() {
           <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
-              <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} />
+              <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} rankingAlgorithm={rankingAlgorithm} onRankingAlgorithmChange={setRankingAlgorithm} />
+            )}
+
+            {kind === 'routing' && (
+              <div className="form-group" style={{ marginTop: 24, maxWidth: 400 }}>
+                <label className="form-label">{t('profiles.form.selector.label')}</label>
+                <SearchableSelect
+                  ariaLabel={t('profiles.form.selector.label')}
+                  value={selector}
+                  disabled={readOnly}
+                  onChange={v => setSelector(v as SelectorType)}
+                  options={SELECTOR_TYPES.map(s => ({ value: s, label: t(`profiles.form.selector.${s === 'argmax' ? 'argmax' : 'weightedRandom'}`) }))}
+                />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, marginBottom: 0 }}>
+                  {t(`profiles.form.selector.${selector === 'argmax' ? 'argmaxHint' : 'weightedRandomHint'}`)}
+                </p>
+              </div>
+            )}
+
+            {kind === 'routing' && (
+              <div style={{ marginTop: 24 }}>
+                <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={readOnly} />
+              </div>
             )}
 
             {kind === 'optimizer' && (
