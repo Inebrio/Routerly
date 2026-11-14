@@ -203,6 +203,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### openai-oauth (Responses via Codex backend)
 - Map `max_tokens` / `max_completion_tokens` to `max_output_tokens`. `[OA3]` `[OA4]`
 - Keep reasoning items and `function_call_output.call_id` pairing on tool continuations; request `include:["reasoning.encrypted_content"]` for stateless use. `[OA2]` `[OA4]`
+- Tool `parameters`: the `pattern` keyword is removed at any depth (the backend rejects valid ECMA patterns such as `^[^\\0]*$` with 400 "is not a regex"; observed ROUT-703). Other keywords (`format`, `$ref`, `oneOf`, `anyOf`, `const`, `additionalProperties`, length limits) forwarded as is: accepted in the ROUT-703 test with Claude Code's `Artifact` schema; no other rejection observed.
 - Codex-backend restrictions: (gap).
 
 ### anthropic / anthropic-oauth
