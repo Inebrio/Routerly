@@ -24,7 +24,7 @@ for wt in "$root"/worktrees/*/ "$root"/work/*/; do
   wt="${wt%/}"; [ -e "$wt/.git" ] || continue
   rel="${wt#"$root"/}"
   echo "$rel/.git" >> "$list"
-  git -C "$wt" ls-files -m -o --exclude-standard -z 2>/dev/null | xargs -0 -r -n1 printf '%s\n' | sed "s#^#$rel/#" | while IFS= read -r f; do [ -e "$root/$f" ] && echo "$f"; done >> "$list" || true
+  git -C "$wt" ls-files -m -o --exclude-standard -z 2>/dev/null | tr '\0' '\n' | sed "s#^#$rel/#" | while IFS= read -r f; do [ -e "$root/$f" ] && echo "$f"; done >> "$list" || true
 done
 # exit 1 = a file changed while being read (live folders): the archive is still valid
 tar czf "$out.part" --ignore-failed-read --warning=no-file-changed --warning=no-file-removed -C "$root" \
