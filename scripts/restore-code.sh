@@ -7,4 +7,4 @@ set -euo pipefail
 mkdir -p "$2"
 [ -z "$(ls -A "$2")" ] || { echo "refusing: $2 is not empty" >&2; exit 1; }
 tar xzf "$1" -C "$2"
-echo "restored into $2 (code/, worktrees/); run 'git -C $2/code worktree repair' after moving it back to /opt/routerly"
+echo "restored into $2 (code/, repo2/, worktrees/, work/); after moving it back to /opt/routerly run 'git -C <root>/repo2 worktree repair' and 'git -C <root>/code worktree repair'"

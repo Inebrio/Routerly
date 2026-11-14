@@ -81,6 +81,12 @@ describe('sandbox and target guards (ROUT-603)', () => {
     const r = run(['--scope=system'], { ROUTERLY_INSTALL_TEST: '1' })
     expect(r.status).toBe(1); expect(r.stderr).toMatch(/requires --sandbox/)
   })
+  it('installer under vitest/NODE_ENV=test without --sandbox exits 1 (no opt-in needed)', () => {
+    for (const env of [{ NODE_ENV: 'test' }, { VITEST: 'true' }]) {
+      const r = run(['--scope=system'], env)
+      expect(r.status).toBe(1); expect(r.stderr).toMatch(/requires --sandbox/)
+    }
+  })
   it('installer refuses the real install folder as sandbox', () => {
     const r = run(['--sandbox', '/opt/routerly'])
     expect(r.status).toBe(1); expect(r.stderr).toMatch(/real location/)
@@ -101,5 +107,15 @@ describe('backup and restore scripts (ROUT-603)', () => {
     expect(fs.readFileSync(path.join(out, 'worktrees/ROUT-1/b.ts'), 'utf-8')).toBe('B')
     expect(fs.existsSync(path.join(out, 'code/node_modules'))).toBe(false)
     expect(sh('restore-code.sh', [last, out]).status).toBe(1)
+  })
+  it('covers repo2 and work/* worktrees, and --check flags a missing or old backup', () => {
+    const root = tmp(); write(root, 'code/a.ts'); write(root, 'repo2/.git/HEAD', 'ref'); write(root, 'work/ROUT-2/.git', 'gitdir: x'); write(root, 'work/ROUT-2/new.ts', 'N')
+    const dest = path.join(tmp(), 'bk')
+    expect(sh('backup-code.sh', ['--check', dest], { CODE_ROOT: root }).status).toBe(1)
+    const arc = sh('backup-code.sh', [dest], { CODE_ROOT: root }).stdout.trim()
+    expect(sh('backup-code.sh', ['--check', dest], { CODE_ROOT: root }).status).toBe(0)
+    const out = path.join(tmp(), 'r'); sh('restore-code.sh', [arc, out])
+    expect(fs.readFileSync(path.join(out, 'repo2/.git/HEAD'), 'utf-8')).toBe('ref')
+    expect(fs.existsSync(path.join(out, 'work/ROUT-2/.git'))).toBe(true)
   })
 })
