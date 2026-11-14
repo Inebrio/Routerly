@@ -7,6 +7,8 @@ import type {
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
+import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
+import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { calculateCost } from '../../../lib/cost.js';
 import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
@@ -294,6 +296,7 @@ export async function* streamOpenAIOAuthChunks(
   let inputTokens = 0;
   let outputTokens = 0;
   let errorMessage = 'openai-oauth stream ended without a result';
+  let failure: unknown;
 
   // Same trace entries llmStream emits, so the recap reports this provider too.
   opts.emit?.({
@@ -303,6 +306,8 @@ export async function* streamOpenAIOAuthChunks(
       modelId: model.id, provider: model.provider, stream: true, messageCount: Array.isArray(body.messages) ? body.messages.length : 0,
       ...(opts.callSettings ? { callSettings: { applied: opts.callSettings.applied, ...(opts.callSettings.skipped ? { skipped: opts.callSettings.skipped } : {}) } } : {}),
     },
+    // Prompt: dropped by publishTrace unless the router opted in.
+    content: { messages: body.messages },
   });
 
   const chunk = (
@@ -436,9 +441,12 @@ export async function* streamOpenAIOAuthChunks(
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
+    failure = err;
     throw err;
   } finally {
     const latencyMs = Date.now() - startMs;
+    // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
+    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
     if (outcome === 'success') {
       const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
       opts.emit?.({
