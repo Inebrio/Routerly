@@ -24,15 +24,22 @@ const NO_ELIGIBLE_CANDIDATE_PREFIXES = [
 ]
 
 // The Routerly token authenticates the client to Routerly only: it must never reach the
-// upstream. Drop the one header extractRouterToken read it from; the other header (a
-// client's own upstream key) is forwarded unchanged.
+// upstream. Drop EVERY credential header carrying it (the client may send the same token in
+// both authorization and x-api-key); a header holding a different value (the client's own
+// upstream key) is forwarded unchanged.
 function withoutRouterlyToken(headers: Record<string, unknown>): Record<string, unknown> {
   const token = extractRouterToken(headers as Record<string, string | string[] | undefined>)
   if (!token) return headers
-  const auth = headers['authorization']
   const out = { ...headers }
+  const auth = out['authorization']
   if (typeof auth === 'string' && auth.startsWith('Bearer ') && auth.slice(7).trim() === token) delete out['authorization']
-  else delete out['x-api-key']
+  const key = out['x-api-key']
+  const keys = Array.isArray(key) ? key : [key]
+  if (keys.some((k) => typeof k === 'string' && k.trim() === token)) {
+    const rest = keys.filter((k) => !(typeof k === 'string' && k.trim() === token))
+    if (rest.length) out['x-api-key'] = Array.isArray(key) ? rest : rest[0]
+    else delete out['x-api-key']
+  }
   return out
 }
 
