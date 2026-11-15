@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
-  CALL_DEFAULT_THRESHOLDS,
+  callSettingSupport,
+  effectiveCallThresholds,
+  validateCallConfig,
   CALL_MAX_OUTPUT_TOKENS_MAX,
   CALL_MAX_OUTPUT_TOKENS_MIN,
   CALL_SETTINGS,
@@ -69,22 +71,8 @@ export const callConfigSchema = z
   })
   .strict()
   .superRefine((cfg, ctx) => {
-    const { mediumFromTokens, highFromTokens } = effectiveThresholds(cfg);
-    if (mediumFromTokens >= highFromTokens) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['thresholds'],
-        message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})`,
-      });
-    }
+    for (const i of validateCallConfig(cfg as CallConfig)) ctx.addIssue({ code: 'custom', path: i.path.split('.'), message: i.message });
   });
-
-export function effectiveThresholds(cfg: { thresholds?: { mediumFromTokens?: number | undefined; highFromTokens?: number | undefined } | undefined }): { mediumFromTokens: number; highFromTokens: number } {
-  return {
-    mediumFromTokens: cfg.thresholds?.mediumFromTokens ?? CALL_DEFAULT_THRESHOLDS.mediumFromTokens,
-    highFromTokens: cfg.thresholds?.highFromTokens ?? CALL_DEFAULT_THRESHOLDS.highFromTokens,
-  };
-}
 
 // ─── Decision (per request) ──────────────────────────────────────────────────
 
@@ -115,7 +103,7 @@ export function decideCallTier(
   config: CallConfig,
   source: 'router' | 'profile',
 ): CallDecision {
-  const thresholds = effectiveThresholds(config);
+  const thresholds = effectiveCallThresholds(config);
   const estimatedInputTokens = estimateInputTokens(request);
   const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
   const tier: CallTier =
@@ -136,38 +124,8 @@ export function decideCallTier(
 
 // ─── Capability gating (per candidate model) ─────────────────────────────────
 
-/** Upstream model name, same derivation the verbatim forwarders use for the `model` field. */
-function upstreamName(model: ModelConfig): string {
-  const raw = model.upstreamModelId ?? model.id;
-  const prefix = `${model.id.split('/')[0]}/`;
-  return (raw.startsWith(prefix) ? raw.slice(prefix.length) : raw) || model.id;
-}
-
-// Anthropic models documented to accept `output_config.effort`
-// (https://platform.claude.com/docs/en/build-with-claude/effort, 2026-11-04).
-const ANTHROPIC_EFFORT_MODEL =
-  /^(claude-(fable-5(-1)?|mythos-5(-1)?|mythos-preview|opus-5(-5)?|sonnet-5(-5)?|haiku-5-5|opus-4-[678]|sonnet-4-6)(-\d{8})?|claude-opus-4-5-20251101)$/;
-const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth']);
-// Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
-// (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
-const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
-  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
-]);
-
 function supports(setting: CallSettingId, model: ModelConfig): boolean {
-  const name = upstreamName(model);
-  switch (setting) {
-    case 'effort':
-      if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name);
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name);
-    case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name);
-    case 'maxOutputTokens':
-      return MAX_TOKENS_PROVIDERS.has(model.provider);
-    default:
-      return false;
-  }
+  return callSettingSupport(setting, model).supported;
 }
 
 function validValue(setting: CallSettingId, value: unknown): boolean {

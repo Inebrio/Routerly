@@ -252,6 +252,8 @@ const capabilitiesSchema = z.object({
   functionCalling: z.boolean().optional(),
   json: z.boolean().optional(),
   embedding: z.boolean().optional(),
+  reasoningEffort: z.boolean().optional(),
+  verbosity: z.boolean().optional(),
 });
 
 const instanceSchema = z.object({

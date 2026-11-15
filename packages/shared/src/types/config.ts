@@ -221,6 +221,10 @@ export interface ModelCapabilities {
   json?: boolean;
   /** Whether the model is an embedding model */
   embedding?: boolean;
+  /** Whether the model accepts a reasoning effort setting. Absent = not declared: the built-in default of `callSettingSupport` applies. */
+  reasoningEffort?: boolean;
+  /** Whether the model accepts a verbosity setting. Absent = not declared: the built-in default applies. */
+  verbosity?: boolean;
   /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
   decision?: boolean;
 }
@@ -407,6 +411,86 @@ export interface AppliedCallConfig {
   source: 'router' | 'profile'
   applied: CallSettings               // what reached the provider
   skipped?: CallSettingSkip[]
+}
+
+// ── Validation (one source for service, CLI and dashboard) ──
+
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds'
+export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
+
+export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
+  return {
+    mediumFromTokens: cfg.thresholds?.mediumFromTokens ?? CALL_DEFAULT_THRESHOLDS.mediumFromTokens,
+    highFromTokens: cfg.thresholds?.highFromTokens ?? CALL_DEFAULT_THRESHOLDS.highFromTokens,
+  }
+}
+
+/** Business rules of a call configuration beyond the field types. Empty list = valid. */
+export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue[] {
+  if (!cfg) return []
+  const issues: CallConfigIssue[] = []
+  for (const tier of CALL_TIERS) {
+    const m = cfg.tiers?.[tier]?.maxOutputTokens
+    if (m !== undefined && (!Number.isInteger(m) || m < CALL_MAX_OUTPUT_TOKENS_MIN || m > CALL_MAX_OUTPUT_TOKENS_MAX)) {
+      issues.push({ code: 'invalid_max_output_tokens', path: `tiers.${tier}.maxOutputTokens`, message: `maxOutputTokens must be an integer between ${CALL_MAX_OUTPUT_TOKENS_MIN} and ${CALL_MAX_OUTPUT_TOKENS_MAX}` })
+    }
+  }
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
+  if (!Number.isInteger(mediumFromTokens) || !Number.isInteger(highFromTokens) || mediumFromTokens < 1 || highFromTokens < 1 || mediumFromTokens >= highFromTokens) {
+    issues.push({ code: 'invalid_thresholds', path: 'thresholds', message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})` })
+  }
+  return issues
+}
+
+// ── Per-model support ──
+
+type SupportModel = Pick<ModelConfig, 'id' | 'provider' | 'upstreamModelId' | 'capabilities'>
+
+/** Upstream model name, same derivation the verbatim forwarders use for the `model` field. */
+function upstreamName(model: SupportModel): string {
+  const raw = model.upstreamModelId ?? model.id
+  const prefix = `${model.id.split('/')[0]}/`
+  return (raw.startsWith(prefix) ? raw.slice(prefix.length) : raw) || model.id
+}
+
+// Anthropic models documented to accept `output_config.effort`
+// (https://platform.claude.com/docs/en/build-with-claude/effort, 2026-11-04).
+const ANTHROPIC_EFFORT_MODEL =
+  /^(claude-(fable-5(-1)?|mythos-5(-1)?|mythos-preview|opus-5(-5)?|sonnet-5(-5)?|haiku-5-5|opus-4-[678]|sonnet-4-6)(-\d{8})?|claude-opus-4-5-20251101)$/
+const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
+// Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
+// (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
+const MAX_TOKENS_PROVIDERS = new Set([
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
+])
+
+/** Built-in knowledge of what the provider API accepts; used when the model does not declare it. */
+export function defaultCallSettingSupport(setting: CallSettingId, model: SupportModel): boolean {
+  const name = upstreamName(model)
+  switch (setting) {
+    case 'effort':
+      if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
+    case 'verbosity':
+      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name)
+    case 'maxOutputTokens':
+      return MAX_TOKENS_PROVIDERS.has(model.provider)
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether a model receives a call setting, and where the answer comes from: the model's
+ * declared capability wins; otherwise the built-in default. maxOutputTokens is a property
+ * of the provider adapter, not of the model, so it is never declared per model.
+ */
+export function callSettingSupport(setting: CallSettingId, model: SupportModel): { supported: boolean; source: 'declared' | 'default' } {
+  const declared = setting === 'effort' ? model.capabilities?.reasoningEffort : setting === 'verbosity' ? model.capabilities?.verbosity : undefined
+  return declared === undefined
+    ? { supported: defaultCallSettingSupport(setting, model), source: 'default' }
+    : { supported: declared, source: 'declared' }
 }
 
 export interface RoutingProfile extends ProfileBase {
