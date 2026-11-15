@@ -1,9 +1,10 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
+import { appliedCallConfigText } from '../lib/call-config.js';
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
@@ -57,6 +58,8 @@ interface UsageResponse {
     requestType?: string;
     /** Set when a passthrough exception rule picked the model. */
     routedBy?: 'exception';
+    /** Call configuration the call was served with (ROUT-306). Absent when none applied. */
+    callConfig?: AppliedCallConfig;
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -324,7 +327,8 @@ Examples:
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
-    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string }) => {
+    .option('--json', 'Output the records as JSON (includes callConfig)')
+    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: 'all' });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -334,9 +338,13 @@ Examples:
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
+        if (opts.json) {
+          console.log(JSON.stringify(limited, null, 2));
+          return;
+        }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         for (const r of limited) {
@@ -355,6 +363,8 @@ Examples:
             r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
+            // Same configuration the dashboard shows; '-' when no call configuration applied.
+            appliedCallConfigText(r.callConfig),
             outcome,
           ]);
         }

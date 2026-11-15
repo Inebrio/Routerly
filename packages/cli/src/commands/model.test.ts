@@ -601,6 +601,47 @@ describe('routerly model remove', () => {
 
 // ── model edit ────────────────────────────────────────────────────────────────
 
+describe('routerly model capabilities flags (ROUT-306)', () => {
+  const putBody = () => mockApi.mock.calls.find(c => c[0] === 'PUT')?.[2] as { capabilities?: Record<string, unknown> };
+
+  it('edit --reasoning-effort yes merges into existing capabilities', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, capabilities: { vision: true } }]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--reasoning-effort', 'yes', '--verbosity', 'no');
+    expect(putBody().capabilities).toEqual({ vision: true, reasoningEffort: true, verbosity: false });
+  });
+
+  it('edit --verbosity auto removes the declaration, leaves the rest', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, capabilities: { verbosity: false, vision: true } }]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--verbosity', 'auto');
+    expect(putBody().capabilities).toEqual({ vision: true });
+  });
+
+  it('edit without the flags does not send capabilities', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--input-price', '3.0');
+    expect(putBody()).not.toHaveProperty('capabilities');
+  });
+
+  it('rejects an invalid value', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]);
+    const { err } = await run('edit', 'gpt-4o', '--verbosity', 'maybe');
+    expect(err.join(' ')).toContain('expected yes, no or auto');
+  });
+
+  it('add sends only the declared flags', async () => {
+    mockApi.mockResolvedValueOnce(baseModel);
+    await run('add', '--id', 'x', '--provider', 'custom', '--reasoning-effort', 'yes', '--verbosity', 'auto');
+    const body = mockApi.mock.calls.find(c => c[0] === 'POST')?.[2] as { capabilities?: unknown };
+    expect(body.capabilities).toEqual({ reasoningEffort: true });
+  });
+
+  it('show prints a declared no', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: { reasoningEffort: false, vision: true } }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toContain('reasoningEffort=no');
+  });
+});
+
 describe('routerly model edit', () => {
   it('updates a model successfully', async () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);

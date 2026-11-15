@@ -321,6 +321,26 @@ describe('report calls', () => {
     expect(text).not.toContain('openai/plain (exception)');
   });
 
+  it('shows the call configuration column, "-" when none applied', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'openai/with-cc', callConfig: { tier: 'low', source: 'router', applied: { effort: 'low', maxOutputTokens: 300 } } },
+        { ...usageFixture.records[0], modelId: 'openai/without-cc' },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('Call config');
+    expect(text).toContain('low: effort=low max-output-tokens=300');
+  });
+
+  it('--json prints the records with callConfig', async () => {
+    const cc = { tier: 'high', source: 'profile', applied: { effort: 'high' } };
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], callConfig: cc }] });
+    const { out } = await run('calls', '--json');
+    expect(JSON.parse(out.join('\n'))[0].callConfig).toEqual(cc);
+  });
+
   it('colors success outcome green and error red', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');

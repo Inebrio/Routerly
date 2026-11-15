@@ -51,7 +51,7 @@ import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { apiTokenRoutes, authenticateApiToken, recordApiTokenUse, API_TOKEN_PREFIX } from './api-tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
-import { callConfigSchema } from '../routing/call-config.js';
+import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
@@ -1392,7 +1392,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     let callConfig: CallConfig | undefined;
     if (req.body.callConfig != null) {
       const parsed = callConfigSchema.safeParse(req.body.callConfig);
-      if (!parsed.success) return reply.status(400).send({ error: 'Invalid callConfig', details: parsed.error.flatten() });
+      if (!parsed.success) return reply.status(400).send(invalidCallConfigBody(parsed.error));
       callConfig = parsed.data as CallConfig;
     }
     // Setting the optimizers pipeline is a privileged sub-operation of router write.
@@ -1551,7 +1551,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.callConfig === null) callConfigUpdate = null;
     else if (req.body.callConfig !== undefined) {
       const parsed = callConfigSchema.safeParse(req.body.callConfig);
-      if (!parsed.success) return reply.status(400).send({ error: 'Invalid callConfig', details: parsed.error.flatten() });
+      if (!parsed.success) return reply.status(400).send(invalidCallConfigBody(parsed.error));
       callConfigUpdate = parsed.data as CallConfig;
     }
     // Routing a router's events to external channels is a privileged sub-operation.

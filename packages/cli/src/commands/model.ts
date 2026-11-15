@@ -145,6 +145,26 @@ function parseTimeoutOpt(raw: string | undefined): number | undefined {
   return parseInt(raw, 10);
 }
 
+/** `yes | no | auto` for a declared capability: auto = not declared (built-in default applies). */
+function parseDeclared(flag: string, v: string | undefined): boolean | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === 'yes') return true;
+  if (v === 'no') return false;
+  if (v === 'auto') return null;
+  console.error(chalk.red(`${flag}: expected yes, no or auto`));
+  process.exit(1);
+}
+function mergeDeclared(existing: object | undefined, declared: Record<string, boolean | null | undefined>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...existing };
+  for (const [k, v] of Object.entries(declared)) {
+    if (v === null) delete out[k];
+    else if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+const DECLARED_FLAGS = ['reasoningEffort', 'verbosity'];
+const DECLARED_HELP = 'yes | no | auto (auto = not declared, use the built-in default)';
+
 export function makeModelCommand(): Command {
   const cmd = new Command('model').description('Manage LLM provider models');
 
@@ -230,9 +250,10 @@ Examples:
       if (m.contextWindow) console.log(line('Context window', `${m.contextWindow.toLocaleString()} tokens`));
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       if (m.capabilities) {
+        // A declared "no" differs from "not declared": show it for the call-setting capabilities.
         const caps = Object.entries(m.capabilities)
-          .filter(([, v]) => v)
-          .map(([k]) => k)
+          .filter(([k, v]) => v || (v === false && DECLARED_FLAGS.includes(k)))
+          .map(([k, v]) => (v ? k : `${k}=no`))
           .join(', ');
         if (caps) console.log(line('Capabilities', caps));
       }
@@ -362,6 +383,8 @@ Examples:
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
+    .option('--reasoning-effort <yes|no|auto>', `Model accepts a reasoning effort setting: ${DECLARED_HELP}`)
+    .option('--verbosity <yes|no|auto>', `Model accepts a verbosity setting: ${DECLARED_HELP}`)
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
@@ -369,9 +392,10 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string;
+      cfClearance?: string; timeout?: string; reasoningEffort?: string; verbosity?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const declared = { reasoningEffort: parseDeclared('--reasoning-effort', opts.reasoningEffort), verbosity: parseDeclared('--verbosity', opts.verbosity) };
       const preset = PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
       const inputPerMillion = opts.inputPrice ? parseFloat(opts.inputPrice) : preset?.inputPerMillion;
@@ -455,6 +479,9 @@ Examples:
         ...cost,
         ...(timeout ? { timeout } : {}),
         ...(limits?.length ? { limits } : {}),
+        ...(typeof declared.reasoningEffort === 'boolean' || typeof declared.verbosity === 'boolean'
+          ? { capabilities: Object.fromEntries(Object.entries(declared).filter(([, v]) => typeof v === 'boolean')) }
+          : {}),
         ...(opts.connection
           ? { connectionId }
           : {
@@ -545,12 +572,15 @@ Examples:
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
+    .option('--reasoning-effort <yes|no|auto>', `Model accepts a reasoning effort setting: ${DECLARED_HELP}`)
+    .option('--verbosity <yes|no|auto>', `Model accepts a verbosity setting: ${DECLARED_HELP}`)
     .action(async (id: string, opts: {
       newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; reasoningEffort?: string; verbosity?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const declared = { reasoningEffort: parseDeclared('--reasoning-effort', opts.reasoningEffort), verbosity: parseDeclared('--verbosity', opts.verbosity) };
       // Fetch existing model
       let existing: ModelConfig;
       try {
@@ -602,6 +632,10 @@ Examples:
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
         ...(timeout !== undefined ? { timeout: timeout === 0 ? null : timeout } : {}),
+        // PUT replaces capabilities as a whole: merge the declared flags into the existing ones (auto removes).
+        ...(declared.reasoningEffort !== undefined || declared.verbosity !== undefined
+          ? { capabilities: mergeDeclared(existing.capabilities, declared) }
+          : {}),
         // PUT clears limits when the body omits them: resend the existing ones.
         ...(limits !== undefined ? { limits }
           : (existing as ModelConfig & { limits?: Limit[] }).limits?.length ? { limits: (existing as ModelConfig & { limits?: Limit[] }).limits } : {}),

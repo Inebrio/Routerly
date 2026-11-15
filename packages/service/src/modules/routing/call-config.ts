@@ -227,3 +227,12 @@ export function callConfigTraceDetails(
     ),
   };
 }
+
+/** 400 body for an invalid callConfig, in the management API error contract (ARCHITECTURE §4). */
+export function invalidCallConfigBody(error: z.ZodError): { error: 'invalid_call_config'; message: string; fields: { path: string; message: string }[] } {
+  return {
+    error: 'invalid_call_config',
+    message: 'Invalid callConfig',
+    fields: error.issues.map(i => ({ path: i.path.join('.'), message: i.message })),
+  };
+}
