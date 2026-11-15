@@ -40,7 +40,7 @@ Use `routerly model list` to see all registered models and `routerly model remov
 2. Click **+ New Model**
 3. Fill in: **Model ID**, **Provider**, **API Key**
 4. Pricing fields are pre-filled for known models — adjust if needed
-5. Set **Capabilities** (vision, function calling, thinking, JSON mode) for use by the capability routing policy
+5. Set **Capabilities** (tools, thinking, vision, JSON mode, embedding, streaming, audio) for use by the capability routing policy
 6. Click **Save**
 
 You can also **Clone** an existing model entry to register a fine-tune or variant quickly.
@@ -60,7 +60,7 @@ You can also **Clone** an existing model entry to register a fine-tune or varian
 | **Cache price** | Price per 1 million cached input tokens (if the provider supports it) |
 | **Context window** | Maximum number of tokens the model accepts |
 | **Pricing tiers** | Optional: higher prices above a token-count threshold (see below) |
-| **Capabilities** | `vision`, `functionCalling`, `thinking`, `json` |
+| **Capabilities** | `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio` (each optional) |
 | **Enabled** | Toggle to temporarily disable a model without deleting it |
 
 ---
@@ -86,6 +86,26 @@ Capabilities control which models the **capability** routing policy will select.
 
 | Capability | Description |
 |-----------|-------------|
+| `tools` | Model supports tool/function call format (legacy name: `functionCalling`, still accepted and mapped to `tools`) |
+| `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |
+| `vision` | Model can process image inputs |
+| `json` | Model reliably generates valid JSON with `response_format: {type: "json_object"}` |
+| `embedding` | Model is an embedding model: it serves embedding requests, not chat |
+| `streaming` | Model supports streamed responses |
+| `audio` | Model accepts audio input |
+| `decision` | Decision model (TypeSafe AI). Read-only: derived from the provider, never stored |
+
+Each capability has three states: **declared true**, **declared false** and **not declared**. Not declared means unknown and compatible: the model stays eligible. Only an explicit `false` excludes the model for requests that need that capability.
+
+Manage them from any surface:
+
+- Dashboard: model form, *Capabilities* section, one *Not declared / Yes / No* selector per capability.
+- CLI: `routerly model add|edit --capabilities tools,vision=false,streaming` (a bare key means true, `key=false` declares false, `--capabilities ""` clears all). `routerly model list` and `model show` display them.
+- API: `capabilities` on `POST /api/models`, `PUT /api/models/:id` and `/api/instances`; `null` or `{}` clears. Unknown keys are rejected with `400`.
+
+When the provider catalog lists capabilities for a model they are imported on sync; a capability you change by hand is pinned as an override and survives later syncs.
+
+-----------|-------------|
 | `vision` | Model can process image inputs |
 | `functionCalling` | Model supports tool/function call format |
 | `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |

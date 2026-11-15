@@ -12,11 +12,11 @@ From zero to your first routed AI response in under 5 minutes.
 ## Step 1: Install Routerly
 
 ```bash
-# macOS / Linux — installs v0.6.0
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.0
+# macOS / Linux — installs v0.6.1
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.1
 
-# Windows (PowerShell) — installs v0.6.0
-powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.6.0"
+# Windows (PowerShell) — installs v0.6.1
+powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.6.1"
 ```
 
 The installer defaults to the **`current`** channel — the latest production-ready release. To install a different channel or a specific version:
@@ -26,7 +26,7 @@ The installer defaults to the **`current`** channel — the latest production-re
 curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --channel latest
 
 # Pin to a specific version
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.0
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.1
 ```
 
 After the installer finishes, the service is already running (unless you passed `--no-daemon`). Check it with:

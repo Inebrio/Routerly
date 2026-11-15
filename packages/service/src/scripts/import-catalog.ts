@@ -13,7 +13,7 @@
  *   npm run import:catalog --workspace=packages/service -- --connection <id> [--provider <id>]
  */
 import { readFileSync } from 'node:fs';
-import type { ModelInstance, ProviderId, TokenCost } from '@routerly/shared';
+import { normalizeCapabilities, type ModelInstance, type ProviderId, type TokenCost } from '@routerly/shared';
 import { catalogFetcher, type ProviderCatalog } from '../modules/catalog/fetcher.js';
 import { readConfig, writeConfig } from '../modules/config/loader.js';
 
@@ -80,7 +80,7 @@ export async function importCatalog(opts: {
 
     const next: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
       cost, contextWindow,
-      ...(entry.capabilities !== undefined ? { capabilities: entry.capabilities } : {}),
+      ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
     };
 
     const existingIdx = instances.findIndex(i => i.id === id);
@@ -93,7 +93,7 @@ export async function importCatalog(opts: {
     const existing = instances[existingIdx]!;
     const current: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
       cost: existing.cost, contextWindow: existing.contextWindow,
-      ...(existing.capabilities !== undefined ? { capabilities: existing.capabilities } : {}),
+      ...(existing.capabilities !== undefined ? { capabilities: normalizeCapabilities(existing.capabilities) } : {}),
     };
 
     if (JSON.stringify(current) !== JSON.stringify(next)) {
