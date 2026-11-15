@@ -105,10 +105,27 @@ The channel of a release is the branch it is dispatched from (`main` →
 `scripts/ci-release-output.mjs`. Only `main` publishes a stable release
 (not a prerelease, flagged "Latest").
 
-All three branches share **one tag namespace**: every release, on any of
-them, gets a single `vX.Y.Z` git tag. There is no second, channel-prefixed
-tag scheme — a version tagged `v1.5.3` is the same object whether it was
-first published from `develop` or later promoted onto `next` or `main`.
+All three branches share **one release tag namespace**: every release, on any
+of them, gets a single `vX.Y.Z` git tag. A version tagged `v1.5.3` is the same
+object whether it was first published from `develop` or later promoted onto
+`next` or `main`. Besides the release tags there are only the rolling pointer
+tags `channel-next`, `channel-develop` and `channel-stable`: they carry no
+version of their own, they only point at a `vX.Y.Z` release so that the
+channel has something to install from (see [What runs automatically](#what-runs-automatically)).
+
+**What each channel resolves to.** `routerly update` and the installers
+resolve a channel like this (`update-checker.ts`):
+
+| Channel | Resolves to |
+|---|---|
+| `latest`, `current` | the highest plain `vX.Y.Z` stable release (prereleases are skipped) |
+| `next` | the release `channel-next` points at: the last release dispatched from `next` |
+| `develop` | the release `channel-develop` points at: the last release dispatched from `develop` |
+| `stable` | the release `channel-stable` points at; moves only on promotion |
+
+After dispatching `vX.Y.Z` from `develop`, `develop` must report `vX.Y.Z`
+while `current` keeps the last stable version. If a channel reports something
+else, its pointer job failed: re-run it.
 
 **Versions are chosen by hand.** Up to 0.6.0 the version was computed from the
 commit history, which caused two 0.x problems: a breaking change produced a
