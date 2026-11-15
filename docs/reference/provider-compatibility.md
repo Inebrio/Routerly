@@ -380,4 +380,6 @@ Result of `routerly model conformance` (corpus in `packages/service/src/modules/
 
 Not run (no credentials or no reachable account): gemini, azure-openai, bedrock, vertex, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, openai-oauth. Vision and thinking cases run only on models that declare the capability (gpt-5-nano: vision and thinking; deepseek-reasoner: thinking; Anthropic models: vision).
 
+Notes from the test-phase re-run (build 8e4a6d36): `openai/gpt-4.1-nano` is `limited` only because the account answers 404 (model deprecated). Ollama models registered but not installed on the host answer 404 `model not found`: that `limited` result says nothing about the model, so register only installed models before running the suite. `openai-oauth` and `anthropic-oauth` need a stored subscription token and stay `unverified` without one.
+
 First-run lesson: reasoning models spend a small `max_tokens` budget on reasoning and return empty content. The corpus uses 1024 so a failure means the provider, not the budget.

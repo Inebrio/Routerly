@@ -10,7 +10,7 @@ import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '
 import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema } from '../routing/call-config.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -40,6 +40,10 @@ const routingPolicySchema = z.object({
   type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
   enabled: z.boolean(),
   config: z.any().optional(),
+}).superRefine((p, ctx) => {
+  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
+  const r = contextPolicyConfigSchema.safeParse(p.config);
+  if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
 const REMOVED_SELECTOR_POLICY: Record<string, string> = { cheapest: 'cheapest', 'lowest-latency': 'performance', 'round-robin': 'fairness' };

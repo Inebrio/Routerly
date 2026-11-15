@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} in · {{out}} out · {{cached}} cached",
       "tokenSub": "{{in}} in · {{out}} out",
       "cutByOptimizers": "{{value}} ఆప్టిమైజర్‌ల ద్వారా కత్తిరించారు",
-      "fewerThanAlways": "{{value}} ఎప్పుడూ {{model}} కంటే తక్కువ, అంచనా"
+      "fewerThanAlways": "{{value}} ఎప్పుడూ {{model}} కంటే తక్కువ, అంచనా",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "డౌన్‌లోడ్ చేసారు",
@@ -218,7 +219,16 @@
         "semantic-intent": "ఎంబెడింగ్‌ల ఉపయోగించి సెమాంటిక్ ఉద్దేశ్యం ద్వారా అభ్యర్థనను వర్గీకరిస్తుంది, ఆ ఉద్దేశ్యానికి మ్యాప్ చేసిన మోడల్‌లకు అభ్యర్థీ పూల్‌ను పరిమితం చేస్తుంది. నిశ్చితమైన ఉపసరాలు పూల్‌ను కఠినంగా ఫిల్టర్ చేస్తాయి; అస్పష్టమైన ఉపసరాలు టాప్-2 పూల్‌లను విలీనం చేస్తాయి; తెలియని అభ్యర్థనలు అన్ని అభ్యర్థులను పాస్ చేస్తాయి.",
         "model-preference": "క్లయింట్ నిర్దిష్ట మోడల్‌ను అభ్యర్థించినప్పుడు (routerly/ada కాకుండా), ఆ మోడల్‌కు కాన్ఫిగర్‌బుల్ బోనస్ స్కోర్‌ను అందిస్తుంది. ఎటువంటి ఆదరణ వ్యక్త చేయకపోతే, విధానం దూరంగా ఉంటుంది. జాబితాలో స్థానం ఇతర విధానాలకు వ్యతిరేకంగా ఆదరణ ఎంత బరువుకు నియంత్రిస్తుంది."
       },
-      "selectModel": "మోడల్‌ను ఎంచుకోండి"
+      "selectModel": "మోడల్‌ను ఎంచుకోండి",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",
@@ -348,7 +358,8 @@
         "guardrails": "గార్డ్‌రెయిల్‌లు",
         "pii": "PII",
         "optimizers": "ఆప్టిమైజర్‌లు",
-        "routerOverhead": "రౌటర్ ఓవర్‌హెడ్"
+        "routerOverhead": "రౌటర్ ఓవర్‌హెడ్",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI రూటింగ్",
@@ -423,7 +434,19 @@
       "bytes": "బైట్‌లు",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1267,7 +1290,9 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "logs": "ఉపయోగం"
+        "logs": "ఉపయోగం",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "రౌటర్‌లకు వెనుకకు",
       "backToRoutersTitle": "రౌటర్‌లకు వెనుకకు",
@@ -1334,6 +1359,16 @@
           "p95Latency": "p95 లేటెన్సీ",
           "errors": "ఉద్దాటనలు"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1455,7 +1490,9 @@
         "empty": "ఎటువంటి లక్ష్య మోడల్‌లు ఆర్డర చేయబడలేదు.",
         "addTarget": "లక్ష్య మోడల్‌ను జోడించండి",
         "passthroughLabel": "పాస్-త్రూ (రా ఫార్వార్డ్)",
-        "passthroughNotRemovable": "పాస్-త్రూ ఎంట్రీని తీసివేయలేరు"
+        "passthroughNotRemovable": "పాస్-త్రూ ఎంట్రీని తీసివేయలేరు",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "మినహాయింపులు",
@@ -1692,7 +1729,8 @@
         "success": "విజయం",
         "blocked": "బ్లాక్ చేసారు",
         "error": "ఉద్దాటన",
-        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి"
+        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "మొత్తం ధర",
@@ -1786,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1894,8 @@
         "label": "లేబుల్",
         "provider": "ప్రదాత",
         "endpoint": "ఎండ్‌పాయింట్",
-        "status": "స్థితి"
+        "status": "స్థితి",
+        "models": "Models"
       },
       "status": {
         "enabled": "ప్రారంభం చేయబడింది",
@@ -1815,7 +1904,20 @@
       "actions": {
         "models": "మోడల్‌లు",
         "edit": "సవరించండి",
-        "remove": "తీసివేయండి"
+        "remove": "తీసివేయండి",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1961,10 @@
         "loadFailed": "కనెక్షన్‌ను లోడ్ చేయడం విఫలమైంది",
         "updateFailed": "కనెక్షన్‌ను నవీకరించడం విఫలమైంది",
         "createFailed": "కనెక్షన్‌ను సృష్టించడం విఫలమైంది"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2097,11 @@
         "embeddingModel": "ఎంబెడింగ్ మోడల్",
         "embeddingModelHint": "ఈ మోడల్ వెక్టర్ ఎంబెడింగ్ ఉత్పత్తి చేస్తుంది (చాట్ సంపూర్ణం కాదు)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "ప్రకటించలేదు",
+        "yes": "అవును",
+        "no": "కాదు",
+        "declaredHint": "ప్రకటించలేదు = తెలియదు: మోడల్ అర్హతగానే ఉంటుంది. మోడల్ చేయలేనప్పుడే కాదు ఎంచుకోండి: దీనిని కోరే అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి."
       },
       "pricing": {
         "title": "ధర & సందర్భం",
@@ -2002,7 +2112,9 @@
         "cacheWritePerMillion": "కేష్ రాయండి $/1M",
         "optional": "(opt.)",
         "contextWindow": "సందర్భం విండో",
-        "contextWindowHint": "(టోకెన్‌లు, ఐచ్ఛికం)"
+        "contextWindowHint": "(టోకెన్‌లు, ఐచ్ఛికం)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "ఆధునిక — ధర స్థరాలు",
@@ -2046,7 +2158,8 @@
       "filters": {
         "allProviders": "అన్ని ప్రదాతలు",
         "allConnections": "అన్ని కనెక్షన్‌లు",
-        "searchPlaceholder": "ఫిల్టర్ మోడల్‌లు…"
+        "searchPlaceholder": "ఫిల్టర్ మోడల్‌లు…",
+        "allStatuses": "All statuses"
       },
       "discover": "కనుగొనుట",
       "addModel": "మోడల్ జోడించండి",
@@ -2063,7 +2176,8 @@
         "output": "అవుట్‌పుట్ $/1M",
         "cache": "కేష్ $/1M",
         "context": "సందర్భం సైజ్",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "పరీక్ష",
@@ -2135,6 +2249,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2445,8 @@
       "models": "మోడల్‌లు",
       "registered": "నమోదు చేసారు",
       "routers": "రౌటర్‌లు",
-      "active": "క్రియాశీల"
+      "active": "క్రియాశీల",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "క్లయింట్‌ను కనెక్ట్ చేయండు",
@@ -2510,7 +2653,8 @@
         "identity": "గుర్తింపు",
         "tokensAndCost": "టోకెన్‌లు & ధర",
         "performanceAndOutcome": "పనితీరు & ఫలితం",
-        "traceLog": "ట్రేస్ లాగ్"
+        "traceLog": "ట్రేస్ లాగ్",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "రికార్డ్ ID",
@@ -2541,7 +2685,19 @@
       "eventCount": "{{count}} ఈవెంట్",
       "eventCount_other": "{{count}} ఈవెంట్‌లు",
       "noTrace": "ఎటువంటి ట్రేస్ అందుబాటులో లేదు. ట్రేస్ డేటా కేవలం నవీన కాల్‌ల కోసం సంగ్రహించిన.",
-      "routedByException": "Passthrough మినహాయింపు"
+      "routedByException": "Passthrough మినహాయింపు",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +3073,25 @@
         "weightedRandom": "బరువుతో యాదృచ్ఛికం",
         "argmaxHint": "ఎల్లప్పుడూ అత్యధిక స్కోరు ఉన్న మోడల్‌ను ఎంచుకుంటుంది.",
         "weightedRandomHint": "స్కోరు ప్రకారం బరువుతో యాదృచ్ఛికంగా ఎంచుకుంటుంది: ఎక్కువ స్కోరు ఉన్న మోడల్‌లు ఎక్కువసార్లు ఎంపికవుతాయి."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

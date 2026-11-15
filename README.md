@@ -34,7 +34,7 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
   -d '{"model":"auto","messages":[{"role":"user","content":"Say ok"}]}'
 ```
 
-The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
+The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace Log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
 
@@ -86,7 +86,7 @@ client = anthropic.Anthropic(base_url="http://localhost:3000", api_key="sk-rt-�
 client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", "content": "Hello"}])
 ```
 
-Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md).
+Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md).
 
 ---
 
@@ -157,7 +157,6 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 - No SSO: dashboard users are local accounts.
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing is one-way: scrubbed values are not restored in the response.
-- The `fallbackStrategy` setting is stored but not applied to retries; on error the next candidate is tried.
 - No published measure of the latency Routerly adds.
 - The JSON audit log keeps 10,000 entries or 90 days.
 - No proof of high-availability deployments: one instance, JSON files.
