@@ -275,6 +275,9 @@ export interface ModelCapabilities {
   decision?: boolean;
 }
 
+/** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
 export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;

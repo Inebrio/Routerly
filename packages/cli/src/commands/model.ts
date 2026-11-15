@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, isDecisionModel, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
@@ -308,6 +308,7 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
       if (m.conformance) {
@@ -375,6 +376,30 @@ Examples:
       }
     });
 
+  cmd.command('test <id>')
+    .description('Probe a model with a minimal request and report whether it answers')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Chat models get a one-token ping, embedding models an embeddings call, decision models one yes/no question.
+Calls are billed by the provider. Exit code 1 when the probe fails.
+
+Examples:
+  routerly model test typesafe/jev-latest
+  routerly model test gpt-4o --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ ok: boolean; latencyMs: number; error?: string }>('POST', `/api/models/${encodeURIComponent(id)}/test`);
+        if (opts.json) console.log(JSON.stringify(r, null, 2));
+        else if (r.ok) console.log(chalk.green(`${id}: ok (${r.latencyMs} ms)`));
+        else console.log(chalk.red(`${id}: failed after ${r.latencyMs} ms — ${r.error ?? 'unknown error'}`));
+        if (!r.ok) process.exitCode = 1;
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── model add ──
   cmd.command('add')
     .description('Register a new LLM model')
@@ -390,7 +415,7 @@ Examples:
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
-  routerly model add --id jev-latest --provider typesafe --api-key <key> --input-price 0 --output-price 0
+  routerly model add --id jev-latest --provider typesafe --api-key <key>
 
   # Custom endpoint with monthly budget cap
   routerly model add --id my-model --provider custom \\

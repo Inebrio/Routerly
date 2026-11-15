@@ -13,3 +13,13 @@ describe('normalizeCapabilities', () => {
     expect(normalizeCapabilities({ thinking: false })).toEqual({ thinking: false });
   });
 });
+
+describe('isDecisionModel', () => {
+  it('is true only for decision models; absent or chat models are false', async () => {
+    const { isDecisionModel } = await import('./config.js');
+    expect(isDecisionModel({ capabilities: { decision: true } })).toBe(true);
+    expect(isDecisionModel({ capabilities: { embedding: true } })).toBe(false);
+    expect(isDecisionModel({})).toBe(false);
+    expect(isDecisionModel(undefined)).toBe(false);
+  });
+});
