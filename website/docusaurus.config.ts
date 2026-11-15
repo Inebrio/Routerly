@@ -4,7 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Routerly',
-  tagline: 'One gateway. Any AI model. Total control.',
+  tagline: 'Self-hosted LLM gateway. You decide what "best model" means.',
   favicon: 'img/favicon.svg',
 
   future: {

@@ -26,13 +26,11 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
   const pseudoCounts: number    = config?.pseudoCounts    ?? 2;
   const circuitBreaker: number  = config?.circuitBreaker  ?? 0.9;
 
-  const records = await readUsageRecords();
   const now                    = Date.now();
   const windowMs               = windowMinutes * 60 * 1000;
   const halfLifeMs             = halfLifeMinutes * 60 * 1000;
-  const since                  = new Date(now - windowMs);
 
-  const recent = records.filter(r => new Date(r.timestamp) >= since);
+  const recent = await readUsageRecords({ sinceMs: now - windowMs });
 
   const routing = candidates.map(c => {
     // Exclude guardrail-blocked records: the model never ran, so they must not

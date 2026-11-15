@@ -32,14 +32,12 @@ export const performancePolicy: PolicyFn = async ({ candidates, config }) => {
   const halfLifeMinutes: number  = config?.halfLifeMinutes  ?? 5;
   const minSamples: number       = config?.minSamples       ?? 1;
 
-  const records = await readUsageRecords();
   const now                    = Date.now();
   const windowMs               = windowMinutes * 60 * 1000;
   const halfLifeMs             = halfLifeMinutes * 60 * 1000;
   const useDecay               = halfLifeMinutes > 0;
-  const since                  = new Date(now - windowMs);
 
-  const recent = records.filter(r => new Date(r.timestamp) >= since);
+  const recent = await readUsageRecords({ sinceMs: now - windowMs });
 
   // ── Calcola latenza media (opzionalmente pesata) per ogni candidato ──────
   const stats = candidates.map(c => {

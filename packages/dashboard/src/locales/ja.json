@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}}入力・{{out}}出力・{{cached}}キャッシュ",
       "tokenSub": "{{in}}入力・{{out}}出力",
       "cutByOptimizers": "オプティマイザーで{{value}}削減",
-      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値"
+      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ダウンロード済み",
@@ -218,7 +219,16 @@
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。"
       },
-      "selectModel": "モデルを選択"
+      "selectModel": "モデルを選択",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -348,7 +358,8 @@
         "guardrails": "ガードレール",
         "pii": "PII",
         "optimizers": "オプティマイザー",
-        "routerOverhead": "ルーターオーバーヘッド"
+        "routerOverhead": "ルーターオーバーヘッド",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AIルーティング",
@@ -423,7 +434,19 @@
       "bytes": "バイト",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1267,7 +1290,9 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況"
+        "logs": "使用状況",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -1334,6 +1359,16 @@
           "p95Latency": "p95遅延",
           "errors": "エラー"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1455,7 +1490,9 @@
         "empty": "ターゲットモデルが構成されていません。",
         "addTarget": "ターゲットモデルを追加",
         "passthroughLabel": "パススルー(生転送)",
-        "passthroughNotRemovable": "パススルーエントリは削除できません"
+        "passthroughNotRemovable": "パススルーエントリは削除できません",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "例外",
@@ -1692,7 +1729,8 @@
         "success": "成功",
         "blocked": "ブロック",
         "error": "エラー",
-        "resetButton": "フィルターをリセット"
+        "resetButton": "フィルターをリセット",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "総コスト",
@@ -1786,6 +1824,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1894,8 @@
         "label": "ラベル",
         "provider": "プロバイダー",
         "endpoint": "エンドポイント",
-        "status": "ステータス"
+        "status": "ステータス",
+        "models": "Models"
       },
       "status": {
         "enabled": "有効",
@@ -1815,7 +1904,20 @@
       "actions": {
         "models": "モデル",
         "edit": "編集",
-        "remove": "削除"
+        "remove": "削除",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1961,10 @@
         "loadFailed": "接続の読み込みに失敗しました",
         "updateFailed": "接続の更新に失敗しました",
         "createFailed": "接続の作成に失敗しました"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2097,11 @@
         "embeddingModel": "埋め込みモデル",
         "embeddingModelHint": "このモデルはベクトル埋め込みを生成します(チャット補完ではなく)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "未宣言",
+        "yes": "はい",
+        "no": "いいえ",
+        "declaredHint": "未宣言＝不明：モデルは引き続き候補になります。モデルが対応できない場合のみ「いいえ」を選択してください。必要とするリクエストはこのモデルをスキップします。"
       },
       "pricing": {
         "title": "価格とコンテキスト",
@@ -2002,7 +2112,9 @@
         "cacheWritePerMillion": "キャッシュ書き込み $/1M",
         "optional": "(オプション)",
         "contextWindow": "コンテキストウィンドウ",
-        "contextWindowHint": "(トークン、オプション)"
+        "contextWindowHint": "(トークン、オプション)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -2046,7 +2158,8 @@
       "filters": {
         "allProviders": "すべてのプロバイダー",
         "allConnections": "すべての接続",
-        "searchPlaceholder": "モデルをフィルター..."
+        "searchPlaceholder": "モデルをフィルター...",
+        "allStatuses": "All statuses"
       },
       "discover": "発見",
       "addModel": "モデルを追加",
@@ -2063,7 +2176,8 @@
         "output": "出力 $/1M",
         "cache": "キャッシュ $/1M",
         "context": "コンテキストサイズ",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "テスト",
@@ -2135,6 +2249,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2445,8 @@
       "models": "モデル",
       "registered": "登録済み",
       "routers": "ルーター",
-      "active": "アクティブ"
+      "active": "アクティブ",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "クライアントを接続",
@@ -2510,7 +2653,8 @@
         "identity": "ID",
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
-        "traceLog": "トレースログ"
+        "traceLog": "トレースログ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "レコードID",
@@ -2541,7 +2685,19 @@
       "eventCount": "{{count}}イベント",
       "eventCount_other": "{{count}}イベント",
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外"
+      "routedByException": "Passthrough 例外",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +3073,25 @@
         "weightedRandom": "重み付きランダム",
         "argmaxHint": "常に最もスコアの高いモデルを選びます。",
         "weightedRandomHint": "スコアで重み付けしてランダムに選びます。スコアの高いモデルほど選ばれやすくなります。"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

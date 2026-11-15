@@ -559,7 +559,7 @@ Examples:
 
   // ── report savings ──
   cmd.command('savings')
-    .description('Show what routing, the prompt cache and the optimizers saved')
+    .description('Show what routing, the prompt cache, the optimizers and the compactor saved')
     .addHelpText('after', `
 Examples:
   # This month's saving across every router
@@ -646,6 +646,14 @@ Examples:
             ]);
           }
           console.log(table.toString());
+        }
+
+        const compactor = savings.compactor;
+        if (compactor && (compactor.calls > 0 || compactor.summaryCostUsd > 0)) {
+          console.log(chalk.bold('\nWhat the compactor did'));
+          console.log(chalk.gray('Calls compacted: ') + compactor.calls);
+          console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
+          console.log(chalk.gray('Summary cost:    ') + `$${compactor.summaryCostUsd.toFixed(6)}`);
         }
 
         if (opts.trend) printSavingsTrend(data.series);
