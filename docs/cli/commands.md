@@ -3055,6 +3055,8 @@ The `--json` output includes these fields in `summary`:
 | `guardrailCost` | number | USD cost of guardrail judge calls |
 | `blockedCalls` | number | Requests blocked before reaching a model (zero cost) |
 
+Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Only models with priced records are detected; passthrough client model strings are never flagged.
+
 ### `routerly report calls`
 
 Recent request log.

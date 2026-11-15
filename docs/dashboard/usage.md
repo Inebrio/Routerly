@@ -102,7 +102,7 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | Column | Description |
 |--------|-------------|
 | **Rank** | Position in the cost-performance ranking; a model with no ranking data shows a dash and always sorts last |
-| **Model** | Provider model identifier |
+| **Model** | Provider model identifier. A model deleted from the configuration keeps its cost and routing history and shows a **deleted** badge; the Model filter still lists it. The Overview page marks it the same way. Recreating a model with the same id continues the same row |
 | **Provider** | Provider name |
 | **Calls** | Total requests in the period |
 | **Errors** | Failed calls |
