@@ -136,6 +136,19 @@ describe('OpenAIAdapter.chatCompletion', () => {
     }
   });
 
+  it('applies the same reasoning_effort rule on the streaming path', async () => {
+    const adapter = new OpenAIAdapter();
+    for (const [id, kept] of [['gpt-5', true], ['gpt-5.1', true], ['o3', true], ['gpt-5-chat-latest', false], ['gpt-4o-mini', false]] as const) {
+      create.mockResolvedValue((async function* () { /* empty stream */ })());
+      for await (const _ of adapter.streamCompletion(
+        { model: id, messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'low', stream: true } as ChatCompletionRequest,
+        makeModel({ id }),
+      )) { /* drain */ }
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect(calledWith.reasoning_effort).toBe(kept ? 'low' : undefined);
+    }
+  });
+
   it('uses max_completion_tokens when both max_tokens and max_completion_tokens are set', async () => {
     create.mockResolvedValue(makeResponse());
 
