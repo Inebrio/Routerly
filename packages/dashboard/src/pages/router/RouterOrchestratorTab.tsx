@@ -9,6 +9,7 @@ import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from '../../components/LimitRowsEditor';
+import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 
 // An Orchestrator scores a candidate Router as a whole (weight/health/rate-limit/
@@ -205,14 +206,12 @@ export function RouterOrchestratorTab() {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
             {t('routers.orchestrator.routingPoliciesHint')}
           </p>
+          <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} context="orchestrator" />
           <RoutingPoliciesEditor
             policies={policies}
             setPolicies={setPolicies}
             availableModels={[]}
             allowedTypes={ORCHESTRATOR_POLICY_TYPES}
-            rankingAlgorithm={rankingAlgorithm}
-            onRankingAlgorithmChange={setRankingAlgorithm}
-            rankingAlgorithmContext="orchestrator"
           />
         </div>
 

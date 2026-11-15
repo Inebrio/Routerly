@@ -12,6 +12,7 @@ import {
 import { isChatModel } from '../utils/models';
 import type { CallConfig } from '@routerly/shared';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
+import { RankingAlgorithmField } from '../components/RankingAlgorithmField';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import {
   OptimizerStepsEditor, buildOptimizerSteps, mergeOptimizerRows, type OptimizerRow,
@@ -207,7 +208,10 @@ export function ProfileFormPage() {
           <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
-              <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} rankingAlgorithm={rankingAlgorithm} onRankingAlgorithmChange={setRankingAlgorithm} />
+              <>
+                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} />
+                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} />
+              </>
             )}
 
             {kind === 'routing' && (

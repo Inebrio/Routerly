@@ -95,9 +95,9 @@ of the policy scores) is the only option today, and it applies when nothing
 was ever set. Changing it marks the tab as unsaved; **Save Routing
 Configuration** persists it.
 
-In **Profile** mode the select is hidden. A line under the profile dropdown
-shows the profile's algorithm with a `from profile` note, because the
-profile's value wins. Change it on the [Profiles](./profiles.md) page.
+In **Profile** mode the same field is shown disabled, with a `from profile`
+badge (like the call configuration), because the profile's value wins.
+Change it on the [Profiles](./profiles.md) page.
 
 On an Orchestrator, the same select sits above the candidate policies, with a
 description about ordering candidate Routers, and **Save Candidates**
