@@ -16,6 +16,7 @@ import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
+import { argValue, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -42,11 +43,7 @@ const die     = (...a) => { console.error(c.red(c.bold('✗')) + ' ' + a.join(' 
 
 // ─── Parse CLI args ────────────────────────────────────────────────────────────
 const args   = process.argv.slice(2);
-const getArg = (name) => {
-  const prefix = `--${name}=`;
-  const entry  = args.find(a => a.startsWith(prefix));
-  return entry ? entry.slice(prefix.length) : null;
-};
+const getArg = (name) => argValue(args, name);
 const hasFlag = (name) => args.includes(`--${name}`);
 
 const SOURCE_DIR     = getArg('source-dir') ?? path.resolve(path.dirname(process.argv[1]), '..');
@@ -54,8 +51,10 @@ const YES            = hasFlag('yes') || process.env.ROUTERLY_YES === '1';
 const FLAG_NO_SVC    = hasFlag('no-service');
 const FLAG_NO_CLI    = hasFlag('no-cli');
 const FLAG_NO_DASH   = hasFlag('no-dashboard');
-const FLAG_NO_DAEMON = hasFlag('no-daemon');
-const FLAG_NO_LINGER = hasFlag('no-linger');
+// --sandbox <dir>: every path (home, app, data, bin) lives under <dir>; host services and the real folders are never touched.
+const SANDBOX        = getArg('sandbox') ?? process.env.ROUTERLY_INSTALL_SANDBOX ?? '';
+const FLAG_NO_DAEMON = hasFlag('no-daemon') || !!SANDBOX;
+const FLAG_NO_LINGER = hasFlag('no-linger') || !!SANDBOX;
 // true once systemd user lingering is on, so the user service survives logout and starts at boot
 let lingerEnabled = false;
 const FLAG_SCOPE     = getArg('scope')       ?? process.env.ROUTERLY_SCOPE       ?? '';
@@ -69,7 +68,7 @@ let INSTALL_CHANNEL = getArg('channel') ?? 'current'; // set by install.sh/ps1 v
 if (!['latest', 'current', 'next', 'stable', 'develop'].includes(INSTALL_CHANNEL)) {
   die(`Unknown channel: '${INSTALL_CHANNEL}'. Valid values: latest, current, next, stable, develop`);
 }
-const FLAG_NO_TELEMETRY = hasFlag('no-telemetry') || process.env.CI === '1' || process.env.CI === 'true';
+const FLAG_NO_TELEMETRY = hasFlag('no-telemetry') || process.env.CI === '1' || process.env.CI === 'true' || !!SANDBOX;
 
 // From env vars (--yes mode)
 const ENV_INSTALL_SVC  = process.env.ROUTERLY_INSTALL_SERVICE;
@@ -79,7 +78,16 @@ const ENV_DAEMON       = process.env.ROUTERLY_DAEMON;
 
 // ─── Platform ─────────────────────────────────────────────────────────────────
 const PLATFORM = process.platform; // 'linux' | 'darwin' | 'win32'
-const HOME     = os.homedir();
+const REAL_HOME = os.homedir();
+// Install and uninstall tests set ROUTERLY_INSTALL_TEST=1: they must run in a sandbox, never on the real machine.
+if (process.env.ROUTERLY_INSTALL_TEST === '1' && !SANDBOX) die('ROUTERLY_INSTALL_TEST=1 requires --sandbox <dir>: install tests never run on the real folders.');
+if (SANDBOX) {
+  const bad = sandboxProblem(SANDBOX, REAL_HOME);
+  if (bad) die(bad);
+  fs.mkdirSync(path.join(SANDBOX, 'home'), { recursive: true });
+  fs.writeFileSync(path.join(SANDBOX, SANDBOX_MARKER), '');
+}
+const HOME     = SANDBOX ? path.join(path.resolve(SANDBOX), 'home') : REAL_HOME;
 
 // ─── Interactive readline ─────────────────────────────────────────────────────
 // When launched via pipe (curl | bash) stdin is the pipe, not the terminal.
@@ -157,7 +165,7 @@ const cliHome = path.join(HOME, '.routerly');
 //   system scope (Windows) → C:\ProgramData\Routerly\config\settings.json
 //   system scope (macOS)   → /Library/Application Support/Routerly/config/settings.json
 //   system scope (Linux)   → /var/lib/routerly/config/settings.json
-const _systemServiceHome =
+const _systemServiceHome = SANDBOX ? cliHome :
   PLATFORM === 'win32'   ? path.join('C:\\ProgramData', 'Routerly') :
   PLATFORM === 'darwin'  ? '/Library/Application Support/Routerly' :
                            '/var/lib/routerly';
@@ -196,6 +204,7 @@ async function removeDir(dir, needsSudo) {
 
 /** Restart the Routerly system daemon (for updates) */
 async function restartDaemon(scope) {
+  if (SANDBOX) return;
   if (PLATFORM === 'linux') {
     const unit = 'routerly.service';
     const sudo = scope === 'system' ? SUDO : '';
@@ -235,6 +244,7 @@ async function restartDaemon(scope) {
 
 /** Stop the Routerly daemon without removing it (for update/reinstall) */
 async function stopDaemon(scope) {
+  if (SANDBOX) return;
   if (PLATFORM === 'linux') {
     const unit = 'routerly.service';
     const sudo = scope === 'system' ? SUDO : '';
@@ -274,6 +284,7 @@ async function stopDaemon(scope) {
 
 /** Stop and remove the Routerly system daemon */
 async function removeDaemon(scope) {
+  if (SANDBOX) return;
   if (PLATFORM === 'linux') {
     const unit = scope === 'system' ? 'routerly.service' : 'routerly.service';
     const sudo = scope === 'system' ? SUDO : '';
@@ -301,22 +312,22 @@ async function removeDaemon(scope) {
 // Read existing install scope from APP_DIR symlink/path heuristic
 function detectExistingScope() {
   // Check for system-level paths (app dirs + service home dirs)
-  const systemPaths = [
+  const systemPaths = SANDBOX ? [] : [
     '/opt/routerly', 'C:\\Routerly', '/usr/local/lib/routerly',
-    '/var/lib/routerly',
-    '/Library/Application Support/Routerly',
-    path.join('C:\\ProgramData', 'Routerly'),
   ];
+  // An existing folder is not enough: it must hold a Routerly install.
   for (const p of systemPaths) {
-    if (fs.existsSync(p)) return 'system';
+    if (isRouterlyInstall(p)) return 'system';
   }
   return 'user';
 }
 
+const SYSTEM_APP_DIRS = SANDBOX ? [] : ['/opt/routerly', 'C:\\Routerly', '/usr/local/lib/routerly'];
+
 function detectExistingAppDir() {
-  const systemPaths = ['/opt/routerly', 'C:\\Routerly', '/usr/local/lib/routerly'];
+  const systemPaths = SYSTEM_APP_DIRS;
   for (const p of systemPaths) {
-    if (fs.existsSync(p)) return p;
+    if (isRouterlyInstall(p)) return p;
   }
   return path.join(HOME, '.routerly', 'app');
 }
@@ -378,12 +389,13 @@ if (isExistingInstall && YES) {
     const needsSudo = detectedScope === 'system' && PLATFORM !== 'win32';
 
     // Remove app dir
-    const systemAppDirs = ['/opt/routerly', 'C:\\Routerly', '/usr/local/lib/routerly'];
+    const systemAppDirs = SYSTEM_APP_DIRS;
+    // Only what the installer put there: foreign files in the folder stay.
     for (const d of systemAppDirs) {
-      if (fs.existsSync(d)) { await removeDir(d, needsSudo); success(`Removed ${d}`); }
+      if (isRouterlyInstall(d)) { await removeInstalled(d, needsSudo); success(`Removed Routerly files from ${d}`); }
     }
     const userAppDir = path.join(HOME, '.routerly', 'app');
-    if (fs.existsSync(userAppDir)) { await removeDir(userAppDir, false); success(`Removed ${userAppDir}`); }
+    if (fs.existsSync(userAppDir)) { await removeInstalled(userAppDir, false); success(`Removed Routerly files from ${userAppDir}`); }
 
     // Remove system-scope service home (config/settings written here on system installs)
     // Always use sudo for system paths on POSIX, even if detectExistingScope said 'user'
@@ -407,7 +419,7 @@ if (isExistingInstall && YES) {
       path.join(HOME, '.routerly', 'bin', 'routerly'),
       path.join(HOME, '.routerly', 'bin', 'routerly.cmd'),
     ];
-    for (const b of binPaths) {
+    for (const b of binPaths.filter(b => !SANDBOX || b.startsWith(HOME))) {
       if (fs.existsSync(b)) {
         try {
           fs.unlinkSync(b);
@@ -459,6 +471,7 @@ step('1', 'Configuration');
 // ── Scope ─────────────────────────────────────────────────────────────────────
 let scope;
 if (FLAG_SCOPE) {
+  if (FLAG_SCOPE !== 'user' && FLAG_SCOPE !== 'system') die(`Invalid --scope "${FLAG_SCOPE}": use "user" or "system"`);
   scope = FLAG_SCOPE;
 } else if (YES || isUpdate) {
   scope = detectExistingScope();
@@ -484,6 +497,7 @@ if (FLAG_SCOPE) {
 if (scope !== 'user' && scope !== 'system') {
   die(`Invalid scope "${scope}". Must be "user" or "system".`);
 }
+if (SANDBOX && scope !== 'user') die('--sandbox supports only --scope=user.');
 success(`Scope: ${c.bold(scope)}`);
 
 // ── Windows admin check ───────────────────────────────────────────────────────
@@ -746,10 +760,12 @@ step('3', 'Copying files & installing dependencies');
 // Copy source tree to APP_DIR
 info(`Copying source from ${c.dim(SOURCE_DIR)} to ${c.dim(APP_DIR)}...`);
 // Drop files of the previous version that the new source no longer has
-// (stale files can break the build, e.g. on downgrade). Only touches APP_DIR.
-if (fs.existsSync(path.join(APP_DIR, 'package.json'))) {
-  await pruneStale(SOURCE_DIR, APP_DIR, needsSudo);
-}
+// (stale files can break the build, e.g. on downgrade). Only files listed in the
+// previous install's manifest are removed, never anything else in APP_DIR.
+const bad = targetProblem(APP_DIR);
+if (bad) die(bad);
+const sourceFiles = listSourceFiles(SOURCE_DIR);
+for (const f of staleFiles(APP_DIR, sourceFiles)) await removeDir(path.join(APP_DIR, f), needsSudo);
 await copyDir(SOURCE_DIR, APP_DIR, needsSudo);
 success('Source files copied');
 
@@ -760,6 +776,7 @@ if (needsSudo) {
   const currentUser = os.userInfo().username;
   await runCmd(`${SUDO}chown -R ${currentUser} "${APP_DIR}"`, '/');
 }
+await fsp.writeFile(path.join(APP_DIR, MANIFEST), sourceFiles.join('\n') + '\n');
 
 // npm install --ignore-scripts
 // (skip lifecycle scripts to avoid "husky: not found" error)
@@ -1124,20 +1141,21 @@ async function runCmd(cmd, cwd) {
   }
 }
 
-/** Remove from dest every entry missing in src, keeping dependencies and build output. */
-async function pruneStale(src, dest, useSudo = false) {
-  const keep = ['node_modules', 'dist'];
-  for (const entry of await fsp.readdir(dest, { withFileTypes: true })) {
-    if (keep.includes(entry.name)) continue;
-    const srcPath  = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-    const srcStat  = await fsp.stat(srcPath).catch(() => null);
-    if (srcStat?.isDirectory() && entry.isDirectory()) {
-      await pruneStale(srcPath, destPath, useSudo);
-    } else if (!srcStat || srcStat.isDirectory() !== entry.isDirectory()) {
-      await removeDir(destPath, useSudo);
-    }
+/** Remove what the installer put in dir (manifest files, node_modules, dist), then dir if it is left empty. */
+async function removeInstalled(dir, useSudo) {
+  for (const f of uninstallPaths(dir, listSourceFiles(SOURCE_DIR))) {
+    const p = path.join(dir, f);
+    // The installer hands APP_DIR to the current user; sudo only if that fails.
+    await fsp.rm(p, { recursive: true, force: true }).catch(() => removeDir(p, useSudo));
   }
+  await removeEmptyDirs(dir, useSudo);
+}
+
+async function removeEmptyDirs(dir, useSudo) {
+  for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) await removeEmptyDirs(path.join(dir, e.name), useSudo);
+  }
+  if ((await fsp.readdir(dir)).length === 0) await removeDir(dir, useSudo);
 }
 
 /** Recursively copy a directory, optionally using sudo for system paths. */
@@ -1146,7 +1164,7 @@ async function copyDir(src, dest, useSudo = false) {
   const entries = await fsp.readdir(src, { withFileTypes: true });
   for (const entry of entries) {
     // Skip heavy dirs that aren't needed in the install target
-    if (entry.isDirectory() && ['node_modules', '.git', '.github', '.vscode', 'spec'].includes(entry.name)) {
+    if (entry.isDirectory() && SKIP_DIRS.includes(entry.name)) {
       continue;
     }
     const srcPath  = path.join(src, entry.name);

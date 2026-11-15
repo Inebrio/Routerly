@@ -38,6 +38,26 @@ weight = total_models - index
 
 So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order even when no other scoring policies are active.
 
+### Ranking algorithm
+
+The ranking algorithm decides how the policy results become the order in
+which models are tried. It is a setting on the Router and on routing
+profiles, stored as `rankingAlgorithm`. One value exists today:
+
+| Id | Behaviour |
+|----|-----------|
+| `default` | Weighted mean of the policy scores (a policy that gives every model the same score abstains), then the profile's selector picks the order. |
+
+When the field is unset, `default` applies, so existing Routers behave
+exactly as before. A Router bound to a routing profile uses the profile's
+value; the Router's own value is ignored while a profile is bound. The
+algorithm only changes the order Routerly tries models in. Requests and
+responses are forwarded unchanged.
+
+The routing trace records the algorithm used: `router:profile` carries
+`rankingAlgorithm`, and `router:recap` carries `rankingAlgorithm` and
+`rankingSource` (`router` or `profile`). See [API: Get Routing Trace](../api/management.md#get-routing-trace).
+
 ---
 
 ## Available Policies
@@ -95,6 +115,8 @@ Filters out models that are currently rate-limited (i.e. received a 429 response
 ### `fairness`
 
 Distributes requests across models to balance load, or ensures that cheaper models are only used up to a configured share of traffic.
+
+`fairness` counts the traffic of the current router only. The other usage-based policies (`budget-remaining`, `rate-limit`, `performance`, `health`) read the model's usage across all routers.
 
 **Use when:** you have multiple capable models and want to spread load.
 
@@ -167,6 +189,12 @@ The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
 `model-preference`) pick among a Router's own models, which an Orchestrator
 has none of.
 
+An Orchestrator has its own `rankingAlgorithm` (same values as above, `default`
+today) that orders its candidate Routers from the per-candidate scores. It is
+always the Orchestrator's own value: a routing profile does not apply to an
+Orchestrator. Each request emits an `orchestrator:recap` trace entry with
+the final candidate order.
+
 ### Passthrough
 
 A `passthrough`-kind Router does not select a model at all. It is reached at
@@ -198,6 +226,12 @@ default depends on the pass-through entry's position in the list: see
 [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes)
 for the full ordering rule and the fallback's forwarded-credential caveat.
 
+**Exceptions.** A Passthrough Router can also list exception rules that send
+requests for specific model names to one of its own real models, regardless of
+the pass-through entry's position. They apply only to token-authenticated
+requests, never to `/passthrough/<slug>/*`. See
+[Concepts: Architecture](./architecture.md#passthrough-exceptions).
+
 ---
 
 ## Routing Profiles
@@ -213,7 +247,8 @@ A Router either keeps its own inline policies (configured on its
 profile instead. Routing is one of three profile kinds, alongside optimizer
 and security profiles; see [Dashboard: Profiles](../dashboard/profiles.md)
 and [API: Profiles](../api/management.md#profiles) for how to manage and
-assign them.
+assign them. A routing profile also carries the Router's
+[ranking algorithm](#ranking-algorithm).
 
 ### Built-in Profiles
 
@@ -223,31 +258,59 @@ Each can be cloned into an editable, user-owned copy.
 | Profile | Policies | Selector | Fallback | Optimizes for |
 |---------|----------|----------|----------|----------------|
 | **Auto** | health, performance, cheapest, capability | argmax | next-best | A general-purpose mix of speed, cost, and reliability |
-| **Cheap** | cheapest, budget-remaining, health | cheapest | next-best | Lowest cost per request |
-| **Fast** | performance, health | lowest-latency | retry-after-cooldown | Lowest response time |
+| **Cheap** | cheapest, budget-remaining, health | argmax | next-best | Lowest cost per request |
+| **Fast** | performance, health | argmax | retry-after-cooldown | Lowest response time |
 | **Coding** | capability, model-preference, performance, health | argmax | next-best | Capable, developer-preferred models for code tasks |
 
 Two earlier presets, `balanced` and `offline`, are no longer offered. Routers
 still pointing at `balanced` are migrated to the byte-identical `auto`;
-Routers on `offline` keep resolving it unchanged, but it cannot be picked or
-cloned any more.
+Routers on `offline` keep resolving it, but it cannot be picked or cloned any
+more; it now uses `argmax` with the policies health, cheapest and fairness.
+
+### Call configuration
+
+A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
 
 ### Selectors
 
-The selector picks one model from the candidates the policy layer scored (and
-did not filter out):
+A selector receives only the scores the policies computed and picks one model
+among the candidates that remain. It never reads cost, latency, history or
+counters. Whatever must influence the choice is expressed by a
+[policy](#available-policies), not by the selector.
 
 | Selector | Behaviour |
 |----------|-----------|
-| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. |
+| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. This is the default. |
 | `weighted-random` | Picks one candidate at random, with probability proportional to its score. |
-| `round-robin` | Cycles through candidates in a deterministic order, one per request, evenly distributing load regardless of score. |
-| `cheapest` | Picks the lowest-cost candidate; ties break by higher score. |
-| `lowest-latency` | Picks the candidate with the lowest recent observed latency; candidates with no latency data sort last. |
 
-The selector is not editable from the dashboard or the CLI: a profile created
-there uses `argmax`. The built-in profiles keep the selectors listed above,
-and the [API](../api/management.md#profiles) accepts any of them.
+You set the selector on a routing profile: in the
+[profile form](../dashboard/profiles.md#routing-configuration), with
+`routerly profiles create|update --selector`
+([CLI](../cli/commands.md#routerly-profiles-create)), or with the `selector`
+field of the [API](../api/management.md#profiles).
+
+#### Removed selectors
+
+`cheapest`, `lowest-latency` and `round-robin` no longer exist. Each one
+applied a criterion that a policy already expresses, so a profile that used one
+is now `argmax` plus the matching policy:
+
+| Removed selector | Replacement |
+|------------------|-------------|
+| `cheapest` | `argmax` with the `cheapest` policy |
+| `lowest-latency` | `argmax` with the `performance` policy |
+| `round-robin` | `argmax` with the `fairness` policy |
+
+At startup Routerly migrates your profiles: the selector becomes `argmax` and the
+equivalent policy is appended, or enabled if it was already in the profile but
+disabled, so the profile keeps its criterion. The API rejects the removed values
+with a `400`.
+
+`fairness` is not a rotation. It scores each model by the share of successful
+calls it served in the last 60 minutes, so it spreads traffic by real usage and
+does not cycle through the candidates in a fixed order. If other enabled
+policies such as `cheapest` still favour one model, `argmax` keeps favouring it
+at equal usage.
 
 ### Fallback Strategies
 
@@ -268,6 +331,8 @@ behaviour. That is why neither the dashboard nor the CLI exposes it.
 ---
 
 ## Configuring Routing
+
+To keep routing inside one provider, attach only that provider's models: see [Route automatically within one provider](../guides/single-provider-routing.md).
 
 ### Dashboard (recommended)
 
