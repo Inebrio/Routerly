@@ -1,4 +1,4 @@
-import type { PermissionCheckStatus, RankingAlgorithmId } from '@routerly/shared';
+import type { ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 
 const BASE = '/api';
@@ -217,6 +217,8 @@ export interface ModelCapabilities {
   functionCalling?: boolean;
   json?: boolean;
   embedding?: boolean;
+  /** Decision model (derived from the provider): answers questions, cannot serve chat. */
+  decision?: boolean;
 }
 
 export interface Model {
@@ -230,6 +232,7 @@ export interface Model {
   limits?: Limit[];
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
   capabilities?: ModelCapabilities;
+  conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   catalogDefaults?: {
     inputPerMillion?: number;
@@ -252,6 +255,7 @@ export interface CatalogEntry {
   pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
   local?: boolean;
   embedding?: boolean;
+  decision?: boolean;
   isConfigured: boolean;
 }
 
@@ -268,7 +272,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean };
+    capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
 
@@ -315,6 +319,8 @@ export const updateModel = (id: string, data: {
   fieldOverrides?: Partial<Record<string, boolean>>;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const runModelConformance = (id: string): Promise<ConformanceResult> =>
+  request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
 export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
   request<{ ok: boolean; latencyMs: number; error?: string }>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' })
     // never reject: callers show a spinner until this resolves
@@ -333,6 +339,8 @@ import type {
   RouterToken as SharedRouterToken,
   RouterMember,
   RouterModelRef,
+  CallConfig,
+  AppliedCallConfig,
 } from '@routerly/shared';
 export type { RouterKind } from '@routerly/shared';
 
@@ -445,6 +453,8 @@ export const updateRouter = (id: string, data: {
   optimizers?: OptimizerConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
+  callConfig?: CallConfig;
+  exceptions?: PassthroughException[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
@@ -543,6 +553,10 @@ export interface UsageRecord {
   sessionId?: string;
   endUserId?: string;
   tags?: Record<string, string>;
+  /** Set when the call was diverted by a passthrough exception rule. */
+  routedBy?: 'exception';
+  /** Call configuration decision applied to this call (absent when none). */
+  callConfig?: AppliedCallConfig;
 }
 
 import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
@@ -557,6 +571,8 @@ export interface UsageStats {
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
   byModel: Record<string, UsageByModelEntry>;
+  /** Model ids with records in the window that no longer exist in the config. */
+  deletedModelIds?: string[];
   /** Calls per caller in the window, before the caller filter narrowed it (T210). */
   byCallType?: Record<string, number>;
   /** Calls per request type in the window, before the type filter narrowed it (T210). */
@@ -613,6 +629,35 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
+};
+
+export interface TimelineFilters {
+  from?: string;
+  to?: string;
+  routerId?: string;
+  tokenId?: string;
+  sessionId?: string;
+  endUserId?: string;
+  kind?: string;
+  outcome?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface TimelineResponse {
+  groups: TimelineGroup[];
+  totals: { groups: number; events: number; cost: number | null; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
+}
+
+/** Unified call timeline (ROUT-563). Empty and `all` filters are left out of the query. */
+export const getTimeline = (f: TimelineFilters = {}) => {
+  const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
+  for (const [k, v] of Object.entries(f)) {
+    if (v == null || v === '' || v === 'all') continue;
+    params.set(k, String(v));
+  }
+  return request<TimelineResponse>(`/timeline?${params.toString()}`);
 };
 
 export const getUsageRecord = (id: string) =>
@@ -1027,7 +1072,7 @@ export const getAuditLog = (params?: { userId?: string; action?: string; result?
 export interface ProviderDescriptor {
   id: string;
   label: string;
-  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom';
+  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom' | 'decision';
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
 }
@@ -1086,6 +1131,20 @@ export const createMyMcpToken = (body: { name: string; expiresAt?: string }) =>
 export const deleteMyMcpToken = (id: string) =>
   request<void>(`/me/mcp-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
+// ── Management API tokens (long-lived, scoped, for automations) ──────────────
+
+import type { ApiToken } from '@routerly/shared';
+
+/** A stored API token as the API returns it: everything but the hash. */
+export type ApiTokenRow = Omit<ApiToken, 'tokenHash'>;
+
+export const getMyApiTokens = () => request<ApiTokenRow[]>('/me/api-tokens');
+/** The raw `token` is returned once, here, and never again. */
+export const createMyApiToken = (body: { name: string; expiresAt: string; permissions: string[] }) =>
+  request<ApiTokenRow & { token: string }>('/me/api-tokens', { method: 'POST', body: JSON.stringify(body) });
+export const deleteMyApiToken = (id: string) =>
+  request<void>(`/me/api-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
 export interface Instance {
   id: string;
   connectionId: string;
@@ -1126,13 +1185,13 @@ export type {
 
 /** Body of a create: kind and label are required, the rest defaults server-side. */
 export type CreateProfileBody =
-  | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm'>>)
+  | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'>>)
   | ({ kind: 'optimizer'; label: string } & Partial<Pick<OptimizerProfile, 'optimizers'>>)
   | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>);
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;
@@ -1263,6 +1322,8 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
   runtimeInstalled: boolean;
+  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
+  runtimeError?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 

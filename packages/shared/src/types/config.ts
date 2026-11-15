@@ -3,7 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { RequestType } from './usage.js';
 
-export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex';
+export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
 
 export type ProviderId = string;
 
@@ -79,6 +79,25 @@ export function suggestRouterSlug(name: string, taken: readonly string[]): strin
   }
 }
 
+export interface ConformanceCaseResult {
+  id: string;
+  status: 'pass' | 'fail' | 'skip';
+  /** Why a case failed or was skipped. */
+  detail?: string;
+  durationMs: number;
+}
+
+/** Outcome of the provider conformance suite for one model (ROUT-713). */
+export interface ConformanceResult {
+  /** ISO timestamp of the run. */
+  verifiedAt: string;
+  /** `conformant`: every case that ran passed; `limited`: at least one failed. A model never run is `unverified` (no result). */
+  status: 'conformant' | 'limited';
+  /** Capabilities proven by passing cases; a capability is `false` only when its case ran and failed. */
+  verified: ModelCapabilities & { streaming?: boolean };
+  cases: ConformanceCaseResult[];
+}
+
 export interface ModelInstance {
   id: string;
   connectionId: string;
@@ -89,6 +108,8 @@ export interface ModelInstance {
   timeout?: number;
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** Last conformance suite run; written by the service only. */
+  conformance?: ConformanceResult;
   /** Fields manually overridden by user; these won't auto-sync from catalog */
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
@@ -200,6 +221,8 @@ export interface ModelCapabilities {
   json?: boolean;
   /** Whether the model is an embedding model */
   embedding?: boolean;
+  /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
+  decision?: boolean;
 }
 
 export interface ModelConfig {
@@ -242,6 +265,8 @@ export interface ModelConfig {
   globalThresholds?: BudgetThresholds | undefined;
   /** Optional capability flags for special features */
   capabilities?: ModelCapabilities;
+  /** Last conformance suite run (see ModelInstance.conformance). */
+  conformance?: ConformanceResult;
   /** Request timeout in milliseconds (default: 60000) */
   timeout?: number;
   /** Fields manually overridden by user; these won't auto-sync from catalog */
@@ -316,7 +341,13 @@ export interface RoutingPolicy {
   config?: any;
 }
 
-export type SelectorType = 'argmax' | 'weighted-random' | 'round-robin' | 'cheapest' | 'lowest-latency';
+/**
+ * Registered selectors. A selector receives only the scores computed by the policies and picks
+ * among the remaining candidates; it never reads cost, latency, history, counters or other data -
+ * whatever must influence the choice is expressed by a policy.
+ */
+export const SELECTOR_TYPES = ['argmax', 'weighted-random'] as const;
+export type SelectorType = typeof SELECTOR_TYPES[number];
 
 /** Registered ranking algorithms. ROUT-299 appends 'decision-model'. Order = display order. */
 export const RANKING_ALGORITHMS = ['default'] as const;
@@ -343,11 +374,48 @@ export interface ProfileBase {
   baseId?: string;
 }
 
+/**
+ * Call configuration (ROUT-306): how a model is called (reasoning effort,
+ * output token cap, verbosity), chosen by request complexity. Opt-in: absent
+ * or `enabled: false` leaves the upstream payload untouched.
+ */
+export const CALL_SETTINGS = ['effort', 'maxOutputTokens', 'verbosity'] as const
+export type CallSettingId = typeof CALL_SETTINGS[number]
+export const CALL_TIERS = ['low', 'medium', 'high'] as const
+export type CallTier = typeof CALL_TIERS[number]
+export type CallLevel = 'low' | 'medium' | 'high'            // effort and verbosity values
+export type CallClientPolicy = 'keep' | 'override'
+export const CALL_MAX_OUTPUT_TOKENS_MIN = 16
+export const CALL_MAX_OUTPUT_TOKENS_MAX = 1_000_000
+export const CALL_DEFAULT_THRESHOLDS = { mediumFromTokens: 2000, highFromTokens: 16000 } as const
+
+export interface CallSettings {
+  effort?: CallLevel
+  maxOutputTokens?: number            // integer 16..1_000_000
+  verbosity?: CallLevel
+}
+export interface CallConfig {
+  enabled: boolean
+  clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
+  tiers: Partial<Record<CallTier, CallSettings>>
+  thresholds?: { mediumFromTokens?: number; highFromTokens?: number } // defaults 2000 / 16000
+}
+export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid'
+export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
+export interface AppliedCallConfig {
+  tier: CallTier
+  source: 'router' | 'profile'
+  applied: CallSettings               // what reached the provider
+  skipped?: CallSettingSkip[]
+}
+
 export interface RoutingProfile extends ProfileBase {
   kind: 'routing';
   policies: RoutingPolicy[];
   selector: SelectorType;
   fallbackStrategy: FallbackStrategyType;
+  /** Call configuration (effort / max output tokens / verbosity by complexity). */
+  callConfig?: CallConfig;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
 }
@@ -600,6 +668,14 @@ export interface PlaygroundPreset {
  *  answering within two seconds is better replaced by the next candidate. */
 export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
 
+/** A passthrough router rule: requests whose body `model` matches go to one of the router's own models. */
+export interface PassthroughException {
+  /** Matched against the request body's `model`. Exact, case-sensitive; `*` = any sequence (incl. empty). */
+  match: string;
+  /** One of this router's real `models[].modelId` (never the sentinel). */
+  targetModelId: string;
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -654,6 +730,10 @@ export interface RouterConfig {
    * a trace carries metadata only (models, scores, tokens, cost, latency).
    */
   traceContent?: boolean;
+  /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
+  callConfig?: CallConfig;
+  /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
+  exceptions?: PassthroughException[];
 }
 
 /**
@@ -677,6 +757,27 @@ export interface McpToken {
   expiresAt?: string;
 }
 
+/**
+ * Personal management-API token (`sk-rt-api-…`) for automations. Only the
+ * SHA-256 hash is stored; the raw value is shown once. Unlike MCP tokens the
+ * expiry is mandatory and the token carries a permission scope, intersected at
+ * use time with the owner's current role permissions.
+ */
+export interface ApiToken {
+  id: string;
+  /** User-chosen label, unique per user. */
+  name: string;
+  tokenHash: string;
+  /** First 14 characters of the raw token, for display. */
+  tokenSnippet: string;
+  createdAt: string; // ISO 8601
+  lastUsedAt?: string;
+  /** ISO 8601 expiry; mandatory. */
+  expiresAt: string;
+  /** Permissions the token may exercise (subset of its creator's at creation). */
+  permissions: Permission[];
+}
+
 export interface UserConfig {
   id: string;
   email: string;
@@ -686,6 +787,8 @@ export interface UserConfig {
   routerIds: string[];
   /** MCP tokens minted by this user. Each grants exactly this user's permissions. */
   mcpTokens?: McpToken[];
+  /** Management-API tokens minted by this user, scoped to a subset of this user's permissions. */
+  apiTokens?: ApiToken[];
   /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
   refreshTokenHash?: string;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */
@@ -1305,6 +1408,10 @@ export interface UsageRecord {
    * (and model) that actually executed the call — never the Orchestrator.
    */
   orchestratorId?: string;
+  /** Set when the call was diverted by a passthrough exception rule. Absent otherwise. */
+  routedBy?: 'exception';
+  /** Call configuration decision applied to this call. Absent when no decision existed. */
+  callConfig?: AppliedCallConfig;
 }
 
 /** Per-model aggregate row in the GET /api/usage response (`byModel`). */

@@ -123,6 +123,22 @@ only as a last-resort fallback when none of them are eligible. See
 [Concepts: Architecture](../concepts/architecture.md#passthrough-which-path-a-request-takes)
 for the full rule, including the fallback's forwarded-credential caveat.
 
+#### Exceptions
+
+Passthrough routers show an **Exceptions** card below the model list on the
+Routing tab. Each row is a **Model name pattern** (exact and case-sensitive,
+`*` matches any sequence, for example `gpt-4*`) and a **Target model** picked
+from the router's own real models. Rows are evaluated top to bottom and the
+first match wins. **Add exception** appends a row, the trash button removes
+one, and the rows are saved together with the models by the tab's normal save.
+
+Empty states: with no rows the card reads "No exceptions: every request is
+forwarded unchanged."; with no real model on the router it asks you to add a
+model first. Saving is refused when a pattern is empty, two rows share the
+same pattern, or a target is no longer a model of the router. Exceptions
+apply to token-authenticated requests only, never to `/passthrough/<slug>/*`.
+See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions).
+
 ### Adding Policies
 
 Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
@@ -130,6 +146,20 @@ Drag policies from the policy panel on the right into the active-policies list o
 Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`.
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
+
+### Call Configuration
+
+Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
+
+- **Enable call configuration** switch. While off, the editor shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
+- A table with one row per complexity (**Low**, **Medium**, **High**) and a column each for **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are selects with an **Unset** option; max output tokens is a number (16 to 1000000).
+- **If the client already sets it**: per setting, **Keep client value** (default) or **Override with router value**.
+- **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
+- A permanent warning that max output tokens is a hard cap and cuts longer answers.
+
+The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile**, and shows the profile's configuration. Without `router:write` it is read-only too.
+
+The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 
 ---
 

@@ -9,7 +9,7 @@ export { providersConf };
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
@@ -31,6 +31,12 @@ export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/us
 export type {
   RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
 } from './types/usage.js';
+
+// Unified call timeline (ROUT-563) — plain data plus types
+export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
+export type {
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+} from './types/timeline.js';
 
 // Experiments (T70) — plain data plus pure functions
 export {
@@ -93,6 +99,7 @@ export type {
   ModelConfig,
   RouterModelRef,
   RouterConfig,
+  PassthroughException,
   RouterToken,
   RouterMember,
   RouterRole,
@@ -106,6 +113,7 @@ export type {
   IntentClassification,
   UserConfig,
   McpToken,
+  ApiToken,
   RoleConfig,
   Permission,
   Settings,

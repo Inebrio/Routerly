@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -158,7 +158,7 @@ function renderTab(router: Record<string, unknown> = mockRouter) {
 const sampleProfiles = [
   { id: 'auto', kind: 'routing', version: 1, label: 'Auto', policies: [{ type: 'cheapest', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best', builtin: true },
   { id: 'builtin-balanced', kind: 'routing', version: 1, label: 'Balanced', policies: [], selector: 'argmax', fallbackStrategy: 'next-best', builtin: true },
-  { id: 'user-custom', kind: 'routing', version: 2, label: 'My Profile', policies: [], selector: 'cheapest', fallbackStrategy: 'abort', builtin: false },
+  { id: 'user-custom', kind: 'routing', version: 2, label: 'My Profile', policies: [], selector: 'argmax', fallbackStrategy: 'abort', builtin: false },
 ];
 
 beforeEach(() => {
@@ -2395,6 +2395,33 @@ describe('RouterRoutingTab — without router:write', () => {
   });
 });
 
+describe('RouterRoutingTab — call configuration', () => {
+  const withCfg = { ...mockRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' } } } };
+
+  it('is editable with router:write', async () => {
+    renderTab(withCfg);
+    await waitFor(() => expect(screen.getAllByRole('spinbutton')[0]!).not.toBeDisabled());
+  });
+
+  it('is read-only without router:write', async () => {
+    mockCanWrite = false;
+    renderTab(withCfg);
+    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
+    screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
+    expect(screen.getAllByRole('checkbox').pop()).toBeDisabled();
+  });
+
+  it('save sends callConfig only after the editor was touched', async () => {
+    mockUpdateRouter.mockResolvedValue({ ...withCfg });
+    renderTab(withCfg);
+    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
+    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2048' } });
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1]).toMatchObject({ callConfig: { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 2048 } } } });
+  });
+});
+
 describe('RouterRoutingTab — ranking algorithm', () => {
   it('shows the select above Routing Policies with Default selected', async () => {
     renderTab();
@@ -2422,6 +2449,12 @@ describe('RouterRoutingTab — ranking algorithm', () => {
     mockCanWrite = false;
     renderTab();
     expect(await screen.findByDisplayValue('Default')).toBeDisabled();
+  });
+
+  it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
+    const list = await screen.findByTestId('profile-policies');
+    expect(list).toHaveTextContent('cheapest');
   });
 
   it('shows a read-only line in profile mode', async () => {

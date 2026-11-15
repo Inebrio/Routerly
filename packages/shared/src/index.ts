@@ -19,6 +19,7 @@ export type {
   EffectiveModel,
   RouterModelRef,
   RouterConfig,
+  PassthroughException,
   RouterKind,
   OrchestratorCandidateRef,
   PlaygroundPreset,
@@ -53,6 +54,7 @@ export type {
   IntentClassification,
   UserConfig,
   McpToken,
+  ApiToken,
   RoleConfig,
   ModuleRecord,
   Permission,
@@ -189,10 +191,19 @@ export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './cl
 
 // Notification event taxonomy (runtime value + derived type)
 export {
-  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId } from './types/config.js';
+
+// Call configuration (effort / max output tokens / verbosity by request complexity)
+export {
+  CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
+} from './types/config.js';
+export type {
+  CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
+  CallSkipReason, CallSettingSkip, AppliedCallConfig,
+} from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Update channel vocabulary: 'latest' | 'current' | 'next' | 'stable' | 'develop'
@@ -216,6 +227,12 @@ export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/us
 export type {
   RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
 } from './types/usage.js';
+
+// Unified call timeline (ROUT-563)
+export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
+export type {
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+} from './types/timeline.js';
 
 // Experiments: A/B tests that pick a whole router per request (T70)
 export {
