@@ -404,7 +404,6 @@ function toRouterResponse(router: RouterConfig, routers: RouterConfig[], showTok
   };
 }
 
-/** Usage records of the routers the caller may reach (ROUT-596). */
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
 function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
   const ids = req.dashUser?.routerIds;
@@ -415,6 +414,7 @@ function notAssigned(reply: FastifyReply) {
   return reply.status(403).send({ error: 'router_not_assigned', message: 'Router not assigned to this user' });
 }
 
+/** Usage records of the routers the caller may reach (ROUT-596). */
 async function scopedUsage(req: FastifyRequest) {
   const ids = req.dashUser?.routerIds;
   const records = await readConfig('usage');
