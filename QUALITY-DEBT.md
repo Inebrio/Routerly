@@ -6,7 +6,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Missing building blocks (build generally, then adopt)
 - Shared sortable list with drag and a keyboard alternative (the best current implementation lives in the routing policies editor).
-- Toggle and three-state control (yes / no / not declared) showing effective value and source.
+- Toggle: built (`components/Toggle.tsx`, ROUT-306), adopted only by the call configuration editor; other raw checkboxes should adopt it. Three-state control (yes / no / not declared) showing effective value and source: still missing (Model form › Capabilities uses native selects).
 - Shared model-option builder (readable label, connection shown separately) used by every model selector.
 - Shared checkbox and label styling; shared date and cost formatters; one detail-row component.
 - A backup step before migrations; a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape with a list of codes in `shared`.
@@ -40,3 +40,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules — handled in the dashboard only for Experiments; CLI not handled. Status: open.
 - Router isolation — a revert of an earlier fix ("a user assigned to one router sees and manages others") is in the release history — to verify by a work item using a restricted user on the test installation. Status: to verify.
 - Statuses and location — entries written before the review have no "where" and no status: they are open, and whoever touches the area adds the file or screen.
+- Call configuration — the `400` for an invalid `callConfig` on profile routes still uses the generic body, not the error contract (`fields[]`); routers were converted (ROUT-306). where: `service/src/modules/api/profiles.ts`. Status: open.
+- Model form › Capabilities — `reasoningEffort` and `verbosity` use the same raw-key selects as the other capabilities and do not show the effective value (built-in default vs declared) that call configuration would apply. where: `ModelFormPage.tsx`. Status: open (needs the three-state control above).
+- Recent calls / report — no filter by call configuration tier. where: `UsagePage.tsx`, `report calls`. Status: open (follow-up of ROUT-306).
