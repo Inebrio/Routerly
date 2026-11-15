@@ -31,15 +31,15 @@
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.5.3
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.0
 ```
 
 **Windows (PowerShell):**
 ```powershell
-powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.5.3"
+powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.6.0"
 ```
 
-The commands pin `v0.5.3` because the default channel and the Docker `latest` tag still resolve to an older release. See [Installation options](docs/getting-started/installation.md).
+The commands pin `v0.6.0` so the installed version is explicit. See [Installation options](docs/getting-started/installation.md).
 
 **Docker:**
 ```bash
@@ -49,7 +49,7 @@ docker run -d \
   -v routerly_data:/data \
   -e ROUTERLY_HOME=/data \
   --restart unless-stopped \
-  inebrio/routerly:v0.5.3
+  inebrio/routerly:v0.6.0
 ```
 
 Then:
@@ -100,7 +100,7 @@ No database and no Redis: configuration lives in JSON files.
 - **MCP server.** Personal MCP tokens let Claude Code, Cursor, Cline and other MCP clients inspect and adjust Routerly with your own permissions.
 - **Management API tokens.** Long-lived, scoped, revocable tokens for scripts and CI, with a mandatory expiry and per-request audit.
 - **Dashboard, CLI and API.** Every function is available in all three; the dashboard also has a Playground with routing trace and cost breakdown.
-- **Updates.** Built-in update check against GitHub Releases; channels `latest`, `current`, `next`, `develop`; update with `routerly update run` or from the dashboard.
+- **Updates.** Built-in update check against GitHub Releases; channels `latest`, `current`, `next`, `stable`, `develop`; update with `routerly update run` or from the dashboard.
 
 ### Routing policies
 

@@ -77,15 +77,15 @@ LangChain   completions   Track cost     ◀──  ...
 **macOS / Linux:**
 
 ```bash
-# Install v0.5.3 (the default channel still resolves to an older release)
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.5.3
+# Install v0.6.0
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.0
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-# Install v0.5.3 (the default channel still resolves to an older release)
-powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.5.3"
+# Install v0.6.0
+powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.6.0"
 ```
 
 Then create the admin account at `http://localhost:3000/dashboard`, log in from the CLI, register a model and create a router:
