@@ -217,6 +217,10 @@ export interface ModelCapabilities {
   functionCalling?: boolean;
   json?: boolean;
   embedding?: boolean;
+  /** Accepts a reasoning effort setting. Absent = not declared (built-in default applies). */
+  reasoningEffort?: boolean;
+  /** Accepts a verbosity setting. Absent = not declared (built-in default applies). */
+  verbosity?: boolean;
   /** Decision model (derived from the provider): answers questions, cannot serve chat. */
   decision?: boolean;
 }

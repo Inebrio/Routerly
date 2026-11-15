@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Limpar"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Modelo de embedding",
         "embeddingModelHint": "Este modelo gera embeddings vetoriais (não conclusões de chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Esforço de raciocínio",
+        "reasoningEffortHint": "Indica se o modelo aceita uma configuração de esforço de raciocínio. \"Não declarado\" usa o padrão integrado para este provedor e nome de modelo; declare-o para modelos novos ou personalizados.",
+        "verbosity": "Verbosidade",
+        "verbosityHint": "Indica se o modelo aceita uma configuração de verbosidade. \"Não declarado\" usa o padrão integrado para este provedor e nome de modelo."
       },
       "pricing": {
         "title": "Preços & contexto",
@@ -2488,7 +2493,8 @@
           "latency": "Latência",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Config. da chamada"
         }
       },
       "pagination": {
@@ -3004,15 +3010,11 @@
     "fromProfile": "Do perfil",
     "tierColumn": "Complexidade",
     "unset": "Não definido",
-    "clientPolicy": "Se o cliente já o definir",
-    "keep": "Manter o valor do cliente",
-    "override": "Substituir pelo valor do router",
+    "clientPolicy": "Substituir o valor do cliente para",
     "mediumFromTokens": "Médio a partir de (tokens de entrada)",
     "highFromTokens": "Alto a partir de (tokens de entrada)",
     "thresholdsHint": "Os tokens de entrada estimados abaixo do limite médio são complexidade baixa; a partir do limite alto são altos. Deixe vazio para os valores padrão (2000 e 16000).",
     "hardCapWarning": "O máximo de tokens de saída é um limite rígido: respostas mais longas são cortadas (finish_reason `length` / stop_reason `max_tokens`). Na Anthropic também limita o thinking.",
-    "invalidMax": "O máximo de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
-    "invalidThresholds": "O limite médio deve ser menor que o alto.",
     "tier": {
       "low": "Baixa",
       "medium": "Média",
@@ -3032,7 +3034,7 @@
       "title": "CONFIGURAÇÃO DA CHAMADA",
       "tier": "nível",
       "source": {
-        "router": "router",
+        "router": "roteador",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3044,6 +3046,22 @@
       "none": "sem definições",
       "yes": "sim",
       "no": "não"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desativado: o valor que o cliente já envia é mantido. Ativado: o valor do roteador o substitui.",
+    "error": {
+      "invalid_max_output_tokens": "O máximo de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
+      "invalid_thresholds": "O limite médio deve ser menor que o limite alto."
+    }
+  },
+  "triState": {
+    "yes": "Sim",
+    "no": "Não",
+    "auto": "Não declarado",
+    "effective": "Efetivo: {{value}} ({{source}})",
+    "source": {
+      "declared": "declarado",
+      "default": "padrão integrado"
     }
   }
 }

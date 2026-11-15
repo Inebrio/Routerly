@@ -498,7 +498,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
+- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding?, reasoningEffort?, verbosity? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
 
 **Response `200`:** the created instance.
 
@@ -1393,7 +1393,7 @@ curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
   -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
 ```
 
-**Errors**: `400` `{ "error": "Invalid callConfig", "details": ... }` on a router route, where `details` is the flattened validation error; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+**Errors**: `400` `{ "error": "invalid_call_config", "message": "Invalid callConfig", "fields": [{ "path": "thresholds", "message": "..." }] }` on a router route; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
 
 The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`).
 

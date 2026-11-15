@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Effacer"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Modèle d'incorporation",
         "embeddingModelHint": "Ce modèle génère des incorporations vectorielles (pas des complétions de chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Effort de raisonnement",
+        "reasoningEffortHint": "Indique si le modèle accepte un réglage d'effort de raisonnement. « Non déclaré » utilise la valeur par défaut intégrée pour ce fournisseur et ce nom de modèle ; déclarez-la pour les modèles nouveaux ou personnalisés.",
+        "verbosity": "Verbosité",
+        "verbosityHint": "Indique si le modèle accepte un réglage de verbosité. « Non déclaré » utilise la valeur par défaut intégrée pour ce fournisseur et ce nom de modèle."
       },
       "pricing": {
         "title": "Tarification & contexte",
@@ -2488,7 +2493,8 @@
           "latency": "Latence",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Statut"
+          "status": "Statut",
+          "callConfig": "Config. d'appel"
         }
       },
       "pagination": {
@@ -3004,15 +3010,11 @@
     "fromProfile": "Du profil",
     "tierColumn": "Complexité",
     "unset": "Non défini",
-    "clientPolicy": "Si le client le définit déjà",
-    "keep": "Conserver la valeur du client",
-    "override": "Remplacer par la valeur du routeur",
+    "clientPolicy": "Remplacer la valeur du client pour",
     "mediumFromTokens": "Moyen à partir de (jetons en entrée)",
     "highFromTokens": "Élevé à partir de (jetons en entrée)",
     "thresholdsHint": "Sous le seuil moyen, les jetons en entrée estimés donnent une complexité faible ; à partir du seuil élevé, elle est élevée. Laisse vide pour les valeurs par défaut (2000 et 16000).",
     "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason `length` / stop_reason `max_tokens`). Sur Anthropic, il plafonne aussi le thinking.",
-    "invalidMax": "Le maximum de jetons en sortie doit être un entier entre {{min}} et {{max}}.",
-    "invalidThresholds": "Le seuil moyen doit être inférieur au seuil élevé.",
     "tier": {
       "low": "Faible",
       "medium": "Moyenne",
@@ -3044,6 +3046,22 @@
       "none": "aucun réglage",
       "yes": "oui",
       "no": "non"
+    },
+    "editProfile": "Modifier le profil",
+    "clientPolicyHint": "Désactivé : une valeur déjà envoyée par le client est conservée. Activé : la valeur du routeur la remplace.",
+    "error": {
+      "invalid_max_output_tokens": "Le maximum de tokens de sortie doit être un entier compris entre {{min}} et {{max}}.",
+      "invalid_thresholds": "Le seuil moyen doit être inférieur au seuil élevé."
+    }
+  },
+  "triState": {
+    "yes": "Oui",
+    "no": "Non",
+    "auto": "Non déclaré",
+    "effective": "Effectif : {{value}} ({{source}})",
+    "source": {
+      "declared": "déclaré",
+      "default": "valeur par défaut intégrée"
     }
   }
 }

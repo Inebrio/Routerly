@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Rensa"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Inbäddningsmodell",
         "embeddingModelHint": "Denna modell genererar vektorinbäddningar (inte chatkomple teringar)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Resonemangsnivå",
+        "reasoningEffortHint": "Om modellen accepterar en inställning för resonemangsnivå. ”Ej deklarerad” använder det inbyggda standardvärdet för denna leverantör och detta modellnamn; deklarera den för nya eller egna modeller.",
+        "verbosity": "Utförlighet",
+        "verbosityHint": "Om modellen accepterar en inställning för utförlighet. ”Ej deklarerad” använder det inbyggda standardvärdet för denna leverantör och detta modellnamn."
       },
       "pricing": {
         "title": "Prissättning & kontext",
@@ -2488,7 +2493,8 @@
           "latency": "Latens",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Anropskonfig."
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Anropskonfiguration",
+    "hint": "Låt routern ställa in nivå, maximalt antal utdatatokens och utförlighet för varje förfrågan utifrån dess uppskattade komplexitet. Av som standard: när den är av ändras inte anropet till leverantören.",
+    "fromProfileHint": "Visar konfigurationen för den tilldelade routingprofilen. Redigera den på profilsidan.",
+    "enable": "Aktivera anropskonfiguration",
+    "disabled": "Anropskonfigurationen är av. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
+    "fromProfile": "Från profil",
+    "tierColumn": "Komplexitet",
+    "unset": "Ej angiven",
+    "clientPolicy": "Ersätt klientens värde för",
+    "mediumFromTokens": "Medel från (indatatokens)",
+    "highFromTokens": "Hög från (indatatokens)",
+    "thresholdsHint": "Uppskattade indatatokens under medelgränsen räknas som låg komplexitet; från höggränsen räknas de som hög. Lämna tomt för standardvärdena (2000 och 16000).",
+    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason `length` / stop_reason `max_tokens`). Hos Anthropic begränsar den även tänkandet.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nivå",
+      "maxOutputTokens": "Max utdatatokens",
+      "verbosity": "Utförlighet"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "klientens värde behölls",
+      "unsupported": "stöds inte av modellen",
+      "invalid": "ogiltigt värde"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "ANROPSKONFIGURATION",
+      "tier": "nivå",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Indatatokens (uppsk.)",
+      "tools": "Verktyg",
+      "messages": "Meddelanden",
+      "thresholds": "Gränser",
+      "desired": "Konfigurerat",
+      "skipped": "hoppades över",
+      "none": "inga inställningar",
+      "yes": "ja",
+      "no": "nej"
+    },
+    "editProfile": "Redigera profil",
+    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: routerns värde ersätter det.",
+    "error": {
+      "invalid_max_output_tokens": "Max utdatatokens måste vara ett heltal mellan {{min}} och {{max}}.",
+      "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen."
+    }
+  },
+  "triState": {
+    "yes": "Ja",
+    "no": "Nej",
+    "auto": "Ej deklarerad",
+    "effective": "Gällande: {{value}} ({{source}})",
+    "source": {
+      "declared": "deklarerad",
+      "default": "inbyggt standardvärde"
     }
   }
 }

@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Vymazať"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Model vkladania",
         "embeddingModelHint": "Tento model generuje vektorové vloženia (nie doplnenie chatu)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Úsilie uvažovania",
+        "reasoningEffortHint": "Určuje, či model podporuje nastavenie úsilia uvažovania. „Nedeklarované“ použije vstavanú predvolenú hodnotu pre tohto poskytovateľa a názov modelu; pri nových alebo vlastných modeloch ju deklarujte.",
+        "verbosity": "Podrobnosť odpovede",
+        "verbosityHint": "Určuje, či model podporuje nastavenie podrobnosti odpovede. „Nedeklarované“ použije vstavanú predvolenú hodnotu pre tohto poskytovateľa a názov modelu."
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -2488,7 +2493,8 @@
           "latency": "Latencie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stav"
+          "status": "Stav",
+          "callConfig": "Konfig. volania"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurácia volania",
+    "hint": "Nechajte smerovač nastaviť úsilie, maximum výstupných tokenov a podrobnosť pre každú požiadavku podľa jej odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie upstream sa nemení.",
+    "fromProfileHint": "Zobrazuje sa konfigurácia priradeného smerovacieho profilu. Upravte ju na stránke profilu.",
+    "enable": "Zapnúť konfiguráciu volania",
+    "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa preposielajú s parametrami, ktoré poslal klient.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Zložitosť",
+    "unset": "Nenastavené",
+    "clientPolicy": "Nahradiť hodnotu klienta pre",
+    "mediumFromTokens": "Stredná od (vstupné tokeny)",
+    "highFromTokens": "Vysoká od (vstupné tokeny)",
+    "thresholdsHint": "Odhadované vstupné tokeny pod strednou hranicou majú nízku zložitosť; od vysokej hranice majú vysokú. Ak chcete predvolené hodnoty (2000 a 16000), nechajte prázdne.",
+    "hardCapWarning": "Maximum výstupných tokenov je pevný limit: dlhšie odpovede sa orežú (finish_reason `length` / stop_reason `max_tokens`). Pri Anthropic obmedzuje aj thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Nízka",
+      "medium": "Stredná",
+      "high": "Vysoká"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Úsilie",
+      "maxOutputTokens": "Maximum výstupných tokenov",
+      "verbosity": "Podrobnosť odpovede"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "hodnota klienta zachovaná",
+      "unsupported": "model nepodporuje",
+      "invalid": "neplatná hodnota"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURÁCIA VOLANIA",
+      "tier": "úroveň",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "smerovač",
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Vstupné tokeny (odhad)",
+      "tools": "Nástroje",
+      "messages": "Správy",
+      "thresholds": "Hranice",
+      "desired": "Nakonfigurované",
+      "skipped": "preskočené",
+      "none": "žiadne nastavenia",
+      "yes": "áno",
+      "no": "nie"
+    },
+    "editProfile": "Upraviť profil",
+    "clientPolicyHint": "Vypnuté: hodnota, ktorú klient už posiela, sa zachová. Zapnuté: nahradí ju hodnota smerovača.",
+    "error": {
+      "invalid_max_output_tokens": "Maximum výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
+      "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica."
+    }
+  },
+  "triState": {
+    "yes": "Áno",
+    "no": "Nie",
+    "auto": "Nedeklarované",
+    "effective": "Platné: {{value}} ({{source}})",
+    "source": {
+      "declared": "deklarované",
+      "default": "vstavaná predvolená hodnota"
     }
   }
 }

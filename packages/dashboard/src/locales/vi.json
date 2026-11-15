@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Xóa"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Mô hình nhúng",
         "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Mức nỗ lực suy luận",
+        "reasoningEffortHint": "Mô hình có chấp nhận cài đặt mức nỗ lực suy luận hay không. \"Chưa khai báo\" dùng giá trị mặc định tích hợp cho nhà cung cấp và tên mô hình này; hãy khai báo cho mô hình mới hoặc tùy chỉnh.",
+        "verbosity": "Độ chi tiết",
+        "verbosityHint": "Mô hình có chấp nhận cài đặt độ chi tiết hay không. \"Chưa khai báo\" dùng giá trị mặc định tích hợp cho nhà cung cấp và tên mô hình này."
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",
@@ -2488,7 +2493,8 @@
           "latency": "Độ trễ",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Trạng thái"
+          "status": "Trạng thái",
+          "callConfig": "Cấu hình lệnh gọi"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Cấu hình lệnh gọi",
+    "hint": "Để bộ định tuyến đặt mức nỗ lực, số token đầu ra tối đa và độ chi tiết cho từng yêu cầu dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, lệnh gọi upstream không bị thay đổi.",
+    "fromProfileHint": "Đang hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa trên trang hồ sơ.",
+    "enable": "Bật cấu hình lệnh gọi",
+    "disabled": "Cấu hình lệnh gọi đang tắt. Yêu cầu được chuyển tiếp với các tham số do client gửi.",
+    "fromProfile": "Từ hồ sơ",
+    "tierColumn": "Độ phức tạp",
+    "unset": "Chưa đặt",
+    "clientPolicy": "Thay giá trị của client cho",
+    "mediumFromTokens": "Trung bình từ (token đầu vào)",
+    "highFromTokens": "Cao từ (token đầu vào)",
+    "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình có độ phức tạp thấp; từ ngưỡng cao trở lên là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason `length` / stop_reason `max_tokens`). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nỗ lực",
+      "maxOutputTokens": "Token đầu ra tối đa",
+      "verbosity": "Độ chi tiết"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "giữ giá trị của client",
+      "unsupported": "mô hình không hỗ trợ",
+      "invalid": "giá trị không hợp lệ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "CẤU HÌNH LỆNH GỌI",
+      "tier": "mức",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "bộ định tuyến",
+        "profile": "hồ sơ"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token đầu vào (ước tính)",
+      "tools": "Công cụ",
+      "messages": "Tin nhắn",
+      "thresholds": "Ngưỡng",
+      "desired": "Đã cấu hình",
+      "skipped": "bỏ qua",
+      "none": "không có cài đặt",
+      "yes": "có",
+      "no": "không"
+    },
+    "editProfile": "Sửa hồ sơ",
+    "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
+    "error": {
+      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao."
+    }
+  },
+  "triState": {
+    "yes": "Có",
+    "no": "Không",
+    "auto": "Chưa khai báo",
+    "effective": "Hiệu lực: {{value}} ({{source}})",
+    "source": {
+      "declared": "đã khai báo",
+      "default": "mặc định tích hợp"
     }
   }
 }

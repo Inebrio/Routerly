@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Șterge"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Model de încorporare",
         "embeddingModelHint": "Acest model generează încorporări vectoriale (nu completări chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Nivel de raționament",
+        "reasoningEffortHint": "Dacă modelul acceptă setarea nivelului de raționament. „Nedeclarat” folosește valoarea implicită integrată pentru acest furnizor și nume de model; declară-l pentru modele noi sau personalizate.",
+        "verbosity": "Verbozitate",
+        "verbosityHint": "Dacă modelul acceptă setarea de verbozitate. „Nedeclarat” folosește valoarea implicită integrată pentru acest furnizor și nume de model."
       },
       "pricing": {
         "title": "Prețuri & context",
@@ -2488,7 +2493,8 @@
           "latency": "Latență",
           "ttft": "TTFT",
           "tokensPerSec": "Jet/s",
-          "status": "Stare"
+          "status": "Stare",
+          "callConfig": "Config. apel"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Configurarea apelului",
+    "hint": "Lasă routerul să stabilească nivelul de raționament, numărul maxim de tokeni de ieșire și verbozitatea pentru fiecare cerere, în funcție de complexitatea estimată. Dezactivat implicit: când este dezactivat, apelul upstream nu este modificat.",
+    "fromProfileHint": "Se afișează configurația profilului de rutare atribuit. Editeaz-o în pagina profilului.",
+    "enable": "Activează configurarea apelului",
+    "disabled": "Configurarea apelului este dezactivată. Cererile sunt transmise cu parametrii trimiși de client.",
+    "fromProfile": "Din profil",
+    "tierColumn": "Complexitate",
+    "unset": "Nesetat",
+    "clientPolicy": "Înlocuiește valoarea clientului pentru",
+    "mediumFromTokens": "Mediu de la (tokeni de intrare)",
+    "highFromTokens": "Ridicat de la (tokeni de intrare)",
+    "thresholdsHint": "Tokenii de intrare estimați sub pragul mediu înseamnă complexitate scăzută; de la pragul ridicat în sus, complexitate ridicată. Lasă gol pentru valorile implicite (2000 și 16000).",
+    "hardCapWarning": "Numărul maxim de tokeni de ieșire este o limită strictă: răspunsurile mai lungi sunt tăiate (finish_reason `length` / stop_reason `max_tokens`). La Anthropic limitează și raționamentul.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Scăzută",
+      "medium": "Medie",
+      "high": "Ridicată"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nivel",
+      "maxOutputTokens": "Tokeni maximi de ieșire",
+      "verbosity": "Verbozitate"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "valoarea clientului păstrată",
+      "unsupported": "nu este acceptat de model",
+      "invalid": "valoare nevalidă"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "CONFIGURAREA APELULUI",
+      "tier": "nivel",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeni de intrare (est.)",
+      "tools": "Instrumente",
+      "messages": "Mesaje",
+      "thresholds": "Praguri",
+      "desired": "Configurat",
+      "skipped": "omis",
+      "none": "fără setări",
+      "yes": "da",
+      "no": "nu"
+    },
+    "editProfile": "Editează profilul",
+    "clientPolicyHint": "Dezactivat: o valoare trimisă deja de client este păstrată. Activat: valoarea routerului o înlocuiește.",
+    "error": {
+      "invalid_max_output_tokens": "Numărul maxim de tokeni de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
+      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat."
+    }
+  },
+  "triState": {
+    "yes": "Da",
+    "no": "Nu",
+    "auto": "Nedeclarat",
+    "effective": "Efectiv: {{value}} ({{source}})",
+    "source": {
+      "declared": "declarat",
+      "default": "valoare implicită integrată"
     }
   }
 }

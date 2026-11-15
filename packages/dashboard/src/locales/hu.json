@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Törlés"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Beágyazási modell",
         "embeddingModelHint": "Az modell vektorbeágyazásokat hoz létre (nem csevegésemé befejezéseket)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Gondolkodási szint",
+        "reasoningEffortHint": "Elfogadja-e a modell a gondolkodási szint beállítást. A \"Nincs megadva\" az adott szolgáltató és modellnév beépített alapértelmezését használja; új vagy egyéni modelleknél adja meg.",
+        "verbosity": "Bőbeszédűség",
+        "verbosityHint": "Elfogadja-e a modell a bőbeszédűség beállítást. A \"Nincs megadva\" az adott szolgáltató és modellnév beépített alapértelmezését használja."
       },
       "pricing": {
         "title": "Ár és kontextus",
@@ -2488,7 +2493,8 @@
           "latency": "Latentu",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/mp",
-          "status": "Állapot"
+          "status": "Állapot",
+          "callConfig": "Hívásbeállítás"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Hívás konfigurálása",
+    "hint": "Engedje, hogy a router a becsült összetettség alapján kérésenként beállítsa a gondolkodási szintet, a maximális kimeneti tokenszámot és a bőbeszédűséget. Alapértelmezetten ki van kapcsolva: ilyenkor az upstream hívás nem módosul.",
+    "fromProfileHint": "A hozzárendelt útválasztási profil konfigurációja látható. Szerkessze a profil oldalán.",
+    "enable": "Hívás konfigurálásának engedélyezése",
+    "disabled": "A hívás konfigurálása ki van kapcsolva. A kérések a kliens által küldött paraméterekkel kerülnek továbbításra.",
+    "fromProfile": "Profilból",
+    "tierColumn": "Összetettség",
+    "unset": "Nincs beállítva",
+    "clientPolicy": "A kliens értékének felülírása:",
+    "mediumFromTokens": "Közepes ettől (bemeneti tokenek)",
+    "highFromTokens": "Magas ettől (bemeneti tokenek)",
+    "thresholdsHint": "A közepes küszöb alatti becsült bemeneti tokenszám alacsony, a magas küszöbtől kezdve magas összetettséget jelent. Hagyja üresen az alapértékekhez (2000 és 16000).",
+    "hardCapWarning": "A maximális kimeneti tokenszám szigorú korlát: a korlátnál hosszabb válaszok megszakadnak (finish_reason `length` / stop_reason `max_tokens`). Anthropic esetén a gondolkodást is korlátozza.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Alacsony",
+      "medium": "Közepes",
+      "high": "Magas"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Szint",
+      "maxOutputTokens": "Maximális kimeneti tokenszám",
+      "verbosity": "Bőbeszédűség"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "kliens értéke megtartva",
+      "unsupported": "a modell nem támogatja",
+      "invalid": "érvénytelen érték"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "HÍVÁS KONFIGURÁCIÓJA",
+      "tier": "szint",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Bemeneti tokenek (becslés)",
+      "tools": "Eszközök",
+      "messages": "Üzenetek",
+      "thresholds": "Küszöbök",
+      "desired": "Beállítva",
+      "skipped": "kihagyva",
+      "none": "nincs beállítás",
+      "yes": "igen",
+      "no": "nem"
+    },
+    "editProfile": "Profil szerkesztése",
+    "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a router értéke felülírja.",
+    "error": {
+      "invalid_max_output_tokens": "A maximális kimeneti tokenszámnak {{min}} és {{max}} közötti egész számnak kell lennie.",
+      "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál."
+    }
+  },
+  "triState": {
+    "yes": "Igen",
+    "no": "Nem",
+    "auto": "Nincs megadva",
+    "effective": "Érvényes: {{value}} ({{source}})",
+    "source": {
+      "declared": "megadva",
+      "default": "beépített alapérték"
     }
   }
 }

@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Hapus"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Model embedding",
         "embeddingModelHint": "Model ini menghasilkan embedding vektor (bukan penyelesaian chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Reasoning effort",
+        "reasoningEffortHint": "Apakah model menerima pengaturan reasoning effort. \"Tidak dideklarasikan\" memakai default bawaan untuk provider dan nama model ini; deklarasikan untuk model baru atau kustom.",
+        "verbosity": "Verbosity",
+        "verbosityHint": "Apakah model menerima pengaturan verbosity. \"Tidak dideklarasikan\" memakai default bawaan untuk provider dan nama model ini."
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2488,7 +2493,8 @@
           "latency": "Latensi",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfigurasi panggilan"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurasi panggilan",
+    "hint": "Biarkan router menetapkan effort, maks. token output, dan verbosity untuk setiap permintaan berdasarkan perkiraan kompleksitasnya. Nonaktif secara default: saat nonaktif, panggilan upstream tidak diubah.",
+    "fromProfileHint": "Menampilkan konfigurasi profil routing yang ditetapkan. Ubah di halaman profil.",
+    "enable": "Aktifkan konfigurasi panggilan",
+    "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
+    "fromProfile": "Dari profil",
+    "tierColumn": "Kompleksitas",
+    "unset": "Belum diatur",
+    "clientPolicy": "Ganti nilai klien untuk",
+    "mediumFromTokens": "Medium mulai dari (token input)",
+    "highFromTokens": "Tinggi mulai dari (token input)",
+    "thresholdsHint": "Perkiraan token input di bawah ambang medium dianggap kompleksitas rendah; mulai dari ambang tinggi dianggap tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
+    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason `length` / stop_reason `max_tokens`). Pada Anthropic, ini juga membatasi thinking.",
     "tier": {
-      "low": "Low",
+      "low": "Rendah",
       "medium": "Medium",
-      "high": "High"
+      "high": "Tinggi"
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maks. token output",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "nilai klien dipertahankan",
+      "unsupported": "tidak didukung oleh model",
+      "invalid": "nilai tidak valid"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURASI PANGGILAN",
+      "tier": "tingkat",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token input (perkiraan)",
+      "tools": "Tool",
+      "messages": "Pesan",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilewati",
+      "none": "tanpa pengaturan",
+      "yes": "ya",
+      "no": "tidak"
+    },
+    "editProfile": "Ubah profil",
+    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
+    "error": {
+      "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi."
+    }
+  },
+  "triState": {
+    "yes": "Ya",
+    "no": "Tidak",
+    "auto": "Tidak dideklarasikan",
+    "effective": "Efektif: {{value}} ({{source}})",
+    "source": {
+      "declared": "dideklarasikan",
+      "default": "default bawaan"
     }
   }
 }

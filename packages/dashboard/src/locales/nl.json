@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Wissen"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Insluitingsmodel",
         "embeddingModelHint": "Dit model genereert vectorinsluitingen (geen chat-voltooiingen)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Reasoning effort",
+        "reasoningEffortHint": "Of het model een reasoning-effort-instelling accepteert. \"Niet opgegeven\" gebruikt de ingebouwde standaard voor deze provider en modelnaam; geef het op voor nieuwe of eigen modellen.",
+        "verbosity": "Verbosity",
+        "verbosityHint": "Of het model een verbosity-instelling accepteert. \"Niet opgegeven\" gebruikt de ingebouwde standaard voor deze provider en modelnaam."
       },
       "pricing": {
         "title": "Prijsstelling & context",
@@ -2488,7 +2493,8 @@
           "latency": "Latentie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Aanroepconfiguratie"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Aanroepconfiguratie",
+    "hint": "Laat de router per verzoek effort, maximale uitvoertokens en verbosity instellen op basis van de geschatte complexiteit. Standaard uit: als dit uit staat, wordt de upstream-aanroep niet gewijzigd.",
+    "fromProfileHint": "Toont de configuratie van het toegewezen routeringsprofiel. Bewerk deze op de profielpagina.",
+    "enable": "Aanroepconfiguratie inschakelen",
+    "disabled": "Aanroepconfiguratie staat uit. Verzoeken worden doorgestuurd met de parameters die de client heeft verzonden.",
+    "fromProfile": "Uit profiel",
+    "tierColumn": "Complexiteit",
+    "unset": "Niet ingesteld",
+    "clientPolicy": "Waarde van de client vervangen voor",
+    "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
+    "highFromTokens": "Hoog vanaf (invoertokens)",
+    "thresholdsHint": "Geschatte invoertokens onder de drempel voor gemiddeld zijn lage complexiteit; vanaf de drempel voor hoog zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
+    "hardCapWarning": "Maximale uitvoertokens is een harde limiet: langere antwoorden worden afgekapt (finish_reason `length` / stop_reason `max_tokens`). Bij Anthropic begrenst dit ook het denken.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Laag",
+      "medium": "Gemiddeld",
+      "high": "Hoog"
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maximale uitvoertokens",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "waarde van client behouden",
+      "unsupported": "niet ondersteund door het model",
+      "invalid": "ongeldige waarde"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "AANROEPCONFIGURATIE",
+      "tier": "niveau",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profiel"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Invoertokens (geschat)",
       "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "messages": "Berichten",
+      "thresholds": "Drempels",
+      "desired": "Geconfigureerd",
+      "skipped": "overgeslagen",
+      "none": "geen instellingen",
+      "yes": "ja",
+      "no": "nee"
+    },
+    "editProfile": "Profiel bewerken",
+    "clientPolicyHint": "Uit: een waarde die de client al meestuurt blijft behouden. Aan: de waarde van de router vervangt die.",
+    "error": {
+      "invalid_max_output_tokens": "Maximale uitvoertokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
+      "invalid_thresholds": "De drempel voor gemiddeld moet lager zijn dan de drempel voor hoog."
+    }
+  },
+  "triState": {
+    "yes": "Ja",
+    "no": "Nee",
+    "auto": "Niet opgegeven",
+    "effective": "Effectief: {{value}} ({{source}})",
+    "source": {
+      "declared": "opgegeven",
+      "default": "ingebouwde standaard"
     }
   }
 }

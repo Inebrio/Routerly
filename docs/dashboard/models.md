@@ -60,7 +60,7 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Context Window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
    - **Pricing Tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- check all that apply
+   - **Capabilities** -- check all that apply. **Reasoning effort** and **Verbosity** are three-state controls (**Yes** / **No** / **Not declared**) that tell [call configuration](../concepts/call-configuration.md) whether the model accepts the setting. Under the control, *Effective* shows the value in force and whether it is declared or the built-in default. Declare it for new or custom models the built-in list does not know. Read-only without `model:write`
 
 3. Click **Save**
 

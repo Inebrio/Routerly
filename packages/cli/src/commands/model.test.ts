@@ -623,7 +623,6 @@ describe('routerly model capabilities flags (ROUT-306)', () => {
   });
 
   it('rejects an invalid value', async () => {
-    mockApi.mockResolvedValueOnce([baseModel]);
     const { err } = await run('edit', 'gpt-4o', '--verbosity', 'maybe');
     expect(err.join(' ')).toContain('expected yes, no or auto');
   });

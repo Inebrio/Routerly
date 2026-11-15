@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "క్లియర్ చేయండి"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "ఎంబెడింగ్ మోడల్",
         "embeddingModelHint": "ఈ మోడల్ వెక్టర్ ఎంబెడింగ్ ఉత్పత్తి చేస్తుంది (చాట్ సంపూర్ణం కాదు)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "రీజనింగ్ ఎఫర్ట్",
+        "reasoningEffortHint": "మోడల్ రీజనింగ్ ఎఫర్ట్ సెట్టింగ్‌ను అంగీకరిస్తుందా. \"ప్రకటించలేదు\" అనేది ఈ ప్రొవైడర్ మరియు మోడల్ పేరుకు అంతర్నిర్మిత డిఫాల్ట్‌ను ఉపయోగిస్తుంది; కొత్త లేదా కస్టమ్ మోడల్స్ కోసం దీన్ని ప్రకటించండి.",
+        "verbosity": "వెర్బోసిటీ",
+        "verbosityHint": "మోడల్ వెర్బోసిటీ సెట్టింగ్‌ను అంగీకరిస్తుందా. \"ప్రకటించలేదు\" అనేది ఈ ప్రొవైడర్ మరియు మోడల్ పేరుకు అంతర్నిర్మిత డిఫాల్ట్‌ను ఉపయోగిస్తుంది."
       },
       "pricing": {
         "title": "ధర & సందర్భం",
@@ -2488,7 +2493,8 @@
           "latency": "లేటెన్సీ",
           "ttft": "TTFT",
           "tokensPerSec": "టోక్/సె",
-          "status": "స్థితి"
+          "status": "స్థితి",
+          "callConfig": "కాల్ కాన్ఫిగ్"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "కాల్ కాన్ఫిగరేషన్",
+    "hint": "అంచనా వేసిన సంక్లిష్టత ఆధారంగా ప్రతి అభ్యర్థనకు ఎఫర్ట్, గరిష్ట అవుట్‌పుట్ టోకెన్లు మరియు వెర్బోసిటీని router సెట్ చేయనివ్వండి. డిఫాల్ట్‌గా ఆఫ్: ఆఫ్‌లో ఉన్నప్పుడు అప్‌స్ట్రీమ్ కాల్ మారదు.",
+    "fromProfileHint": "కేటాయించిన రూటింగ్ ప్రొఫైల్ కాన్ఫిగరేషన్ చూపబడుతోంది. దీన్ని ప్రొఫైల్ పేజీలో సవరించండి.",
+    "enable": "కాల్ కాన్ఫిగరేషన్‌ను ప్రారంభించండి",
+    "disabled": "కాల్ కాన్ఫిగరేషన్ ఆఫ్‌లో ఉంది. క్లయింట్ పంపిన పారామితులతోనే అభ్యర్థనలు ఫార్వర్డ్ చేయబడతాయి.",
+    "fromProfile": "ప్రొఫైల్ నుండి",
+    "tierColumn": "సంక్లిష్టత",
+    "unset": "సెట్ చేయలేదు",
+    "clientPolicy": "క్లయింట్ విలువను భర్తీ చేయండి:",
+    "mediumFromTokens": "మధ్యస్థం ప్రారంభం (ఇన్‌పుట్ టోకెన్లు)",
+    "highFromTokens": "అధికం ప్రారంభం (ఇన్‌పుట్ టోకెన్లు)",
+    "thresholdsHint": "మధ్యస్థ పరిమితి కంటే తక్కువ అంచనా ఇన్‌పుట్ టోకెన్లు తక్కువ సంక్లిష్టత; అధిక పరిమితి నుండి అవి అధికం. డిఫాల్ట్‌ల కోసం (2000 మరియు 16000) ఖాళీగా ఉంచండి.",
+    "hardCapWarning": "గరిష్ట అవుట్‌పుట్ టోకెన్లు కఠినమైన పరిమితి: పరిమితి కంటే పొడవైన ప్రతిస్పందనలు కత్తిరించబడతాయి (finish_reason `length` / stop_reason `max_tokens`). Anthropic‌లో ఇది థింకింగ్‌ను కూడా పరిమితం చేస్తుంది.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "తక్కువ",
+      "medium": "మధ్యస్థం",
+      "high": "అధికం"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "ఎఫర్ట్",
+      "maxOutputTokens": "గరిష్ట అవుట్‌పుట్ టోకెన్లు",
+      "verbosity": "వెర్బోసిటీ"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "క్లయింట్ విలువ ఉంచబడింది",
+      "unsupported": "మోడల్ మద్దతు ఇవ్వదు",
+      "invalid": "చెల్లని విలువ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "కాల్ కాన్ఫిగరేషన్",
+      "tier": "స్థాయి",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "ప్రొఫైల్"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "ఇన్‌పుట్ టోకెన్లు (అంచనా)",
+      "tools": "టూల్స్",
+      "messages": "సందేశాలు",
+      "thresholds": "పరిమితులు",
+      "desired": "కాన్ఫిగర్ చేసినవి",
+      "skipped": "దాటవేయబడింది",
+      "none": "సెట్టింగ్‌లు లేవు",
+      "yes": "అవును",
+      "no": "కాదు"
+    },
+    "editProfile": "ప్రొఫైల్‌ను సవరించండి",
+    "clientPolicyHint": "ఆఫ్: క్లయింట్ ఇప్పటికే పంపే విలువ ఉంచబడుతుంది. ఆన్: router విలువ దాన్ని భర్తీ చేస్తుంది.",
+    "error": {
+      "invalid_max_output_tokens": "గరిష్ట అవుట్‌పుట్ టోకెన్లు తప్పనిసరిగా {{min}} మరియు {{max}} మధ్య పూర్ణసంఖ్య అయి ఉండాలి.",
+      "invalid_thresholds": "మధ్యస్థ పరిమితి అధిక పరిమితి కంటే తక్కువగా ఉండాలి."
+    }
+  },
+  "triState": {
+    "yes": "అవును",
+    "no": "కాదు",
+    "auto": "ప్రకటించలేదు",
+    "effective": "ప్రభావవంతమైనది: {{value}} ({{source}})",
+    "source": {
+      "declared": "ప్రకటించబడింది",
+      "default": "అంతర్నిర్మిత డిఫాల్ట్"
     }
   }
 }

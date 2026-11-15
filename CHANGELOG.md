@@ -11,6 +11,14 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+
+- **Call configuration: supported settings are declared per model.** Models have two new optional capabilities, `reasoningEffort` and `verbosity` (`true` / `false`; absent = not declared, the built-in list applies as before). Declared values win over the model-name list in both directions, so a custom or local reasoning model can receive `effort` and a model can be excluded. Set them in Models > Capabilities (new three-state control showing the value in force and its source) or with `routerly model add|edit --reasoning-effort|--verbosity yes|no|auto`. Existing models and configurations behave exactly as before.
+- **Call configuration editor.** Rewritten on shared controls: a switch instead of a raw checkbox, selects with a clear button instead of a fake «Unset» option, one switch per setting for «Replace the client's value», one card per complexity that adapts to narrow widths, theme tokens for the hard-cap warning, a link to the profile when the configuration is inherited. Validation is a single shared rule set (`validateCallConfig`) used by the API, CLI and dashboard.
+- **Call configuration errors.** An invalid `callConfig` on a router now answers `400` with `{ "error": "invalid_call_config", "message", "fields": [{ "path", "message" }] }`; the CLI prints the failing fields.
+- **Call configuration in reports.** Usage > Recent calls has a **Call config** column and `routerly report calls` a *Call config* column plus `--json` (with `callConfig`), so cost differences on the same model can be explained from the list.
+- **Translations.** The call configuration texts are now translated in every dashboard language (35 languages had the English text).
+
 ### Added
 
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).

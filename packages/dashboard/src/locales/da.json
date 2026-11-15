@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Ryd"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Embedding-model",
         "embeddingModelHint": "Denne model genererer vektor-embeddings (ikke chat-completions)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Reasoning-indsats",
+        "reasoningEffortHint": "Om modellen understøtter indstillingen for reasoning-indsats. \"Ikke angivet\" bruger standarden for denne udbyder og dette modelnavn; angiv den for nye eller brugerdefinerede modeller.",
+        "verbosity": "Udførlighed",
+        "verbosityHint": "Om modellen understøtter en indstilling for udførlighed. \"Ikke angivet\" bruger standarden for denne udbyder og dette modelnavn."
       },
       "pricing": {
         "title": "Prissætning og kontekst",
@@ -2488,7 +2493,8 @@
           "latency": "Svartid",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Kaldskonfig."
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Kaldskonfiguration",
+    "hint": "Lad routeren indstille indsats, maks. outputtokens og udførlighed for hver anmodning ud fra den estimerede kompleksitet. Slået fra som standard: når den er slået fra, ændres kaldet til upstream ikke.",
+    "fromProfileHint": "Viser konfigurationen for den tildelte routingprofil. Rediger den på profilsiden.",
+    "enable": "Aktivér kaldskonfiguration",
+    "disabled": "Kaldskonfiguration er slået fra. Anmodninger videresendes med de parametre, klienten har sendt.",
+    "fromProfile": "Fra profil",
+    "tierColumn": "Kompleksitet",
+    "unset": "Ikke angivet",
+    "clientPolicy": "Erstat klientens værdi for",
+    "mediumFromTokens": "Mellem fra (inputtokens)",
+    "highFromTokens": "Høj fra (inputtokens)",
+    "thresholdsHint": "Estimerede inputtokens under mellemgrænsen har lav kompleksitet; fra højgrænsen har de høj kompleksitet. Lad feltet stå tomt for standardværdierne (2000 og 16000).",
+    "hardCapWarning": "Maks. outputtokens er en hård grænse: svar, der er længere end grænsen, afkortes (finish_reason `length` / stop_reason `max_tokens`). Hos Anthropic begrænser den også thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Lav",
+      "medium": "Mellem",
+      "high": "Høj"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Indsats",
+      "maxOutputTokens": "Maks. outputtokens",
+      "verbosity": "Udførlighed"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "klientens værdi beholdt",
+      "unsupported": "understøttes ikke af modellen",
+      "invalid": "ugyldig værdi"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KALDSKONFIGURATION",
+      "tier": "niveau",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Inputtokens (est.)",
+      "tools": "Værktøjer",
+      "messages": "Beskeder",
+      "thresholds": "Grænser",
+      "desired": "Konfigureret",
+      "skipped": "sprunget over",
+      "none": "ingen indstillinger",
+      "yes": "ja",
+      "no": "nej"
+    },
+    "editProfile": "Rediger profil",
+    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, beholdes. Til: routerens værdi erstatter den.",
+    "error": {
+      "invalid_max_output_tokens": "Maks. outputtokens skal være et heltal mellem {{min}} og {{max}}.",
+      "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen."
+    }
+  },
+  "triState": {
+    "yes": "Ja",
+    "no": "Nej",
+    "auto": "Ikke angivet",
+    "effective": "Gældende: {{value}} ({{source}})",
+    "source": {
+      "declared": "angivet",
+      "default": "indbygget standard"
     }
   }
 }

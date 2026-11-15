@@ -85,7 +85,9 @@ Anthropic Messages requires `max_tokens`, so every Anthropic-lane request has on
 
 ## Which models get which setting
 
-A setting is sent only when the target model is known to support it. **An unknown model means the setting is not sent**, and the call is recorded with the skip reason `unsupported`. The match is on the upstream model id, so a model id Routerly does not recognise is never sent a setting speculatively.
+A setting is sent only when the target model supports it. **A model that neither declares the capability nor is known to the built-in list does not get the setting**, and the call is recorded with the skip reason `unsupported`.
+
+For `effort` and `verbosity` the model's own capability wins: `capabilities.reasoningEffort` and `capabilities.verbosity` on the model (`true` = accepts, `false` = never send), set in the model form, with `routerly model add|edit --reasoning-effort|--verbosity yes|no|auto`, or through the API. When the capability is **not declared**, the built-in list below applies, matched on the upstream model id, so a model id Routerly does not recognise is never sent a setting speculatively. Declare the capability to use effort or verbosity on a new, custom or local (for example Ollama) reasoning model. `maxOutputTokens` depends on the provider adapter, not on the model, so it is not declared per model.
 
 | Setting | Providers | Applied when |
 |---------|-----------|--------------|

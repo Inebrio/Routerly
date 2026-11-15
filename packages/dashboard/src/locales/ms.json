@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Kosongkan"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Model embedding",
         "embeddingModelHint": "Model ini menghasilkan embedding vektor (bukan penyelesaian obrolan)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Usaha penaakulan",
+        "reasoningEffortHint": "Sama ada model menerima tetapan usaha penaakulan. \"Tidak diisytiharkan\" menggunakan lalai terbina dalam untuk penyedia dan nama model ini; isytiharkan untuk model baharu atau tersuai.",
+        "verbosity": "Verbositi",
+        "verbosityHint": "Sama ada model menerima tetapan verbositi. \"Tidak diisytiharkan\" menggunakan lalai terbina dalam untuk penyedia dan nama model ini."
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2488,7 +2493,8 @@
           "latency": "Latensi",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/d",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfigurasi panggilan"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurasi panggilan",
+    "hint": "Biarkan router menetapkan usaha, token output maksimum dan verbositi bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila dimatikan, panggilan upstream tidak diubah.",
+    "fromProfileHint": "Memaparkan konfigurasi profil penghalaan yang ditetapkan. Edit pada halaman profil.",
+    "enable": "Dayakan konfigurasi panggilan",
+    "disabled": "Konfigurasi panggilan dimatikan. Permintaan dihantar dengan parameter yang dihantar oleh klien.",
+    "fromProfile": "Daripada profil",
+    "tierColumn": "Kerumitan",
+    "unset": "Tidak ditetapkan",
+    "clientPolicy": "Gantikan nilai klien untuk",
+    "mediumFromTokens": "Sederhana dari (token input)",
+    "highFromTokens": "Tinggi dari (token input)",
+    "thresholdsHint": "Anggaran token input di bawah ambang sederhana ialah kerumitan rendah; dari ambang tinggi ia ialah tinggi. Biarkan kosong untuk lalai (2000 dan 16000).",
+    "hardCapWarning": "Token output maksimum ialah had keras: respons yang lebih panjang daripada had akan dipotong (finish_reason `length` / stop_reason `max_tokens`). Pada Anthropic ia turut mengehadkan pemikiran.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Rendah",
+      "medium": "Sederhana",
+      "high": "Tinggi"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Usaha penaakulan",
+      "maxOutputTokens": "Token output maksimum",
+      "verbosity": "Verbositi"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "nilai klien dikekalkan",
+      "unsupported": "tidak disokong oleh model",
+      "invalid": "nilai tidak sah"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURASI PANGGILAN",
+      "tier": "tahap",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token input (anggaran)",
+      "tools": "Alat",
+      "messages": "Mesej",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilangkau",
+      "none": "tiada tetapan",
+      "yes": "ya",
+      "no": "tidak"
+    },
+    "editProfile": "Edit profil",
+    "clientPolicyHint": "Mati: nilai yang sudah dihantar oleh klien dikekalkan. Hidup: nilai router menggantikannya.",
+    "error": {
+      "invalid_max_output_tokens": "Token output maksimum mestilah integer antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang sederhana mestilah lebih rendah daripada ambang tinggi."
+    }
+  },
+  "triState": {
+    "yes": "Ya",
+    "no": "Tidak",
+    "auto": "Tidak diisytiharkan",
+    "effective": "Berkesan: {{value}} ({{source}})",
+    "source": {
+      "declared": "diisytiharkan",
+      "default": "lalai terbina dalam"
     }
   }
 }

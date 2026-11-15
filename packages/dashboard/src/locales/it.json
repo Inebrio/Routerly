@@ -437,7 +437,8 @@
           "orchestratorDescription": "La media pesata dei punteggi di qualità delle policy ordina i router candidati."
         }
       }
-    }
+    },
+    "clear": "Cancella"
   },
   "profile": {
     "header": {
@@ -1992,7 +1993,11 @@
         "embeddingModel": "Modello di embedding",
         "embeddingModelHint": "Questo modello genera embedding vettoriali (nessun chat completion)",
         "decisionModel": "Modello decisionale",
-        "decisionModelHint": "Questo modello risponde a domande con opzioni predefinite (non genera testo). Non può servire richieste chat ed è escluso dagli elenchi dei modelli chat."
+        "decisionModelHint": "Questo modello risponde a domande con opzioni predefinite (non genera testo). Non può servire richieste chat ed è escluso dagli elenchi dei modelli chat.",
+        "reasoningEffort": "Reasoning effort",
+        "reasoningEffortHint": "Indica se il modello accetta l'impostazione di reasoning effort. \"Non dichiarato\" usa il valore predefinito integrato per questo provider e nome del modello; dichiaralo per i modelli nuovi o personalizzati.",
+        "verbosity": "Verbosità",
+        "verbosityHint": "Indica se il modello accetta l'impostazione di verbosità. \"Non dichiarato\" usa il valore predefinito integrato per questo provider e nome del modello."
       },
       "pricing": {
         "title": "Prezzi e contesto",
@@ -2491,7 +2496,8 @@
           "latency": "Latenza",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stato"
+          "status": "Stato",
+          "callConfig": "Config. chiamata"
         }
       },
       "pagination": {
@@ -3007,15 +3013,11 @@
     "fromProfile": "Dal profilo",
     "tierColumn": "Complessità",
     "unset": "Non impostato",
-    "clientPolicy": "Se il client lo imposta già",
-    "keep": "Mantieni il valore del client",
-    "override": "Sovrascrivi con il valore del router",
+    "clientPolicy": "Sostituisci il valore del client per",
     "mediumFromTokens": "Medio da (token in input)",
     "highFromTokens": "Alto da (token in input)",
     "thresholdsHint": "I token in input stimati sotto la soglia media sono complessità bassa; dalla soglia alta in su sono alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
     "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason `length` / stop_reason `max_tokens`). Su Anthropic limitano anche il thinking.",
-    "invalidMax": "I token massimi in output devono essere un intero tra {{min}} e {{max}}.",
-    "invalidThresholds": "La soglia media deve essere inferiore a quella alta.",
     "tier": {
       "low": "Bassa",
       "medium": "Media",
@@ -3024,7 +3026,7 @@
     "setting": {
       "effort": "Effort",
       "maxOutputTokens": "Token massimi in output",
-      "verbosity": "Verbosity"
+      "verbosity": "Verbosità"
     },
     "reason": {
       "client_kept": "valore del client mantenuto",
@@ -3047,6 +3049,22 @@
       "none": "nessuna impostazione",
       "yes": "sì",
       "no": "no"
+    },
+    "editProfile": "Modifica profilo",
+    "clientPolicyHint": "Off: un valore già inviato dal client viene mantenuto. On: il valore del router lo sostituisce.",
+    "error": {
+      "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
+      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
+    }
+  },
+  "triState": {
+    "yes": "Sì",
+    "no": "No",
+    "auto": "Non dichiarato",
+    "effective": "Effettivo: {{value}} ({{source}})",
+    "source": {
+      "declared": "dichiarato",
+      "default": "predefinito integrato"
     }
   }
 }

@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "ล้าง"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "รุ่นการฝังตัว",
         "embeddingModelHint": "รุ่นนี้สร้างการฝังเวกเตอร์ (ไม่ใช่การเติมเต็มแชท)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Reasoning effort",
+        "reasoningEffortHint": "โมเดลรองรับการตั้งค่า reasoning effort หรือไม่ \"ไม่ได้ระบุ\" จะใช้ค่าเริ่มต้นที่มีในระบบสำหรับผู้ให้บริการและชื่อโมเดลนี้ ควรระบุสำหรับโมเดลใหม่หรือโมเดลที่กำหนดเอง",
+        "verbosity": "Verbosity",
+        "verbosityHint": "โมเดลรองรับการตั้งค่า verbosity หรือไม่ \"ไม่ได้ระบุ\" จะใช้ค่าเริ่มต้นที่มีในระบบสำหรับผู้ให้บริการและชื่อโมเดลนี้"
       },
       "pricing": {
         "title": "ราคา & บริบท",
@@ -2488,7 +2493,8 @@
           "latency": "ความล่าช้า",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "สถานะ"
+          "status": "สถานะ",
+          "callConfig": "คอนฟิกการเรียก"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "การกำหนดค่าการเรียก",
+    "hint": "ให้เราเตอร์กำหนด effort, จำนวน output tokens สูงสุด และ verbosity ของแต่ละคำขอ ตามความซับซ้อนโดยประมาณ ปิดไว้เป็นค่าเริ่มต้น: เมื่อปิด การเรียกไปยังต้นทางจะไม่ถูกเปลี่ยนแปลง",
+    "fromProfileHint": "แสดงการกำหนดค่าของโปรไฟล์การกำหนดเส้นทางที่มอบหมายไว้ แก้ไขได้ที่หน้าโปรไฟล์",
+    "enable": "เปิดใช้การกำหนดค่าการเรียก",
+    "disabled": "การกำหนดค่าการเรียกปิดอยู่ คำขอจะถูกส่งต่อพร้อมพารามิเตอร์ที่ไคลเอนต์ส่งมา",
+    "fromProfile": "จากโปรไฟล์",
+    "tierColumn": "ความซับซ้อน",
+    "unset": "ไม่ได้ตั้งค่า",
+    "clientPolicy": "แทนที่ค่าของไคลเอนต์สำหรับ",
+    "mediumFromTokens": "ปานกลางตั้งแต่ (input tokens)",
+    "highFromTokens": "สูงตั้งแต่ (input tokens)",
+    "thresholdsHint": "input tokens โดยประมาณที่ต่ำกว่าเกณฑ์ปานกลางถือเป็นความซับซ้อนต่ำ ตั้งแต่เกณฑ์สูงขึ้นไปถือเป็นสูง เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น (2000 และ 16000)",
+    "hardCapWarning": "output tokens สูงสุดเป็นขีดจำกัดตายตัว: คำตอบที่ยาวเกินจะถูกตัด (finish_reason `length` / stop_reason `max_tokens`) บน Anthropic ยังจำกัดการคิด (thinking) ด้วย",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "ต่ำ",
+      "medium": "ปานกลาง",
+      "high": "สูง"
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "output tokens สูงสุด",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "คงค่าของไคลเอนต์ไว้",
+      "unsupported": "โมเดลไม่รองรับ",
+      "invalid": "ค่าไม่ถูกต้อง"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "การกำหนดค่าการเรียก",
+      "tier": "ระดับ",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "เราเตอร์",
+        "profile": "โปรไฟล์"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Input tokens (โดยประมาณ)",
+      "tools": "เครื่องมือ",
+      "messages": "ข้อความ",
+      "thresholds": "เกณฑ์",
+      "desired": "ที่กำหนดไว้",
+      "skipped": "ข้ามแล้ว",
+      "none": "ไม่มีการตั้งค่า",
+      "yes": "ใช่",
+      "no": "ไม่"
+    },
+    "editProfile": "แก้ไขโปรไฟล์",
+    "clientPolicyHint": "ปิด: คงค่าที่ไคลเอนต์ส่งมาอยู่แล้วไว้ เปิด: ใช้ค่าของเราเตอร์แทน",
+    "error": {
+      "invalid_max_output_tokens": "output tokens สูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
+      "invalid_thresholds": "เกณฑ์ปานกลางต้องต่ำกว่าเกณฑ์สูง"
+    }
+  },
+  "triState": {
+    "yes": "ใช่",
+    "no": "ไม่",
+    "auto": "ไม่ได้ระบุ",
+    "effective": "มีผลจริง: {{value}} ({{source}})",
+    "source": {
+      "declared": "ระบุไว้",
+      "default": "ค่าเริ่มต้นในระบบ"
     }
   }
 }

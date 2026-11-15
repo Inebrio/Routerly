@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "I-clear"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Embedding model",
         "embeddingModelHint": "Ang model na ito ay gumagawa ng vector embeddings (hindi chat completions)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Reasoning effort",
+        "reasoningEffortHint": "Kung tumatanggap ang model ng setting ng reasoning effort. Ang \"Hindi idineklara\" ay gagamit ng built-in na default para sa provider at pangalan ng model na ito; ideklara ito para sa mga bago o custom na model.",
+        "verbosity": "Verbosity",
+        "verbosityHint": "Kung tumatanggap ang model ng setting ng verbosity. Ang \"Hindi idineklara\" ay gagamit ng built-in na default para sa provider at pangalan ng model na ito."
       },
       "pricing": {
         "title": "Presyo at context",
@@ -2488,7 +2493,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -2996,23 +3002,19 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Configuration ng call",
+    "hint": "Hayaang itakda ng router ang effort, max output tokens at verbosity para sa bawat request, batay sa tinatayang complexity nito. Naka-off bilang default: kapag naka-off, hindi binabago ang upstream call.",
+    "fromProfileHint": "Ipinapakita ang configuration ng nakatalagang routing profile. I-edit ito sa pahina ng profile.",
+    "enable": "I-enable ang call configuration",
+    "disabled": "Naka-off ang call configuration. Ipinapasa ang mga request kasama ang mga parameter na ipinadala ng client.",
+    "fromProfile": "Mula sa profile",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "unset": "Hindi nakatakda",
+    "clientPolicy": "Palitan ang value ng client para sa",
+    "mediumFromTokens": "Medium mula sa (input tokens)",
+    "highFromTokens": "High mula sa (input tokens)",
+    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay low complexity; mula sa high threshold ay high ang mga ito. Iwanang walang laman para sa mga default (2000 at 16000).",
+    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason `length` / stop_reason `max_tokens`). Sa Anthropic, nililimitahan din nito ang thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3024,9 +3026,9 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "pinanatili ang value ng client",
+      "unsupported": "hindi suportado ng model",
+      "invalid": "di-wastong value"
     },
     "trace": {
       "title": "CALL CONFIGURATION",
@@ -3035,15 +3037,31 @@
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Input tokens (tantiya)",
+      "tools": "Mga tool",
+      "messages": "Mga mensahe",
+      "thresholds": "Mga threshold",
+      "desired": "Naka-configure",
+      "skipped": "nilaktawan",
+      "none": "walang setting",
+      "yes": "oo",
+      "no": "hindi"
+    },
+    "editProfile": "I-edit ang profile",
+    "clientPolicyHint": "Off: pinananatili ang value na ipinapadala na ng client. On: papalitan ito ng value ng router.",
+    "error": {
+      "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
+      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
+    }
+  },
+  "triState": {
+    "yes": "Oo",
+    "no": "Hindi",
+    "auto": "Hindi idineklara",
+    "effective": "Epektibo: {{value}} ({{source}})",
+    "source": {
+      "declared": "idineklara",
+      "default": "built-in na default"
     }
   }
 }

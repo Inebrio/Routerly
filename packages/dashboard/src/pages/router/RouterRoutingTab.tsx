@@ -9,7 +9,7 @@ import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
-import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
+import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
@@ -246,8 +246,9 @@ export function RouterRoutingTab() {
       }
     }
 
-    if (!profileAssigned && callConfigError(callConfig)) {
-      setErr(t(callConfigError(callConfig)!, { min: 16, max: 1000000 }));
+    const callConfigMsg = profileAssigned ? null : callConfigErrorMessage(t, callConfig);
+    if (callConfigMsg) {
+      setErr(callConfigMsg);
       return;
     }
 
@@ -662,7 +663,7 @@ export function RouterRoutingTab() {
 
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
         {profileAssigned
-          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" />
+          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/profiles/${assignedProfileId}`} />
           : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}

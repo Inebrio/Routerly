@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
+
+let mockCanWriteModel = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => (p === 'model:write' ? mockCanWriteModel : true) }) }));
 
 vi.mock('../api', () => ({
   getModels: vi.fn(),
@@ -1436,6 +1439,49 @@ describe('ModelFormPage — save edit', () => {
 
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
+  });
+
+  describe('call-setting capabilities (ROUT-306)', () => {
+    const open = async (caps?: Record<string, boolean>, id = 'openai/gpt-5.2') => {
+      mockGetModels.mockResolvedValue([makeModel({ id, ...(caps ? { capabilities: caps } : {}) })]);
+      renderPage(`/dashboard/models/${encodeURIComponent(id)}`);
+      await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    };
+    const lastCaps = () => (mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]?.[1] as { capabilities?: Record<string, unknown> }).capabilities;
+
+    it('shows the effective value and its source when nothing is declared', async () => {
+      await open();
+      const group = screen.getByRole('radiogroup', { name: 'Reasoning effort' });
+      expect(within(group.parentElement!).getByText(/Effective: Yes \(built-in default\)/)).toBeTruthy();
+      expect(within(screen.getByRole('radiogroup', { name: 'Verbosity' }).parentElement!).getByText(/Effective: Yes \(built-in default\)/)).toBeTruthy();
+    });
+
+    it('declares a capability, keeps the others the form does not edit, and saves', async () => {
+      const user = userEvent.setup();
+      await open({ vision: true, thinking: true });
+      await user.click(within(screen.getByRole('radiogroup', { name: 'Verbosity' })).getByRole('radio', { name: 'No' }));
+      expect(screen.getByText(/Effective: No \(declared\)/)).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(lastCaps()).toEqual({ vision: true, thinking: true, verbosity: false });
+    });
+
+    it('"Not declared" removes a previous declaration', async () => {
+      const user = userEvent.setup();
+      await open({ reasoningEffort: false });
+      await user.click(within(screen.getByRole('radiogroup', { name: 'Reasoning effort' })).getByRole('radio', { name: 'Not declared' }));
+      await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(lastCaps()).toEqual({});
+    });
+
+    it('is read-only for a user without model:write', async () => {
+      mockCanWriteModel = false;
+      try {
+        await open({ reasoningEffort: true });
+        screen.getAllByRole('radio').forEach(r => expect(r).toBeDisabled());
+      } finally { mockCanWriteModel = true; }
+    });
   });
 
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {

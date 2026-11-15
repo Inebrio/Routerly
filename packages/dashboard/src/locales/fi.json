@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Tyhjennä"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Upotusmalli",
         "embeddingModelHint": "Tämä malli tuottaa vektoriupotuksia (ei keskustelutäydennyksiä)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Päättelyn taso",
+        "reasoningEffortHint": "Hyväksyykö malli päättelyn tason asetuksen. \"Ei ilmoitettu\" käyttää tämän palveluntarjoajan ja mallin nimen sisäänrakennettua oletusta; ilmoita se uusille tai mukautetuille malleille.",
+        "verbosity": "Sanallisuus",
+        "verbosityHint": "Hyväksyykö malli sanallisuusasetuksen. \"Ei ilmoitettu\" käyttää tämän palveluntarjoajan ja mallin nimen sisäänrakennettua oletusta."
       },
       "pricing": {
         "title": "Hinnoittelu ja konteksti",
@@ -2488,7 +2493,8 @@
           "latency": "Vasteaika",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Tila"
+          "status": "Tila",
+          "callConfig": "Kutsun asetukset"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Kutsun asetukset",
+    "hint": "Anna routerin määrittää kunkin pyynnön päättelyn taso, tulosteen enimmäispituus ja sanallisuus arvioidun monimutkaisuuden perusteella. Oletuksena pois päältä: tällöin ylävirran kutsua ei muuteta.",
+    "fromProfileHint": "Näytetään määritetyn reititysprofiilin asetukset. Muokkaa niitä profiilisivulla.",
+    "enable": "Ota kutsun asetukset käyttöön",
+    "disabled": "Kutsun asetukset ovat pois päältä. Pyynnöt välitetään asiakkaan lähettämillä parametreilla.",
+    "fromProfile": "Profiilista",
+    "tierColumn": "Monimutkaisuus",
+    "unset": "Ei asetettu",
+    "clientPolicy": "Korvaa asiakkaan arvo kohteelle",
+    "mediumFromTokens": "Keskitaso alkaen (syötetokenit)",
+    "highFromTokens": "Korkea alkaen (syötetokenit)",
+    "thresholdsHint": "Arvioidut syötetokenit keskitason rajan alapuolella ovat vähän monimutkaisia; korkean rajan jälkeen ne ovat erittäin monimutkaisia. Jätä tyhjäksi oletusarvoille (2000 ja 16000).",
+    "hardCapWarning": "Tulosteen enimmäispituus on kova raja: rajaa pidemmät vastaukset katkaistaan (finish_reason `length` / stop_reason `max_tokens`). Anthropicilla se rajoittaa myös ajattelua.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Matala",
+      "medium": "Keskitaso",
+      "high": "Korkea"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Taso",
+      "maxOutputTokens": "Tulosteen enimmäispituus",
+      "verbosity": "Sanallisuus"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "asiakkaan arvo säilytetty",
+      "unsupported": "malli ei tue tätä",
+      "invalid": "virheellinen arvo"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KUTSUN ASETUKSET",
+      "tier": "taso",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profiili"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Syötetokenit (arvio)",
+      "tools": "Työkalut",
+      "messages": "Viestit",
+      "thresholds": "Rajat",
+      "desired": "Määritetty",
+      "skipped": "ohitettu",
+      "none": "ei asetuksia",
+      "yes": "kyllä",
+      "no": "ei"
+    },
+    "editProfile": "Muokkaa profiilia",
+    "clientPolicyHint": "Pois: asiakkaan jo lähettämä arvo säilytetään. Päällä: routerin arvo korvaa sen.",
+    "error": {
+      "invalid_max_output_tokens": "Tulosteen enimmäispituuden on oltava kokonaisluku väliltä {{min}}–{{max}}.",
+      "invalid_thresholds": "Keskitason rajan on oltava pienempi kuin korkean rajan."
+    }
+  },
+  "triState": {
+    "yes": "Kyllä",
+    "no": "Ei",
+    "auto": "Ei ilmoitettu",
+    "effective": "Voimassa: {{value}} ({{source}})",
+    "source": {
+      "declared": "ilmoitettu",
+      "default": "sisäänrakennettu oletus"
     }
   }
 }

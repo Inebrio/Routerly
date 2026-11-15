@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
 import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { defaultCallSettingSupport, type ModelConfig } from '@routerly/shared';
+import { TriStateToggle, type TriState } from '../components/TriStateToggle';
+import { useAuth } from '../AuthContext';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
 
@@ -193,6 +196,12 @@ export function ModelFormPage() {
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
   const [isEmbeddingModel, setIsEmbeddingModel] = useState(false);
+  // Call-setting capabilities: undefined = not declared (built-in default applies).
+  const [reasoningEffort, setReasoningEffort] = useState<TriState>(undefined);
+  const [verbosity, setVerbosity] = useState<TriState>(undefined);
+  // Capabilities the form does not edit (thinking, vision, ...): sent back so saving never drops them.
+  const [otherCaps, setOtherCaps] = useState<ModelCapabilities>({});
+  const canWriteModel = useAuth().can('model:write');
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
@@ -354,6 +363,8 @@ export function ModelFormPage() {
                 const caps = defVal as ModelCapabilities;
                 /* v8 ignore next */
                 setIsEmbeddingModel(caps.embedding === true);
+                setReasoningEffort(caps.reasoningEffort);
+                setVerbosity(caps.verbosity);
               }
             }}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.72rem', padding: 0, textDecoration: 'underline' }}
@@ -481,6 +492,11 @@ export function ModelFormPage() {
 
     setIsCustomModel(customModel);
     setIsEmbeddingModel(model.capabilities?.embedding === true);
+    setReasoningEffort(model.capabilities?.reasoningEffort);
+    setVerbosity(model.capabilities?.verbosity);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { embedding: _e, decision: _d, reasoningEffort: _r, verbosity: _v, ...rest } = model.capabilities ?? {};
+    setOtherCaps(rest);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -606,6 +622,14 @@ export function ModelFormPage() {
       }));
 
     try {
+      const declaredCaps: ModelCapabilities = {
+        ...otherCaps,
+        ...(isEmbeddingModel ? { embedding: true } : {}),
+        ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
+        ...(verbosity !== undefined ? { verbosity } : {}),
+      };
+      // On edit an empty object clears what was declared before; on create nothing is sent.
+      const capabilitiesPayload = Object.keys(declaredCaps).length > 0 || isEditing ? declaredCaps : undefined;
       const payload = {
         id: finalId,
         provider: form.provider,
@@ -644,7 +668,7 @@ export function ModelFormPage() {
         limits: limitRows
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
           .map(rowToLimit),
-        ...(isEmbeddingModel ? { capabilities: { embedding: true } } : {}),
+        ...(capabilitiesPayload ? { capabilities: capabilitiesPayload } : {}),
       };
 
       if (editingModelId) {
@@ -849,6 +873,28 @@ export function ModelFormPage() {
                 <FieldBadge field="capabilities" />
               </label>
             </div>
+            )}
+            {!isDecisionModel && !isEmbeddingModel && (
+              <>
+                {([
+                  ['reasoningEffort', reasoningEffort, setReasoningEffort],
+                  ['verbosity', verbosity, setVerbosity],
+                ] as const).map(([key, value, set]) => (
+                  <div className="form-group" key={key}>
+                    <div className="form-label" id={`cap-${key}-label`}>{t(`models.form.capabilities.${key}`)}</div>
+                    <TriStateToggle
+                      value={value}
+                      label={t(`models.form.capabilities.${key}`)}
+                      disabled={!canWriteModel}
+                      defaultValue={defaultCallSettingSupport(key === 'reasoningEffort' ? 'effort' : 'verbosity', {
+                        id: form.id, provider: form.provider as ModelConfig['provider'], ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
+                      })}
+                      onChange={set}
+                    />
+                    <p className="call-config-note">{t(`models.form.capabilities.${key}Hint`)}</p>
+                  </div>
+                ))}
+              </>
             )}
           </div>
 

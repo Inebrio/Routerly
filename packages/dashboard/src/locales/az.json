@@ -436,7 +436,8 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
-    }
+    },
+    "clear": "Təmizlə"
   },
   "profile": {
     "header": {
@@ -1991,7 +1992,11 @@
         "embeddingModel": "Embedding modeli",
         "embeddingModelHint": "Bu model vektor embeddingi yaradır (söhbət tamamlaması yox)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "reasoningEffort": "Əsaslandırma səyi",
+        "reasoningEffortHint": "Modelin əsaslandırma səyi parametrini qəbul edib-etmədiyi. \"Elan edilməyib\" bu provayder və model adı üçün daxili defoltdan istifadə edir; yeni və ya fərdi modellər üçün elan edin.",
+        "verbosity": "Ətraflılıq",
+        "verbosityHint": "Modelin ətraflılıq parametrini qəbul edib-etmədiyi. \"Elan edilməyib\" bu provayder və model adı üçün daxili defoltdan istifadə edir."
       },
       "pricing": {
         "title": "Qiymət və kontekst",
@@ -2488,7 +2493,8 @@
           "latency": "Gecikmə",
           "ttft": "TTFT",
           "tokensPerSec": "Token/san",
-          "status": "Vəziyyət"
+          "status": "Vəziyyət",
+          "callConfig": "Çağırış konfiqurasiyası"
         }
       },
       "pagination": {
@@ -2996,54 +3002,66 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Çağırış konfiqurasiyası",
+    "hint": "Router hər sorğu üçün təxmini mürəkkəbliyə görə səy, maksimum çıxış tokenləri və ətraflılığı təyin etsin. Defolt olaraq söndürülüb: söndürülü olduqda upstream çağırışı dəyişdirilmir.",
+    "fromProfileHint": "Təyin edilmiş routing profilinin konfiqurasiyası göstərilir. Onu profil səhifəsində redaktə edin.",
+    "enable": "Çağırış konfiqurasiyasını aktivləşdir",
+    "disabled": "Çağırış konfiqurasiyası söndürülüb. Sorğular müştərinin göndərdiyi parametrlərlə yönləndirilir.",
+    "fromProfile": "Profildən",
+    "tierColumn": "Mürəkkəblik",
+    "unset": "Təyin edilməyib",
+    "clientPolicy": "Müştərinin dəyərini əvəz et:",
+    "mediumFromTokens": "Orta səviyyə başlanğıcı (giriş tokenləri)",
+    "highFromTokens": "Yüksək səviyyə başlanğıcı (giriş tokenləri)",
+    "thresholdsHint": "Orta həddən aşağı təxmini giriş tokenləri aşağı mürəkkəblik sayılır; yüksək həddən başlayaraq yüksək sayılır. Defoltlar üçün (2000 və 16000) boş buraxın.",
+    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason `length` / stop_reason `max_tokens`). Anthropic-də bu, düşünməni də məhdudlaşdırır.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Aşağı",
+      "medium": "Orta",
+      "high": "Yüksək"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Səy",
+      "maxOutputTokens": "Maksimum çıxış tokenləri",
+      "verbosity": "Ətraflılıq"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "müştəri dəyəri saxlanıldı",
+      "unsupported": "model tərəfindən dəstəklənmir",
+      "invalid": "yanlış dəyər"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "ÇAĞIRIŞ KONFİQURASİYASI",
+      "tier": "səviyyə",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Giriş tokenləri (təxm.)",
+      "tools": "Alətlər",
+      "messages": "Mesajlar",
+      "thresholds": "Hədlər",
+      "desired": "Konfiqurasiya edilib",
+      "skipped": "buraxıldı",
+      "none": "parametr yoxdur",
+      "yes": "bəli",
+      "no": "xeyr"
+    },
+    "editProfile": "Profili redaktə et",
+    "clientPolicyHint": "Söndürülü: müştərinin artıq göndərdiyi dəyər saxlanılır. Aktiv: routerin dəyəri onu əvəz edir.",
+    "error": {
+      "invalid_max_output_tokens": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
+      "invalid_thresholds": "Orta hədd yüksək haddən aşağı olmalıdır."
+    }
+  },
+  "triState": {
+    "yes": "Bəli",
+    "no": "Xeyr",
+    "auto": "Elan edilməyib",
+    "effective": "Effektiv: {{value}} ({{source}})",
+    "source": {
+      "declared": "elan edilib",
+      "default": "daxili defolt"
     }
   }
 }
