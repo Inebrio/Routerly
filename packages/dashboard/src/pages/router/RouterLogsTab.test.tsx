@@ -346,6 +346,13 @@ describe('RouterLogsTab — call type filter', () => {
     });
   });
 
+  it('offers a Compaction filter that matches no completion or routing record', async () => {
+    renderTab();
+    await waitFor(() => screen.getByText('Request Logs'));
+    await userEvent.click(screen.getByRole('button', { name: 'Compaction' }));
+    await waitFor(() => expect(document.querySelectorAll('tbody tr').length).toBe(0));
+  });
+
   it('clicking Router filter shows only routing records', async () => {
     renderTab();
     await waitFor(() => screen.getByText('Request Logs'));

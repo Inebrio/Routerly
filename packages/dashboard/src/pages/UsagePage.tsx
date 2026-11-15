@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
-import { CALL_TYPES, REQUEST_TYPES, requestTypeLabel, type RequestType } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
@@ -54,13 +54,13 @@ function fmtCallCost(n: number): string {
   return `$${Number(n.toPrecision(3))}`;
 }
 
-/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge). */
-function callerFilterLabel(t: TFunction, key: 'all' | 'completion' | 'routing' | 'guardrail' | 'judge'): string {
+/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction). */
+function callerFilterLabel(t: TFunction, key: 'all' | CallType): string {
   return t(`usage.page.caller.${key}`);
 }
 /** Only the calls Routerly makes on its own behalf are colour-coded: most rows
  *  are completions, so badging those too would just tint the whole table. */
-const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)' };
+const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)' };
 
 /** Numbers read as a column only when they are right-aligned and same-width. */
 const numTh: React.CSSProperties = { textAlign: 'right' };
@@ -87,7 +87,7 @@ export function UsagePage() {
   const [routerIds, setRouterIds]     = useFilterState<string[]>({ key: 'usage-filters-routerIds', defaultValue: [] });
   const [modelIds, setModelIds]         = useFilterState<string[]>({ key: 'usage-filters-modelIds', defaultValue: [] });
   const [tokenIds, setTokenIds]         = useFilterState<string[]>({ key: 'usage-filters-tokenIds', defaultValue: [] });
-  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'completion' | 'routing' | 'guardrail' | 'judge'>({ key: 'usage-filters-callType', defaultValue: 'all' });
+  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | CallType>({ key: 'usage-filters-callType', defaultValue: 'all' });
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });

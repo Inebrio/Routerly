@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ind · {{out}} ud · {{cached}} cachet",
       "tokenSub": "{{in}} ind · {{out}} ud",
       "cutByOptimizers": "{{value}} skåret af optimeringer",
-      "fewerThanAlways": "{{value}} færre end altid {{model}}, estimeret"
+      "fewerThanAlways": "{{value}} færre end altid {{model}}, estimeret",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Downloadet",
@@ -218,7 +219,16 @@
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker."
       },
-      "selectModel": "Vælg model"
+      "selectModel": "Vælg model",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Anvend på",
@@ -348,7 +358,8 @@
         "guardrails": "Barrierer",
         "pii": "PII",
         "optimizers": "Optimeringer",
-        "routerOverhead": "Router-overhead"
+        "routerOverhead": "Router-overhead",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI-routing",
@@ -423,7 +434,19 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1268,7 +1291,9 @@
         "security": "Sikkerhed",
         "token": "Token",
         "users": "Brugere",
-        "logs": "Forbrug"
+        "logs": "Forbrug",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Tilbage til routere",
       "backToRoutersTitle": "Tilbage til routere",
@@ -1335,6 +1360,16 @@
           "p95Latency": "p95-svartid",
           "errors": "Fejl"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1456,7 +1491,9 @@
         "empty": "Ingen målmodeller konfigureret.",
         "addTarget": "Tilføj målmodel",
         "passthroughLabel": "Gennemstrømning (rå videresendelse)",
-        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes"
+        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Undtagelser",
@@ -1693,7 +1730,8 @@
         "success": "Succes",
         "blocked": "Blokeret",
         "error": "Fejl",
-        "resetButton": "Nulstil filtre"
+        "resetButton": "Nulstil filtre",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Samlet omkostning",
@@ -1787,6 +1825,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1895,8 @@
         "label": "Label",
         "provider": "Udbyder",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Aktiveret",
@@ -1816,7 +1905,20 @@
       "actions": {
         "models": "Modeller",
         "edit": "Rediger",
-        "remove": "Fjern"
+        "remove": "Fjern",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1962,10 @@
         "loadFailed": "Kunne ikke indlæse forbindelse",
         "updateFailed": "Kunne ikke opdatere forbindelse",
         "createFailed": "Kunne ikke oprette forbindelse"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1993,10 +2099,10 @@
         "embeddingModelHint": "Denne model genererer vektor-embeddings (ikke chat-completions)",
         "decisionModel": "Decision model",
         "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
-        "reasoningEffort": "Reasoning-indsats",
-        "reasoningEffortHint": "Om modellen understøtter indstillingen for reasoning-indsats. \"Ikke angivet\" bruger standarden for denne udbyder og dette modelnavn; angiv den for nye eller brugerdefinerede modeller.",
-        "verbosity": "Udførlighed",
-        "verbosityHint": "Om modellen understøtter en indstilling for udførlighed. \"Ikke angivet\" bruger standarden for denne udbyder og dette modelnavn."
+        "notDeclared": "Ikke angivet",
+        "yes": "Ja",
+        "no": "Nej",
+        "declaredHint": "Ikke angivet = ukendt: modellen forbliver egnet. Vælg Nej kun hvis modellen ikke kan: forespørgsler, der kræver det, springer modellen over."
       },
       "pricing": {
         "title": "Prissætning og kontekst",
@@ -2007,7 +2113,9 @@
         "cacheWritePerMillion": "Cache-skrivning $/1M",
         "optional": "(valgfrit)",
         "contextWindow": "Kontekstvindue",
-        "contextWindowHint": "(tokens, valgfrit)"
+        "contextWindowHint": "(tokens, valgfrit)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avanceret — Prissætningstrin",
@@ -2051,7 +2159,8 @@
       "filters": {
         "allProviders": "Alle udbydere",
         "allConnections": "Alle forbindelser",
-        "searchPlaceholder": "Filtrer modeller…"
+        "searchPlaceholder": "Filtrer modeller…",
+        "allStatuses": "All statuses"
       },
       "discover": "Udforsk",
       "addModel": "Tilføj model",
@@ -2068,7 +2177,8 @@
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Kontekststørrelse",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2140,6 +2250,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2308,7 +2446,8 @@
       "models": "Modeller",
       "registered": "registreret",
       "routers": "Routere",
-      "active": "aktive"
+      "active": "aktive",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Tilslut en klient",
@@ -2516,7 +2655,8 @@
         "identity": "Identitet",
         "tokensAndCost": "Tokens og omkostning",
         "performanceAndOutcome": "Ydelse og udfald",
-        "traceLog": "Trace-log"
+        "traceLog": "Trace-log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -2547,7 +2687,19 @@
       "eventCount": "{{count}} hændelse",
       "eventCount_other": "{{count}} hændelser",
       "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
-      "routedByException": "Passthrough-undtagelse"
+      "routedByException": "Passthrough-undtagelse",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2923,6 +3075,25 @@
         "weightedRandom": "Vægtet tilfældig",
         "argmaxHint": "Vælger altid modellen med den højeste score.",
         "weightedRandomHint": "Vælger tilfældigt vægtet efter score: modeller med højere score vælges oftere."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -3052,16 +3223,6 @@
     "error": {
       "invalid_max_output_tokens": "Maks. outputtokens skal være et heltal mellem {{min}} og {{max}}.",
       "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen."
-    }
-  },
-  "triState": {
-    "yes": "Ja",
-    "no": "Nej",
-    "auto": "Ikke angivet",
-    "effective": "Gældende: {{value}} ({{source}})",
-    "source": {
-      "declared": "angivet",
-      "default": "indbygget standard"
     }
   }
 }

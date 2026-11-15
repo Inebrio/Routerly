@@ -484,4 +484,20 @@ describe('CatalogFetcher', () => {
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
     });
   });
+
+  describe('shut-down models (ROUT-743)', () => {
+    it('marks openai gpt-4.1-nano and o1 deprecated even when the remote catalog lists them as active', async () => {
+      const remote = { openai: { endpoint: 'https://api.openai.com/v1', models: [
+        { id: 'gpt-4.1-nano', input: 0.1, output: 0.4 },
+        { id: 'o1', input: 15, output: 60, deprecated: false },
+        { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      ] } };
+      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify(remote) } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      const result = await fetcher.get('0.6.1');
+      const byId = Object.fromEntries(result.openai!.models.map(m => [m.id, m.deprecated]));
+      expect(byId).toEqual({ 'gpt-4.1-nano': true, 'o1': true, 'gpt-5-nano': undefined });
+    });
+  });
 });

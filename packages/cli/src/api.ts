@@ -1,6 +1,7 @@
 import { requireAccount, saveAccount } from './store.js';
 import type { AccountEntry } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
+import { ask } from './prompt.js';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -53,8 +54,7 @@ async function confirmAndFix(account: AccountEntry, secretFiles: PermissionCheck
   printUnsafeFiles(secretFiles);
   console.error('Routerly will not fix this automatically — it requires your confirmation.');
 
-  const { default: inquirer } = await import('inquirer');
-  const { confirm } = await inquirer.prompt([{
+  const { confirm } = await ask([{
     type: 'confirm',
     name: 'confirm',
     message: 'Fix these permissions now?',

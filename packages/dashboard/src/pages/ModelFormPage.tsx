@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
 import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { defaultCallSettingSupport, type ModelConfig } from '@routerly/shared';
-import { TriStateToggle, type TriState } from '../components/TriStateToggle';
-import { useAuth } from '../AuthContext';
+import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
 
@@ -18,6 +16,7 @@ type ProviderModel = {
   cacheWrite?: number;
   contextWindow?: number;
   notes?: string;
+  deprecated?: boolean;
   pricingTiers?: Array<{
     metric: string;
     above: number;
@@ -118,6 +117,15 @@ const EMPTY_TIER: TierRow = {
   cache: '',
 };
 
+/** `decision` is derived from the provider, never edited. */
+const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
+
+/** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
+function editableCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities {
+  const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  return rest;
+}
+
 const EMPTY_FORM = {
   customId: '',
   customProviderName: '',
@@ -195,13 +203,7 @@ export function ModelFormPage() {
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
-  const [isEmbeddingModel, setIsEmbeddingModel] = useState(false);
-  // Call-setting capabilities: undefined = not declared (built-in default applies).
-  const [reasoningEffort, setReasoningEffort] = useState<TriState>(undefined);
-  const [verbosity, setVerbosity] = useState<TriState>(undefined);
-  // Capabilities the form does not edit (thinking, vision, ...): sent back so saving never drops them.
-  const [otherCaps, setOtherCaps] = useState<ModelCapabilities>({});
-  const canWriteModel = useAuth().can('model:write');
+  const [caps, setCaps] = useState<ModelCapabilities>({});
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
@@ -276,7 +278,7 @@ export function ModelFormPage() {
               applyPreset(provider, catalogEntry.id, catModels);
             } else {
               // Non-preset: seed from catalog; pricing is per-1k tokens → ×1000 for per-million form fields
-              setIsEmbeddingModel(catalogEntry.embedding === true);
+              setCaps(catalogEntry.embedding === true ? { embedding: true } : {});
               setForm(f => ({
                 ...f,
                 inputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.inputPer1kTokens * 1000),
@@ -360,11 +362,7 @@ export function ModelFormPage() {
                   cache: t.cachePerMillion != null ? String(t.cachePerMillion) : '',
                 })));
               } else if (field === 'capabilities' && typeof defVal === 'object' && defVal !== null) {
-                const caps = defVal as ModelCapabilities;
-                /* v8 ignore next */
-                setIsEmbeddingModel(caps.embedding === true);
-                setReasoningEffort(caps.reasoningEffort);
-                setVerbosity(caps.verbosity);
+                setCaps(editableCapabilities(defVal as ModelCapabilities));
               }
             }}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.72rem', padding: 0, textDecoration: 'underline' }}
@@ -381,10 +379,10 @@ export function ModelFormPage() {
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      setIsEmbeddingModel(false);
+      setCaps({});
       return;
     }
-    setIsEmbeddingModel(preset.capabilities?.embedding === true);
+    setCaps(editableCapabilities(preset.capabilities));
     setForm(f => ({
       ...f,
       id: modelId,
@@ -491,11 +489,7 @@ export function ModelFormPage() {
     const ctxWindow   = model.contextWindow != null ? model.contextWindow : (preset?.contextWindow ?? null);
 
     setIsCustomModel(customModel);
-    setIsEmbeddingModel(model.capabilities?.embedding === true);
-    setReasoningEffort(model.capabilities?.reasoningEffort);
-    setVerbosity(model.capabilities?.verbosity);
-    const { embedding: _e, decision: _d, reasoningEffort: _r, verbosity: _v, ...rest } = model.capabilities ?? {};
-    setOtherCaps(rest);
+    setCaps(editableCapabilities(model.capabilities));
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -621,14 +615,6 @@ export function ModelFormPage() {
       }));
 
     try {
-      const declaredCaps: ModelCapabilities = {
-        ...otherCaps,
-        ...(isEmbeddingModel ? { embedding: true } : {}),
-        ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
-        ...(verbosity !== undefined ? { verbosity } : {}),
-      };
-      // On edit an empty object clears what was declared before; on create nothing is sent.
-      const capabilitiesPayload = Object.keys(declaredCaps).length > 0 || isEditing ? declaredCaps : undefined;
       const payload = {
         id: finalId,
         provider: form.provider,
@@ -667,7 +653,8 @@ export function ModelFormPage() {
         limits: limitRows
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
           .map(rowToLimit),
-        ...(capabilitiesPayload ? { capabilities: capabilitiesPayload } : {}),
+        // Editing always sends the full set: `{}` clears every declaration.
+        ...(isEditing || Object.keys(caps).length ? { capabilities: caps } : {}),
       };
 
       if (editingModelId) {
@@ -762,7 +749,7 @@ export function ModelFormPage() {
                 <label className="form-label">{t('models.form.identification.modelPreset')}</label>
                 {providerModels.length > 0 ? (
                   <SearchableSelect
-                    options={[...providerModels.map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
+                    options={[...providerModels.filter(m => !m.deprecated || m.id === form.id).map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
                     value={isCustomModel ? '__custom__' : form.id}
                     onChange={handleModelChange}
                   />
@@ -858,42 +845,29 @@ export function ModelFormPage() {
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.capabilities.decisionModelHint')}</div>
               </div>
             ) : (
-            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <input
-                type="checkbox"
-                id="cap-embedding"
-                checked={isEmbeddingModel}
-                onChange={e => { setIsEmbeddingModel(e.target.checked); setOverride('capabilities', true); }}
-                style={{ width: 16, height: 16, cursor: 'pointer' }}
-              />
-              <label htmlFor="cap-embedding" style={{ cursor: 'pointer', marginBottom: 0 }}>
-                {t('models.form.capabilities.embeddingModel')}
-                <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.capabilities.embeddingModelHint')}</span>
-                <FieldBadge field="capabilities" />
-              </label>
-            </div>
-            )}
-            {!isDecisionModel && !isEmbeddingModel && (
-              <>
-                {([
-                  ['reasoningEffort', reasoningEffort, setReasoningEffort],
-                  ['verbosity', verbosity, setVerbosity],
-                ] as const).map(([key, value, set]) => (
-                  <div className="form-group" key={key}>
-                    <div className="form-label" id={`cap-${key}-label`}>{t(`models.form.capabilities.${key}`)}</div>
-                    <TriStateToggle
-                      value={value}
-                      label={t(`models.form.capabilities.${key}`)}
-                      disabled={!canWriteModel}
-                      defaultValue={defaultCallSettingSupport(key === 'reasoningEffort' ? 'effort' : 'verbosity', {
-                        id: form.id, provider: form.provider as ModelConfig['provider'], ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
-                      })}
-                      onChange={set}
-                    />
-                    <p className="call-config-note">{t(`models.form.capabilities.${key}Hint`)}</p>
+            <>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>{t('models.form.capabilities.declaredHint')} <FieldBadge field="capabilities" /></div>
+              <div className="grid-3">
+                {EDITABLE_CAPABILITY_KEYS.map(k => (
+                  <div className="form-group" key={k}>
+                    <label htmlFor={`cap-${k}`}>{k}</label>
+                    <select
+                      id={`cap-${k}`}
+                      value={caps[k] === undefined ? '' : caps[k] ? 'yes' : 'no'}
+                      onChange={e => {
+                        const v = e.target.value;
+                        setCaps(c => { const { [k]: _drop, ...rest } = c; return v === '' ? rest : { ...rest, [k]: v === 'yes' }; });
+                        setOverride('capabilities', true);
+                      }}
+                    >
+                      <option value="">{t('models.form.capabilities.notDeclared')}</option>
+                      <option value="yes">{t('models.form.capabilities.yes')}</option>
+                      <option value="no">{t('models.form.capabilities.no')}</option>
+                    </select>
                   </div>
                 ))}
-              </>
+              </div>
+            </>
             )}
           </div>
 

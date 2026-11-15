@@ -1,11 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
-
-let mockCanWriteModel = true;
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => (p === 'model:write' ? mockCanWriteModel : true) }) }));
 
 vi.mock('../api', () => ({
   getModels: vi.fn(),
@@ -186,6 +183,27 @@ describe('ModelFormPage — decision provider (ROUT-244)', () => {
     mockGetDescriptors.mockResolvedValue([{ id: 'typesafe', nativeCapabilities: { decision: true } }]);
     renderPage('/dashboard/models/new?provider=typesafe');
     await waitFor(() => expect(screen.getByText(/does not generate text/i)).toBeTruthy());
+  });
+});
+
+describe('ModelFormPage — deprecated catalog models (ROUT-743)', () => {
+  it('hides deprecated models from the preset dropdown', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-5-nano' })).toBeTruthy());
+    expect(screen.queryByRole('option', { name: 'gpt-4.1-nano' })).toBeNull();
+  });
+
+  it('keeps a deprecated model selectable when it is the one being prefilled', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new?provider=openai&modelId=gpt-4.1-nano');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4.1-nano' })).toBeTruthy());
   });
 });
 
@@ -475,8 +493,8 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    expect(checkbox.checked).toBe(true);
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    expect(checkbox.value).toBe('yes');
   });
 });
 
@@ -1237,13 +1255,42 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ embedding: true });
+  });
+
+  it('declares the call-setting capabilities reasoningEffort and verbosity (ROUT-306)', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
+    await user.selectOptions(screen.getByLabelText('reasoningEffort'), 'yes');
+    await user.selectOptions(screen.getByLabelText('verbosity'), 'no');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
+  });
+
+  it('sends every declared capability, including an explicit No', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('openai');
+    });
+
+    await user.selectOptions(screen.getByLabelText('tools'), 'no');
+    await user.selectOptions(screen.getByLabelText('vision'), 'yes');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ tools: false, vision: true });
   });
 
   it('sends pricingTiers when tier has above+input+output', async () => {
@@ -1439,49 +1486,6 @@ describe('ModelFormPage — save edit', () => {
 
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
-  });
-
-  describe('call-setting capabilities (ROUT-306)', () => {
-    const open = async (caps?: Record<string, boolean>, id = 'openai/gpt-5.2') => {
-      mockGetModels.mockResolvedValue([makeModel({ id, ...(caps ? { capabilities: caps } : {}) })]);
-      renderPage(`/dashboard/models/${encodeURIComponent(id)}`);
-      await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
-    };
-    const lastCaps = () => (mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]?.[1] as { capabilities?: Record<string, unknown> }).capabilities;
-
-    it('shows the effective value and its source when nothing is declared', async () => {
-      await open();
-      const group = screen.getByRole('radiogroup', { name: 'Reasoning effort' });
-      expect(within(group.parentElement!).getByText(/Effective: Yes \(built-in default\)/)).toBeTruthy();
-      expect(within(screen.getByRole('radiogroup', { name: 'Verbosity' }).parentElement!).getByText(/Effective: Yes \(built-in default\)/)).toBeTruthy();
-    });
-
-    it('declares a capability, keeps the others the form does not edit, and saves', async () => {
-      const user = userEvent.setup();
-      await open({ vision: true, thinking: true });
-      await user.click(within(screen.getByRole('radiogroup', { name: 'Verbosity' })).getByRole('radio', { name: 'No' }));
-      expect(screen.getByText(/Effective: No \(declared\)/)).toBeTruthy();
-      await user.click(screen.getByRole('button', { name: /Save Changes/ }));
-      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
-      expect(lastCaps()).toEqual({ vision: true, thinking: true, verbosity: false });
-    });
-
-    it('"Not declared" removes a previous declaration', async () => {
-      const user = userEvent.setup();
-      await open({ reasoningEffort: false });
-      await user.click(within(screen.getByRole('radiogroup', { name: 'Reasoning effort' })).getByRole('radio', { name: 'Not declared' }));
-      await user.click(screen.getByRole('button', { name: /Save Changes/ }));
-      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
-      expect(lastCaps()).toEqual({});
-    });
-
-    it('is read-only for a user without model:write', async () => {
-      mockCanWriteModel = false;
-      try {
-        await open({ reasoningEffort: true });
-        screen.getAllByRole('radio').forEach(r => expect(r).toBeDisabled());
-      } finally { mockCanWriteModel = true; }
-    });
   });
 
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {
@@ -1752,8 +1756,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
       expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('loads model with fieldOverrides and catalogDefaults', async () => {
@@ -1998,8 +2002,8 @@ describe('ModelFormPage — capabilities', () => {
       if (all[0]!.value !== 'anthropic') throw new Error('not yet');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('checking embedding checkbox in form sets override', async () => {
@@ -2011,12 +2015,12 @@ describe('ModelFormPage — capabilities', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
-    // Now uncheck (toggles override off — capabilities reset path)
-    await user.click(checkbox);
-    expect(checkbox).toBeTruthy();
+    // Back to undeclared
+    await user.selectOptions(checkbox, '');
+    expect((checkbox as HTMLSelectElement).value).toBe('');
   });
 });
 
@@ -2081,7 +2085,7 @@ describe('ModelFormPage — FieldBadge', () => {
     });
   });
 
-  it('FieldBadge Reset for capabilities resets embedding checkbox', async () => {
+  it('FieldBadge Reset for capabilities resets embedding select', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',
       fieldOverrides: { capabilities: true },
@@ -2096,18 +2100,8 @@ describe('ModelFormPage — FieldBadge', () => {
       expect(screen.getByText('Override')).toBeTruthy();
     });
 
-    // The Reset button lives inside <label htmlFor="cap-embedding">. Clicking it causes:
-    // 1. button onClick: setOverride('capabilities', false)
-    // 2. click bubbles to label → label activates checkbox → onChange: setOverride('capabilities', true)
-    // Net result: override stays true. Block step 2 by intercepting the label click.
-    const label = document.querySelector('label[for="cap-embedding"]') as HTMLLabelElement;
-    const block = (e: Event) => e.preventDefault();
-    label?.addEventListener('click', block, true); // capture phase, before label activates input
-
     const resetBtn = screen.getByText('Reset');
     fireEvent.click(resetBtn);
-
-    label?.removeEventListener('click', block, true);
 
     await waitFor(() => {
       expect(screen.queryByText('Override')).toBeNull();
@@ -2203,7 +2197,7 @@ describe('ModelFormPage — error handling', () => {
     // With empty catalog, provider select has no options, but page still renders
     await waitFor(() => {
       // No crash — still shows the form structure
-      expect(screen.queryByText('Load failed') ?? screen.queryByRole('combobox')).toBeTruthy();
+      expect(screen.queryByText('Load failed') ?? screen.queryAllByRole('combobox')[0]).toBeTruthy();
     });
   });
 });

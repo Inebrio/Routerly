@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ઇન · {{out}} આઉટ · {{cached}} કેશ્ડ",
       "tokenSub": "{{in}} ઇન · {{out}} આઉટ",
       "cutByOptimizers": "{{value}} ઑપ્ટિમાઇઝર્સ દ્વારા કટ",
-      "fewerThanAlways": "{{value}} હંમેશા {{model}} કરતાં ઓછા, અંદાજે"
+      "fewerThanAlways": "{{value}} હંમેશા {{model}} કરતાં ઓછા, અંદાજે",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ડાઉનલોડ કરાયું",
@@ -218,7 +219,16 @@
         "semantic-intent": "એમ્બેડિંગ્સ વાપરીને વિનંતીને સમર્થક ઉદ્દેશ્યથી વર્ગીકરણ કરે છે, પછી ઉમેદવાર પૂલને તે ઉદ્દેશ્યમાં મેપ કરેલ મોડલ્સ સીમિત કરે છે. આત્મવિશ્વાસીય મેચ પૂલને હાર્ડ-ફિલ્ટર કરે છે; અસ્પષ્ટ મેચ ટોપ-2 પૂલ્સ મર્જ કરે છે; અજ્ઞાત વિનંતીઓ બધા ઉમેદવારો દ્વારા પાસ કરે છે.",
         "model-preference": "જ્યારે ક્લાયંટ ચોક્કસ મોડલ વિનંતી કરે છે (routerly/ada નહીં), તો તે મોડલને ગઠીને બોનસ સ્કોર આપે છે. જ્યારે કોઈ તરફ વ્યક્ત કરવામાં આવતું નથી, તો નીતિ ધર્ફર્ર કરે છે. સૂચીમાં સ્થાન પસંદગીની અન્ય નીતિઓ સામે વજન નક્કી કરે છે."
       },
-      "selectModel": "મોડલ પસંદ કરો"
+      "selectModel": "મોડલ પસંદ કરો",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
@@ -348,7 +358,8 @@
         "guardrails": "ગાર્ડરેલ્સ",
         "pii": "PII",
         "optimizers": "ઑપ્ટિમાઇઝર્સ",
-        "routerOverhead": "રાઉટર ઓવરહેડ"
+        "routerOverhead": "રાઉટર ઓવરહેડ",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI રૂટિંગ",
@@ -423,7 +434,19 @@
       "bytes": "બાઇટ્સ",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1268,7 +1291,9 @@
         "security": "સુરક્ષા",
         "token": "ટોકન",
         "users": "વપરાશકર્તાઓ",
-        "logs": "ઉપયોગ"
+        "logs": "ઉપયોગ",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "રાઉટર્સ પર પાછલું",
       "backToRoutersTitle": "રાઉટર્સ પર પાછલું",
@@ -1335,6 +1360,16 @@
           "p95Latency": "p95 વિલંબ",
           "errors": "ભૂલો"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1456,7 +1491,9 @@
         "empty": "કોઈ લક્ષ્ય મોડલ્સ ગઠીત નથી.",
         "addTarget": "લક્ષ્ય મોડલ ઉમેરો",
         "passthroughLabel": "પાસ-થ્રુ (કાચું ફોરવર્ડ)",
-        "passthroughNotRemovable": "પાસ-થ્રુ એન્ટ્રી દૂર કરી શકાતી નથી"
+        "passthroughNotRemovable": "પાસ-થ્રુ એન્ટ્રી દૂર કરી શકાતી નથી",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "અપવાદો",
@@ -1693,7 +1730,8 @@
         "success": "સફલતા",
         "blocked": "બ્લોક કરાયું",
         "error": "ભૂલ",
-        "resetButton": "ફિલ્ટર્સ રીસેટ કરો"
+        "resetButton": "ફિલ્ટર્સ રીસેટ કરો",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "કુલ ખર્ચ",
@@ -1787,6 +1825,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1895,8 @@
         "label": "લેબલ",
         "provider": "પ્રદાતા",
         "endpoint": "એન્ડપોઇન્ટ",
-        "status": "સ્થિતિ"
+        "status": "સ્થિતિ",
+        "models": "Models"
       },
       "status": {
         "enabled": "સક્ષમ",
@@ -1816,7 +1905,20 @@
       "actions": {
         "models": "મોડલ્સ",
         "edit": "સંપાદિત કરો",
-        "remove": "દૂર કરો"
+        "remove": "દૂર કરો",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1962,10 @@
         "loadFailed": "કનેક્શન લોડ નિષ્ફળ",
         "updateFailed": "કનેક્શન અપડેટ નિષ્ફળ",
         "createFailed": "કનેક્શન બનાવવું નિષ્ફળ"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1993,10 +2099,10 @@
         "embeddingModelHint": "આ મોડલ વેક્ટર એમ્બેડિંગ ઉત્પાદિત કરે છે (ચેટ પૂર્ણતાઓ નહીં)",
         "decisionModel": "Decision model",
         "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
-        "reasoningEffort": "રીઝનિંગ પ્રયાસ",
-        "reasoningEffortHint": "મોડેલ રીઝનિંગ પ્રયાસ સેટિંગ સ્વીકારે છે કે નહીં. \"જાહેર નથી\" આ પ્રોવાઇડર અને મોડેલ નામ માટે બિલ્ટ-ઇન ડિફોલ્ટ વાપરે છે; નવા અથવા કસ્ટમ મોડેલ માટે તે જાહેર કરો.",
-        "verbosity": "વર્બોસિટી",
-        "verbosityHint": "મોડેલ વર્બોસિટી સેટિંગ સ્વીકારે છે કે નહીં. \"જાહેર નથી\" આ પ્રોવાઇડર અને મોડેલ નામ માટે બિલ્ટ-ઇન ડિફોલ્ટ વાપરે છે."
+        "notDeclared": "જાહેર નથી",
+        "yes": "હા",
+        "no": "ના",
+        "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."
       },
       "pricing": {
         "title": "ભાવ અને સંદર્ભ",
@@ -2007,7 +2113,9 @@
         "cacheWritePerMillion": "કેશ લખો $/1M",
         "optional": "(વૈક.)",
         "contextWindow": "સંદર્ભ વિંડો",
-        "contextWindowHint": "(ટોકન્સ, વૈકલ્પિક)"
+        "contextWindowHint": "(ટોકન્સ, વૈકલ્પિક)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "અગ્રણી — ભાવ સ્તરો",
@@ -2051,7 +2159,8 @@
       "filters": {
         "allProviders": "બધા પ્રદાતાઓ",
         "allConnections": "બધા કનેક્શન્સ",
-        "searchPlaceholder": "ફિલ્ટર મોડલ્સ…"
+        "searchPlaceholder": "ફિલ્ટર મોડલ્સ…",
+        "allStatuses": "All statuses"
       },
       "discover": "શોધો",
       "addModel": "મોડલ ઉમેરો",
@@ -2068,7 +2177,8 @@
         "output": "આઉટપુટ $/1M",
         "cache": "કેશ $/1M",
         "context": "સંદર્ભ કદ",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "પરીક્ષણ",
@@ -2140,6 +2250,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2308,7 +2446,8 @@
       "models": "મોડલ્સ",
       "registered": "નોધણી",
       "routers": "રાઉટર્સ",
-      "active": "સક્રિય"
+      "active": "સક્રિય",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "ક્લાયંટ કનેક્ટ કરો",
@@ -2516,7 +2655,8 @@
         "identity": "ઓળખ",
         "tokensAndCost": "ટોકન્સ અને ખર્ચ",
         "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
-        "traceLog": "ટ્રેસ લોગ"
+        "traceLog": "ટ્રેસ લોગ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "રેકોર્ડ ID",
@@ -2547,7 +2687,19 @@
       "eventCount": "{{count}} ઇવેન્ટ",
       "eventCount_other": "{{count}} ઇવેન્ટ્સ",
       "noTrace": "ટ્રેસ ઉપલબ્ધ નથી. ટ્રેસ ડેટા માત્ર નવી કૉલ્સ માટે કેપ્ચર કરવામાં આવે છે.",
-      "routedByException": "Passthrough અપવાદ"
+      "routedByException": "Passthrough અપવાદ",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2923,6 +3075,25 @@
         "weightedRandom": "ભારિત રેન્ડમ",
         "argmaxHint": "હંમેશાં સૌથી વધુ સ્કોર ધરાવતું મોડેલ પસંદ કરે છે.",
         "weightedRandomHint": "સ્કોર મુજબ ભારિત રીતે રેન્ડમ પસંદ કરે છે: વધુ સ્કોરવાળા મોડેલ વધુ વાર પસંદ થાય છે."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -3052,16 +3223,6 @@
     "error": {
       "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન્સ {{min}} અને {{max}} વચ્ચેની પૂર્ણાંક સંખ્યા હોવી જોઈએ.",
       "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ."
-    }
-  },
-  "triState": {
-    "yes": "હા",
-    "no": "ના",
-    "auto": "જાહેર નથી",
-    "effective": "અસરકારક: {{value}} ({{source}})",
-    "source": {
-      "declared": "જાહેર કરેલ",
-      "default": "બિલ્ટ-ઇન ડિફોલ્ટ"
     }
   }
 }
