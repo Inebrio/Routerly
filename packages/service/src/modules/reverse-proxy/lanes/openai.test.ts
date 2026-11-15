@@ -981,7 +981,7 @@ describe('openai:attempt', () => {
     const reg = new ProcessorRegistry<ProxyContext>()
     reg.contribute({
       id: 'openai:upstream', phase: 'upstream.execute',
-      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } } },
+      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, headers: { 'Retry-After': '7', 'x-other': 'no' }, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } } },
     })
     setProxyPipeline(reg)
     const ctx = {
@@ -991,7 +991,7 @@ describe('openai:attempt', () => {
       candidates: [{ model: 'model-a', weight: 1 }],
     } as unknown as ProxyContext
     await openaiAttempt.run(ctx)
-    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } })
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, headers: { 'retry-after': '7' }, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } })
   })
 
   it('all candidates exhausted, non-streaming: returns a 503 block and emits routing.no_candidates', async () => {

@@ -145,7 +145,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
-            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body) }
+            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
           const text = 'No model of this router is currently available.'
