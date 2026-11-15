@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Orta başlangıcı (girdi token'ı)",
     "highFromTokens": "Yüksek başlangıcı (girdi token'ı)",
     "thresholdsHint": "Orta eşiğin altındaki tahmini girdi token'ları düşük karmaşıklıktır; yüksek eşikten itibaren yüksektir. Varsayılanlar (2000 ve 16000) için boş bırakın.",
-    "hardCapWarning": "Maksimum çıktı token'ı kesin bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason `length` / stop_reason `max_tokens`). Anthropic'te thinking'i de sınırlar.",
+    "hardCapWarning": "Maksimum çıktı token'ı kesin bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te thinking'i de sınırlar.",
     "tier": {
       "low": "Düşük",
       "medium": "Orta",

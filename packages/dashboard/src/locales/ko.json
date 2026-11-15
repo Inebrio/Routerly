@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "중간 시작 기준(입력 토큰)",
     "highFromTokens": "높음 시작 기준(입력 토큰)",
     "thresholdsHint": "예상 입력 토큰이 중간 임계값 미만이면 낮은 복잡도, 높음 임계값 이상이면 높은 복잡도입니다. 기본값(2000 및 16000)을 쓰려면 비워 두세요.",
-    "hardCapWarning": "최대 출력 토큰은 엄격한 상한입니다. 상한보다 긴 응답은 잘립니다(finish_reason `length` / stop_reason `max_tokens`). Anthropic에서는 thinking에도 상한이 적용됩니다.",
+    "hardCapWarning": "최대 출력 토큰은 엄격한 상한입니다. 상한보다 긴 응답은 잘립니다(finish_reason length / stop_reason max_tokens). Anthropic에서는 thinking에도 상한이 적용됩니다.",
     "tier": {
       "low": "낮음",
       "medium": "중간",

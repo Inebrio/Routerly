@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "মাঝারি শুরু (ইনপুট টোকেন)",
     "highFromTokens": "উচ্চ শুরু (ইনপুট টোকেন)",
     "thresholdsHint": "মাঝারি সীমার নিচে আনুমানিক ইনপুট টোকেন কম জটিলতা; উচ্চ সীমা থেকে তা উচ্চ। ডিফল্টের জন্য (2000 ও 16000) খালি রাখুন।",
-    "hardCapWarning": "সর্বোচ্চ আউটপুট টোকেন একটি কঠোর সীমা: সীমার চেয়ে লম্বা উত্তর কেটে দেওয়া হয় (finish_reason `length` / stop_reason `max_tokens`)। Anthropic-এ এটি থিংকিংকেও সীমিত করে।",
+    "hardCapWarning": "সর্বোচ্চ আউটপুট টোকেন একটি কঠোর সীমা: সীমার চেয়ে লম্বা উত্তর কেটে দেওয়া হয় (finish_reason length / stop_reason max_tokens)। Anthropic-এ এটি থিংকিংকেও সীমিত করে।",
     "tier": {
       "low": "কম",
       "medium": "মাঝারি",

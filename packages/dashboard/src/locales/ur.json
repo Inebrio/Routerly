@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "درمیانی سطح از (ان پٹ ٹوکنز)",
     "highFromTokens": "اعلیٰ سطح از (ان پٹ ٹوکنز)",
     "thresholdsHint": "درمیانی حد سے کم تخمینہ شدہ ان پٹ ٹوکنز کم پیچیدگی ہیں؛ اعلیٰ حد سے وہ زیادہ پیچیدگی ہیں۔ ڈیفالٹ (2000 اور 16000) کے لیے خالی چھوڑیں۔",
-    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹ دیے جاتے ہیں (finish_reason `length` / stop_reason `max_tokens`)۔ Anthropic پر یہ thinking کو بھی محدود کرتی ہے۔",
+    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹ دیے جاتے ہیں (finish_reason length / stop_reason max_tokens)۔ Anthropic پر یہ thinking کو بھی محدود کرتی ہے۔",
     "tier": {
       "low": "کم",
       "medium": "درمیانی",

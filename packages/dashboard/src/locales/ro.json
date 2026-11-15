@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Mediu de la (tokeni de intrare)",
     "highFromTokens": "Ridicat de la (tokeni de intrare)",
     "thresholdsHint": "Tokenii de intrare estimați sub pragul mediu înseamnă complexitate scăzută; de la pragul ridicat în sus, complexitate ridicată. Lasă gol pentru valorile implicite (2000 și 16000).",
-    "hardCapWarning": "Numărul maxim de tokeni de ieșire este o limită strictă: răspunsurile mai lungi sunt tăiate (finish_reason `length` / stop_reason `max_tokens`). La Anthropic limitează și raționamentul.",
+    "hardCapWarning": "Numărul maxim de tokeni de ieșire este o limită strictă: răspunsurile mai lungi sunt tăiate (finish_reason length / stop_reason max_tokens). La Anthropic limitează și raționamentul.",
     "tier": {
       "low": "Scăzută",
       "medium": "Medie",

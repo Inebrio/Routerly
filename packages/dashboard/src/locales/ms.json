@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Sederhana dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
     "thresholdsHint": "Anggaran token input di bawah ambang sederhana ialah kerumitan rendah; dari ambang tinggi ia ialah tinggi. Biarkan kosong untuk lalai (2000 dan 16000).",
-    "hardCapWarning": "Token output maksimum ialah had keras: respons yang lebih panjang daripada had akan dipotong (finish_reason `length` / stop_reason `max_tokens`). Pada Anthropic ia turut mengehadkan pemikiran.",
+    "hardCapWarning": "Token output maksimum ialah had keras: respons yang lebih panjang daripada had akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic ia turut mengehadkan pemikiran.",
     "tier": {
       "low": "Rendah",
       "medium": "Sederhana",

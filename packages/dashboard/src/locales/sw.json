@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Wastani kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
     "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha wastani ni ugumu wa chini; kuanzia kizingiti cha juu ni ugumu wa juu. Acha wazi kwa chaguo-msingi (2000 na 16000).",
-    "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason `length` / stop_reason `max_tokens`). Kwenye Anthropic pia hudhibiti kufikiri.",
+    "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason length / stop_reason max_tokens). Kwenye Anthropic pia hudhibiti kufikiri.",
     "tier": {
       "low": "Chini",
       "medium": "Wastani",

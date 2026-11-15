@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Medium mulai dari (token input)",
     "highFromTokens": "Tinggi mulai dari (token input)",
     "thresholdsHint": "Perkiraan token input di bawah ambang medium dianggap kompleksitas rendah; mulai dari ambang tinggi dianggap tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
-    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason `length` / stop_reason `max_tokens`). Pada Anthropic, ini juga membatasi thinking.",
+    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason length / stop_reason max_tokens). Pada Anthropic, ini juga membatasi thinking.",
     "tier": {
       "low": "Rendah",
       "medium": "Medium",

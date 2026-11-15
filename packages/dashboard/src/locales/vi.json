@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Trung bình từ (token đầu vào)",
     "highFromTokens": "Cao từ (token đầu vào)",
     "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình có độ phức tạp thấp; từ ngưỡng cao trở lên là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
-    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason `length` / stop_reason `max_tokens`). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
     "tier": {
       "low": "Thấp",
       "medium": "Trung bình",

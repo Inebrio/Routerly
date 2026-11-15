@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Keskitaso alkaen (syötetokenit)",
     "highFromTokens": "Korkea alkaen (syötetokenit)",
     "thresholdsHint": "Arvioidut syötetokenit keskitason rajan alapuolella ovat vähän monimutkaisia; korkean rajan jälkeen ne ovat erittäin monimutkaisia. Jätä tyhjäksi oletusarvoille (2000 ja 16000).",
-    "hardCapWarning": "Tulosteen enimmäispituus on kova raja: rajaa pidemmät vastaukset katkaistaan (finish_reason `length` / stop_reason `max_tokens`). Anthropicilla se rajoittaa myös ajattelua.",
+    "hardCapWarning": "Tulosteen enimmäispituus on kova raja: rajaa pidemmät vastaukset katkaistaan (finish_reason length / stop_reason max_tokens). Anthropicilla se rajoittaa myös ajattelua.",
     "tier": {
       "low": "Matala",
       "medium": "Keskitaso",

@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Moyen à partir de (jetons en entrée)",
     "highFromTokens": "Élevé à partir de (jetons en entrée)",
     "thresholdsHint": "Sous le seuil moyen, les jetons en entrée estimés donnent une complexité faible ; à partir du seuil élevé, elle est élevée. Laisse vide pour les valeurs par défaut (2000 et 16000).",
-    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason `length` / stop_reason `max_tokens`). Sur Anthropic, il plafonne aussi le thinking.",
+    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason length / stop_reason max_tokens). Sur Anthropic, il plafonne aussi le thinking.",
     "tier": {
       "low": "Faible",
       "medium": "Moyenne",

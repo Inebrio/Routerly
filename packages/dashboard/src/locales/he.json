@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "בינונית החל מ-(טוקני קלט)",
     "highFromTokens": "גבוהה החל מ-(טוקני קלט)",
     "thresholdsHint": "טוקני קלט מוערכים מתחת לסף הבינוני נחשבים למורכבות נמוכה; מהסף הגבוה ומעלה הם גבוהים. השאירו ריק לברירות המחדל (2000 ו-16000).",
-    "hardCapWarning": "מקסימום טוקני פלט הוא תקרה קשיחה: תשובות ארוכות מהתקרה נחתכות (finish_reason `length` / stop_reason `max_tokens`). ב-Anthropic היא מגבילה גם את החשיבה.",
+    "hardCapWarning": "מקסימום טוקני פלט הוא תקרה קשיחה: תשובות ארוכות מהתקרה נחתכות (finish_reason length / stop_reason max_tokens). ב-Anthropic היא מגבילה גם את החשיבה.",
     "tier": {
       "low": "נמוכה",
       "medium": "בינונית",

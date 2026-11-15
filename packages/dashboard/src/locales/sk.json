@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Stredná od (vstupné tokeny)",
     "highFromTokens": "Vysoká od (vstupné tokeny)",
     "thresholdsHint": "Odhadované vstupné tokeny pod strednou hranicou majú nízku zložitosť; od vysokej hranice majú vysokú. Ak chcete predvolené hodnoty (2000 a 16000), nechajte prázdne.",
-    "hardCapWarning": "Maximum výstupných tokenov je pevný limit: dlhšie odpovede sa orežú (finish_reason `length` / stop_reason `max_tokens`). Pri Anthropic obmedzuje aj thinking.",
+    "hardCapWarning": "Maximum výstupných tokenov je pevný limit: dlhšie odpovede sa orežú (finish_reason length / stop_reason max_tokens). Pri Anthropic obmedzuje aj thinking.",
     "tier": {
       "low": "Nízka",
       "medium": "Stredná",

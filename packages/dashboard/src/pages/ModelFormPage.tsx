@@ -494,7 +494,6 @@ export function ModelFormPage() {
     setIsEmbeddingModel(model.capabilities?.embedding === true);
     setReasoningEffort(model.capabilities?.reasoningEffort);
     setVerbosity(model.capabilities?.verbosity);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { embedding: _e, decision: _d, reasoningEffort: _r, verbosity: _v, ...rest } = model.capabilities ?? {};
     setOtherCaps(rest);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});

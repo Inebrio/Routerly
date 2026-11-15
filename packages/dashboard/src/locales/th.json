@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "ปานกลางตั้งแต่ (input tokens)",
     "highFromTokens": "สูงตั้งแต่ (input tokens)",
     "thresholdsHint": "input tokens โดยประมาณที่ต่ำกว่าเกณฑ์ปานกลางถือเป็นความซับซ้อนต่ำ ตั้งแต่เกณฑ์สูงขึ้นไปถือเป็นสูง เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น (2000 และ 16000)",
-    "hardCapWarning": "output tokens สูงสุดเป็นขีดจำกัดตายตัว: คำตอบที่ยาวเกินจะถูกตัด (finish_reason `length` / stop_reason `max_tokens`) บน Anthropic ยังจำกัดการคิด (thinking) ด้วย",
+    "hardCapWarning": "output tokens สูงสุดเป็นขีดจำกัดตายตัว: คำตอบที่ยาวเกินจะถูกตัด (finish_reason length / stop_reason max_tokens) บน Anthropic ยังจำกัดการคิด (thinking) ด้วย",
     "tier": {
       "low": "ต่ำ",
       "medium": "ปานกลาง",

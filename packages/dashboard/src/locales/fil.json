@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Medium mula sa (input tokens)",
     "highFromTokens": "High mula sa (input tokens)",
     "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay low complexity; mula sa high threshold ay high ang mga ito. Iwanang walang laman para sa mga default (2000 at 16000).",
-    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason `length` / stop_reason `max_tokens`). Sa Anthropic, nililimitahan din nito ang thinking.",
+    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason length / stop_reason max_tokens). Sa Anthropic, nililimitahan din nito ang thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",

@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Medel från (indatatokens)",
     "highFromTokens": "Hög från (indatatokens)",
     "thresholdsHint": "Uppskattade indatatokens under medelgränsen räknas som låg komplexitet; från höggränsen räknas de som hög. Lämna tomt för standardvärdena (2000 och 16000).",
-    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason `length` / stop_reason `max_tokens`). Hos Anthropic begränsar den även tänkandet.",
+    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason length / stop_reason max_tokens). Hos Anthropic begränsar den även tänkandet.",
     "tier": {
       "low": "Låg",
       "medium": "Medel",

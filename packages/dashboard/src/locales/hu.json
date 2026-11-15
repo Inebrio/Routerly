@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Közepes ettől (bemeneti tokenek)",
     "highFromTokens": "Magas ettől (bemeneti tokenek)",
     "thresholdsHint": "A közepes küszöb alatti becsült bemeneti tokenszám alacsony, a magas küszöbtől kezdve magas összetettséget jelent. Hagyja üresen az alapértékekhez (2000 és 16000).",
-    "hardCapWarning": "A maximális kimeneti tokenszám szigorú korlát: a korlátnál hosszabb válaszok megszakadnak (finish_reason `length` / stop_reason `max_tokens`). Anthropic esetén a gondolkodást is korlátozza.",
+    "hardCapWarning": "A maximális kimeneti tokenszám szigorú korlát: a korlátnál hosszabb válaszok megszakadnak (finish_reason length / stop_reason max_tokens). Anthropic esetén a gondolkodást is korlátozza.",
     "tier": {
       "low": "Alacsony",
       "medium": "Közepes",

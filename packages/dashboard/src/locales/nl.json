@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
     "highFromTokens": "Hoog vanaf (invoertokens)",
     "thresholdsHint": "Geschatte invoertokens onder de drempel voor gemiddeld zijn lage complexiteit; vanaf de drempel voor hoog zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
-    "hardCapWarning": "Maximale uitvoertokens is een harde limiet: langere antwoorden worden afgekapt (finish_reason `length` / stop_reason `max_tokens`). Bij Anthropic begrenst dit ook het denken.",
+    "hardCapWarning": "Maximale uitvoertokens is een harde limiet: langere antwoorden worden afgekapt (finish_reason length / stop_reason max_tokens). Bij Anthropic begrenst dit ook het denken.",
     "tier": {
       "low": "Laag",
       "medium": "Gemiddeld",

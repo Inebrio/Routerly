@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Orta səviyyə başlanğıcı (giriş tokenləri)",
     "highFromTokens": "Yüksək səviyyə başlanğıcı (giriş tokenləri)",
     "thresholdsHint": "Orta həddən aşağı təxmini giriş tokenləri aşağı mürəkkəblik sayılır; yüksək həddən başlayaraq yüksək sayılır. Defoltlar üçün (2000 və 16000) boş buraxın.",
-    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason `length` / stop_reason `max_tokens`). Anthropic-də bu, düşünməni də məhdudlaşdırır.",
+    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu, düşünməni də məhdudlaşdırır.",
     "tier": {
       "low": "Aşağı",
       "medium": "Orta",

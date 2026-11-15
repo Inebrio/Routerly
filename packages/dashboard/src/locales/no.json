@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Middels fra (inputtokens)",
     "highFromTokens": "Høy fra (inputtokens)",
     "thresholdsHint": "Estimerte inputtokens under middels-grensen gir lav kompleksitet; fra høy-grensen gir de høy kompleksitet. La feltet stå tomt for standardverdiene (2000 og 16000).",
-    "hardCapWarning": "Maks. outputtokens er en hard grense: svar som er lengre enn grensen, avkortes (finish_reason `length` / stop_reason `max_tokens`). Hos Anthropic begrenser den også thinking.",
+    "hardCapWarning": "Maks. outputtokens er en hard grense: svar som er lengre enn grensen, avkortes (finish_reason length / stop_reason max_tokens). Hos Anthropic begrenser den også thinking.",
     "tier": {
       "low": "Lav",
       "medium": "Middels",

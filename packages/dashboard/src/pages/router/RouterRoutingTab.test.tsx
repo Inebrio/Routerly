@@ -2408,7 +2408,7 @@ describe('RouterRoutingTab — call configuration', () => {
     renderTab(withCfg);
     await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
     screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
-    expect(screen.getAllByRole('checkbox').pop()).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
   });
 
   it('save sends callConfig only after the editor was touched', async () => {

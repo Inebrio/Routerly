@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "中等起点（输入 token）",
     "highFromTokens": "高起点（输入 token）",
     "thresholdsHint": "估算输入 token 低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
-    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason `length` / stop_reason `max_tokens`）。在 Anthropic 上它同样会限制思考。",
+    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
     "tier": {
       "low": "低",
       "medium": "中",

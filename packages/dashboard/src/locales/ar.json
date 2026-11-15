@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "متوسط من (رموز الإدخال)",
     "highFromTokens": "مرتفع من (رموز الإدخال)",
     "thresholdsHint": "رموز الإدخال المقدّرة الأقل من حد المتوسط تُعدّ تعقيدًا منخفضًا؛ ومن حد المرتفع فما فوق تُعدّ مرتفعة. اتركه فارغًا للقيم الافتراضية (2000 و16000).",
-    "hardCapWarning": "الحد الأقصى لرموز الإخراج حد صارم: تُقطع الاستجابات الأطول منه (finish_reason `length` / stop_reason `max_tokens`). في Anthropic يحدّ أيضًا من التفكير.",
+    "hardCapWarning": "الحد الأقصى لرموز الإخراج حد صارم: تُقطع الاستجابات الأطول منه (finish_reason length / stop_reason max_tokens). في Anthropic يحدّ أيضًا من التفكير.",
     "tier": {
       "low": "منخفض",
       "medium": "متوسط",

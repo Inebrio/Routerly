@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "中になる下限(入力トークン)",
     "highFromTokens": "高になる下限(入力トークン)",
     "thresholdsHint": "推定入力トークン数が中のしきい値未満なら低、高のしきい値以上なら高の複雑さになります。デフォルト(2000 と 16000)を使う場合は空のままにしてください。",
-    "hardCapWarning": "最大出力トークン数は厳密な上限です。上限を超える応答は途中で切られます(finish_reason `length` / stop_reason `max_tokens`)。Anthropic では思考にも上限が適用されます。",
+    "hardCapWarning": "最大出力トークン数は厳密な上限です。上限を超える応答は途中で切られます(finish_reason length / stop_reason max_tokens)。Anthropic では思考にも上限が適用されます。",
     "tier": {
       "low": "低",
       "medium": "中",

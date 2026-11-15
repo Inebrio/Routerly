@@ -3014,7 +3014,7 @@
     "mediumFromTokens": "Średnia od (tokeny wejściowe)",
     "highFromTokens": "Wysoka od (tokeny wejściowe)",
     "thresholdsHint": "Szacowana liczba tokenów wejściowych poniżej progu średniego oznacza niską złożoność; od progu wysokiego oznacza wysoką. Zostaw puste, aby użyć wartości domyślnych (2000 i 16000).",
-    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: dłuższe odpowiedzi są obcinane (finish_reason `length` / stop_reason `max_tokens`). W Anthropic limit obejmuje też myślenie.",
+    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: dłuższe odpowiedzi są obcinane (finish_reason length / stop_reason max_tokens). W Anthropic limit obejmuje też myślenie.",
     "tier": {
       "low": "Niska",
       "medium": "Średnia",
