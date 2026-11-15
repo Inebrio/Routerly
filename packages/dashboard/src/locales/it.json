@@ -2079,7 +2079,14 @@
         "upstreamModelDesc": "L'identificatore del modello inviato all'endpoint API upstream.",
         "modelPreset": "Preset modello",
         "customModelOption": "— nome modello personalizzato —",
-        "customModelPlaceholder": "es. mio-modello-fine-tuned"
+        "customModelPlaceholder": "es. mio-modello-fine-tuned",
+        "upstreamLoading": "Caricamento dei modelli di questa connessione…",
+        "upstreamSelectPlaceholder": "Scegli un modello della connessione",
+        "upstreamRegistered": "già registrato",
+        "upstreamEmpty": "L'upstream non elenca modelli: scrivi il nome del modello.",
+        "upstreamError": "Impossibile elencare i modelli di questa connessione: {{message}}",
+        "upstreamRetry": "Riprova",
+        "upstreamPriceNote": "I modelli senza prezzo pubblicato (come gli alias) si registrano con prezzo 0: il loro costo non viene tracciato."
       },
       "connection": {
         "title": "Dettagli connessione",

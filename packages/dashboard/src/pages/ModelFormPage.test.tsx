@@ -12,8 +12,12 @@ vi.mock('../api', () => ({
   testModel: vi.fn(),
   getProviders: vi.fn(),
   getConnections: vi.fn(),
+  getConnectionModels: vi.fn(),
   getProviderDescriptors: vi.fn(),
 }));
+
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));
+const denied: string[] = [];
 
 vi.mock('../components/SearchableSelect', () => ({
   SearchableSelect: ({
@@ -44,7 +48,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
+import { getModels, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getConnectionModels, getProviderDescriptors } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
@@ -52,6 +56,7 @@ const mockUpdateModel = vi.mocked(updateModel as (...a: unknown[]) => Promise<un
 const mockTestOpenAIOAuth = vi.mocked(testOpenAIOAuth as (...a: unknown[]) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (...a: unknown[]) => Promise<unknown>);
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
+const mockGetConnectionModels = vi.mocked(getConnectionModels as (id: string) => Promise<unknown>);
 const mockGetDescriptors = vi.mocked(getProviderDescriptors as () => Promise<unknown>);
 
 function makeModel(overrides: Record<string, unknown> = {}) {
@@ -171,9 +176,10 @@ beforeEach(() => {
   mockUpdateModel.mockResolvedValue({});
   mockGetConnections.mockResolvedValue([]);
   mockGetDescriptors.mockResolvedValue([]);
+  mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [] });
 });
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 
 // ── Prefill from discovery ─────────────────────────────────────────────────────
 
@@ -3659,5 +3665,37 @@ describe('ModelFormPage — limitRows multiple rows update', () => {
     fireEvent.change(valueInputs[0]!, { target: { value: '5' } });
 
     expect(valueInputs[0]!.value).toBe('5');
+  });
+});
+
+describe('ModelFormPage — models of a custom connection', () => {
+  const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://o/v1', enabled: true };
+  const open = () => { mockGetConnections.mockResolvedValue([conn]); return renderPage('/dashboard/models/new?connection=c1'); };
+
+  it('offers the upstream models as a choice and fills the model with the picked one', async () => {
+    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto', configured: true }, { id: 'auto/best-coding', configured: false }] });
+    open();
+    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
+    expect(mockGetConnectionModels).toHaveBeenCalledWith('c1');
+    await userEvent.selectOptions(sel, 'auto/best-coding');
+    expect(sel.value).toBe('auto/best-coding');
+    expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
+  });
+
+  it('shows the error with a retry and falls back to typing the name', async () => {
+    mockGetConnectionModels.mockRejectedValueOnce(new Error('Cannot reach http://o/v1'));
+    open();
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Cannot reach http://o/v1'));
+    expect(screen.getByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
+    mockGetConnectionModels.mockResolvedValueOnce({ source: 'upstream', models: [{ id: 'auto', configured: false }] });
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByTestId('searchable-Choose a model of the connection');
+  });
+
+  it('does not ask the service without connections:read', async () => {
+    denied.push('connections:read');
+    open();
+    await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
+    expect(mockGetConnectionModels).not.toHaveBeenCalled();
   });
 });

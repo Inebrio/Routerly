@@ -377,7 +377,7 @@ Examples:
 
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model')
+    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -762,7 +762,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing')
+    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `

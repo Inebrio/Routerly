@@ -455,6 +455,20 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
+### List the Upstream Models of a Connection
+
+```
+GET /api/connections/:id/models
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
+
+Calls `GET <endpoint>/models` on the connection's upstream with the connection's key (the key is never returned) and a 10 s timeout.
+
+**Response `200`:** `{ models: [{ id, ownedBy?, configured }], source: "upstream" }`; `configured` is true when a model with that upstream id is already registered on this connection.
+
+**Errors**: `404` `not_found` · `422` `connection_has_no_endpoint` · `502` `upstream_unreachable` | `upstream_unauthorized` | `upstream_invalid_response` (upstream failures are 502, never 401, which means "session expired" on this API) · `403`
+
 ### Delete Connection
 
 ```
