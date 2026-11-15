@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -113,3 +113,45 @@ export const optimizerConfigSchema = z.object({
     seen.add(step.id);
   });
 });
+
+// Compactor (ROUT-729). policies order = execution order; each id at most once.
+// That summaryModelId exists among the models is checked by the route: it needs an async registry read.
+export const compactorConfigSchema = z.object({
+  contextCheck: z.boolean().optional(),
+  mode: z.enum(['never', 'if-needed', 'over-threshold', 'always']),
+  targetPercent: z.number().min(10).max(100).optional(),
+  allowedClasses: z.array(z.enum(['lossless', 'recoverable', 'lossy'])).optional(),
+  summaryModelId: z.string().min(1).optional(),
+  policies: z.array(z.object({
+    id: z.enum(COMPACTOR_POLICY_IDS),
+    enabled: z.boolean(),
+    keep: z.number().int().min(0).optional(),
+  })),
+}).superRefine((cfg, ctx) => {
+  const seen = new Set<string>();
+  cfg.policies.forEach((p, i) => {
+    if (seen.has(p.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `duplicate compactor policy: ${p.id}`, path: ['policies', i, 'id'] });
+    seen.add(p.id);
+  });
+  if (cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
+  }
+});
+
+/** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */
+export const contextPolicyConfigSchema = z.object({
+  allowCompaction: z.boolean().optional(),
+  feasibilityRatio: z.number().finite().gt(1).optional(),
+  compactScore: z.number().min(0).max(1).optional(),
+});
+
+/** Error message for the first invalid `context` policy config in a router's policies, or null. */
+export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined): string | null {
+  if (!Array.isArray(policies)) return null;
+  for (const p of policies) {
+    if (p?.type !== 'context' || p.config === undefined || p.config === null) continue;
+    const r = contextPolicyConfigSchema.safeParse(p.config);
+    if (!r.success) return `Invalid context policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
+  }
+  return null;
+}

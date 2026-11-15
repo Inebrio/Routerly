@@ -27,6 +27,7 @@ const sidebars: SidebarsConfig = {
         'concepts/notifications',
         'concepts/security',
         'concepts/optimizers',
+        'concepts/compactor',
         'concepts/experiments',
         'concepts/mcp',
       ],

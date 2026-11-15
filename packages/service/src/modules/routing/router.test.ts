@@ -17,6 +17,7 @@ import { routeRequest } from './router.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { cheapestPolicy } from './policies/cheapest.js'
+import { contextPolicy } from './policies/context.js'
 import { capabilityPolicy } from './policies/capability.js'
 import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
@@ -1035,6 +1036,14 @@ describe('routeRequest', () => {
       expect(result.trace.find(e => e.message === 'router:profile')).toBeDefined()
     })
 
+    it('returns the profile fallbackStrategy so the retry loop can honour it', async () => {
+      mockModels([makeModel('m1')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 0.8 }] })
+      const result = await routeRequest(request, makeRouter(['m1'], [{ type: 'cheapest', enabled: true }]))
+      expect(result.fallbackStrategy).toBe('next-best')
+    })
+
     describe('ranking algorithm (ROUT-298)', () => {
       const twoModels = () => {
         mockModels([makeModel('m1'), makeModel('m2')])
@@ -1142,5 +1151,29 @@ describe('routeRequest', () => {
         expect.anything(),
       )
     })
+  })
+})
+
+describe('routeRequest: compactorActive for the context policy (ROUT-757)', () => {
+  const step = (enabled: boolean) => ({ id: 'condense' as const, enabled })
+  async function seen(compactor: RouterConfig['compactor']): Promise<unknown> {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    vi.mocked(contextPolicy).mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 1 }] })
+    const router = { ...makeRouter(['m1', 'm2'], [{ type: 'context', enabled: true, config: { allowCompaction: true } }]), ...(compactor !== undefined ? { compactor } : {}) }
+    await routeRequest(request, router)
+    return vi.mocked(contextPolicy).mock.calls[0]![0].compactorActive
+  }
+
+  it('is false without a compactor, in mode never, or with no enabled step', async () => {
+    expect(await seen(undefined)).toBe(false)
+    vi.clearAllMocks()
+    expect(await seen({ mode: 'never', policies: [step(true)] })).toBe(false)
+    vi.clearAllMocks()
+    expect(await seen({ mode: 'if-needed', policies: [step(false)] })).toBe(false)
+  })
+
+  it('is true when the mode is not never and a step is enabled', async () => {
+    expect(await seen({ mode: 'if-needed', policies: [step(true)] })).toBe(true)
   })
 })

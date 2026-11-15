@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ใน · {{out}} ออก · {{cached}} แคช",
       "tokenSub": "{{in}} ใน · {{out}} ออก",
       "cutByOptimizers": "{{value}} ตัดโดยตัวปรับปรุง",
-      "fewerThanAlways": "{{value}} น้อยกว่าการใช้ {{model}} เสมอ โดยประมาณ"
+      "fewerThanAlways": "{{value}} น้อยกว่าการใช้ {{model}} เสมอ โดยประมาณ",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ดาวน์โหลดแล้ว",
@@ -218,7 +219,16 @@
         "semantic-intent": "จำแนกคำขอตามความตั้งใจเชิงความหมายโดยใช้การฝังตัว จากนั้นจำกัดสระสมัครให้เฉพาะรุ่นที่แมปกับความตั้งใจนั้น การจับคู่ที่มั่นใจสูงตัวกรองแบบฮาร์ด การจับคู่ที่คลุมเครือจะรวมสระด้านบน คำขอที่ไม่รู้จักจะส่งผ่านผู้สมัครทั้งหมด",
         "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน"
       },
-      "selectModel": "เลือกรุ่น"
+      "selectModel": "เลือกรุ่น",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "นำไปใช้กับ",
@@ -348,7 +358,8 @@
         "guardrails": "ป้องกันเนื้อหา",
         "pii": "PII",
         "optimizers": "ตัวปรับปรุง",
-        "routerOverhead": "โครงส่วนค่าใช้จ่าย"
+        "routerOverhead": "โครงส่วนค่าใช้จ่าย",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "การกำหนดเส้นทาง AI",
@@ -423,7 +434,19 @@
       "bytes": "ไบต์",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1268,7 +1291,9 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "logs": "การใช้งาน"
+        "logs": "การใช้งาน",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "กลับไปเราเตอร์",
       "backToRoutersTitle": "กลับไปเราเตอร์",
@@ -1335,6 +1360,16 @@
           "p95Latency": "p95 ความล่าช้า",
           "errors": "ข้อผิดพลาด"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1456,7 +1491,9 @@
         "empty": "ยังไม่มีรุ่นเป้าหมายที่ตั้งค่าไว้",
         "addTarget": "เพิ่มรุ่นเป้าหมาย",
         "passthroughLabel": "ส่งผ่านโดยตรง (การส่งต่อแบบดิบ)",
-        "passthroughNotRemovable": "ไม่สามารถลบรายการส่งผ่านโดยตรงได้"
+        "passthroughNotRemovable": "ไม่สามารถลบรายการส่งผ่านโดยตรงได้",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "ข้อยกเว้น",
@@ -1693,7 +1730,8 @@
         "success": "สำเร็จ",
         "blocked": "ถูกบล็อก",
         "error": "ข้อผิดพลาด",
-        "resetButton": "รีเซ็ตตัวกรอง"
+        "resetButton": "รีเซ็ตตัวกรอง",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "ต้นทุนรวม",
@@ -1787,6 +1825,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1895,8 @@
         "label": "ป้ายกำกับ",
         "provider": "ผู้ให้บริการ",
         "endpoint": "จุดสิ้นสุด",
-        "status": "สถานะ"
+        "status": "สถานะ",
+        "models": "Models"
       },
       "status": {
         "enabled": "เปิดใช้งาน",
@@ -1816,7 +1905,20 @@
       "actions": {
         "models": "รุ่น",
         "edit": "แก้ไข",
-        "remove": "ลบ"
+        "remove": "ลบ",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1962,10 @@
         "loadFailed": "ไม่สามารถโหลดการเชื่อมต่อ",
         "updateFailed": "ไม่สามารถอัปเดตการเชื่อมต่อ",
         "createFailed": "ไม่สามารถสร้างการเชื่อมต่อ"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1992,7 +2098,11 @@
         "embeddingModel": "รุ่นการฝังตัว",
         "embeddingModelHint": "รุ่นนี้สร้างการฝังเวกเตอร์ (ไม่ใช่การเติมเต็มแชท)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "ไม่ได้ประกาศ",
+        "yes": "ใช่",
+        "no": "ไม่",
+        "declaredHint": "ไม่ได้ประกาศ = ไม่ทราบ: โมเดลยังคงถูกเลือกได้ เลือก ไม่ เฉพาะเมื่อโมเดลทำไม่ได้: คำขอที่ต้องใช้ความสามารถนี้จะข้ามโมเดลนี้"
       },
       "pricing": {
         "title": "ราคา & บริบท",
@@ -2003,7 +2113,9 @@
         "cacheWritePerMillion": "เขียนแคช $/1M",
         "optional": "(opt.)",
         "contextWindow": "หน้าต่างบริบท",
-        "contextWindowHint": "(โทเค็น เลือกได้)"
+        "contextWindowHint": "(โทเค็น เลือกได้)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "ขั้นสูง - ราคาชั้น",
@@ -2047,7 +2159,8 @@
       "filters": {
         "allProviders": "ผู้ให้บริการทั้งหมด",
         "allConnections": "การเชื่อมต่อทั้งหมด",
-        "searchPlaceholder": "ตัวกรองรุ่น…"
+        "searchPlaceholder": "ตัวกรองรุ่น…",
+        "allStatuses": "All statuses"
       },
       "discover": "ค้นหา",
       "addModel": "เพิ่มรุ่น",
@@ -2064,7 +2177,8 @@
         "output": "เอาต์พุต $/1M",
         "cache": "แคช $/1M",
         "context": "ขนาดบริบท",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "ทดสอบ",
@@ -2136,6 +2250,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2304,7 +2446,8 @@
       "models": "รุ่น",
       "registered": "ลงทะเบียน",
       "routers": "เราเตอร์",
-      "active": "ใช้งาน"
+      "active": "ใช้งาน",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "เชื่อมต่อไคลเอนต์",
@@ -2511,7 +2654,8 @@
         "identity": "ข้อมูลประจำตัว",
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
-        "traceLog": "บันทึกการติดตาม"
+        "traceLog": "บันทึกการติดตาม",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "เรกคอร์ด ID",
@@ -2542,7 +2686,19 @@
       "eventCount": "{{count}} เหตุการณ์",
       "eventCount_other": "{{count}} เหตุการณ์",
       "noTrace": "ไม่มีการติดตามที่มี ข้อมูลการติดตามจะถูกจับสำหรับการโทรใหม่เท่านั้น",
-      "routedByException": "ข้อยกเว้น Passthrough"
+      "routedByException": "ข้อยกเว้น Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2918,6 +3074,25 @@
         "weightedRandom": "สุ่มแบบถ่วงน้ำหนัก",
         "argmaxHint": "เลือกโมเดลที่มีคะแนนสูงสุดเสมอ",
         "weightedRandomHint": "สุ่มเลือกโดยถ่วงน้ำหนักตามคะแนน: โมเดลที่คะแนนสูงกว่าจะถูกเลือกบ่อยกว่า"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

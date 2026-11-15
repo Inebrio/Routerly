@@ -212,6 +212,7 @@ export function RouterOrchestratorTab() {
             setPolicies={setPolicies}
             availableModels={[]}
             allowedTypes={ORCHESTRATOR_POLICY_TYPES}
+            kind="orchestrator"
           />
         </div>
 

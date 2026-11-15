@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} ndani · {{out}} nje · {{cached}} katika kache",
       "tokenSub": "{{in}} ndani · {{out}} nje",
       "cutByOptimizers": "{{value}} lilikatwa na waboreshaji",
-      "fewerThanAlways": "{{value}} chache kuliko kuwa na {{model}} daima, iliyokadiriwa"
+      "fewerThanAlways": "{{value}} chache kuliko kuwa na {{model}} daima, iliyokadiriwa",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Ilijifunzwa",
@@ -218,7 +219,16 @@
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine."
       },
-      "selectModel": "Chagua modeli"
+      "selectModel": "Chagua modeli",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Tekeleza kwa",
@@ -348,7 +358,8 @@
         "guardrails": "Ngati",
         "pii": "PII",
         "optimizers": "Waboreshaji",
-        "routerOverhead": "Kuzidisha njia"
+        "routerOverhead": "Kuzidisha njia",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Njia ya AI",
@@ -423,7 +434,19 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1268,7 +1291,9 @@
         "security": "Usalama",
         "token": "Ishara",
         "users": "Watumiaji",
-        "logs": "Matumizi"
+        "logs": "Matumizi",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Kurudi kwenye Njia",
       "backToRoutersTitle": "Kurudi njia",
@@ -1335,6 +1360,16 @@
           "p95Latency": "p95 kabila",
           "errors": "Hitilafu"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1456,7 +1491,9 @@
         "empty": "Hakuna modeli za lengwa zilizosanidiwa.",
         "addTarget": "Ongeza Modeli ya Lengwa",
         "passthroughLabel": "Pass-through (usambazaji ghafi)",
-        "passthroughNotRemovable": "Kipengee cha pass-through hakiwezi kuondolewa"
+        "passthroughNotRemovable": "Kipengee cha pass-through hakiwezi kuondolewa",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Vighairi",
@@ -1693,7 +1730,8 @@
         "success": "Mafanikio",
         "blocked": "Imedhibitiwa",
         "error": "Hitilafu",
-        "resetButton": "Sezesha Vyombo"
+        "resetButton": "Sezesha Vyombo",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Gharama ya Jumla",
@@ -1787,6 +1825,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1895,8 @@
         "label": "Lebo",
         "provider": "Mtoa Huduma",
         "endpoint": "Ncha",
-        "status": "Hali"
+        "status": "Hali",
+        "models": "Models"
       },
       "status": {
         "enabled": "Inatumiwa",
@@ -1816,7 +1905,20 @@
       "actions": {
         "models": "Modeli",
         "edit": "Hariri",
-        "remove": "Ondoa"
+        "remove": "Ondoa",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1962,10 @@
         "loadFailed": "Kushindwa kupakia muunganisho",
         "updateFailed": "Kushindwa kuboreshwa muunganisho",
         "createFailed": "Kushindwa kutengeneza muunganisho"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1992,7 +2098,11 @@
         "embeddingModel": "Modeli ya kuingiza",
         "embeddingModelHint": "Modeli hii inazoeza rakupishi za vekta (sio kamatafu za kezigombea)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Haijatangazwa",
+        "yes": "Ndiyo",
+        "no": "Hapana",
+        "declaredHint": "Haijatangazwa = haijulikani: modeli bado inafaa. Chagua Hapana tu ikiwa modeli haiwezi: maombi yanayoihitaji yataruka modeli hii."
       },
       "pricing": {
         "title": "Bei & muktadha",
@@ -2003,7 +2113,9 @@
         "cacheWritePerMillion": "Kache kuandika $/1M",
         "optional": "(wa utakata)",
         "contextWindow": "Dirisha la Muktadha",
-        "contextWindowHint": "(tokens, wa utakata)"
+        "contextWindowHint": "(tokens, wa utakata)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Zamani — Tabaka la bei",
@@ -2047,7 +2159,8 @@
       "filters": {
         "allProviders": "Mtoa huduma wote",
         "allConnections": "Muunganisho wote",
-        "searchPlaceholder": "Vyombo vya modeli…"
+        "searchPlaceholder": "Vyombo vya modeli…",
+        "allStatuses": "All statuses"
       },
       "discover": "Gundua",
       "addModel": "Ongeza Modeli",
@@ -2064,7 +2177,8 @@
         "output": "Pato $/1M",
         "cache": "Kache $/1M",
         "context": "Ukubwa wa Muktadha",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Jaribio",
@@ -2136,6 +2250,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2304,7 +2446,8 @@
       "models": "Modeli",
       "registered": "jikita",
       "routers": "Njia",
-      "active": "inatumiwa"
+      "active": "inatumiwa",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Unganisha mteja",
@@ -2511,7 +2654,8 @@
         "identity": "Utambulisho",
         "tokensAndCost": "Tokens & Gharama",
         "performanceAndOutcome": "Utendaji & Matokeo",
-        "traceLog": "Goria la Kuchukuza"
+        "traceLog": "Goria la Kuchukuza",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Kukamatia Kitambulisho",
@@ -2542,7 +2686,19 @@
       "eventCount": "{{count}} tukio",
       "eventCount_other": "{{count}} matukio",
       "noTrace": "Hakuna kuchukuza kinapatikana. Data ya kuchukuza inakamatia kwa simu jipya tu.",
-      "routedByException": "Kighairi cha Passthrough"
+      "routedByException": "Kighairi cha Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2918,6 +3074,25 @@
         "weightedRandom": "Nasibu yenye uzito",
         "argmaxHint": "Daima huchagua modeli yenye alama ya juu zaidi.",
         "weightedRandomHint": "Huchagua kwa nasibu kulingana na alama: modeli zenye alama za juu huchaguliwa mara nyingi zaidi."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

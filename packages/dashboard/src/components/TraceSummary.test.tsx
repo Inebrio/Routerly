@@ -112,6 +112,22 @@ describe('TraceSummary', () => {
     expect(screen.getByText('Router overhead')).toBeTruthy();
   });
 
+  it('shows a Compactor block separate from Optimizers when the recap carries one', () => {
+    render(<TraceSummary trace={recap({
+      outcome: 'ok',
+      compactor: { checks: 2, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 9000, tokensAfter: 4000, steps: 3, applied: 2, savedTokens: 5000 },
+    })} />);
+    expect(screen.getByText('Compactor')).toBeTruthy();
+    expect(screen.getByText('m1')).toBeTruthy();
+    expect(screen.getByText('2/3')).toBeTruthy();
+    expect(screen.queryByText('Optimizers')).toBeNull();
+  });
+
+  it('hides the Compactor block when the recap has none', () => {
+    render(<TraceSummary trace={recap({ outcome: 'ok', optimizers: { steps: 1, applied: 1, rolledBack: 0, savedTokens: 10 } })} />);
+    expect(screen.queryByText('Compactor')).toBeNull();
+  });
+
   it('hides injected and rolled back when they are zero', () => {
     render(<TraceSummary trace={recap({
       outcome: 'ok',

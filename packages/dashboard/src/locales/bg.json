@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} вход · {{out}} изход · {{cached}} кеширани",
       "tokenSub": "{{in}} вход · {{out}} изход",
       "cutByOptimizers": "{{value}} намалени от оптимизаторите",
-      "fewerThanAlways": "{{value}} по-малко спрямо винаги {{model}}, приблизително"
+      "fewerThanAlways": "{{value}} по-малко спрямо винаги {{model}}, приблизително",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Изтеглено",
@@ -218,7 +219,16 @@
         "semantic-intent": "Класифицира заявката по семантично намерение чрез вграждания, след което ограничава пула от кандидати до моделите, картографирани към това намерение. Уверените съвпадения филтрират строго пула; неясните обединяват топ-2 пула; неизвестните заявки пропускат всички кандидати.",
         "model-preference": "Когато клиентът поиска конкретен модел (не routerly/ada), присвоява конфигурируем бонус на този модел. Когато не е изразено предпочитание, политиката се въздържа. Позицията в списъка контролира колко тежи предпочитанието спрямо другите политики."
       },
-      "selectModel": "Избор на модел"
+      "selectModel": "Избор на модел",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Прилагане към",
@@ -348,7 +358,8 @@
         "guardrails": "Ограничители",
         "pii": "Лични данни",
         "optimizers": "Оптимизатори",
-        "routerOverhead": "Режийни разходи на рутера"
+        "routerOverhead": "Режийни разходи на рутера",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI маршрутизиране",
@@ -423,7 +434,19 @@
       "bytes": "байтове",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1268,7 +1291,9 @@
         "security": "Сигурност",
         "token": "Токен",
         "users": "Потребители",
-        "logs": "Използване"
+        "logs": "Използване",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Назад към Рутери",
       "backToRoutersTitle": "Назад към рутерите",
@@ -1335,6 +1360,16 @@
           "p95Latency": "p95 латентност",
           "errors": "Грешки"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1456,7 +1491,9 @@
         "empty": "Няма конфигурирани целеви модели.",
         "addTarget": "Добавяне на целеви модел",
         "passthroughLabel": "Пропускане (необработено пренасочване)",
-        "passthroughNotRemovable": "Записът за пропускане не може да бъде премахнат"
+        "passthroughNotRemovable": "Записът за пропускане не може да бъде премахнат",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Изключения",
@@ -1693,7 +1730,8 @@
         "success": "Успех",
         "blocked": "Блокирано",
         "error": "Грешка",
-        "resetButton": "Нулиране на филтрите"
+        "resetButton": "Нулиране на филтрите",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Общ разход",
@@ -1787,6 +1825,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1895,8 @@
         "label": "Етикет",
         "provider": "Доставчик",
         "endpoint": "Крайна точка",
-        "status": "Статус"
+        "status": "Статус",
+        "models": "Models"
       },
       "status": {
         "enabled": "Активирана",
@@ -1816,7 +1905,20 @@
       "actions": {
         "models": "Модели",
         "edit": "Редактиране",
-        "remove": "Премахване"
+        "remove": "Премахване",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1962,10 @@
         "loadFailed": "Зареждането на връзката е неуспешно",
         "updateFailed": "Актуализирането на връзката е неуспешно",
         "createFailed": "Създаването на връзката е неуспешно"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1992,7 +2098,11 @@
         "embeddingModel": "Модел за вграждания",
         "embeddingModelHint": "Този модел генерира векторни вграждания (не завършвания на чат)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Не е декларирано",
+        "yes": "Да",
+        "no": "Не",
+        "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
       },
       "pricing": {
         "title": "Цени и контекст",
@@ -2003,7 +2113,9 @@
         "cacheWritePerMillion": "Кеш запис $/1M",
         "optional": "(по избор)",
         "contextWindow": "Прозорец на контекста",
-        "contextWindowHint": "(токени, по избор)"
+        "contextWindowHint": "(токени, по избор)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Разширено — Ценови нива",
@@ -2047,7 +2159,8 @@
       "filters": {
         "allProviders": "Всички доставчици",
         "allConnections": "Всички връзки",
-        "searchPlaceholder": "Филтриране на модели…"
+        "searchPlaceholder": "Филтриране на модели…",
+        "allStatuses": "All statuses"
       },
       "discover": "Откриване",
       "addModel": "Добавяне на модел",
@@ -2064,7 +2177,8 @@
         "output": "Изход $/1M",
         "cache": "Кеш $/1M",
         "context": "Размер на контекста",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Тест",
@@ -2136,6 +2250,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2304,7 +2446,8 @@
       "models": "Модели",
       "registered": "регистрирани",
       "routers": "Рутери",
-      "active": "активни"
+      "active": "активни",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Свързване на клиент",
@@ -2511,7 +2654,8 @@
         "identity": "Идентичност",
         "tokensAndCost": "Токени и разход",
         "performanceAndOutcome": "Производителност и резултат",
-        "traceLog": "Дневник на трасето"
+        "traceLog": "Дневник на трасето",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID на записа",
@@ -2542,7 +2686,19 @@
       "eventCount": "{{count}} събитие",
       "eventCount_other": "{{count}} събития",
       "noTrace": "Няма наличено трасе. Данните за трасето се записват само за нови заявки.",
-      "routedByException": "Изключение Passthrough"
+      "routedByException": "Изключение Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2918,6 +3074,25 @@
         "weightedRandom": "Претеглен случаен избор",
         "argmaxHint": "Винаги избира модела с най-висок резултат.",
         "weightedRandomHint": "Избира на случаен принцип, претеглен по резултат: моделите с по-висок резултат се избират по-често."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },

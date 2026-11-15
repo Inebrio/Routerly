@@ -34,6 +34,7 @@ vi.mock('../store.js', () => ({
 vi.mock('node:readline', () => ({
   createInterface: vi.fn().mockReturnValue({
     question: mockRlAnswer,
+    once: vi.fn(),
     close: vi.fn(),
   }),
 }));

@@ -158,6 +158,12 @@ GET /api/models
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
+There is no single-model `GET /api/models/:id`; read one model from this list.
+Each entry may also carry:
+- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
+- `fieldOverrides` (if any): object with field names as keys, all values set to `true`
+- `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
+- `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
 
 ### Create Model
 
@@ -175,7 +181,7 @@ POST /api/models
   "inputPerMillion": 0.25,
   "outputPerMillion": 2.0,
   "contextWindow": 128000,
-  "capabilities": { "functionCalling": true, "json": true },
+  "capabilities": { "tools": true, "json": true },
   "fieldOverrides": { "inputPerMillion": true }
 }
 ```
@@ -191,17 +197,6 @@ POST /api/models
 - `fieldOverrides` (if any): which fields are locked against auto-sync
 
 **Errors**: `409` a model with this `id` already exists · `400` `connectionId` given but its provider does not match `provider` · `404` `connectionId` given but not found · `403` insufficient permissions
-
-### Get Model
-
-```
-GET /api/models/:id
-```
-
-**Response includes:**
-- `connectionId`: the connection this model currently resolves against
-- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
-- `fieldOverrides` (if any): object with field names as keys, all values set to `true`
 
 ### Update Model
 
@@ -224,6 +219,22 @@ Changing a field value automatically sets `fieldOverrides[fieldName] = true`. To
 - Omit `connectionId`: if the model is currently on a shared connection and the body carries no `apiKey`/`cfClearance`, the shared binding is left untouched (a plain field edit does not silently detach the model from its shared connection). If the model is on its own dedicated connection, or the body includes new credentials, the dedicated `conn-for-<id>` connection is created/updated from them (empty `apiKey`/`cfClearance` keeps the currently stored credentials).
 - Renaming a model's `id` (via body `id`) also renames its dedicated connection from `conn-for-<old-id>` to `conn-for-<new-id>` when that connection is still single-model.
 
+### Enable or Disable Models
+
+```
+POST /api/models/state
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
+
+```json
+{ "ids": ["openai/gpt-4o", "openai/gpt-4o-mini"], "enabled": true }
+```
+
+Sets `enabled` on every listed model and clears its `isNew` mark. All-or-nothing: an unknown id returns `404` `{ error, unknown }` and nothing is written. Audited as `model:enable` / `model:disable`. A disabled model, and one with `unavailable` set, is skipped by routing but stays in the routers that list it.
+
+**Response `200`:** `{ models: [...] }` the updated models. **Errors**: `400` invalid body · `403`
+
 ### Delete Model
 
 ```
@@ -242,14 +253,14 @@ POST /api/models/:id/conformance
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
 
-Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` and `GET /api/models/:id` return it as `conformance`; a model that was never checked has no such field.
+Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` returns it as `conformance`; a model that was never checked has no such field.
 
 **Response `200`:**
 ```json
 {
   "verifiedAt": "2026-11-11T10:00:00.000Z",
   "status": "limited",
-  "verified": { "functionCalling": true, "json": false, "streaming": true },
+  "verified": { "tools": true, "json": false, "streaming": true },
   "cases": [
     { "id": "json-mode", "status": "fail", "detail": "400 ...", "durationMs": 412 }
   ]
@@ -306,14 +317,14 @@ dashboard to populate the provider dropdown when creating a connection.
     "label": "OpenAI",
     "protocol": "openai",
     "supportLevel": "native",
-    "nativeCapabilities": { "vision": true, "functionCalling": true, "json": true }
+    "nativeCapabilities": { "vision": true, "tools": true, "json": true }
   },
   {
     "id": "anthropic-oauth",
     "label": "Anthropic (OAuth)",
     "protocol": "anthropic",
     "supportLevel": "oauth",
-    "nativeCapabilities": { "thinking": true, "vision": true, "functionCalling": true, "json": true }
+    "nativeCapabilities": { "thinking": true, "vision": true, "tools": true, "json": true }
   }
 ]
 ```
@@ -322,7 +333,7 @@ dashboard to populate the provider dropdown when creating a connection.
 - `id` - provider identifier, used as `providerId` on a connection
 - `protocol` - wire protocol the connection speaks: `openai`, `anthropic`, `gemini`, or `custom`
 - `supportLevel` - how credentials are supplied: `native` (plain API key), `compatible` (OpenAI-compatible custom endpoint, plain API key), `oauth` (OAuth access/refresh token pair, encrypted at rest), `web` (browser session cookie, encrypted at rest)
-- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
+- `nativeCapabilities` - capability flags (`tools`, `thinking`, `vision`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
 
 **Errors**: `403` insufficient permissions
 
@@ -428,6 +439,22 @@ encrypted counterpart.
 
 **Errors**: `400` invalid body · `404` connection not found · `403` insufficient permissions
 
+### Sync Connection with the Catalog
+
+```
+POST /api/connections/:id/sync
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`)
+
+Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
+
+**Response `200`:** `{ added: string[], unavailable: string[], restored: string[], skipped: [{ upstreamModelId, reason }], catalogAvailable: boolean }`
+
+**Errors**: `400` `catalog_sync_disabled` · `404` connection not found · `403`
+
+`POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
+
 ### Delete Connection
 
 ```
@@ -466,7 +493,7 @@ GET /api/instances
     "cost": { "inputPerMillion": 0.25, "outputPerMillion": 2.0 },
     "contextWindow": 128000,
     "limits": [],
-    "capabilities": { "functionCalling": true, "json": true }
+    "capabilities": { "tools": true, "json": true }
   }
 ]
 ```
@@ -488,7 +515,7 @@ POST /api/instances
   "cost": { "inputPerMillion": 0.25, "outputPerMillion": 2.0 },
   "contextWindow": 128000,
   "limits": [],
-  "capabilities": { "functionCalling": true, "json": true }
+  "capabilities": { "tools": true, "json": true }
 }
 ```
 
@@ -498,7 +525,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
+- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. Requires `model:write` (models) or `connections:manage` (instances).
 
 **Response `200`:** the created instance.
 
@@ -1569,6 +1596,38 @@ A rule with `log: true` (and `block` unset) forwards the request to the model wi
 consumer-visible impact; the match is recorded on the usage record for audit purposes.
 `block` and `log` are independent, so a rule may do both: block the request and record the match.
 
+### Compactor (router field) {#compactor-router-field}
+
+A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).
+
+```json
+{
+  "compactor": {
+    "mode": "if-needed",
+    "targetPercent": 80,
+    "allowedClasses": ["lossless", "recoverable"],
+    "policies": [
+      { "id": "clear-tool-results", "enabled": true, "keep": 3 },
+      { "id": "condense", "enabled": true }
+    ]
+  }
+}
+```
+
+**Fields:**
+- `mode` (required): `never`, `if-needed`, `over-threshold` or `always`.
+- `contextCheck` (optional): boolean, default `true`. `false` turns off the per-attempt context check.
+- `targetPercent` (optional): 10 to 100, default 80.
+- `allowedClasses` (optional): array of `lossless`, `recoverable`, `lossy`; default `["lossless","recoverable"]`.
+- `summaryModelId` (optional): model id for `llm-summary`; required, and must be a known model, when that policy is enabled.
+- `policies` (required): ordered array of `{ id, enabled, keep? }`, `id` one of `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest`, no duplicates; `keep` is an integer >= 0.
+
+An invalid block returns `400` with `{ "error": "Invalid compactor config", "details": [...] }`, or `{ "error": "Invalid compactor config: summaryModelId \"<id>\" is not a known model" }`.
+
+The `context` routing policy in a router's or profile's `policies` accepts `config` `{ allowCompaction?: boolean, feasibilityRatio?: number > 1, compactScore?: number 0..1 }`; an invalid value returns `400` with `Invalid context policy config: <path>: <message>`.
+
+The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel (the `trace:recap` summarises them in `details.compactor`: `{ checks, skipped, outcome, modelId, tokensBefore, tokensAfter, steps, applied, savedTokens }`, taken from the last check), and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`).
+
 ### Optimizers (router field) {#optimizers-router-field}
 
 A router may carry an optional `optimizers` block, accepted by both
@@ -1835,7 +1894,7 @@ Query parameters:
 | `model` | string | Filter by model ID |
 | `modelIds` | string | Comma-separated model IDs to filter by |
 | `tokenIds` | string | Comma-separated router token IDs to filter by. Matches the token the call authenticated with, so a router's traffic can be narrowed to one client. Records written before 0.4.0 carry no `tokenId` and are excluded whenever this filter is set |
-| `callType` | string | Who made the call: `completion` (the client), `routing`, or `guardrail`. `completion` also matches legacy records with no `callType` field |
+| `callType` | string | Who made the call: `completion` (the client), `routing`, `guardrail`, `judge`, or `compaction`. `completion` also matches legacy records with no `callType` field |
 | `requestType` | string | What was asked for, from the endpoint the client hit: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio`. `chat` also matches records written before 0.4.0, which had no `requestType` field |
 | `outcome` | string | `success`, `error`, `budget_exceeded`, `timeout`, `blocked`. `error` matches records that are neither `success` nor `blocked` |
 | `limit` | number | Max records to return (default: 100) |
@@ -1844,6 +1903,8 @@ Query parameters:
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
 
 `callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
+
+A user scoped to specific routers (by `routerIds`; router membership does not scope) only gets records of those routers from `/api/usage`, `/api/sessions` and `/api/leaderboard`, only those routers from `GET /api/routers`, and `403` on `/api/routers/:id/...` for any other router. Users without a router scope are not restricted.
 
 All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
@@ -1963,6 +2024,7 @@ Add `savings=1` to `GET /api/usage` to get a `savings` object alongside the rest
 | `cache.cost` | USD those cached tokens saved against the same model's full input price |
 | `baselines` | One counterfactual per baseline model, cheapest first |
 | `optimizers` | One entry per optimizer that changed at least one compared call, most tokens saved first |
+| `compactor` | What the [compactor](../concepts/compactor.md) did, apart from `optimizers`: `{ calls, tokensSaved, summaryCostUsd }`. Always present (zeros when it did nothing) |
 
 Each optimizer entry:
 
@@ -1979,6 +2041,16 @@ records each optimizer's own before/after token estimate on the usage record
 as the request is served. The array is empty when no record in the window
 carries optimizer stats, which is the case for every record written before
 0.4.0.
+
+Compactor block:
+
+| Field | Description |
+|-------|-------------|
+| `calls` | Compared calls whose `compactor.outcome` is `compacted` or `target-missed` |
+| `tokensSaved` | Sum over those calls of `tokensBefore - tokensAfter` (never negative), the compactor's own estimate |
+| `summaryCostUsd` | USD paid for the successful `callType: "compaction"` records in the window (the summary model calls). A cached summary writes no record and costs 0 |
+
+`compaction` records are Routerly overhead like routing and guardrail calls: they are not part of the compared calls. Their cost is summed over every record in the window, whatever the other filters leave out of the comparison.
 
 Each baseline entry:
 
@@ -2106,13 +2178,16 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `guardrail:response-triggered` | Emitted whenever a rule triggers (block or log) on the response side | `{ rule, target, block, log, blockMessage }` |
 | `pii:evaluated` | After every PII scrubbing pass, on the request and on the response, whether or not anything was redacted | `{ target, mode?, policies: { configured, active }, entities: string[], customPatterns, scanned, redacted: string[], counts: Record<string, number>, ms }`. `entities` is what was looked for, `redacted` what was found, `counts` how many of each. `scanned` is how many message contents were scanned: multimodal parts are skipped, so a clean pass still says what it looked at. |
 | `pii:scrubbed` | When at least one PII entity was detected and replaced | `{ entities: string[], counts }`. Entity types that were replaced. Also emitted alongside `pii:evaluated` on a hit. |
+| `compactor:check` | Once per attempt of a router | `{ outcome, modelId, contextWindow?, estimatedTokens, target?, reason?, tokensBefore?, tokensAfter?, thinkingStripped? }`. `outcome` is `fits`, `compacted`, `target-missed`, `skipped`, `unchecked` or `disabled`. |
+| `compactor:step` | Once per compactor policy visited, when compaction triggered | `{ id, outcome, tokensBefore, tokensAfter, reason? }`. `outcome` is `applied`, `noop`, `skipped-class`, `failed` or `skipped`. |
 | `optimizer:step` | Once per configured optimizer step, whatever it did | `{ id, outcome, klass?, tokensBefore?, tokensAfter?, saved?, ms?, reason? }`. `outcome` is `applied`, `unchanged`, `skipped` or `rolled-back`; `reason` says why (`disabled`, `not-registered`, `unsupported-request`, `safety-gate`, `invalid-result`, `threw: …`). |
 | `budget:checked` | Before every upstream attempt, per candidate model | `{ model, allowed, ms, violated?: [{ metric, window, limit, current }] }`. A candidate refused here is dropped and the router moves to the next one. |
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
+| `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
-| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
+| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
 curl -s http://localhost:3000/api/traces/$TRACE_ID \
@@ -3172,9 +3247,9 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 GET /api/system/info
 ```
 
-No authentication required.
+No authentication required, but the response has two levels. Without a valid `Authorization: Bearer` (or with an invalid/expired one) only `{ "version", "channel" }` is returned — enough for the login page. With a valid session or API token the full payload below is returned.
 
-**Response:**
+**Response (authenticated):**
 ```json
 {
   "version": "0.2.0",
