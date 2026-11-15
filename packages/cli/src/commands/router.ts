@@ -451,12 +451,33 @@ function requirePassthrough(router: RouterConfig): void {
   if (router.kind !== 'passthrough') cliFail(`Router "${router.name}" is not a passthrough router: exceptions are only supported on passthrough routers.`);
 }
 
+/** A rule by its id, or by an unambiguous id prefix (ids are `exc_` + hex). */
+function findRule(rules: PassthroughException[], idOrPrefix: string): number {
+  const exact = rules.findIndex(r => r.id === idOrPrefix);
+  if (exact !== -1) return exact;
+  const hits = rules.flatMap((r, i) => (idOrPrefix && r.id.startsWith(idOrPrefix) ? [i] : []));
+  if (hits.length === 1) return hits[0]!;
+  cliFail(hits.length > 1
+    ? `Id "${idOrPrefix}" matches ${hits.length} exceptions: use more characters.`
+    : `No exception with id "${idOrPrefix}". Use \`exception list\` to see the ids${rules.length ? '' : ' (there are no exceptions)'}.`);
+}
+
+async function saveExceptions(router: RouterConfig, exceptions: PassthroughException[]): Promise<PassthroughException[]> {
+  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+  return saved.exceptions ?? [];
+}
+
 function makePassthroughCommand(): Command {
   const cmd = new Command('passthrough').description('Passthrough router settings');
-  const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only)');
+  const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only). Rules are checked in order: the first match wins.');
+
+  const fail = (err: unknown): never => {
+    console.error(chalk.red(`Error: ${(err as Error).message}`));
+    return process.exit(1);
+  };
 
   exc.command('list <router>')
-    .description('List the exception rules of a passthrough router (first match wins)')
+    .description('List the exception rules of a passthrough router in matching order (first match wins)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -475,26 +496,24 @@ Examples:
           console.log(chalk.dim("No exceptions: every request follows the router's model list."));
           return;
         }
-        const table = new Table({ head: ['#', 'Match', 'Target'].map(h => chalk.cyan(h)) });
-        exceptions.forEach((e, i) => table.push([i, e.match, e.targetModelId]));
+        const table = new Table({ head: ['#', 'Id', 'Match', 'Target'].map(h => chalk.cyan(h)) });
+        exceptions.forEach((e, i) => table.push([i + 1, e.id, e.match, e.targetModelId]));
         console.log(table.toString());
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+      } catch (err) { fail(err); }
     });
 
   exc.command('add <router>')
-    .description('Add an exception rule: requests whose model matches go to a model of this router')
+    .description('Add an exception rule at the end (or at --position): requests whose model matches go to a model of this router')
     .requiredOption('--match <pattern>', 'Requested model to match: exact, case-sensitive; * matches any sequence (e.g. gpt-4o, claude-*)')
     .requiredOption('--target <model-id>', "One of the router's own models (see `router model list`)")
+    .option('--position <n>', 'Place the rule at this 1-based position (default: last)')
     .option('--json', 'Output the saved exceptions as JSON')
     .addHelpText('after', `
 Examples:
   routerly router passthrough exception add my-passthrough --match gpt-4o --target openai/gpt-4o
-  routerly router passthrough exception add my-passthrough --match 'claude-*' --target anthropic/claude-sonnet-4-5 --json
+  routerly router passthrough exception add my-passthrough --match 'claude-*' --target anthropic/claude-sonnet-4-5 --position 1 --json
 `)
-    .action(async (nameOrId: string, opts: { match: string; target: string; json?: boolean }) => {
+    .action(async (nameOrId: string, opts: { match: string; target: string; position?: string; json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         requirePassthrough(router);
@@ -503,45 +522,80 @@ Examples:
         if (opts.target === PASSTHROUGH_MODEL_ID || !router.models.some(m => m.modelId === opts.target)) {
           cliFail(`Target "${opts.target}" is not a model of router "${router.name}". Run \`routerly router model list ${router.name}\`.`);
         }
-        const exceptions = [...(router.exceptions ?? []), { match, targetModelId: opts.target }];
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+        const before = router.exceptions ?? [];
+        const position = opts.position === undefined ? before.length + 1 : Number(opts.position);
+        if (!Number.isInteger(position) || position < 1 || position > before.length + 1) {
+          cliFail(`Invalid --position "${opts.position}": use a number from 1 to ${before.length + 1}.`);
+        }
+        // The service assigns the id of the new rule (the one without an id in the body).
+        const draft = [...before];
+        draft.splice(position - 1, 0, { match, targetModelId: opts.target } as PassthroughException);
+        const saved = await saveExceptions(router, draft);
         if (opts.json) {
-          console.log(JSON.stringify(saved.exceptions ?? [], null, 2));
+          console.log(JSON.stringify(saved, null, 2));
           return;
         }
-        console.log(chalk.green(`✓ Exception #${exceptions.length - 1} added to "${router.name}": ${match} → ${opts.target}`));
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+        const created = saved[position - 1];
+        console.log(chalk.green(`✓ Exception ${created?.id ?? ''} added to "${router.name}" at position ${position}: ${match} → ${opts.target}`));
+      } catch (err) { fail(err); }
     });
 
-  exc.command('remove <router> <index>')
-    .description('Remove an exception rule by its index (see `exception list`)')
+  exc.command('remove <router> <id>')
+    .description('Remove an exception rule by its id (see `exception list`)')
     .option('--json', 'Output the remaining exceptions as JSON')
     .addHelpText('after', `
 Examples:
-  routerly router passthrough exception remove my-passthrough 0
+  routerly router passthrough exception remove my-passthrough exc_3fa9c2d1e0
 `)
-    .action(async (nameOrId: string, indexStr: string, opts: { json?: boolean }) => {
+    .action(async (nameOrId: string, id: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         const before = router.exceptions ?? [];
-        const index = Number(indexStr);
-        if (!Number.isInteger(index) || index < 0 || index >= before.length) {
-          cliFail(`Invalid index "${indexStr}". Use \`exception list\` to see valid indices${before.length ? ` (0 to ${before.length - 1})` : ' (there are no exceptions)'}.`);
-        }
-        const exceptions = before.filter((_, i) => i !== index);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+        const index = findRule(before, id);
+        const saved = await saveExceptions(router, before.filter((_, i) => i !== index));
         if (opts.json) {
-          console.log(JSON.stringify(saved.exceptions ?? [], null, 2));
+          console.log(JSON.stringify(saved, null, 2));
           return;
         }
-        console.log(chalk.green(`✓ Exception #${index} removed from "${router.name}".`));
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+        console.log(chalk.green(`✓ Exception ${before[index]!.id} removed from "${router.name}".`));
+      } catch (err) { fail(err); }
+    });
+
+  exc.command('move <router> <id>')
+    .description('Change the matching order: move a rule to a position or before another rule')
+    .option('--to <n>', 'New 1-based position')
+    .option('--before <id>', 'Place the rule right before this other rule')
+    .option('--json', 'Output the saved exceptions as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --to 1
+  routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --before exc_77b1aa0c42
+`)
+    .action(async (nameOrId: string, id: string, opts: { to?: string; before?: string; json?: boolean }) => {
+      try {
+        if ((opts.to === undefined) === (opts.before === undefined)) cliFail('Give exactly one of --to <n> or --before <id>.');
+        const router = await resolveRouter(nameOrId);
+        const rules = router.exceptions ?? [];
+        const from = findRule(rules, id);
+        const moving = rules[from]!;
+        const rest = rules.filter((_, i) => i !== from);
+        let to: number;
+        if (opts.before !== undefined) {
+          const beforeIdx = findRule(rest, opts.before);
+          to = beforeIdx;
+        } else {
+          const n = Number(opts.to);
+          if (!Number.isInteger(n) || n < 1 || n > rules.length) cliFail(`Invalid --to "${opts.to}": use a number from 1 to ${rules.length}.`);
+          to = n - 1;
+        }
+        rest.splice(to, 0, moving);
+        const saved = await saveExceptions(router, rest);
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Exception ${moving.id} moved to position ${to + 1} of ${rest.length}.`));
+      } catch (err) { fail(err); }
     });
 
   cmd.addCommand(exc);

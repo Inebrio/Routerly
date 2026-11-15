@@ -5,11 +5,11 @@ Living register of known defects and missing building blocks. Planning and Devel
 Format: **area — defect — what good looks like — where (file or screen) — status (open / in progress / fixed with item)**. Entries without evidence are marked "to verify".
 
 ## Missing building blocks (build generally, then adopt)
-- Shared sortable list with drag and a keyboard alternative (the best current implementation lives in the routing policies editor).
+- Shared sortable list: `SortableList` now exists (ROUT-237, drag plus keyboard buttons). Adopters still to migrate: routing policies editor, policy models inside it, security rules fallback models, Compactor policies, Settings › Catalog, router target models. Status: in progress.
 - Toggle and three-state control (yes / no / not declared) showing effective value and source.
-- Shared model-option builder (readable label, connection shown separately) used by every model selector.
+- Shared model-option builder: `modelOptions()` now exists (ROUT-237, readable name + id as description). Adopters still to migrate: router target models, routing policy model pickers, security rules, token restrictions, other model selectors. Connection shown separately still needs the connection label. Status: in progress.
 - Shared checkbox and label styling; shared date and cost formatters; one detail-row component.
-- A backup step before migrations; a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape with a list of codes in `shared`.
+- A backup step before migrations: `backupConfigFile()` exists (ROUT-237) but is called only by the exception-id migration; the other migrations (profiles, models, connections) still do not use it; a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape: the list of codes now exists in `shared` (`API_ERROR_CODES`) with only the passthrough-exception codes; every other route is still mixed (see API errors).
 
 ## Dashboard
 - Router Compactor tab — policies reordered with arrows; fake "no summary model" option; policy names and descriptions untranslated (defined in `shared`); technical class shown with fixed colors; raw checkboxes; hidden instead of disabled on a new router; no fallback for the summary model on any surface (shared, service, CLI) — one ordered, shared list; translated text; disabled tab.
@@ -40,3 +40,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules — handled in the dashboard only for Experiments; CLI not handled. Status: open.
 - Router isolation — a revert of an earlier fix ("a user assigned to one router sees and manages others") is in the release history — to verify by a work item using a restricted user on the test installation. Status: to verify.
 - Statuses and location — entries written before the review have no "where" and no status: they are open, and whoever touches the area adds the file or screen.
+
+## Added by ROUT-237 (Passthrough exceptions rework, 15/11/2026)
+- Router PUT read-modify-write — the CLI (`exception add|remove|move`) reads the router, edits the list and PUTs the whole router; two concurrent writers: the last one wins. Needs a version check (etag / `updatedAt`) on `PUT /api/routers/:id`. Where: `packages/cli/src/commands/router.ts`, `service/src/modules/api/api.ts`. Status: open (to verify under concurrency).
+- Usage list — no filter on `routedBy` (the badge shows under the model id; the filter would need a query parameter on `/api/usage` and the four call sites in `UsagePage.tsx`). Status: open.
+- ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
+- i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
+- Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.

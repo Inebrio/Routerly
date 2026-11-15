@@ -4034,7 +4034,7 @@ describe('router passthrough exception', () => {
     kind: 'passthrough' as const,
     models: [{ modelId: '__passthrough__' }, { modelId: 'openai/x' }],
   };
-  const rules = [{ match: 'gpt-4o', targetModelId: 'openai/x' }];
+  const rules = [{ id: 'exc_aaa1', match: 'gpt-4o', targetModelId: 'openai/x' }];
 
   function capture() {
     const out: string[] = [];
@@ -4042,6 +4042,8 @@ describe('router passthrough exception', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     return out;
   }
+  // Tests that fail before the first API call leave their queued responses behind.
+  afterEach(() => { mockApi.mockReset(); });
   const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'passthrough', 'exception', ...args]);
   const exitThrows = () => vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
 
@@ -4073,13 +4075,33 @@ describe('router passthrough exception', () => {
 
   it('add appends the rule with PUT { name, models, exceptions }; --json prints the saved array', async () => {
     const out = capture();
-    const saved = [...rules, { match: 'claude-*', targetModelId: 'openai/x' }];
+    const sent = [...rules, { match: 'claude-*', targetModelId: 'openai/x' }];
+    const saved = [...rules, { id: 'exc_bbb2', match: 'claude-*', targetModelId: 'openai/x' }];
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce({ ...ptRouter, exceptions: saved });
     await run('add', 'pt', '--match', 'claude-*', '--target', 'openai/x', '--json');
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect(put[1]).toBe('/api/routers/proj-1');
-    expect(put[2]).toEqual({ name: 'pt', models: ptRouter.models, exceptions: saved });
+    expect(put[2]).toEqual({ name: 'pt', models: ptRouter.models, exceptions: sent });
     expect(JSON.parse(out.join('\n'))).toEqual(saved);
+  });
+
+  it('add --position puts the new rule first and prints its id', async () => {
+    const out = capture();
+    const saved = [{ id: 'exc_new', match: 'a', targetModelId: 'openai/x' }, ...rules];
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce({ ...ptRouter, exceptions: saved });
+    await run('add', 'pt', '--match', 'a', '--target', 'openai/x', '--position', '1');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { match: string }[] }).exceptions.map(e => e.match)).toEqual(['a', 'gpt-4o']);
+    expect(out.join('\n')).toContain('exc_new');
+  });
+
+  it('add exits 1 for an out-of-range --position', async () => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]);
+    await expect(run('add', 'pt', '--match', 'a', '--target', 'openai/x', '--position', '5')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid --position'));
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
   });
 
   it('add exits 1 on a router that is not passthrough, without calling PUT', async () => {
@@ -4110,11 +4132,12 @@ describe('router passthrough exception', () => {
     expect(process.exit).toHaveBeenCalledWith(1);
   });
 
-  it('remove drops the 0-based index and PUTs the rest', async () => {
+  const two = [...rules, { id: 'exc_bbb2', match: 'b', targetModelId: 'openai/x' }];
+
+  it('remove drops the rule by id (or unique prefix) and PUTs the rest', async () => {
     capture();
-    const two = [...rules, { match: 'b', targetModelId: 'openai/x' }];
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]).mockResolvedValueOnce({ ...ptRouter, exceptions: [two[1]] });
-    await run('remove', 'pt', '0');
+    await run('remove', 'pt', 'exc_aaa');
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect((put[2] as { exceptions: unknown[] }).exceptions).toEqual([two[1]]);
   });
@@ -4122,16 +4145,49 @@ describe('router passthrough exception', () => {
   it('remove --json prints [] when the last rule goes', async () => {
     const out = capture();
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce(ptRouter);
-    await run('remove', 'pt', '0', '--json');
+    await run('remove', 'pt', 'exc_aaa1', '--json');
     expect(JSON.parse(out.join('\n'))).toEqual([]);
   });
 
-  it.each(['99', '-1', 'foo'])('remove exits 1 for index "%s"', async (index) => {
+  it.each(['exc_zzz', '0', ''])('remove exits 1 for unknown id "%s"', async (id) => {
     capture();
     exitThrows();
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]);
-    await expect(run('remove', 'pt', index)).rejects.toThrow('exit');
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid index'));
+    await expect(run('remove', 'pt', id)).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('No exception with id'));
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('remove exits 1 for an ambiguous prefix', async () => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: [rules[0], { ...two[1], id: 'exc_aaa9' }] }]);
+    await expect(run('remove', 'pt', 'exc_aaa')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('matches 2 exceptions'));
+  });
+
+  it('move --to reorders by id and PUTs the new order', async () => {
+    capture();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]).mockResolvedValueOnce({ ...ptRouter, exceptions: [two[1], two[0]] });
+    await run('move', 'pt', 'exc_bbb2', '--to', '1');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { id: string }[] }).exceptions.map(e => e.id)).toEqual(['exc_bbb2', 'exc_aaa1']);
+  });
+
+  it('move --before places the rule right before another', async () => {
+    capture();
+    const three = [...two, { id: 'exc_ccc3', match: 'c', targetModelId: 'openai/x' }];
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: three }]).mockResolvedValueOnce({ ...ptRouter, exceptions: three });
+    await run('move', 'pt', 'exc_ccc3', '--before', 'exc_bbb2');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { id: string }[] }).exceptions.map(e => e.id)).toEqual(['exc_aaa1', 'exc_ccc3', 'exc_bbb2']);
+  });
+
+  it.each([[[]], [['--to', '1', '--before', 'exc_aaa1']], [['--to', '9']]])('move exits 1 for bad options %j', async (opts) => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]);
+    await expect(run('move', 'pt', 'exc_bbb2', ...opts)).rejects.toThrow('exit');
     expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
   });
 });
