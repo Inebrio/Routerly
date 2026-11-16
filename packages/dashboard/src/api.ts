@@ -520,6 +520,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -692,6 +693,12 @@ export const getUsageRecord = (id: string) =>
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[] }>(`/traces/${id}`);
 
+/** Deletes captured prompt/response text from stored traces (needs trace:capture). */
+export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
+  const q = new URLSearchParams(filter as Record<string, string>).toString();
+  return request<{ removed: number }>(`/traces/content${q ? `?${q}` : ''}`, { method: 'DELETE' });
+};
+
 export interface TraceStreamEvent {
   traceId: string;
   routerId?: string;
@@ -832,6 +839,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Instance-wide default dashboard language for users who haven't picked their own yet. Absent means English. */
   defaultLanguage?: string;
+  /** Hours captured prompt/response text is kept in traces. Absent means 24. */
+  traceContentRetentionHours?: number;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1222,7 +1231,7 @@ export type CreateProfileBody =
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig' | 'traceContent'> &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;

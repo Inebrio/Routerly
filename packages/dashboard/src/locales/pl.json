@@ -1434,7 +1434,7 @@
         "ttftTimeout": "Limit czasu TTFT (ms)",
         "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Nie ogranicza całkowitego czasu trwania odpowiedzi. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
         "traceContent": "Zawartość śladu",
-        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne dla każdego, kto może czytać raporty.",
+        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne tylko dla użytkowników z uprawnieniem trace:read.",
         "capturePromptsAndAnswers": "Przechwycaj prompty i odpowiedzi",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

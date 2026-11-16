@@ -372,6 +372,7 @@
       "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
+      "capturedText": "Captured text",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -755,6 +756,8 @@
         "noLimit": "No limit",
         "maxAgeDays": "Max age (days)",
         "maxSizeMb": "Max size (MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit."
       },
       "internationalization": {
@@ -875,7 +878,9 @@
         "optimizersRead": "Optimizers – Read",
         "optimizersManage": "Optimizers – Manage",
         "experimentsRead": "Experiments – Read",
-        "experimentsManage": "Experiments – Manage"
+        "experimentsManage": "Experiments – Manage",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "For this channel type, targets do not change delivery (the endpoint is fixed). They filter which events are logged in the audit trail per recipient.",
@@ -1434,7 +1439,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. Does not limit total response duration. Set it to 0 to wait as long as the provider takes.",
         "traceContent": "Trace content",
-        "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible to anyone who can read reports.",
+        "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible only to users with the trace:read permission.",
         "capturePromptsAndAnswers": "Capture prompts and answers",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -3024,7 +3029,9 @@
       "optimizersRead": "Optimizers – Read",
       "optimizersManage": "Optimizers – Manage",
       "experimentsRead": "Experiments – Read",
-      "experimentsManage": "Experiments – Manage"
+      "experimentsManage": "Experiments – Manage",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "Failed to load roles",
@@ -3094,6 +3101,11 @@
         "weightedRandom": "Weighted random",
         "argmaxHint": "Always picks the model with the highest score.",
         "weightedRandomHint": "Picks randomly, weighted by score: higher-scoring models are chosen more often."
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3243,6 +3255,13 @@
       "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
       "invalid_thresholds": "The medium threshold must be lower than the high threshold."
     }
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
   },
   "decision": {
     "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."

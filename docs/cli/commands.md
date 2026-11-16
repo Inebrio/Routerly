@@ -3326,6 +3326,18 @@ With `--trend`, the series is added next to the savings fields rather than repla
 routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: (.baselineCost - .cost)}'
 ```
 
+### `routerly report trace-content`
+
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+
+```
+routerly report trace-content <id> [--json]
+```
+
+### `routerly report trace-content-delete`
+
+Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).
+
 ### `routerly report timeline`
 
 Shows each client request as one ordered sequence of events: routing, guardrail and judge calls, upstream attempts, MCP tool calls and non-model proxy routes.

@@ -25,6 +25,7 @@ import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace, getTraceRouterId } from '../trace/store.js';
+import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
@@ -412,6 +413,20 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
     result,
     ...(details !== undefined ? { details } : {}),
   });
+}
+
+/**
+ * Captured prompt/answer text leaves the API only for a holder of `trace:read`
+ * (ROUT-439); every other caller gets the same trace without it. Viewing text is audited.
+ */
+function traceForViewer<E extends { content?: unknown }>(req: FastifyRequest, entries: E[] | undefined, id: string): E[] | undefined {
+  if (!entries) return entries;
+  if (!entries.some(e => e.content)) return entries;
+  if (req.dashUser?.permissions.includes('trace:read')) {
+    audit(req, 'trace:content-view', 'success', { id });
+    return entries;
+  }
+  return entries.map(({ content: _content, ...e }) => e as E);
 }
 
 /** TTFT timeout accepts any non-negative integer; 0 disables the timeout entirely. */
@@ -1758,6 +1773,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // update itself — runs against one single fresh read, inside one lock
     // hold, so a concurrent write can never be missed or silently lost (B2/EC4).
     let updated!: RouterConfig;
+    let traceCaptureChange: boolean | undefined;
     const finalRouters = await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
@@ -1874,6 +1890,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notifChannels = req.body.notifications === null ? [] : notificationChannels ?? routers[index]!.notifications?.channels ?? [];
       const notificationsUpdate: { notifications?: { channels: string[] } } = notifChannels.length ? { notifications: { channels: notifChannels } } : {};
 
+      // Capture is a global permission on top of router:write, checked only when the value changes.
+      if (req.body.traceContent !== undefined && req.body.traceContent !== (routers[index]!.traceContent === true)) {
+        if (!req.dashUser?.permissions.includes('trace:capture')) {
+          audit(req, 'trace:capture', 'forbidden', { id: req.params.id });
+          throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
+        }
+        traceCaptureChange = req.body.traceContent;
+      }
       const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       updated = {
@@ -1907,6 +1931,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     audit(req, 'router:update', 'success', { id: req.params.id });
+    if (traceCaptureChange !== undefined) audit(req, traceCaptureChange ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: updated.kind ?? 'router' });
     const warnings = await unknownModelWarnings(updated.models ?? []);
     return reply.send({ ...toRouterResponse(updated, finalRouters), ...(warnings ? { warnings } : {}) });
   });
@@ -2619,7 +2644,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const record = records.find(r => r.id === req.params.id) ??
       records.find(r => r.traceId === req.params.id);
     if (!record) return reply.status(404).send({ error: 'Record not found' });
-    return reply.send(record);
+    const trace = traceForViewer(req, record.trace, record.id);
+    return reply.send(trace ? { ...record, trace } : record);
   });
 
   // ─── GET /api/timeline, /api/timeline/:id (ROUT-563) ──────────────────────
@@ -2877,6 +2903,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         return reply.status(400).send({ error: parsed.error.issues[0]!.message });
       }
     }
+    // ROUT-439: how long captured text is kept. Changing it needs the capture permission.
+    const traceRetentionPatch = (req.body as Partial<Settings>).traceContentRetentionHours;
+    if (traceRetentionPatch !== undefined) {
+      if (!Number.isInteger(traceRetentionPatch) || traceRetentionPatch < 0 || traceRetentionPatch > 8760) {
+        return reply.status(400).send({ error: 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)' });
+      }
+      if (!requirePerm(req, 'trace:capture', reply)) return;
+      audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
+    }
     // ROUT-355: publicUrl is '' (clear) or an http(s) URL with a host; trailing slashes are stripped.
     const publicUrlPatch = (req.body as Partial<Settings>).publicUrl;
     if (publicUrlPatch !== undefined) {
@@ -2940,6 +2975,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       'requireMfa',
       'providerRepos',
       'usageRetention',
+      'traceContentRetentionHours',
       'defaultLanguage',
     ];
     const updated = { ...current };
@@ -3751,7 +3787,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const trace = getTrace(req.params.id);
     if (!trace || !inRouterScope(req, getTraceRouterId(req.params.id))) return reply.status(404).send({ error: 'Trace not found' });
-    return reply.send({ trace });
+    return reply.send({ trace: traceForViewer(req, trace, req.params.id) });
+  });
+
+  // ─── DELETE /api/traces/content (ROUT-439) ───────────────────────────────────
+  // Deletes captured prompt/response text on demand. Optional filters: routerId, traceId.
+  fastify.delete<{ Querystring: { routerId?: string; traceId?: string } }>('/api/traces/content', async (req, reply) => {
+    if (!requirePerm(req, 'trace:capture', reply)) return;
+    const { routerId, traceId } = req.query;
+    if (routerId && !inRouterScope(req, routerId)) return notAssigned(reply);
+    const removed = await stripStoredTraceContent(r =>
+      inRouterScope(req, r.routerId) && (!routerId || r.routerId === routerId) && (!traceId || r.traceId === traceId));
+    audit(req, 'trace:content-delete', 'success', { removed, ...(routerId ? { routerId } : {}), ...(traceId ? { traceId } : {}) });
+    return reply.send({ removed });
   });
 
   // ══════════════════════════════════════════════════════════════════════════════

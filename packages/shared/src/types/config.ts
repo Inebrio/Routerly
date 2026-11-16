@@ -576,6 +576,8 @@ export interface RoutingProfile extends ProfileBase {
   callConfig?: CallConfig;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
+  traceContent?: boolean;
 }
 
 export interface OptimizerProfile extends ProfileBase {
@@ -1006,7 +1008,11 @@ export type Permission =
   | 'optimizers:read'
   | 'optimizers:manage'
   | 'experiments:read'
-  | 'experiments:manage';
+  | 'experiments:manage'
+  /** Enable/disable prompt+response capture per system and delete captured text. */
+  | 'trace:capture'
+  /** See captured prompt/response text. Without it the text is never returned. */
+  | 'trace:read';
 
 // ─── Integration types ────────────────────────────────────────────────────────
 
@@ -1174,6 +1180,8 @@ export interface Settings {
   providerRepos?: ProviderRepo[];
   /** Usage/billing history retention policy. Absent = no policy configured (unbounded). */
   usageRetention?: UsageRetentionConfig;
+  /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
+  traceContentRetentionHours?: number;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */
