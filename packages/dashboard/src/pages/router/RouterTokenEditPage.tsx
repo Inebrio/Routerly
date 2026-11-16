@@ -353,6 +353,15 @@ export function RouterTokenEditPage() {
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>
+                          <div className="form-group" style={{ margin: '0 0 12px' }}>
+                            <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('routers.token.edit.limitsMode')}</label>
+                            <SearchableSelect
+                              value={override!.limitsMode}
+                              onChange={v => setEditModels(prev => prev.map(m => m.modelId === pm.modelId ? { ...m, limitsMode: v as LimitsMode } : m))}
+                              options={(['replace', 'extend', 'disable'] as const).map(v => ({ value: v, label: t(`routers.token.edit.limitsMode${v[0]!.toUpperCase()}${v.slice(1)}`) }))}
+                            />
+                            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('routers.token.edit.limitsModeHint')}</p>
+                          </div>
                           {override!.limitRows.length === 0 && (
                             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 8px', fontStyle: 'italic' }}>
                               {t('routers.token.edit.noLimitsSet')}
@@ -430,14 +439,6 @@ export function RouterTokenEditPage() {
                               </div>
                             );
                           })}
-                          <div className="form-group" style={{ margin: '12px 0 0' }}>
-                            <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('routers.token.edit.limitsMode')}</label>
-                            <SearchableSelect
-                              value={override!.limitsMode}
-                              onChange={v => setEditModels(prev => prev.map(m => m.modelId === pm.modelId ? { ...m, limitsMode: v as LimitsMode } : m))}
-                              options={(['replace', 'extend', 'disable'] as const).map(v => ({ value: v, label: t(`routers.token.edit.limitsMode${v[0]!.toUpperCase()}${v.slice(1)}`) }))}
-                            />
-                          </div>
                           <button type="button" onClick={() => addLimitRow(pm.modelId)}
                             disabled={!freeCombo}
                             title={!freeCombo ? t('routers.token.edit.allCombosSet') : undefined}

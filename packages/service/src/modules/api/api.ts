@@ -45,7 +45,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, limitSchema } from './connections.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -1892,7 +1892,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     models: z.array(z.object({
       modelId: z.string(),
       limitsMode: z.enum(['replace', 'extend', 'disable']).optional(),
-      limits: z.array(z.any()).optional(),
+      limits: z.array(limitSchema).optional(),
     })).optional(),
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
@@ -1945,7 +1945,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const tokenIndex = router.tokens.findIndex(t => t.id === req.params.tokenId);
       if (tokenIndex === -1) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
       const token = { ...router.tokens[tokenIndex]! };
-      if (parsed.data.models !== undefined) token.models = parsed.data.models as TokenModelRef[];
+      if (parsed.data.models !== undefined) // `replace` is the default: store it implicitly so every surface writes the same JSON.
+        token.models = parsed.data.models.map(({ limitsMode, ...m }) => (
+          limitsMode && limitsMode !== 'replace' ? { ...m, limitsMode } : m
+        )) as TokenModelRef[];
       if (parsed.data.labels !== undefined) token.labels = parsed.data.labels;
       if (parsed.data.tags !== undefined) token.tags = parsed.data.tags;
       if (parsed.data.scopes !== undefined) token.scopes = parsed.data.scopes;

@@ -70,6 +70,11 @@ const mockModel = {
   cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: null },
 };
 
+// Limit-row selects only: the per-model Limits mode select is not part of a row.
+function limitSelects() {
+  return Array.from(document.querySelectorAll('select')).filter(sel => !Array.from(sel.options).some(o => o.value === 'extend'));
+}
+
 function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok-1') {
   const setRouter = vi.fn();
   function LayoutWrapper() {
@@ -262,7 +267,7 @@ describe('RouterTokenEditPage — save', () => {
     const tok = { ...mockToken, models: [{ modelId: 'gpt-4', limitsMode: 'extend' as const, limits: [] }] };
     renderPage({ ...mockRouter, models: [{ modelId: 'gpt-4' }], tokens: [tok] } as unknown as typeof mockRouter);
     await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    const modeSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const modeSelect = document.querySelector('select') as HTMLSelectElement;
     expect(modeSelect.value).toBe('extend');
     await userEvent.selectOptions(modeSelect, 'disable');
     await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
@@ -348,7 +353,7 @@ describe('RouterTokenEditPage — model override toggle', () => {
     expect((addBtn as HTMLButtonElement).disabled).toBe(false);
     await userEvent.click(addBtn);
     await waitFor(() => {
-      const metricSelects = document.querySelectorAll('select');
+      const metricSelects = limitSelects();
       // At least 2 metric selects now (2 limit rows × metric select)
       expect(metricSelects.length).toBeGreaterThan(1);
     });
@@ -425,7 +430,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
   it('changing metric select updates the row', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     await userEvent.selectOptions(metricSelect, 'calls');
     expect(metricSelect.value).toBe('calls');
   });
@@ -433,7 +438,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
   it('changing window type to rolling shows rolling fields', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     // Second select in the grid is window type
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
@@ -444,7 +449,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
     renderPage();
     // 'Period' appears in both a column label and a <option> element; use Metric label as load indicator
     await waitFor(() => screen.getByText('Metric'));
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     await userEvent.selectOptions(periodSelect, 'daily');
     expect(periodSelect.value).toBe('daily');
   });
@@ -538,7 +543,7 @@ describe('RouterTokenEditPage — rolling window field interactions', () => {
   it('changing rollingAmount input updates the value', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
     await waitFor(() => expect(screen.getByText('Every')).toBeTruthy());
@@ -552,7 +557,7 @@ describe('RouterTokenEditPage — rolling window field interactions', () => {
   it('changing rollingUnit select updates the unit', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
     await waitFor(() => expect(screen.getByText('Every')).toBeTruthy());
@@ -600,7 +605,7 @@ describe('RouterTokenEditPage — limitToRow legacy window field', () => {
     renderPage(proj);
     await waitFor(() => screen.getByText('Metric'));
     // The period should have been resolved to 'monthly'
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     expect(periodSelect.value).toBe('monthly');
   });
 });
@@ -873,7 +878,7 @@ describe('RouterTokenEditPage — updateLimitRow duplicate prevention', () => {
     };
     renderPage(proj);
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
-    const selects = document.querySelectorAll('select');
+    const selects = limitSelects();
     // First metric select: 'calls' would duplicate the second row (calls/monthly), so the
     // option is filtered out of the SearchableSelect's option list — duplicate blocked by omission.
     const firstMetricSelect = selects[0] as HTMLSelectElement;
@@ -891,7 +896,7 @@ describe('RouterTokenEditPage — updateLimitRow candidate undefined guard', () 
     // by testing a normal update that goes through the candidate check path
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     await userEvent.selectOptions(metricSelect, 'calls');
     expect(metricSelect.value).toBe('calls');
   });
@@ -1217,7 +1222,7 @@ describe('RouterTokenEditPage — updateLimitRow isDup blocks update (lines 222,
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
     // First row metric select: cost → calls (duplicate of second row's calls/monthly)
     // Use fireEvent.change + act to bypass disabled option and flush React state
-    const metricSelects = document.querySelectorAll('select');
+    const metricSelects = limitSelects();
     await act(async () => {
       fireEvent.change(metricSelects[0] as HTMLSelectElement, { target: { value: 'calls' } });
     });
@@ -1232,7 +1237,7 @@ describe('RouterTokenEditPage — updateLimitRow candidate undefined guard (line
   it('changing metric select exercises candidate defined path', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     // Change to a non-duplicate metric to hit the non-duplicate path
     await userEvent.selectOptions(metricSelect, 'input_tokens');
     expect(metricSelect.value).toBe('input_tokens');
@@ -1324,7 +1329,7 @@ describe('RouterTokenEditPage — updateLimitRow model mismatch path (line 217)'
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
     // Now change metric on gpt-4o's limit row (first metric select)
     // Use fireEvent.change + act to flush React's setState callback
-    const metricSelects = document.querySelectorAll('select');
+    const metricSelects = limitSelects();
     await act(async () => {
       fireEvent.change(metricSelects[0] as HTMLSelectElement, { target: { value: 'input_tokens' } });
     });
@@ -1350,7 +1355,7 @@ describe('RouterTokenEditPage — limitToRow period undefined with no legacyWind
     };
     renderPage(proj);
     await waitFor(() => screen.getByText('Metric'));
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     expect(periodSelect.value).toBe('monthly');
   });
 });

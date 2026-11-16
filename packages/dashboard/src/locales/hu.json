@@ -1587,6 +1587,7 @@
         "noTargetModels": "Adjon hozzá célmodelleket az Útválasztás lapon először.",
         "noOverride": "nincs felülírás",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: also the router limits, the tightest wins. Disable: no limits for this model.",
         "limitsModeReplace": "Replace router limits",
         "limitsModeExtend": "Stack on router limits (extend)",
         "limitsModeDisable": "No limits (disable)",

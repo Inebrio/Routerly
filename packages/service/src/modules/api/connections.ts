@@ -237,7 +237,7 @@ const tokenCostSchema = z.object({
   pricingTiers: z.array(pricingTierSchema).optional(),
 });
 
-const limitSchema = z.object({
+export const limitSchema = z.object({
   metric: z.enum(['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens']),
   windowType: z.enum(['period', 'rolling']),
   period: z.enum(['hourly', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
