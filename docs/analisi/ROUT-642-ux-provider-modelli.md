@@ -5,6 +5,7 @@ Stato: proposta, da confermare da Carlo prima di implementare. Nessuna modifica 
 ## 0. Metodo e limiti delle prove
 
 - Le prove sono di due tipi, indicati per ogni problema nella sez. 3: **[B]** riprodotto in browser sulla build installata 5d18c346 (box 192.168.1.31, viewport 1280 e 390 px, screenshot in `docs/analisi/ROUT-642/`, file `<rotta>-<larghezza>.png`); **[C]** ricostruito dal codice (file:riga) e dalle rotte (`packages/dashboard/src/App.tsx`), non riprodotto in browser.
+- **Dichiarazione (ritorno 1 del Test)**: i problemi **P1-P6, P9, P10** restano **ipotesi ricostruite dal codice**, non riprodotte su una build installata. Motivo: la sessione di sviluppo non ha una box assegnata (l'hook di rtr blocca l'accesso alla box di test) e senza accesso non si può creare l'utente di prova. Solo **P7 e P8** hanno una prova in browser (build 5d18c346, box .31). P1-P6, P9, P10 sono da confermare riproducendo i percorsi T1-T6 della sez. 2 sulla build installata (1280 e 390 px, tema scuro e chiaro) all'inizio del sotto-item corrispondente (sez. 6), prima di cambiare codice. Le conclusioni delle sez. 4-5 non poggiano su un solo problema non provato: la raccomandazione C poi A regge già con P7, P8 e con le mancanze verificabili nel codice (nessun campo `enabled`, nessun controllo permessi nei form).
 - Rotte reali: tutte sotto `/dashboard/` (`App.tsx:577,580`). `/connections/new` senza prefisso non è una rotta della dashboard: risponde 401 e mostra errori in console.
 - Convenzione: **passaggio** = un click, un cambio pagina o un campo da compilare obbligatorio.
 
@@ -92,7 +93,7 @@ Cosa cambia: composizione della pagina, riga modello con salute accorpata, azion
 ### Invarianti
 
 - **API e logica**: nessuna modifica a routing, endpoint, calcolo costi, conformance. L'albero usa `getConnections` + `getModels` già esistenti, raggruppando lato client per `connection`.
-- **Permessi**: senza `connections:read` si mostra la lista modelli piatta raggruppata per provider (come oggi); senza `model:write`/`connections:manage` azioni nascoste come oggi.
+- **Permessi**: senza `connections:read` si mostra la lista modelli piatta raggruppata per provider (come oggi); senza `model:write`/`connections:manage` le azioni sono nascoste o in sola lettura con il motivo. Attenzione: le liste (`ConnectionsPage`, `ModelsPage`) controllano i permessi, ma i form `ModelFormPage` e `ConnectionFormPage` no (voce «Permissions» di `QUALITY-DEBT.md`): il drawer riusa quei form, quindi il controllo va costruito, non ereditato «come oggi».
 - **Segreti**: nessun campo nuovo; chiavi/token restano **non mostrati**, come in `redactModelSecrets` e nel form connessione attuale. La vista non aggiunge nulla di sensibile.
 - Rotte attuali mantenute (redirect `connections` e `models` verso la nuova vista), CLI invariata.
 
@@ -132,3 +133,40 @@ Conferma di: (a) raccomandazione C poi A; (b) sì/no al campo `enabled` per mode
 
 In `docs/analisi/ROUT-642/`, a 1280 px e 390 px: `connections`, `connections-new`, `models`, `models-health`, `models-new`, `models-discover` (rotte `/dashboard/connections`, `/dashboard/connections/new`, `/dashboard/models`, `/dashboard/models?tab=health`, `/dashboard/models/new`, `/dashboard/models/discover`).
 Esiti: P7 confermato (layout), P8 confermato (DOM: righe cliccabili senza `tabindex`/`role`). P1, P4, P5, P6 (e P2, P3, P9, P10) restano **[C]**: percorsi multi-passaggio ricostruiti dal codice, non registrati in browser; la verifica di dettaglio avviene nel sotto-item di implementazione corrispondente.
+
+## 9. Confronto con DESIGN.md, ARCHITECTURE.md, QUALITY-DEBT.md (richiesta di Carlo del 13/11/2026)
+
+I tre file sono in `release/0.6.1` (non erano nella base di questo branch: letti dopo l'integrazione). Il sotto-item che implementa A deve portare questa decisione nel proprio piano.
+
+### Decisione (formato DESIGN §2 passo 5)
+- **Bisogno**: gestire provider e modelli come un'unica gerarchia (connessione → modelli) senza cambiare sezione.
+- **Vicini/gemelli**: pagine entità con tab su rotte annidate (inventario DESIGN §4, «Structure»); `ConnectionsPage`, `ModelsPage`, `ModelDiscoveryPage`; selettori con `modelOptions()`. **Non sono riferimento** per l'aspetto indicato dal registro: tab su query string in `ModelsPage` (`?tab=health`, voce «Tabs»), form senza controllo permessi (voce «Permissions»), capabilities con select grezze (voce «Model form › Capabilities»), errori silenziosi nei caricamenti (voce «Silent errors»).
+- **Opzioni**: A albero unico, B tabella raggruppata, C miglioramenti incrementali; A rimuove le due liste, B/C estendono l'esistente.
+- **Principio decisivo**: DESIGN 3 (una sola fonte per dato/azione: oggi connessione→modelli vive in due pagine) e 10 (accessibilità) prima di 9 (meno è meglio); per questo C subito (corregge senza aggiungere concetti) e A dopo.
+- **Riuso**: `getConnections`/`getModels`, form esistenti nel drawer, `ConfirmDialog`, `Toggle`/`TriStateToggle` (ROUT-306), `modelOptions()`. **Rimosso/migrato** (sotto-item 6, non solo redirect): le due liste `ConnectionsPage` e `ModelsPage` (le pagine form e Discovery restano); il tab Salute su query string diventa parte della vista (rotte annidate); i link-filtro `?connection=`.
+
+### Controlli di DESIGN §5 e ARCHITECTURE §5 applicabili alla proposta
+| Tema | Esito per la proposta | Azione richiesta ai sotto-item |
+|---|---|---|
+| Fonte unica (D3, A2) | l'albero sostituisce due liste: nessun secondo punto di verità solo se le liste vengono rimosse | sotto-item 6 rimuove le liste; i dati che l'altra vista mostrava (n. modelli, salute, etichetta connessione) vanno nel nodo |
+| Stati onesti (D5, A5) | prezzo 0 oggi indistinguibile da «non noto» (voci «Decision models», «Virtual upstream models»); salute non misurata ≠ ok | la riga usa `listedPrice` di `shared` e uno stato «non noto» distinto; disattivata ≠ in errore ≠ non verificata (testo e icona, non solo colore) |
+| Controllo adatto al valore (D6) | `enabled` è un booleano → `Toggle`; capabilities a tre stati → `TriStateToggle`, non le sette select del form attuale | il drawer adotta i componenti condivisi, non copia il form com'è |
+| Nulla di inutilizzabile (D7, A7, A13) | form senza controllo permessi (vedi sez. 4, Permessi); modulo disattivato: l'albero non deve dare errori | controllo permessi nei form riusati; prova con utente in sola lettura, nessuna richiesta fallita nel log di rete |
+| Accessibilità (D10) | `role="tree"` è rischioso (rischio 4); alternativa più semplice: righe con pulsante `aria-expanded`, tab reali, azioni con nome accessibile | decidere nel sotto-item 2 con prova da tastiera; stessa voce «Accessibility» del registro |
+| Parità tra superfici (A3) | la dashboard cambia solo composizione, ma `enabled` richiede API + CLI + dashboard + docs | sotto-item 5: stessi nomi e permesso su service, CLI (`model enable/disable`), dashboard, `docs/api`, `docs/cli`, `docs/dashboard` |
+| Dati e migrazione (A6) | `enabled` è un campo nuovo in `models.json`: default `true` esplicito, migrazione idempotente con `backupConfigFile()`, prova su dati di versioni precedenti | sotto-item 5; il routing deve ignorare i modelli disattivati |
+| Identità (A4) | raggruppare per `connection` usa l'id stabile, non l'etichetta; le voci «Model ids», «Duplicate connections», «Connection schema» dicono che esistono duplicati e id come `provider/model/model` | l'albero li mostra così come sono (non li nasconde né fonde); l'item dell'identificatore ha precedenza sulla migrazione degli id, non sulla vista |
+| Errori (A8) | nessuna nuova rotta tranne `enabled`: se aggiunta usa il contratto con `fields[]`; le liste devono mostrare gli errori di caricamento (voce «Silent errors») | sotto-item 2 e 5 |
+| Testo e docs (D9, A12) | tutti i testi traducibili (anche nodi e azioni nuovi); schermata nuova registrata in `docs/dashboard` con gemello e permessi; CHANGELOG | sotto-item 6 |
+| Schermata reale in tema scuro e chiaro, tabella controllo/gemello | non applicabile a questa analisi (solo documento); gli screenshot disponibili sono in sez. 8 | obbligo dei sotto-item 2-4 |
+
+### Voci da aggiungere al registro, con evidenza
+Non scritte in `QUALITY-DEBT.md`: l'item deve toccare solo il documento (AC5). Le riporta Carlo o il primo sotto-item.
+- **Dashboard — Providers/Models**: due liste per la stessa gerarchia, nessun n. modelli/salute nella lista connessioni, link-filtro `?connection=` (P1-P3). Evidenza: codice (`App.tsx:158-159`, `ModelsPage.tsx:156,201`), non riprodotta in browser. Stato: da verificare.
+- **Dashboard — larghezza tabelle**: tabella modelli a 10 colonne tagliata a 1280 px, connessioni tagliata a 390 px. Evidenza: `docs/analisi/ROUT-642/models-1280.png`, `connections-390.png` (P7, riprodotto). Stato: open.
+- **Dashboard — righe cliccabili**: `<tr onClick>` senza `tabindex`/`role`, azioni solo icona senza `aria-label`. Evidenza: controllo DOM sulla build 5d18c346 (P8, riprodotto). Stato: open (si aggiunge a «Accessibility»).
+- **Modelli — nessun campo `enabled`**: l'unico modo per escludere un modello è eliminarlo (P4). Evidenza: codice (`ModelsPage.tsx:576`, nessun campo nel form). Stato: da verificare.
+
+### Controlli «non disponibili» (DESIGN §7 / ARCHITECTURE §7)
+- Verifica dei percorsi T1-T6 su build installata in questa fase: **non disponibile** (nessuna box assegnata alla sessione di sviluppo, vedi sez. 0). Fatto a mano: lettura del codice con file:riga e prove di P7/P8 in sez. 8.
+- Copia dei dati di test senza credenziali (voce del registro): **non disponibile**; non serve a un documento.
