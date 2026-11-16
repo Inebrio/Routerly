@@ -1453,6 +1453,12 @@ export interface UsageRecord {
   priceInput?: number;
   /** Price per 1M output tokens in USD (from model config at call time) */
   priceOutput?: number;
+  /**
+   * True when the call was priced against a configured model. Set even when the model has no
+   * prices (priceInput absent), so reports can tell a deleted model from a Passthrough or
+   * unresolved-model record. Absent on records written before 0.6.1.
+   */
+  modelResolved?: true;
   /** End-user identifier from the OpenAI `user` field — for per-user cost attribution (#96) */
   endUserId?: string;
   /**
