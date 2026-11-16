@@ -1874,6 +1874,12 @@
         "targetRange": "Il target deve essere un intero da 10 a 100.",
         "summaryModelRequired": "Scegli un modello per il riassunto: la policy LLM summary è attiva."
       }
+    },
+    "effective": {
+      "routingProfile": "Profilo di routing",
+      "optimizerProfile": "Profilo optimizer",
+      "unresolved": "{{id}} (non trovato, valgono le policy predefinite)",
+      "noPolicies": "Nessuna policy"
     }
   },
   "connections": {

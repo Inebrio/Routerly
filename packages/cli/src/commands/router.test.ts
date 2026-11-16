@@ -1331,8 +1331,10 @@ describe('routing update', () => {
 // ─── ranking algorithm (ROUT-298) ──────────────────────────────────────────────
 
 describe('ranking algorithm (ROUT-298)', () => {
-  const boundRouter = { ...baseRouter, routingProfileId: 'prof-1', rankingAlgorithm: 'default' as const };
-  const routingProfile = { id: 'prof-1', kind: 'routing' as const, version: 1, label: 'Fast', policies: [{ type: 'health' as const, enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best', builtin: false };
+  const policies = [{ type: 'health' as const, enabled: true }, { type: 'llm' as const, enabled: false, config: { model: 'openai/gpt-4.1-nano', temperature: 0.2 } }];
+  const effectiveRouting = { routingProfile: { id: 'prof-1', label: 'Fast', version: 1, builtin: false }, optimizerProfile: null, policies, policiesSource: 'profile' as const, rankingAlgorithm: 'default' as const };
+  const boundRouter = { ...baseRouter, routingProfileId: 'prof-1', rankingAlgorithm: 'default' as const, effectiveRouting };
+  const routingProfile = { policies };
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -1350,36 +1352,50 @@ describe('ranking algorithm (ROUT-298)', () => {
       rankingAlgorithm: 'default',
       rankingSource: 'router',
       policies: [],
+      effectiveRouting: { routingProfile: null, optimizerProfile: null, policies: [], policiesSource: 'router', rankingAlgorithm: 'default' },
     });
     expect(mockApi).toHaveBeenCalledTimes(1);
   });
 
-  it('router show lists routing and optimizer profile and the profile policies (ROUT-685)', async () => {
-    const router = { ...boundRouter, optimizerProfileId: 'opt-1' };
-    const optProfile = { id: 'opt-1', kind: 'optimizer' as const, version: 3, label: 'Lean', optimizers: { steps: [] }, builtin: false };
-    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]).mockResolvedValueOnce([routingProfile]).mockResolvedValueOnce([optProfile]);
+  it('router show lists routing and optimizer profile and the effective policies (ROUT-685)', async () => {
+    const router = { ...boundRouter, effectiveRouting: { ...effectiveRouting, optimizerProfile: { id: 'opt-1', label: 'Lean', version: 3, builtin: false } } };
+    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
     const out = lines.join('\n');
     expect(out).toContain('Fast (prof-1, v1)');
     expect(out).toContain('Lean (opt-1, v3)');
-    expect(out).toContain('health');
-    expect(out).toContain('(from profile)');
-    expect(out).not.toContain('(none enabled)');
+    expect(out).toContain('from the routing profile');
+    expect(out).toContain('health (enabled)');
+    expect(out).toContain('llm (disabled) model=openai/gpt-4.1-nano, temperature=0.2');
+    expect(out).not.toContain('none enabled');
+    expect(mockApi.mock.calls.some(c => String(c[1]).startsWith('/api/profiles'))).toBe(false);
   });
 
-  it('router show degrades to the profile id when profiles are not readable (ROUT-685)', async () => {
-    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('forbidden'));
+  it('router show says when the bound profile no longer exists (ROUT-685)', async () => {
+    const router = { ...baseRouter, routingProfileId: 'gone', effectiveRouting: { routingProfile: null, optimizerProfile: null, policies, policiesSource: 'router' as const, rankingAlgorithm: 'default' as const, unresolvedProfileId: 'gone' } };
+    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
-    expect(lines.join('\n')).toContain('prof-1');
-    expect(lines.join('\n')).toContain('details not readable');
+    expect(lines.join('\n')).toContain('gone');
+    expect(lines.join('\n')).toContain('not found');
+  });
+
+  it('router show keeps showing the own policies of a router without profile (ROUT-685)', async () => {
+    const own = [{ type: 'cheapest' as const, enabled: true }];
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, policies: own, effectiveRouting: { routingProfile: null, optimizerProfile: null, policies: own, policiesSource: 'router', rankingAlgorithm: 'default' } }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).toContain('cheapest (enabled)');
+    expect(lines.join('\n')).toContain('from the router');
+    expect(lines.join('\n')).not.toContain('Routing profile');
   });
 
   it('routing show prints the bound profile and its policies (ROUT-685)', async () => {
-    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce([routingProfile]);
+    mockApi.mockResolvedValueOnce([boundRouter]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
@@ -1390,11 +1406,11 @@ describe('ranking algorithm (ROUT-298)', () => {
   });
 
   it('routing show --json reports the profile-sourced algorithm and policies', async () => {
-    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce([routingProfile]);
+    mockApi.mockResolvedValueOnce([boundRouter]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/profiles?kind=routing');
+    expect(mockApi).toHaveBeenCalledTimes(1);
     expect(JSON.parse(lines.join('\n'))).toMatchObject({
       routerId: 'proj-1',
       routingProfileId: 'prof-1',
@@ -1413,7 +1429,7 @@ describe('ranking algorithm (ROUT-298)', () => {
   });
 
   it('routing show names the bound profile as the source', async () => {
-    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce([routingProfile]);
+    mockApi.mockResolvedValueOnce([boundRouter]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
@@ -1435,7 +1451,7 @@ describe('ranking algorithm (ROUT-298)', () => {
   });
 
   it('routing update warns on stderr when a bound profile decides the algorithm', async () => {
-    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce([routingProfile]).mockResolvedValueOnce(undefined);
+    mockApi.mockResolvedValueOnce([boundRouter]).mockResolvedValueOnce(undefined);
     const errs: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...a) => errs.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'default']);

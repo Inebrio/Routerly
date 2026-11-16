@@ -2,6 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
 import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig } from '@routerly/shared';
@@ -90,9 +91,7 @@ function printDetails(profile: Profile): void {
     console.log(chalk.gray('fallback strategy: ') + (profile.fallbackStrategy ?? DEFAULT_FALLBACK_STRATEGY));
     console.log(chalk.bold('\nPolicies:'));
     if (profile.policies.length === 0) console.log(chalk.gray('  (none)'));
-    for (const p of profile.policies) {
-      console.log(`  - ${p.type} (${p.enabled ? 'enabled' : 'disabled'})`);
-    }
+    for (const l of policyLines(profile.policies)) console.log(`  - ${l}`);
     console.log(chalk.bold('\nCall configuration:'));
     printCallConfig(profile.callConfig);
     return;

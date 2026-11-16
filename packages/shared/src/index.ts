@@ -218,7 +218,7 @@ export type {
   CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
   CallSkipReason, CallSettingSkip, AppliedCallConfig,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult } from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Update channel vocabulary: 'latest' | 'current' | 'next' | 'stable' | 'develop'

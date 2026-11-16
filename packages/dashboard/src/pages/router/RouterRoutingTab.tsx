@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
 import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
 import { isChatModel } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type PassthroughException, type RankingAlgorithmId } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type PassthroughException, type RankingAlgorithmId, type RoutingPolicy } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
@@ -305,7 +306,10 @@ export function RouterRoutingTab() {
   // Policies actually in force: the assigned profile's, or this router's own.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const effectivePolicies: { type: string; enabled: boolean; config?: Record<string, any> }[] =
-    profileAssigned ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? []) : policies;
+    profileAssigned
+      // Without profiles:read the list is empty: the service's own description of the saved profile still tells the truth.
+      ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? (router?.effectiveRouting?.routingProfile?.id === assignedProfileId ? router.effectiveRouting.policies : []))
+      : policies;
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
@@ -394,16 +398,7 @@ export function RouterRoutingTab() {
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
                 {t('common.rankingAlgorithm.title')}: {t(`common.rankingAlgorithm.options.${profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM}.label`)} ({t('common.rankingAlgorithm.fromProfile')})
               </p>
-              <ul data-testid="profile-policies" style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {effectivePolicies.map((p, i) => (
-                  <li key={`${p.type}-${i}`}>
-                    <code>{p.type}</code>{p.enabled ? '' : t('routers.security.profileSelect.disabledSuffix')}
-                    {p.config && Object.keys(p.config).length > 0 && (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: '0.75rem' }}> {JSON.stringify(p.config)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
