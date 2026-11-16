@@ -105,6 +105,8 @@ Manage them from any surface:
 
 When the provider catalog lists capabilities for a model they are imported on sync; a capability you change by hand is pinned as an override and survives later syncs.
 
+The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`) with an official source for every value; `decision` is never in the catalog because Routerly derives it from the provider. A flag the catalog does not declare stays unknown. Definitions: `SCHEMA.md` in the Routerly-Providers repository. Catalog files for Routerly 0.6.0 and earlier carry `tools` under its old name `functionCalling`.
+
 -----------|-------------|
 | `vision` | Model can process image inputs |
 | `functionCalling` | Model supports tool/function call format |
