@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Temizle",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "Gecikme",
           "ttft": "TTFT",
           "tokensPerSec": "Jeton/sn",
-          "status": "Durum"
+          "status": "Durum",
+          "callConfig": "Çağrı yapılandırması"
         }
       },
       "pagination": {
@@ -3185,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Çağrı yapılandırması",
+    "hint": "Yönlendiricinin her istek için tahmini karmaşıklığa göre efor, maksimum çıktı token'ı ve ayrıntı düzeyini ayarlamasına izin verin. Varsayılan olarak kapalıdır: kapalıyken upstream çağrısı değiştirilmez.",
+    "fromProfileHint": "Atanan yönlendirme profilinin yapılandırması gösteriliyor. Profil sayfasından düzenleyin.",
+    "enable": "Çağrı yapılandırmasını etkinleştir",
+    "disabled": "Çağrı yapılandırması kapalı. İstekler istemcinin gönderdiği parametrelerle iletilir.",
+    "fromProfile": "Profilden",
+    "tierColumn": "Karmaşıklık",
+    "unset": "Ayarlanmadı",
+    "clientPolicy": "İstemci değerinin yerine geçecek:",
+    "mediumFromTokens": "Orta başlangıcı (girdi token'ı)",
+    "highFromTokens": "Yüksek başlangıcı (girdi token'ı)",
+    "thresholdsHint": "Orta eşiğin altındaki tahmini girdi token'ları düşük karmaşıklıktır; yüksek eşikten itibaren yüksektir. Varsayılanlar (2000 ve 16000) için boş bırakın.",
+    "hardCapWarning": "Maksimum çıktı token'ı kesin bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te thinking'i de sınırlar.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Efor",
+      "maxOutputTokens": "Maksimum çıktı token'ı",
+      "verbosity": "Ayrıntı düzeyi"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "istemci değeri korundu",
+      "unsupported": "model tarafından desteklenmiyor",
+      "invalid": "geçersiz değer"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "ÇAĞRI YAPILANDIRMASI",
+      "tier": "seviye",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "yönlendirici",
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Girdi token'ı (tahm.)",
+      "tools": "Araçlar",
+      "messages": "Mesajlar",
+      "thresholds": "Eşikler",
+      "desired": "Yapılandırılan",
+      "skipped": "atlandı",
+      "none": "ayar yok",
+      "yes": "evet",
+      "no": "hayır"
+    },
+    "editProfile": "Profili düzenle",
+    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: yönlendiricinin değeri onun yerine geçer.",
+    "error": {
+      "invalid_max_output_tokens": "Maksimum çıktı token'ı {{min}} ile {{max}} arasında bir tam sayı olmalıdır.",
+      "invalid_thresholds": "Orta eşik, yüksek eşikten düşük olmalıdır."
     }
   }
 }

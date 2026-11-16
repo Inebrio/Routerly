@@ -443,7 +443,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
-| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. On `model edit`, `--capabilities ""` clears all declarations. `decision` and unknown keys are rejected |
+| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`, `reasoningEffort`, `verbosity`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. On `model edit`, `--capabilities ""` clears all declarations. `decision` and unknown keys are rejected |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000). On `model edit`, `0` resets to the default |
 
 Azure, AWS Bedrock, Google Vertex, and ChatGPT-web-session providers accept
@@ -3205,12 +3205,15 @@ routerly report calls [options]
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--json` | Print the records as JSON, including `callConfig` |
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 
 The **Token** column shows the head of the router token the call came in on, the one identifier that separates two clients of the same router. It reads `-` on records written before 0.4.0 and on calls the gateway made on its own behalf. Pass the full token ID to `--token` to keep only that client's traffic.
 
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
+
+The **Call config** column shows the [call configuration](../concepts/call-configuration.md) the call was served with (`low: effort=low max-output-tokens=300`), or `-` when none applied. Compare it across calls to the same model to explain cost differences; `--json` carries the full `callConfig` (`tier`, `source`, `applied`, `skipped`).
 
 ```
 routerly report calls --type embedding --limit 10

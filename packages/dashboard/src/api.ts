@@ -223,6 +223,10 @@ export interface ModelCapabilities {
   embedding?: boolean;
   streaming?: boolean;
   audio?: boolean;
+  /** Accepts a reasoning effort setting (call configuration). Absent = built-in default applies. */
+  reasoningEffort?: boolean;
+  /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
+  verbosity?: boolean;
   /** Decision model (derived from the provider): answers questions, cannot serve chat. */
   decision?: boolean;
 }

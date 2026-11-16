@@ -465,6 +465,7 @@
         }
       }
     },
+    "clear": "Clear",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2653,7 +2654,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -3201,16 +3203,12 @@
     "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
     "fromProfile": "From profile",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
+    "unset": "Not set",
+    "clientPolicy": "Replace the client's value for",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
     "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3242,6 +3240,12 @@
       "none": "no settings",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "Edit profile",
+    "clientPolicyHint": "Off: a value the client already sends is kept. On: the router's value replaces it.",
+    "error": {
+      "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
+      "invalid_thresholds": "The medium threshold must be lower than the high threshold."
     }
   },
   "decision": {

@@ -181,7 +181,7 @@ POST /api/models
   "inputPerMillion": 0.25,
   "outputPerMillion": 2.0,
   "contextWindow": 128000,
-  "capabilities": { "tools": true, "json": true },
+  "capabilities": { "tools": true, "json": true, "reasoningEffort": true },
   "fieldOverrides": { "inputPerMillion": true }
 }
 ```
