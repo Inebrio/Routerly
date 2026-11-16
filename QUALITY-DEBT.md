@@ -42,11 +42,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules — handled in the dashboard only for Experiments; CLI not handled. Status: open.
 - Router isolation — a revert of an earlier fix ("a user assigned to one router sees and manages others") is in the release history — to verify by a work item using a restricted user on the test installation. Status: to verify.
 - Statuses and location — entries written before the review have no "where" and no status: they are open, and whoever touches the area adds the file or screen.
-<<<<<<< HEAD
 - Call configuration — the `400` for an invalid `callConfig` on profile routes still uses the generic body, not the error contract (`fields[]`); routers were converted (ROUT-306). where: `service/src/modules/api/profiles.ts`. Status: open.
 - Model form › Capabilities — `reasoningEffort` and `verbosity` use the same raw-key selects as the other capabilities and do not show the effective value (built-in default vs declared) that call configuration would apply. where: `ModelFormPage.tsx`. Status: open (needs the three-state control above).
 - Recent calls / report — no filter by call configuration tier. where: `UsagePage.tsx`, `report calls`. Status: open (follow-up of ROUT-306).
-=======
 
 - Decision models — storage holds price 0 for a provider with no published price (the UI/CLI no longer require it, and the form says no cost is attributed); lists show 0 as `-` for decision models (`listedPrice` in shared); a real "unknown" needs optional cost in the schema plus a migration. Trace renderer shows `decision:*` entries generically (no dedicated layout). Locales other than English fall back to English for the new `decision.*` and `models.form.pricing.*` keys. Where: `packages/service/src/modules/decision`, `ModelFormPage`. Status: open (ROUT-244).
 
@@ -56,4 +54,3 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
->>>>>>> release/0.6.1
