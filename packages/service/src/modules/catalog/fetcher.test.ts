@@ -139,6 +139,24 @@ describe('CatalogFetcher', () => {
     afterEach(() => vi.useRealTimers());
     const ok = async () => ({ ok: true, status: 200, json: async () => JSON.parse(CATALOG), text: async () => CATALOG });
 
+    it('keeps previous data when invalidate() is followed by a failed fetch', async () => {
+      let up = true;
+      vi.stubGlobal('fetch', async (url: string) => {
+        if (!up) throw new Error('network down');
+        if (url.endsWith('index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+        return ok();
+      });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+
+      up = false;
+      fetcher.invalidate();
+      const cat = await fetcher.get('0.2.0');
+      expect(Object.keys(cat)).toContain('openai');
+      expect(fetcher.getStatus()[0]?.error).toBeTruthy();
+    });
+
     it('is retried after 1 minute instead of cached for 6 hours', async () => {
       vi.useFakeTimers();
       let up = false;
