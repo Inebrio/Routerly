@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import { usesCompletionTokens, isReasoningModel as isReasoningModelId, toolsNeedNoneEffort } from './openai-models.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -36,7 +37,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   // Only models that reject max_tokens (o-series, gpt-5 and later) get max_completion_tokens;
   // every other model receives the client's body untouched (wire transparency).
   private requiresCompletionTokens(modelId: string): boolean {
-    return /^(o\d|gpt-([5-9]|\d{2,}))/.test(modelId);
+    return usesCompletionTokens(modelId);
   }
 
   private normalizeTokenLimit(req: ChatCompletionRequest, upstreamModel: string): Omit<ChatCompletionRequest, 'max_tokens'> | ChatCompletionRequest {
@@ -61,7 +62,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   // o-series (o1, o3, o4-mini, …) and gpt-5 reasoning models support reasoning_effort;
   // gpt-5-chat* (non-reasoning) and older GPT models reject it.
   private isReasoningModel(modelId: string): boolean {
-    return /^o\d/.test(modelId) || (/^gpt-5/.test(modelId) && !/^gpt-5[\w.-]*-chat/.test(modelId));
+    return isReasoningModelId(modelId);
   }
 
   // Strip reasoning-model-only params when forwarding to non-o-series models.
@@ -81,7 +82,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   private withCallSettings<T extends Record<string, unknown>>(body: T, upstreamModel: string, opts?: CallOptions): T {
     const cs = opts?.callSettings;
     const effort = cs?.effort ?? (body.reasoning_effort as string | undefined);
-    const toolsNeedNone = !effort && Array.isArray(body.tools) && body.tools.length > 0 && /^(gpt-5\.[6-9]|gpt-[6-9])/.test(upstreamModel);
+    const toolsNeedNone = !effort && Array.isArray(body.tools) && body.tools.length > 0 && toolsNeedNoneEffort(upstreamModel);
     if (!cs && !toolsNeedNone) return body;
     return {
       ...body,

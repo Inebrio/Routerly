@@ -14,6 +14,7 @@ import {
   type ModelConfig,
   type RoutingProfile,
 } from '@routerly/shared';
+import { isReasoningModel, supportsVerbosity } from '../provider/openai-models.js';
 import { estimateInputTokens } from './policies/context.js';
 
 /**
@@ -160,9 +161,9 @@ function supports(setting: CallSettingId, model: ModelConfig): boolean {
   switch (setting) {
     case 'effort':
       if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name);
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name);
+      return OPENAI_FAMILIES.has(model.provider) && isReasoningModel(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name);
     case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name);
+      return OPENAI_FAMILIES.has(model.provider) && supportsVerbosity(name);
     case 'maxOutputTokens':
       return MAX_TOKENS_PROVIDERS.has(model.provider);
     default:
