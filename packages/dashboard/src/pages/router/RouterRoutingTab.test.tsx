@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -2457,9 +2457,12 @@ describe('RouterRoutingTab — ranking algorithm', () => {
     expect(list).toHaveTextContent('cheapest');
   });
 
-  it('shows a read-only line in profile mode', async () => {
+  it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto' });
-    expect(await screen.findByText(/Ranking algorithm: Default \(from profile\)/)).toBeInTheDocument();
+    const field = await screen.findByTestId('ranking-algorithm-field');
+    expect(field).toHaveTextContent('from profile');
+    expect(within(field).getByDisplayValue('Default')).toBeDisabled();
+    expect(field.compareDocumentPosition(screen.getByTestId('profile-policies')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
