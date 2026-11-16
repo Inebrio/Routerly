@@ -102,7 +102,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
-    ...(priced ? priced : {}),
+    ...(priced ? { ...priced, modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
     ...(params.tokenId ? { tokenId: params.tokenId } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),

@@ -275,6 +275,13 @@ export interface ModelCapabilities {
   decision?: boolean;
 }
 
+/** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+
+/** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
+export const listedPrice = (m: { capabilities?: ModelCapabilities | undefined }, v: number | null | undefined): number | undefined =>
+  v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
+
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
 export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
@@ -1453,6 +1460,12 @@ export interface UsageRecord {
   priceInput?: number;
   /** Price per 1M output tokens in USD (from model config at call time) */
   priceOutput?: number;
+  /**
+   * True when the call was priced against a configured model. Set even when the model has no
+   * prices (priceInput absent), so reports can tell a deleted model from a Passthrough or
+   * unresolved-model record. Absent on records written before 0.6.1.
+   */
+  modelResolved?: true;
   /** End-user identifier from the OpenAI `user` field — for per-user cost attribution (#96) */
   endUserId?: string;
   /**
