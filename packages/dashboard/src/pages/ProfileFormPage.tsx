@@ -210,16 +210,17 @@ export function ProfileFormPage() {
             )}
 
             {kind === 'routing' && (
-              <div className="form-group" style={{ marginTop: 24, maxWidth: 400 }}>
+              <div className="form-group" style={{ marginTop: 24 }}>
                 <label className="form-label">{t('profiles.form.selector.label')}</label>
                 <SearchableSelect
+                  style={{ maxWidth: 420 }}
                   ariaLabel={t('profiles.form.selector.label')}
                   value={selector}
                   disabled={readOnly}
                   onChange={v => setSelector(v as SelectorType)}
                   options={SELECTOR_TYPES.map(s => ({ value: s, label: t(`profiles.form.selector.${s === 'argmax' ? 'argmax' : 'weightedRandom'}`) }))}
                 />
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, marginBottom: 0 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
                   {t(`profiles.form.selector.${selector === 'argmax' ? 'argmaxHint' : 'weightedRandomHint'}`)}
                 </p>
               </div>
