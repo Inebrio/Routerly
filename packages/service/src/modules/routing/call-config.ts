@@ -14,7 +14,7 @@ import {
   type ModelConfig,
   type RoutingProfile,
 } from '@routerly/shared';
-import { estimateInputTokens } from './policies/context.js';
+import { estimateInputTokens } from './request-content.js';
 
 /**
  * Call configuration: per router / routing profile, opt-in choice of reasoning effort,
