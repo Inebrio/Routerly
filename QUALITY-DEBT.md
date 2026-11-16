@@ -55,3 +55,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
+
+## Added by ROUT-426 (CLI suite under load, 16/11/2026)
+- CLI tests — `vi.doMock`/`vi.doUnmock` plus cold dynamic imports in the command tests (api, auth, model, router, clients, permissions) make single tests slow when the machine is loaded; measured 2 of 8 runs timed out at load ~23 on 3 CPUs ("Test timed out in 30000ms" after 40-66s). Mitigation: `testTimeout` 120s in `packages/cli/vitest.config.ts` (same choice as ROUT-522, ROUT-556, ROUT-615). Good looks like: hoisted `vi.mock` with a shared factory, no cold import inside tests, then a lower timeout. Where: `packages/cli/test`. Status: open (mitigated).
