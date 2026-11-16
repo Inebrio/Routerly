@@ -84,7 +84,7 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 | gemini | OpenAI compat `reasoning_effort`: minimal/low -> low, medium, high; `none` disables only on 2.5; cannot disable on 2.5 Pro, Gemini 3, Gemini 4 | ? | ? | `[GE1]` |
 | vertex | thinking config: ? | Thought signatures returned unmodified with function result; signed and unsigned parts not merged | ? | `[VX1]` |
 | ollama | `reasoning_effort` / `reasoning.effort` on compat endpoint; native `think` true/false/level, output in `message.thinking` | ? | ? | `[OL1]` `[OL2]` |
-| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400 | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
+| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400. Routerly restores it from the response it remembered (ROUT-704) and disables thinking only when it is no longer available | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
 | groq | `reasoning_effort` per model (Qwen 3.8 27B: none, default, low, medium, high; GPT-OSS: low, medium, high; Muse Spark Open: low..xhigh, cannot disable); `include_reasoning` (GPT-OSS) | Not stated | `reasoning_format` and `include_reasoning` mutually exclusive; `raw` format with JSON mode or tools returns 400; `reasoning_format` unsupported on GPT-OSS | `[GQ4]` |
 | together | ? | ? | ? | - |
 | perplexity | Sonar `reasoning_effort`: not confirmed. Agent API has `effort`. | ? | ? | `[PX3]` |
