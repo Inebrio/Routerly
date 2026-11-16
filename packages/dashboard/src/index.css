@@ -982,6 +982,15 @@ td .badge {
   margin-bottom: 16px;
 }
 
+.notice-detail {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

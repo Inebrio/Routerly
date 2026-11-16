@@ -1976,9 +1976,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // describes the service install, which is shared by every router.
   fastify.get('/api/optimizers/llmlingua2/model', async (req, reply) => {
     if (!requirePerm(req, 'optimizers:read', reply)) return;
+    const problem = llmlingua2Model.runtimeProblem();
     return reply.send({
-      runtimeInstalled: llmlingua2Model.isRuntimeInstalled(),
-      runtimeError: llmlingua2Model.runtimeProblem() ?? undefined,
+      // installed = package present; usable = it also loads on this host.
+      runtimeInstalled: problem?.reason !== 'not_installed',
+      runtimeUsable: problem === null,
+      runtimeReason: problem?.reason,
+      runtimeDetail: problem?.detail,
       checkpoints: llmlingua2Model.checkpointStates(),
     });
   });
@@ -1989,14 +1993,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // than fetched, since fetching is what costs the disk.
   fastify.post<{ Body: { key?: string } }>('/api/optimizers/llmlingua2/model', async (req, reply) => {
     if (!requirePerm(req, 'optimizers:manage', reply)) return;
-    const runtimeError = llmlingua2Model.runtimeProblem();
-    if (runtimeError) {
-      return reply.status(409).send({ error: runtimeError });
+    const problem = llmlingua2Model.runtimeProblem();
+    if (problem) {
+      return reply.status(409).send({ error: 'optimizer_runtime_unavailable', message: llmlingua2Model.describeRuntimeFailure(problem) });
     }
     const started = llmlingua2Model.startDownload(req.body?.key);
     if (!started.ok) return reply.status(400).send({ error: started.error });
     return reply.status(202).send({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: llmlingua2Model.checkpointStates(),
     });
   });

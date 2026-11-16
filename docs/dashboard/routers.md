@@ -253,9 +253,11 @@ one is downloaded; leaving it on **Default checkpoint** uses the one the host
 marks `default`. Picking a checkpoint that is not downloaded warns that the
 step will be skipped on every request until it is.
 
-When the optional `@huggingface/transformers` dependency is missing on the
-host, the row says so instead of offering a download: there is nothing to run
-a checkpoint with. See [Concepts: Optimizers,
+When the runtime cannot be used on the host, the row says why instead of
+offering a download, and the step cannot be turned on: either the optional
+`@huggingface/transformers` dependency is not installed, or it is installed but
+its native library does not load (the glibc-only `onnxruntime-node` on the
+Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the
