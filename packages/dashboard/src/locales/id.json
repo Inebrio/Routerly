@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} masuk · {{out}} keluar · {{cached}} dicache",
       "tokenSub": "{{in}} masuk · {{out}} keluar",
       "cutByOptimizers": "{{value}} dipotong oleh optimizer",
-      "fewerThanAlways": "{{value}} lebih sedikit dibanding selalu {{model}}, diperkirakan"
+      "fewerThanAlways": "{{value}} lebih sedikit dibanding selalu {{model}}, diperkirakan",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Diunduh",
@@ -218,7 +219,16 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain."
       },
-      "selectModel": "Pilih model"
+      "selectModel": "Pilih model",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -348,7 +358,8 @@
         "guardrails": "Penjaga",
         "pii": "PII",
         "optimizers": "Optimizer",
-        "routerOverhead": "Overhead router"
+        "routerOverhead": "Overhead router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routing AI",
@@ -423,12 +434,25 @@
       "bytes": "byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Hapus",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "logs": "Penggunaan"
+        "logs": "Penggunaan",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -1334,6 +1366,16 @@
           "p95Latency": "latensi p95",
           "errors": "Kesalahan"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
         "traceContent": "Jejak konten",
-        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Mereka disimpan dengan catatan penggunaan dan terlihat oleh siapa pun yang dapat membaca laporan.",
+        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Disimpan bersama catatan penggunaan dan hanya terlihat oleh pengguna dengan izin trace:read.",
         "capturePromptsAndAnswers": "Ambil prompt dan jawaban",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "Tidak ada model target yang dikonfigurasi.",
         "addTarget": "Tambah Model Target",
         "passthroughLabel": "Pass-through (penerusan mentah)",
-        "passthroughNotRemovable": "Entri pass-through tidak dapat dihapus"
+        "passthroughNotRemovable": "Entri pass-through tidak dapat dihapus",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Pengecualian",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "Setiap pengecualian memerlukan pola.",
           "duplicateMatch": "Kecocokan duplikat \"{{match}}\".",
-          "targetMissing": "Tujuan pengecualian \"{{match}}\" bukan model router ini."
-        }
+          "targetMissing": "Tujuan pengecualian \"{{match}}\" bukan model router ini.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1587,9 +1639,10 @@
         "noTargetModels": "Tambahkan model target di tab Routing terlebih dahulu.",
         "noOverride": "tidak ada penggantian",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Tidak ada batas",
         "noLimitsSet": "Tidak ada batas yang ditetapkan — mewarisi dari induk. Tambahkan batas di bawah untuk mengganti.",
         "metric": "Metrik",
@@ -1637,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Kesalahan menyimpan token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1746,8 @@
         "success": "Sukses",
         "blocked": "Diblokir",
         "error": "Kesalahan",
-        "resetButton": "Reset filter"
+        "resetButton": "Reset filter",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Total Biaya",
@@ -1786,6 +1841,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1911,8 @@
         "label": "Label",
         "provider": "Penyedia",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Diaktifkan",
@@ -1815,7 +1921,20 @@
       "actions": {
         "models": "Model",
         "edit": "Edit",
-        "remove": "Hapus"
+        "remove": "Hapus",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1978,10 @@
         "loadFailed": "Gagal memuat koneksi",
         "updateFailed": "Gagal memperbarui koneksi",
         "createFailed": "Gagal membuat koneksi"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2114,11 @@
         "embeddingModel": "Model embedding",
         "embeddingModelHint": "Model ini menghasilkan embedding vektor (bukan penyelesaian chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Tidak dinyatakan",
+        "yes": "Ya",
+        "no": "Tidak",
+        "declaredHint": "Tidak dinyatakan = tidak diketahui: model tetap memenuhi syarat. Pilih Tidak hanya jika model tidak mampu: permintaan yang membutuhkannya akan melewati model ini."
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2002,7 +2129,9 @@
         "cacheWritePerMillion": "Cache write $/1M",
         "optional": "(opt.)",
         "contextWindow": "Jendela Konteks",
-        "contextWindowHint": "(token, opsional)"
+        "contextWindowHint": "(token, opsional)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Lanjutan — Tingkatan harga",
@@ -2046,7 +2175,8 @@
       "filters": {
         "allProviders": "Semua penyedia",
         "allConnections": "Semua koneksi",
-        "searchPlaceholder": "Saringan model…"
+        "searchPlaceholder": "Saringan model…",
+        "allStatuses": "All statuses"
       },
       "discover": "Temukan",
       "addModel": "Tambah Model",
@@ -2063,7 +2193,8 @@
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Ukuran Konteks",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2135,6 +2266,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2462,8 @@
       "models": "Model",
       "registered": "terdaftar",
       "routers": "Router",
-      "active": "aktif"
+      "active": "aktif",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Hubungkan klien",
@@ -2488,7 +2648,8 @@
           "latency": "Latensi",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfigurasi panggilan"
         }
       },
       "pagination": {
@@ -2510,7 +2671,8 @@
         "identity": "Identitas",
         "tokensAndCost": "Token & Biaya",
         "performanceAndOutcome": "Performa & Hasil",
-        "traceLog": "Jejak Log"
+        "traceLog": "Jejak Log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID Catatan",
@@ -2541,7 +2703,19 @@
       "eventCount": "{{count}} acara",
       "eventCount_other": "{{count}} acara",
       "noTrace": "Tidak ada jejak yang tersedia. Data jejak ditangkap untuk panggilan baru saja.",
-      "routedByException": "Pengecualian Passthrough"
+      "routedByException": "Pengecualian Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +3091,25 @@
         "weightedRandom": "Acak berbobot",
         "argmaxHint": "Selalu memilih model dengan skor tertinggi.",
         "weightedRandomHint": "Memilih secara acak berbobot skor: model dengan skor lebih tinggi lebih sering dipilih."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2996,54 +3189,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurasi panggilan",
+    "hint": "Biarkan router menetapkan effort, maks. token output, dan verbosity untuk setiap permintaan berdasarkan perkiraan kompleksitasnya. Nonaktif secara default: saat nonaktif, panggilan upstream tidak diubah.",
+    "fromProfileHint": "Menampilkan konfigurasi profil routing yang ditetapkan. Ubah di halaman profil.",
+    "enable": "Aktifkan konfigurasi panggilan",
+    "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
+    "fromProfile": "Dari profil",
+    "tierColumn": "Kompleksitas",
+    "unset": "Belum diatur",
+    "clientPolicy": "Ganti nilai klien untuk",
+    "mediumFromTokens": "Medium mulai dari (token input)",
+    "highFromTokens": "Tinggi mulai dari (token input)",
+    "thresholdsHint": "Perkiraan token input di bawah ambang medium dianggap kompleksitas rendah; mulai dari ambang tinggi dianggap tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
+    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason length / stop_reason max_tokens). Pada Anthropic, ini juga membatasi thinking.",
     "tier": {
-      "low": "Low",
+      "low": "Rendah",
       "medium": "Medium",
-      "high": "High"
+      "high": "Tinggi"
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maks. token output",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "nilai klien dipertahankan",
+      "unsupported": "tidak didukung oleh model",
+      "invalid": "nilai tidak valid"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURASI PANGGILAN",
+      "tier": "tingkat",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token input (perkiraan)",
+      "tools": "Tool",
+      "messages": "Pesan",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilewati",
+      "none": "tanpa pengaturan",
+      "yes": "ya",
+      "no": "tidak"
+    },
+    "editProfile": "Ubah profil",
+    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
+    "error": {
+      "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi."
     }
   }
 }

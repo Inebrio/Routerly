@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Routerly
 
-**One gateway. Any AI model. Total control.**
+**Self-hosted LLM gateway. You decide what "best model" means.**
 
 Routerly is the self-hosted decision and control layer for your LLM providers. It sits between your applications and OpenAI, Anthropic, Google Gemini, Ollama and more, **decides** which model serves each request through composable routing policies with explainable decisions, and **controls** who may send what through roles, permissions, budgets, guardrails and audit.
 
@@ -77,15 +77,15 @@ LangChain   completions   Track cost     ◀──  ...
 **macOS / Linux:**
 
 ```bash
-# Install v0.5.3 (the default channel still resolves to an older release)
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.5.3
+# Install v0.6.1
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.1
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-# Install v0.5.3 (the default channel still resolves to an older release)
-powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.5.3"
+# Install v0.6.1
+powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1))) -Version v0.6.1"
 ```
 
 Then create the admin account at `http://localhost:3000/dashboard`, log in from the CLI, register a model and create a router:
@@ -105,24 +105,23 @@ Open `http://localhost:3000/dashboard` to manage everything from the web UI.
 
 ## Comparison
 
-Last verified: 2026-10-21, against each project's public README and documentation. "n/v" means not verifiable from public documentation.
+Verified on 2026-11-11 against each project's public documentation (links in the last row). Cells state what the source says, and "not stated" where it is silent.
 
-| | **Routerly** (0.5.x) | **LiteLLM** proxy | **Bifrost** | **Portkey** OSS gateway | **OpenRouter** |
+| | **Routerly** | **LiteLLM** | **Bifrost** | **Portkey** gateway | **OpenRouter** |
 |---|---|---|---|---|---|
-| Self-hosted | ✅ | ✅ | ✅ | ✅ | ❌ hosted service |
-| Open source | AGPL-3.0 | open core, enterprise features under a commercial license | Apache-2.0 (enterprise tier exists) | MIT (hosted/enterprise tier exists) | n/a |
-| OpenAI-compatible API | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Anthropic Messages API (`/v1/messages`) | ✅ | ✅ | ✅ (`/anthropic`) | n/v | n/v |
-| Database for core use | none (JSON files) | PostgreSQL recommended for production; virtual keys and spend tracking use it | n/v | n/v | n/a |
-| Routing | 11 composable policies, profiles, orchestrators | fallback, weighted, latency, cost, usage, least-busy strategies | routing rules, key/provider load balancing, fallbacks | fallbacks, retries, weighted load balancing | n/v |
-| LLM- or intent-based routing | ✅ (`llm`, `semantic-intent`) | n/v | n/v | n/v | n/v |
-| Budgets / spend control | ✅ global, router, token | ✅ spend tracking and limits per key/team/user | ✅ virtual keys, teams, customers | n/v | n/v |
-| Guardrails | ✅ built in (rules, judge, PII) | ✅ | enterprise tier | ✅ input/output checks (PII redaction listed as enterprise) | n/v |
-| Token optimizers | ✅ 8, opt-in | n/v | n/v | n/v | n/v |
-| MCP | management MCP server (not a tool gateway) | MCP gateway | MCP client and server | MCP gateway (separate product) | n/v |
-| Roles and permissions | ✅ custom roles, 26 permissions | n/v (SSO listed as enterprise) | enterprise tier | n/v | n/v |
-| SSO (OIDC/LDAP) | not yet | enterprise | enterprise | n/v | n/v |
-| Web UI | ✅ dashboard | ✅ admin UI | ✅ built-in | local log console | hosted dashboard |
+| Self-hosted | yes | yes | yes | yes (hosted option exists) | no, hosted service |
+| License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
+| Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
+| Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
+| Routing | 11 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
+| Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
+| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
+| SSO | not yet | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
+| Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
+| Source | [README](https://github.com/Inebrio/Routerly#how-it-compares) | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
+
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
 
 These gateways overlap with Routerly and are not mutually exclusive: anything that speaks the OpenAI or Anthropic API can be registered behind Routerly as a custom provider.
 

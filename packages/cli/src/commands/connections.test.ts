@@ -389,3 +389,97 @@ describe('connections remove', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('internal error'));
   });
 });
+
+// ── sync / catalog-sync (ROUT-437) ────────────────────────────────────────────
+
+describe('connections sync', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  const summary = { added: ['openai/x'], unavailable: [], restored: [], skipped: [], catalogAvailable: true };
+
+  it('resolves the label and POSTs the sync', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockResolvedValueOnce(summary);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'openai']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/connections/c1/sync');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('1 added'));
+  });
+
+  it('--json prints the summary', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockResolvedValueOnce(summary);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'c1', '--json']);
+    const printed = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
+    expect(JSON.parse(printed)).toEqual(summary);
+  });
+
+  it('explains when catalog sync is off and exits 1', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockRejectedValueOnce(new ApiError(400, 'catalog_sync_disabled'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'c1'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('--catalog-sync'));
+  });
+});
+
+describe('connections --catalog-sync', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  it('edit sends catalogSync', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--catalog-sync']);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { catalogSync: true });
+  });
+
+  it('add omits catalogSync when no flag is given', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('catalogSync');
+  });
+
+  it('add --no-catalog-sync sends false', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--no-catalog-sync']);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ catalogSync: false });
+  });
+
+  it('add --json prints the connection with the sync summary and no credentials', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai', credentials: { apiKey: 'sk-***' }, sync: { added: ['openai/gpt-4o-mini'], unavailable: [], restored: [], skipped: [], catalogAvailable: true } });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--json']);
+    const out = JSON.parse(String(log.mock.calls[0]![0]));
+    expect(out.sync.added).toEqual(['openai/gpt-4o-mini']);
+    expect(out).not.toHaveProperty('credentials');
+  });
+});
+
+describe('connections models', () => {
+  const models = { source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] };
+
+  it('lists the upstream models of a connection resolved by label', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni']);
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/connections/c1/models');
+    expect(String(log.mock.calls[0]![0])).toContain('auto/best-coding');
+  });
+
+  it('--json prints the service answer', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1', '--json']);
+    expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual(models);
+  });
+
+  it('prints the service message and exits 1 on an upstream error', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockRejectedValueOnce(new ApiError(502, 'Cannot reach http://x/v1'));
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni'])).rejects.toThrow('exit');
+    expect(String(err.mock.calls[0]![0])).toContain('502');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});

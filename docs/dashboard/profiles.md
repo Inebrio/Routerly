@@ -126,12 +126,10 @@ not editable and no save button is shown. Clone one to customize it.
   disabled on built-in profiles. See
   [Selectors](../concepts/routing.md#selectors).
 
-The fallback strategy is not editable from the dashboard: the engine default
-(`next-best`) applies to every profile created here. A profile that already
-carries another value keeps it when it is edited or cloned, and the
-[API](../api/management.md#profiles) still accepts it. The profile list shows
-the selector in each routing profile's summary, for example
-`4 policies enabled · argmax`.
+- **Fallback strategy**: select below the policies, with a description of the chosen value. `Next best model` (default) tries the next candidate, `Retry after cooldown` waits 2 seconds and retries the same model (at most twice per request) before moving on, `Abort` returns the provider error at the first failure. `Abort` shows a warning because no other model is tried. See [Fallback Strategies](../concepts/routing.md#fallback-strategies).
+
+The profile list shows the selector in each routing profile's summary, for
+example `4 policies enabled · argmax`.
 
 ### Optimizer configuration
 

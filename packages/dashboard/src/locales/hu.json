@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} be · {{out}} ki · {{cached}} gyorsítótárból",
       "tokenSub": "{{in}} be · {{out}} ki",
       "cutByOptimizers": "{{value}} levágva az optimalizálók által",
-      "fewerThanAlways": "{{value}} kevesebb, mint mindig {{model}}, becsült"
+      "fewerThanAlways": "{{value}} kevesebb, mint mindig {{model}}, becsült",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Letöltve",
@@ -218,7 +219,16 @@
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben."
       },
-      "selectModel": "Modell kiválasztása"
+      "selectModel": "Modell kiválasztása",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -348,7 +358,8 @@
         "guardrails": "Őrtornyok",
         "pii": "PII",
         "optimizers": "Optimalizálók",
-        "routerOverhead": "Útválasztó terhelés"
+        "routerOverhead": "Útválasztó terhelés",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI Útválasztás",
@@ -423,12 +434,25 @@
       "bytes": "bájt",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Törlés",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "Biztonság",
         "token": "Token",
         "users": "Felhasználók",
-        "logs": "Használat"
+        "logs": "Használat",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Vissza az Útválasztókhoz",
       "backToRoutersTitle": "Vissza az útválasztókhoz",
@@ -1334,6 +1366,16 @@
           "p95Latency": "p95 latentu",
           "errors": "Hibák"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "TTFT Időkorlát (ms)",
         "ttftTimeoutHint": "Ha egy modell nem küldi az első válaszhelyét ezen időn belül, a Routerly leállítja és próbálja meg a következő jelöltet. Nem korlátozza az összes válasz időtartamát. Állítsa 0-ra, hogy egy olyan hosszú ideig várakozzon, ahogy a szolgáltató végez.",
         "traceContent": "Nyom tartalma",
-        "traceContentHint": "A nyomok mindig rögzítik a metaadatokat (modellek, pontszámok, tokenek, költség, latentu). Kapcsolja be ezt is a küldött kérések és az kapott válaszok rögzítéséhez. Az használat rekordjaival tárolódnak, és bárki láthatja, aki jelentéseket olvashat.",
+        "traceContentHint": "A nyomok mindig rögzítik a metaadatokat (modellek, pontszámok, tokenek, költség, latentu). Kapcsolja be ezt is a küldött kérések és az kapott válaszok rögzítéséhez. A használati rekorddal együtt tárolódnak, és csak a trace:read jogosultsággal rendelkező felhasználók láthatják őket.",
         "capturePromptsAndAnswers": "Rögzítse az kéréseket és válaszokat",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "Nincsenek konfigurált célmodellek.",
         "addTarget": "Célmodell Hozzáadása",
         "passthroughLabel": "Áteresztés (nyers továbbítás)",
-        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el"
+        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Kivételek",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "Minden kivételhez minta szükséges.",
           "duplicateMatch": "Ismétlődő egyezés: \"{{match}}\".",
-          "targetMissing": "A(z) \"{{match}}\" kivétel célja nem ennek a routernek a modellje."
-        }
+          "targetMissing": "A(z) \"{{match}}\" kivétel célja nem ennek a routernek a modellje.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1587,9 +1639,10 @@
         "noTargetModels": "Adjon hozzá célmodelleket az Útválasztás lapon először.",
         "noOverride": "nincs felülírás",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Nincsenek korlátok",
         "noLimitsSet": "Nincsenek beállított korlátok – szülőjétől öröklődik. Adjon hozzá egy korlátot az alábbiakban a felülírásásához.",
         "metric": "Metrika",
@@ -1637,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Hiba az token mentésénél"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1746,8 @@
         "success": "Siker",
         "blocked": "Letiltva",
         "error": "Hiba",
-        "resetButton": "Szűrők Visszaállítása"
+        "resetButton": "Szűrők Visszaállítása",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Összköltség",
@@ -1786,6 +1841,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1911,8 @@
         "label": "Címke",
         "provider": "Szolgáltató",
         "endpoint": "Végpont",
-        "status": "Állapot"
+        "status": "Állapot",
+        "models": "Models"
       },
       "status": {
         "enabled": "Engedélyezve",
@@ -1815,7 +1921,20 @@
       "actions": {
         "models": "Modellek",
         "edit": "Szerkesztés",
-        "remove": "Eltávolítás"
+        "remove": "Eltávolítás",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1978,10 @@
         "loadFailed": "A kapcsolat betöltése sikertelen",
         "updateFailed": "A kapcsolat frissítése sikertelen",
         "createFailed": "A kapcsolat létrehozása sikertelen"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2114,11 @@
         "embeddingModel": "Beágyazási modell",
         "embeddingModelHint": "Az modell vektorbeágyazásokat hoz létre (nem csevegésemé befejezéseket)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Nincs megadva",
+        "yes": "Igen",
+        "no": "Nem",
+        "declaredHint": "Nincs megadva = ismeretlen: a modell továbbra is választható. Csak akkor válaszd a Nemet, ha a modell nem képes rá: az ezt igénylő kérések kihagyják ezt a modellt."
       },
       "pricing": {
         "title": "Ár és kontextus",
@@ -2002,7 +2129,9 @@
         "cacheWritePerMillion": "Gyorsítótár írás $/1M",
         "optional": "(opt.)",
         "contextWindow": "Kontextus Ablak",
-        "contextWindowHint": "(tokenek, nem kötelező)"
+        "contextWindowHint": "(tokenek, nem kötelező)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",
@@ -2046,7 +2175,8 @@
       "filters": {
         "allProviders": "Az összes szolgáltató",
         "allConnections": "Az összes kapcsolat",
-        "searchPlaceholder": "Modellek szűrése…"
+        "searchPlaceholder": "Modellek szűrése…",
+        "allStatuses": "All statuses"
       },
       "discover": "Felfedezés",
       "addModel": "Modell Hozzáadása",
@@ -2063,7 +2193,8 @@
         "output": "Kimenet $/1M",
         "cache": "Gyorsítótár $/1M",
         "context": "Kontextus Méret",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Teszt",
@@ -2135,6 +2266,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2462,8 @@
       "models": "Modellek",
       "registered": "regisztrált",
       "routers": "Útválasztók",
-      "active": "aktív"
+      "active": "aktív",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Kliens Csatlakoztatása",
@@ -2488,7 +2648,8 @@
           "latency": "Latentu",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/mp",
-          "status": "Állapot"
+          "status": "Állapot",
+          "callConfig": "Hívásbeállítás"
         }
       },
       "pagination": {
@@ -2510,7 +2671,8 @@
         "identity": "Identitás",
         "tokensAndCost": "Tokenek és Költség",
         "performanceAndOutcome": "Teljesítmény és Eredmény",
-        "traceLog": "Nyom Napló"
+        "traceLog": "Nyom Napló",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Rekord Azonosítója",
@@ -2541,7 +2703,19 @@
       "eventCount": "{{count}} esemény",
       "eventCount_other": "{{count}} esemény",
       "noTrace": "Nincs elérhető nyom. A nyom adatok az új hívások rögzítésre kerülnek.",
-      "routedByException": "Passthrough kivétel"
+      "routedByException": "Passthrough kivétel",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +3091,25 @@
         "weightedRandom": "Súlyozott véletlen",
         "argmaxHint": "Mindig a legmagasabb pontszámú modellt választja.",
         "weightedRandomHint": "Pontszámmal súlyozva véletlenszerűen választ: a magasabb pontszámú modellek gyakrabban kerülnek kiválasztásra."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2996,54 +3189,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Hívás konfigurálása",
+    "hint": "Engedje, hogy a router a becsült összetettség alapján kérésenként beállítsa a gondolkodási szintet, a maximális kimeneti tokenszámot és a bőbeszédűséget. Alapértelmezetten ki van kapcsolva: ilyenkor az upstream hívás nem módosul.",
+    "fromProfileHint": "A hozzárendelt útválasztási profil konfigurációja látható. Szerkessze a profil oldalán.",
+    "enable": "Hívás konfigurálásának engedélyezése",
+    "disabled": "A hívás konfigurálása ki van kapcsolva. A kérések a kliens által küldött paraméterekkel kerülnek továbbításra.",
+    "fromProfile": "Profilból",
+    "tierColumn": "Összetettség",
+    "unset": "Nincs beállítva",
+    "clientPolicy": "A kliens értékének felülírása:",
+    "mediumFromTokens": "Közepes ettől (bemeneti tokenek)",
+    "highFromTokens": "Magas ettől (bemeneti tokenek)",
+    "thresholdsHint": "A közepes küszöb alatti becsült bemeneti tokenszám alacsony, a magas küszöbtől kezdve magas összetettséget jelent. Hagyja üresen az alapértékekhez (2000 és 16000).",
+    "hardCapWarning": "A maximális kimeneti tokenszám szigorú korlát: a korlátnál hosszabb válaszok megszakadnak (finish_reason length / stop_reason max_tokens). Anthropic esetén a gondolkodást is korlátozza.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Alacsony",
+      "medium": "Közepes",
+      "high": "Magas"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Szint",
+      "maxOutputTokens": "Maximális kimeneti tokenszám",
+      "verbosity": "Bőbeszédűség"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "kliens értéke megtartva",
+      "unsupported": "a modell nem támogatja",
+      "invalid": "érvénytelen érték"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "HÍVÁS KONFIGURÁCIÓJA",
+      "tier": "szint",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Bemeneti tokenek (becslés)",
+      "tools": "Eszközök",
+      "messages": "Üzenetek",
+      "thresholds": "Küszöbök",
+      "desired": "Beállítva",
+      "skipped": "kihagyva",
+      "none": "nincs beállítás",
+      "yes": "igen",
+      "no": "nem"
+    },
+    "editProfile": "Profil szerkesztése",
+    "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a router értéke felülírja.",
+    "error": {
+      "invalid_max_output_tokens": "A maximális kimeneti tokenszámnak {{min}} és {{max}} közötti egész számnak kell lennie.",
+      "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál."
     }
   }
 }

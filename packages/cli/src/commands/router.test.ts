@@ -8,9 +8,11 @@ vi.mock('../api.js', () => ({
   api: mockApi,
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
@@ -360,7 +362,7 @@ describe('pii add', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     // ApiError at GET (resolveRouter) — wizard never runs
-    mockApi.mockRejectedValueOnce(new ApiError(500, 'server error'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
 
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api'])).rejects.toThrow('exit');
@@ -635,7 +637,7 @@ describe('pii remove', () => {
     const { ApiError } = await import('../api.js');
     // GET succeeds, PATCH throws
     mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [{ enabled: true, target: 'both' as const }] } }])
-           .mockRejectedValueOnce(new ApiError(500, 'server error'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'remove', 'my-api', '0'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -772,7 +774,7 @@ describe('router show', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'show', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -871,7 +873,7 @@ describe('router create', () => {
 
   it('exits 1 on 409 conflict, printing the real server message', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(409, 'A router named "Test" already exists'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(409, 'A router named "Test" already exists'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -888,7 +890,7 @@ describe('router create', () => {
 
   it('exits 1 on other ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(500, 'server error'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -947,7 +949,7 @@ describe('router create', () => {
 
   it('surfaces the server EC2 error on stderr when an orchestrator has no candidates', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(400, 'An orchestrator needs at least one candidate router'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(400, 'An orchestrator needs at least one candidate router'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api', '--kind', 'orchestrator'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1086,7 +1088,7 @@ describe('router edit', () => {
 
   it('exits 1 on 409 conflict, printing the real server message', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(409, 'A router named "new-name" already exists'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(409, 'A router named "new-name" already exists'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'new-name'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1103,7 +1105,7 @@ describe('router edit', () => {
 
   it('exits 1 on other ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(500, 'server error'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'x'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1200,7 +1202,7 @@ describe('router remove', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'remove', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1312,7 +1314,7 @@ describe('routing update', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--auto-routing'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1452,7 +1454,7 @@ describe('ranking algorithm (ROUT-298)', () => {
 
   it('routing update exits 1 with the message on a 403', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(
       makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'default']),
@@ -1565,7 +1567,7 @@ describe('routing policy enable', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'health'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1610,7 +1612,7 @@ describe('routing policy disable', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: true }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'disable', 'my-api', 'health'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1658,7 +1660,7 @@ describe('routing policy reorder', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: true }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'reorder', 'my-api', 'health'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1676,6 +1678,22 @@ describe('routing policy reorder', () => {
 });
 
 // ─── model subcommands ─────────────────────────────────────────────────────────
+
+describe('model list status', () => {
+  it('shows Unavailable for a router model the catalog dropped', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/instances'
+        ? [{ id: 'openai/gone', unavailable: 'removed', enabled: false }, { id: 'openai/ok' }]
+        : [{ ...baseRouter, models: [{ modelId: 'openai/gone' }, { modelId: 'openai/ok' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('unavailable (removed)');
+    expect(out).toContain('enabled');
+    mockApi.mockReset();
+  });
+});
 
 describe('model list', () => {
   beforeEach(() => {
@@ -1785,7 +1803,7 @@ describe('model add', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/gpt-4'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1839,7 +1857,7 @@ describe('model remove', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, models: [{ modelId: 'openai/gpt-4' }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'model', 'remove', 'my-api', 'openai/gpt-4'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1903,7 +1921,7 @@ describe('model set-prompt', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, models: [{ modelId: 'openai/gpt-4' }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'model', 'set-prompt', 'my-api', 'openai/gpt-4', '--prompt', 'x'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -1992,7 +2010,7 @@ describe('model reorder', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, models: [{ modelId: 'openai/gpt-4' }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'model', 'reorder', 'my-api', 'openai/gpt-4'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2148,7 +2166,7 @@ describe('token create', () => {
 
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2317,7 +2335,7 @@ describe('token edit', () => {
   it('exits 1 on ApiError', async () => {
     const { ApiError } = await import('../api.js');
     const router = { ...baseRouter, tokens: [{ id: 'tok-1', tokenSnippet: 'abc', createdAt: '2024-01-01' }] };
-    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'token', 'edit', 'my-api', 'tok-1', '--labels', 'x'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2352,7 +2370,7 @@ describe('token remove', () => {
 
   it('exits 1 on 404', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(404, 'not found'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(404, 'not found'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'token', 'remove', 'my-api', 'tok-1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2361,7 +2379,7 @@ describe('token remove', () => {
 
   it('exits 1 on other ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(500, 'server error'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'token', 'remove', 'my-api', 'tok-1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2452,7 +2470,7 @@ describe('member add', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }])
-           .mockRejectedValueOnce(new ApiError(409, 'conflict'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(409, 'conflict'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'add', 'my-api', '--email', 'alice@example.com', '--role', 'editor'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2473,7 +2491,7 @@ describe('member add', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }])
-           .mockRejectedValueOnce(new ApiError(500, 'server error'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'add', 'my-api', '--email', 'alice@example.com', '--role', 'editor'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2503,7 +2521,7 @@ describe('member set-role', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }])
-           .mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'set-role', 'my-api', '--email', 'alice@example.com', '--role', 'admin'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2543,7 +2561,7 @@ describe('member remove', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }])
-           .mockRejectedValueOnce(new ApiError(404, 'not found'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(404, 'not found'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'remove', 'my-api', '--email', 'alice@example.com'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2554,7 +2572,7 @@ describe('member remove', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }])
-           .mockRejectedValueOnce(new ApiError(500, 'server error'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'server error'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'remove', 'my-api', '--email', 'alice@example.com'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -2815,7 +2833,7 @@ describe('runAddRuleWizard additional branches', () => {
   it('pii add: ApiError shows error message', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [] } }])
-           .mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
 
     vi.doMock('inquirer', () => ({
       default: {
@@ -3135,7 +3153,7 @@ describe('guardrails update ApiError branch', () => {
     const { ApiError } = await import('../api.js');
     mockApi
       .mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [{ type: 'regex' as const, target: 'request' as const, config: { patterns: ['x'] } }] } }])
-      .mockRejectedValueOnce(new ApiError(403, 'forbidden guardrails'));
+      .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden guardrails'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', '--remove-rule', '0'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3483,7 +3501,7 @@ describe('branch coverage extras', () => {
   // routing show catch: ApiError → no message logged, just exits
   it('routing show: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3493,7 +3511,7 @@ describe('branch coverage extras', () => {
   // routing policy list catch: ApiError (false branch of if)
   it('routing policy list: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3503,7 +3521,7 @@ describe('branch coverage extras', () => {
   // model list catch: ApiError (false branch of if)
   it('model list: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3513,7 +3531,7 @@ describe('branch coverage extras', () => {
   // token list catch: ApiError (false branch of if)
   it('token list: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'token', 'list', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3523,7 +3541,7 @@ describe('branch coverage extras', () => {
   // member list catch: ApiError (false branch of if)
   it('member list: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'member', 'list', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3533,7 +3551,7 @@ describe('branch coverage extras', () => {
   // pii list catch: ApiError (false branch of if at line 1245)
   it('pii list: exits 1 and prints the ApiError', async () => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'forbidden'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3819,7 +3837,7 @@ describe('branch coverage extras', () => {
   it.each([['show'], ['member', 'list']])('router %s prints the API error when GET /api/users is 403', async (...sub) => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'editor' }] }])
-           .mockRejectedValueOnce(new ApiError(403, 'Required permission: user:read'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Required permission: user:read'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', ...sub.flat(), 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -3963,7 +3981,7 @@ describe('router call-config', () => {
   it('set exits 1 and prints the service message on 400', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter]);
-    mockApi.mockRejectedValueOnce(new ApiError(400, 'Invalid callConfig: thresholds: bad'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(400, 'Invalid callConfig: thresholds: bad'));
     await expect(run('set', 'my-api', '--enable')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('Invalid callConfig');
@@ -3972,7 +3990,7 @@ describe('router call-config', () => {
   it('set exits 1 on 403', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter]);
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Forbidden'));
     await expect(run('set', 'my-api', '--enable')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('Forbidden');
@@ -3997,7 +4015,7 @@ describe('router call-config', () => {
   it('clear exits 1 on 403', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter]);
-    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Forbidden'));
     await expect(run('clear', 'my-api')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
@@ -4018,7 +4036,7 @@ describe('router passthrough exception', () => {
     kind: 'passthrough' as const,
     models: [{ modelId: '__passthrough__' }, { modelId: 'openai/x' }],
   };
-  const rules = [{ match: 'gpt-4o', targetModelId: 'openai/x' }];
+  const rules = [{ id: 'exc_aaa1', match: 'gpt-4o', targetModelId: 'openai/x' }];
 
   function capture() {
     const out: string[] = [];
@@ -4026,6 +4044,8 @@ describe('router passthrough exception', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     return out;
   }
+  // Tests that fail before the first API call leave their queued responses behind.
+  afterEach(() => { mockApi.mockReset(); });
   const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'passthrough', 'exception', ...args]);
   const exitThrows = () => vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
 
@@ -4057,13 +4077,33 @@ describe('router passthrough exception', () => {
 
   it('add appends the rule with PUT { name, models, exceptions }; --json prints the saved array', async () => {
     const out = capture();
-    const saved = [...rules, { match: 'claude-*', targetModelId: 'openai/x' }];
+    const sent = [...rules, { match: 'claude-*', targetModelId: 'openai/x' }];
+    const saved = [...rules, { id: 'exc_bbb2', match: 'claude-*', targetModelId: 'openai/x' }];
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce({ ...ptRouter, exceptions: saved });
     await run('add', 'pt', '--match', 'claude-*', '--target', 'openai/x', '--json');
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect(put[1]).toBe('/api/routers/proj-1');
-    expect(put[2]).toEqual({ name: 'pt', models: ptRouter.models, exceptions: saved });
+    expect(put[2]).toEqual({ name: 'pt', models: ptRouter.models, exceptions: sent });
     expect(JSON.parse(out.join('\n'))).toEqual(saved);
+  });
+
+  it('add --position puts the new rule first and prints its id', async () => {
+    const out = capture();
+    const saved = [{ id: 'exc_new', match: 'a', targetModelId: 'openai/x' }, ...rules];
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce({ ...ptRouter, exceptions: saved });
+    await run('add', 'pt', '--match', 'a', '--target', 'openai/x', '--position', '1');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { match: string }[] }).exceptions.map(e => e.match)).toEqual(['a', 'gpt-4o']);
+    expect(out.join('\n')).toContain('exc_new');
+  });
+
+  it('add exits 1 for an out-of-range --position', async () => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]);
+    await expect(run('add', 'pt', '--match', 'a', '--target', 'openai/x', '--position', '5')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid --position'));
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
   });
 
   it('add exits 1 on a router that is not passthrough, without calling PUT', async () => {
@@ -4094,11 +4134,12 @@ describe('router passthrough exception', () => {
     expect(process.exit).toHaveBeenCalledWith(1);
   });
 
-  it('remove drops the 0-based index and PUTs the rest', async () => {
+  const two = [...rules, { id: 'exc_bbb2', match: 'b', targetModelId: 'openai/x' }];
+
+  it('remove drops the rule by id (or unique prefix) and PUTs the rest', async () => {
     capture();
-    const two = [...rules, { match: 'b', targetModelId: 'openai/x' }];
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]).mockResolvedValueOnce({ ...ptRouter, exceptions: [two[1]] });
-    await run('remove', 'pt', '0');
+    await run('remove', 'pt', 'exc_aaa');
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect((put[2] as { exceptions: unknown[] }).exceptions).toEqual([two[1]]);
   });
@@ -4106,16 +4147,249 @@ describe('router passthrough exception', () => {
   it('remove --json prints [] when the last rule goes', async () => {
     const out = capture();
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockResolvedValueOnce(ptRouter);
-    await run('remove', 'pt', '0', '--json');
+    await run('remove', 'pt', 'exc_aaa1', '--json');
     expect(JSON.parse(out.join('\n'))).toEqual([]);
   });
 
-  it.each(['99', '-1', 'foo'])('remove exits 1 for index "%s"', async (index) => {
+  it.each(['exc_zzz', '0', ''])('remove exits 1 for unknown id "%s"', async (id) => {
     capture();
     exitThrows();
     mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]);
-    await expect(run('remove', 'pt', index)).rejects.toThrow('exit');
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid index'));
+    await expect(run('remove', 'pt', id)).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('No exception with id'));
     expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('--json: an error is a parseable { error, code } object on stdout, exit 1, no PUT', async () => {
+    const out = capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]);
+    await expect(run('remove', 'pt', 'exc_nope', '--json')).rejects.toThrow('exit');
+    expect(JSON.parse(out.join('\n'))).toEqual({ error: expect.stringContaining('No exception with id "exc_nope"'), code: 'exception_not_found' });
+    expect(console.error).not.toHaveBeenCalled();
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('--json: a service error keeps its machine code', async () => {
+    const out = capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: rules }]).mockRejectedValueOnce(new (await import('../api.js')).ApiError(422, 'Duplicate match', 'exception_duplicate_match'));
+    await expect(run('add', 'pt', '--match', 'x', '--target', 'openai/x', '--json')).rejects.toThrow('exit');
+    expect(JSON.parse(out.join('\n'))).toEqual({ error: 'Duplicate match', code: 'exception_duplicate_match' });
+  });
+
+  it('remove exits 1 for an ambiguous prefix', async () => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: [rules[0], { ...two[1], id: 'exc_aaa9' }] }]);
+    await expect(run('remove', 'pt', 'exc_aaa')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('matches 2 exceptions'));
+  });
+
+  it('move --to reorders by id and PUTs the new order', async () => {
+    capture();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]).mockResolvedValueOnce({ ...ptRouter, exceptions: [two[1], two[0]] });
+    await run('move', 'pt', 'exc_bbb2', '--to', '1');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { id: string }[] }).exceptions.map(e => e.id)).toEqual(['exc_bbb2', 'exc_aaa1']);
+  });
+
+  it('move --before places the rule right before another', async () => {
+    capture();
+    const three = [...two, { id: 'exc_ccc3', match: 'c', targetModelId: 'openai/x' }];
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: three }]).mockResolvedValueOnce({ ...ptRouter, exceptions: three });
+    await run('move', 'pt', 'exc_ccc3', '--before', 'exc_bbb2');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { exceptions: { id: string }[] }).exceptions.map(e => e.id)).toEqual(['exc_aaa1', 'exc_ccc3', 'exc_bbb2']);
+  });
+
+  it.each([[[]], [['--to', '1', '--before', 'exc_aaa1']], [['--to', '9']]])('move exits 1 for bad options %j', async (opts) => {
+    capture();
+    exitThrows();
+    mockApi.mockResolvedValueOnce([{ ...ptRouter, exceptions: two }]);
+    await expect(run('move', 'pt', 'exc_bbb2', ...opts)).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+});
+
+// ─── router compactor ────────────────────────────────────────────────────────
+
+describe('router compactor', () => {
+  const comp = {
+    mode: 'if-needed',
+    targetPercent: 70,
+    policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: false }],
+  };
+  let out: string[];
+  let err: string[];
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'compactor', ...args]);
+  const putBody = () => mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as Record<string, unknown>;
+
+  beforeEach(() => {
+    out = [];
+    err = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { err.push(a.join(' ')); });
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+  });
+  afterEach(() => exitSpy.mockRestore());
+
+  it('show --json prints the stored compactor', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: comp });
+  });
+
+  it('show --json prints compactor null when none is set', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: null });
+  });
+
+  it('show without a compactor prints the default line', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('Compactor not configured (mode never, context check on)');
+  });
+
+  it('show prints mode, target, classes and the ordered policies', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    await run('show', 'my-api');
+    const text = out.join('\n');
+    expect(text).toContain('if-needed');
+    expect(text).toContain('70%');
+    expect(text).toContain('lossless, recoverable');
+    expect(text.indexOf('clear-tool-results')).toBeLessThan(text.indexOf('condense'));
+    expect(text).toContain('keep=5');
+  });
+
+  it('set starts from mode never and no policies, then applies the options', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--classes', 'lossless,lossy', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
+    expect(putBody()).toEqual({
+      name: 'my-api', models: [],
+      compactor: {
+        mode: 'always', targetPercent: 60, allowedClasses: ['lossless', 'lossy'], contextCheck: false,
+        summaryModelId: 'openai/gpt-4o-mini',
+        policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
+      },
+    });
+  });
+
+  it('set merges onto the stored config: enable existing, disable adds, keep sets', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', 'condense', '--disable', 'truncate-oldest', '--keep', 'condense=2');
+    expect(putBody().compactor).toEqual({
+      mode: 'if-needed', targetPercent: 70,
+      policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: true, keep: 2 }, { id: 'truncate-oldest', enabled: false }],
+    });
+  });
+
+  it('set --order puts the listed ids first and keeps the rest in relative order', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--order', 'truncate-oldest,condense');
+    expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'condense', 'clear-tool-results']);
+  });
+
+  it('set --order can use a policy added by --enable in the same call', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', 'truncate-oldest', '--order', 'truncate-oldest');
+    expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'clear-tool-results', 'condense']);
+  });
+
+  it('set --json prints the stored compactor returned by the PUT', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, compactor: comp });
+    await run('set', 'my-api', '--mode', 'if-needed', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: comp });
+  });
+
+  it('set accepts --summary-model without llm-summary enabled (the API decides)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--summary-model', 'm1');
+    expect((putBody().compactor as { summaryModelId: string }).summaryModelId).toBe('m1');
+  });
+
+  it.each([
+    [['--mode', 'sometimes'], '--mode must be one of: never, if-needed, over-threshold, always'],
+    [['--target', '5'], '--target must be an integer from 10 to 100'],
+    [['--target', '101'], '--target must be an integer from 10 to 100'],
+    [['--target', 'abc'], '--target must be an integer from 10 to 100'],
+    [['--classes', 'lossless,heavy'], '--classes must be'],
+    [['--context-check', 'maybe'], '--context-check must be on or off'],
+    [['--enable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--disable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--order', 'condense,shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
+    [['--order', 'condense,condense'], 'twice'],
+    [['--order', 'llm-summary'], 'not in the list'],
+    [['--keep', 'condense'], '--keep entries must look like'],
+    [['--keep', 'condense=-1'], '--keep entries must look like'],
+    [['--keep', 'condense=x'], '--keep entries must look like'],
+    [['--keep', 'llm-summary=2'], 'not in the list'],
+    [[], 'nothing to set'],
+  ])('set %j exits 1 with a message on stderr, without writing', async (args, msg) => {
+    mockApi.mockResolvedValue([{ ...baseRouter, compactor: comp }]);
+    await expect(run('set', 'my-api', ...args)).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain(msg);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(out).toEqual([]);
+  });
+
+  it('set exits 1 and prints the service message on 400', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(400, 'Invalid compactor config: summaryModelId "x" is not a known model'));
+    await expect(run('set', 'my-api', '--summary-model', 'x', '--enable', 'llm-summary')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('not a known model');
+  });
+
+  it('set exits 1 on 403 with the API message on stderr and nothing on stdout', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Forbidden: Required permission: optimizers:manage'));
+    await expect(run('set', 'my-api', '--mode', 'always')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('optimizers:manage');
+    expect(out).toEqual([]);
+  });
+
+  it('clear PUTs compactor null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: null });
+    expect(out.join('\n')).toContain('cleared');
+  });
+
+  it('clear --json prints compactor null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ compactor: null });
+  });
+
+  it('clear exits 1 on 403', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Forbidden'));
+    await expect(run('clear', 'my-api')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Forbidden');
+  });
+
+  it('exits 1 for an unknown router', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('show', 'nope')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('nope');
   });
 });
