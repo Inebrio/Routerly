@@ -687,6 +687,7 @@ describe('network failure with later candidates (deferFailure)', () => {
         const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","max_tokens":1}' })
         await app.close()
         vi.unstubAllGlobals()
+        expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorMessage: 'getaddrinfo ENOTFOUND' }))
         if (defer) {
           expect(res.statusCode).toBe(299)
           expect(returned).toMatchObject({ status: 502, message: 'getaddrinfo ENOTFOUND' })

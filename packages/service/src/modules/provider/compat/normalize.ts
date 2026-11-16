@@ -38,7 +38,7 @@ function sanitizeTools(tools: unknown, keywords: readonly string[]): unknown {
  * mutated and, when the profile asks for nothing that applies, the same object comes back.
  * Every transformation is data in the profile; default is a verbatim forward.
  */
-export function normalizeRequest(request: ChatCompletionRequest, profile: CompatProfile | undefined): ChatCompletionRequest {
+export function normalizeRequest(request: ChatCompletionRequest, profile: CompatProfile | undefined, upstreamModel = ''): ChatCompletionRequest {
   if (!profile) return request;
   const r = request as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped client payload
   let out: Record<string, any> = r; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -55,6 +55,12 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
     set(pb.disableWith);
   }
 
+  const td = profile.toolsDefaults;
+  if (td && Array.isArray(r.tools) && r.tools.length && new RegExp(td.modelPattern).test(upstreamModel)
+    && !td.unlessClientFields.some(f => r[f] !== undefined)) {
+    set(td.set);
+  }
+
   if (profile.dropParams?.length && profile.dropParams.some(p => p in out)) {
     out = Object.fromEntries(Object.entries(out).filter(([k]) => !profile.dropParams!.includes(k)));
   }
@@ -63,5 +69,6 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
 
 /** Normalizes for the provider of `model`. Unknown provider → verbatim. */
 export function normalizeForModel(request: ChatCompletionRequest, model: ModelConfig): ChatCompletionRequest {
-  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint));
+  const upstream = model.upstreamModelId ?? model.id.split('/').slice(1).join('/');
+  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint), upstream || model.id);
 }
