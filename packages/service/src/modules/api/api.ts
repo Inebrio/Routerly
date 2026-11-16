@@ -47,14 +47,14 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, limitSchema } from './connections.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { apiTokenRoutes, authenticateApiToken, recordApiTokenUse, API_TOKEN_PREFIX } from './api-tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -1743,13 +1743,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const parsedCandidates = orchestratorCandidatesSchema.safeParse(req.body.candidates);
     if (!parsedCandidates.success) return reply.status(400).send({ error: 'Invalid candidates', details: parsedCandidates.error.issues });
     const parsedExceptions = passthroughExceptionsSchema.safeParse(req.body.exceptions);
-    if (!parsedExceptions.success) {
-      return reply.status(400).send({
-        error: 'validation_failed',
-        message: 'Invalid exceptions',
-        fields: parsedExceptions.error.issues.map(i => ({ path: ['exceptions', ...i.path].reduce<string>((acc, seg) => typeof seg === 'number' ? `${acc}[${seg}]` : acc ? `${acc}.${String(seg)}` : String(seg), ''), message: i.message })),
-      });
-    }
+    if (!parsedExceptions.success) return reply.status(400).send(validationFailedBody('Invalid exceptions', parsedExceptions.error, 'exceptions'));
     // zod's `z.any()` on `limits` types it as `any[] | undefined`, not the stricter
     // `Limit[]` — same cast-after-parse pattern as guardrails/pii below.
     const candidates = parsedCandidates.data as OrchestratorCandidateRef[] | undefined;
@@ -2079,7 +2073,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     models: z.array(z.object({
       modelId: z.string(),
       limitsMode: z.enum(['replace', 'extend', 'disable']).optional(),
-      limits: z.array(z.any()).optional(),
+      limits: z.array(limitSchema).optional(),
     })).optional(),
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
@@ -2121,7 +2115,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
 
     let updatedToken!: RouterToken;
     await updateConfig('routers', (routers) => {
@@ -2132,7 +2126,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const tokenIndex = router.tokens.findIndex(t => t.id === req.params.tokenId);
       if (tokenIndex === -1) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
       const token = { ...router.tokens[tokenIndex]! };
-      if (parsed.data.models !== undefined) token.models = parsed.data.models as TokenModelRef[];
+      // `replace` is the default: store it implicitly so every surface writes the same JSON.
+      if (parsed.data.models !== undefined)
+        token.models = parsed.data.models.map(({ limitsMode, ...m }) => (
+          limitsMode && limitsMode !== 'replace' ? { ...m, limitsMode } : m
+        )) as TokenModelRef[];
       if (parsed.data.labels !== undefined) token.labels = parsed.data.labels;
       if (parsed.data.tags !== undefined) token.tags = parsed.data.tags;
       if (parsed.data.scopes !== undefined) token.scopes = parsed.data.scopes;

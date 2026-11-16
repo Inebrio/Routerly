@@ -1639,9 +1639,10 @@
         "noTargetModels": "प्रथम मार्गनिर्देशन टॅबमध्ये लक्ष्य मॉडेल जोडा.",
         "noOverride": "कोणतेही अधिभूत नाही",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "कोणतीही मर्यादा नाही",
         "noLimitsSet": "कोणतीही मर्यादा सेट नाही — मुख्य पासून वारसा. अधिभूत करण्यासाठी खाली एक मर्यादा जोडा.",
         "metric": "Metric",
@@ -1689,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "टोकन सेव्ह करतेवेळी त्रुटी"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

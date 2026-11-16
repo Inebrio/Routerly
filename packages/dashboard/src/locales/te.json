@@ -1639,9 +1639,10 @@
         "noTargetModels": "రూటింగ్ ట్యాబ్‌లో ముందుగా లక్ష్య మోడల్‌లను జోడించండి.",
         "noOverride": "ఎటువంటి భర్తీ లేదు",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "ఎటువంటి సీమలు లేవు",
         "noLimitsSet": "ఎటువంటి సీమలు సెట్ చేయబడలేదు — మాతృ నుండి ఆర్డర చేయడం. ఆర్డర చేయుటకు దిగువ సీమ జోడించండి.",
         "metric": "మెట్రిక్",
@@ -1689,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "టోకెన్‌ను సేవ చేయటంలో ఉద్దాటన"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

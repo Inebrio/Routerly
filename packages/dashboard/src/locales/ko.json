@@ -1639,9 +1639,10 @@
         "noTargetModels": "먼저 라우팅 탭에서 대상 모델을 추가하세요.",
         "noOverride": "재정의 없음",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "제한 없음",
         "noLimitsSet": "제한이 설정되지 않음 - 상위에서 상속합니다. 아래에 제한을 추가하여 재정의합니다.",
         "metric": "메트릭",
@@ -1689,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "토큰 저장 오류"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

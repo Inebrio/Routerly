@@ -1640,13 +1640,14 @@
         "token": "Token",
         "labels": "Labels",
         "perModelLimits": "Per-model limits",
-        "perModelLimitsHint": "Override global and router-level limits for requests using this token.",
+        "perModelLimitsHint": "Limits for requests using this token. By default they replace the model and router limits; use Limits mode to stack on them or lift them.",
         "noTargetModels": "Add target models in the Routing tab first.",
         "noOverride": "no override",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "No limits",
         "noLimitsSet": "No limits set — inheriting from parent. Add a limit below to override.",
         "metric": "Metric",
@@ -1694,7 +1695,8 @@
         },
         "errors": {
           "saveFailed": "Error saving token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

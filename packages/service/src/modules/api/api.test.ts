@@ -5307,6 +5307,32 @@ describe('PUT /api/routers/:id/tokens/:tokenId', () => {
     expect(ok.statusCode).toBe(200)
     expect(JSON.parse(ok.body).models[0].limitsMode).toBe('disable')
     expect(bad.statusCode).toBe(400)
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'validation_failed', message: 'Invalid token', fields: [{ path: 'models[0].limitsMode' }] })
+  })
+
+  it('rejects a malformed limit and stores replace implicitly', async () => {
+    setupAdminAuth()
+    const token = { id: 'tok-1', token: 'sk-rt-xxx', tokenSnippet: 'sk-rt-xx', createdAt: new Date().toISOString(), models: [] }
+    const router = { id: 'p1', name: 'Test', tokens: [token], members: [], models: [] }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [router]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (m: object) => app.inject({
+      method: 'PUT', url: '/api/routers/p1/tokens/tok-1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ models: [m] }),
+    })
+    const bad = await put({ modelId: 'm1', limits: [{ metric: 'bogus', windowType: 'period', value: 'x' }] })
+    const ok = await put({ modelId: 'm1', limitsMode: 'replace', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(ok.statusCode).toBe(200)
+    expect(JSON.parse(ok.body).models[0].limitsMode).toBeUndefined()
   })
 
   it('returns 404 for unknown token', async () => {
