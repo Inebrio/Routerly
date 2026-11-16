@@ -26,16 +26,16 @@ The installer defaults to the **`current`** channel — the latest production-re
 curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --channel latest
 
 # Pin to a specific version
-curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.5.4
+curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.0
 ```
 
 After the installer finishes, the service is already running (unless you passed `--no-daemon`). Check it with:
 
 ```bash
-routerly service status
+routerly status
 ```
 
-If it is not running, start it with `systemctl --user start routerly` (Linux) or `launchctl load ~/Library/LaunchAgents/ai.routerly.service.plist` (macOS). See [Installation](./installation.md#auto-start-configuration).
+If it is not running, start it with `systemctl --user start routerly` (Linux) or `launchctl load ~/Library/LaunchAgents/ai.routerly.service.plist` (macOS), or `sc.exe start routerly` from an elevated prompt (Windows). See [Installation](./installation.md#auto-start-configuration).
 
 ---
 

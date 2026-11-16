@@ -66,7 +66,7 @@ routerly router model add "My App" gpt-5-mini
 
 3. Point your client at `http://localhost:3000/v1` (OpenAI format) or `http://localhost:3000` (Anthropic format) and use the router token as the API key.
 
-If the service is not running (for example after a source build), start it with `routerly start`.
+If the service is not running (for example after a source build), start it with your service manager (see [Auto-start configuration](docs/getting-started/installation.md#auto-start-configuration)).
 
 **Learn more:** [Quick Start tutorial](docs/getting-started/quick-start.md) — [Installation options and update channels](docs/getting-started/installation.md) — [Dashboard guide](docs/dashboard/overview.md) — [CLI reference](docs/cli/commands.md)
 

@@ -184,7 +184,7 @@ trace <traceId> <phase>/<module> <message> <details JSON>[ +content]
 
 Failures -- anything reporting an error, a block, or a failed outcome -- go to
 **stderr**; everything else goes to **stdout**. Ordinary shell plumbing works
-on it (`routerly start 2> errors.log`), and Docker and systemd capture both.
+on it (`routerly status 2> errors.log`), and Docker and systemd capture both.
 
 Two things it never does: it does not print prompts or answers. `entry.content`
 is a per-Router opt-in (`traceContent`) for the trace UI, and logs have a different lifetime, so
