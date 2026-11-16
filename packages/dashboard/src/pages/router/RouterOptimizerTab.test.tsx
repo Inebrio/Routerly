@@ -127,7 +127,7 @@ beforeEach(() => {
   mockAssignProfile.mockResolvedValue({ ...mockRouter });
   mockUpdateRouter.mockResolvedValue({ ...mockRouter });
   mockGetModels.mockResolvedValue([{ id: 'openai/gpt-4o', name: 'GPT-4o', provider: 'openai', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 128000 }]);
-  mockGetModel.mockResolvedValue({ runtimeInstalled: false, checkpoints: [{ ...checkpoint, state: 'absent' }] });
+  mockGetModel.mockResolvedValue({ runtimeInstalled: false, runtimeUsable: false, runtimeReason: 'not_installed', checkpoints: [{ ...checkpoint, state: 'absent' }] });
   mockPreview.mockResolvedValue({
     estimatedTokensBefore: 100,
     estimatedTokensAfter: 60,
@@ -610,14 +610,14 @@ describe('RouterOptimizerTab — llmlingua-2 checkpoints', () => {
   };
 
   it('says nothing about checkpoints when the pipeline does not list the step', async () => {
-    mockGetModel.mockResolvedValue({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
     renderTab();
     await waitFor(() => expect(screen.getByLabelText('Prompt to preview')).toBeInTheDocument());
     expect(screen.queryByText(/checkpoints on the service host/i)).not.toBeInTheDocument();
   });
 
   it('puts the checkpoints inside the llmlingua-2 row, not in a box of their own', async () => {
-    mockGetModel.mockResolvedValue({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
     renderTab(withStep);
     const panel = await screen.findByText(/checkpoints on the service host/i);
     expect(document.querySelector('[data-testid="optimizer-row-body-llmlingua-2"]')).toContainElement(panel);
@@ -626,7 +626,7 @@ describe('RouterOptimizerTab — llmlingua-2 checkpoints', () => {
   it('saves the picked checkpoint on the step', async () => {
     const user = userEvent.setup();
     mockGetModel.mockResolvedValue({
-      runtimeInstalled: true,
+      runtimeInstalled: true, runtimeUsable: true,
       checkpoints: [
         { ...checkpoint, state: 'ready' },
         { ...checkpoint, key: 'xlm-roberta-large-int8', label: 'XLM-RoBERTa large, int8', isDefault: false, state: 'ready' },
