@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local backup of the working-code folders (outside the repository). ROUT-603.
-# Saves `code` and `repo2` whole (their .git holds every commit, also the unpushed ones of the
-# worktrees) and, from every worktree under worktrees/ and work/, only what git cannot rebuild:
+# Saves `code`, `repo2` and `components/*` whole (their .git holds every commit, also the unpushed
+# ones of the worktrees) and, from every worktree under worktrees/ and work/, only what git cannot rebuild:
 # the .git pointer plus modified and untracked files. Checks the archive before keeping it.
 # Usage: backup-code.sh [dest-dir]        make a backup
 #        backup-code.sh --check [dest-dir] exit 1 when the newest backup is missing or older than MAX_AGE_H
@@ -19,7 +19,7 @@ fi
 mkdir -p "$dest"
 out="$dest/code-$(date -u +%Y%m%dT%H%M%SZ).tgz"
 list="$(mktemp)"; trap 'rm -f "$list" "$out.part"' EXIT
-for top in code repo2; do [ -e "$root/$top" ] && echo "$top" >> "$list"; done
+for top in code repo2 components; do [ -e "$root/$top" ] && echo "$top" >> "$list"; done
 for wt in "$root"/worktrees/*/ "$root"/work/*/; do
   wt="${wt%/}"; [ -e "$wt/.git" ] || continue
   rel="${wt#"$root"/}"

@@ -20,7 +20,7 @@ Independently of the sandbox, the installer refuses to copy into a folder that i
 
 ## Local backup of the working-code folder
 
-`scripts/backup-code.sh [dest]` writes `code-<UTC>.tgz` to `/opt/routerly/backup/code`, outside the repository. It holds `code` and `repo2` whole (their `.git` has every commit, also unpushed ones of the worktrees) and, for each worktree in `worktrees/` and `work/`, the `.git` pointer plus modified and untracked files. `node_modules` and `dist` are left out. The archive is read back before it is kept; the latest `$KEEP` (default 28 = 7 days) are retained.
+`scripts/backup-code.sh [dest]` writes `code-<UTC>.tgz` to `/opt/routerly/backup/code`, outside the repository. It holds `code`, `repo2` and `components/*` whole (their `.git` has every commit, also unpushed ones of the worktrees) and, for each worktree in `worktrees/` and `work/`, the `.git` pointer plus modified and untracked files. `node_modules` and `dist` are left out. The archive is read back before it is kept; the latest `$KEEP` (default 28 = 7 days) are retained.
 
 Install on the dev-box (versioned in the repo, so it is reproducible):
 
@@ -37,4 +37,13 @@ The job runs every 6 hours (log `/opt/routerly/logs/code-backup.log`); a daily c
 scripts/restore-code.sh /opt/routerly/backup/code/code-<stamp>.tgz /tmp/restore-test
 ```
 
-The destination must be empty; nothing is overwritten. To restore for real, extract into an empty folder, move `code`, `repo2`, `worktrees` and `work` to `/opt/routerly`, then run `git -C /opt/routerly/code worktree repair` and `git -C /opt/routerly/repo2 worktree repair` and `npm ci` in the folders that need `node_modules`.
+The destination must be empty; nothing is overwritten. The archive keeps only the `.git` pointer and the uncommitted files of each worktree, so after extracting the script relinks every worktree under `worktrees/` and `work/`: it points the worktree at the restored `code`, `repo2` or `components/<repo>` (the worktree's `.git` file and the repo's `worktrees/<name>/gitdir`) and writes back from the index the tracked files that are missing. Uncommitted edits from the backup are kept. The live repos are not touched. The output ends with `relinked N worktrees (M skipped)`; a worktree is skipped when its repo no longer listed it at backup time (a stale folder).
+
+Check the result: `git -C /tmp/restore-test/work/<item> status` shows the same changes as the live worktree had at backup time, and `git -C /tmp/restore-test/work/<item> rev-parse --git-common-dir` points inside `/tmp/restore-test`.
+
+To restore for real:
+
+1. Extract into an empty folder with the command above.
+2. Move `code`, `repo2`, `components`, `worktrees` and `work` to `/opt/routerly`.
+3. Run `scripts/restore-code.sh --relink /opt/routerly`, so the worktrees point at `/opt/routerly` again.
+4. Run `npm ci` in the folders that need `node_modules`.
