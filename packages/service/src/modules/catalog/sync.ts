@@ -69,8 +69,10 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
       }
     }
     if (!isOverridden('pricingTiers') && catalogDefaults.pricingTiers !== undefined) {
-      model.cost.pricingTiers = catalogDefaults.pricingTiers;
-      modelChanged = true;
+      if (JSON.stringify(model.cost.pricingTiers) !== JSON.stringify(catalogDefaults.pricingTiers)) {
+        model.cost.pricingTiers = catalogDefaults.pricingTiers;
+        modelChanged = true;
+      }
     }
     if (!isOverridden('contextWindow') && catalogDefaults.contextWindow !== undefined) {
       if (model.contextWindow !== catalogDefaults.contextWindow) {
@@ -79,8 +81,10 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
       }
     }
     if (!isOverridden('capabilities') && catalogDefaults.capabilities !== undefined) {
-      model.capabilities = catalogDefaults.capabilities;
-      modelChanged = true;
+      if (JSON.stringify(model.capabilities) !== JSON.stringify(catalogDefaults.capabilities)) {
+        model.capabilities = catalogDefaults.capabilities;
+        modelChanged = true;
+      }
     }
 
     if (JSON.stringify(model.catalogDefaults) !== JSON.stringify(catalogDefaults)) {

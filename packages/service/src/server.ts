@@ -232,12 +232,13 @@ export async function startServer() {
     // releasing.md's "unstamped tag" note), so it always lags the tag a release just
     // cut — comparing it would flag the instance actively building that release as
     // "outdated". ROUTERLY_FORCE_UPDATE_CHECK opts back in for testing the checker itself.
-    startCatalogSync(pkgVersion);
     const updateCheckWanted = process.env['NODE_ENV'] === 'production' || process.env['ROUTERLY_FORCE_UPDATE_CHECK'] === 'true';
     updateChecker.configure(pkgVersion, settings.channel ?? 'latest');
     if (updateCheckWanted && process.env['ROUTERLY_DISABLE_UPDATE_CHECK'] !== 'true') {
       updateChecker.start(pkgVersion, settings.channel ?? 'latest');
     }
+    // Apply the provider catalog to registered models at startup and on the cache TTL.
+    startCatalogSync(pkgVersion);
   } catch (err) {
     server.log.error(err);
     process.exit(1);
