@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "साफ करा",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT टाइमआउट (ms)",
         "ttftTimeoutHint": "जर मॉडेल या वेळेत प्रथम प्रतिक्रिया बाइट पाठवत नाही तर Routerly ते बाधित करतो आणि पुढील उमेदवार प्रयत्न करतो. एकूण प्रतिक्रिया कालावधी मर्यादित करत नाही. प्रदाता घेतो तोपर्यंत प्रतीक्षा करण्यासाठी 0 सेट करा.",
         "traceContent": "ट्रेस सामग्री",
-        "traceContentHint": "ट्रेस नेहमी मेटाडेटा (मॉडेल, स्कोर, टोकन, खर्च, विलंब) रेकॉर्ड करतात. पाठवलेल्या प्रॉम्प्ट आणि प्राप्त उत्तरे रेकॉर्ड करण्यासाठी हे चालू करा. ते वापर रेकॉर्डसह संचयित केले जातात आणि अहवाल वाचू शकणारे कोणालाही दृश्यमान आहेत.",
+        "traceContentHint": "ट्रेस नेहमी मेटाडेटा (मॉडेल, स्कोर, टोकन, खर्च, विलंब) रेकॉर्ड करतात. पाठवलेल्या प्रॉम्प्ट आणि प्राप्त उत्तरे रेकॉर्ड करण्यासाठी हे चालू करा. ते वापर रेकॉर्डसह संचयित केले जातात आणि फक्त trace:read परवानगी असलेल्या वापरकर्त्यांना दिसतात.",
         "capturePromptsAndAnswers": "प्रॉम्प्ट आणि उत्तरे कॅप्चर करा",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "प्रत्येक अपवादासाठी नमुना आवश्यक आहे.",
           "duplicateMatch": "पुनरावृत्त जुळणी \"{{match}}\".",
-          "targetMissing": "अपवाद \"{{match}}\" चे लक्ष्य या राउटरचे मॉडेल नाही."
-        }
+          "targetMissing": "अपवाद \"{{match}}\" चे लक्ष्य या राउटरचे मॉडेल नाही.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "कॉल कॉन्फिग"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "कॉल कॉन्फिगरेशन",
+    "hint": "प्रत्येक विनंतीच्या अंदाजित गुंतागुंतीनुसार राउटरला प्रयत्न, कमाल आउटपुट टोकन आणि वर्बोसिटी ठरवू द्या. डिफॉल्टनुसार बंद: बंद असताना अपस्ट्रीम कॉल बदलला जात नाही.",
+    "fromProfileHint": "नेमून दिलेल्या राउटिंग प्रोफाइलचे कॉन्फिगरेशन दाखवले आहे. ते प्रोफाइल पेजवर संपादित करा.",
+    "enable": "कॉल कॉन्फिगरेशन चालू करा",
+    "disabled": "कॉल कॉन्फिगरेशन बंद आहे. विनंत्या क्लायंटने पाठवलेल्या पॅरामीटरसह पुढे पाठवल्या जातात.",
+    "fromProfile": "प्रोफाइलमधून",
+    "tierColumn": "गुंतागुंत",
+    "unset": "सेट नाही",
+    "clientPolicy": "क्लायंटची किंमत बदला:",
+    "mediumFromTokens": "मध्यमची सुरुवात (इनपुट टोकन)",
+    "highFromTokens": "उच्चची सुरुवात (इनपुट टोकन)",
+    "thresholdsHint": "मध्यम मर्यादेपेक्षा कमी अंदाजित इनपुट टोकन कमी गुंतागुंतीचे असतात; उच्च मर्यादेपासून ते उच्च गुंतागुंतीचे असतात. डिफॉल्टसाठी (2000 आणि 16000) रिकामे सोडा.",
+    "hardCapWarning": "कमाल आउटपुट टोकन ही कठोर मर्यादा आहे: मर्यादेपेक्षा लांब उत्तरे कापली जातात (finish_reason length / stop_reason max_tokens). Anthropic वर ते थिंकिंगलाही मर्यादित करते.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "कमी",
+      "medium": "मध्यम",
+      "high": "उच्च"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "प्रयत्न",
+      "maxOutputTokens": "कमाल आउटपुट टोकन",
+      "verbosity": "वर्बोसिटी"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "क्लायंटची किंमत ठेवली",
+      "unsupported": "मॉडेलद्वारे समर्थित नाही",
+      "invalid": "अवैध किंमत"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "कॉल कॉन्फिगरेशन",
+      "tier": "स्तर",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "राउटर",
+        "profile": "प्रोफाइल"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "इनपुट टोकन (अंदाजे)",
+      "tools": "टूल्स",
+      "messages": "संदेश",
+      "thresholds": "मर्यादा",
+      "desired": "कॉन्फिगर केलेले",
+      "skipped": "वगळले",
+      "none": "सेटिंग्ज नाहीत",
+      "yes": "होय",
+      "no": "नाही"
+    },
+    "editProfile": "प्रोफाइल संपादित करा",
+    "clientPolicyHint": "बंद: क्लायंट आधीच पाठवत असलेली किंमत ठेवली जाते. चालू: राउटरची किंमत ती बदलते.",
+    "error": {
+      "invalid_max_output_tokens": "कमाल आउटपुट टोकन {{min}} ते {{max}} मधील पूर्णांक असावा.",
+      "invalid_thresholds": "मध्यम मर्यादा उच्च मर्यादेपेक्षा कमी असावी."
     }
   }
 }

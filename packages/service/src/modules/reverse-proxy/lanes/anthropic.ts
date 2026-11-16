@@ -10,7 +10,7 @@ import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -259,7 +259,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
 
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
     // candidate succeeds, instead of a generic 503, like a direct provider call.
-    let clientError: { status: number; body: unknown } | undefined
+    let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
     const moderation = createModerationFallback(ctx, 'anthropic')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -275,8 +275,9 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       if (ctx.result) { forgetUpstreamError(ctx.router.id); moderation.onSuccess(model); return true }
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
-        clientError = { status: ar.status, body: upstreamErrorBody('anthropic', ar.status, ar.body) }
-        rememberUpstreamError(ctx.router.id, ar.status, ar.body)
+        const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
+        clientError = { status: ar.status, body: upstreamErrorBody('anthropic', ar.status, ar.body), ...(headers ? { headers } : {}) }
+        rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
       }
       if (moderation.onFailure(model)) return true
       // The fault (if any) was already recorded once by handleProviderResult inside
@@ -287,7 +288,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       // Exhausted, no events on the Anthropic lane (decision #8).
       const refused = moderation.exhausted()
       ctx.result = refused ?? (clientError
-        ? { kind: 'block', status: clientError.status, body: clientError.body }
+        ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
         : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } })
     }, laneFallbackOptions(ctx))
   },
@@ -323,6 +324,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
         traceEgress(ctx, { kind: 'block', encoding: 'sse', status: 200 })
         return
       }
+      if (result.headers) reply.headers(result.headers)
       reply.status(result.status ?? 200).send(result.body)
       traceEgress(ctx, { kind: 'block', status: result.status ?? 200 })
       return

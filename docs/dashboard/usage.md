@@ -102,7 +102,7 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | Column | Description |
 |--------|-------------|
 | **Rank** | Position in the cost-performance ranking; a model with no ranking data shows a dash and always sorts last |
-| **Model** | Provider model identifier |
+| **Model** | Provider model identifier. A model deleted from the configuration keeps its cost and routing history and shows a **deleted** badge; the Model filter still lists it. The Overview page marks it the same way. Recreating a model with the same id continues the same row |
 | **Provider** | Provider name |
 | **Calls** | Total requests in the period |
 | **Errors** | Failed calls |
@@ -167,7 +167,7 @@ The **Status** badge in the table uses colour coding:
 Click any row to open the full **Trace view** (`/dashboard/usage/<record id>`),
 where the same token appears as its own **Token** field in the Identity card.
 
-A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card.
+A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card. In the Recent calls list the same label appears under the model id.
 
 ### Trace View
 
@@ -195,6 +195,8 @@ request finishes, so it never disagrees with the log below it. It carries:
 A section only appears when that part of the pipeline did something.
 
 #### Call configuration
+
+The **Recent calls** table has a **Call config** column with the tier and the settings sent (`—` when none applied), so the same model's calls can be compared without opening each record.
 
 When the router applied a [call configuration](../concepts/call-configuration.md), the record page has a **Call configuration** row: the tier and whether it came from the router or a profile, the settings sent (effort, max output tokens, verbosity) and, when something was not sent, the setting with the reason (`client value kept`, `not supported by the model`, `invalid value`). Records without one show no row.
 

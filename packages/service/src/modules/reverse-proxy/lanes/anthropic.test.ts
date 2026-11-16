@@ -823,7 +823,7 @@ describe('anthropic:attempt', () => {
     const reg = new ProcessorRegistry<ProxyContext>()
     reg.contribute({
       id: 'openai:upstream', phase: 'upstream.execute',
-      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, body: { error: { message: 'HTTP 429 Too Many Requests' } } } },
+      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, headers: { 'Retry-After': '7', 'x-other': 'no' }, body: { error: { message: 'HTTP 429 Too Many Requests' } } } },
     })
     setProxyPipeline(reg)
     const ctx = {
@@ -832,7 +832,7 @@ describe('anthropic:attempt', () => {
     } as unknown as ProxyContext
     await anthropicAttempt.run(ctx)
     expect(ctx.result).toEqual({
-      kind: 'block', status: 429,
+      kind: 'block', status: 429, headers: { 'retry-after': '7' },
       body: { type: 'error', error: { type: 'rate_limit_error', message: 'HTTP 429 Too Many Requests' } },
     })
   })

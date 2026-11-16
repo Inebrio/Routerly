@@ -61,7 +61,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   // o-series (o1, o3, o4-mini, …) and gpt-5 reasoning models support reasoning_effort;
   // gpt-5-chat* (non-reasoning) and older GPT models reject it.
   private isReasoningModel(modelId: string): boolean {
-    return /^o\d/.test(modelId) || (/^gpt-5/.test(modelId) && !/^gpt-5[\w.-]*-chat/.test(modelId));
+    return /^o\d/.test(modelId) || (/^gpt-([5-9]|\d{2,})/.test(modelId) && !/^gpt-\d+[\w.-]*-chat/.test(modelId));
   }
 
   // Strip reasoning-model-only params when forwarding to non-o-series models.
@@ -76,18 +76,13 @@ export class OpenAIAdapter implements ProviderAdapter {
   }
 
   // Router-chosen effort / verbosity, written after normalizeForModel so it cannot strip them.
-  // gpt-5.6-* and gpt-6-* reject function tools on chat completions unless reasoning_effort is
-  // 'none', even when the parameter is omitted: default it to 'none' only when nobody asked for an effort.
-  private withCallSettings<T extends Record<string, unknown>>(body: T, upstreamModel: string, opts?: CallOptions): T {
+  private withCallSettings<T extends Record<string, unknown>>(body: T, opts?: CallOptions): T {
     const cs = opts?.callSettings;
-    const effort = cs?.effort ?? (body.reasoning_effort as string | undefined);
-    const toolsNeedNone = !effort && Array.isArray(body.tools) && body.tools.length > 0 && /^(gpt-5\.[6-9]|gpt-[6-9])/.test(upstreamModel);
-    if (!cs && !toolsNeedNone) return body;
+    if (!cs) return body;
     return {
       ...body,
-      ...(toolsNeedNone ? { reasoning_effort: 'none' } : {}),
-      ...(cs?.effort ? { reasoning_effort: cs.effort } : {}),
-      ...(cs?.verbosity ? { verbosity: cs.verbosity } : {}),
+      ...(cs.effort ? { reasoning_effort: cs.effort } : {}),
+      ...(cs.verbosity ? { verbosity: cs.verbosity } : {}),
     };
   }
 
@@ -100,7 +95,7 @@ export class OpenAIAdapter implements ProviderAdapter {
 
     // Override the requested model with the actual selected candidate model ID
     const upstreamModel = this.getUpstreamModelId(model);
-    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), upstreamModel, opts);
+    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), opts);
 
     // `stream` is forwarded exactly as the client sent it (absent stays absent).
     const { stream: _s, ...body } = rest;
@@ -119,7 +114,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   ): AsyncIterable<StreamChunk> {
     const client = this.getClient(model);
     const upstreamModel = this.getUpstreamModelId(model);
-    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), upstreamModel, opts);
+    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), opts);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: stream, response } = await (client.chat.completions.create({ ...rest, model: upstreamModel, stream: true } as any, this.requestOptions(opts)) as any).withResponse();

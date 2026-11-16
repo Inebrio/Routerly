@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "지우기",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT 시간 제한(ms)",
         "ttftTimeoutHint": "모델이 이 시간 내에 첫 응답 바이트를 전송하지 않으면 Routerly은 중단하고 다음 후보를 시도합니다. 총 응답 지속 시간을 제한하지 않습니다. 제공업체가 원하는 만큼 대기하려면 0으로 설정하세요.",
         "traceContent": "추적 콘텐츠",
-        "traceContentHint": "추적은 항상 메타데이터(모델, 점수, 토큰, 비용, 레이턴시)를 기록합니다. 보낸 프롬프트와 받은 답변도 기록하려면 켜십시오. 사용 기록과 함께 저장되며 보고서를 읽을 수 있는 모든 사람이 볼 수 있습니다.",
+        "traceContentHint": "추적은 항상 메타데이터(모델, 점수, 토큰, 비용, 레이턴시)를 기록합니다. 보낸 프롬프트와 받은 답변도 기록하려면 켜십시오. 사용 기록과 함께 저장되며 trace:read 권한이 있는 사용자만 볼 수 있습니다.",
         "capturePromptsAndAnswers": "프롬프트 및 답변 캡처",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "모든 예외에는 패턴이 필요합니다.",
           "duplicateMatch": "중복된 일치 패턴 \"{{match}}\".",
-          "targetMissing": "예외 \"{{match}}\"의 대상이 이 라우터의 모델이 아닙니다."
-        }
+          "targetMissing": "예외 \"{{match}}\"의 대상이 이 라우터의 모델이 아닙니다.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "레이턴시",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "상태"
+          "status": "상태",
+          "callConfig": "호출 설정"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "호출 설정",
+    "hint": "라우터가 예상 복잡도에 따라 요청마다 강도, 최대 출력 토큰, 상세도를 설정하도록 합니다. 기본값은 꺼짐이며, 꺼져 있으면 업스트림 호출은 변경되지 않습니다.",
+    "fromProfileHint": "할당된 라우팅 프로필의 설정을 표시하고 있습니다. 프로필 페이지에서 편집하세요.",
+    "enable": "호출 설정 사용",
+    "disabled": "호출 설정이 꺼져 있습니다. 요청은 클라이언트가 보낸 파라미터 그대로 전달됩니다.",
+    "fromProfile": "프로필에서",
+    "tierColumn": "복잡도",
+    "unset": "설정 안 됨",
+    "clientPolicy": "클라이언트 값 대체 대상:",
+    "mediumFromTokens": "중간 시작 기준(입력 토큰)",
+    "highFromTokens": "높음 시작 기준(입력 토큰)",
+    "thresholdsHint": "예상 입력 토큰이 중간 임계값 미만이면 낮은 복잡도, 높음 임계값 이상이면 높은 복잡도입니다. 기본값(2000 및 16000)을 쓰려면 비워 두세요.",
+    "hardCapWarning": "최대 출력 토큰은 엄격한 상한입니다. 상한보다 긴 응답은 잘립니다(finish_reason length / stop_reason max_tokens). Anthropic에서는 thinking에도 상한이 적용됩니다.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "낮음",
+      "medium": "중간",
+      "high": "높음"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "강도",
+      "maxOutputTokens": "최대 출력 토큰",
+      "verbosity": "상세도"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "클라이언트 값 유지됨",
+      "unsupported": "모델에서 지원하지 않음",
+      "invalid": "잘못된 값"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "호출 설정",
+      "tier": "단계",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "라우터",
+        "profile": "프로필"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "입력 토큰(추정)",
+      "tools": "도구",
+      "messages": "메시지",
+      "thresholds": "임계값",
+      "desired": "설정됨",
+      "skipped": "건너뜀",
+      "none": "설정 없음",
+      "yes": "예",
+      "no": "아니요"
+    },
+    "editProfile": "프로필 편집",
+    "clientPolicyHint": "꺼짐: 클라이언트가 이미 보낸 값을 유지합니다. 켜짐: 라우터의 값으로 대체합니다.",
+    "error": {
+      "invalid_max_output_tokens": "최대 출력 토큰은 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
+      "invalid_thresholds": "중간 임계값은 높음 임계값보다 낮아야 합니다."
     }
   }
 }

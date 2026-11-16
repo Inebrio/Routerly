@@ -85,7 +85,9 @@ Anthropic Messages requires `max_tokens`, so every Anthropic-lane request has on
 
 ## Which models get which setting
 
-A setting is sent only when the target model is known to support it. **An unknown model means the setting is not sent**, and the call is recorded with the skip reason `unsupported`. The match is on the upstream model id, so a model id Routerly does not recognise is never sent a setting speculatively.
+A setting is sent only when the target model supports it. **A model that neither declares the capability nor is known to the built-in list does not get the setting**, and the call is recorded with the skip reason `unsupported`.
+
+For `effort` and `verbosity` the model's own capability wins: `capabilities.reasoningEffort` and `capabilities.verbosity` on the model (`true` = accepts, `false` = never send), set in the model form (Capabilities), with `routerly model add|edit --capabilities reasoningEffort,verbosity=false`, or through the API. When the capability is **not declared**, the built-in list below applies, matched on the upstream model id, so a model id Routerly does not recognise is never sent a setting speculatively. Declare the capability to use effort or verbosity on a new, custom or local (for example Ollama) reasoning model. `maxOutputTokens` depends on the provider adapter, not on the model, so it is not declared per model.
 
 | Setting | Providers | Applied when |
 |---------|-----------|--------------|
@@ -111,7 +113,7 @@ Each provider gets the setting in its own documented form. Nothing else in the p
 Things to know:
 
 - **OpenAI with an API key gets the Chat Completions forms** (`reasoning_effort`, `verbosity`), even when the client called the Responses API: Routerly converts the request before it reaches the provider. Only `openai-oauth` receives the Responses forms (`reasoning.effort`, `text.verbosity`).
-- **Translation works across lanes.** An OpenAI-lane request routed to a Claude model gets `output_config.effort`; an Anthropic-lane request routed to a `gpt-5` model gets `reasoning_effort`.
+- **Translation works across lanes.** An OpenAI-lane request routed to a Claude model gets `output_config.effort`; an Anthropic-lane request routed to a `gpt-5` model gets `reasoning_effort`. The same holds for a value the client sent itself: `reasoning_effort` (low / medium / high, `minimal` = low) from an OpenAI client reaches a supporting Claude model as `output_config.effort`, and `output_config.effort` from an Anthropic client reaches a reasoning OpenAI model as `reasoning_effort`. A model that does not support the setting never receives it.
 - **Anthropic thinking and the cap.** For a model with thinking enabled, Routerly normally raises `max_tokens` to at least 16000. When the router applies `maxOutputTokens`, the router's value wins instead, and the thinking `budget_tokens` is kept below it. If the cap is 1024 or less, thinking is **omitted** for that call, because Anthropic needs a budget of at least 1024.
 - **Settings are checked per model.** A fallback model that does not support `effort` gets no `effort`; the one before it keeps its own.
 

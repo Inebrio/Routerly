@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Wyczyść",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "Limit czasu TTFT (ms)",
         "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Nie ogranicza całkowitego czasu trwania odpowiedzi. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
         "traceContent": "Zawartość śladu",
-        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne dla każdego, kto może czytać raporty.",
+        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne tylko dla użytkowników z uprawnieniem trace:read.",
         "capturePromptsAndAnswers": "Przechwycaj prompty i odpowiedzi",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "Każdy wyjątek wymaga wzorca.",
           "duplicateMatch": "Zduplikowane dopasowanie \"{{match}}\".",
-          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera."
-        }
+          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "Opóźnienie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfig. wywołania"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfiguracja wywołania",
+    "hint": "Pozwól, aby router ustawiał wysiłek, maksymalną liczbę tokenów wyjściowych i rozwlekłość dla każdego żądania na podstawie jego szacowanej złożoności. Domyślnie wyłączone: gdy wyłączone, wywołanie do dostawcy nie jest zmieniane.",
+    "fromProfileHint": "Wyświetlana jest konfiguracja przypisanego profilu routingu. Edytuj ją na stronie profilu.",
+    "enable": "Włącz konfigurację wywołania",
+    "disabled": "Konfiguracja wywołania jest wyłączona. Żądania są przekazywane z parametrami wysłanymi przez klienta.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Złożoność",
+    "unset": "Nie ustawiono",
+    "clientPolicy": "Zastąp wartość klienta dla",
+    "mediumFromTokens": "Średnia od (tokeny wejściowe)",
+    "highFromTokens": "Wysoka od (tokeny wejściowe)",
+    "thresholdsHint": "Szacowana liczba tokenów wejściowych poniżej progu średniego oznacza niską złożoność; od progu wysokiego oznacza wysoką. Zostaw puste, aby użyć wartości domyślnych (2000 i 16000).",
+    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: dłuższe odpowiedzi są obcinane (finish_reason length / stop_reason max_tokens). W Anthropic limit obejmuje też myślenie.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Niska",
+      "medium": "Średnia",
+      "high": "Wysoka"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Wysiłek",
+      "maxOutputTokens": "Maks. tokeny wyjściowe",
+      "verbosity": "Rozwlekłość"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "zachowano wartość klienta",
+      "unsupported": "nieobsługiwane przez model",
+      "invalid": "nieprawidłowa wartość"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURACJA WYWOŁANIA",
+      "tier": "poziom",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeny wejściowe (szac.)",
+      "tools": "Narzędzia",
+      "messages": "Wiadomości",
+      "thresholds": "Progi",
+      "desired": "Skonfigurowano",
+      "skipped": "pominięto",
+      "none": "brak ustawień",
+      "yes": "tak",
+      "no": "nie"
+    },
+    "editProfile": "Edytuj profil",
+    "clientPolicyHint": "Wył.: wartość już wysłana przez klienta jest zachowywana. Wł.: zastępuje ją wartość routera.",
+    "error": {
+      "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą od {{min}} do {{max}}.",
+      "invalid_thresholds": "Próg średniej złożoności musi być niższy niż próg wysokiej."
     }
   }
 }

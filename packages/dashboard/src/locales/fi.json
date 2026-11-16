@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Tyhjennä",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT-aikakatkaisu (ms)",
         "ttftTimeoutHint": "Jos malli ei lähetä ensimmäistä vastaustavua tässä ajassa, Routerly keskeyttää sen ja kokeilee seuraavaa ehdokasta. Ei rajoita vastauksen kokonaiskestoa. Aseta 0, jos haluat odottaa niin kauan kuin palveluntarjoaja tarvitsee.",
         "traceContent": "Jäljitä sisältö",
-        "traceContentHint": "Jäljitykset tallentavat aina metatiedot (mallit, pisteet, tokenit, kustannus, vasteaika). Ota tämä käyttöön tallentaaksesi myös lähetetyt kehotteet ja saadut vastaukset. Ne tallennetaan käyttötietueen mukana ja näkyvät kaikille, joilla on lukuoikeus raportteihin.",
+        "traceContentHint": "Jäljitykset tallentavat aina metatiedot (mallit, pisteet, tokenit, kustannus, vasteaika). Ota tämä käyttöön tallentaaksesi myös lähetetyt kehotteet ja saadut vastaukset. Ne tallennetaan käyttötietueen mukana ja näkyvät vain käyttäjille, joilla on trace:read-oikeus.",
         "capturePromptsAndAnswers": "Tallenna kehotteet ja vastaukset",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "Jokainen poikkeus tarvitsee kaavan.",
           "duplicateMatch": "Kaksoiskappale \"{{match}}\".",
-          "targetMissing": "Poikkeuksen \"{{match}}\" kohde ei ole tämän reitittimen malli."
-        }
+          "targetMissing": "Poikkeuksen \"{{match}}\" kohde ei ole tämän reitittimen malli.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "Vasteaika",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Tila"
+          "status": "Tila",
+          "callConfig": "Kutsun asetukset"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Kutsun asetukset",
+    "hint": "Anna routerin määrittää kunkin pyynnön päättelyn taso, tulosteen enimmäispituus ja sanallisuus arvioidun monimutkaisuuden perusteella. Oletuksena pois päältä: tällöin ylävirran kutsua ei muuteta.",
+    "fromProfileHint": "Näytetään määritetyn reititysprofiilin asetukset. Muokkaa niitä profiilisivulla.",
+    "enable": "Ota kutsun asetukset käyttöön",
+    "disabled": "Kutsun asetukset ovat pois päältä. Pyynnöt välitetään asiakkaan lähettämillä parametreilla.",
+    "fromProfile": "Profiilista",
+    "tierColumn": "Monimutkaisuus",
+    "unset": "Ei asetettu",
+    "clientPolicy": "Korvaa asiakkaan arvo kohteelle",
+    "mediumFromTokens": "Keskitaso alkaen (syötetokenit)",
+    "highFromTokens": "Korkea alkaen (syötetokenit)",
+    "thresholdsHint": "Arvioidut syötetokenit keskitason rajan alapuolella ovat vähän monimutkaisia; korkean rajan jälkeen ne ovat erittäin monimutkaisia. Jätä tyhjäksi oletusarvoille (2000 ja 16000).",
+    "hardCapWarning": "Tulosteen enimmäispituus on kova raja: rajaa pidemmät vastaukset katkaistaan (finish_reason length / stop_reason max_tokens). Anthropicilla se rajoittaa myös ajattelua.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Matala",
+      "medium": "Keskitaso",
+      "high": "Korkea"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Taso",
+      "maxOutputTokens": "Tulosteen enimmäispituus",
+      "verbosity": "Sanallisuus"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "asiakkaan arvo säilytetty",
+      "unsupported": "malli ei tue tätä",
+      "invalid": "virheellinen arvo"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KUTSUN ASETUKSET",
+      "tier": "taso",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profiili"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Syötetokenit (arvio)",
+      "tools": "Työkalut",
+      "messages": "Viestit",
+      "thresholds": "Rajat",
+      "desired": "Määritetty",
+      "skipped": "ohitettu",
+      "none": "ei asetuksia",
+      "yes": "kyllä",
+      "no": "ei"
+    },
+    "editProfile": "Muokkaa profiilia",
+    "clientPolicyHint": "Pois: asiakkaan jo lähettämä arvo säilytetään. Päällä: routerin arvo korvaa sen.",
+    "error": {
+      "invalid_max_output_tokens": "Tulosteen enimmäispituuden on oltava kokonaisluku väliltä {{min}}–{{max}}.",
+      "invalid_thresholds": "Keskitason rajan on oltava pienempi kuin korkean rajan."
     }
   }
 }

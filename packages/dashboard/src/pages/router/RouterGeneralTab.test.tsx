@@ -72,7 +72,7 @@ beforeEach(() => {
   mockGetSettings.mockResolvedValue({ publicUrl: 'https://api.example.com', port: 3000 });
   mockUpdateRouter.mockResolvedValue({ ...mockRouter });
   mockGetChannels.mockRejectedValue(new Error('403'));
-  allow('notification:write', 'settings:read', 'router:write');
+  allow('notification:write', 'settings:read', 'router:write', 'trace:capture');
   mockCreateRouter.mockResolvedValue({ id: 'proj-new', name: 'New', models: [], token: 'sk-rt-abc123' });
   mockUseUnsavedChanges.mockReturnValue({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() });
 });
@@ -264,11 +264,31 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const checkbox = await screen.findByLabelText(/Switch model on moderation refusal/i);
+    const checkbox = await screen.findByRole('switch', { name: /Switch model on moderation refusal/i }); // shared Toggle
     expect((checkbox as HTMLInputElement).checked).toBe(false);
     await userEvent.click(checkbox);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
+  });
+
+  it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'trace:capture' } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByLabelText(/Capture prompts and answers/i);
+    expect((checkbox as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/trace:capture permission/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Delete captured text/i })).toBeNull();
+  });
+
+  it('with trace:capture the switch is enabled and captured text can be deleted (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: () => true } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    expect(((await screen.findByLabelText(/Capture prompts and answers/i)) as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /Delete captured text of this router/i })).toBeTruthy();
   });
 
   it('pre-fills the trace content opt-in from the router', async () => {

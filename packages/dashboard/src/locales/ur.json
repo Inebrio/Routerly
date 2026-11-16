@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "صاف کریں",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT ٹائم آؤٹ (ms)",
         "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ کل ردعمل کی مدت محدود نہیں۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
         "traceContent": "مواد کا نشان",
-        "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ وہ استعمال ریکارڈ کے ساتھ ذخیرہ ہوتے ہیں اور کوئی بھی رپورٹ پڑھ سکتا ہے۔",
+        "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ یہ استعمال کے ریکارڈ کے ساتھ محفوظ ہوتے ہیں اور صرف trace:read اجازت رکھنے والے صارفین انہیں دیکھ سکتے ہیں۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "ہر استثنا کے لیے ایک پیٹرن ضروری ہے۔",
           "duplicateMatch": "مطابقت دہرائی گئی \"{{match}}\"۔",
-          "targetMissing": "استثنا \"{{match}}\" کا ہدف اس راؤٹر کا ماڈل نہیں ہے۔"
-        }
+          "targetMissing": "استثنا \"{{match}}\" کا ہدف اس راؤٹر کا ماڈل نہیں ہے۔",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "لیٹنسی",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "حالت"
+          "status": "حالت",
+          "callConfig": "کال کنفیگریشن"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "کال کنفیگریشن",
+    "hint": "روٹر کو ہر درخواست کے لیے اس کی تخمینہ شدہ پیچیدگی کی بنیاد پر کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل کی سطح مقرر کرنے دیں۔ بطور ڈیفالٹ بند ہے: بند ہونے پر upstream کال تبدیل نہیں ہوتی۔",
+    "fromProfileHint": "تفویض کردہ روٹنگ پروفائل کی کنفیگریشن دکھائی جا رہی ہے۔ اسے پروفائل کے صفحے پر ایڈٹ کریں۔",
+    "enable": "کال کنفیگریشن فعال کریں",
+    "disabled": "کال کنفیگریشن بند ہے۔ درخواستیں کلائنٹ کے بھیجے گئے پیرامیٹرز کے ساتھ آگے بھیجی جاتی ہیں۔",
+    "fromProfile": "پروفائل سے",
+    "tierColumn": "پیچیدگی",
+    "unset": "سیٹ نہیں",
+    "clientPolicy": "کلائنٹ کی ویلیو تبدیل کریں برائے",
+    "mediumFromTokens": "درمیانی سطح از (ان پٹ ٹوکنز)",
+    "highFromTokens": "اعلیٰ سطح از (ان پٹ ٹوکنز)",
+    "thresholdsHint": "درمیانی حد سے کم تخمینہ شدہ ان پٹ ٹوکنز کم پیچیدگی ہیں؛ اعلیٰ حد سے وہ زیادہ پیچیدگی ہیں۔ ڈیفالٹ (2000 اور 16000) کے لیے خالی چھوڑیں۔",
+    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹ دیے جاتے ہیں (finish_reason length / stop_reason max_tokens)۔ Anthropic پر یہ thinking کو بھی محدود کرتی ہے۔",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "کم",
+      "medium": "درمیانی",
+      "high": "اعلیٰ"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "کوشش",
+      "maxOutputTokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز",
+      "verbosity": "تفصیل کی سطح"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "کلائنٹ کی ویلیو برقرار رکھی گئی",
+      "unsupported": "ماڈل کی طرف سے تعاون یافتہ نہیں",
+      "invalid": "غلط ویلیو"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "کال کنفیگریشن",
+      "tier": "درجہ",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "روٹر",
+        "profile": "پروفائل"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "ان پٹ ٹوکنز (تخمینہ)",
+      "tools": "ٹولز",
+      "messages": "پیغامات",
+      "thresholds": "حدیں",
+      "desired": "کنفیگر شدہ",
+      "skipped": "چھوڑ دیا گیا",
+      "none": "کوئی ترتیب نہیں",
+      "yes": "ہاں",
+      "no": "نہیں"
+    },
+    "editProfile": "پروفائل ایڈٹ کریں",
+    "clientPolicyHint": "بند: کلائنٹ کی پہلے سے بھیجی گئی ویلیو برقرار رہتی ہے۔ فعال: روٹر کی ویلیو اسے بدل دیتی ہے۔",
+    "error": {
+      "invalid_max_output_tokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد صحیح ہونا چاہیے۔",
+      "invalid_thresholds": "درمیانی حد اعلیٰ حد سے کم ہونی چاہیے۔"
     }
   }
 }

@@ -372,6 +372,7 @@
       "technicalDetails": "dettagli tecnici",
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
+      "capturedText": "Testo catturato",
       "responseJson": "JSON risposta",
       "cacheEmbeddingCall": "CHIAMATA EMBEDDING CACHE",
       "fallbackAttempt": "Fallback #{{attempt}}",
@@ -452,6 +453,7 @@
       "title": "Algoritmo di ranking",
       "hint": "Come i risultati delle policy diventano l'ordine in cui i modelli vengono provati.",
       "fromProfile": "dal profilo",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Predefinito",
@@ -459,6 +461,12 @@
           "orchestratorDescription": "La media pesata dei punteggi di qualità delle policy ordina i router candidati."
         }
       }
+    },
+    "clear": "Cancella",
+    "sortable": {
+      "drag": "Trascina per riordinare",
+      "moveUp": "Sposta in alto l'elemento {{n}}",
+      "moveDown": "Sposta in basso l'elemento {{n}}"
     }
   },
   "profile": {
@@ -748,6 +756,8 @@
         "noLimit": "Nessun limite",
         "maxAgeDays": "Età massima (giorni)",
         "maxSizeMb": "Dimensione massima (MB)",
+        "traceContentRetention": "Conservazione del testo catturato (ore)",
+        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo piu' vecchio viene eliminato entro un minuto.",
         "retentionHint": "La cronologia di utilizzo/fatturazione più vecchia di questo numero di giorni o che supera questa dimensione viene rimossa dal registro attivo. Lascia entrambi i campi vuoti per nessun limite di conservazione."
       },
       "internationalization": {
@@ -868,7 +878,9 @@
         "optimizersRead": "Optimizer – Lettura",
         "optimizersManage": "Optimizer – Gestione",
         "experimentsRead": "Esperimenti – Lettura",
-        "experimentsManage": "Esperimenti – Gestione"
+        "experimentsManage": "Esperimenti – Gestione",
+        "traceCapture": "Contenuto tracce – Abilita ed elimina",
+        "traceRead": "Contenuto tracce – Visualizza"
       },
       "targetsHint": {
         "fixedEndpoint": "Per questo tipo di canale, le destinazioni non cambiano la consegna (l'endpoint è fisso). Filtrano quali eventi vengono registrati per destinatario nel log di audit.",
@@ -1427,10 +1439,10 @@
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Se un modello non invia il primo byte di risposta entro questo tempo, Routerly interrompe e prova il candidato successivo. Non limita la durata totale della risposta. Imposta a 0 per attendere quanto necessario.",
         "traceContent": "Contenuto della traccia",
-        "traceContentHint": "Le tracce catturano sempre i metadati (modelli, punteggi, token, costi, latenza). Attiva questa opzione per catturare anche i prompt inviati e le risposte ricevute. Vengono salvati con il record di utilizzo e sono visibili a chiunque possa leggere i report.",
+        "traceContentHint": "Le tracce catturano sempre i metadati (modelli, punteggi, token, costi, latenza). Attiva questa opzione per catturare anche i prompt inviati e le risposte ricevute. Vengono salvati con il record di utilizzo e sono visibili solo a chi ha il permesso trace:read.",
         "capturePromptsAndAnswers": "Cattura prompt e risposte",
         "moderationFallback": "Passaggio su rifiuto di moderazione",
-        "moderationFallbackHint": "Quando un provider rifiuta una richiesta per motivi di policy sui contenuti e risponde con un errore, prova un altro modello di questo router su un provider diverso (al massimo due). Spento: il client riceve il rifiuto originale. Il prompt rifiutato viene inviato al modello sostitutivo.",
+        "moderationFallbackHint": "Quando un provider rifiuta una richiesta per motivi di policy sui contenuti (con un errore o con un marcatore di rifiuto nella risposta), prova un altro modello di questo router su un provider diverso (al massimo due). Spento: il client riceve il rifiuto originale. Il prompt rifiutato viene inviato al modello sostitutivo.",
         "moderationFallbackToggle": "Passa a un altro modello se la moderazione rifiuta",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",
@@ -1499,7 +1511,7 @@
       },
       "exceptions": {
         "title": "Eccezioni",
-        "description": "Una richiesta il cui modello corrisponde a una regola viene inviata al modello scelto invece di essere inoltrata invariata. Vince la prima corrispondenza. Usa * come carattere jolly. Vale solo per le richieste autenticate con token.",
+        "description": "Una richiesta il cui nome modello combacia con una regola riceve risposta dal modello scelto di questo router, con le credenziali del router. Tutto il resto viene inoltrato senza modifiche. Le regole sono verificate in ordine e vince la prima che combacia. Vale solo per le richieste con token.",
         "empty": "Nessuna eccezione: ogni richiesta viene inoltrata invariata.",
         "noRealModels": "Aggiungi prima un modello a questo router: le eccezioni possono puntare solo ai modelli del router.",
         "add": "Aggiungi eccezione",
@@ -1510,8 +1522,16 @@
         "errors": {
           "matchRequired": "Ogni eccezione richiede un pattern.",
           "duplicateMatch": "Corrispondenza duplicata \"{{match}}\".",
-          "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router."
-        }
+          "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router.",
+          "targetStale": "Questo modello non e' piu' nel router: scegline un altro.",
+          "targetRequired": "Scegli il modello che risponde.",
+          "fix": "Correggi le eccezioni evidenziate prima di salvare."
+        },
+        "matchHelp": "Nome esatto del modello, oppure usa * per qualsiasi sequenza (gpt-4o, claude-*).",
+        "kindExact": "Nome esatto",
+        "kindPattern": "Pattern",
+        "rank": "Regola {{n}} di {{total}}",
+        "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
       }
     },
     "optimizer": {
@@ -2082,7 +2102,14 @@
         "upstreamModelDesc": "L'identificatore del modello inviato all'endpoint API upstream.",
         "modelPreset": "Preset modello",
         "customModelOption": "— nome modello personalizzato —",
-        "customModelPlaceholder": "es. mio-modello-fine-tuned"
+        "customModelPlaceholder": "es. mio-modello-fine-tuned",
+        "upstreamLoading": "Caricamento dei modelli di questa connessione…",
+        "upstreamSelectPlaceholder": "Scegli un modello della connessione",
+        "upstreamRegistered": "già registrato",
+        "upstreamEmpty": "L'upstream non elenca modelli: scrivi il nome del modello.",
+        "upstreamError": "Impossibile elencare i modelli di questa connessione: {{message}}",
+        "upstreamRetry": "Riprova",
+        "upstreamPriceNote": "I modelli senza prezzo pubblicato (come gli alias) si registrano con prezzo 0: il loro costo non viene tracciato."
       },
       "connection": {
         "title": "Dettagli connessione",
@@ -2636,7 +2663,8 @@
           "latency": "Latenza",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stato"
+          "status": "Stato",
+          "callConfig": "Config. chiamata"
         }
       },
       "pagination": {
@@ -3009,7 +3037,9 @@
       "optimizersRead": "Optimizer – Lettura",
       "optimizersManage": "Optimizer – Gestione",
       "experimentsRead": "Esperimenti – Lettura",
-      "experimentsManage": "Esperimenti – Gestione"
+      "experimentsManage": "Esperimenti – Gestione",
+      "traceCapture": "Contenuto tracce – Abilita ed elimina",
+      "traceRead": "Contenuto tracce – Visualizza"
     },
     "errors": {
       "loadFailed": "Impossibile caricare i ruoli",
@@ -3079,6 +3109,11 @@
         "weightedRandom": "Casuale ponderato",
         "argmaxHint": "Sceglie sempre il modello con il punteggio più alto.",
         "weightedRandomHint": "Sceglie a caso ponderando per punteggio: i modelli con punteggio più alto vengono scelti più spesso."
+      },
+      "traceContent": {
+        "label": "Contenuto della traccia",
+        "hint": "Cattura prompt e risposte delle chiamate di routing e judge fatte con questo profilo. Disattivato di default; non attiva la cattura sui router che lo usano.",
+        "toggle": "Cattura il testo di routing e judge"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3185,15 +3220,11 @@
     "fromProfile": "Dal profilo",
     "tierColumn": "Complessità",
     "unset": "Non impostato",
-    "clientPolicy": "Se il client lo imposta già",
-    "keep": "Mantieni il valore del client",
-    "override": "Sovrascrivi con il valore del router",
+    "clientPolicy": "Sostituisci il valore del client per",
     "mediumFromTokens": "Medio da (token in input)",
     "highFromTokens": "Alto da (token in input)",
     "thresholdsHint": "I token in input stimati sotto la soglia media sono complessità bassa; dalla soglia alta in su sono alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
-    "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason `length` / stop_reason `max_tokens`). Su Anthropic limitano anche il thinking.",
-    "invalidMax": "I token massimi in output devono essere un intero tra {{min}} e {{max}}.",
-    "invalidThresholds": "La soglia media deve essere inferiore a quella alta.",
+    "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason length / stop_reason max_tokens). Su Anthropic limitano anche il thinking.",
     "tier": {
       "low": "Bassa",
       "medium": "Media",
@@ -3202,7 +3233,7 @@
     "setting": {
       "effort": "Effort",
       "maxOutputTokens": "Token massimi in output",
-      "verbosity": "Verbosity"
+      "verbosity": "Verbosità"
     },
     "reason": {
       "client_kept": "valore del client mantenuto",
@@ -3225,6 +3256,19 @@
       "none": "nessuna impostazione",
       "yes": "sì",
       "no": "no"
+    },
+    "editProfile": "Modifica profilo",
+    "clientPolicyHint": "Off: un valore già inviato dal client viene mantenuto. On: il valore del router lo sostituisce.",
+    "error": {
+      "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
+      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
     }
+  },
+  "traceContent": {
+    "noPermission": "Serve il permesso trace:capture per modificarlo.",
+    "deleteConfirm": "Eliminare il testo catturato di prompt e risposte? L'operazione non è reversibile.",
+    "deleted": "Testo catturato eliminato da {{count}} record.",
+    "deleteRouter": "Elimina il testo catturato di questo router",
+    "deleteAll": "Elimina tutto il testo catturato"
   }
 }

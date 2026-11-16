@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Изчисти",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT изчакване (ms)",
         "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. Не ограничава общата продължителност на отговора. Задайте 0, за да изчакате, колкото е нужно доставчику.",
         "traceContent": "Съдържание на трасето",
-        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими за всеки, който може да прочете отчетите.",
+        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими само за потребители с разрешение trace:read.",
         "capturePromptsAndAnswers": "Записване на промптове и отговори",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "Всяко изключение изисква шаблон.",
           "duplicateMatch": "Дублирано съвпадение \"{{match}}\".",
-          "targetMissing": "Целта на изключението \"{{match}}\" не е модел на този рутер."
-        }
+          "targetMissing": "Целта на изключението \"{{match}}\" не е модел на този рутер.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "Латентност",
           "ttft": "TTFT",
           "tokensPerSec": "Токени/сек",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфигурация на заявката"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфигурация на заявките",
+    "hint": "Позволете на рутера да задава усилие, максимален изходен брой токени и подробност за всяка заявка според приблизителната ѝ сложност. По подразбиране е изключено: когато е изключено, заявката към доставчика не се променя.",
+    "fromProfileHint": "Показана е конфигурацията на зададения профил за маршрутизиране. Редактирайте я на страницата на профила.",
+    "enable": "Включи конфигурацията на заявките",
+    "disabled": "Конфигурацията на заявките е изключена. Заявките се препращат с параметрите, изпратени от клиента.",
+    "fromProfile": "От профила",
+    "tierColumn": "Сложност",
+    "unset": "Не е зададено",
+    "clientPolicy": "Замени стойността на клиента за",
+    "mediumFromTokens": "Средна от (входни токени)",
+    "highFromTokens": "Висока от (входни токени)",
+    "thresholdsHint": "Приблизителните входни токени под прага за средна сложност са с ниска сложност; от прага за висока те са с висока сложност. Оставете празно за стойностите по подразбиране (2000 и 16000).",
+    "hardCapWarning": "Максималният изход е твърд лимит: по-дългите отговори се отрязват (finish_reason length / stop_reason max_tokens). При Anthropic ограничава и разсъжденията.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Ниска",
+      "medium": "Средна",
+      "high": "Висока"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Усилие",
+      "maxOutputTokens": "Максимален изход (токени)",
+      "verbosity": "Подробност"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "запазена стойност на клиента",
+      "unsupported": "не се поддържа от модела",
+      "invalid": "невалидна стойност"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФИГУРАЦИЯ НА ЗАЯВКАТА",
+      "tier": "ниво",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "рутер",
+        "profile": "профил"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входни токени (прибл.)",
+      "tools": "Инструменти",
+      "messages": "Съобщения",
+      "thresholds": "Прагове",
+      "desired": "Конфигурирано",
+      "skipped": "пропуснато",
+      "none": "няма настройки",
+      "yes": "да",
+      "no": "не"
+    },
+    "editProfile": "Редактирай профила",
+    "clientPolicyHint": "Изкл.: стойността, която клиентът вече изпраща, се запазва. Вкл.: стойността на рутера я замества.",
+    "error": {
+      "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
+      "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
     }
   }
 }

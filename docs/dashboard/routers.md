@@ -54,8 +54,8 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
-- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible to anyone who can read reports. CLI equivalent: `routerly router edit <router> --trace-content`
-- **Moderation fallback** — off by default (router kind only). Applies when a provider refuses a request for content-policy reasons **and returns it as an error** (for example Azure `content_filter`, Gemini `safety`, Mistral «Content blocked by guardrail»). Off: the client receives that original error and no other model is tried. On: the router tries another model on a **different provider** (at most two substitutes, never a model that refused recently in this router) and returns the first refusal if none answers. The refused prompt **is sent to the substitute model**, so enable it only if that is acceptable for your data. Each switch is recorded in the trace (`router:moderation_fallback`) and in the [audit log](settings.md) (`proxy:moderation_fallback`). It also covers refusals the model gives in a normal `200` answer through a structural marker (Anthropic `stop_reason: refusal`, OpenAI `finish_reason: content_filter` or `message.refusal`, Gemini via its OpenAI-compatible `content_filter`, Bedrock guardrail stops); with streaming the switch happens only if the refusal arrives before any content was sent to the client, otherwise the stream is returned as is. A refusal written only in words inside the answer text is not detected. CLI equivalent: `routerly router edit <router> --moderation-fallback`
+- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
+- **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
@@ -96,9 +96,9 @@ of the policy scores) is the only option today, and it applies when nothing
 was ever set. Changing it marks the tab as unsaved; **Save Routing
 Configuration** persists it.
 
-In **Profile** mode the select is hidden. A line under the profile dropdown
-shows the profile's algorithm with a `from profile` note, because the
-profile's value wins. Change it on the [Profiles](./profiles.md) page.
+In **Profile** mode the same field is shown disabled, with a `from profile`
+badge (like the call configuration), because the profile's value wins.
+Change it on the [Profiles](./profiles.md) page.
 
 On an Orchestrator, the same select sits above the candidate policies, with a
 description about ordering candidate Routers, and **Save Candidates**
@@ -127,16 +127,23 @@ for the full rule, including the fallback's forwarded-credential caveat.
 #### Exceptions
 
 Passthrough routers show an **Exceptions** card below the model list on the
-Routing tab. Each row is a **Model name pattern** (exact and case-sensitive,
-`*` matches any sequence, for example `gpt-4*`) and a **Target model** picked
-from the router's own real models. Rows are evaluated top to bottom and the
-first match wins. **Add exception** appends a row, the trash button removes
-one, and the rows are saved together with the models by the tab's normal save.
+Routing tab. Each row has a position ("Rule 2 of 4", plus whether the pattern
+is an exact name or a pattern), a **Model name pattern** (exact and
+case-sensitive, `*` matches any sequence, for example `gpt-4*`) and a
+**Target model** picked from the router's own real models (readable name, id
+as description). Rows are evaluated top to bottom and the first match wins, so
+the order matters: drag a row by its handle, or use the up and down buttons of
+each row (keyboard and screen readers). **Add exception** appends a row, the
+trash button removes one, and the rows are saved together with the models by
+the tab's normal save.
 
 Empty states: with no rows the card reads "No exceptions: every request is
 forwarded unchanged."; with no real model on the router it asks you to add a
-model first. Saving is refused when a pattern is empty, two rows share the
-same pattern, or a target is no longer a model of the router. Exceptions
+model first. Saving is refused, with the message under the offending field,
+when a pattern is empty, two rows share the same pattern, or a target is no
+longer a model of the router (the row is flagged and a new target must be
+chosen); errors returned by the service are shown on the same fields. Without
+the `router:write` permission the card is read-only and says why. Exceptions
 apply to token-authenticated requests only, never to `/passthrough/<slug>/*`.
 See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions).
 
@@ -155,12 +162,12 @@ The `context` policy, when enabled, shows an **Allow compaction** toggle. With i
 Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
 
 - **Enable call configuration** switch. While off, the editor shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
-- A table with one row per complexity (**Low**, **Medium**, **High**) and a column each for **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are selects with an **Unset** option; max output tokens is a number (16 to 1000000).
-- **If the client already sets it**: per setting, **Keep client value** (default) or **Override with router value**.
+- One card per complexity (**Low**, **Medium**, **High**; they stack on a narrow window) with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
+- **Replace the client's value for**: one switch per setting. Off (default) keeps a value the client already sends; on replaces it with the router's value.
 - **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
 - A permanent warning that max output tokens is a hard cap and cuts longer answers.
 
-The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile**, and shows the profile's configuration. Without `router:write` it is read-only too.
+The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile** with a link to the profile, and shows the profile's configuration. Without `router:write` it is read-only too.
 
 The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 

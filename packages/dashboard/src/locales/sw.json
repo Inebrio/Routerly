@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Futa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,10 +1434,10 @@
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "traceContent": "Kuchukuza maudhui",
-        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Husambaza na kukamatia matumizi na kuonekana kwa kila mtu anaweza kusoma ripoti.",
+        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Huhifadhiwa pamoja na rekodi ya matumizi na huonekana tu kwa watumiaji wenye ruhusa ya trace:read.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",
         "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons and returns an error, try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1510,8 +1517,16 @@
         "errors": {
           "matchRequired": "Kila kighairi kinahitaji muundo.",
           "duplicateMatch": "Mlinganisho unaorudiwa \"{{match}}\".",
-          "targetMissing": "Lengo la kighairi \"{{match}}\" si modeli ya kipanga njia hiki."
-        }
+          "targetMissing": "Lengo la kighairi \"{{match}}\" si modeli ya kipanga njia hiki.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2634,7 +2649,8 @@
           "latency": "Kabila",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Hali"
+          "status": "Hali",
+          "callConfig": "Usanidi wa simu"
         }
       },
       "pagination": {
@@ -3174,54 +3190,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Usanidi wa simu",
+    "hint": "Acha router iweke juhudi, tokeni za juu za pato na urefu wa maelezo kwa kila ombi, kulingana na ugumu unaokadiriwa. Imezimwa kwa chaguo-msingi: ikizimwa, simu ya upstream haibadilishwi.",
+    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa routing uliokabidhiwa. Uhariri kwenye ukurasa wa wasifu.",
+    "enable": "Washa usanidi wa simu",
+    "disabled": "Usanidi wa simu umezimwa. Maombi hupitishwa na vigezo alivyotuma mteja.",
+    "fromProfile": "Kutoka wasifuni",
+    "tierColumn": "Ugumu",
+    "unset": "Haijawekwa",
+    "clientPolicy": "Badilisha thamani ya mteja kwa",
+    "mediumFromTokens": "Wastani kuanzia (tokeni za ingizo)",
+    "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
+    "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha wastani ni ugumu wa chini; kuanzia kizingiti cha juu ni ugumu wa juu. Acha wazi kwa chaguo-msingi (2000 na 16000).",
+    "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason length / stop_reason max_tokens). Kwenye Anthropic pia hudhibiti kufikiri.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Chini",
+      "medium": "Wastani",
+      "high": "Juu"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Juhudi",
+      "maxOutputTokens": "Tokeni za juu za pato",
+      "verbosity": "Urefu wa maelezo"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "thamani ya mteja imehifadhiwa",
+      "unsupported": "haitumiki na modeli",
+      "invalid": "thamani si sahihi"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "USANIDI WA SIMU",
+      "tier": "kiwango",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "wasifu"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeni za ingizo (makadirio)",
+      "tools": "Zana",
+      "messages": "Ujumbe",
+      "thresholds": "Vizingiti",
+      "desired": "Imesanidiwa",
+      "skipped": "imerukwa",
+      "none": "hakuna mipangilio",
+      "yes": "ndiyo",
+      "no": "hapana"
+    },
+    "editProfile": "Hariri wasifu",
+    "clientPolicyHint": "Imezimwa: thamani ambayo mteja tayari anatuma huhifadhiwa. Imewashwa: thamani ya router huichukua nafasi.",
+    "error": {
+      "invalid_max_output_tokens": "Tokeni za juu za pato lazima ziwe nambari kamili kati ya {{min}} na {{max}}.",
+      "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu."
     }
   }
 }

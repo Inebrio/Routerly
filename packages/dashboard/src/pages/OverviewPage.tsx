@@ -211,7 +211,10 @@ export function OverviewPage() {
                 <tbody>
                   {sortedModels.map(([model, v]) => (
                     <tr key={model}>
-                      <td><span className="mono">{model}</span></td>
+                      <td>
+                        <span className="mono">{model}</span>
+                        {stats?.deletedModelIds?.includes(model) && <span className="badge badge-neutral" style={{ marginLeft: 6 }}>{t('usage.page.table.deleted')}</span>}
+                      </td>
                       <td style={{ textAlign: 'right' }}>{v.calls}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
