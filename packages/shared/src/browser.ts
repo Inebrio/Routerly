@@ -193,3 +193,5 @@ export type {
 } from './types/anthropic.js';
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
+export { API_ERROR_CODES } from './types/api-errors.js';
+export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';

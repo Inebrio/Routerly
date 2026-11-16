@@ -867,34 +867,45 @@ match wins. See
 
 ```
 routerly router passthrough exception list <router> [--json]
-routerly router passthrough exception add <router> --match <pattern> --target <model-id> [--json]
-routerly router passthrough exception remove <router> <index> [--json]
+routerly router passthrough exception add <router> --match <pattern> --target <model-id> [--position <n>] [--json]
+routerly router passthrough exception remove <router> <id> [--json]
+routerly router passthrough exception move <router> <id> (--to <n> | --before <id>) [--json]
 ```
 
 | Command | Option | Description |
 |---------|--------|-------------|
-| `list` | `--json` | Print the exceptions array (`[]` when empty) |
+| `list` | `--json` | Print the exceptions array, `[{ id, match, targetModelId }]` (`[]` when empty) |
 | `add` | `--match <pattern>` | Requested model name to match: exact, case-sensitive, `*` matches any sequence (required) |
 | `add` | `--target <model-id>` | One of the router's own models, see `router model list` (required) |
+| `add` | `--position <n>` | 1-based position of the new rule (default: last) |
 | `add` | `--json` | Print the saved exceptions array |
-| `remove` | `<index>` | 0-based position, as shown by `list` |
+| `remove` | `<id>` | Id of the rule as shown by `list`; an unambiguous prefix is enough |
 | `remove` | `--json` | Print the remaining exceptions array |
+| `move` | `<id>` | Id (or unambiguous prefix) of the rule to move |
+| `move` | `--to <n>` / `--before <id>` | New 1-based position, or place the rule right before another rule (exactly one) |
+| `move` | `--json` | Print the saved exceptions array |
 
 ```
 routerly router passthrough exception add my-passthrough --match 'gpt-4*' --target openai/gpt-4o
 routerly router passthrough exception list my-passthrough
-routerly router passthrough exception remove my-passthrough 0
+routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --to 1
+routerly router passthrough exception remove my-passthrough exc_3fa9c2d1e0
 ```
 
-`list` prints a table with `#`, `Match` and `Target` columns, or `No
-exceptions: every request follows the router's model list.` when there are
-none. `add` prints `✓ Exception #<index> added to "<router>": <match> →
-<target>`; `remove` prints `✓ Exception #<index> removed from "<router>".`
+Errors exit with code `1`. Without `--json` the message goes to stderr (`Error: No exception with id "exc_x"…`). With `--json` the error is printed on stdout as `{ "error": "<message>", "code": "<code>" }`, so a script can parse both outcomes. Codes: `exception_not_found`, `ambiguous_id`, `not_passthrough`, `invalid_target`, `invalid_match`, `invalid_position`, `invalid_arguments`, or the service code (`validation_failed`, `exceptions_not_supported`, `exception_target_not_in_router`, `exception_duplicate_match`).
+
+The order is the matching order (first match wins), so `move` changes behaviour
+when patterns overlap. `list` prints a table with `#` (position), `Id`, `Match`
+and `Target` columns, or `No exceptions: every request follows the router's
+model list.` when there are none. `add` prints `✓ Exception <id> added to
+"<router>" at position <n>: <match> → <target>`; `remove` and `move` print the
+affected id.
 
 Errors go to stderr with exit code 1: a router that is not passthrough-kind, an
 empty `--match`, a `--target` that is not one of the router's models (the
-pass-through entry is rejected too), a duplicate `--match`, or an index outside
-the list.
+pass-through entry is rejected too), a duplicate `--match`, an unknown or
+ambiguous id, a position outside the list, or `move` without exactly one of
+`--to`/`--before`. The message is the service's `message`.
 
 ---
 

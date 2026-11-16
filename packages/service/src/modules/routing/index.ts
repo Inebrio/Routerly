@@ -10,6 +10,7 @@ import { migrateProfiles } from './profiles/migrate.js'
 import { addRoutingDecision } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
+import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
 import { extractRouterToken } from '../auth/auth.js'
 
 // Message prefixes router.ts's scoreCandidates throws when a passthrough-kind
@@ -196,6 +197,8 @@ const memory: Processor<ProxyContext> = {
 export const routingModule: RouterlyModule = defineModule({
   manifest: { id: 'routing', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', resilience: '^0.6.0' } },
   async migrate() {
+    const idsAssigned = await migrateExceptionIds()
+    if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)
     const migrated = await migrateProfiles()
     if (migrated > 0) {
        
