@@ -25,6 +25,11 @@ export interface ProviderDescriptor {
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
   compat?: CompatProfile;
+  /**
+   * API hosts of this provider. A `custom` connection pointing at one of them gets this
+   * provider's `compat` profile (the same server, whatever the connection is called).
+   */
+  hosts?: string[];
 }
 
 const providerDescriptorRegistry = new AlterableRegistry<ProviderDescriptor>();
@@ -71,8 +76,10 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
+    hosts: ['api.deepseek.com'],
     // https://api-docs.deepseek.com/guides/thinking_mode
-    compat: { reasoningPassback: { field: 'reasoning_content', clientFields: ['thinking', 'reasoning', 'reasoning_effort'], disableWith: { thinking: { type: 'disabled' } } } },
+    // `pattern`: real 400 "is not a regex" on `^[^\\0]*$` via /v1/chat/completions (ROUT-703).
+    compat: { schemaDropKeywords: ['pattern'], reasoningPassback: { field: 'reasoning_content', clientFields: ['thinking', 'reasoning', 'reasoning_effort'], disableWith: { thinking: { type: 'disabled' } } } },
   },
 });
 
@@ -314,6 +321,15 @@ providerDescriptorRegistry.contribute({
 
 export function getProviderDescriptor(id: ProviderId): ProviderDescriptor | undefined {
   return providerDescriptorRegistry.get(id);
+}
+
+/** Compat profile for a model: its provider's, or for `custom` the one of the known host it points at. */
+export function getCompatProfile(provider: ProviderId, endpoint?: string): CompatProfile | undefined {
+  const own = getProviderDescriptor(provider)?.compat;
+  if (own || provider !== 'custom' || !endpoint) return own;
+  let host: string;
+  try { host = new URL(endpoint).hostname.toLowerCase(); } catch { return undefined; }
+  return providerDescriptorRegistry.ordered().find(d => d.hosts?.includes(host))?.compat;
 }
 
 export function isKnownProvider(id: ProviderId): boolean {
