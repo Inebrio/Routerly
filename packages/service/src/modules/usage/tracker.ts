@@ -1,8 +1,7 @@
 import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
-import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
-import { deferRecord } from './pending.js';
+import { appendTracked, deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -128,5 +127,5 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     deferRecord(params.traceId, record);
     return;
   }
-  await appendUsageRecord(record);
+  await appendTracked([record]);
 }

@@ -4,11 +4,12 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }))
 
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot, isAllowedForRoutingModel } from './budget.js'
 import { readConfig } from '../config/loader.js'
+import { deferRecord, resetPendingUsage } from '../usage/pending.js'
 import type { ModelConfig, RouterConfig, UsageRecord } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
 
-afterEach(() => { vi.clearAllMocks() })
+afterEach(() => { vi.clearAllMocks(); resetPendingUsage() })
 
 function makeModel(id: string, limits: any[] = []): ModelConfig {
   return {
@@ -649,3 +650,26 @@ describe('startOfPeriod – Sunday (day === 0) branch (line 19)', () => {
   })
 })
 
+
+describe('isAllowed with records not yet stored (ROUT-627)', () => {
+  it('counts a deferred record: sequential calls stop exactly at the limit', async () => {
+    mockReadConfig.mockResolvedValue([])
+    const model = makeModel('m')
+    const router = makeRouter('m', [{ metric: 'calls', windowType: 'period', period: 'daily', value: 3 }])
+    let ok = 0
+    for (let i = 0; i < 20; i++) {
+      if (!(await isAllowed(model, router))) break
+      ok++
+      deferRecord('t' + i, { ...makeRecord('m', 0), id: 'x' + i })
+    }
+    expect(ok).toBe(3)
+  })
+
+  it('does not count a record twice once it is also stored', async () => {
+    const rec = makeRecord('m', 0)
+    mockReadConfig.mockResolvedValue([rec])
+    deferRecord('t', rec)
+    const router = makeRouter('m', [{ metric: 'calls', windowType: 'period', period: 'daily', value: 2 }])
+    expect(await isAllowed(makeModel('m'), router)).toBe(true)
+  })
+})

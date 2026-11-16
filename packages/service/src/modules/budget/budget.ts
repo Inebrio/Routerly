@@ -1,5 +1,24 @@
 import type { Limit, LimitPeriod, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
-import { readUsageRecords } from '../usage/usageStore.js';
+import { readUsageRecords as readStoredUsage } from '../usage/usageStore.js';
+import { unwrittenRecords } from '../usage/pending.js';
+
+/**
+ * Stored usage plus the records of calls already answered but not yet stored, so a
+ * request right after a response counts it (limit exact for sequential traffic).
+ * Margin left: calls still in flight (no record yet) are not counted, so concurrent
+ * requests can overshoot a limit by up to the concurrency level; token and cost
+ * limits are also checked before the call's own usage is known.
+ */
+async function readUsageRecords(): Promise<UsageRecord[]> {
+  const stored = await readStoredUsage();
+  const extra = unwrittenRecords();
+  if (!extra.length) return stored;
+  // Already appended but not yet released: skip those, scanning only the recent tail.
+  const minTs = extra.reduce((m, r) => (r.timestamp < m ? r.timestamp : m), extra[0]!.timestamp);
+  const ids = new Set(extra.map(r => r.id));
+  for (let i = stored.length - 1; i >= 0 && stored[i]!.timestamp >= minTs; i--) ids.delete(stored[i]!.id);
+  return [...stored, ...extra.filter(r => ids.has(r.id))];
+}
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
