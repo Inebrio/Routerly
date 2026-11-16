@@ -25,6 +25,7 @@
       "routers": "Router",
       "experiments": "Experimente",
       "usage": "Nutzung",
+      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Einstellungen",
       "connectApp": "App verbinden",
@@ -420,7 +421,21 @@
       "encoding": "Kodierung",
       "frames": "Frames",
       "bytes": "Bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking"
+      "policiesFailed": "Policies failed and were left out of the ranking",
+      "rankingAlgorithm": "Ranking algorithm",
+      "orchestratorRecap": "ORCHESTRATOR RANKING"
+    },
+    "rankingAlgorithm": {
+      "title": "Ranking algorithm",
+      "hint": "How the policy results are turned into the order in which models are tried.",
+      "fromProfile": "from profile",
+      "options": {
+        "default": {
+          "label": "Default",
+          "description": "Weighted mean of the policy scores, best score first.",
+          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+        }
+      }
     }
   },
   "profile": {
@@ -432,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Benachrichtigungen",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Einstellungen"
     },
     "notifications": {
@@ -615,6 +631,54 @@
         "errors": {
           "createFailed": "Token konnte nicht erstellt werden",
           "copyFailed": "Kopieren fehlgeschlagen, Token bitte manuell auswählen und kopieren."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1203,7 +1267,7 @@
         "security": "Sicherheit",
         "token": "Token",
         "users": "Benutzer",
-        "logs": "Logs"
+        "logs": "Nutzung"
       },
       "backToRouters": "Zurück zu Router",
       "backToRoutersTitle": "Zurück zu Router",
@@ -1392,6 +1456,22 @@
         "addTarget": "Zielmodell hinzufügen",
         "passthroughLabel": "Durchleitung (unveränderte Weiterleitung)",
         "passthroughNotRemovable": "Der Durchleitungseintrag kann nicht entfernt werden"
+      },
+      "exceptions": {
+        "title": "Ausnahmen",
+        "description": "Eine Anfrage, deren Modellname zu einer Regel passt, wird an das gewählte Modell gesendet statt unverändert weitergeleitet. Die erste Übereinstimmung gilt. * ist ein Platzhalter. Gilt nur für Token-authentifizierte Anfragen.",
+        "empty": "Keine Ausnahmen: Jede Anfrage wird unverändert weitergeleitet.",
+        "noRealModels": "Fügen Sie diesem Router zuerst ein Modell hinzu: Ausnahmen können nur auf Modelle des Routers zeigen.",
+        "add": "Ausnahme hinzufügen",
+        "match": "Muster für den Modellnamen",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Zielmodell",
+        "remove": "Ausnahme entfernen",
+        "errors": {
+          "matchRequired": "Jede Ausnahme braucht ein Muster.",
+          "duplicateMatch": "Doppelte Übereinstimmung \"{{match}}\".",
+          "targetMissing": "Das Ziel der Ausnahme \"{{match}}\" ist kein Modell dieses Routers."
+        }
       }
     },
     "optimizer": {
@@ -1506,6 +1586,10 @@
         "perModelLimitsHint": "Überschreibt globale und Router-Level-Limits für Anfragen, die diesen Token verwenden.",
         "noTargetModels": "Füge zuerst Zielmodelle im Tab Routing hinzu.",
         "noOverride": "keine Überschreibung",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Keine Limits",
         "noLimitsSet": "Keine Limits gesetzt — übernimmt vom Parent. Unten ein Limit hinzufügen, um zu überschreiben.",
         "metric": "Metrik",
@@ -1828,7 +1912,8 @@
       "badges": {
         "configured": "Konfiguriert",
         "embedding": "Embedding",
-        "runsLocally": "Läuft lokal"
+        "runsLocally": "Läuft lokal",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Zurück",
@@ -1904,7 +1989,9 @@
         "title": "Fähigkeiten",
         "description": "Gib Typ und Fähigkeiten dieses Modells an.",
         "embeddingModel": "Embedding-Modell",
-        "embeddingModelHint": "Dieses Modell erzeugt Vektor-Embeddings (keine Chat-Completions)"
+        "embeddingModelHint": "Dieses Modell erzeugt Vektor-Embeddings (keine Chat-Completions)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Preise & Kontext",
@@ -1975,13 +2062,15 @@
         "input": "Eingabe $/1M",
         "output": "Ausgabe $/1M",
         "cache": "Cache $/1M",
-        "context": "Kontextgröße"
+        "context": "Kontextgröße",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonen",
         "edit": "Bearbeiten",
-        "remove": "Entfernen"
+        "remove": "Entfernen",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Zurück",
@@ -2037,6 +2126,15 @@
           "cooldown": "Abklingzeit {{time}}",
           "lockout": "Sperre {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2369,7 +2467,8 @@
         "outputTokens": "Ausgabe-Tokens",
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
-        "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis"
+        "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
+        "deleted": "deleted"
       },
       "showMoreModels": "{{count}} weiteres Modell anzeigen",
       "showMoreModels_other": "{{count}} weitere Modelle anzeigen",
@@ -2435,12 +2534,86 @@
         "piiRedacted": "PII geschwärzt",
         "sessionId": "Sitzungs-ID",
         "endUser": "Endbenutzer",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Weitergeleitet durch"
       },
       "errorMessage": "Fehlermeldung",
       "eventCount": "{{count}} Ereignis",
       "eventCount_other": "{{count}} Ereignisse",
-      "noTrace": "Keine Spur verfügbar. Spurdaten werden nur für neue Aufrufe erfasst."
+      "noTrace": "Keine Spur verfügbar. Spurdaten werden nur für neue Aufrufe erfasst.",
+      "routedByException": "Passthrough-Ausnahme"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -2737,6 +2910,13 @@
         "notFound": "Profil nicht gefunden.",
         "loadFailed": "Profil konnte nicht geladen werden",
         "saveFailed": "Profil konnte nicht gespeichert werden"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Höchste Bewertung (argmax)",
+        "weightedRandom": "Gewichtet zufällig",
+        "argmaxHint": "Wählt immer das Modell mit der höchsten Bewertung.",
+        "weightedRandomHint": "Wählt zufällig, gewichtet nach Bewertung: Modelle mit höherer Bewertung werden häufiger gewählt."
       }
     }
   },
@@ -2813,6 +2993,57 @@
       "modelDescription": "lässt Routerly wählen. Jede Modell-ID von der",
       "modelsLink": "Modelle",
       "worksToo": "Seite funktioniert ebenfalls."
+    }
+  },
+  "callConfig": {
+    "title": "Aufrufkonfiguration",
+    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
+    "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeite sie auf der Profilseite.",
+    "enable": "Aufrufkonfiguration aktivieren",
+    "disabled": "Die Aufrufkonfiguration ist aus. Anfragen werden mit den Parametern des Clients weitergeleitet.",
+    "fromProfile": "Aus dem Profil",
+    "tierColumn": "Komplexität",
+    "unset": "Nicht gesetzt",
+    "clientPolicy": "Wenn der Client es bereits setzt",
+    "keep": "Wert des Clients behalten",
+    "override": "Mit Router-Wert überschreiben",
+    "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
+    "highFromTokens": "Hoch ab (Eingabe-Tokens)",
+    "thresholdsHint": "Geschätzte Eingabe-Tokens unter der mittleren Schwelle gelten als niedrige Komplexität; ab der hohen Schwelle als hoch. Leer lassen für die Standardwerte (2000 und 16000).",
+    "hardCapWarning": "Maximale Ausgabe-Tokens sind eine harte Grenze: längere Antworten werden abgeschnitten (finish_reason `length` / stop_reason `max_tokens`). Bei Anthropic begrenzt sie auch das Thinking.",
+    "invalidMax": "Maximale Ausgabe-Tokens müssen eine ganze Zahl zwischen {{min}} und {{max}} sein.",
+    "invalidThresholds": "Die mittlere Schwelle muss unter der hohen liegen.",
+    "tier": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "setting": {
+      "effort": "Aufwand",
+      "maxOutputTokens": "Max. Ausgabe-Tokens",
+      "verbosity": "Ausführlichkeit"
+    },
+    "reason": {
+      "client_kept": "Wert des Clients behalten",
+      "unsupported": "vom Modell nicht unterstützt",
+      "invalid": "ungültiger Wert"
+    },
+    "trace": {
+      "title": "AUFRUFKONFIGURATION",
+      "tier": "Stufe",
+      "source": {
+        "router": "Router",
+        "profile": "Profil"
+      },
+      "inputTokens": "Eingabe-Tokens (gesch.)",
+      "tools": "Tools",
+      "messages": "Nachrichten",
+      "thresholds": "Schwellen",
+      "desired": "Konfiguriert",
+      "skipped": "übersprungen",
+      "none": "keine Einstellungen",
+      "yes": "ja",
+      "no": "nein"
     }
   }
 }
