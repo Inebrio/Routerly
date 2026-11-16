@@ -5,6 +5,7 @@ import { api, ApiError } from '../api.js';
 import { requireAccount } from '../store.js';
 import { INTEGRATIONS, acquireToken } from '../clients/index.js';
 import type { ClientIntegration } from '../clients/index.js';
+import { redactSecrets } from '../lib/redact.js';
 import { restoreBackup, listBackups } from '../lib/safe-file.js';
 import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from '@routerly/shared';
 import type { ClientMeta, RouterConfig, SupportState } from '@routerly/shared';
@@ -258,8 +259,7 @@ Examples:
         const target = { baseUrl: account.serverUrl, token, wireFormat: meta.wireFormat };
         const plan = await integration.plan(target);
         // Display-only copy: the real token is written to the file, never printed.
-        const masked = token.length > 0 ? `${token.slice(0, 6)}***` : token;
-        const hide = (text: string): string => (token.length > 0 ? text.split(token).join(masked) : text);
+        const hide = (text: string): string => redactSecrets(text, [token]);
         const shown = { ...plan, before: hide(plan.before), after: hide(plan.after) };
 
         if (!opts.json) {

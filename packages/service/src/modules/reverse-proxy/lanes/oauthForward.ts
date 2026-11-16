@@ -175,6 +175,12 @@ export interface UpstreamFailure { status: number; body: unknown; message: strin
 
 const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
 
+/** A fetch that rejected (DNS, refused, TLS): the same shape as an HTTP failure, so the loop can skip to the next candidate. */
+function networkFailure(err: unknown): UpstreamFailure {
+  const message = err instanceof Error ? err.message : 'upstream request failed';
+  return { status: 502, body: { type: 'error', error: { type: 'api_error', message } }, message };
+}
+
 async function drainFailure(upstream: Response): Promise<UpstreamFailure & { text: string }> {
   const text = await upstream.text().catch(() => '');
   let body: unknown = text;
@@ -223,15 +229,14 @@ export async function forwardAnthropicOAuth(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
+    const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
-    const message = err instanceof Error ? err.message : 'upstream request failed';
     reportHealth(model, routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, message);
-    const errorBody = { type: 'error', error: { type: 'api_error', message } };
-    if (deferFailure) return { status: 502, body: errorBody, message } satisfies UpstreamFailure;
-    return reply.code(502).send(errorBody);
+    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    if (deferFailure) return failure;
+    return reply.code(502).send(failure.body);
   }
 
   request.log.info(
@@ -351,15 +356,14 @@ export async function forwardAnthropicApiKey(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
+    const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
-    const message = err instanceof Error ? err.message : 'upstream request failed';
     reportHealth(model, routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, message);
-    const errorBody = { type: 'error', error: { type: 'api_error', message } };
-    if (deferFailure) return { status: 502, body: errorBody, message } satisfies UpstreamFailure;
-    return reply.code(502).send(errorBody);
+    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    if (deferFailure) return failure;
+    return reply.code(502).send(failure.body);
   }
 
   request.log.info(
