@@ -1305,7 +1305,7 @@ describe('AnthropicAdapter callSettings (ROUT-306)', () => {
     },
   )
 
-  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1'])(
+  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1', 'claude-3-5-sonnet-20241022', 'anthropic.claude-sonnet-4-5-20250929-v1:0'])(
     '%s keeps enabled thinking with budget_tokens',
     async (id) => {
       const p = await call({ max_tokens: 2000 }, makeModel({ id, capabilities: { thinking: true } }))
