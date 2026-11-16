@@ -25,10 +25,10 @@ function fakeReply() {
   return reply
 }
 
-function fakeRequest(permissions: string[], query: Record<string, string> = {}) {
+function fakeRequest(permissions: string[], query: Record<string, string> = {}, routerIds?: Set<string>) {
   const listeners: Record<string, Array<() => void>> = {}
   return {
-    dashUser: { permissions },
+    dashUser: { permissions, ...(routerIds ? { routerIds } : {}) },
     query,
     raw: {
       on: (event: string, fn: () => void) => { (listeners[event] ??= []).push(fn) },
@@ -45,9 +45,9 @@ const event = (over: Partial<TraceEvent> = {}): TraceEvent => ({
   ...over,
 })
 
-async function open(permissions: string[], query: Record<string, string> = {}) {
+async function open(permissions: string[], query: Record<string, string> = {}, routerIds?: Set<string>) {
   const events = new EventBus()
-  const req = fakeRequest(permissions, query)
+  const req = fakeRequest(permissions, query, routerIds)
   const reply = fakeReply()
   await makeTraceStreamHandler(events)(req, reply)
   return { events, req, reply }
@@ -87,6 +87,23 @@ describe('GET /api/traces/stream', () => {
       events.publish('trace/routing/routing/selected', event())
       expect(reply._written).toHaveLength(2)
     }
+  })
+
+  it('only forwards entries of the routers assigned to the caller (ROUT-596)', async () => {
+    const { events, reply } = await open(['report:read'], {}, new Set(['p1']))
+    events.publish('trace/routing/routing/selected', event({ routerId: 'research' }))
+    const { routerId: _unrouted, ...noRouter } = event()
+    events.publish('trace/routing/routing/selected', noRouter)
+    expect(reply._written).toHaveLength(1) // only ': open'
+    events.publish('trace/routing/routing/selected', event())
+    expect(reply._written).toHaveLength(2)
+  })
+
+  it('a caller without router assignment receives every router (ROUT-596)', async () => {
+    const { events, reply } = await open(['report:read'])
+    events.publish('trace/routing/routing/selected', event({ routerId: 'research' }))
+    events.publish('trace/routing/routing/selected', event())
+    expect(reply._written).toHaveLength(3)
   })
 
   it('stops writing once the caller disconnects', async () => {

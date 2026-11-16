@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -114,7 +114,7 @@ export async function scoreCandidates(
         return null;
       }
       // A decision model answers predefined questions and cannot serve chat.
-      if (model.capabilities?.decision === true) {
+      if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
         return null;
       }

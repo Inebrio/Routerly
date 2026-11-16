@@ -460,7 +460,12 @@
         }
       }
     },
-    "clear": "Wyczyść"
+    "clear": "Wyczyść",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
+    }
   },
   "profile": {
     "header": {
@@ -1508,8 +1513,16 @@
         "errors": {
           "matchRequired": "Każdy wyjątek wymaga wzorca.",
           "duplicateMatch": "Zduplikowane dopasowanie \"{{match}}\".",
-          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera."
-        }
+          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {

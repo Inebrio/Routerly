@@ -460,7 +460,12 @@
         }
       }
     },
-    "clear": "அழி"
+    "clear": "அழி",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
+    }
   },
   "profile": {
     "header": {
@@ -1508,8 +1513,16 @@
         "errors": {
           "matchRequired": "ஒவ்வொரு விதிவிலக்குக்கும் ஒரு வடிவம் தேவை.",
           "duplicateMatch": "மீண்டும் வரும் பொருத்தம் \"{{match}}\".",
-          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல."
-        }
+          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {

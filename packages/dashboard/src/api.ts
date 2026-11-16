@@ -112,12 +112,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string };
+export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
 
-function httpError(message: string, status: number, code?: string): ApiError {
+function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
   err.status = status;
   if (code) err.code = code;
+  if (fields) err.fields = fields;
   return err;
 }
 
@@ -142,10 +143,10 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // Some routes answer with a machine code plus a sentence (`label_taken` +
     // "Label ... is already used"); the sentence is the one worth showing.
     // /api/usage and others wrap it: { error: { message } }.
-    const body = data as { error?: string | { message?: string }; message?: string };
+    const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code);
+    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
 }
@@ -477,7 +478,7 @@ export const updateRouter = (id: string, data: {
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   callConfig?: CallConfig;
-  exceptions?: PassthroughException[];
+  exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });

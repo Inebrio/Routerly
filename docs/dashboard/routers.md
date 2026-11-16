@@ -126,16 +126,23 @@ for the full rule, including the fallback's forwarded-credential caveat.
 #### Exceptions
 
 Passthrough routers show an **Exceptions** card below the model list on the
-Routing tab. Each row is a **Model name pattern** (exact and case-sensitive,
-`*` matches any sequence, for example `gpt-4*`) and a **Target model** picked
-from the router's own real models. Rows are evaluated top to bottom and the
-first match wins. **Add exception** appends a row, the trash button removes
-one, and the rows are saved together with the models by the tab's normal save.
+Routing tab. Each row has a position ("Rule 2 of 4", plus whether the pattern
+is an exact name or a pattern), a **Model name pattern** (exact and
+case-sensitive, `*` matches any sequence, for example `gpt-4*`) and a
+**Target model** picked from the router's own real models (readable name, id
+as description). Rows are evaluated top to bottom and the first match wins, so
+the order matters: drag a row by its handle, or use the up and down buttons of
+each row (keyboard and screen readers). **Add exception** appends a row, the
+trash button removes one, and the rows are saved together with the models by
+the tab's normal save.
 
 Empty states: with no rows the card reads "No exceptions: every request is
 forwarded unchanged."; with no real model on the router it asks you to add a
-model first. Saving is refused when a pattern is empty, two rows share the
-same pattern, or a target is no longer a model of the router. Exceptions
+model first. Saving is refused, with the message under the offending field,
+when a pattern is empty, two rows share the same pattern, or a target is no
+longer a model of the router (the row is flagged and a new target must be
+chosen); errors returned by the service are shown on the same fields. Without
+the `router:write` permission the card is read-only and says why. Exceptions
 apply to token-authenticated requests only, never to `/passthrough/<slug>/*`.
 See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions).
 

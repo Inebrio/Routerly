@@ -139,3 +139,5 @@ From that filtered list, **+ Add Model** carries the filter into the form
 (`/dashboard/models/new?connection=<id>`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
+
+For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.

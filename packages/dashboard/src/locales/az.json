@@ -460,7 +460,12 @@
         }
       }
     },
-    "clear": "Təmizlə"
+    "clear": "Təmizlə",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
+    }
   },
   "profile": {
     "header": {
@@ -1508,8 +1513,16 @@
         "errors": {
           "matchRequired": "Hər istisna üçün nümunə lazımdır.",
           "duplicateMatch": "Təkrarlanan uyğunluq \"{{match}}\".",
-          "targetMissing": "\"{{match}}\" istisnasının hədəfi bu marşrutlaşdırıcının modeli deyil."
-        }
+          "targetMissing": "\"{{match}}\" istisnasının hədəfi bu marşrutlaşdırıcının modeli deyil.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {

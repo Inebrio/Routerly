@@ -460,7 +460,12 @@
         }
       }
     },
-    "clear": "Rensa"
+    "clear": "Rensa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
+    }
   },
   "profile": {
     "header": {
@@ -1508,8 +1513,16 @@
         "errors": {
           "matchRequired": "Varje undantag kräver ett mönster.",
           "duplicateMatch": "Dubblett av \"{{match}}\".",
-          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern."
-        }
+          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
