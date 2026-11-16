@@ -15454,6 +15454,13 @@ describe('model availability state (ROUT-437)', () => {
       expect(writtenInstances()![0]).toMatchObject({ contextWindow: 128000, capabilities: { vision: true } })
     })
 
+    it('refuses the unpin with 403 without model:write and keeps the stored values (ROUT-645)', async () => {
+      seed([{ ...pinned, cost: { inputPerMillion: 9, outputPerMillion: 15, cachePerMillion: 1 }, fieldOverrides: { cachePerMillion: true }, catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15 } }], { viewer: true })
+      const res = await put('openai/a', { fieldOverrides: {} })
+      expect(res.statusCode).toBe(403)
+      expect(writtenInstances()).toBeUndefined()
+    })
+
     it('removes a field the catalog does not carry when it is unpinned (ROUT-645)', async () => {
       seed([{ ...pinned, contextWindow: 1, capabilities: { vision: false },
         cost: { inputPerMillion: 9, outputPerMillion: 15, cachePerMillion: 1, cacheWritePerMillion: 2, pricingTiers: [{ metric: 'input_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }] },
