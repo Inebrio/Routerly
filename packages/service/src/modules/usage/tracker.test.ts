@@ -68,6 +68,14 @@ describe('trackUsage', () => {
     await trackUsage({ ...base, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
     expect(mockAppendUsageRecord.mock.calls[1]![0].cost).toBeNull()
+    expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBeUndefined()
+  })
+
+  it('flags records priced against a configured model, even one without prices (ROUT-292)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const model = { id: 'm-noprice', cost: {} } as never
+    await trackUsage({ routerId: 'proj-1', model, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBe(true)
   })
 
   it('calculates cached token cost correctly', async () => {

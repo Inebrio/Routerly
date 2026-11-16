@@ -2276,9 +2276,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Models the window still holds records for but the config no longer has (ROUT-292):
     // computed before the model filter so the dashboard filter keeps listing them.
     const configuredModelIds = new Set((await readConfig('instances')).map(i => i.id));
-    // Only records priced against a resolved model (priceInput set) name a real model id;
-    // passthrough records carry the client's own model string, which is never configured.
-    const deletedModelIds = [...new Set(filtered.filter(r => r.priceInput !== undefined).map(r => r.modelId))]
+    // Only records resolved against a configured model name a real model id (modelResolved, or
+    // priceInput on records from before that flag); passthrough and unresolved-model records
+    // carry the client's own model string, which is never configured.
+    const deletedModelIds = [...new Set(filtered.filter(r => r.modelResolved || r.priceInput !== undefined).map(r => r.modelId))]
       .filter(id => !configuredModelIds.has(id)).sort();
     const modelIdSet = csvSet(modelIds);
     if (modelIdSet) filtered = filtered.filter(r => modelIdSet.has(r.modelId));
