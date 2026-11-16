@@ -28,7 +28,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Service, API, CLI, data
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
 - Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
-- API errors — mixed shapes — the contract in `ARCHITECTURE.md`.
+- API errors — mixed shapes — the contract in `ARCHITECTURE.md`. `PUT /api/routers/:id/tokens/:tokenId` now uses it (`validationFailedBody` in `modules/api/schemas.ts`, ROUT-624); `POST /api/routers/:id/tokens` still returns zod `flatten()`.
 - Migrations — no backup before modifying.
 - i18n — some languages miss keys; constants in `shared` untranslated.
 

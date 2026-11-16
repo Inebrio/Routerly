@@ -1639,10 +1639,10 @@
         "noTargetModels": "ابتدا مدل‌های هدف را در زبانه مسیریابی اضافه کنید.",
         "noOverride": "بدون بازنویسی",
         "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: also the router limits, the tightest wins. Disable: no limits for this model.",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "بدون محدودیت",
         "noLimitsSet": "هیچ محدودیتی تنظیم نشده — از والد به ارث می‌برد. برای بازنویسی، محدودیتی در پایین اضافه کنید.",
         "metric": "معیار",
@@ -1690,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "خطا در ذخیره توکن"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

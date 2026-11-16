@@ -1639,10 +1639,10 @@
         "noTargetModels": "Добавете целеви модели в раздела Маршрутизиране първо.",
         "noOverride": "без заместване",
         "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: also the router limits, the tightest wins. Disable: no limits for this model.",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Без лимити",
         "noLimitsSet": "Няма зададени лимити — наследява от родителя. Добавете лимит по-долу, за да заместите.",
         "metric": "Метрика",
@@ -1690,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Грешка при запазване на токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

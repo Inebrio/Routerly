@@ -1639,10 +1639,10 @@
         "noTargetModels": "先在路由标签页添加目标模型。",
         "noOverride": "无覆盖",
         "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: also the router limits, the tightest wins. Disable: no limits for this model.",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "无限制",
         "noLimitsSet": "未设置限制 - 从父级继承。在下面添加限制以覆盖。",
         "metric": "指标",
@@ -1690,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "保存令牌出错"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

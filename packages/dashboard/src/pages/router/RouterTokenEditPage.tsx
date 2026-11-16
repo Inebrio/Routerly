@@ -8,6 +8,8 @@ import type { Model, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit } 
 import { useRouter } from './RouterLayout';
 import { LabelInput } from './RouterTokenTab';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
+import { useAuth } from '../../AuthContext';
 
 // ── Limit helpers ─────────────────────────────────────────────────────────────
 type LimitRow = {
@@ -133,6 +135,9 @@ type EditModel = {
 
 export function RouterTokenEditPage() {
   const { t } = useTranslation();
+  const { can } = useAuth();
+  // Same rule as RouterTokenTab and the PUT route: router:write or token:write.
+  const canWrite = can('token:write') || can('router:write');
   const { id: routerId, tokenId } = useParams<{ id: string; tokenId: string }>();
   const navigate = useNavigate();
   const { router, setRouter } = useRouter();
@@ -250,6 +255,9 @@ export function RouterTokenEditPage() {
 
         <form onSubmit={handleUpdate}>
           {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+          {!canWrite && <div className="notice-info" style={{ marginBottom: 16 }}>{t('routers.token.edit.readOnly')}</div>}
+
+          <ReadOnlyFieldset readOnly={!canWrite}>
 
           <div className="form-group">
             <label className="form-label">{t('routers.token.edit.token')}</label>
@@ -456,10 +464,14 @@ export function RouterTokenEditPage() {
             )}
           </div>
 
+          </ReadOnlyFieldset>
+
           <div style={{ display: 'flex', gap: 10, marginTop: 28 }}>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
-            </button>
+            {canWrite && (
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={loading}>
               {t('routers.token.create.cancel')}
             </button>

@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterTokenEditPage } from './RouterTokenEditPage';
 
+let mockCan = true;
+vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+
 vi.mock('../../api', () => ({
   updateRouterToken: vi.fn(),
   getModels: vi.fn(),
@@ -96,6 +99,7 @@ function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok
 }
 
 beforeEach(() => {
+  mockCan = true;
   mockGetModels.mockResolvedValue([mockModel]);
   mockUpdateRouterToken.mockResolvedValue({ ...mockToken, labels: ['staging'] });
 });
@@ -1489,5 +1493,15 @@ describe('RouterTokenEditPage — router.tokens undefined fallback (line 159)', 
     );
     // editingToken not found → returns null
     expect(container.firstChild).toBeNull();
+  });
+});
+
+describe('RouterTokenEditPage — read-only user', () => {
+  it('shows the reason, offers no Save and locks the limits controls', () => {
+    mockCan = false;
+    renderPage({ ...mockRouter, tokens: [{ ...mockToken, models: [{ modelId: 'openai/gpt-4o', limitsMode: 'extend' }] }] });
+    expect(screen.getByText(/You can view this token but not change it/)).toBeTruthy();
+    expect(screen.queryByText('Save Changes')).toBeNull();
+    expect(document.querySelector('fieldset')?.disabled).toBe(true);
   });
 });

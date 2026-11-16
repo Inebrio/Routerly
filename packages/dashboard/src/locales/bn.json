@@ -1639,10 +1639,10 @@
         "noTargetModels": "প্রথমে রাউটিং ট্যাবে লক্ষ্য মডেল যোগ করুন।",
         "noOverride": "কোন ওভারাইড নেই",
         "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: also the router limits, the tightest wins. Disable: no limits for this model.",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "কোন সীমা নেই",
         "noLimitsSet": "কোন সীমা সেট করা হয়নি — প্যারেন্ট থেকে উত্তরাধিকার করা। নীচে একটি সীমা যোগ করুন ওভারাইড করতে।",
         "metric": "মেট্রিক",
@@ -1690,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "টোকেন সংরক্ষণ করতে ত্রুটি"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {

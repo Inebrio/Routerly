@@ -5307,6 +5307,7 @@ describe('PUT /api/routers/:id/tokens/:tokenId', () => {
     expect(ok.statusCode).toBe(200)
     expect(JSON.parse(ok.body).models[0].limitsMode).toBe('disable')
     expect(bad.statusCode).toBe(400)
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'validation_failed', message: 'Invalid token', fields: [{ path: 'models[0].limitsMode' }] })
   })
 
   it('rejects a malformed limit and stores replace implicitly', async () => {
