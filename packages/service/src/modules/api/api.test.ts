@@ -15453,6 +15453,20 @@ describe('model availability state (ROUT-437)', () => {
       await put('openai/a', { fieldOverrides: {} })
       expect(writtenInstances()![0]).toMatchObject({ contextWindow: 128000, capabilities: { vision: true } })
     })
+
+    it('removes a field the catalog does not carry when it is unpinned (ROUT-645)', async () => {
+      seed([{ ...pinned, contextWindow: 1, capabilities: { vision: false },
+        cost: { inputPerMillion: 9, outputPerMillion: 15, cachePerMillion: 1, cacheWritePerMillion: 2, pricingTiers: [{ metric: 'input_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }] },
+        fieldOverrides: { cachePerMillion: true, cacheWritePerMillion: true, pricingTiers: true, contextWindow: true, capabilities: true },
+        catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15 } }])
+      await put('openai/a', { fieldOverrides: {} })
+      const saved = writtenInstances()![0]
+      expect(saved.cost.cachePerMillion).toBeUndefined()
+      expect(saved.cost.cacheWritePerMillion).toBeUndefined()
+      expect(saved.cost.pricingTiers).toBeUndefined()
+      expect(saved.capabilities).toBeUndefined()
+      expect(saved.contextWindow).toBe(0)
+    })
   })
 
   describe('DELETE /api/models/:id', () => {
