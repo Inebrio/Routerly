@@ -203,6 +203,14 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
+### `routerly connections models`
+
+```
+routerly connections models <idOrLabel> [--json]
+```
+
+List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
+
 ### `routerly connections show`
 
 ```

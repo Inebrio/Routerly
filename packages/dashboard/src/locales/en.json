@@ -2099,7 +2099,14 @@
         "upstreamModelDesc": "The model identifier sent to the upstream API endpoint.",
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
-        "customModelPlaceholder": "e.g. my-fine-tuned-model"
+        "customModelPlaceholder": "e.g. my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "Connection details",

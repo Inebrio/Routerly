@@ -55,3 +55,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
+
+## Added by ROUT-547 (OmniRoute as upstream, 16/11/2026)
+- Model form, custom provider in «Custom» mode (inline endpoint and key) — no model list: the upstream models are listed only for a saved connection (`GET /api/connections/:id/models`) — list from the typed endpoint and key without saving first, or steer the user to a saved connection. Status: open.
+- Virtual upstream models (OmniRoute aliases `auto`, `auto/best-coding`) — registered with price 0, indistinguishable from a free model; same root as «unknown costs reported as 0» — unknown price as its own state (ROUT-510). Status: open.

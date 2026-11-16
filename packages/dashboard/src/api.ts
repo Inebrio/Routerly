@@ -1134,6 +1134,9 @@ export interface Connection {
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
+/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
+export const getConnectionModels = (id: string) =>
+  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;

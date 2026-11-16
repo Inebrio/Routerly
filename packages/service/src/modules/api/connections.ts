@@ -292,6 +292,45 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(connections.map(redactConnection));
   });
 
+  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
+  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    if (!connection.endpoint) {
+      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
+    }
+    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
+    let res: Response;
+    try {
+      res = await fetch(`${connection.endpoint.replace(/\/+$/, '')}/models`, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (err) {
+      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
+      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${connection.endpoint}: ${err instanceof Error ? err.message : String(err)}` });
+    }
+    if (res.status === 401 || res.status === 403) {
+      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
+    }
+    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
+    if (!body || !Array.isArray(body.data)) {
+      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
+    }
+    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
+      .map(i => i.upstreamModelId ?? ''));
+    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
+      .filter(m => typeof m.id === 'string' && m.id !== '')
+      .map(m => ({
+        id: m.id as string,
+        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
+        configured: registered.has(m.id as string),
+      }));
+    return reply.send({ models, source: 'upstream' });
+  });
+
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
