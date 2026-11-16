@@ -163,6 +163,8 @@ describe('GET /api/timeline', () => {
     setupData(fallbackUsage(), act)
     const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
     expect(await ids('routerId=p2')).toEqual(['solo'])
+    expect(await ids('routerIds=p2')).toEqual(['solo'])
+    expect((await ids('routerIds=p1,p2')).sort()).toEqual(['p1', 'solo', 'tr1'])
     expect(await ids('tokenId=tk1')).toEqual(['p1', 'tr1'])
     expect(await ids('kind=routing')).toEqual(['tr1'])
     expect(await ids('kind=proxy')).toEqual(['p1'])

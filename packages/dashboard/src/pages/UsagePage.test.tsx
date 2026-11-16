@@ -9,6 +9,7 @@ vi.mock('../api', () => ({
   getUsage: vi.fn(),
   getRouters: vi.fn(),
   getModels: vi.fn(),
+  getTimeline: vi.fn(),
 }));
 
 let mockCan = true;
@@ -31,7 +32,7 @@ vi.mock('../components/DateRangePicker', () => ({
 vi.mock('../components/MultiSelect', () => ({
   MultiSelect: () => <div data-testid="multi-select" />,
 }));
-import { getUsage, getRouters, getModels } from '../api';
+import { getUsage, getRouters, getModels, getTimeline } from '../api';
 
 // useFilterState mock must be after imports so hoisting works
 vi.mock('../hooks/useFilterState', async () => {
@@ -66,9 +67,9 @@ function makeStats(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(entry = '/dashboard/usage') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <UsagePage />
     </MemoryRouter>
   );
@@ -432,8 +433,8 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
       },
     });
     renderPage();
-    await waitFor(() => screen.getByText('Calls'));
-    const callsHeader = screen.getByText('Calls');
+    await waitFor(() => screen.getAllByText('Calls'));
+    const callsHeader = screen.getAllByText('Calls').find(el => el.getAttribute('role') !== 'tab')!;
     await userEvent.click(callsHeader); // asc: few first
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     expect(rows[0]?.textContent).toContain('few-calls');
@@ -1875,5 +1876,43 @@ describe('UsagePage — savings (T209)', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
     expect(screen.queryByText('What routing saved')).toBeNull();
+  });
+});
+
+describe('UsagePage — Timeline tab (ROUT-778)', () => {
+  const emptyTimeline = { groups: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } };
+  beforeEach(() => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats() as never);
+    vi.mocked(getTimeline).mockReset();
+    vi.mocked(getUsage).mockClear();
+    vi.mocked(getTimeline).mockResolvedValue(emptyTimeline as never);
+  });
+
+  it('opens on Calls and switches to Timeline with ?tab=timeline, sharing the filters', async () => {
+    renderPage();
+    await waitFor(() => screen.getByRole('tab', { name: 'Calls' }));
+    expect(getTimeline).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Timeline' }));
+    await waitFor(() => expect(getTimeline).toHaveBeenCalled());
+    expect(screen.getByRole('tab', { name: 'Timeline' }).getAttribute('aria-selected')).toBe('true');
+    // Timeline outcome has five values, the Calls status four.
+    expect(screen.getByRole('button', { name: 'Timeout' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Budget exceeded' })).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Session ID'), 's9');
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ sessionId: 's9' }));
+  });
+
+  it('opens straight on the Timeline from the URL and stops polling usage', async () => {
+    renderPage('/dashboard/usage?tab=timeline');
+    await waitFor(() => expect(getTimeline).toHaveBeenCalled());
+    expect(getUsage).not.toHaveBeenCalled();
+    expect(screen.queryByText('Model')).toBeNull();
+  });
+
+  it('shows no tabs without report:read', async () => {
+    mockCan = false;
+    renderPage('/dashboard/usage?tab=timeline');
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(getTimeline).not.toHaveBeenCalled();
   });
 });

@@ -15,7 +15,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Router Compactor tab — policies reordered with arrows; fake "no summary model" option; policy names and descriptions untranslated (defined in `shared`); technical class shown with fixed colors; raw checkboxes; hidden instead of disabled on a new router; no fallback for the summary model on any surface (shared, service, CLI) — one ordered, shared list; translated text; disabled tab.
 - Security rules — fallback models in an unordered multi-select; rules cannot be reordered — ordered shared list.
 - Model form › Capabilities — native unstyled selects; raw key as label; seven dropdowns for a three-state value; raw JSON default; no write-permission handling — three-state control, translated labels, effective value and source, read-only for read-only users.
-- Usage, Timeline and router Logs — three views of the same calls with different permissions — one source of truth.
+- Usage and router Logs — two views of the same calls with different permissions — one source of truth. (Timeline merged into Usage as a tab, ROUT-778; the Timeline tab still has its own `fmtCost`, the shared cost formatter is open.)
 - Profiles — built-in "none" entries although absence is possible; other fake "none" options in optimizer, call config, checkpoints, test page — clearable controls.
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.
@@ -52,3 +52,4 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
+- ROUT-778 — the two new Usage tab labels (`usage.page.tabs.calls|timeline`) are English text in every locale except `en` and `it`. The Usage tabs use the query-string mechanism of Models (`?tab=`), the recorded debt of Tabs above, not nested routes. The CLI `report timeline --router` takes one router while the API and the dashboard take a list. Status: open.

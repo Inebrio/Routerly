@@ -656,8 +656,8 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
 export interface TimelineFilters {
   from?: string;
   to?: string;
-  routerId?: string;
-  tokenId?: string;
+  routerIds?: string[];
+  tokenIds?: string[];
   sessionId?: string;
   endUserId?: string;
   kind?: string;
@@ -676,8 +676,8 @@ export interface TimelineResponse {
 export const getTimeline = (f: TimelineFilters = {}) => {
   const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
   for (const [k, v] of Object.entries(f)) {
-    if (v == null || v === '' || v === 'all') continue;
-    params.set(k, String(v));
+    if (v == null || v === '' || v === 'all' || (Array.isArray(v) && v.length === 0)) continue;
+    params.set(k, Array.isArray(v) ? v.join(',') : String(v));
   }
   return request<TimelineResponse>(`/timeline?${params.toString()}`);
 };

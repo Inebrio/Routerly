@@ -125,6 +125,10 @@ back. Sorting a collapsed table changes which ten are on screen.
 The standalone Leaderboard page has been merged into this page. `/dashboard/leaderboard` redirects to `/dashboard/usage`.
 :::
 
+:::note Timeline lives here too
+The standalone Timeline page was merged into the [Timeline tab](#timeline). `/dashboard/timeline` redirects to it.
+:::
+
 ---
 
 ## Usage Table
@@ -279,6 +283,36 @@ To change the refresh interval, click any option in the interval selector direct
 | 5 min | Refresh every 5 minutes |
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
+
+---
+
+---
+
+## Timeline
+
+The **Timeline** tab of Usage (`/dashboard/usage?tab=timeline`) shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It needs the same `report:read` permission as Usage; without it the tabs are not shown. The old `/dashboard/timeline` address redirects here.
+
+
+### Timeline filters
+
+The Period, Router, Token, Session ID and End user filters are the ones of the Calls tab and keep their value when you switch tab. Model, Caller, Type and Tag do not apply to requests and are hidden on this tab.
+
+| Filter | Meaning |
+|--------|---------|
+| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four) |
+| **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
+| **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
+
+The cards above the list show the requests, events and cost for every matching request, not only the current page.
+
+
+### Reading the list
+
+Newest request first, 25 per page. Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
+
+A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
+
+Totals count successful calls only, like [Usage](usage.md), so the two pages agree for the same filters. API: [Timeline](../api/management.md#timeline).
 
 ---
 

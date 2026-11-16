@@ -2628,9 +2628,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const { period = 'monthly', from, to, routerId, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
+    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
     if (kind && kind !== 'all' && !(TIMELINE_EVENT_KINDS as readonly string[]).includes(kind)) {
       return reply.status(400).send({ error: `Invalid kind. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}` });
     }
@@ -2642,10 +2642,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { since, until } = periodWindow(period, from, to);
     const tokenIdSet = csvSet([tokenId, tokenIds].filter(Boolean).join(','));
+    const routerIdSet = csvSet([routerId, routerIds].filter(Boolean).join(','));
     const inWindow = (ts: string) => { const t = new Date(ts); return t >= since && t <= until; };
     const matches = (r: { timestamp: string; routerId?: string | undefined; tokenId?: string | undefined }) =>
       inWindow(r.timestamp) &&
-      (!routerId || r.routerId === routerId) &&
+      (!routerIdSet || (r.routerId !== undefined && routerIdSet.has(r.routerId))) &&
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const usage = (await scopedUsage(req)).filter(r =>

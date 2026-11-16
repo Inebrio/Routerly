@@ -1,12 +1,14 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
-import { CALL_TYPES, REQUEST_TYPES, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
+import { SearchableSelect } from '../components/SearchableSelect';
+import { TimelineTab } from '../components/TimelineTab';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
@@ -69,6 +71,9 @@ const numTd: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'ta
 const THIS_MONTH = PRESETS.find(p => p.label === 'This month');
 const ALL_TIME: DateRange = { from: '', to: '', label: 'All time' };
 
+/** Outcomes of the Timeline tab: five, against the four of the Calls tab. */
+const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'] as const;
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export function UsagePage() {
@@ -76,6 +81,10 @@ export function UsagePage() {
   const providerLabel = useProviderLabels();
   const { can } = useAuth();
   const canReport = can('report:read');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isTimeline = searchParams.get('tab') === 'timeline' && canReport;
+  const setTab = (tab: 'calls' | 'timeline') => setSearchParams(tab === 'timeline' ? { tab: 'timeline' } : {}, { replace: true });
+  const [timelineRefresh, setTimelineRefresh] = useState(0);
   const [stats, setStats]               = useState<UsageStats | null>(null);
   const [routers, setRouters]         = useState<Router[]>([]);
   const [allModels, setAllModels]       = useState<Model[]>([]);
@@ -92,6 +101,8 @@ export function UsagePage() {
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
   const [endUserId, setEndUserId]     = useFilterState<string>({ key: 'usage-filters-endUserId', defaultValue: '' });
   const [tagFilter, setTagFilter]     = useFilterState<string>({ key: 'usage-filters-tag', defaultValue: '' });
+  const [timelineKind, setTimelineKind] = useFilterState<string>({ key: 'usage-filters-timelineKind', defaultValue: 'all' });
+  const [timelineOutcome, setTimelineOutcome] = useFilterState<string>({ key: 'usage-filters-timelineOutcome', defaultValue: 'all' });
   // The savings layer rides a fetch of its own: the counterfactual is expensive
   // and the record table polls every 2s, so it follows the filters and nothing
   // else (T209).
@@ -204,24 +215,26 @@ export function UsagePage() {
   }, [dateRange, page, pageSize, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
 
   const handleRefreshNow = useCallback(() => {
+    if (isTimeline) { setTimelineRefresh(n => n + 1); return; }
     setRefreshing(true);
     fetchStats().finally(() => setRefreshing(false));
-  }, [fetchStats]);
+  }, [fetchStats, isTimeline]);
 
   useEffect(() => {
+    if (isTimeline) return;
     setLoading(true);
     fetchStats().finally(() => setLoading(false));
     if (pollInterval === 0) return;
     const id = setInterval(fetchStats, pollInterval);
     return () => clearInterval(id);
-  }, [fetchStats, pollInterval]);
+  }, [fetchStats, pollInterval, isTimeline]);
 
   useEffect(() => { setPage(1); }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
 
   // Savings over the same window and the same filters, one page of records asked
   // for because only the aggregates are read here (T209).
   useEffect(() => {
-    if (!canReport) return;
+    if (!canReport || isTimeline) return;
     let from = dateRange.from || undefined;
     let to = dateRange.to || undefined;
     const recentPreset = RECENT_PRESETS.find(p => p.label === dateRange.label);
@@ -246,7 +259,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter, isTimeline]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -303,7 +316,11 @@ export function UsagePage() {
   const displayRecords = stats?.records ?? [];
 
   const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || outcomeFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
-  const hasReset = hasActiveFilters;
+  const hasReset = isTimeline
+    ? routerIds.length > 0 || tokenIds.length > 0 || sessionId !== '' || endUserId !== '' || timelineKind !== 'all' || timelineOutcome !== 'all'
+    : hasActiveFilters;
+  const timelineKindOptions = useMemo(() => [{ value: 'all', label: t('timeline.filters.allKinds') }, ...TIMELINE_EVENT_KINDS.map(k => ({ value: k, label: t(`timeline.kinds.${k}`) }))], [t]);
+  const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
   function handleModelSort(key: ModelSortKey) {
     if (key === modelSortKey) setModelSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -393,18 +410,28 @@ export function UsagePage() {
     });
   }, [rankedRows, modelSortKey, modelSortDir]);
 
+  const tabStyle = (k: 'calls' | 'timeline'): React.CSSProperties => {
+    const active = (k === 'timeline') === isTimeline;
+    return {
+      padding: '0 4px 12px', fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
+      color: active ? 'var(--primary)' : 'var(--text-secondary)',
+      borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent',
+      transition: 'color 0.15s', marginBottom: -1,
+    };
+  };
+
   if (!canReport) {
     return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('overview.noPermission')}</div>;
   }
 
   return (
     <>
-      <div className="page-header">
+      <div className="page-header" style={{ paddingBottom: 0 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {t('usage.page.title')}
-              {liveMode && (
+              {liveMode && !isTimeline && (
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: 5,
                   fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.04em',
@@ -432,7 +459,7 @@ export function UsagePage() {
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, paddingTop: 4 }}>
-            {POLL_OPTIONS.map(o => (
+            {!isTimeline && POLL_OPTIONS.map(o => (
               <button
                 key={o.value}
                 className={`btn btn-sm ${!liveMode && pollInterval === o.value ? 'btn-primary' : 'btn-secondary'}`}
@@ -441,7 +468,7 @@ export function UsagePage() {
                 {o.label}
               </button>
             ))}
-            <button
+            {!isTimeline && <button
               className={`btn btn-sm ${liveMode ? 'btn-primary' : 'btn-secondary'}`}
               onClick={handleToggleLive}
               style={{
@@ -451,18 +478,25 @@ export function UsagePage() {
               title={liveMode ? t('usage.page.liveButtonTitle.disable') : t('usage.page.liveButtonTitle.enable')}
             >
               {t('usage.page.liveButton')}
-            </button>
+            </button>}
             <button
               className="btn btn-sm btn-secondary"
               onClick={handleRefreshNow}
-              disabled={refreshing}
+              disabled={!isTimeline && refreshing}
               title={t('usage.page.refreshNowTitle')}
               style={{ marginLeft: 4 }}
             >
-              {refreshing ? '…' : t('usage.page.refreshNow')}
+              {!isTimeline && refreshing ? '…' : t('usage.page.refreshNow')}
             </button>
           </div>
         </div>
+        {canReport && (
+          <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+            {(['calls', 'timeline'] as const).map(k => (
+              <button key={k} role="tab" aria-selected={(k === 'timeline') === isTimeline} style={tabStyle(k)} onClick={() => setTab(k)}>{t(`usage.page.tabs.${k}`)}</button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="page-body" style={{ paddingTop: 24 }}>
         {/* Filters */}
@@ -484,6 +518,7 @@ export function UsagePage() {
               />
             </div>
 
+{!isTimeline && (<>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 200 }}>
               <FilterLabel>{t('usage.page.filters.model')}</FilterLabel>
               <MultiSelect
@@ -493,6 +528,8 @@ export function UsagePage() {
                 placeholder={t('usage.page.filters.allModels')}
               />
             </div>
+
+</>)}
 
             {(tokenOptions.length > 1 || tokenIds.length > 0) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 200 }}>
@@ -506,6 +543,7 @@ export function UsagePage() {
               </div>
             )}
 
+{!isTimeline && (<>
             {(callerOptions.length > 1 || callTypeFilter !== 'all') && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <FilterLabel>{t('usage.page.filters.caller')}</FilterLabel>
@@ -536,17 +574,33 @@ export function UsagePage() {
               </div>
             )}
 
+</>)}
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               <FilterLabel>{t('usage.page.filters.status')}</FilterLabel>
-              <div style={{ display: 'flex', gap: 4 }}>
-                {(['all', 'success', 'blocked', 'error'] as const).map(f => (
-                  <button key={f} className={`btn btn-sm ${outcomeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => setOutcomeFilter(f)}>
-                    {f === 'all' ? t('usage.page.filters.all') : f === 'success' ? t('usage.page.filters.success') : f === 'blocked' ? t('usage.page.filters.blocked') : t('usage.page.filters.error')}
-                  </button>
-                ))}
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {isTimeline
+                  ? (['all', ...TIMELINE_OUTCOMES] as const).map(f => (
+                    <button key={f} className={`btn btn-sm ${timelineOutcome === f ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setTimelineOutcome(f)}>
+                      {f === 'all' ? t('usage.page.filters.all') : t(`timeline.outcomes.${f}`)}
+                    </button>
+                  ))
+                  : (['all', 'success', 'blocked', 'error'] as const).map(f => (
+                    <button key={f} className={`btn btn-sm ${outcomeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setOutcomeFilter(f)}>
+                      {f === 'all' ? t('usage.page.filters.all') : f === 'success' ? t('usage.page.filters.success') : f === 'blocked' ? t('usage.page.filters.blocked') : t('usage.page.filters.error')}
+                    </button>
+                  ))}
               </div>
             </div>
+
+            {isTimeline && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 150 }}>
+                <FilterLabel>{t('timeline.filters.kind')}</FilterLabel>
+                <SearchableSelect options={timelineKindOptions} value={timelineKind} onChange={setTimelineKind} ariaLabel={t('timeline.filters.kind')} />
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 160 }}>
               <FilterLabel>{t('usage.page.filters.sessionId')}</FilterLabel>
@@ -560,17 +614,23 @@ export function UsagePage() {
                 placeholder={t('usage.page.filters.endUserPlaceholder')} aria-label={t('usage.page.filters.endUser')} />
             </div>
 
+            {!isTimeline && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 160 }}>
               <FilterLabel>{t('usage.page.filters.tag')}</FilterLabel>
               <input className="form-input" value={tagFilter} onChange={e => setTagFilter(e.target.value)}
                 placeholder={t('usage.page.filters.tagPlaceholder')} aria-label={t('usage.page.filters.tag')} />
             </div>
+            )}
 
             {hasReset && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <FilterLabel>&nbsp;</FilterLabel>
                 <button className="btn btn-sm btn-secondary"
-                  onClick={() => { setRouterIds([]); setModelIds([]); setTokenIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setOutcomeFilter('all'); setSessionId(''); setEndUserId(''); setTagFilter(''); }}>
+                  onClick={() => {
+                    setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
+                    if (isTimeline) { setTimelineKind('all'); setTimelineOutcome('all'); return; }
+                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setOutcomeFilter('all'); setTagFilter('');
+                  }}>
                   {t('usage.page.filters.resetFilters')}
                 </button>
               </div>
@@ -578,7 +638,10 @@ export function UsagePage() {
           </div>
         </div>
 
-        {loading ? (
+        {isTimeline ? (
+          <TimelineTab dateRange={dateRange} routerIds={routerIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
+            kind={timelineKind} outcome={timelineOutcome} routerNames={routerNames} refreshKey={timelineRefresh} />
+        ) : loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : fetchError ? (
           <div className="empty-state" style={{ color: 'var(--danger)' }}>

@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+
+- The Timeline is now the second tab of Usage (`/dashboard/usage?tab=timeline`) and shares its Period, Router, Token, Session ID and End user filters; the separate Timeline page and sidebar entry are gone and `/dashboard/timeline` redirects to the tab. Stored `timeline-filters-*` values are dropped. `GET /api/timeline` also accepts `routerIds` (comma-separated), like `/api/usage` (ROUT-778).
+
 ### Fixed
 
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
