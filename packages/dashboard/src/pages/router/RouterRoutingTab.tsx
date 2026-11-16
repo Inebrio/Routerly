@@ -7,6 +7,7 @@ import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type 
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
@@ -402,9 +403,9 @@ export function RouterRoutingTab() {
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
                 {t('routers.routing.form.profileHint')}
               </p>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
-                {t('common.rankingAlgorithm.title')}: {t(`common.rankingAlgorithm.options.${profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM}.label`)} ({t('common.rankingAlgorithm.fromProfile')})
-              </p>
+              <div style={{ marginTop: 16 }}>
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              </div>
               <ul data-testid="profile-policies" style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 {effectivePolicies.map((p, i) => (
                   <li key={`${p.type}-${i}`}>
@@ -428,14 +429,12 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
                 availableModels={availableModels}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES } : {})}
-                rankingAlgorithm={rankingAlgorithm}
-                onRankingAlgorithmChange={setRankingAlgorithm}
-                rankingAlgorithmContext={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'}
+                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
