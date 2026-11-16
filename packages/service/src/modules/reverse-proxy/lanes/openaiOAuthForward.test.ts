@@ -527,6 +527,32 @@ describe('forwardOpenAIOAuthSSE', () => {
     expect(sentBody.tool_choice).toEqual({ type: 'function', name: 'get_weather' })
   })
 
+  it('removes `pattern` from tool schemas at any depth, keeps an argument named pattern (ROUT-703)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
+
+    const raw = makeRaw()
+    const parameters = {
+      type: 'object',
+      properties: {
+        path: { type: 'string', pattern: '^[^\\0]*$' },
+        pattern: { type: 'string' },
+        files: { type: 'array', items: { type: 'string', pattern: '^[^\\0]*$' } },
+        target: { oneOf: [{ type: 'string', pattern: 'x' }, { type: 'null' }] },
+      },
+    }
+    const tools = [{ type: 'function', function: { name: 'Artifact', parameters } }]
+    await forwardOpenAIOAuthSSE(raw as any, { messages: [], tools }, oauthModel, makeLog(), 'trace-pattern', 'proj-1')
+
+    const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
+    const sent = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string).tools[0].parameters
+    expect(sent.properties.path).toEqual({ type: 'string' })
+    expect(sent.properties.pattern).toEqual({ type: 'string' })
+    expect(sent.properties.files.items).toEqual({ type: 'string' })
+    expect(sent.properties.target.oneOf[0]).toEqual({ type: 'string' })
+    expect(JSON.stringify(parameters)).toContain('"pattern":"^') // input not mutated
+  })
+
   it('streams function calls back as OpenAI tool_call deltas', async () => {
     const upstreamSSE = [
       'event: response.output_item.added',

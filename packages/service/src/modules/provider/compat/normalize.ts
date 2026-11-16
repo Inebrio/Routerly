@@ -1,5 +1,5 @@
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
-import { getProviderDescriptor, type CompatProfile } from '../descriptor.js';
+import { getCompatProfile, type CompatProfile } from '../descriptor.js';
 
 /** Maps whose keys are user-chosen names, not schema keywords. */
 const NAME_MAPS = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas']);
@@ -70,5 +70,5 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
 /** Normalizes for the provider of `model`. Unknown provider → verbatim. */
 export function normalizeForModel(request: ChatCompletionRequest, model: ModelConfig): ChatCompletionRequest {
   const upstream = model.upstreamModelId ?? model.id.split('/').slice(1).join('/');
-  return normalizeRequest(request, getProviderDescriptor(model.provider)?.compat, upstream || model.id);
+  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint), upstream || model.id);
 }
