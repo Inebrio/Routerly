@@ -372,6 +372,7 @@
       "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
+      "capturedText": "Captured text",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -452,6 +453,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +461,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Clear",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -738,6 +746,8 @@
         "noLimit": "No limit",
         "maxAgeDays": "Max age (days)",
         "maxSizeMb": "Max size (MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit."
       },
       "internationalization": {
@@ -858,7 +868,9 @@
         "optimizersRead": "Optimizers – Read",
         "optimizersManage": "Optimizers – Manage",
         "experimentsRead": "Experiments – Read",
-        "experimentsManage": "Experiments – Manage"
+        "experimentsManage": "Experiments – Manage",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "For this channel type, targets do not change delivery (the endpoint is fixed). They filter which events are logged in the audit trail per recipient.",
@@ -1417,7 +1429,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. Does not limit total response duration. Set it to 0 to wait as long as the provider takes.",
         "traceContent": "Trace content",
-        "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible to anyone who can read reports.",
+        "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible only to users with the trace:read permission.",
         "capturePromptsAndAnswers": "Capture prompts and answers",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1486,7 +1498,7 @@
       },
       "exceptions": {
         "title": "Exceptions",
-        "description": "A request whose model name matches a rule is sent to the chosen model instead of being forwarded unchanged. First match wins. Use * as a wildcard. Applies to token-authenticated requests only.",
+        "description": "A request whose model name matches a rule is answered by the chosen model of this router, with the router's own credentials. Anything else is forwarded unchanged. Rules are checked in order and the first match wins. Applies to token-authenticated requests only.",
         "empty": "No exceptions: every request is forwarded unchanged.",
         "noRealModels": "Add a model to this router first: exceptions can only target the router's own models.",
         "add": "Add exception",
@@ -1497,8 +1509,16 @@
         "errors": {
           "matchRequired": "Every exception needs a match pattern.",
           "duplicateMatch": "Duplicate match \"{{match}}\".",
-          "targetMissing": "The target of exception \"{{match}}\" is not a model of this router."
-        }
+          "targetMissing": "The target of exception \"{{match}}\" is not a model of this router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1610,13 +1630,14 @@
         "token": "Token",
         "labels": "Labels",
         "perModelLimits": "Per-model limits",
-        "perModelLimitsHint": "Override global and router-level limits for requests using this token.",
+        "perModelLimitsHint": "Limits for requests using this token. By default they replace the model and router limits; use Limits mode to stack on them or lift them.",
         "noTargetModels": "Add target models in the Routing tab first.",
         "noOverride": "no override",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "No limits",
         "noLimitsSet": "No limits set — inheriting from parent. Add a limit below to override.",
         "metric": "Metric",
@@ -1664,7 +1685,8 @@
         },
         "errors": {
           "saveFailed": "Error saving token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2069,7 +2091,14 @@
         "upstreamModelDesc": "The model identifier sent to the upstream API endpoint.",
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
-        "customModelPlaceholder": "e.g. my-fine-tuned-model"
+        "customModelPlaceholder": "e.g. my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "Connection details",
@@ -2104,7 +2133,9 @@
         "contextWindow": "Context Window",
         "contextWindowHint": "(tokens, optional)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -2623,7 +2654,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -2996,7 +3028,9 @@
       "optimizersRead": "Optimizers – Read",
       "optimizersManage": "Optimizers – Manage",
       "experimentsRead": "Experiments – Read",
-      "experimentsManage": "Experiments – Manage"
+      "experimentsManage": "Experiments – Manage",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "Failed to load roles",
@@ -3066,6 +3100,11 @@
         "weightedRandom": "Weighted random",
         "argmaxHint": "Always picks the model with the highest score.",
         "weightedRandomHint": "Picks randomly, weighted by score: higher-scoring models are chosen more often."
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3171,16 +3210,12 @@
     "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
     "fromProfile": "From profile",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
+    "unset": "Not set",
+    "clientPolicy": "Replace the client's value for",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
     "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3212,11 +3247,27 @@
       "none": "no settings",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "Edit profile",
+    "clientPolicyHint": "Off: a value the client already sends is kept. On: the router's value replaces it.",
+    "error": {
+      "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
+      "invalid_thresholds": "The medium threshold must be lower than the high threshold."
     }
   },
   "permissionPicker": {
     "readOnly": "Read only",
     "all": "All my permissions",
     "clear": "Clear"
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }

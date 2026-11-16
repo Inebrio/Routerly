@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Vymazať",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1327,7 +1334,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Neobmedzuje trvanie celkovej odpovede. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
         "traceContent": "Obsah stopy",
-        "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a viditeľné pre kohokoľvek, kto môže čítať správy.",
+        "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a vidia ich iba používatelia s oprávnením trace:read.",
         "capturePromptsAndAnswers": "Zachytávať výzvy a odpovede",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1407,8 +1414,16 @@
         "errors": {
           "matchRequired": "Každá výnimka potrebuje vzor.",
           "duplicateMatch": "Duplicitná zhoda \"{{match}}\".",
-          "targetMissing": "Cieľ výnimky \"{{match}}\" nie je modelom tohto routera."
-        }
+          "targetMissing": "Cieľ výnimky \"{{match}}\" nie je modelom tohto routera.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1524,9 +1539,10 @@
         "noTargetModels": "Najskôr pridajte cieľové modely do karty Smerovanie.",
         "noOverride": "žiadne preťažovanie",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Žiadne limity",
         "noLimitsSet": "Žiadne limity nenastavené — dedením od rodiča. Pridajte limit nižšie na preťažovanie.",
         "metric": "Metrika",
@@ -1574,7 +1590,8 @@
         },
         "errors": {
           "saveFailed": "Chyba pri ukladaní tokenu"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2531,7 +2548,8 @@
           "latency": "Latencie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stav"
+          "status": "Stav",
+          "callConfig": "Konfig. volania"
         }
       },
       "pagination": {
@@ -3071,54 +3089,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurácia volania",
+    "hint": "Nechajte smerovač nastaviť úsilie, maximum výstupných tokenov a podrobnosť pre každú požiadavku podľa jej odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie upstream sa nemení.",
+    "fromProfileHint": "Zobrazuje sa konfigurácia priradeného smerovacieho profilu. Upravte ju na stránke profilu.",
+    "enable": "Zapnúť konfiguráciu volania",
+    "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa preposielajú s parametrami, ktoré poslal klient.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Zložitosť",
+    "unset": "Nenastavené",
+    "clientPolicy": "Nahradiť hodnotu klienta pre",
+    "mediumFromTokens": "Stredná od (vstupné tokeny)",
+    "highFromTokens": "Vysoká od (vstupné tokeny)",
+    "thresholdsHint": "Odhadované vstupné tokeny pod strednou hranicou majú nízku zložitosť; od vysokej hranice majú vysokú. Ak chcete predvolené hodnoty (2000 a 16000), nechajte prázdne.",
+    "hardCapWarning": "Maximum výstupných tokenov je pevný limit: dlhšie odpovede sa orežú (finish_reason length / stop_reason max_tokens). Pri Anthropic obmedzuje aj thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Nízka",
+      "medium": "Stredná",
+      "high": "Vysoká"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Úsilie",
+      "maxOutputTokens": "Maximum výstupných tokenov",
+      "verbosity": "Podrobnosť odpovede"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "hodnota klienta zachovaná",
+      "unsupported": "model nepodporuje",
+      "invalid": "neplatná hodnota"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURÁCIA VOLANIA",
+      "tier": "úroveň",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "smerovač",
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Vstupné tokeny (odhad)",
+      "tools": "Nástroje",
+      "messages": "Správy",
+      "thresholds": "Hranice",
+      "desired": "Nakonfigurované",
+      "skipped": "preskočené",
+      "none": "žiadne nastavenia",
+      "yes": "áno",
+      "no": "nie"
+    },
+    "editProfile": "Upraviť profil",
+    "clientPolicyHint": "Vypnuté: hodnota, ktorú klient už posiela, sa zachová. Zapnuté: nahradí ju hodnota smerovača.",
+    "error": {
+      "invalid_max_output_tokens": "Maximum výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
+      "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica."
     }
   }
 }

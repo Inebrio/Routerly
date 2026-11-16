@@ -30,5 +30,7 @@ export function permissionLabels(t: TFunction): Record<Permission, string> {
     'optimizers:manage':  t('roles.permissions.optimizersManage'),
     'experiments:read':   t('roles.permissions.experimentsRead'),
     'experiments:manage': t('roles.permissions.experimentsManage'),
+    'trace:capture':      t('roles.permissions.traceCapture'),
+    'trace:read':         t('roles.permissions.traceRead'),
   };
 }

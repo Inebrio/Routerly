@@ -1226,6 +1226,50 @@ describe('TraceEntryRenderer — ranking algorithm (ROUT-298)', () => {
   });
 });
 
+describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
+  it('shows the prompt messages of a content:* snapshot as role + text', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'content:received',
+        panel: 'request',
+        details: {},
+        content: { messages: [{ role: 'system', content: 'be brief' }, { role: 'user', content: [{ type: 'text', text: 'hello there' }] }] },
+      }} />
+    );
+    expect(screen.getByText('be brief')).toBeTruthy();
+    expect(screen.getByText('hello there')).toBeTruthy();
+    expect(screen.getByText('user')).toBeTruthy();
+  });
+
+  it('shows the answer text of a response snapshot body', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'content:returned',
+        panel: 'response',
+        details: { status: 200 },
+        content: { body: { choices: [{ message: { role: 'assistant', content: 'the answer' } }] } },
+      }} />
+    );
+    expect(screen.getByText('the answer')).toBeTruthy();
+  });
+
+  it('shows the streamed answer on model:success and the prompt of an extra call', () => {
+    render(
+      <>
+        <TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: 'streamed text' } }} />
+        <TraceEntryRenderer entry={{ message: 'model:request', panel: 'request', details: { modelId: 'm', callType: 'judge' }, content: { messages: [{ role: 'user', content: 'judge me' }] } }} />
+      </>
+    );
+    expect(screen.getByText('streamed text')).toBeTruthy();
+    expect(screen.getByText('judge me')).toBeTruthy();
+  });
+
+  it('shows no captured text block when the entry carries no content', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {} }} />);
+    expect(screen.queryByText('Captured text')).toBeNull();
+  });
+});
+
 describe('TraceEntryRenderer — compactor', () => {
   it('renders compactor:check with outcome, model, tokens and optional summary', () => {
     render(<TraceEntryRenderer entry={{
