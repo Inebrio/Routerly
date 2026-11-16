@@ -7,6 +7,9 @@ import { buildOAuthForwardHeaders, forwardAnthropicOAuth, forwardAnthropicApiKey
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 import { trackUsage } from '../../usage/tracker.js'
 const mockTrackUsage = vi.mocked(trackUsage)
+vi.mock('../execute.js', () => ({ handleProviderResult: vi.fn() }))
+import { handleProviderResult } from '../execute.js'
+const mockHealth = vi.mocked(handleProviderResult)
 
 afterEach(() => vi.clearAllMocks())
 
@@ -687,6 +690,7 @@ describe('network failure with later candidates (deferFailure)', () => {
         const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","max_tokens":1}' })
         await app.close()
         vi.unstubAllGlobals()
+        expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorMessage: 'getaddrinfo ENOTFOUND' }))
         if (defer) {
           expect(res.statusCode).toBe(299)
           expect(returned).toMatchObject({ status: 502, message: 'getaddrinfo ENOTFOUND' })
@@ -772,5 +776,28 @@ describe.each([
   it('a network failure still leaves a model:error entry', async () => {
     const entries = await run(new Error('ECONNRESET'))
     expect(entries.map((e) => e.message)).toEqual(['model:error'])
+  })
+  // ROUT-710: the verbatim lanes feed the provider breaker like the adapter lane does.
+  const runStatus = async (upstream: Response | Error) => {
+    await run(upstream)
+    return mockHealth.mock.calls.map((c) => ({ ok: c[1], category: c[2]?.category }))
+  }
+
+  it('a successful call records success on the provider health', async () => {
+    const calls = await runStatus(new Response('{"usage":{"input_tokens":1,"output_tokens":1}}', { status: 200, headers: { 'content-type': 'application/json' } }))
+    expect(calls).toEqual([{ ok: true, category: undefined }])
+  })
+
+  it('a 429 records a rate-limit fault', async () => {
+    const calls = await runStatus(new Response('{"error":{"message":"slow down"}}', { status: 429, headers: { 'content-type': 'application/json' } }))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.ok).toBe(false)
+    expect(calls[0]!.category).toMatch(/rate/i)
+  })
+
+  it('a network failure records a fault', async () => {
+    const calls = await runStatus(new Error('ECONNRESET'))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.ok).toBe(false)
   })
 })

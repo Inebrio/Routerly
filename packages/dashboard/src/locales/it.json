@@ -460,6 +460,11 @@
           "orchestratorDescription": "La media pesata dei punteggi di qualità delle policy ordina i router candidati."
         }
       }
+    },
+    "sortable": {
+      "drag": "Trascina per riordinare",
+      "moveUp": "Sposta in alto l'elemento {{n}}",
+      "moveDown": "Sposta in basso l'elemento {{n}}"
     }
   },
   "profile": {
@@ -1501,7 +1506,7 @@
       },
       "exceptions": {
         "title": "Eccezioni",
-        "description": "Una richiesta il cui modello corrisponde a una regola viene inviata al modello scelto invece di essere inoltrata invariata. Vince la prima corrispondenza. Usa * come carattere jolly. Vale solo per le richieste autenticate con token.",
+        "description": "Una richiesta il cui nome modello combacia con una regola riceve risposta dal modello scelto di questo router, con le credenziali del router. Tutto il resto viene inoltrato senza modifiche. Le regole sono verificate in ordine e vince la prima che combacia. Vale solo per le richieste con token.",
         "empty": "Nessuna eccezione: ogni richiesta viene inoltrata invariata.",
         "noRealModels": "Aggiungi prima un modello a questo router: le eccezioni possono puntare solo ai modelli del router.",
         "add": "Aggiungi eccezione",
@@ -1512,8 +1517,16 @@
         "errors": {
           "matchRequired": "Ogni eccezione richiede un pattern.",
           "duplicateMatch": "Corrispondenza duplicata \"{{match}}\".",
-          "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router."
-        }
+          "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router.",
+          "targetStale": "Questo modello non e' piu' nel router: scegline un altro.",
+          "targetRequired": "Scegli il modello che risponde.",
+          "fix": "Correggi le eccezioni evidenziate prima di salvare."
+        },
+        "matchHelp": "Nome esatto del modello, oppure usa * per qualsiasi sequenza (gpt-4o, claude-*).",
+        "kindExact": "Nome esatto",
+        "kindPattern": "Pattern",
+        "rank": "Regola {{n}} di {{total}}",
+        "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
       }
     },
     "optimizer": {

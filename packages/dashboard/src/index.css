@@ -554,6 +554,10 @@ td .badge {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
+  /* default look for providers without their own .badge-<id> rule (ROUT-244): always a pill */
+  background: rgba(148,163,184,0.12);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148,163,184,0.28);
 }
 
 .badge-openai   { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
@@ -967,6 +971,17 @@ td .badge {
   opacity: 0.7;
 }
 
+.notice-info {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+  border-radius: var(--radius-sm, 6px);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1322,3 +1337,32 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 
 /* Arabic-script and Hebrew: tracking disconnects joined glyphs */
 [dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* ── SortableList (shared ordered list: drag handle + keyboard move buttons) ── */
+.sortable-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sortable-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 12px;
+  background: var(--surface-active); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.sortable-row.dragging { opacity: 0.5; }
+.sortable-row.drop-target { border-color: var(--primary); }
+.sortable-handle { cursor: grab; color: var(--text-muted); display: flex; align-items: center; padding-top: 22px; }
+.sortable-handle[aria-disabled='true'] { cursor: default; opacity: 0.4; }
+.sortable-order { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
+.sortable-body { flex: 1; min-width: 0; }
+.sortable-actions { display: flex; align-items: center; padding-top: 18px; }
+.sortable-rank { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px; }
+
+/* ── Passthrough exceptions card ── */
+.exception-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 720px) { .exception-fields { grid-template-columns: minmax(0, 1fr); } }
+.field-hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+.field-error { font-size: 0.75rem; color: var(--danger); margin-top: 4px; }
+.form-input.invalid { border-color: var(--danger); }
+.add-dashed {
+  display: flex; align-items: center; gap: 6px; justify-content: center; width: 100%; padding: 10px; margin-top: 12px;
+  background: none; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);
+  color: var(--text-secondary); font-size: 0.9rem; cursor: pointer;
+}
+.add-dashed:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.add-dashed:disabled { cursor: not-allowed; opacity: 0.4; }

@@ -9,7 +9,7 @@ import {
   type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer, type Model,
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
-import { isChatModel } from '../utils/models';
+import { modelsOfKind } from '../utils/models';
 import type { CallConfig } from '@routerly/shared';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -112,7 +112,7 @@ export function ProfileFormPage() {
     setLoading(true);
     Promise.all([getProfiles(), getModels().catch(() => []), getInstalledOptimizers().catch(() => [])])
       .then(([list, ms, opts]) => {
-        setModels(ms.filter(isChatModel));
+        setModels(modelsOfKind(ms, 'chat'));
         const source = list.find(p => p.id === (isCreate ? baseId : id));
         if (!isCreate && !source) {
           setError(t('profiles.form.errors.notFound'));

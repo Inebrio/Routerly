@@ -6,6 +6,7 @@ import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getPro
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
+import DecisionEgressNotice from '../components/DecisionEgressNotice';
 
 type Provider = string;
 type ProviderModel = {
@@ -210,7 +211,7 @@ export function ModelFormPage() {
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
   const [connectionId, setConnectionId] = useState('');
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
-  const isDecisionModel = decisionProviders.includes(form.provider);
+  const isDecisionProvider = decisionProviders.includes(form.provider);
 
   useEffect(() => {
     async function init() {
@@ -839,11 +840,14 @@ export function ModelFormPage() {
           <div className="form-section">
             <h3 className="section-title">{t('models.form.capabilities.title')}</h3>
             <p className="section-desc">{t('models.form.capabilities.description')}</p>
-            {isDecisionModel ? (
-              <div className="form-group">
-                <strong>{t('models.form.capabilities.decisionModel')}</strong>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.capabilities.decisionModelHint')}</div>
-              </div>
+            {isDecisionProvider ? (
+              <>
+                <div className="notice-info" role="note">
+                  <strong>{t('models.form.capabilities.decisionModel')}</strong>
+                  <div>{t('models.form.capabilities.decisionModelHint')}</div>
+                </div>
+                <DecisionEgressNotice />
+              </>
             ) : (
             <>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>{t('models.form.capabilities.declaredHint')} <FieldBadge field="capabilities" /></div>
@@ -876,16 +880,17 @@ export function ModelFormPage() {
             <h3 className="section-title">{t('models.form.pricing.title')}</h3>
             <p className="section-desc">{t('models.form.pricing.description')}</p>
 
+            {isDecisionProvider && <p className="section-desc">{t('models.form.pricing.decisionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.inputPerMillion')}<FieldBadge field="inputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.inputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder="5.00" required />
+                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '5.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.outputPerMillion')}<FieldBadge field="outputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.outputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder="15.00" required />
+                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '15.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cachePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cachePerMillion" /></label>

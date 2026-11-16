@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Server, Edit2, Copy, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Telescope, FlaskConical, RotateCcw, ShieldOff, ShieldCheck, Power, PowerOff } from 'lucide-react';
-import { isModelRoutable } from '@routerly/shared';
+import { isModelRoutable, listedPrice } from '@routerly/shared';
 import { getModels, deleteModel, testModel, runModelConformance, getProviderHealth, resetResilience, getConnections, getRouters, setModelsEnabled, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -675,8 +675,8 @@ export function ModelsPage() {
                                 <span className="badge badge-completion" style={{ marginLeft: 4 }}>{t('models.page.status.new')}</span>
                               )}
                             </td>
-                            <td>{price(m.cost.inputPerMillion)}</td>
-                            <td>{price(m.cost.outputPerMillion)}</td>
+                            <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
+                            <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
                             <td>{price(m.cost.cachePerMillion)}</td>
                             <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                             <td onClick={e => e.stopPropagation()}>

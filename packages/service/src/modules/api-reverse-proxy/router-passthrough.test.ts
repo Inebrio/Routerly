@@ -71,7 +71,7 @@ describe('routerPassthroughRoutes', () => {
     const withExceptions: RouterConfig = {
       ...plainRouter,
       models: [{ modelId: '__passthrough__' }, { modelId: 'openai/x' }],
-      exceptions: [{ match: 'gpt-4o', targetModelId: 'openai/x' }],
+      exceptions: [{ id: 'e1', match:'gpt-4o', targetModelId: 'openai/x' }],
     };
     const mockFetch = vi.fn().mockResolvedValue(
       new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),

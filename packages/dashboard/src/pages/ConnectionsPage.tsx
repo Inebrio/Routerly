@@ -8,10 +8,12 @@ import {
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { useProviderLabels } from '../hooks/useProviderLabels';
 
 export function ConnectionsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
@@ -153,7 +155,7 @@ export function ConnectionsPage() {
                       >
                         <td>{conn.label}</td>
                         <td>
-                          <span className={`badge badge-${conn.providerId}`}>{conn.providerId}</span>
+                          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
                           {/* A custom connection is only telling once it says what it points at (T205) */}
                           {conn.providerName && (
                             <span style={{ marginLeft: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>

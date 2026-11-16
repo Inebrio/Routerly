@@ -112,3 +112,8 @@ export function getTraceCorrelationId(traceId: string): string | undefined {
 export function resetTraceStore(): void {
   store.clear()
 }
+
+/** The router a trace belongs to, if known (used to scope trace reads to the caller's routers). */
+export function getTraceRouterId(traceId: string): string | undefined {
+  return store.get(traceId)?.routerId
+}
