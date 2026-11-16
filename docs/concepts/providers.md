@@ -34,7 +34,7 @@ Each catalog file is timestamped as an immutable snapshot (format: `providers/pr
 
 ### Caching and Refresh
 
-The catalog is cached in memory for 6 hours after the first fetch. All repositories are fetched together in a single batch. To force an immediate refresh, use:
+The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use:
 
 ```bash
 routerly catalog refresh
