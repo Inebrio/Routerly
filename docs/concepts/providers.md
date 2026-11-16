@@ -92,6 +92,7 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 | Cohere | `cohere` | API key | OpenAI-compatible endpoint |
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
+| TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
 
 ---
@@ -107,10 +108,8 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 | `gpt-5-nano` | 128k | $0.05 / 1M | $0.4 / 1M | Function calling, JSON |
 | `gpt-4.1` | 1M | $2 / 1M | $8 / 1M | Vision, function calling, JSON |
 | `gpt-4.1-mini` | 1M | $0.40 / 1M | $1.6 / 1M | Vision, function calling, JSON |
-| `gpt-4.1-nano` | 1M | $0.10 / 1M | $0.4 / 1M | Function calling, JSON |
 | `gpt-4o` | 128k | $2.50 / 1M | $10 / 1M | Vision, function calling, JSON |
 | `gpt-4o-mini` | 128k | $0.15 / 1M | $0.6 / 1M | Vision, function calling, JSON |
-| `o1` | 200k | $15 / 1M | $60 / 1M | Thinking, function calling, JSON |
 | `o3` | 200k | $2 / 1M | $8 / 1M | Thinking, function calling, JSON |
 | `o4-mini` | 200k | $1.10 / 1M | $4.4 / 1M | Thinking, function calling, JSON |
 

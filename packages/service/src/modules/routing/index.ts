@@ -9,6 +9,9 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { addRoutingDecision } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
+import { matchException } from './passthrough-exceptions.js'
+import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
+import { extractRouterToken } from '../auth/auth.js'
 
 // Message prefixes router.ts's scoreCandidates throws when a passthrough-kind
 // router's real models are all ineligible (no resolvable model, limits exceeded,
@@ -21,13 +24,33 @@ const NO_ELIGIBLE_CANDIDATE_PREFIXES = [
   'all_models_excluded_by_policies',
 ]
 
+// The Routerly token authenticates the client to Routerly only: it must never reach the
+// upstream. Drop EVERY credential header carrying it (the client may send the same token in
+// both authorization and x-api-key); a header holding a different value (the client's own
+// upstream key) is forwarded unchanged.
+function withoutRouterlyToken(headers: Record<string, unknown>): Record<string, unknown> {
+  const token = extractRouterToken(headers as Record<string, string | string[] | undefined>)
+  if (!token) return headers
+  const out = { ...headers }
+  const auth = out['authorization']
+  if (typeof auth === 'string' && auth.startsWith('Bearer ') && auth.slice(7).trim() === token) delete out['authorization']
+  const key = out['x-api-key']
+  const keys = Array.isArray(key) ? key : [key]
+  if (keys.some((k) => typeof k === 'string' && k.trim() === token)) {
+    const rest = keys.filter((k) => !(typeof k === 'string' && k.trim() === token))
+    if (rest.length) out['x-api-key'] = Array.isArray(key) ? rest : rest[0]
+    else delete out['x-api-key']
+  }
+  return out
+}
+
 async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
   const path = ctx.req.url.split('?')[0] ?? ctx.req.url
   await forwardPassthroughRaw(
     ctx.router,
     path,
     ctx.req.method,
-    ctx.req.headers,
+    withoutRouterlyToken(ctx.req.headers),
     Buffer.from(JSON.stringify(ctx.original)),
     ctx.reply,
     ctx.log,
@@ -55,6 +78,24 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // separately by `forwardToRouter` (RTR-02), never through this model-oriented path.
       if (ctx.router.kind === 'orchestrator') return
       if (ctx.router.kind === 'passthrough') {
+        // Exceptions live only here, on the token-authenticated lanes: /passthrough/:slug/*
+        // never enters this pipeline (see router-passthrough.ts), so it can never divert.
+        const hit = matchException(ctx.router, ctx.request.model, (rule, index) =>
+          ctx.log.warn({ routerId: ctx.router.id, index, targetModelId: rule.targetModelId }, 'routing: passthrough exception skipped — target is not a model of this router'))
+        if (hit) {
+          const ref = ctx.router.models.find((m) => m.modelId === hit.rule.targetModelId)
+          // A single candidate through the standard pipeline: no scoring, no raw-forward
+          // fallback, no callConfig (passthrough ignores it).
+          ctx.candidates = [{ model: hit.rule.targetModelId, weight: 1, ...(ref?.prompt ? { prompt: ref.prompt } : {}) }]
+          ctx.routedBy = 'exception'
+          setCallDecision(ctx, undefined)
+          ctx.emit?.({
+            panel: 'router-response',
+            message: 'router:exception',
+            details: { rule: hit.index, match: hit.rule.match, requestedModel: ctx.request.model, targetModelId: hit.rule.targetModelId },
+          })
+          return
+        }
         const sentinelIdx = ctx.router.models.findIndex((m) => m.modelId === PASSTHROUGH_MODEL_ID)
         if (sentinelIdx === 0) {
           // The pass-through entry is ahead of every real model (AC10): raw-forward is
@@ -67,7 +108,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         // passthrough router per validate-passthrough.ts) — score real models normally,
         // falling back to raw-forward only when none turn out eligible (AC9).
         try {
-          const { models, callDecision } = await routeRequest(
+          const { models, callDecision, fallbackStrategy } = await routeRequest(
             ctx.request,
             ctx.router,
             ctx.log,
@@ -78,6 +119,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
             resilienceStore,
           )
           ctx.candidates = models
+          if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
           setCallDecision(ctx, callDecision)
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err)
@@ -92,7 +134,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // The trace routeRequest returns is for callers without an event bus (the MCP
       // read tool): here every entry already went out through ctx.emit.
       try {
-        const { models, callDecision } = await routeRequest(
+        const { models, callDecision, fallbackStrategy } = await routeRequest(
           ctx.request,
           ctx.router,
           ctx.log,
@@ -103,6 +145,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           resilienceStore,
         )
         ctx.candidates = models
+        if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
         setCallDecision(ctx, callDecision)
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
@@ -112,7 +155,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
-            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body) }
+            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
           const text = 'No model of this router is currently available.'
@@ -154,6 +197,8 @@ const memory: Processor<ProxyContext> = {
 export const routingModule: RouterlyModule = defineModule({
   manifest: { id: 'routing', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', resilience: '^0.6.0' } },
   async migrate() {
+    const idsAssigned = await migrateExceptionIds()
+    if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)
     const migrated = await migrateProfiles()
     if (migrated > 0) {
        

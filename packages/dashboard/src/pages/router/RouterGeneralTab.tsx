@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Route, Shuffle, Plug, ChevronDown } from 'lucide-react';
-import { updateRouter, getSettings, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
+import { updateRouter, deleteTraceContent, getSettings, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
@@ -372,11 +372,32 @@ message = client.messages.create(
                   <input
                     type="checkbox"
                     checked={form.traceContent}
+                    disabled={!can('trace:capture')}
                     onChange={e => setForm(f => ({ ...f, traceContent: e.target.checked }))}
                     style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                   />
                   {t('routers.general.form.capturePromptsAndAnswers')}
                 </label>
+                {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
+                {can('trace:capture') && router && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ marginTop: 8 }}
+                    onClick={async () => {
+                      if (!window.confirm(t('traceContent.deleteConfirm'))) return;
+                      try {
+                        const { removed } = await deleteTraceContent({ routerId: router.id });
+                        setErr('');
+                        window.alert(t('traceContent.deleted', { count: removed }));
+                      } catch (e) {
+                        setErr(e instanceof Error ? e.message : t('routers.general.errors.saveFailed'));
+                      }
+                    }}
+                  >
+                    {t('traceContent.deleteRouter')}
+                  </button>
+                )}
               </div>
 
               {channels.length > 0 && (

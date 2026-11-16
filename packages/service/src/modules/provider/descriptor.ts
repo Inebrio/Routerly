@@ -2,12 +2,41 @@ import type { ProviderId } from '@routerly/shared';
 import type { ModelCapabilities } from '@routerly/shared';
 import { AlterableRegistry } from '../../core/hooks/registry.js';
 
+/**
+ * What a provider needs changed in an otherwise verbatim request (ROUT-713). Every field is a
+ * documented provider limitation (see docs/reference/provider-compatibility.md); absent = forward as is.
+ */
+export interface CompatProfile {
+  /** JSON Schema keywords the provider rejects in tool `parameters`; removed before sending. */
+  schemaDropKeywords?: string[];
+  /**
+   * The provider wants the previous assistant turn's reasoning back in `field` (ROUT-704): it is restored
+   * from what the gateway remembered. If it is still missing and the provider rejects that (`disableWith`
+   * set), and the client chose no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
+   */
+  reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
+  /**
+   * Models (upstream id matching `modelPattern`) that reject function tools unless `set` is sent.
+   * Merged only when the request has tools and the client set none of `unlessClientFields`;
+   * a router-chosen effort still overrides it in the adapter.
+   */
+  toolsDefaults?: { modelPattern: string; unlessClientFields: string[]; set: Record<string, unknown> };
+  /** Top-level request params the provider rejects. */
+  dropParams?: string[];
+}
+
 export interface ProviderDescriptor {
   id: ProviderId;
   label: string;
-  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom';
+  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom' | 'decision';
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
+  compat?: CompatProfile;
+  /**
+   * API hosts of this provider. A `custom` connection pointing at one of them gets this
+   * provider's `compat` profile (the same server, whatever the connection is called).
+   */
+  hosts?: string[];
 }
 
 const providerDescriptorRegistry = new AlterableRegistry<ProviderDescriptor>();
@@ -22,9 +51,11 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
+    // gpt-5.6+/gpt-6+ answer 400 to function tools on chat completions unless reasoning_effort is 'none' (ROUT-669)
+    compat: { toolsDefaults: { modelPattern: '^(gpt-5\\.[6-9]|gpt-[6-9])', unlessClientFields: ['reasoning_effort', 'reasoning'], set: { reasoning_effort: 'none' } } },
   },
 });
 
@@ -37,7 +68,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -51,9 +82,13 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
+    hosts: ['api.deepseek.com'],
+    // https://api-docs.deepseek.com/guides/thinking_mode
+    // `pattern`: real 400 "is not a regex" on `^[^\\0]*$` via /v1/chat/completions (ROUT-703).
+    compat: { schemaDropKeywords: ['pattern'], reasoningPassback: { field: 'reasoning_content', clientFields: ['thinking', 'reasoning', 'reasoning_effort'], disableWith: { thinking: { type: 'disabled' } } } },
   },
 });
 
@@ -65,7 +100,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -79,7 +114,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -92,7 +127,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -105,7 +140,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -119,7 +154,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -133,7 +168,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {
-      functionCalling: true,
+      tools: true,
     },
   },
 });
@@ -169,9 +204,11 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'oauth',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
+    // The Responses API validates `pattern` with its own regex engine and rejects valid ECMA patterns (ROUT-703).
+    compat: { schemaDropKeywords: ['pattern'] },
   },
 });
 
@@ -199,7 +236,7 @@ providerDescriptorRegistry.contribute({
     nativeCapabilities: {
       thinking: true,
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -215,7 +252,7 @@ providerDescriptorRegistry.contribute({
     nativeCapabilities: {
       thinking: true,
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -243,7 +280,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -259,7 +296,7 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
@@ -274,14 +311,34 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       vision: true,
-      functionCalling: true,
+      tools: true,
       json: true,
     },
   },
 });
 
+providerDescriptorRegistry.contribute({
+  id: 'typesafe',
+  value: {
+    id: 'typesafe',
+    label: 'TypeSafe AI',
+    protocol: 'decision',
+    supportLevel: 'native',
+    nativeCapabilities: { decision: true },
+  },
+});
+
 export function getProviderDescriptor(id: ProviderId): ProviderDescriptor | undefined {
   return providerDescriptorRegistry.get(id);
+}
+
+/** Compat profile for a model: its provider's, or for `custom` the one of the known host it points at. */
+export function getCompatProfile(provider: ProviderId, endpoint?: string): CompatProfile | undefined {
+  const own = getProviderDescriptor(provider)?.compat;
+  if (own || provider !== 'custom' || !endpoint) return own;
+  let host: string;
+  try { host = new URL(endpoint).hostname.toLowerCase(); } catch { return undefined; }
+  return providerDescriptorRegistry.ordered().find(d => d.hosts?.includes(host))?.compat;
 }
 
 export function isKnownProvider(id: ProviderId): boolean {

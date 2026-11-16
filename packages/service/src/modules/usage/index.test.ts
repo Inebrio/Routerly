@@ -3,9 +3,11 @@ import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.
 import { USAGE_TRACKER, CONFIG_STORE, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 
-const { mockReadConfig, mockApplyRetention } = vi.hoisted(() => ({
+const { mockReadConfig, mockApplyRetention, mockApplyActivityRetention, mockStrip } = vi.hoisted(() => ({
+  mockStrip: vi.fn(async () => 0),
   mockReadConfig: vi.fn(),
   mockApplyRetention: vi.fn(),
+  mockApplyActivityRetention: vi.fn(),
 }))
 vi.mock('../config/loader.js', () => ({
   readConfig: mockReadConfig,
@@ -14,7 +16,10 @@ vi.mock('../config/loader.js', () => ({
 }))
 vi.mock('../config/usageNdjson.js', () => ({
   applyUsageRetention: mockApplyRetention,
+  stripStoredTraceContent: mockStrip,
 }))
+
+vi.mock('./activity.js', () => ({ applyActivityRetention: mockApplyActivityRetention }))
 
 import { trackUsage } from './tracker.js'
 import { usageModule } from './index.js'
@@ -44,6 +49,27 @@ describe('usage module', () => {
     await usageModule.register({ container, events })
     const pipeline = container.resolve(PROXY_PIPELINE)
     expect(pipeline.orderedFor('finalize').map((p) => p.id)).toEqual(['usage.finalize'])
+  })
+
+  it('sweep strips captured text older than the configured hours (default 24h) (ROUT-439)', async () => {
+    vi.useFakeTimers()
+    try {
+      mockReadConfig.mockResolvedValue({ traceContentRetentionHours: 2 })
+      await usageModule.start!({} as never)
+      const select = (mockStrip.mock.calls[0] as unknown as [(r: { timestamp: string }) => boolean])[0]
+      const ago = (h: number) => ({ timestamp: new Date(Date.now() - h * 3_600_000).toISOString() })
+      expect(select(ago(3))).toBe(true)
+      expect(select(ago(1))).toBe(false)
+      mockStrip.mockClear()
+      mockReadConfig.mockResolvedValue({})
+      await usageModule.start!({} as never)
+      const dflt = (mockStrip.mock.calls[0] as unknown as [(r: { timestamp: string }) => boolean])[0]
+      expect(dflt(ago(23))).toBe(false)
+      expect(dflt(ago(25))).toBe(true)
+      await usageModule.stop!()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   // RTR-06: retention sweep lifecycle — mirrors observability/index.test.ts's
@@ -77,6 +103,18 @@ describe('usage module', () => {
         expect(mockApplyRetention).toHaveBeenCalledTimes(1)
       } finally {
         vi.useRealTimers()
+      }
+    })
+
+    it('also sweeps the activity log with the same policy, even when the usage sweep fails (ROUT-563 AC9)', async () => {
+      const policy = { maxAgeDays: 30 }
+      mockReadConfig.mockResolvedValue({ usageRetention: policy })
+      mockApplyRetention.mockRejectedValueOnce(new Error('usage sweep failed'))
+      try {
+        await usageModule.start!({} as never)
+        expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy)
+      } finally {
+        await usageModule.stop!()
       }
     })
 

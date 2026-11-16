@@ -20,6 +20,7 @@ export const ALL_PERMISSIONS: Permission[] = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ];
 
 export const BUILT_IN_ROLES: RoleConfig[] = [

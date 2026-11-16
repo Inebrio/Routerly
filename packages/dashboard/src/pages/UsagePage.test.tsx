@@ -121,6 +121,24 @@ describe('UsagePage — per-model table enriched columns', () => {
     });
   });
 
+  it('tags a deleted model in the per-model table (ROUT-292)', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats(),
+      byModel: {
+        'gone-model': {
+          calls: 2, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0,
+          cost: 0.01, errors: 0, success: 2, avgLatencyMs: 100, p95LatencyMs: 100,
+        },
+      },
+      deletedModelIds: ['gone-model'],
+    });
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getAllByText('gone-model').length).toBeGreaterThan(0);
+      expect(screen.getByText('deleted')).toBeTruthy();
+    });
+  });
+
   it('renders provider from models list (slash id)', async () => {
     vi.mocked(getModels).mockResolvedValue([{ id: 'openai/gpt-4o', provider: 'openai', name: 'GPT-4o', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 } }] as never);
     vi.mocked(getUsage).mockResolvedValue({
@@ -633,11 +651,13 @@ describe('UsagePage — records table', () => {
     vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([
       makeRecord({ id: 'r-guard', callType: 'guardrail' }),
       makeRecord({ id: 'r-judge', callType: 'judge' }),
+      makeRecord({ id: 'r-compact', callType: 'compaction' }),
     ]));
     renderPage();
     await waitFor(() => {
       expect(screen.getByText('guardrail')).toBeTruthy();
       expect(screen.getByText('judge')).toBeTruthy();
+      expect(screen.getByText('compaction')).toBeTruthy();
     });
   });
 
@@ -1808,6 +1828,12 @@ describe('UsagePage — savings (T209)', () => {
     // Time saved was never explainable from the numbers on screen, so it is gone.
     expect(screen.queryByText('Time saved')).toBeNull();
     expect(screen.getByText('1.2k cut by optimizers')).toBeTruthy();
+  });
+
+  it('adds the compactor tokens to the tokens card, apart from the optimizers', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: { ...SAVINGS, compactor: { calls: 2, tokensSaved: 3400, summaryCostUsd: 0 } } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('1.2k cut by optimizers · 3.4k cut by the compactor')).toBeTruthy());
   });
 
   it('sums the per-model tokens into one compact card', async () => {
