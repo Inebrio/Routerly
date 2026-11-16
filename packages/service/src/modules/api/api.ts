@@ -3289,7 +3289,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // Guardrail blocks aren't model errors — exclude them from health entirely (#77).
       const recent = mine.filter(r => new Date(r.timestamp).getTime() >= fiveMinAgo && r.outcome !== 'blocked');
       const total = recent.length;
-      const errors = recent.filter(r => r.outcome !== 'success').length;
+      // A moderation refusal is not a model fault (ROUT-630), same rule as the health policy.
+      const errors = recent.filter(r => r.outcome !== 'success' && !r.moderationRefusal).length;
       const errorRate = total > 0 ? errors / total : 0;
 
       const requestsLastHour = mine.filter(r => new Date(r.timestamp).getTime() >= oneHourAgo).length;

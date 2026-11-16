@@ -1886,7 +1886,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout or trace content capture')
+    .description('Edit router name, timeout, trace content capture or moderation fallback')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"

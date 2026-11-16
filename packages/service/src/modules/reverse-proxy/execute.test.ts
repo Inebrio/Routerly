@@ -124,6 +124,20 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
   })
 
+  it('marks a moderation refusal in the usage record so health does not count it as a model fault (ROUT-630)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const inner = { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' }
+    const refusal = Object.assign(new Error('400 The response was filtered'), { status: 400, headers: {}, error: inner })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(refusal) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('filtered')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', moderationRefusal: true }))
+
+    mockTrackUsage.mockClear()
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('provider down')
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('moderationRefusal')
+  })
+
   it('throws and tracks error when chatCompletion fails', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const mockAdapter = { chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) }

@@ -365,7 +365,7 @@ A refusal written only in words inside the answer text («I can't help with that
 | Off (default) | The client receives the provider's original refusal in the provider's format. No other model is tried. |
 | On | The router tries the next candidate on a **different provider**, at most **two substitutes** per request, and never a model that refused in this router in the last 10 minutes. The client receives the substitute's answer with no visible difference. If no substitute answers, the client receives the **first** refusal. |
 
-In both cases a refusal no longer takes the model out of service for 5 minutes: it says nothing about the provider's health, and the other routers keep using the model.
+In both cases a refusal does not count against the model's health: it is not a fault of the provider, so the model is not put on cooldown, the [`health`](#health) policy does not exclude it, the health report does not count it as an error, and every router keeps using the model. The usage record of the refused attempt keeps `outcome: error` and carries `moderationRefusal: true`.
 
 **Streaming.** The switch happens only while nothing has reached the client. Routerly reads the stream up to its first content (text, tool call or reasoning): a refusal that arrives before it triggers the switch; a refusal after content has been sent is returned as is, because the client has already received part of the answer.
 

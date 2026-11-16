@@ -519,7 +519,8 @@ export async function llmChat(
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
     // A scoring (routing) failure says nothing about the model as a completion target: keep it out of the health store.
-    if (callType !== 'routing') handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
       routerId,
@@ -529,6 +530,7 @@ export async function llmChat(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
@@ -642,11 +644,13 @@ export async function llmStream(
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
@@ -671,6 +675,7 @@ export async function llmStream(
     let usageSeen = false;
     let outcome: 'success' | 'error' = 'success';
     let errorMessage: string | undefined;
+    let moderationRefusal = false;
 
     function processChunk(chunk: StreamChunk): void {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -735,7 +740,9 @@ export async function llmStream(
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-      handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+      const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      if (fault.category === 'content-safety') moderationRefusal = true;
+      handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
       const latencyMs = Date.now() - t0;
@@ -780,6 +787,7 @@ export async function llmStream(
       await trackUsage({
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
+        ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         callType,
         ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),

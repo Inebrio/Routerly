@@ -1541,6 +1541,12 @@ export interface UsageRecord {
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;
+  /**
+   * Set on an `error` record when the provider refused the request for content policy
+   * (classifier category `content-safety`). A refusal is an outcome of the request, not a
+   * model fault: health scoring and the health report do not count it as an error (ROUT-630).
+   */
+  moderationRefusal?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

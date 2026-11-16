@@ -59,3 +59,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-547 (OmniRoute as upstream, 16/11/2026)
 - Model form, custom provider in «Custom» mode (inline endpoint and key) — no model list: the upstream models are listed only for a saved connection (`GET /api/connections/:id/models`) — list from the typed endpoint and key without saving first, or steer the user to a saved connection. Status: open.
 - Virtual upstream models (OmniRoute aliases `auto`, `auto/best-coding`) — registered with price 0, indistinguishable from a free model; same root as «unknown costs reported as 0» — unknown price as its own state (ROUT-510). Status: open.
+
+## Added by ROUT-630 (Moderation fallback, 16/11/2026)
+- Router creation parity — `POST /api/routers` and `routerly router create` do not accept `moderationFallback` nor its twin `traceContent`: both can only be set after creation (`PUT /api/routers/:id`, `router edit`, General tab). Where: `service/src/modules/api/api.ts` (POST /api/routers), `cli/src/commands/router.ts` (create). Status: open.
+- CLI paired boolean flags — `--moderation-fallback --no-moderation-fallback` (and the twin `--trace-content --no-trace-content`) are accepted together; the last one wins silently. Should be rejected as conflicting (commander `.conflicts()`), in every command with `--x/--no-x` pairs. Where: `cli/src/commands/router.ts` (router edit). Status: open.
