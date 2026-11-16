@@ -1096,7 +1096,7 @@ export interface Settings {
   providerRepos?: ProviderRepo[];
   /** Usage/billing history retention policy. Absent = no policy configured (unbounded). */
   usageRetention?: UsageRetentionConfig;
-  /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored. */
+  /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
   traceContentRetentionHours?: number;
 }
 

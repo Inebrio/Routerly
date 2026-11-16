@@ -9,8 +9,9 @@ import { makeTraceStreamHandler } from './routes.js'
 import { contentSnapshots } from './snapshots.js'
 
 vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(async (k: string) => (k === 'profiles' ? [{ id: 'p-on', kind: 'routing', traceContent: true }, { id: 'p-off', kind: 'routing' }] : {})),
+  readConfig: vi.fn(async (k: string) => (k === 'profiles' ? [{ id: 'p-on', kind: 'routing', traceContent: true }, { id: 'p-off', kind: 'routing' }] : k === 'settings' ? settings : {})),
 }))
+let settings: Record<string, unknown> = {}
 
 async function pipeline() {
   const container = new ServiceContainer()
@@ -25,7 +26,7 @@ const ctxOf = (over: Record<string, unknown> = {}) =>
   ({ traceId: 't', routerId: 'r', req: { headers: {} }, router: { id: 'r' }, request: { messages: [{ role: 'user', content: 'hello' }] }, ...over }) as unknown as ProxyContext
 
 describe('content capture (ROUT-439)', () => {
-  beforeEach(() => resetTraceStore())
+  beforeEach(() => { resetTraceStore(); settings = {} })
 
   it('off by default: no text reaches the buffer, snapshots emit nothing (AC1)', async () => {
     const { pipe } = await pipeline()
@@ -86,6 +87,26 @@ describe('content capture (ROUT-439)', () => {
     await ingressOf(pipe).run(ctx)
     await contentSnapshots[0]!.run(ctx)
     expect(JSON.stringify(getPersistableTrace('t'))).toContain('hello')
+  })
+
+  it('retention 0: the text reaches the live bus but never the stored copy, router or profile switch', async () => {
+    settings = { traceContentRetentionHours: 0 }
+    const { pipe } = await pipeline()
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots[0]!.run(ctx)
+    expect(JSON.stringify(getTrace('t'))).toContain('hello')
+    expect(JSON.stringify(getPersistableTrace('t'))).not.toContain('hello')
+    const prof = ctxOf({ traceId: 't3', router: { id: 'r', routingProfileId: 'p-on' } })
+    await ingressOf(pipe).run(prof)
+    prof.emit!({ panel: 'router-response', message: 'model:success', details: { callType: 'routing' }, content: { responseText: 'gpt-x' } })
+    expect(JSON.stringify(getTrace('t3'))).toContain('gpt-x')
+    expect(JSON.stringify(getPersistableTrace('t3'))).not.toContain('gpt-x')
+    settings = { traceContentRetentionHours: 1 }
+    const kept = ctxOf({ traceId: 't4', router: { id: 'r', traceContent: true } })
+    await ingressOf(pipe).run(kept)
+    await contentSnapshots[0]!.run(kept)
+    expect(JSON.stringify(getPersistableTrace('t4'))).toContain('hello')
   })
 
   it('routing profile switch: only routing/judge text passes, the router stays off (AC3)', async () => {

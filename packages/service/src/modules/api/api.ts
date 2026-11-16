@@ -2907,7 +2907,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const traceRetentionPatch = (req.body as Partial<Settings>).traceContentRetentionHours;
     if (traceRetentionPatch !== undefined) {
       if (!Number.isInteger(traceRetentionPatch) || traceRetentionPatch < 0 || traceRetentionPatch > 8760) {
-        return reply.status(400).send({ error: 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never kept)' });
+        return reply.status(400).send({ error: 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)' });
       }
       if (!requirePerm(req, 'trace:capture', reply)) return;
       audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });

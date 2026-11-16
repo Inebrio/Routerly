@@ -756,7 +756,7 @@
         "maxAgeDays": "Età massima (giorni)",
         "maxSizeMb": "Dimensione massima (MB)",
         "traceContentRetention": "Conservazione del testo catturato (ore)",
-        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce. Predefinito 24, 0 = mai conservato. Poi il testo viene eliminato automaticamente.",
+        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo piu' vecchio viene eliminato entro un minuto.",
         "retentionHint": "La cronologia di utilizzo/fatturazione più vecchia di questo numero di giorni o che supera questa dimensione viene rimossa dal registro attivo. Lascia entrambi i campi vuoti per nessun limite di conservazione."
       },
       "internationalization": {

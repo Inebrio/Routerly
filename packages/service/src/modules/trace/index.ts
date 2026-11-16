@@ -56,10 +56,15 @@ function makeIngress(events: EventBus): Processor<ProxyContext> {
         const profile = (await readConfig('profiles')).find((p) => p.id === profileId)
         ctx.captureRoutingContent = profile?.kind === 'routing' && profile.traceContent === true
       }
+      // Retention 0 means the text is never stored: the capture still feeds the live
+      // side channel, but the usage record gets the trace without it. Settings are
+      // read only when something would be stored.
+      const storedCapture = routerCapture || ctx.captureRoutingContent === true
+      const neverStored = storedCapture && (await readConfig('settings'))?.traceContentRetentionHours === 0
       openTrace(ctx.traceId, {
         routerId: ctx.routerId,
         ...(correlationId ? { correlationId } : {}),
-        ...(ctx.captureLive && !routerCapture ? { liveOnly: true } : {}),
+        ...((ctx.captureLive && !routerCapture) || neverStored ? { liveOnly: true } : {}),
       })
       ctx.emit = (entry) => publishTrace(events, ctx, entry)
     },

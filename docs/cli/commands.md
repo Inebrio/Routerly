@@ -3333,7 +3333,7 @@ routerly report trace-content <id> [--json]
 
 ### `routerly report trace-content-delete`
 
-Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never kept; needs `settings:write` and `trace:capture`).
+Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).
 
 ### `routerly report timeline`
 
