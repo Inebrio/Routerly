@@ -6,6 +6,9 @@ vi.mock('../../config/loader.js', () => ({ getOrCreateSecret: vi.fn().mockResolv
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 import { trackUsage } from '../../usage/tracker.js'
 const mockTrackUsage = vi.mocked(trackUsage)
+vi.mock('../execute.js', async (orig) => ({ ...(await orig<typeof import('../execute.js')>()), handleProviderResult: vi.fn() }))
+import { handleProviderResult } from '../execute.js'
+const mockHealth = vi.mocked(handleProviderResult)
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -907,6 +910,18 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     const entries = emit.mock.calls.map((c) => c[0])
     expect(entries.map((e) => `${e.panel}:${e.message}`)).toEqual(['request:model:request', 'response:model:success'])
     expect(entries[1].details).toMatchObject({ inputTokens: 20, outputTokens: 9 })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('carries the prompt on model:request (dropped by publishTrace unless traceContent)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' })
+    const emit = vi.fn()
+    const messages = [{ role: 'user', content: 'hi' }]
+    await expect((async () => {
+      for await (const _ of streamOpenAIOAuthChunks({ messages }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
+    })()).rejects.toThrow()
+    expect(emit.mock.calls[0]![0].content).toEqual({ messages })
   })
 
   it('emits model:error when the upstream fails', async () => {
@@ -917,6 +932,7 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
       for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
     })()).rejects.toThrow('HTTP 500')
     expect(emit.mock.calls.at(-1)![0]).toMatchObject({ panel: 'response', message: 'model:error' })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, false, expect.objectContaining({ category: expect.any(String) }), 'r', expect.anything())
   })
 })
 

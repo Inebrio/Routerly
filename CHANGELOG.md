@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
+
 ### Added
 
 - **Compactor.** A router (kind `router`) can fit the request into the context window of the model of each attempt, after routing. Modes `never`, `if-needed`, `over-threshold` and `always`, a target percent of the window (default 80), and an ordered list of policies (`clear-tool-results`, `condense`, `truncate-oldest`) limited to the allowed loss classes (`lossless` and `recoverable` by default, `lossy` opt-in). Each attempt starts from the original request, and Anthropic thinking blocks are removed when the messages change. The request trace gains `compactor:check` and `compactor:step`, and the usage record a `compactor` object. The `llm-summary` policy (lossy, opt-in) replaces the oldest turns with a summary written by the router's `summaryModelId`: the call is its own usage record (`callType: "compaction"`, with cost), never compacted itself, subject to the budgets, cached per conversation (a cache hit costs 0 and writes no record) and fails open to the next policy (ROUT-756). Configure it with the new `compactor` field on `POST /api/routers` and `PUT /api/routers/:id` (needs `router:write` and `optimizers:manage`, `null` clears it, an absent field keeps the stored one), with `routerly router compactor show|set|clear`, or in the new Router > Compactor tab (ROUT-729).
