@@ -3310,7 +3310,7 @@ POST /api/system/update
 **Admin only.** Downloads and installs the latest version on the active channel and restarts the service. The response is returned immediately (202); the update runs in the background.
 
 **Constraints:**
-- Returns `403` if the caller is not an admin.
+- Returns `403` if the caller is not an admin, or calls with an access token whose scope lacks `settings:write`.
 - Returns `403` if the service is running inside Docker (`ROUTERLY_DOCKER=1`). Pull the new image instead.
 - Returns `400` if the service is running on Windows. Run the installer manually.
 

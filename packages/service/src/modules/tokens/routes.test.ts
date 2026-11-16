@@ -67,6 +67,20 @@ describe('api token authentication', () => {
     expect(res.statusCode).toBe(403)
   })
 
+  it('GET /api/routers needs router:read in the token scope (403 otherwise)', async () => {
+    const res = await (await app()).inject({ method: 'GET', url: '/api/routers', headers: bearer(RAW) })
+    expect(res.statusCode).toBe(403)
+    expect(res.json().message).toBe('Required permission: router:read')
+    users[0].accessTokens = [token({ permissions: ['router:read'] })]
+    expect((await (await app()).inject({ method: 'GET', url: '/api/routers', headers: bearer(RAW) })).statusCode).toBe(200)
+  })
+
+  it('an admin token without settings:write cannot trigger a system update', async () => {
+    const res = await (await app()).inject({ method: 'POST', url: '/api/system/update', headers: bearer(RAW) })
+    expect(res.statusCode).toBe(403)
+    expect(res.json().message).toBe('Required permission: settings:write')
+  })
+
   it('401 for unknown, revoked and expired tokens', async () => {
     const a = await app()
     expect((await a.inject({ method: 'GET', url: '/api/models', headers: bearer(`${API_TOKEN_PREFIX}zzz`) })).statusCode).toBe(401)

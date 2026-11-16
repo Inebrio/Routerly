@@ -1494,6 +1494,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   })).optional();
 
   fastify.get('/api/routers', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
     const routers = await readConfig('routers');
     // Token metadata is listed only for callers who can read or manage tokens.
     const showTokens = ['token:read', 'token:write', 'router:write'].some(p => req.dashUser?.permissions.includes(p as Permission));
@@ -2771,6 +2772,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!req.dashUser || req.dashUser.roleId !== 'admin') {
       return reply.status(403).send({ error: 'Admin only' });
     }
+    // An admin's access token carries only its scope: updating needs settings:write in it.
+    if (!requirePerm(req, 'settings:write', reply)) return;
     if (process.env['ROUTERLY_DOCKER'] === '1') {
       return reply.status(403).send({ error: 'In-app update is not available in Docker. Pull the latest image instead.' });
     }
