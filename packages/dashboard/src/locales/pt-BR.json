@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Limpar",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "Latência",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Config. da chamada"
         }
       },
       "pagination": {
@@ -3193,15 +3195,11 @@
     "fromProfile": "Do perfil",
     "tierColumn": "Complexidade",
     "unset": "Não definido",
-    "clientPolicy": "Se o cliente já o definir",
-    "keep": "Manter o valor do cliente",
-    "override": "Substituir pelo valor do router",
+    "clientPolicy": "Substituir o valor do cliente para",
     "mediumFromTokens": "Médio a partir de (tokens de entrada)",
     "highFromTokens": "Alto a partir de (tokens de entrada)",
     "thresholdsHint": "Os tokens de entrada estimados abaixo do limite médio são complexidade baixa; a partir do limite alto são altos. Deixe vazio para os valores padrão (2000 e 16000).",
-    "hardCapWarning": "O máximo de tokens de saída é um limite rígido: respostas mais longas são cortadas (finish_reason `length` / stop_reason `max_tokens`). Na Anthropic também limita o thinking.",
-    "invalidMax": "O máximo de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
-    "invalidThresholds": "O limite médio deve ser menor que o alto.",
+    "hardCapWarning": "O máximo de tokens de saída é um limite rígido: respostas mais longas são cortadas (finish_reason length / stop_reason max_tokens). Na Anthropic também limita o thinking.",
     "tier": {
       "low": "Baixa",
       "medium": "Média",
@@ -3221,7 +3219,7 @@
       "title": "CONFIGURAÇÃO DA CHAMADA",
       "tier": "nível",
       "source": {
-        "router": "router",
+        "router": "roteador",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3233,6 +3231,12 @@
       "none": "sem definições",
       "yes": "sim",
       "no": "não"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desativado: o valor que o cliente já envia é mantido. Ativado: o valor do roteador o substitui.",
+    "error": {
+      "invalid_max_output_tokens": "O máximo de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
+      "invalid_thresholds": "O limite médio deve ser menor que o limite alto."
     }
   }
 }

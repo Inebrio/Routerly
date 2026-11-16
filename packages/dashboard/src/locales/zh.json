@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "清除",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "延迟",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "状态"
+          "status": "状态",
+          "callConfig": "调用配置"
         }
       },
       "pagination": {
@@ -3185,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "调用配置",
+    "hint": "让 router 根据每个请求的估算复杂度，设置其推理强度、最大输出 token 数和详细程度。默认关闭：关闭时不会修改上游调用。",
+    "fromProfileHint": "显示所分配路由配置文件的配置。请在配置文件页面中编辑。",
+    "enable": "启用调用配置",
+    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "fromProfile": "来自配置文件",
+    "tierColumn": "复杂度",
+    "unset": "未设置",
+    "clientPolicy": "替换客户端的值：",
+    "mediumFromTokens": "中等起点（输入 token）",
+    "highFromTokens": "高起点（输入 token）",
+    "thresholdsHint": "估算输入 token 低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "强度",
+      "maxOutputTokens": "最大输出 token 数",
+      "verbosity": "详细程度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "已保留客户端的值",
+      "unsupported": "模型不支持",
+      "invalid": "无效值"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "调用配置",
+      "tier": "档位",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "配置文件"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "输入 token（估算）",
+      "tools": "工具",
+      "messages": "消息",
+      "thresholds": "阈值",
+      "desired": "已配置",
+      "skipped": "已跳过",
+      "none": "无设置",
+      "yes": "是",
+      "no": "否"
+    },
+    "editProfile": "编辑配置文件",
+    "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
+    "error": {
+      "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
+      "invalid_thresholds": "中等阈值必须低于高阈值。"
     }
   }
 }

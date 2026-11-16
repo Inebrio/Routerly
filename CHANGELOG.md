@@ -11,8 +11,15 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
-### Fixed
+### Changed
 
+- **Call configuration: supported settings are declared per model.** Models have two new optional capabilities, `reasoningEffort` and `verbosity` (`true` / `false`; absent = not declared, the built-in list applies as before). Declared values win over the model-name list in both directions, so a custom or local reasoning model can receive `effort` and a model can be excluded. They use the existing capability mechanism: Models > Capabilities, `routerly model add|edit --capabilities` and the API. Existing models and configurations behave exactly as before.
+- **Call configuration editor.** Rewritten on shared controls: a switch instead of a raw checkbox, selects with a clear button instead of a fake «Unset» option, one switch per setting for «Replace the client's value», one card per complexity that adapts to narrow widths, theme tokens for the hard-cap warning, a link to the profile when the configuration is inherited. Validation is a single shared rule set (`validateCallConfig`) used by the API, CLI and dashboard.
+- **Call configuration errors.** An invalid `callConfig` on a router now answers `400` with `{ "error": "invalid_call_config", "message", "fields": [{ "path", "message" }] }`; the CLI prints the failing fields.
+- **Call configuration in reports.** Usage > Recent calls has a **Call config** column and `routerly report calls` a *Call config* column plus `--json` (with `callConfig`), so cost differences on the same model can be explained from the list.
+- **Translations.** The call configuration texts are now translated in every dashboard language (35 languages had the English text).
+### Fixed
+- **Reasoning effort sent by the client survives the OpenAI↔Anthropic conversion.** An OpenAI client's `reasoning_effort` routed to a Claude model that supports it now reaches the provider as `output_config.effort` (it was dropped), and an Anthropic client's `output_config.effort` routed to an OpenAI reasoning model reaches it as `reasoning_effort`. Models that do not support the setting still never receive it (ROUT-306).
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
 ### Added

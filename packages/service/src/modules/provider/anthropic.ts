@@ -7,12 +7,20 @@ import type {
   MessagesRequest,
   MessagesResponse,
 } from '@routerly/shared';
+import { callSettingSupport } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
 import { stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
 const LEGACY_THINKING_MODEL = /claude-(3|(opus|sonnet|haiku)-4(?!-[6-9]))/;
+
+/** OpenAI `reasoning_effort` → Anthropic `output_config.effort`; undefined when there is no equivalent or the model rejects it. */
+function clientEffort(value: unknown, model: ModelConfig): 'low' | 'medium' | 'high' | undefined {
+  const effort = value === 'minimal' ? 'low' : value;
+  if (effort !== 'low' && effort !== 'medium' && effort !== 'high') return undefined;
+  return callSettingSupport('effort', model).supported ? effort : undefined;
+}
 
 const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
 
@@ -217,9 +225,12 @@ export class AnthropicAdapter implements ProviderAdapter {
    * is under the documented 1024 minimum budget.
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-  private applyThinkingAndEffort(params: any, model: ModelConfig, opts?: CallOptions): void {
+  private applyThinkingAndEffort(params: any, model: ModelConfig, opts?: CallOptions, request?: ChatCompletionRequest): void {
     const cs = opts?.callSettings;
-    if (cs?.effort) params.output_config = { effort: cs.effort };
+    // Router-chosen effort wins; otherwise translate the OpenAI client's own `reasoning_effort`
+    // (never sent to a model whose API rejects `output_config.effort`).
+    const effort = cs?.effort ?? clientEffort(request?.reasoning_effort, model);
+    if (effort) params.output_config = { effort };
     if (model.capabilities?.thinking !== true) return;
     const max = params.max_tokens as number;
     // Claude 4.6+ and 5.x reject budget_tokens (or deprecate it): adaptive is the supported form.
@@ -261,7 +272,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyTools(params, request);
     this.applyJsonMode(params, request);
 
-    this.applyThinkingAndEffort(params, model, opts);
+    this.applyThinkingAndEffort(params, model, opts, request);
 
     const { data: response, response: raw } = await client.messages.create(params).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
@@ -336,7 +347,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyTools(params, request);
     this.applyJsonMode(params, request);
 
-    this.applyThinkingAndEffort(params, model, opts);
+    this.applyThinkingAndEffort(params, model, opts, request);
 
     const { data, response: raw } = await (client.messages.create(params) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));
