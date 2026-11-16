@@ -9,6 +9,15 @@ import { createAnthropicScrubTransform } from './anthropicScrub.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
 import { calculateCost } from '../../../lib/cost.js';
+import { handleProviderResult } from '../execute.js';
+import { classifyUpstreamError } from '../../resilience/classifier.js';
+import type { FastifyBaseLogger } from 'fastify';
+
+/** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
+function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): void {
+  const fault = ok ? undefined : classifyUpstreamError(err ?? new Error(`Upstream returned ${status}`), status !== undefined ? { status, body } : undefined);
+  handleProviderResult(model, ok, fault, routerId, log);
+}
 
 /** Output-PII scrub applied to the pass-through response (set when the router has an output policy). */
 export interface PassthroughScrub { effective: EffectivePii; emit?: (entry: TraceEntry) => void }
@@ -224,6 +233,7 @@ export async function forwardAnthropicOAuth(
     if (routerId) {
       void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
+    reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
     if (deferFailure) return failure;
     return reply.code(502).send(failure.body);
@@ -244,8 +254,10 @@ export async function forwardAnthropicOAuth(
 
   let release!: () => void;
   const finished = new Promise<void>((resolve) => { release = resolve; });
+  let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
@@ -264,6 +276,7 @@ export async function forwardAnthropicOAuth(
 
   if (!upstream.ok) {
     const failure = await drainFailure(upstream);
+    failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;
     upstream.headers.forEach((value, key) => {
@@ -347,6 +360,7 @@ export async function forwardAnthropicApiKey(
     if (routerId) {
       void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
+    reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
     if (deferFailure) return failure;
     return reply.code(502).send(failure.body);
@@ -359,8 +373,10 @@ export async function forwardAnthropicApiKey(
 
   let release!: () => void;
   const finished = new Promise<void>((resolve) => { release = resolve; });
+  let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
@@ -381,6 +397,7 @@ export async function forwardAnthropicApiKey(
   // remains, the caller can fall back instead of the client receiving this error.
   if (!upstream.ok && model.provider !== 'anthropic-web') {
     const failure = await drainFailure(upstream);
+    failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;
     upstream.headers.forEach((value, key) => {

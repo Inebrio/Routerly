@@ -11,7 +11,7 @@ import type { ProviderAdapter } from './types.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 import { normalizeForModel } from './compat/normalize.js';
-import { compatProfileFor } from './descriptor.js';
+import { getCompatProfile } from './descriptor.js';
 import { captureResponse } from './compat/reasoning-replay.js';
 
 /**
@@ -155,7 +155,7 @@ export class CustomAdapter implements ProviderAdapter {
     const body = normalizeForModel({ ...rest, messages: openAIMessages, model: upstreamModel, stream: false }, model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const response: any = await client.chat.completions.create(body as any);
-    const field = compatProfileFor(model)?.reasoningPassback?.field;
+    const field = getCompatProfile(model.provider, model.endpoint)?.reasoningPassback?.field;
     if (field) captureResponse(response, field);
     return openAIToAnthropicResponse(response, upstreamModel);
   }

@@ -32,6 +32,11 @@ export interface ProviderDescriptor {
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
   compat?: CompatProfile;
+  /**
+   * API hosts of this provider. A `custom` connection pointing at one of them gets this
+   * provider's `compat` profile (the same server, whatever the connection is called).
+   */
+  hosts?: string[];
 }
 
 const providerDescriptorRegistry = new AlterableRegistry<ProviderDescriptor>();
@@ -80,8 +85,10 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
+    hosts: ['api.deepseek.com'],
     // https://api-docs.deepseek.com/guides/thinking_mode
-    compat: { reasoningPassback: { field: 'reasoning_content', clientFields: ['thinking', 'reasoning', 'reasoning_effort'], disableWith: { thinking: { type: 'disabled' } } } },
+    // `pattern`: real 400 "is not a regex" on `^[^\\0]*$` via /v1/chat/completions (ROUT-703).
+    compat: { schemaDropKeywords: ['pattern'], reasoningPassback: { field: 'reasoning_content', clientFields: ['thinking', 'reasoning', 'reasoning_effort'], disableWith: { thinking: { type: 'disabled' } } } },
   },
 });
 
@@ -325,13 +332,13 @@ export function getProviderDescriptor(id: ProviderId): ProviderDescriptor | unde
   return providerDescriptorRegistry.get(id);
 }
 
-/** Compat profile of the model's provider; a custom endpoint on deepseek.com gets DeepSeek's. */
-export function compatProfileFor(model: { provider: ProviderId; endpoint?: string | undefined }): CompatProfile | undefined {
-  const own = providerDescriptorRegistry.get(model.provider)?.compat;
-  if (own || model.provider !== 'custom') return own;
-  try {
-    return new URL(model.endpoint ?? '').hostname.endsWith('deepseek.com') ? providerDescriptorRegistry.get('deepseek')?.compat : undefined;
-  } catch { return undefined; }
+/** Compat profile for a model: its provider's, or for `custom` the one of the known host it points at. */
+export function getCompatProfile(provider: ProviderId, endpoint?: string): CompatProfile | undefined {
+  const own = getProviderDescriptor(provider)?.compat;
+  if (own || provider !== 'custom' || !endpoint) return own;
+  let host: string;
+  try { host = new URL(endpoint).hostname.toLowerCase(); } catch { return undefined; }
+  return providerDescriptorRegistry.ordered().find(d => d.hosts?.includes(host))?.compat;
 }
 
 export function isKnownProvider(id: ProviderId): boolean {

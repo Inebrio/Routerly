@@ -789,7 +789,10 @@ export function UsagePage() {
                                 </div>
                               )}
                             </td>
-                            <td><span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span></td>
+                            <td>
+                              <span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span>
+                              {r.routedBy === 'exception' && <div className="field-hint">{t('usage.record.routedByException')}</div>}
+                            </td>
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                               {/* Records written before requestType existed were all chat calls. */}
                               {requestTypeLabel(r.requestType ?? 'chat')}

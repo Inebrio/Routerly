@@ -102,10 +102,10 @@ provider answers with its own `401`, which Routerly returns unaltered.
 ### Passthrough exceptions
 
 A Passthrough Router can carry an ordered list of **exceptions**. Each rule
-is a `match` pattern and a `targetModelId`, one of the router's own real
+has a stable `id`, a `match` pattern and a `targetModelId`, one of the router's own real
 models. When a request arrives with its Routerly-issued token and the `model`
 in its body matches a rule (exact and case-sensitive, `*` stands for any
-sequence of characters, first match wins), the request goes to that target
+sequence of characters, first match wins: the order of the list is part of the configuration), the request goes to that target
 model instead of following the model list: no scoring and no raw-forward
 fallback. It is then authenticated, budgeted, metered and recorded like any
 other call to that model, and its usage record carries `routedBy: "exception"`.

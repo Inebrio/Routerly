@@ -2,7 +2,7 @@ import type { ModelConfig } from '@routerly/shared';
 import { AlterableRegistry } from '../../core/hooks/registry.js';
 import type { ProviderAdapter } from './types.js';
 import { normalizeForModel } from './compat/normalize.js';
-import { compatProfileFor } from './descriptor.js';
+import { getCompatProfile } from './descriptor.js';
 import { captureResponse, captureStream } from './compat/reasoning-replay.js';
 import { OpenAIAdapter } from './openai.js';
 import { AnthropicAdapter } from './anthropic.js';
@@ -58,13 +58,13 @@ function withCompat(adapter: ProviderAdapter): ProviderAdapter {
     wrapped = Object.create(adapter, {
       chatCompletion: { value: async (r: Parameters<ProviderAdapter['chatCompletion']>[0], m: ModelConfig, o?: Parameters<ProviderAdapter['chatCompletion']>[2]) => {
         const res = await adapter.chatCompletion(normalizeForModel(r, m), m, o);
-        const field = compatProfileFor(m)?.reasoningPassback?.field;
+        const field = getCompatProfile(m.provider, m.endpoint)?.reasoningPassback?.field;
         if (field) captureResponse(res, field);
         return res;
       } },
       streamCompletion: { value: (r: Parameters<ProviderAdapter['streamCompletion']>[0], m: ModelConfig, o?: Parameters<ProviderAdapter['streamCompletion']>[2]) => {
         const stream = adapter.streamCompletion(normalizeForModel(r, m), m, o);
-        const field = compatProfileFor(m)?.reasoningPassback?.field;
+        const field = getCompatProfile(m.provider, m.endpoint)?.reasoningPassback?.field;
         return field ? captureStream(stream, field) : stream;
       } },
     }) as ProviderAdapter;

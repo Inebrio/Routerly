@@ -39,6 +39,14 @@ describe('normalizeRequest — every registered provider follows its profile', (
       expect(out.thinking).toEqual(pb ? { type: 'disabled' } : undefined);
     });
   }
+  it('custom connection on a known host gets that provider profile (deepseek, ROUT-703)', () => {
+    const on = (endpoint: string) => ({ ...model('custom'), endpoint }) as ModelConfig;
+    const sent = (m: ModelConfig) => JSON.stringify((normalizeForModel(req(), m) as any).tools);
+    expect(sent(on('https://api.deepseek.com/v1'))).not.toContain('"pattern":"');
+    expect((normalizeForModel(req(), on('https://API.DeepSeek.com/v1')) as any).thinking).toEqual({ type: 'disabled' });
+    expect(sent(on('https://other.example/v1'))).toContain('"pattern":"');
+    expect(sent(on('not a url'))).toContain('"pattern":"');
+  });
   it('does not mutate and returns the same object when nothing applies', () => {
     const r = req();
     expect(normalizeRequest(r, undefined)).toBe(r);
