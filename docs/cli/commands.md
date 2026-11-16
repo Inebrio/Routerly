@@ -2765,7 +2765,7 @@ Plan for OpenCode (/Users/you/.config/opencode/opencode.json):
       "name": "Routerly",
       "options": {
         "baseURL": "http://localhost:3000/v1",
-        "apiKey": "sk-rt-YOUR_ROUTER_TOKEN"
+        "apiKey": "sk-rt-***"
       },
       "models": {
         "routerly/ada": {
@@ -2781,6 +2781,11 @@ Plan for OpenCode (/Users/you/.config/opencode/opencode.json):
 ✓ Routerly service reachable at http://localhost:3000
 ```
 
+**Secrets are never printed:** the plan (`before`, `after` and the `--json`
+`plan`) masks every Routerly token as `sk-rt-***` (also tokens already present
+in the existing file) and the token you pass with `--token` as `***`. The file
+written still holds the real token.
+
 **Backup guarantee:** before writing, `configure` always backs up the
 existing file (or records that it did not exist) under
 `~/.routerly/cli/client-backups/<backupId>/`: `manifest.json` (backup ID,
@@ -2792,7 +2797,7 @@ via the `ROUTERLY_HOME` env var). Every successful `configure` prints its
 `Backup ID`. Save it if you want to `undo` later.
 
 **Clients configured by hand** (`documented`) never have their file touched.
-`configure` prints the steps, with a real token, and exits `0`:
+`configure` prints the steps, with the real token (you need it to type it into the client), and exits `0`:
 
 ```bash
 routerly clients configure cline --router Test --token sk-rt-YOUR_ROUTER_TOKEN
