@@ -176,6 +176,22 @@ describe('resolveForModel gating', () => {
     expect(resolveForModel(d, none, model('openai', 'gpt-5'))).toEqual({ applied: { maxOutputTokens: 100 } });
   });
 
+  describe('declared capabilities (D1)', () => {
+    it('declared yes enables a setting the built-in table would refuse (custom reasoning model)', () => {
+      const m = model('ollama', 'my-reasoner', { capabilities: { reasoningEffort: true } });
+      expect(run(m).applied).toEqual({ effort: 'high', maxOutputTokens: 4096 });
+    });
+    it('declared no disables a setting the built-in table would grant', () => {
+      const m = model('openai', 'gpt-5', { capabilities: { reasoningEffort: false, verbosity: false } });
+      const r = run(m);
+      expect(r.applied).toEqual({ maxOutputTokens: 4096 });
+      expect(r.skipped).toEqual(expect.arrayContaining([{ setting: 'effort', reason: 'unsupported' }, { setting: 'verbosity', reason: 'unsupported' }]));
+    });
+    it('not declared keeps the built-in default', () => {
+      expect(run(model('openai', 'gpt-5', { capabilities: { vision: true } })).applied).toEqual({ effort: 'high', maxOutputTokens: 4096, verbosity: 'high' });
+    });
+  });
+
   describe('client-value policy', () => {
     const sent = { effort: true, verbosity: false, maxOutputTokens: true };
     it('keep is the default: client value wins, skip is client_kept', () => {

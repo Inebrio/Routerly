@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Xóa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Không giới hạn tổng thời lượng phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
         "traceContent": "Vết nội dung",
-        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và hiển thị cho bất kỳ ai có thể đọc báo cáo.",
+        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và chỉ hiển thị cho người dùng có quyền trace:read.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "Mỗi ngoại lệ cần một mẫu.",
           "duplicateMatch": "Trùng khớp \"{{match}}\".",
-          "targetMissing": "Đích của ngoại lệ \"{{match}}\" không phải là mô hình của router này."
-        }
+          "targetMissing": "Đích của ngoại lệ \"{{match}}\" không phải là mô hình của router này.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1639,10 @@
         "noTargetModels": "Thêm mô hình mục tiêu trong tab Định tuyến trước tiên.",
         "noOverride": "không ghi đè",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Không có giới hạn",
         "noLimitsSet": "Không có giới hạn được đặt - kế thừa từ cha mẹ. Thêm giới hạn bên dưới để ghi đè.",
         "metric": "Số liệu",
@@ -1674,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Lỗi khi lưu token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2648,8 @@
           "latency": "Độ trễ",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Trạng thái"
+          "status": "Trạng thái",
+          "callConfig": "Cấu hình lệnh gọi"
         }
       },
       "pagination": {
@@ -3171,54 +3189,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Cấu hình lệnh gọi",
+    "hint": "Để bộ định tuyến đặt mức nỗ lực, số token đầu ra tối đa và độ chi tiết cho từng yêu cầu dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, lệnh gọi upstream không bị thay đổi.",
+    "fromProfileHint": "Đang hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa trên trang hồ sơ.",
+    "enable": "Bật cấu hình lệnh gọi",
+    "disabled": "Cấu hình lệnh gọi đang tắt. Yêu cầu được chuyển tiếp với các tham số do client gửi.",
+    "fromProfile": "Từ hồ sơ",
+    "tierColumn": "Độ phức tạp",
+    "unset": "Chưa đặt",
+    "clientPolicy": "Thay giá trị của client cho",
+    "mediumFromTokens": "Trung bình từ (token đầu vào)",
+    "highFromTokens": "Cao từ (token đầu vào)",
+    "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình có độ phức tạp thấp; từ ngưỡng cao trở lên là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nỗ lực",
+      "maxOutputTokens": "Token đầu ra tối đa",
+      "verbosity": "Độ chi tiết"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "giữ giá trị của client",
+      "unsupported": "mô hình không hỗ trợ",
+      "invalid": "giá trị không hợp lệ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "CẤU HÌNH LỆNH GỌI",
+      "tier": "mức",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "bộ định tuyến",
+        "profile": "hồ sơ"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token đầu vào (ước tính)",
+      "tools": "Công cụ",
+      "messages": "Tin nhắn",
+      "thresholds": "Ngưỡng",
+      "desired": "Đã cấu hình",
+      "skipped": "bỏ qua",
+      "none": "không có cài đặt",
+      "yes": "có",
+      "no": "không"
+    },
+    "editProfile": "Sửa hồ sơ",
+    "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
+    "error": {
+      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao."
     }
   }
 }

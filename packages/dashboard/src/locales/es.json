@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Borrar",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "Tiempo límite de TTFT (ms)",
         "ttftTimeoutHint": "Si un modelo no envía el primer byte de respuesta dentro de este tiempo, Routerly lo cancela e intenta con el siguiente candidato. No limita la duración total de la respuesta. Ponlo en 0 para esperar lo que el proveedor necesite.",
         "traceContent": "Contenido de la traza",
-        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y son visibles para cualquiera que pueda leer los informes.",
+        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y solo son visibles para quienes tienen el permiso trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts y respuestas",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "Cada excepción necesita un patrón.",
           "duplicateMatch": "Coincidencia duplicada \"{{match}}\".",
-          "targetMissing": "El destino de la excepción \"{{match}}\" no es un modelo de este router."
-        }
+          "targetMissing": "El destino de la excepción \"{{match}}\" no es un modelo de este router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1639,10 @@
         "noTargetModels": "Añade modelos objetivo en la pestaña de Enrutamiento primero.",
         "noOverride": "sin anulación",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Sin límites",
         "noLimitsSet": "No hay límites configurados — se hereda del padre. Añade un límite abajo para anularlo.",
         "metric": "Métrica",
@@ -1674,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Error al guardar el token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2648,8 @@
           "latency": "Latencia",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Estado"
+          "status": "Estado",
+          "callConfig": "Config. de llamada"
         }
       },
       "pagination": {
@@ -3178,16 +3196,12 @@
     "disabled": "La configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros del cliente.",
     "fromProfile": "Del perfil",
     "tierColumn": "Complejidad",
-    "unset": "Sin definir",
-    "clientPolicy": "Si el cliente ya lo define",
-    "keep": "Mantener el valor del cliente",
-    "override": "Sobrescribir con el valor del router",
+    "unset": "No definido",
+    "clientPolicy": "Reemplazar el valor del cliente para",
     "mediumFromTokens": "Medio desde (tokens de entrada)",
     "highFromTokens": "Alto desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
-    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason `length` / stop_reason `max_tokens`). En Anthropic también limita el thinking.",
-    "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
-    "invalidThresholds": "El umbral medio debe ser menor que el alto.",
+    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
     "tier": {
       "low": "Baja",
       "medium": "Media",
@@ -3207,7 +3221,7 @@
       "title": "CONFIGURACIÓN DE LLAMADA",
       "tier": "nivel",
       "source": {
-        "router": "router",
+        "router": "enrutador",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3219,6 +3233,12 @@
       "none": "sin ajustes",
       "yes": "sí",
       "no": "no"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desactivado: se conserva el valor que el cliente ya envía. Activado: lo reemplaza el valor del enrutador.",
+    "error": {
+      "invalid_max_output_tokens": "El máximo de tokens de salida debe ser un entero entre {{min}} y {{max}}.",
+      "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto."
     }
   }
 }

@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "I-clear",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
         "traceContent": "Trace content",
-        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita ng sinumang makakabasa ng mga report.",
+        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "Kailangan ng pattern ang bawat exception.",
           "duplicateMatch": "Duplicate na tugma \"{{match}}\".",
-          "targetMissing": "Ang target ng exception na \"{{match}}\" ay hindi model ng router na ito."
-        }
+          "targetMissing": "Ang target ng exception na \"{{match}}\" ay hindi model ng router na ito.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1639,10 @@
         "noTargetModels": "Magdagdag muna ng target model sa Routing tab.",
         "noOverride": "walang override",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Walang limitasyon",
         "noLimitsSet": "Walang itinakdang limitasyon — nagmana mula sa parent. Magdagdag ng limitasyon sa ibaba upang i-override.",
         "metric": "Metric",
@@ -1674,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Error sa pagsave ng token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2648,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -3171,23 +3189,19 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Configuration ng call",
+    "hint": "Hayaang itakda ng router ang effort, max output tokens at verbosity para sa bawat request, batay sa tinatayang complexity nito. Naka-off bilang default: kapag naka-off, hindi binabago ang upstream call.",
+    "fromProfileHint": "Ipinapakita ang configuration ng nakatalagang routing profile. I-edit ito sa pahina ng profile.",
+    "enable": "I-enable ang call configuration",
+    "disabled": "Naka-off ang call configuration. Ipinapasa ang mga request kasama ang mga parameter na ipinadala ng client.",
+    "fromProfile": "Mula sa profile",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "unset": "Hindi nakatakda",
+    "clientPolicy": "Palitan ang value ng client para sa",
+    "mediumFromTokens": "Medium mula sa (input tokens)",
+    "highFromTokens": "High mula sa (input tokens)",
+    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay low complexity; mula sa high threshold ay high ang mga ito. Iwanang walang laman para sa mga default (2000 at 16000).",
+    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason length / stop_reason max_tokens). Sa Anthropic, nililimitahan din nito ang thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3199,9 +3213,9 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "pinanatili ang value ng client",
+      "unsupported": "hindi suportado ng model",
+      "invalid": "di-wastong value"
     },
     "trace": {
       "title": "CALL CONFIGURATION",
@@ -3210,15 +3224,21 @@
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Input tokens (tantiya)",
+      "tools": "Mga tool",
+      "messages": "Mga mensahe",
+      "thresholds": "Mga threshold",
+      "desired": "Naka-configure",
+      "skipped": "nilaktawan",
+      "none": "walang setting",
+      "yes": "oo",
+      "no": "hindi"
+    },
+    "editProfile": "I-edit ang profile",
+    "clientPolicyHint": "Off: pinananatili ang value na ipinapadala na ng client. On: papalitan ito ng value ng router.",
+    "error": {
+      "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
+      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
     }
   }
 }

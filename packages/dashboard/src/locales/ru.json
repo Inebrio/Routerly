@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Очистить",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "Тайм-аут TTFT (мс)",
         "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. Не ограничивает общую длительность ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
         "traceContent": "Содержание трассировки",
-        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны всем, кто может читать отчёты.",
+        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны только пользователям с разрешением trace:read.",
         "capturePromptsAndAnswers": "Захватить подсказки и ответы",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "Каждому исключению нужен шаблон.",
           "duplicateMatch": "Повторяющееся совпадение \"{{match}}\".",
-          "targetMissing": "Цель исключения \"{{match}}\" не является моделью этого роутера."
-        }
+          "targetMissing": "Цель исключения \"{{match}}\" не является моделью этого роутера.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1639,10 @@
         "noTargetModels": "Сначала добавьте целевые модели на вкладку маршрутизации.",
         "noOverride": "нет переопределения",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Нет лимитов",
         "noLimitsSet": "Лимиты не установлены — наследуются от родителя. Добавьте лимит ниже для переопределения.",
         "metric": "Метрика",
@@ -1674,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Ошибка сохранения токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2648,8 @@
           "latency": "Задержка",
           "ttft": "TTFT",
           "tokensPerSec": "Тек/с",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфигурация вызова"
         }
       },
       "pagination": {
@@ -3171,54 +3189,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфигурация вызова",
+    "hint": "Позвольте маршрутизатору задавать усилие, максимум выходных токенов и многословность для каждого запроса исходя из его оценённой сложности. По умолчанию выключено: в этом случае вызов к провайдеру не изменяется.",
+    "fromProfileHint": "Показана конфигурация назначенного профиля маршрутизации. Измените её на странице профиля.",
+    "enable": "Включить конфигурацию вызова",
+    "disabled": "Конфигурация вызова выключена. Запросы пересылаются с параметрами, отправленными клиентом.",
+    "fromProfile": "Из профиля",
+    "tierColumn": "Сложность",
+    "unset": "Не задано",
+    "clientPolicy": "Заменять значение клиента для",
+    "mediumFromTokens": "Средняя от (входные токены)",
+    "highFromTokens": "Высокая от (входные токены)",
+    "thresholdsHint": "Оценённое число входных токенов ниже порога средней сложности означает низкую сложность; начиная с порога высокой — высокую. Оставьте пустым для значений по умолчанию (2000 и 16000).",
+    "hardCapWarning": "Максимум выходных токенов — жёсткий лимит: более длинные ответы обрезаются (finish_reason length / stop_reason max_tokens). В Anthropic он также ограничивает thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Низкая",
+      "medium": "Средняя",
+      "high": "Высокая"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Усилие",
+      "maxOutputTokens": "Максимум выходных токенов",
+      "verbosity": "Многословность"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "значение клиента сохранено",
+      "unsupported": "не поддерживается моделью",
+      "invalid": "недопустимое значение"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФИГУРАЦИЯ ВЫЗОВА",
+      "tier": "уровень",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "маршрутизатор",
+        "profile": "профиль"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входные токены (оценка)",
+      "tools": "Инструменты",
+      "messages": "Сообщения",
+      "thresholds": "Пороги",
+      "desired": "Настроено",
+      "skipped": "пропущено",
+      "none": "нет настроек",
+      "yes": "да",
+      "no": "нет"
+    },
+    "editProfile": "Изменить профиль",
+    "clientPolicyHint": "Выкл.: значение, которое клиент уже отправляет, сохраняется. Вкл.: его заменяет значение маршрутизатора.",
+    "error": {
+      "invalid_max_output_tokens": "Максимум выходных токенов должен быть целым числом от {{min}} до {{max}}.",
+      "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой."
     }
   }
 }

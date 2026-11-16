@@ -203,6 +203,14 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
+### `routerly connections models`
+
+```
+routerly connections models <idOrLabel> [--json]
+```
+
+List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
+
 ### `routerly connections show`
 
 ```
@@ -386,7 +394,7 @@ Display all details of a model, including pricing, context window, capabilities,
 **Output includes:**
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
 - Pricing (input/output/cache rates, pricing tiers, context window)
-- Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision)
+- Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision) and, for a decision model, its kind and the third-party data notice
 - Catalog tracking section (only if the model is linked to a catalog entry):
   - **Auto-synced fields** - fields currently tracking the catalog
   - **Overridden fields** - locked fields with their catalog defaults shown
@@ -416,6 +424,14 @@ routerly model conformance gpt-5-mini --json
 
 ---
 
+### `routerly model test`
+
+```bash
+routerly model test <id> [--json]
+```
+
+Probes a model with a minimal request and prints whether it answered and how long it took: a one-token ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. The probe is billed by the provider. Exit code 1 when it fails (wrong key, unreachable endpoint), with the provider's error. Needs `model:read`; same call as the **Test** button in the dashboard.
+
 ### `routerly model add`
 
 ```
@@ -435,7 +451,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
-| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. On `model edit`, `--capabilities ""` clears all declarations. `decision` and unknown keys are rejected |
+| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`, `reasoningEffort`, `verbosity`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. On `model edit`, `--capabilities ""` clears all declarations. `decision` and unknown keys are rejected |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000). On `model edit`, `0` resets to the default |
 
 Azure, AWS Bedrock, Google Vertex, and ChatGPT-web-session providers accept
@@ -867,34 +883,45 @@ match wins. See
 
 ```
 routerly router passthrough exception list <router> [--json]
-routerly router passthrough exception add <router> --match <pattern> --target <model-id> [--json]
-routerly router passthrough exception remove <router> <index> [--json]
+routerly router passthrough exception add <router> --match <pattern> --target <model-id> [--position <n>] [--json]
+routerly router passthrough exception remove <router> <id> [--json]
+routerly router passthrough exception move <router> <id> (--to <n> | --before <id>) [--json]
 ```
 
 | Command | Option | Description |
 |---------|--------|-------------|
-| `list` | `--json` | Print the exceptions array (`[]` when empty) |
+| `list` | `--json` | Print the exceptions array, `[{ id, match, targetModelId }]` (`[]` when empty) |
 | `add` | `--match <pattern>` | Requested model name to match: exact, case-sensitive, `*` matches any sequence (required) |
 | `add` | `--target <model-id>` | One of the router's own models, see `router model list` (required) |
+| `add` | `--position <n>` | 1-based position of the new rule (default: last) |
 | `add` | `--json` | Print the saved exceptions array |
-| `remove` | `<index>` | 0-based position, as shown by `list` |
+| `remove` | `<id>` | Id of the rule as shown by `list`; an unambiguous prefix is enough |
 | `remove` | `--json` | Print the remaining exceptions array |
+| `move` | `<id>` | Id (or unambiguous prefix) of the rule to move |
+| `move` | `--to <n>` / `--before <id>` | New 1-based position, or place the rule right before another rule (exactly one) |
+| `move` | `--json` | Print the saved exceptions array |
 
 ```
 routerly router passthrough exception add my-passthrough --match 'gpt-4*' --target openai/gpt-4o
 routerly router passthrough exception list my-passthrough
-routerly router passthrough exception remove my-passthrough 0
+routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --to 1
+routerly router passthrough exception remove my-passthrough exc_3fa9c2d1e0
 ```
 
-`list` prints a table with `#`, `Match` and `Target` columns, or `No
-exceptions: every request follows the router's model list.` when there are
-none. `add` prints `✓ Exception #<index> added to "<router>": <match> →
-<target>`; `remove` prints `✓ Exception #<index> removed from "<router>".`
+Errors exit with code `1`. Without `--json` the message goes to stderr (`Error: No exception with id "exc_x"…`). With `--json` the error is printed on stdout as `{ "error": "<message>", "code": "<code>" }`, so a script can parse both outcomes. Codes: `exception_not_found`, `ambiguous_id`, `not_passthrough`, `invalid_target`, `invalid_match`, `invalid_position`, `invalid_arguments`, or the service code (`validation_failed`, `exceptions_not_supported`, `exception_target_not_in_router`, `exception_duplicate_match`).
+
+The order is the matching order (first match wins), so `move` changes behaviour
+when patterns overlap. `list` prints a table with `#` (position), `Id`, `Match`
+and `Target` columns, or `No exceptions: every request follows the router's
+model list.` when there are none. `add` prints `✓ Exception <id> added to
+"<router>" at position <n>: <match> → <target>`; `remove` and `move` print the
+affected id.
 
 Errors go to stderr with exit code 1: a router that is not passthrough-kind, an
 empty `--match`, a `--target` that is not one of the router's models (the
-pass-through entry is rejected too), a duplicate `--match`, or an index outside
-the list.
+pass-through entry is rejected too), a duplicate `--match`, an unknown or
+ambiguous id, a position outside the list, or `move` without exactly one of
+`--to`/`--before`. The message is the service's `message`.
 
 ---
 
@@ -3165,6 +3192,8 @@ The `--json` output includes these fields in `summary`:
 | `guardrailCost` | number | USD cost of guardrail judge calls |
 | `blockedCalls` | number | Requests blocked before reaching a model (zero cost) |
 
+Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
+
 ### `routerly report calls`
 
 Recent request log.
@@ -3180,12 +3209,15 @@ routerly report calls [options]
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--json` | Print the records as JSON, including `callConfig` |
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 
 The **Token** column shows the head of the router token the call came in on, the one identifier that separates two clients of the same router. It reads `-` on records written before 0.4.0 and on calls the gateway made on its own behalf. Pass the full token ID to `--token` to keep only that client's traffic.
 
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
+
+The **Call config** column shows the [call configuration](../concepts/call-configuration.md) the call was served with (`low: effort=low max-output-tokens=300`), or `-` when none applied. Compare it across calls to the same model to explain cost differences; `--json` carries the full `callConfig` (`tier`, `source`, `applied`, `skipped`).
 
 ```
 routerly report calls --type embedding --limit 10
@@ -3301,6 +3333,18 @@ With `--trend`, the series is added next to the savings fields rather than repla
 ```bash
 routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: (.baselineCost - .cost)}'
 ```
+
+### `routerly report trace-content`
+
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+
+```
+routerly report trace-content <id> [--json]
+```
+
+### `routerly report trace-content-delete`
+
+Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).
 
 ### `routerly report timeline`
 

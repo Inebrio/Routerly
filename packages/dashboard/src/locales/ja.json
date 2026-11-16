@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "クリア",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "TTFTタイムアウト(ms)",
         "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。総レスポンス時間を制限しません。0に設定するとプロバイダーが費やす時間までを待機します。",
         "traceContent": "トレースコンテンツ",
-        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、レポートを読む権限のある誰もが見ることができます。",
+        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、trace:read 権限を持つユーザーだけが見ることができます。",
         "capturePromptsAndAnswers": "プロンプトと回答をキャプチャ",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "すべての例外にパターンが必要です。",
           "duplicateMatch": "一致パターン「{{match}}」が重複しています。",
-          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。"
-        }
+          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1639,10 @@
         "noTargetModels": "ルーティングタブでまずターゲットモデルを追加してください。",
         "noOverride": "オーバーライドなし",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "制限なし",
         "noLimitsSet": "制限が設定されていません — 親から継承します。以下にオーバーライドする制限を追加してください。",
         "metric": "メトリック",
@@ -1674,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "トークン保存エラー"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2648,8 @@
           "latency": "遅延",
           "ttft": "TTFT",
           "tokensPerSec": "トークン/秒",
-          "status": "ステータス"
+          "status": "ステータス",
+          "callConfig": "呼び出し設定"
         }
       },
       "pagination": {
@@ -3171,54 +3189,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "呼び出し設定",
+    "hint": "推定された複雑さに基づいて、ルーターがリクエストごとに強度、最大出力トークン数、冗長度を設定します。デフォルトはオフで、オフの場合はアップストリーム呼び出しは変更されません。",
+    "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルのページで編集してください。",
+    "enable": "呼び出し設定を有効にする",
+    "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメーターのまま転送されます。",
+    "fromProfile": "プロファイルから",
+    "tierColumn": "複雑さ",
+    "unset": "未設定",
+    "clientPolicy": "クライアントの値を置き換える対象",
+    "mediumFromTokens": "中になる下限(入力トークン)",
+    "highFromTokens": "高になる下限(入力トークン)",
+    "thresholdsHint": "推定入力トークン数が中のしきい値未満なら低、高のしきい値以上なら高の複雑さになります。デフォルト(2000 と 16000)を使う場合は空のままにしてください。",
+    "hardCapWarning": "最大出力トークン数は厳密な上限です。上限を超える応答は途中で切られます(finish_reason length / stop_reason max_tokens)。Anthropic では思考にも上限が適用されます。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "強度",
+      "maxOutputTokens": "最大出力トークン数",
+      "verbosity": "冗長度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "クライアントの値を維持",
+      "unsupported": "モデルが非対応",
+      "invalid": "無効な値"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "呼び出し設定",
+      "tier": "ティア",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "ルーター",
+        "profile": "プロファイル"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "入力トークン(推定)",
+      "tools": "ツール",
+      "messages": "メッセージ",
+      "thresholds": "しきい値",
+      "desired": "設定値",
+      "skipped": "スキップ",
+      "none": "設定なし",
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "editProfile": "プロファイルを編集",
+    "clientPolicyHint": "オフ:クライアントがすでに送信している値を維持します。オン:ルーターの値で置き換えます。",
+    "error": {
+      "invalid_max_output_tokens": "最大出力トークン数は {{min}} から {{max}} の整数にしてください。",
+      "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。"
     }
   }
 }
