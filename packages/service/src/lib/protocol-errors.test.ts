@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { protocolError, protocolForUrl, upstreamErrorBody } from './protocol-errors.js';
+import { protocolError, protocolForUrl, upstreamErrorBody, retryAfterHeaders } from './protocol-errors.js';
 
 describe('protocol-errors', () => {
+  it('retryAfterHeaders keeps only retry-after headers, from record or Headers', () => {
+    expect(retryAfterHeaders({ 'Retry-After': '5', 'retry-after-ms': '200', 'x-a': '1' })).toEqual({ 'retry-after': '5', 'retry-after-ms': '200' });
+    expect(retryAfterHeaders(new Headers({ 'retry-after': '9', 'x-a': '1' }))).toEqual({ 'retry-after': '9' });
+    expect(retryAfterHeaders({ 'x-a': '1' })).toBeUndefined();
+    expect(retryAfterHeaders(undefined)).toBeUndefined();
+  });
   it('picks protocol by url', () => {
     expect(protocolForUrl('/v1/messages?x=1')).toBe('anthropic');
     expect(protocolForUrl('/v1/chat/completions')).toBe('openai');
