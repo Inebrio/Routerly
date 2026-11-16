@@ -12,6 +12,8 @@ import {
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
+import { makeApiTokenCommand } from './api-token.js';
+import { ask } from '../prompt.js';
 
 interface LoginResponse {
   token: string;
@@ -28,6 +30,8 @@ interface MeResponse {
   email: string;
   roleId: string;
   language?: string;
+  /** Present when the request authenticated with a management API token. */
+  tokenExpiresAt?: string;
 }
 
 export function makeAuthCommand(): Command {
@@ -54,15 +58,30 @@ Examples:
     .option('--email <email>', 'Account email')
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string }) => {
+    .option('--token <token>', 'Log in with a management API token (routerly auth api-token create) instead of email and password')
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string }) => {
       let { email, password } = opts;
       const defaultUrl = opts.url ?? (await getDefaultServiceUrl()) ?? 'http://localhost:3000';
       const serverUrl = defaultUrl.replace(/\/$/, '');
 
+      if (opts.token) {
+        try {
+          const me = await apiWith<MeResponse>({ alias: '', serverUrl, email: '', token: opts.token, expiresAt: Date.now() + 60_000 }, 'GET', '/api/me');
+          const alias = opts.alias ?? `${me.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-')}-token`;
+          const expiresAt = me.tokenExpiresAt ? new Date(me.tokenExpiresAt).getTime() : Date.now() + 365 * 86_400_000;
+          await saveAccount({ alias, serverUrl, email: me.email, token: opts.token, expiresAt, role: me.roleId });
+          console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString('it-IT')})`));
+          console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
+        } catch (err) {
+          console.error(chalk.red(`Login failed: ${err instanceof ApiError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
+          process.exit(1);
+        }
+        return;
+      }
+
       // Prompt for missing credentials
       if (!email || !password) {
-        const { default: inquirer } = await import('inquirer');
-        const answers = await inquirer.prompt([
+        const answers = await ask([
           ...(!email ? [{ type: 'input', name: 'email', message: 'Email:' }] : []),
           ...(!password ? [{ type: 'password', name: 'password', message: 'Password:', mask: '*' }] : []),
         ]);
@@ -77,8 +96,7 @@ Examples:
         // Handle 2FA challenge (service returns HTTP 202 with requiresTotp: true)
         if (res.requiresTotp) {
           console.log(chalk.yellow('Two-factor authentication required.'));
-          const { default: inq } = await import('inquirer');
-          const { totpCode } = await inq.prompt([{
+          const { totpCode } = await ask([{
             type: 'input',
             name: 'totpCode',
             message: 'Enter your 6-digit authenticator code (or backup code):',
@@ -93,7 +111,6 @@ Examples:
           if (payload.exp) expiresAt = payload.exp;
         } catch { /* keep default */ }
 
-        const { default: inquirer } = await import('inquirer');
         const accounts = await listAccounts();
         const existing = new Set(accounts.map(a => a.alias));
 
@@ -112,7 +129,7 @@ Examples:
 
         // Step 1: check if this email is already in use (regardless of --alias)
         if (sameEmail) {
-          const { action } = await inquirer.prompt([{
+          const { action } = await ask([{
             type: 'select',
             name: 'action',
             message: `Email "${email}" is already saved as account "${sameEmail.alias}". What do you want to do?`,
@@ -136,7 +153,7 @@ Examples:
         } else if (opts.alias) {
           // New email, --alias provided: check alias conflict
           if (existing.has(opts.alias)) {
-            const { action } = await inquirer.prompt([{
+            const { action } = await ask([{
               type: 'select',
               name: 'action',
               message: `Alias "${opts.alias}" is already in use. What do you want to do?`,
@@ -382,6 +399,8 @@ Examples:
         process.exit(1);
       }
     });
+
+  cmd.addCommand(makeApiTokenCommand());
 
   return cmd;
 }

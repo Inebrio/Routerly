@@ -25,6 +25,7 @@
       "routers": "Yönlendiriciler",
       "experiments": "Deneyler",
       "usage": "Kullanım",
+      "timeline": "Timeline",
       "playground": "Oyun Alanı",
       "settings": "Ayarlar",
       "connectApp": "Uygulamayı Bağla",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} giriş · {{out}} çıkış · {{cached}} önbellek",
       "tokenSub": "{{in}} giriş · {{out}} çıkış",
       "cutByOptimizers": "{{value}} iyileştiriciler tarafından kesildi",
-      "fewerThanAlways": "Her zaman {{model}} olduğundan {{value}} daha az, tahmini"
+      "fewerThanAlways": "Her zaman {{model}} olduğundan {{value}} daha az, tahmini",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "İndirildi",
@@ -217,7 +219,16 @@
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder."
       },
-      "selectModel": "Model seç"
+      "selectModel": "Model seç",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Buna uygula",
@@ -347,7 +358,8 @@
         "guardrails": "Güvenlik Rayları",
         "pii": "KKB",
         "optimizers": "İyileştiriciler",
-        "routerOverhead": "Yönlendirici ek yükü"
+        "routerOverhead": "Yönlendirici ek yükü",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI Yönlendirme",
@@ -422,12 +434,25 @@
       "bytes": "baytlar",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -435,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Temizle",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -446,6 +477,7 @@
       "profile": "Profil",
       "notifications": "Bildirimler",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Tercihler"
     },
     "notifications": {
@@ -629,6 +661,54 @@
         "errors": {
           "createFailed": "Jeton oluşturmak başarısız oldu",
           "copyFailed": "Kopyalamak başarısız oldu, jetonu manuel olarak seçin ve kopyalayın."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1217,7 +1297,9 @@
         "security": "Güvenlik",
         "token": "Jeton",
         "users": "Kullanıcılar",
-        "logs": "Günlükler"
+        "logs": "Kullanım",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Yönlendiricilere Geri Dön",
       "backToRoutersTitle": "Yönlendiricilere geri dön",
@@ -1284,6 +1366,16 @@
           "p95Latency": "p95 gecikme",
           "errors": "Hatalar"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1342,7 +1434,7 @@
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Toplam yanıt süresini sınırlamaz. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
         "traceContent": "Içeriği izle",
-        "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydı ile depolanır ve raporları okuyabilen herkes tarafından görülebilir.",
+        "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydıyla birlikte depolanır ve yalnızca trace:read iznine sahip kullanıcılar tarafından görülebilir.",
         "capturePromptsAndAnswers": "İstemi ve cevapları yakala",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1405,7 +1497,33 @@
         "empty": "Hiçbir hedef model yapılandırılmadı.",
         "addTarget": "Hedef Model Ekle",
         "passthroughLabel": "Doğrudan geçiş (ham iletim)",
-        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz"
+        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "İstisnalar",
+        "description": "Modeli bir kuralla eşleşen istek, değiştirilmeden iletilmek yerine seçilen modele gönderilir. İlk eşleşme geçerlidir. Joker karakter olarak * kullanın. Yalnızca token ile doğrulanan isteklere uygulanır.",
+        "empty": "İstisna yok: her istek değiştirilmeden iletilir.",
+        "noRealModels": "Önce bu yönlendiriciye bir model ekleyin: istisnalar yalnızca yönlendiricinin kendi modellerini hedefleyebilir.",
+        "add": "İstisna ekle",
+        "match": "Model adı deseni",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Hedef model",
+        "remove": "İstisnayı kaldır",
+        "errors": {
+          "matchRequired": "Her istisna için bir desen gerekir.",
+          "duplicateMatch": "Yinelenen eşleşme \"{{match}}\".",
+          "targetMissing": "\"{{match}}\" istisnasının hedefi bu yönlendiricinin bir modeli değil.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1520,6 +1638,10 @@
         "perModelLimitsHint": "Bu jetonu kullanan istekleri global ve yönlendirici seviyesi limitlerini geçersiz kılın.",
         "noTargetModels": "Önce Yönlendirme sekmesine hedef modelleri ekleyin.",
         "noOverride": "geçersiz kılma yok",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Sınırları Yok",
         "noLimitsSet": "Limitler ayarlanmadı - ebeveynden devralınıyor. Geçersiz kılmak için aşağıya bir limit ekleyin.",
         "metric": "Metrik",
@@ -1622,7 +1744,8 @@
         "success": "Başarı",
         "blocked": "Engellendi",
         "error": "Hata",
-        "resetButton": "Filtreleri Sıfırla"
+        "resetButton": "Filtreleri Sıfırla",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Toplam Maliyet",
@@ -1716,6 +1839,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1736,7 +1909,8 @@
         "label": "Etiket",
         "provider": "Sağlayıcı",
         "endpoint": "Uç Nokta",
-        "status": "Durum"
+        "status": "Durum",
+        "models": "Models"
       },
       "status": {
         "enabled": "Etkin",
@@ -1745,7 +1919,20 @@
       "actions": {
         "models": "Modeller",
         "edit": "Düzenle",
-        "remove": "Kaldır"
+        "remove": "Kaldır",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1789,6 +1976,10 @@
         "loadFailed": "Bağlantıyı yüklemek başarısız oldu",
         "updateFailed": "Bağlantıyı güncelleme başarısız oldu",
         "createFailed": "Bağlantı oluşturma başarısız oldu"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1842,7 +2033,8 @@
       "badges": {
         "configured": "Yapılandırılmış",
         "embedding": "gömme",
-        "runsLocally": "Yerel olarak çalışır"
+        "runsLocally": "Yerel olarak çalışır",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Önceki",
@@ -1918,7 +2110,13 @@
         "title": "Yetenekler",
         "description": "Bu modelin türünü ve yeteneklerini belirtin.",
         "embeddingModel": "Gömme modeli",
-        "embeddingModelHint": "Bu model vektör gömmeleri oluşturur (sohbet tamamlamaları değil)"
+        "embeddingModelHint": "Bu model vektör gömmeleri oluşturur (sohbet tamamlamaları değil)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Beyan edilmedi",
+        "yes": "Evet",
+        "no": "Hayır",
+        "declaredHint": "Beyan edilmedi = bilinmiyor: model uygun kalır. Hayır'ı yalnızca model yapamıyorsa seçin: buna ihtiyaç duyan istekler bu modeli atlar."
       },
       "pricing": {
         "title": "Fiyatlandırma ve Bağlam",
@@ -1929,7 +2127,9 @@
         "cacheWritePerMillion": "Önbellek yazma $/1M",
         "optional": "(isteğe bağlı)",
         "contextWindow": "Bağlam Penceresi",
-        "contextWindowHint": "(jetonlar, isteğe bağlı)"
+        "contextWindowHint": "(jetonlar, isteğe bağlı)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",
@@ -1973,7 +2173,8 @@
       "filters": {
         "allProviders": "Tüm sağlayıcılar",
         "allConnections": "Tüm bağlantılar",
-        "searchPlaceholder": "Modelleri filtrele…"
+        "searchPlaceholder": "Modelleri filtrele…",
+        "allStatuses": "All statuses"
       },
       "discover": "Keşfet",
       "addModel": "Model Ekle",
@@ -1989,13 +2190,16 @@
         "input": "Giriş $/1M",
         "output": "Çıkış $/1M",
         "cache": "Önbellek $/1M",
-        "context": "Bağlam Boyutu"
+        "context": "Bağlam Boyutu",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonla",
         "edit": "Düzenle",
-        "remove": "Kaldır"
+        "remove": "Kaldır",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Önceki",
@@ -2051,6 +2255,43 @@
           "cooldown": "dinlenme {{time}}",
           "lockout": "kilit {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2219,7 +2460,8 @@
       "models": "Modeller",
       "registered": "kayıtlı",
       "routers": "Yönlendiriciler",
-      "active": "aktif"
+      "active": "aktif",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "İstemciyi Bağla",
@@ -2383,7 +2625,8 @@
         "outputTokens": "Çıkış jetonları",
         "costPer1k": "Maliyet / 1K",
         "cost": "Maliyet (USD)",
-        "bestCostPerformance": "En iyi maliyet-performans"
+        "bestCostPerformance": "En iyi maliyet-performans",
+        "deleted": "deleted"
       },
       "showMoreModels": "{{count}} daha fazla model göster",
       "showMoreModels_other": "{{count}} daha fazla modeller göster",
@@ -2403,7 +2646,8 @@
           "latency": "Gecikme",
           "ttft": "TTFT",
           "tokensPerSec": "Jeton/sn",
-          "status": "Durum"
+          "status": "Durum",
+          "callConfig": "Çağrı yapılandırması"
         }
       },
       "pagination": {
@@ -2425,7 +2669,8 @@
         "identity": "Kimlik",
         "tokensAndCost": "Jetonlar ve Maliyet",
         "performanceAndOutcome": "Performans ve Sonuç",
-        "traceLog": "İzleme Günlüğü"
+        "traceLog": "İzleme Günlüğü",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Kayıt Kimliği",
@@ -2449,12 +2694,98 @@
         "piiRedacted": "KKB Reddedildi",
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Yönlendiren"
       },
       "errorMessage": "Hata Mesajı",
       "eventCount": "{{count}} olay",
       "eventCount_other": "{{count}} olaylar",
-      "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır."
+      "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır.",
+      "routedByException": "Passthrough istisnası",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -2751,6 +3082,32 @@
         "notFound": "Profil bulunamadı.",
         "loadFailed": "Profili yüklemek başarısız oldu",
         "saveFailed": "Profili kaydetmek başarısız oldu"
+      },
+      "selector": {
+        "label": "Seçici",
+        "argmax": "En yüksek puan (argmax)",
+        "weightedRandom": "Ağırlıklı rastgele",
+        "argmaxHint": "Her zaman en yüksek puanlı modeli seçer.",
+        "weightedRandomHint": "Puana göre ağırlıklı rastgele seçer: yüksek puanlı modeller daha sık seçilir."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2827,6 +3184,59 @@
       "modelDescription": "Routerly seçmesini sağlar. Herhangi bir model kimliği",
       "modelsLink": "Modeller",
       "worksToo": "sayfasından de çalışır."
+    }
+  },
+  "callConfig": {
+    "title": "Çağrı yapılandırması",
+    "hint": "Yönlendiricinin her istek için tahmini karmaşıklığa göre efor, maksimum çıktı token'ı ve ayrıntı düzeyini ayarlamasına izin verin. Varsayılan olarak kapalıdır: kapalıyken upstream çağrısı değiştirilmez.",
+    "fromProfileHint": "Atanan yönlendirme profilinin yapılandırması gösteriliyor. Profil sayfasından düzenleyin.",
+    "enable": "Çağrı yapılandırmasını etkinleştir",
+    "disabled": "Çağrı yapılandırması kapalı. İstekler istemcinin gönderdiği parametrelerle iletilir.",
+    "fromProfile": "Profilden",
+    "tierColumn": "Karmaşıklık",
+    "unset": "Ayarlanmadı",
+    "clientPolicy": "İstemci değerinin yerine geçecek:",
+    "mediumFromTokens": "Orta başlangıcı (girdi token'ı)",
+    "highFromTokens": "Yüksek başlangıcı (girdi token'ı)",
+    "thresholdsHint": "Orta eşiğin altındaki tahmini girdi token'ları düşük karmaşıklıktır; yüksek eşikten itibaren yüksektir. Varsayılanlar (2000 ve 16000) için boş bırakın.",
+    "hardCapWarning": "Maksimum çıktı token'ı kesin bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te thinking'i de sınırlar.",
+    "tier": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
+    },
+    "setting": {
+      "effort": "Efor",
+      "maxOutputTokens": "Maksimum çıktı token'ı",
+      "verbosity": "Ayrıntı düzeyi"
+    },
+    "reason": {
+      "client_kept": "istemci değeri korundu",
+      "unsupported": "model tarafından desteklenmiyor",
+      "invalid": "geçersiz değer"
+    },
+    "trace": {
+      "title": "ÇAĞRI YAPILANDIRMASI",
+      "tier": "seviye",
+      "source": {
+        "router": "yönlendirici",
+        "profile": "profil"
+      },
+      "inputTokens": "Girdi token'ı (tahm.)",
+      "tools": "Araçlar",
+      "messages": "Mesajlar",
+      "thresholds": "Eşikler",
+      "desired": "Yapılandırılan",
+      "skipped": "atlandı",
+      "none": "ayar yok",
+      "yes": "evet",
+      "no": "hayır"
+    },
+    "editProfile": "Profili düzenle",
+    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: yönlendiricinin değeri onun yerine geçer.",
+    "error": {
+      "invalid_max_output_tokens": "Maksimum çıktı token'ı {{min}} ile {{max}} arasında bir tam sayı olmalıdır.",
+      "invalid_thresholds": "Orta eşik, yüksek eşikten düşük olmalıdır."
     }
   }
 }

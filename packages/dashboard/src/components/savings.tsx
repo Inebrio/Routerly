@@ -241,8 +241,13 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
 }) {
   const { t } = useTranslation();
   const optimizerTokens = (savings?.optimizers ?? []).reduce((sum, o) => sum + o.tokensSaved, 0);
+  const compactorTokens = savings?.compactor?.tokensSaved ?? 0;
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
+  const cut = [
+    optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
+    compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <StatCard
@@ -260,8 +265,8 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
       sub={cachedTokens > 0
         ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
         : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
-      {...(optimizerTokens > 0
-        ? { sub2: t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) }
+      {...(cut
+        ? { sub2: cut }
         : anchor && anchor.tokenDelta > 0
           ? { sub2: t('common.savings.fewerThanAlways', { value: compactTokens(anchor.tokenDelta), model: shortModel(anchor.modelId) }) }
           : {})}

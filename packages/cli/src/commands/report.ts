@@ -1,9 +1,10 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, optimizerLabel, requestTypeLabel, type RequestType, type SavingsSummary, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
+import { appliedCallConfigText } from '../lib/call-config.js';
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
@@ -39,6 +40,7 @@ interface UsageResponse {
     guardrailCost?: number;
   };
   byModel: Record<string, UsageByModel>;
+  deletedModelIds?: string[];
   /** Calls per request type in the window, counted before `--type` narrowed it (T210). */
   byRequestType?: Record<string, number>;
   records: Array<{
@@ -54,6 +56,10 @@ interface UsageResponse {
     outcome: string;
     callType?: string;
     requestType?: string;
+    /** Set when a passthrough exception rule picked the model. */
+    routedBy?: 'exception';
+    /** Call configuration the call was served with (ROUT-306). Absent when none applied. */
+    callConfig?: AppliedCallConfig;
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -85,6 +91,49 @@ function parseCallType(value: string): string {
   }
   return value;
 }
+
+interface TimelineResponse {
+  groups: TimelineGroup[];
+  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
+}
+
+/** The events of one request as a table; unknown cost reads `-`, never 0. */
+function printTimelineEvents(events: TimelineEvent[]): string {
+  const table = new Table({
+    head: ['Time', 'Kind', 'Model / name', 'Attempt', 'Outcome', 'Duration', 'TTFT', 'Cost', 'Detail'].map(h => chalk.cyan(h)),
+  });
+  for (const e of events) {
+    const detail = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    table.push([
+      new Date(e.timestamp).toLocaleTimeString(),
+      e.kind,
+      eventLabel(e),
+      e.attempt !== undefined ? `${e.attempt}${e.final ? ' (final)' : ''}` : '-',
+      colorOutcome(e.outcome),
+      `${e.durationMs}ms`,
+      e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-',
+      fmtUsd(e.cost, 6),
+      detail,
+    ]);
+  }
+  return table.toString();
+}
+
+/** Validate `--kind` against the timeline event kinds the service knows. */
+function parseTimelineKind(value: string): string {
+  if (!(TIMELINE_EVENT_KINDS as readonly string[]).includes(value)) {
+    console.error(chalk.red(`Error: unknown kind '${value}'. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}`));
+    process.exit(1);
+  }
+  return value;
+}
+
+const colorOutcome = (outcome: string) =>
+  outcome === 'success' ? chalk.green(outcome) : outcome === 'blocked' ? chalk.yellow(outcome) : chalk.red(outcome);
+
+/** One-line label of an event: the model of a call, the tool or route of an activity event. */
+const eventLabel = (e: TimelineEvent) => e.name ?? e.modelId ?? '-';
 
 /**
  * What routing saved (T102), the same figures the Overview cards show, anchored
@@ -216,7 +265,7 @@ Examples:
 
         for (const [model, stats] of Object.entries(data.byModel)) {
           table.push([
-            model,
+            data.deletedModelIds?.includes(model) ? `${model} (deleted)` : model,
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
             stats.inputTokens.toLocaleString(),
@@ -278,7 +327,8 @@ Examples:
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
-    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string }) => {
+    .option('--json', 'Output the records as JSON (includes callConfig)')
+    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: 'all' });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -288,9 +338,13 @@ Examples:
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
+        if (opts.json) {
+          console.log(JSON.stringify(limited, null, 2));
+          return;
+        }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         for (const r of limited) {
@@ -300,7 +354,7 @@ Examples:
             r.routerId.slice(0, 8),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
-            r.modelId,
+            r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId,
             // Records written before requestType existed were all chat calls.
             requestTypeLabel((r.requestType ?? 'chat') as RequestType),
             // Same for callType: back then everything tracked was a completion.
@@ -309,6 +363,8 @@ Examples:
             r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
+            // Same configuration the dashboard shows; '-' when no call configuration applied.
+            appliedCallConfigText(r.callConfig),
             outcome,
           ]);
         }
@@ -424,9 +480,152 @@ Examples:
       }
     });
 
+  // ── report trace-content ── (ROUT-439)
+  cmd.command('trace-content <id>')
+    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content 3f2b1c4d-...
+  routerly report trace-content 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const steps = (rec.trace ?? []).filter(e => e.content);
+        if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
+        if (steps.length === 0) {
+          console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
+          return;
+        }
+        let previous: string | undefined;
+        for (const e of steps) {
+          const body = JSON.stringify(e.content, null, 2);
+          const isSnapshot = e.message.startsWith('content:');
+          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          console.log(body);
+          if (isSnapshot) previous = body;
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report trace-content-delete ── (ROUT-439)
+  cmd.command('trace-content-delete')
+    .description('Delete captured prompt/response text from stored traces (needs trace:capture)')
+    .option('--router <name|id>', 'Only the traces of this router')
+    .option('--trace <id>', 'Only this trace id')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content-delete
+  routerly report trace-content-delete --router my-api
+`)
+    .action(async (opts: { router?: string; trace?: string }) => {
+      try {
+        const params = new URLSearchParams();
+        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.trace) params.set('traceId', opts.trace);
+        const res = await api<{ removed: number }>('DELETE', `/api/traces/content${params.size ? `?${params.toString()}` : ''}`);
+        console.log(chalk.green(`✓ Captured text deleted from ${res.removed} record(s).`));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report timeline ──
+  cmd.command('timeline [id]')
+    .description('Show each client request as one ordered sequence of events (routing, guardrail, attempts, MCP calls, proxy routes)')
+    .addHelpText('after', `
+Examples:
+  # The latest requests this month
+  routerly report timeline
+
+  # Requests where an attempt failed
+  routerly report timeline --kind attempt --outcome error
+
+  # MCP tool calls for one router, as JSON
+  routerly report timeline --kind mcp --router my-api --json
+
+  # One request in detail (id from the first column)
+  routerly report timeline 3f2b1c4d-...
+`)
+    .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')
+    .option('--router <name|id>', 'Filter by router name or ID')
+    .option('--session-id <id>', 'Filter by session ID')
+    .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--end-user <id>', 'Filter by end-user ID')
+    .option('--kind <kind>', `Only requests holding this kind of event: ${TIMELINE_EVENT_KINDS.join(' | ')}`, parseTimelineKind)
+    .option('--outcome <outcome>', 'Filter by outcome: success | error | blocked | timeout | budget_exceeded')
+    .option('--limit <n>', 'Number of requests to show', '20')
+    .option('--json', 'Output as JSON')
+    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
+      try {
+        if (id) {
+          const group = await api<TimelineGroup>('GET', `/api/timeline/${encodeURIComponent(id)}`);
+          if (opts.json) { console.log(JSON.stringify(group, null, 2)); return; }
+
+          console.log(chalk.bold(`\nRequest ${group.id}\n`));
+          console.log(chalk.gray('Outcome:  ') + colorOutcome(group.outcome)
+            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : ''));
+          console.log(chalk.gray('Started:  ') + new Date(group.startedAt).toLocaleString() + chalk.gray(`  (${group.durationMs}ms)`));
+          for (const [label, value] of [['Router:   ', group.routerId], ['Token:    ', group.tokenId], ['Session:  ', group.sessionId], ['End user: ', group.endUserId], ['User:     ', group.userId]] as const) {
+            if (value) console.log(chalk.gray(label) + value);
+          }
+          console.log(chalk.gray('Cost:     ') + fmtUsd(group.cost, 6));
+          console.log(printTimelineEvents(group.events));
+          return;
+        }
+
+        const params = new URLSearchParams({ period: opts.period, pageSize: String(Math.min(200, Math.max(1, parseInt(opts.limit, 10) || 20))) });
+        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.sessionId) params.set('sessionId', opts.sessionId);
+        if (opts.endUser) params.set('endUserId', opts.endUser);
+        if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.kind) params.set('kind', opts.kind);
+        if (opts.outcome) params.set('outcome', opts.outcome);
+
+        const data = await api<TimelineResponse>('GET', `/api/timeline?${params.toString()}`);
+
+        if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
+
+        if (data.groups.length === 0) {
+          console.log(chalk.yellow(`No timeline entries for period: ${opts.period}`));
+          return;
+        }
+
+        const table = new Table({
+          head: ['Started', 'Id', 'Router', 'Events', 'Attempts', 'Duration', 'Cost', 'Outcome'].map(h => chalk.cyan(h)),
+        });
+        for (const g of data.groups) {
+          const kinds = new Map<string, number>();
+          for (const e of g.events) kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + 1);
+          table.push([
+            new Date(g.startedAt).toLocaleString(),
+            g.id,
+            g.routerId ? g.routerId.slice(0, 8) : '-',
+            [...kinds].map(([k, n]) => (n > 1 ? `${k} x${n}` : k)).join(', '),
+            g.fallback ? chalk.yellow(`${g.attempts} (fallback)`) : String(g.attempts),
+            `${g.durationMs}ms`,
+            fmtUsd(g.cost, 6),
+            colorOutcome(g.outcome),
+          ]);
+        }
+        console.log(table.toString());
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+          + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── report savings ──
   cmd.command('savings')
-    .description('Show what routing, the prompt cache and the optimizers saved')
+    .description('Show what routing, the prompt cache, the optimizers and the compactor saved')
     .addHelpText('after', `
 Examples:
   # This month's saving across every router
@@ -513,6 +712,14 @@ Examples:
             ]);
           }
           console.log(table.toString());
+        }
+
+        const compactor = savings.compactor;
+        if (compactor && (compactor.calls > 0 || compactor.summaryCostUsd > 0)) {
+          console.log(chalk.bold('\nWhat the compactor did'));
+          console.log(chalk.gray('Calls compacted: ') + compactor.calls);
+          console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
+          console.log(chalk.gray('Summary cost:    ') + `$${compactor.summaryCostUsd.toFixed(6)}`);
         }
 
         if (opts.trend) printSavingsTrend(data.series);

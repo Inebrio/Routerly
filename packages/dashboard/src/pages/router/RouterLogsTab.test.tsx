@@ -256,6 +256,20 @@ describe('RouterLogsTab — records table', () => {
     await waitFor(() => expect(screen.getAllByText('openai/gpt-4o').length).toBeGreaterThan(0));
   });
 
+  it('time cell is a link to the usage record, middle click opens a new tab', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    renderTab();
+    await waitFor(() => expect(screen.getAllByText('openai/gpt-4o').length).toBeGreaterThan(0));
+    const row = document.querySelector('tbody tr')!;
+    expect(row.querySelector('a')?.getAttribute('href')).toMatch(/^\/dashboard\/usage\/.+/);
+    fireEvent.mouseUp(row, { button: 1 });
+    fireEvent(row, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(open).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/usage\//), '_blank');
+    fireEvent.click(row, { ctrlKey: true });
+    expect(open).toHaveBeenCalledTimes(2);
+    open.mockRestore();
+  });
+
   it('shows ttftMs value when present', async () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('120ms')).toBeTruthy());
@@ -330,6 +344,13 @@ describe('RouterLogsTab — call type filter', () => {
       const rows = document.querySelectorAll('tbody tr');
       expect(rows.length).toBe(3); // rec-1, rec-3 (explicit completion) + rec-4 (callType undefined → ?? 'completion')
     });
+  });
+
+  it('offers a Compaction filter that matches no completion or routing record', async () => {
+    renderTab();
+    await waitFor(() => screen.getByText('Request Logs'));
+    await userEvent.click(screen.getByRole('button', { name: 'Compaction' }));
+    await waitFor(() => expect(document.querySelectorAll('tbody tr').length).toBe(0));
   });
 
   it('clicking Router filter shows only routing records', async () => {

@@ -4,7 +4,8 @@ import type { ProxyContext } from '../reverse-proxy/context.js'
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js'
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js'
 import { readConfig } from '../config/loader.js'
-import { applyUsageRetention } from '../config/usageNdjson.js'
+import { applyUsageRetention, stripStoredTraceContent } from '../config/usageNdjson.js'
+import { applyActivityRetention } from './activity.js'
 import { flushTrace } from './pending.js'
 import { trackUsage } from './tracker.js'
 
@@ -17,14 +18,21 @@ let sweepTimer: NodeJS.Timeout | null = null
 
 async function runRetentionSweep(): Promise<void> {
   try {
-    const { usageRetention } = await readConfig('settings')
+    const { usageRetention, traceContentRetentionHours } = await readConfig('settings')
+    // Captured text has its own, shorter life than the usage history (default 24h).
+    const keepMs = (traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS) * 3_600_000
+    await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs).catch(() => 0)
     if (!usageRetention) return
-    await applyUsageRetention(usageRetention)
+    // Independent files: one failing sweep must not skip the other.
+    await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
   } catch (_) {
     // ponytail: sweep failures must not crash the server — same discipline as
     // observability/runner.ts's silent catch around its periodic push.
   }
 }
+
+/** Hours captured prompt/response text lives in a stored trace when settings say nothing. */
+export const DEFAULT_TRACE_CONTENT_RETENTION_HOURS = 24
 
 export const usageModule: RouterlyModule = defineModule({
   manifest: { id: 'usage', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', config: '^0.6.0' } },

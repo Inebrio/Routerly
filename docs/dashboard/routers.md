@@ -54,7 +54,7 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
-- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible to anyone who can read reports. CLI equivalent: `routerly router edit <router> --trace-content`
+- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
@@ -95,9 +95,9 @@ of the policy scores) is the only option today, and it applies when nothing
 was ever set. Changing it marks the tab as unsaved; **Save Routing
 Configuration** persists it.
 
-In **Profile** mode the select is hidden. A line under the profile dropdown
-shows the profile's algorithm with a `from profile` note, because the
-profile's value wins. Change it on the [Profiles](./profiles.md) page.
+In **Profile** mode the same field is shown disabled, with a `from profile`
+badge (like the call configuration), because the profile's value wins.
+Change it on the [Profiles](./profiles.md) page.
 
 On an Orchestrator, the same select sits above the candidate policies, with a
 description about ordering candidate Routers, and **Save Candidates**
@@ -123,6 +123,29 @@ only as a last-resort fallback when none of them are eligible. See
 [Concepts: Architecture](../concepts/architecture.md#passthrough-which-path-a-request-takes)
 for the full rule, including the fallback's forwarded-credential caveat.
 
+#### Exceptions
+
+Passthrough routers show an **Exceptions** card below the model list on the
+Routing tab. Each row has a position ("Rule 2 of 4", plus whether the pattern
+is an exact name or a pattern), a **Model name pattern** (exact and
+case-sensitive, `*` matches any sequence, for example `gpt-4*`) and a
+**Target model** picked from the router's own real models (readable name, id
+as description). Rows are evaluated top to bottom and the first match wins, so
+the order matters: drag a row by its handle, or use the up and down buttons of
+each row (keyboard and screen readers). **Add exception** appends a row, the
+trash button removes one, and the rows are saved together with the models by
+the tab's normal save.
+
+Empty states: with no rows the card reads "No exceptions: every request is
+forwarded unchanged."; with no real model on the router it asks you to add a
+model first. Saving is refused, with the message under the offending field,
+when a pattern is empty, two rows share the same pattern, or a target is no
+longer a model of the router (the row is flagged and a new target must be
+chosen); errors returned by the service are shown on the same fields. Without
+the `router:write` permission the card is read-only and says why. Exceptions
+apply to token-authenticated requests only, never to `/passthrough/<slug>/*`.
+See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions).
+
 ### Adding Policies
 
 Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
@@ -131,7 +154,25 @@ Available policies: `cheapest`, `health`, `performance`, `capability`, `context`
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
+The `context` policy, when enabled, shows an **Allow compaction** toggle. With it on, **Feasibility ratio** (a number above 1, placeholder 2) and **Compaction score** (0 to 1, placeholder 0.8) appear. Empty fields keep the service defaults. A ratio of 1 or less, or a score outside 0 to 1, blocks the save. The toggle only has an effect when the router's [Compactor](#compactor-tab) is active. The same fields appear in the routing profile form. They are hidden for orchestrators.
+
+### Call Configuration
+
+Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
+
+- **Enable call configuration** switch. While off, the editor shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
+- One card per complexity (**Low**, **Medium**, **High**; they stack on a narrow window) with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
+- **Replace the client's value for**: one switch per setting. Off (default) keeps a value the client already sends; on replaces it with the router's value.
+- **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
+- A permanent warning that max output tokens is a hard cap and cuts longer answers.
+
+The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile** with a link to the profile, and shows the profile's configuration. Without `router:write` it is read-only too.
+
+The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
+
 ---
+
+**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Logs tab type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 
@@ -270,6 +311,31 @@ declined to run reads **skipped:** followed by its own reason (no context
 window for the model, no repeated message, text that is not English, no JSON
 array long enough, the checkpoint not downloaded). Both tell a zero saving
 apart from a threshold set too aggressively.
+
+---
+
+## Compactor Tab
+
+Fit requests into the context window of the model chosen for each attempt. Shown for routers of kind `router` only. See [Concepts: Compactor](../concepts/compactor.md).
+
+**Required permission:** `optimizers:read` to view the tab; `router:write` and `optimizers:manage` to edit. Without both write permissions the form is disabled and there is no Save button.
+
+When the router has no compactor, the tab shows **Compactor off** and an **Enable compactor** button. Requests are sent as they are, and only the context check runs.
+
+When enabled, the tab has:
+
+| Field | Meaning |
+|-------|---------|
+| **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
+| **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always` |
+| **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
+| **Summary model** | Model for the LLM summary policy. Enabled only when that policy is on |
+| **Allowed loss classes** | Lossless, Recoverable, Lossy. Lossy is off by default |
+| **Policies** | Ordered list, run top to bottom, least to most destructive. Each row has an enable switch, its class badge, a **Keep last** field, move up and down, and remove. **+ Add policy** adds a missing one |
+
+**Save** stores the compactor. **Turn off** removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
+
+The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
 
 ---
 

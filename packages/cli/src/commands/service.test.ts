@@ -263,6 +263,16 @@ describe('service configure', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('sends traceContentRetentionHours (ROUT-439) and rejects a non-integer', async () => {
+    mockApi.mockResolvedValueOnce(undefined);
+    await run('configure', '--trace-content-retention-hours', '6');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/settings', { traceContentRetentionHours: 6 });
+    mockApi.mockClear();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(run('configure', '--trace-content-retention-hours', 'abc')).rejects.toThrow();
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('sends usageRetention.maxAgeDays after fetching current settings, when --usage-retention-days provided alone', async () => {
     mockApi
       .mockResolvedValueOnce({ port: 3000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', usageRetention: { maxSizeMb: 500 } }) // GET /api/settings

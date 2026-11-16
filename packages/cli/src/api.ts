@@ -1,9 +1,10 @@
 import { requireAccount, saveAccount } from './store.js';
 import type { AccountEntry } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
+import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
     this.name = 'ApiError';
   }
@@ -53,8 +54,7 @@ async function confirmAndFix(account: AccountEntry, secretFiles: PermissionCheck
   printUnsafeFiles(secretFiles);
   console.error('Routerly will not fix this automatically — it requires your confirmation.');
 
-  const { default: inquirer } = await import('inquirer');
-  const { confirm } = await inquirer.prompt([{
+  const { confirm } = await ask([{
     type: 'confirm',
     name: 'confirm',
     message: 'Fix these permissions now?',
@@ -126,10 +126,23 @@ async function rawRequest<T>(
     // Some routes answer with a machine code plus a sentence (`label_taken` +
     // "Label ... is already used"); the sentence is the one worth printing.
     // Validation answers add the failing field messages in `details`.
-    const body = data as { error?: string; message?: string; details?: { message?: string }[] };
-    const why = Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : '';
-    const text = body.message ?? body.error ?? res.statusText;
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text);
+    // A zod `flatten()` payload ({ formErrors, fieldErrors }) is read the same way,
+    // whether it sits in `details` or is the `error` itself (profiles answer that way).
+    type Flat = { formErrors?: string[]; fieldErrors?: Record<string, string[] | undefined> };
+    const flat = (v: unknown): string => {
+      const f = v as Flat | null;
+      if (!f || typeof f !== 'object' || Array.isArray(f)) return '';
+      const fields = Object.entries(f.fieldErrors ?? {}).map(([k, m]) => `${k}: ${(m ?? []).join(', ')}`);
+      return [...(f.formErrors ?? []), ...fields].join('; ');
+    };
+    const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
+    // The error contract lists the failing fields in `fields`.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).filter(Boolean).join('; ') : '';
+    const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
+    const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
+    // Machine code of the service error contract ({ error: code, message }), when present.
+    const code = body.message && typeof body.error === 'string' ? body.error : undefined;
+    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
   }
 
   return data as T;

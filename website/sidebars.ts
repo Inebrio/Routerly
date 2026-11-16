@@ -22,10 +22,12 @@ const sidebars: SidebarsConfig = {
         'concepts/models',
         'concepts/routers',
         'concepts/routing',
+        'concepts/call-configuration',
         'concepts/budgets-and-limits',
         'concepts/notifications',
         'concepts/security',
         'concepts/optimizers',
+        'concepts/compactor',
         'concepts/experiments',
         'concepts/mcp',
       ],
@@ -83,6 +85,7 @@ const sidebars: SidebarsConfig = {
         'guides/self-hosting',
         'guides/claude-subscription',
         'guides/mcp-clients',
+        'guides/compare-model-prices',
       ],
     },
     {
@@ -182,6 +185,7 @@ const sidebars: SidebarsConfig = {
       label: 'Contributing',
       items: [
         'contributing/releasing',
+        'contributing/secret-scanning',
       ],
     },
   ],

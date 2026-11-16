@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 /**
  * TraceEntryRenderer
@@ -75,6 +76,12 @@ const OPTIMIZER_COLORS: Record<string, string> = {
   'applied': '#4ade80', 'unchanged': '#94a3b8', 'skipped': '#94a3b8', 'rolled-back': '#f59e0b',
 };
 
+const COMPACTOR_COLORS: Record<string, string> = {
+  'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
+  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8', 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
+  'disabled': '#94a3b8', 'failed': '#ef4444',
+};
+
 const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'llm': 'common.trace.policyType.llm',
   'rate-limit': 'common.trace.policyType.rateLimit',
@@ -88,6 +95,68 @@ function policyTypeLabel(t: TFunction, type: string): string {
   return key ? t(key) : type;
 }
 
+/** Plain text of one chat message: a string, or the text parts of a multimodal content array. */
+function messageText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(p => (p && typeof p === 'object' && typeof (p as { text?: unknown }).text === 'string')
+      ? (p as { text: string }).text
+      : JSON.stringify(p)).join('\n');
+  }
+  return JSON.stringify(content, null, 2);
+}
+
+/** The answer text of a JSON result body (OpenAI choices or Anthropic content blocks), when there is one. */
+function bodyText(body: unknown): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  const b = body as any;
+  const openai = b?.choices?.[0]?.message?.content;
+  if (typeof openai === 'string') return openai;
+  if (Array.isArray(b?.content)) {
+    const text = b.content.filter((c: { type?: string }) => c?.type === 'text').map((c: { text?: string }) => c.text ?? '').join('\n');
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/**
+ * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
+ * the answer body as text with the full JSON one click away, anything else as JSON.
+ * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
+ */
+export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const { messages, body, ...rest } = content;
+  const box: React.CSSProperties = {
+    margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+    background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
+    color: 'var(--text-primary)',
+  };
+  const text = body !== undefined ? bodyText(body) : undefined;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
+      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      {Array.isArray(messages) && messages.map((m, i) => {
+        const msg = (m ?? {}) as { role?: unknown; content?: unknown };
+        return (
+          <div key={i} style={box}>
+            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{String(msg.role ?? '?')}</div>
+            {messageText(msg.content)}
+          </div>
+        );
+      })}
+      {text !== undefined && <div style={box}>{text}</div>}
+      {body !== undefined && (
+        <details>
+          <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.responseJson')}</summary>
+          <pre style={{ ...box, margin: '4px 0 0' }}>{JSON.stringify(body, null, 2)}</pre>
+        </details>
+      )}
+      {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
+    </div>
+  );
+}
+
 export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const { t } = useTranslation();
   const isModelPrompt  = e.message === 'model:prompt';
@@ -98,6 +167,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isOrchestratorRecap = e.message === 'orchestrator:recap';
   const isRecap        = e.message === 'router:recap' || isOrchestratorRecap;
   const isIntake       = e.message === 'router:intake';
+  const isCallConfig   = e.message === 'router:call-config';
   const isCacheEmbedding = e.message === 'cache:embedding';
   const isCacheHit     = e.message === 'cache:hit';
   const isCacheMiss    = e.message === 'cache:miss';
@@ -107,19 +177,23 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPiiEvaluated = e.message === 'pii:evaluated';
   const isGuardrailInjected = e.message === 'guardrail:injected';
   const isOptimizerStep = e.message === 'optimizer:step';
+  const isCompactorCheck = e.message === 'compactor:check';
+  const isCompactorStep = e.message === 'compactor:step';
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isBudgetChecked || isEgressSent;
+    || isOptimizerStep || isCompactorCheck || isCompactorStep || isBudgetChecked || isEgressSent || isCallConfig;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const isContentSnapshot = e.message.startsWith('content:');
+  const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
 
   const preStyle: React.CSSProperties = {
@@ -182,6 +256,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(baseDetails, null, 2)}</pre>
           </details>
 
+          {isModelRequest && e.details?.callSettings && (
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-primary)', display: 'flex', flexWrap: 'wrap', gap: '2px 10px' }}>
+              <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{t('callConfig.title')}</span>
+              <CallSettingsText settings={e.details.callSettings.applied ?? {}} />
+              <CallSkippedText skipped={e.details.callSettings.skipped} />
+            </div>
+          )}
+
           {/* System prompt sempre espanso (solo chiamate routing) */}
           {systemPrompt != null && (
             <>
@@ -192,7 +274,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             </>
           )}
 
-          {/* Response text (solo chiamate routing) */}
+          {/* Prompt of an extra call (routing, guardrail, judge) */}
+          {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
+
+          {/* Response text (extra calls and streamed answers) */}
           {responseText != null && (
             <>
               <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
@@ -612,6 +697,46 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ]} />
         </Box>
 
+      ) : isCompactorCheck ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.check')}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.modelId ? [[t('common.trace.compactor.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
+            ...(e.details?.contextWindow != null ? [[t('common.trace.compactor.window'), String(e.details.contextWindow)] as [string, React.ReactNode]] : []),
+            ...(e.details?.target != null ? [[t('common.trace.compactor.target'), String(e.details.target)] as [string, React.ReactNode]] : []),
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : e.details?.estimatedTokens != null ? [[t('common.trace.compactor.estimated'), String(e.details.estimatedTokens)] as [string, React.ReactNode]] : []),
+            ...(e.details?.thinkingStripped ? [[t('common.trace.compactor.thinkingStripped'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+          {e.details?.summary && (
+            <Facts items={[
+              [t('common.trace.compactor.summaryModel'), String(e.details.summary.modelId ?? '—')],
+              ...(e.details.summary.costUsd != null ? [[t('common.trace.compactor.summaryCost'), `$${Number(e.details.summary.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
+              ...(e.details.summary.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ]} />
+          )}
+        </Box>
+
+      ) : isCompactorStep ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.step', { id: String(e.details?.id ?? '') })}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : []),
+            ...(e.details?.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+        </Box>
+
       ) : isBudgetChecked ? (
         <Box
           color={e.details?.allowed === false ? '#ef4444' : '#4ade80'}
@@ -625,6 +750,34 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
               <span>{String(v.window)}</span>
               <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{String(v.current)} / {String(v.limit)}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isCallConfig ? (
+        <Box
+          color="#8b5cf6"
+          title={t('callConfig.trace.title')}
+          badge={<>
+            <Pill text={`${t('callConfig.trace.tier')} ${String(e.details?.tier ?? '—')}`} color="#8b5cf6" />
+            <Pill text={t(`callConfig.trace.source.${e.details?.source === 'profile' ? 'profile' : 'router'}`)} color="#94a3b8" />
+          </>}
+        >
+          <Facts items={[
+            [t('callConfig.trace.inputTokens'), String(e.details?.signals?.estimatedInputTokens ?? '—')],
+            [t('callConfig.trace.tools'), e.details?.signals?.hasTools ? t('callConfig.trace.yes') : t('callConfig.trace.no')],
+            [t('callConfig.trace.messages'), String(e.details?.signals?.messageCount ?? '—')],
+            [t('callConfig.trace.thresholds'), `${String(e.details?.thresholds?.mediumFromTokens ?? '—')} / ${String(e.details?.thresholds?.highFromTokens ?? '—')}`],
+          ]} />
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t('callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
+          </div>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details?.perModel as any[] | undefined)?.map((m: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(m.model)}</span>
+              <CallSettingsText settings={m.applied ?? {}} />
+              <CallSkippedText skipped={m.skipped} />
             </div>
           ))}
         </Box>
@@ -649,11 +802,17 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
+      ) : isContentSnapshot ? (
+        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+
       ) : (
-        <details>
-          <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
-          <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
-        </details>
+        <>
+          <details>
+            <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
+            <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
+          </details>
+          {hasContent && <CapturedContent content={e.content!} />}
+        </>
       )}
     </div>
   );

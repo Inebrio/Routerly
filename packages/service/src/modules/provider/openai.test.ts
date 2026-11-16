@@ -244,3 +244,78 @@ describe('OpenAIAdapter.getClient — fallback branches (lines 15-18)', () => {
     expect(create).toHaveBeenCalled();
   });
 });
+
+describe('OpenAIAdapter callSettings (ROUT-306)', () => {
+  const base: ChatCompletionRequest = { model: 'auto', messages: [{ role: 'user', content: 'Hello' }] };
+  const body = () => create.mock.calls[0]?.[0] as Record<string, unknown>;
+
+  it('without callSettings the upstream body carries no effort or verbosity', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(base, makeModel({ id: 'openai/gpt-5' }));
+    expect(body()).not.toHaveProperty('reasoning_effort');
+    expect(body()).not.toHaveProperty('verbosity');
+  });
+
+  it('empty applied settings leave the body identical to the no-settings body', async () => {
+    create.mockResolvedValue(makeResponse());
+    const adapter = new OpenAIAdapter();
+    await adapter.chatCompletion(base, makeModel({ id: 'openai/gpt-5' }));
+    await adapter.chatCompletion(base, makeModel({ id: 'openai/gpt-5' }), { callSettings: {} });
+    expect(create.mock.calls[1]?.[0]).toEqual(create.mock.calls[0]?.[0]);
+  });
+
+  it('writes reasoning_effort and verbosity on chat and stream calls, even for gpt-5 (after normalization)', async () => {
+    create.mockResolvedValue(makeResponse());
+    const adapter = new OpenAIAdapter();
+    await adapter.chatCompletion(base, makeModel({ id: 'openai/gpt-5' }), { callSettings: { effort: 'high', verbosity: 'low' } });
+    expect(body()).toMatchObject({ reasoning_effort: 'high', verbosity: 'low' });
+
+    create.mockClear();
+    create.mockResolvedValue((async function* () { /* empty stream */ })());
+    for await (const _ of adapter.streamCompletion(base, makeModel({ id: 'openai/gpt-5' }), { callSettings: { effort: 'medium' } })) { void _; }
+    expect(body()).toMatchObject({ reasoning_effort: 'medium', stream: true });
+    expect(body()).not.toHaveProperty('verbosity');
+  });
+
+  it('maxOutputTokens alone does not add effort or verbosity and does not touch the request', async () => {
+    create.mockResolvedValue(makeResponse());
+    const request = { ...base, max_tokens: 50 };
+    const snapshot = JSON.stringify(request);
+    await new OpenAIAdapter().chatCompletion(request, makeModel({ id: 'openai/gpt-5' }), { callSettings: { maxOutputTokens: 99 } });
+    expect(body()).not.toHaveProperty('reasoning_effort');
+    expect(JSON.stringify(request)).toBe(snapshot);
+  });
+});
+
+describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
+  const tool = { type: 'function', function: { name: 'read_file', parameters: { type: 'object' } } };
+  const withTools = { model: 'auto', messages: [{ role: 'user', content: 'Hi' }], tools: [tool] } as unknown as ChatCompletionRequest;
+  const sent = () => create.mock.calls[0]?.[0] as Record<string, unknown>;
+
+  it('keeps reasoning_effort for gpt-6 (reasoning model) and drops it for gpt-4o', async () => {
+    for (const [id, kept] of [['gpt-6-sol', true], ['gpt-5.6-terra', true], ['gpt-4o', false]] as const) {
+      create.mockResolvedValue(makeResponse());
+      await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'low' } as ChatCompletionRequest, makeModel({ id: `openai/${id}` }));
+      expect((sent() as Record<string, unknown>).reasoning_effort).toBe(kept ? 'low' : undefined);
+      vi.clearAllMocks();
+    }
+  });
+
+  it('a router-chosen effort overrides the compat default', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'none' } as ChatCompletionRequest, makeModel({ id: 'openai/gpt-5.6-terra' }), { callSettings: { effort: 'high' } } as never);
+    expect(sent()).toHaveProperty('reasoning_effort', 'high');
+  });
+
+  it('sends max_completion_tokens for gpt-6 models and keeps max_tokens for gpt-4 models', async () => {
+    const adapter = new OpenAIAdapter();
+    for (const [id, converted] of [['gpt-6-luna', true], ['gpt-6.1-sol', true], ['gpt-4.1', false], ['gpt-4o', false]] as const) {
+      create.mockResolvedValue(makeResponse());
+      await adapter.chatCompletion({ model: id, messages: [{ role: 'user', content: 'Hi' }], max_tokens: 50 }, makeModel({ id: `openai/${id}` }));
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect(calledWith).toHaveProperty(converted ? 'max_completion_tokens' : 'max_tokens', 50);
+      expect(calledWith).not.toHaveProperty(converted ? 'max_tokens' : 'max_completion_tokens');
+    }
+  });
+});
+function base0(): ChatCompletionRequest { return { model: 'auto', messages: [{ role: 'user', content: 'Hi' }] }; }

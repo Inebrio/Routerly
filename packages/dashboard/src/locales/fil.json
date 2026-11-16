@@ -25,6 +25,7 @@
       "routers": "Mga Router",
       "experiments": "Mga Eksperimento",
       "usage": "Paggamit",
+      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Mga Setting",
       "connectApp": "Ikonekta ang app",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} input · {{out}} output · {{cached}} cached",
       "tokenSub": "{{in}} input · {{out}} output",
       "cutByOptimizers": "{{value}} binawas ng mga optimizer",
-      "fewerThanAlways": "{{value}} mas kaunti kaysa sa palaging {{model}}, tinatayang halaga"
+      "fewerThanAlways": "{{value}} mas kaunti kaysa sa palaging {{model}}, tinatayang halaga",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Na-download",
@@ -217,7 +219,16 @@
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran."
       },
-      "selectModel": "Piliin ang model"
+      "selectModel": "Piliin ang model",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Ilapat sa",
@@ -347,7 +358,8 @@
         "guardrails": "Guardrails",
         "pii": "PII",
         "optimizers": "Mga Optimizer",
-        "routerOverhead": "Overhead ng router"
+        "routerOverhead": "Overhead ng router",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI Routing",
@@ -422,12 +434,25 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -435,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "I-clear",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -446,6 +477,7 @@
       "profile": "Profile",
       "notifications": "Mga Notipikasyon",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Mga Kagustuhan"
     },
     "notifications": {
@@ -629,6 +661,54 @@
         "errors": {
           "createFailed": "Nabigong gumawa ng token",
           "copyFailed": "Nabigo ang kopya, piliin at kopyahin ang token nang manwal."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1217,7 +1297,9 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Mga Log"
+        "logs": "Paggamit",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Bumalik sa Mga Router",
       "backToRoutersTitle": "Bumalik sa mga router",
@@ -1284,6 +1366,16 @@
           "p95Latency": "p95 latency",
           "errors": "Mga Error"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1342,7 +1434,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
         "traceContent": "Trace content",
-        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita ng sinumang makakabasa ng mga report.",
+        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1405,7 +1497,33 @@
         "empty": "Walang nakakonfigureng target model.",
         "addTarget": "Magdagdag ng Target Model",
         "passthroughLabel": "Pass-through (hilaw na pagpasa)",
-        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry"
+        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "Mga exception",
+        "description": "Ang request na ang model ay tumutugma sa isang panuntunan ay ipapadala sa napiling model sa halip na ipasa nang walang pagbabago. Ang unang tugma ang masusunod. Gamitin ang * bilang wildcard. Para lang sa mga request na na-authenticate gamit ang token.",
+        "empty": "Walang exception: bawat request ay ipinapasa nang walang pagbabago.",
+        "noRealModels": "Magdagdag muna ng model sa router na ito: ang mga exception ay maaari lang tumarget sa mga model ng router.",
+        "add": "Magdagdag ng exception",
+        "match": "Pattern ng pangalan ng model",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Target na model",
+        "remove": "Alisin ang exception",
+        "errors": {
+          "matchRequired": "Kailangan ng pattern ang bawat exception.",
+          "duplicateMatch": "Duplicate na tugma \"{{match}}\".",
+          "targetMissing": "Ang target ng exception na \"{{match}}\" ay hindi model ng router na ito.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1520,6 +1638,10 @@
         "perModelLimitsHint": "I-override ang global at router-level na limitasyon para sa mga request na gumagamit ng token na ito.",
         "noTargetModels": "Magdagdag muna ng target model sa Routing tab.",
         "noOverride": "walang override",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Walang limitasyon",
         "noLimitsSet": "Walang itinakdang limitasyon — nagmana mula sa parent. Magdagdag ng limitasyon sa ibaba upang i-override.",
         "metric": "Metric",
@@ -1622,7 +1744,8 @@
         "success": "Tagumpay",
         "blocked": "Nahadlangan",
         "error": "Error",
-        "resetButton": "I-reset ang mga filter"
+        "resetButton": "I-reset ang mga filter",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Kabuuang Gastos",
@@ -1716,6 +1839,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1736,7 +1909,8 @@
         "label": "Label",
         "provider": "Provider",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Pinagana",
@@ -1745,7 +1919,20 @@
       "actions": {
         "models": "Mga Model",
         "edit": "I-edit",
-        "remove": "Alisin"
+        "remove": "Alisin",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1789,6 +1976,10 @@
         "loadFailed": "Nabigong i-load ang koneksyon",
         "updateFailed": "Nabigong i-update ang koneksyon",
         "createFailed": "Nabigong gumawa ng koneksyon"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1842,7 +2033,8 @@
       "badges": {
         "configured": "Nakakonfigure",
         "embedding": "embedding",
-        "runsLocally": "Tumatakbo nang lokal"
+        "runsLocally": "Tumatakbo nang lokal",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Nauna",
@@ -1918,7 +2110,13 @@
         "title": "Mga Kapasidad",
         "description": "Tukuyin ang uri at mga kapasidad ng model na ito.",
         "embeddingModel": "Embedding model",
-        "embeddingModelHint": "Ang model na ito ay gumagawa ng vector embeddings (hindi chat completions)"
+        "embeddingModelHint": "Ang model na ito ay gumagawa ng vector embeddings (hindi chat completions)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Hindi idineklara",
+        "yes": "Oo",
+        "no": "Hindi",
+        "declaredHint": "Hindi idineklara = hindi alam: kwalipikado pa rin ang model. Piliin ang Hindi kung hindi talaga kaya ng model: lalaktawan ito ng mga request na nangangailangan nito."
       },
       "pricing": {
         "title": "Presyo at context",
@@ -1929,7 +2127,9 @@
         "cacheWritePerMillion": "Cache write $/1M",
         "optional": "(opsyonal)",
         "contextWindow": "Context Window",
-        "contextWindowHint": "(tokens, opsyonal)"
+        "contextWindowHint": "(tokens, opsyonal)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",
@@ -1973,7 +2173,8 @@
       "filters": {
         "allProviders": "Lahat ng provider",
         "allConnections": "Lahat ng koneksyon",
-        "searchPlaceholder": "I-filter ang mga model…"
+        "searchPlaceholder": "I-filter ang mga model…",
+        "allStatuses": "All statuses"
       },
       "discover": "Tuklasin",
       "addModel": "Magdagdag ng Model",
@@ -1989,13 +2190,16 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
-        "context": "Context Size"
+        "context": "Context Size",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
         "clone": "I-clone",
         "edit": "I-edit",
-        "remove": "Alisin"
+        "remove": "Alisin",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Nauna",
@@ -2051,6 +2255,43 @@
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2219,7 +2460,8 @@
       "models": "Mga Model",
       "registered": "naka-rehistro",
       "routers": "Mga Router",
-      "active": "aktibo"
+      "active": "aktibo",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Ikonekta ang isang client",
@@ -2383,7 +2625,8 @@
         "outputTokens": "Output tokens",
         "costPer1k": "Gastos / 1K",
         "cost": "Gastos (USD)",
-        "bestCostPerformance": "Pinakamahusay na cost-performance"
+        "bestCostPerformance": "Pinakamahusay na cost-performance",
+        "deleted": "deleted"
       },
       "showMoreModels": "Ipakita ang {{count}} pang model",
       "showMoreModels_other": "Ipakita ang {{count}} pang mga model",
@@ -2403,7 +2646,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -2425,7 +2669,8 @@
         "identity": "Pagkakakilanlan",
         "tokensAndCost": "Tokens at Gastos",
         "performanceAndOutcome": "Performance at Kinalabasan",
-        "traceLog": "Trace Log"
+        "traceLog": "Trace Log",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Record ID",
@@ -2449,12 +2694,98 @@
         "piiRedacted": "Binurang PII",
         "sessionId": "Session ID",
         "endUser": "End user",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Na-route ng"
       },
       "errorMessage": "Mensahe ng Error",
       "eventCount": "{{count}} kaganapan",
       "eventCount_other": "{{count}} kaganapan",
-      "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag."
+      "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
+      "routedByException": "Passthrough exception",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -2751,6 +3082,32 @@
         "notFound": "Hindi natagpuan ang profile.",
         "loadFailed": "Nabigong i-load ang profile",
         "saveFailed": "Nabigong i-save ang profile"
+      },
+      "selector": {
+        "label": "Selector",
+        "argmax": "Pinakamataas na score (argmax)",
+        "weightedRandom": "Weighted random",
+        "argmaxHint": "Laging pinipili ang modelong may pinakamataas na score.",
+        "weightedRandomHint": "Random na pagpili na may timbang ayon sa score: mas madalas mapili ang mga modelong mas mataas ang score."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2827,6 +3184,59 @@
       "modelDescription": "hahayaan ang Routerly na pumili. Kahit anong model id mula sa",
       "modelsLink": "Mga Model",
       "worksToo": "page ay gumagana din."
+    }
+  },
+  "callConfig": {
+    "title": "Configuration ng call",
+    "hint": "Hayaang itakda ng router ang effort, max output tokens at verbosity para sa bawat request, batay sa tinatayang complexity nito. Naka-off bilang default: kapag naka-off, hindi binabago ang upstream call.",
+    "fromProfileHint": "Ipinapakita ang configuration ng nakatalagang routing profile. I-edit ito sa pahina ng profile.",
+    "enable": "I-enable ang call configuration",
+    "disabled": "Naka-off ang call configuration. Ipinapasa ang mga request kasama ang mga parameter na ipinadala ng client.",
+    "fromProfile": "Mula sa profile",
+    "tierColumn": "Complexity",
+    "unset": "Hindi nakatakda",
+    "clientPolicy": "Palitan ang value ng client para sa",
+    "mediumFromTokens": "Medium mula sa (input tokens)",
+    "highFromTokens": "High mula sa (input tokens)",
+    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay low complexity; mula sa high threshold ay high ang mga ito. Iwanang walang laman para sa mga default (2000 at 16000).",
+    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason length / stop_reason max_tokens). Sa Anthropic, nililimitahan din nito ang thinking.",
+    "tier": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "setting": {
+      "effort": "Effort",
+      "maxOutputTokens": "Max output tokens",
+      "verbosity": "Verbosity"
+    },
+    "reason": {
+      "client_kept": "pinanatili ang value ng client",
+      "unsupported": "hindi suportado ng model",
+      "invalid": "di-wastong value"
+    },
+    "trace": {
+      "title": "CALL CONFIGURATION",
+      "tier": "tier",
+      "source": {
+        "router": "router",
+        "profile": "profile"
+      },
+      "inputTokens": "Input tokens (tantiya)",
+      "tools": "Mga tool",
+      "messages": "Mga mensahe",
+      "thresholds": "Mga threshold",
+      "desired": "Naka-configure",
+      "skipped": "nilaktawan",
+      "none": "walang setting",
+      "yes": "oo",
+      "no": "hindi"
+    },
+    "editProfile": "I-edit ang profile",
+    "clientPolicyHint": "Off: pinananatili ang value na ipinapadala na ng client. On: papalitan ito ng value ng router.",
+    "error": {
+      "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
+      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
     }
   }
 }

@@ -9,12 +9,13 @@ export { providersConf };
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
-  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
+  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, effectiveCallThresholds, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
+  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
+  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary } from './types/config.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {
@@ -31,6 +32,12 @@ export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/us
 export type {
   RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
 } from './types/usage.js';
+
+// Unified call timeline (ROUT-563) — plain data plus types
+export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
+export type {
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+} from './types/timeline.js';
 
 // Experiments (T70) — plain data plus pure functions
 export {
@@ -76,6 +83,18 @@ export type {
   LlmLinguaCheckpoint,
 } from './types/optimizers.js';
 
+// Compactor contract (ROUT-729) — plain data
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
+export type {
+  CompactorMode,
+  CompactorPolicyId,
+  CompactorPolicyStep,
+  CompactorConfig,
+  CompactorPolicyMeta,
+  CompactorCallStat,
+  ContextPolicyConfig,
+} from './types/compactor.js';
+
 // Shipped preview conversations — plain data, no real prompt is ever recorded.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
@@ -93,6 +112,7 @@ export type {
   ModelConfig,
   RouterModelRef,
   RouterConfig,
+  PassthroughException,
   RouterToken,
   RouterMember,
   RouterRole,
@@ -106,6 +126,7 @@ export type {
   IntentClassification,
   UserConfig,
   McpToken,
+  ApiToken,
   RoleConfig,
   Permission,
   Settings,
@@ -172,3 +193,5 @@ export type {
 } from './types/anthropic.js';
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
+export { API_ERROR_CODES } from './types/api-errors.js';
+export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
