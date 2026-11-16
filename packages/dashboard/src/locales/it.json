@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Cancella",
     "sortable": {
       "drag": "Trascina per riordinare",
       "moveUp": "Sposta in alto l'elemento {{n}}",
@@ -2647,7 +2648,8 @@
           "latency": "Latenza",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stato"
+          "status": "Stato",
+          "callConfig": "Config. chiamata"
         }
       },
       "pagination": {
@@ -3196,15 +3198,11 @@
     "fromProfile": "Dal profilo",
     "tierColumn": "Complessità",
     "unset": "Non impostato",
-    "clientPolicy": "Se il client lo imposta già",
-    "keep": "Mantieni il valore del client",
-    "override": "Sovrascrivi con il valore del router",
+    "clientPolicy": "Sostituisci il valore del client per",
     "mediumFromTokens": "Medio da (token in input)",
     "highFromTokens": "Alto da (token in input)",
     "thresholdsHint": "I token in input stimati sotto la soglia media sono complessità bassa; dalla soglia alta in su sono alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
-    "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason `length` / stop_reason `max_tokens`). Su Anthropic limitano anche il thinking.",
-    "invalidMax": "I token massimi in output devono essere un intero tra {{min}} e {{max}}.",
-    "invalidThresholds": "La soglia media deve essere inferiore a quella alta.",
+    "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason length / stop_reason max_tokens). Su Anthropic limitano anche il thinking.",
     "tier": {
       "low": "Bassa",
       "medium": "Media",
@@ -3213,7 +3211,7 @@
     "setting": {
       "effort": "Effort",
       "maxOutputTokens": "Token massimi in output",
-      "verbosity": "Verbosity"
+      "verbosity": "Verbosità"
     },
     "reason": {
       "client_kept": "valore del client mantenuto",
@@ -3236,6 +3234,12 @@
       "none": "nessuna impostazione",
       "yes": "sì",
       "no": "no"
+    },
+    "editProfile": "Modifica profilo",
+    "clientPolicyHint": "Off: un valore già inviato dal client viene mantenuto. On: il valore del router lo sostituisce.",
+    "error": {
+      "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
+      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
     }
   }
 }

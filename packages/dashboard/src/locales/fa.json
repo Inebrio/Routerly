@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "پاک کردن",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "تأخیر",
           "ttft": "TTFT",
           "tokensPerSec": "توکن/ثانیه",
-          "status": "وضعیت"
+          "status": "وضعیت",
+          "callConfig": "پیکربندی فراخوانی"
         }
       },
       "pagination": {
@@ -3185,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "پیکربندی فراخوانی",
+    "hint": "اجازه دهید روتر بر اساس پیچیدگی تخمینی هر درخواست، تلاش، حداکثر توکن خروجی و میزان تفصیل را تنظیم کند. به‌طور پیش‌فرض خاموش است: در حالت خاموش، فراخوانی به ارائه‌دهنده تغییری نمی‌کند.",
+    "fromProfileHint": "پیکربندی پروفایل مسیریابی اختصاص‌یافته نمایش داده می‌شود. آن را در صفحهٔ پروفایل ویرایش کنید.",
+    "enable": "فعال‌سازی پیکربندی فراخوانی",
+    "disabled": "پیکربندی فراخوانی خاموش است. درخواست‌ها با پارامترهایی که کلاینت فرستاده ارسال می‌شوند.",
+    "fromProfile": "از پروفایل",
+    "tierColumn": "پیچیدگی",
+    "unset": "تنظیم نشده",
+    "clientPolicy": "جایگزینی مقدار کلاینت برای",
+    "mediumFromTokens": "متوسط از (توکن ورودی)",
+    "highFromTokens": "بالا از (توکن ورودی)",
+    "thresholdsHint": "توکن‌های ورودی تخمینی کمتر از آستانهٔ متوسط پیچیدگی پایین دارند؛ از آستانهٔ بالا به بعد پیچیدگی بالا است. برای مقادیر پیش‌فرض (۲۰۰۰ و ۱۶۰۰۰) خالی بگذارید.",
+    "hardCapWarning": "حداکثر توکن خروجی یک سقف سخت است: پاسخ‌های بلندتر از آن بریده می‌شوند (finish_reason length / stop_reason max_tokens). در Anthropic تفکر را هم محدود می‌کند.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "پایین",
+      "medium": "متوسط",
+      "high": "بالا"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "تلاش",
+      "maxOutputTokens": "حداکثر توکن خروجی",
+      "verbosity": "میزان تفصیل"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "مقدار کلاینت حفظ شد",
+      "unsupported": "توسط مدل پشتیبانی نمی‌شود",
+      "invalid": "مقدار نامعتبر"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "پیکربندی فراخوانی",
+      "tier": "سطح",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "روتر",
+        "profile": "پروفایل"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "توکن ورودی (تخمینی)",
+      "tools": "ابزارها",
+      "messages": "پیام‌ها",
+      "thresholds": "آستانه‌ها",
+      "desired": "پیکربندی‌شده",
+      "skipped": "نادیده گرفته شد",
+      "none": "بدون تنظیمات",
+      "yes": "بله",
+      "no": "خیر"
+    },
+    "editProfile": "ویرایش پروفایل",
+    "clientPolicyHint": "خاموش: مقداری که کلاینت از قبل می‌فرستد حفظ می‌شود. روشن: مقدار روتر جایگزین آن می‌شود.",
+    "error": {
+      "invalid_max_output_tokens": "حداکثر توکن خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
+      "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد."
     }
   }
 }

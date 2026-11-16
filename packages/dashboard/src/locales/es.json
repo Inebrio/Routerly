@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Borrar",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "Latencia",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Estado"
+          "status": "Estado",
+          "callConfig": "Config. de llamada"
         }
       },
       "pagination": {
@@ -3192,16 +3194,12 @@
     "disabled": "La configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros del cliente.",
     "fromProfile": "Del perfil",
     "tierColumn": "Complejidad",
-    "unset": "Sin definir",
-    "clientPolicy": "Si el cliente ya lo define",
-    "keep": "Mantener el valor del cliente",
-    "override": "Sobrescribir con el valor del router",
+    "unset": "No definido",
+    "clientPolicy": "Reemplazar el valor del cliente para",
     "mediumFromTokens": "Medio desde (tokens de entrada)",
     "highFromTokens": "Alto desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
-    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason `length` / stop_reason `max_tokens`). En Anthropic también limita el thinking.",
-    "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
-    "invalidThresholds": "El umbral medio debe ser menor que el alto.",
+    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
     "tier": {
       "low": "Baja",
       "medium": "Media",
@@ -3221,7 +3219,7 @@
       "title": "CONFIGURACIÓN DE LLAMADA",
       "tier": "nivel",
       "source": {
-        "router": "router",
+        "router": "enrutador",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3233,6 +3231,12 @@
       "none": "sin ajustes",
       "yes": "sí",
       "no": "no"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desactivado: se conserva el valor que el cliente ya envía. Activado: lo reemplaza el valor del enrutador.",
+    "error": {
+      "invalid_max_output_tokens": "El máximo de tokens de salida debe ser un entero entre {{min}} y {{max}}.",
+      "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto."
     }
   }
 }

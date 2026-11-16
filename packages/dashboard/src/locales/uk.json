@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Очистити",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -2645,7 +2646,8 @@
           "latency": "Затримка",
           "ttft": "TTFT",
           "tokensPerSec": "Токени/с",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфіг. виклику"
         }
       },
       "pagination": {
@@ -3185,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфігурація виклику",
+    "hint": "Дозвольте маршрутизатору встановлювати зусилля, максимум вихідних токенів і багатослівність для кожного запиту залежно від його оціненої складності. За замовчуванням вимкнено: коли вимкнено, виклик до провайдера не змінюється.",
+    "fromProfileHint": "Показано конфігурацію призначеного профілю маршрутизації. Редагуйте її на сторінці профілю.",
+    "enable": "Увімкнути конфігурацію виклику",
+    "disabled": "Конфігурацію виклику вимкнено. Запити пересилаються з параметрами, надісланими клієнтом.",
+    "fromProfile": "З профілю",
+    "tierColumn": "Складність",
+    "unset": "Не задано",
+    "clientPolicy": "Замінювати значення клієнта для",
+    "mediumFromTokens": "Середня від (вхідні токени)",
+    "highFromTokens": "Висока від (вхідні токени)",
+    "thresholdsHint": "Оцінена кількість вхідних токенів нижче середнього порога означає низьку складність; від високого порога — високу. Залиште порожнім для значень за замовчуванням (2000 і 16000).",
+    "hardCapWarning": "Максимум вихідних токенів — жорстке обмеження: довші відповіді обрізаються (finish_reason length / stop_reason max_tokens). В Anthropic воно також обмежує міркування.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Низька",
+      "medium": "Середня",
+      "high": "Висока"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Зусилля",
+      "maxOutputTokens": "Макс. вихідних токенів",
+      "verbosity": "Багатослівність"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "значення клієнта збережено",
+      "unsupported": "не підтримується моделлю",
+      "invalid": "недійсне значення"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФІГУРАЦІЯ ВИКЛИКУ",
+      "tier": "рівень",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "маршрутизатор",
+        "profile": "профіль"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Вхідні токени (оцінка)",
+      "tools": "Інструменти",
+      "messages": "Повідомлення",
+      "thresholds": "Пороги",
+      "desired": "Налаштовано",
+      "skipped": "пропущено",
+      "none": "немає налаштувань",
+      "yes": "так",
+      "no": "ні"
+    },
+    "editProfile": "Редагувати профіль",
+    "clientPolicyHint": "Вимк.: значення, яке клієнт уже надсилає, зберігається. Увімк.: його замінює значення маршрутизатора.",
+    "error": {
+      "invalid_max_output_tokens": "Максимум вихідних токенів має бути цілим числом від {{min}} до {{max}}.",
+      "invalid_thresholds": "Середній поріг має бути нижчим за високий."
     }
   }
 }
