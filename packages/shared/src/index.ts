@@ -15,6 +15,7 @@ export type {
   RollingUnit,
   BudgetThresholds,
   ModelCapabilities,
+  CapabilityKey,
   ModelConfig,
   EffectiveModel,
   RouterModelRef,
@@ -171,6 +172,18 @@ export {
   llmLinguaCheckpoint,
 } from './types/optimizers.js';
 
+// Compactor contract (ROUT-729)
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
+export type {
+  CompactorMode,
+  CompactorPolicyId,
+  CompactorPolicyStep,
+  CompactorConfig,
+  CompactorPolicyMeta,
+  CompactorCallStat,
+  ContextPolicyConfig,
+} from './types/compactor.js';
+
 // Synthetic preview conversations. Routerly never records real prompts, so these
 // are the only sample material the dashboard and the CLI offer.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
@@ -192,16 +205,19 @@ export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './cl
 // Notification event taxonomy (runtime value + derived type)
 export {
   RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
-  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
+  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
+  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
+export type { CatalogSyncSummary } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
+  validateCallConfig, effectiveCallThresholds, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
   CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSettingSkip, AppliedCallConfig,
+  CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode,
 } from './types/config.js';
 export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
@@ -260,3 +276,5 @@ export type {
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
+export { API_ERROR_CODES } from './types/api-errors.js';
+export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';

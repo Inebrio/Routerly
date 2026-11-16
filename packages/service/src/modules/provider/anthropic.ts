@@ -7,11 +7,22 @@ import type {
   MessagesRequest,
   MessagesResponse,
 } from '@routerly/shared';
+import { callSettingSupport } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import { stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
 const LEGACY_THINKING_MODEL = /claude-(3|(opus|sonnet|haiku)-4(?!-[6-9]))/;
+
+/** OpenAI `reasoning_effort` → Anthropic `output_config.effort`; undefined when there is no equivalent or the model rejects it. */
+function clientEffort(value: unknown, model: ModelConfig): 'low' | 'medium' | 'high' | undefined {
+  const effort = value === 'minimal' ? 'low' : value;
+  if (effort !== 'low' && effort !== 'medium' && effort !== 'high') return undefined;
+  return callSettingSupport('effort', model).supported ? effort : undefined;
+}
+
+const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
 
 export class AnthropicAdapter implements ProviderAdapter {
   protected getClient(model: ModelConfig): Anthropic {
@@ -179,6 +190,27 @@ export class AnthropicAdapter implements ProviderAdapter {
     if (toolChoice) params.tool_choice = toolChoice;
   }
 
+  /**
+   * OpenAI `response_format: {type:'json_object'}` has no Anthropic equivalent: structured outputs
+   * need a schema and prefill is rejected by recent models. The portable form is a system
+   * instruction, otherwise the model wraps the JSON in a markdown fence.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  private applyJsonMode(params: any, request: ChatCompletionRequest): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    if ((request as any).response_format?.type !== 'json_object') return;
+    const text = JSON_MODE_INSTRUCTION;
+    if (params.system === undefined) params.system = text;
+    else if (typeof params.system === 'string') params.system = `${params.system}\n\n${text}`;
+    else params.system = [...params.system, { type: 'text', text }];
+  }
+
+  /** In JSON mode the model may still wrap its answer in one markdown fence: drop it. */
+  private jsonModeText(request: ChatCompletionRequest, text: string): string {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    return (request as any).response_format?.type === 'json_object' ? stripJsonFence(text) : text;
+  }
+
   /** Anthropic stop_reason → OpenAI finish_reason. */
   private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' {
     if (stopReason === 'tool_use') return 'tool_calls';
@@ -193,9 +225,12 @@ export class AnthropicAdapter implements ProviderAdapter {
    * is under the documented 1024 minimum budget.
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-  private applyThinkingAndEffort(params: any, model: ModelConfig, opts?: CallOptions): void {
+  private applyThinkingAndEffort(params: any, model: ModelConfig, opts?: CallOptions, request?: ChatCompletionRequest): void {
     const cs = opts?.callSettings;
-    if (cs?.effort) params.output_config = { effort: cs.effort };
+    // Router-chosen effort wins; otherwise translate the OpenAI client's own `reasoning_effort`
+    // (never sent to a model whose API rejects `output_config.effort`).
+    const effort = cs?.effort ?? clientEffort(request?.reasoning_effort, model);
+    if (effort) params.output_config = { effort };
     if (model.capabilities?.thinking !== true) return;
     const max = params.max_tokens as number;
     // Claude 4.6+ and 5.x reject budget_tokens (or deprecate it): adaptive is the supported form.
@@ -235,8 +270,9 @@ export class AnthropicAdapter implements ProviderAdapter {
       params.system = this.convertSystem(systemMessage.content as string | any[]);
     }
     this.applyTools(params, request);
+    this.applyJsonMode(params, request);
 
-    this.applyThinkingAndEffort(params, model, opts);
+    this.applyThinkingAndEffort(params, model, opts, request);
 
     const { data: response, response: raw } = await client.messages.create(params).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
@@ -265,7 +301,7 @@ export class AnthropicAdapter implements ProviderAdapter {
           index: 0,
           message: {
             role: 'assistant',
-            content: textContent?.type === 'text' ? textContent.text : '',
+            content: this.jsonModeText(request, textContent?.type === 'text' ? textContent.text : ''),
             ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
           },
           finish_reason: this.finishReason(response.stop_reason),
@@ -309,8 +345,9 @@ export class AnthropicAdapter implements ProviderAdapter {
       params.system = this.convertSystem(systemMessage.content as string | any[]);
     }
     this.applyTools(params, request);
+    this.applyJsonMode(params, request);
 
-    this.applyThinkingAndEffort(params, model, opts);
+    this.applyThinkingAndEffort(params, model, opts, request);
 
     const { data, response: raw } = await (client.messages.create(params) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));
@@ -326,6 +363,15 @@ export class AnthropicAdapter implements ProviderAdapter {
 
     // Track which content block index is which type (thinking vs text vs tool_use)
     const blockTypes = new Map<number, 'thinking' | 'text' | 'tool_use'>();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    const fenceStripper = (request as any).response_format?.type === 'json_object' ? new JsonFenceStripper() : null;
+    const textChunk = (content: string) => ({
+      id,
+      object: 'chat.completion.chunk',
+      created,
+      model: responseModel,
+      choices: [{ index: 0, delta: { content }, finish_reason: null }],
+    } as unknown as StreamChunk);
     // Anthropic numbers every content block; OpenAI numbers tool calls only, so
     // tool_use blocks get their own counter.
     const toolSlots = new Map<number, number>();
@@ -420,21 +466,12 @@ export class AnthropicAdapter implements ProviderAdapter {
             ],
           } as unknown as StreamChunk;
         } else if (blockType === 'text' && event.delta.type === 'text_delta') {
-          yield {
-            id,
-            object: 'chat.completion.chunk',
-            created,
-            model: responseModel,
-            choices: [
-              {
-                index: 0,
-                delta: { content: event.delta.text },
-                finish_reason: null,
-              },
-            ],
-          } as unknown as StreamChunk;
+          const text: string = fenceStripper ? fenceStripper.push(event.delta.text) : event.delta.text;
+          if (text !== '' || !fenceStripper) yield textChunk(text);
         }
       } else if (event.type === 'message_delta') {
+        const tail = fenceStripper?.end();
+        if (tail) yield textChunk(tail);
         const outputTokens = event.usage?.output_tokens ?? 0;
         const totalInputTokens = inputTokens + cacheReadTokens + cacheCreationTokens;
         const finish_reason = event.delta.stop_reason ? this.finishReason(event.delta.stop_reason) : null;
