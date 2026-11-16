@@ -2015,12 +2015,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (!inRouterScope(req, router.id)) return notAssigned(reply);
     }
     let steps = parsed.data.steps as OptimizerConfig['steps'] | undefined;
-    let pipeline: { kind: 'profile' | 'custom'; profileId?: string; label: string } = { kind: 'custom', label: 'Custom' };
+    let pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string } = { kind: 'custom', label: 'Custom' };
     if (!steps) {
       if (!router) return reply.status(400).send({ error: 'steps or routerId is required' });
       const profile = await resolveOptimizerProfile(router);
       steps = profile?.optimizers.steps ?? [];
-      if (profile && profile.id !== CUSTOM_PROFILE_ID) pipeline = { kind: 'profile', profileId: profile.id, label: profile.label };
+      if (router.optimizerProfileId === null) pipeline = { kind: 'none', label: 'None' };
+      else if (profile && profile.id !== CUSTOM_PROFILE_ID) pipeline = { kind: 'profile', profileId: profile.id, label: profile.label };
     }
     const result = await runPreview({
       registry: getOptimizerRegistry(),

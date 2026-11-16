@@ -575,10 +575,10 @@ was produced by [Clone Profile](#clone-profile), `baseId`.
 
 Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
 `coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-`optimizer-none`, which runs no optimizer step; `security-none`). The only security
-preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
-any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
-so every other security profile is user-created. A router either keeps its own inline
+and no security preset). Guardrails and PII policies rewrite the request, so every
+security profile is user-created. "No optimizer" and "no security" are not entries: they
+are the router's `optimizerProfileId` / `securityProfileId` set to `null` (see
+[Assign Router Profiles](#assign-router-profiles)). A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.
@@ -773,13 +773,21 @@ PUT /api/routers/:id/profiles
 **Auth**: `Authorization: Bearer <jwt>` (requires `router:write`)
 
 ```json
-{ "routing": "auto", "optimizer": null }
+{ "routing": "auto", "optimizer": null, "security": { "mode": "custom" } }
 ```
 
-**Fields** (at least one required, each `string | null`):
-- `routing`, `optimizer`, `security`: id of an existing profile of that kind,
-  or `null` to clear the assignment and fall back to the router's own inline
-  configuration for that kind
+**Fields** (at least one required). One meaning per value, for every kind:
+- a string: id of an existing profile of that kind
+- `{ "mode": "custom" }`: back to the router's own inline configuration for that kind
+- `null` (`optimizer` and `security` only): profile mode with no profile. Nothing is
+  applied for that kind: no optimizer step, or no guardrail and no PII policy. The
+  router's stored custom settings are kept but not used, and are used again after
+  `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
+  always applies.
+
+The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
+an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
+router runs zero steps and reports `pipeline.kind: "none"`.
 
 Kinds omitted from the body keep their current assignment.
 

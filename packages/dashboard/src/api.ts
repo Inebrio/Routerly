@@ -1232,10 +1232,14 @@ export const cloneProfile = (baseId: string, label: string) =>
 export const updateProfile = (id: string, data: UpdateProfileBody) =>
   request<Profile>(`/profiles/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteProfile = (id: string) => request<void>(`/profiles/${encodeURIComponent(id)}`, { method: 'DELETE' });
-/** Assigns or clears (null) one or more kinds at once. Omitted kinds are left as they are. */
+/**
+ * Binds one or more kinds at once. Omitted kinds are left as they are. A string
+ * assigns that profile, `{ mode: 'custom' }` goes back to the router's own
+ * settings, `null` is profile mode with no profile (optimizer and security only).
+ */
 export const assignRouterProfiles = (
   routerId: string,
-  body: Partial<Record<ProfileKind, string | null>>,
+  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>>,
 ) => request<Router>(`/routers/${encodeURIComponent(routerId)}/profiles`, { method: 'PUT', body: JSON.stringify(body) });
 
 // ── Experiments (T73) ─────────────────────────────────────────────────────────
@@ -1320,7 +1324,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }

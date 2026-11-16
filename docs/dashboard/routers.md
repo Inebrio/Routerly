@@ -195,6 +195,13 @@ read-only list of the profile's enabled steps. The choice is a pending change
 **Custom** always shows the router's own stored steps; **Copy into custom**
 fills the editor from a profile after a confirmation when steps already exist.
 
+In **Profile** mode the dropdown can be cleared (the × button): **Profile with no
+profile selected** is a valid, saveable state. No optimizer runs on the router;
+the steps saved under **Custom** are kept but not used, and the Preview shows zero
+steps (“Pipeline run: No profile”). It stays empty after a reload, and it is
+different from **Custom**, which does use the stored steps. Without
+`optimizers:manage` the dropdown is disabled and cannot be cleared.
+
 The switch is only shown with `optimizers:manage`.
 
 ### Optimizer Rows
@@ -438,6 +445,10 @@ read-only list of the profile's rules and PII policies. The choice is a pending
 change (shown in a notice, with **Discard**) applied only on save. **Custom**
 always shows the router's own stored rules; **Copy into custom** fills the
 editors from a profile after a confirmation when custom rules already exist.
+
+As in the Optimizer tab, the **Profile** dropdown can be cleared: **Profile with no
+profile selected** is saveable and applies no guardrail and no PII policy (the rules
+saved under **Custom** are kept but not used). It is different from **Custom**.
 
 ### Content Guardrails
 

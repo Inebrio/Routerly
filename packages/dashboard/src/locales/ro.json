@@ -1580,8 +1580,7 @@
       "errors": {
         "assignFailed": "Nu s-a putut atribui profilul optimizer",
         "saveFailed": "Eroare la salvarea optimizatorilor",
-        "previewFailed": "Eroare la rularea previzualizării",
-        "noProfileAvailable": "Niciun profil optimizer disponibil. Crea-l din pagina Profile."
+        "previewFailed": "Eroare la rularea previzualizării"
       }
     },
     "token": {
@@ -1795,8 +1794,7 @@
       "saved": "Salvat!",
       "errors": {
         "assignFailed": "Nu s-a putut atribui profilul de securitate",
-        "saveFailed": "Eroare la salvarea setărilor de securitate",
-        "noProfileAvailable": "Niciun profil de securitate disponibil. Crea-l din pagina Profile."
+        "saveFailed": "Eroare la salvarea setărilor de securitate"
       }
     },
     "test": {

@@ -155,3 +155,26 @@ describe('SearchableSelect — hover styles', () => {
     expect(alphaRow.style.background).toBe(bgBefore);
   });
 });
+
+describe('SearchableSelect — clearable', () => {
+  const r = (props: { value: string; disabled?: boolean; clearable?: boolean }, onClear = vi.fn()) => {
+    render(<SearchableSelect options={options} onChange={vi.fn()} onClear={onClear} {...props} />);
+    return onClear;
+  };
+
+  it('clear button calls onClear without opening the list', async () => {
+    const onClear = r({ value: 'a', clearable: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it.each([
+    ['not clearable', { value: 'a' }],
+    ['empty', { value: '', clearable: true }],
+    ['disabled', { value: 'a', clearable: true, disabled: true }],
+  ])('no clear button when %s', (_n, props) => {
+    r(props);
+    expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
+  });
+});

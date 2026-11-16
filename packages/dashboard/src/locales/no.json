@@ -1580,8 +1580,7 @@
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
         "saveFailed": "Feil ved lagring av optimisatorer",
-        "previewFailed": "Feil ved kjøring av forhåndsvisning",
-        "noProfileAvailable": "Ingen optimisator-profil tilgjengelig. Opprett en fra Profiler-siden."
+        "previewFailed": "Feil ved kjøring av forhåndsvisning"
       }
     },
     "token": {
@@ -1795,8 +1794,7 @@
       "saved": "Lagret!",
       "errors": {
         "assignFailed": "Kunne ikke tildele sikkerhetsprofil",
-        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger",
-        "noProfileAvailable": "Ingen sikkerhetsprofil tilgjengelig. Opprett en fra Profiler-siden."
+        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger"
       }
     },
     "test": {

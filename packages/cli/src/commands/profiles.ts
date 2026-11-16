@@ -328,30 +328,35 @@ Examples:
 
   // ── profiles set ─────────────────────────────────────────────────────────────
   cmd.command('set <router> <kind> [profileId]')
-    .description('Assign or clear the profile of one kind for a router')
-    .option('--none', 'Clear the assignment for this kind, back to the router inline config')
+    .description('Assign a profile of one kind to a router, or set it to no profile or back to custom')
+    .option('--none', 'Profile mode with no profile (optimizer and security): nothing is applied')
+    .option('--custom', 'Back to the router inline (custom) config')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
   routerly profiles set my-api routing auto
   routerly profiles set my-api optimizer optimizer-aggressive
-  routerly profiles set my-api security --none
+  routerly profiles set my-api security --none      # no profile: no guardrail, no PII policy
+  routerly profiles set my-api optimizer --custom   # back to the router's own optimizer steps
 `)
-    .action(async (nameOrId: string, kindArg: string, profileId: string | undefined, opts: { none?: boolean; json?: boolean }) => {
+    .action(async (nameOrId: string, kindArg: string, profileId: string | undefined, opts: { none?: boolean; custom?: boolean; json?: boolean }) => {
       try {
         const kind = parseKind(kindArg);
-        if (!opts.none && !profileId) {
-          fail('Error: provide a profileId or --none.');
+        if (Number(Boolean(opts.none)) + Number(Boolean(opts.custom)) + Number(Boolean(profileId)) !== 1) {
+          fail('Error: provide exactly one of a profileId, --none or --custom.');
+        }
+        if (opts.none && kind === 'routing') {
+          fail('Error: a routing profile always applies: use --custom or a profileId.');
         }
         const router = await resolveRouter(nameOrId);
         const result = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}/profiles`, {
-          [kind]: opts.none ? null : profileId,
+          [kind]: opts.none ? null : opts.custom ? { mode: 'custom' } : profileId,
         });
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;
         }
-        const what = opts.none ? 'cleared' : `set to "${profileId}"`;
+        const what = opts.none ? 'set to none' : opts.custom ? 'set to custom' : `set to "${profileId}"`;
         console.log(chalk.green(`✓ ${kind} profile ${what} on router "${router.name}"`));
       } catch (err) {
         handleError(err);
@@ -370,14 +375,18 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
+        // Three states: absent = custom (null in the output), an id, or 'none' (profile mode, no profile).
         const bound: Record<string, string | null> = {};
-        for (const kind of KINDS) bound[kind] = router[ROUTER_FIELD[kind]] ?? null;
+        for (const kind of KINDS) {
+          const id = router[ROUTER_FIELD[kind]];
+          bound[kind] = id === null ? 'none' : (id ?? null);
+        }
         if (opts.json) {
           console.log(JSON.stringify(bound, null, 2));
           return;
         }
         const table = new Table({ head: ['Kind', 'Profile'].map(h => chalk.cyan(h)) });
-        for (const kind of KINDS) table.push([kind, bound[kind] ?? chalk.gray('custom')]);
+        for (const kind of KINDS) table.push([kind, bound[kind] === 'none' ? chalk.gray('none') : (bound[kind] ?? chalk.gray('custom'))]);
         console.log(table.toString());
       } catch (err) {
         handleError(err);

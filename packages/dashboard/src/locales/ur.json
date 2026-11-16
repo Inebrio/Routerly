@@ -1580,8 +1580,7 @@
       "errors": {
         "assignFailed": "optimizer پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
-        "previewFailed": "پیش نظارہ چلانے میں خرابی",
-        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "previewFailed": "پیش نظارہ چلانے میں خرابی"
       }
     },
     "token": {
@@ -1795,8 +1794,7 @@
       "saved": "محفوظ!",
       "errors": {
         "assignFailed": "سیکیورٹی پروفائل تفویض کرنے میں ناکام",
-        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی"
       }
     },
     "test": {

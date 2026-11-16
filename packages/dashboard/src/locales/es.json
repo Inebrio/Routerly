@@ -1580,8 +1580,7 @@
       "errors": {
         "assignFailed": "No se pudo asignar el perfil de optimizador",
         "saveFailed": "Error al guardar los optimizadores",
-        "previewFailed": "Error al ejecutar la vista previa",
-        "noProfileAvailable": "No hay ningún perfil de optimizador disponible. Crea uno desde la página de Perfiles."
+        "previewFailed": "Error al ejecutar la vista previa"
       }
     },
     "token": {
@@ -1795,8 +1794,7 @@
       "saved": "¡Guardado!",
       "errors": {
         "assignFailed": "No se pudo asignar el perfil de seguridad",
-        "saveFailed": "Error al guardar la configuración de seguridad",
-        "noProfileAvailable": "No hay ningún perfil de seguridad disponible. Crea uno desde la página de Perfiles."
+        "saveFailed": "Error al guardar la configuración de seguridad"
       }
     },
     "test": {
