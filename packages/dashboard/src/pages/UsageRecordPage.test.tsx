@@ -495,3 +495,41 @@ describe('UsageRecordPage — outcome badge', () => {
     expect(screen.queryByText('Tags')).toBeNull();
   });
 });
+
+describe('UsageRecordPage — compactor block', () => {
+  beforeEach(() => { mockGetRouters.mockResolvedValue([]); });
+
+  it('renders outcome, window, tokens, steps and summary when record.compactor is present', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: {
+        modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted',
+        steps: [{ id: 'dedupe', outcome: 'applied', tokensBefore: 9000, tokensAfter: 5000 }],
+        summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false, inputTokens: 10, outputTokens: 5 },
+      },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('8,000')).toBeTruthy();
+    expect(screen.getAllByText('9,000 → 5,000').length).toBe(2);
+    expect(screen.getByText('dedupe')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+  });
+
+  it('shows the no-steps line and hides summary fields when there are none', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 80, tokensBefore: 10, tokensAfter: 10, outcome: 'fits', steps: [] },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByText('No compaction step ran.')).toBeTruthy();
+    expect(screen.queryByText('Summary model')).toBeNull();
+  });
+
+  it('is hidden when the record has no compactor', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(screen.queryByTestId('compactor-block')).toBeNull();
+  });
+});

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId } from '@routerly/shared';
+import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, CONTEXT_POLICY_DEFAULTS, type RankingAlgorithmId, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
+import { contextPolicyError } from './routingPolicyValidation';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
@@ -75,6 +76,17 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
       /* v8 ignore next */
       const base = p.config || {};
       return { ...p, config: { ...base, ...configUpdates } };
+    }));
+  }
+
+  // Context policy: only set fields are persisted, so server defaults stay in force.
+  function setContextConfig(idx: number, updates: { [K in keyof ContextPolicyConfig]?: ContextPolicyConfig[K] | undefined }) {
+    setPolicies(prev => prev.map((p, i) => {
+      if (i !== idx) return p;
+      const next: Record<string, unknown> = { ...(p.config || {}), ...updates };
+      for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+      const { config: _drop, ...rest } = p;
+      return Object.keys(next).length ? { ...rest, config: next } : rest;
     }));
   }
 
@@ -907,6 +919,52 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     </div>
                   )}
 
+                  {policy.type === 'context' && policy.enabled && rankingAlgorithmContext !== 'orchestrator' && (() => {
+                    const cfg = (policy.config ?? {}) as ContextPolicyConfig;
+                    const on = cfg.allowCompaction === true;
+                    const err = contextPolicyError(cfg);
+                    const numField = (key: 'feasibilityRatio' | 'compactScore', label: string, placeholder: number, extra: { min: number; max?: number; step: number }) => (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{label}</label>
+                        <input
+                          type="number"
+                          {...extra}
+                          className="form-input"
+                          aria-label={label}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder={String(placeholder)}
+                          value={cfg[key] ?? ''}
+                          onChange={e => setContextConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                          onMouseDown={e => e.stopPropagation()}
+                        />
+                      </div>
+                    );
+                    return (
+                      <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={e => setContextConfig(idx, e.target.checked
+                              ? { allowCompaction: true }
+                              : { allowCompaction: undefined, feasibilityRatio: undefined, compactScore: undefined })}
+                            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
+                          />
+                          {t('common.routingPolicies.context.allowCompaction')}
+                        </label>
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '0 0 0 22px', lineHeight: 1.4 }}>
+                          {t('common.routingPolicies.context.allowCompactionHint')}
+                        </p>
+                        {on && (
+                          <div style={{ marginLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {numField('feasibilityRatio', t('common.routingPolicies.context.feasibilityRatio'), CONTEXT_POLICY_DEFAULTS.feasibilityRatio, { min: 1, step: 0.1 })}
+                            {numField('compactScore', t('common.routingPolicies.context.compactScore'), CONTEXT_POLICY_DEFAULTS.compactScore, { min: 0, max: 1, step: 0.05 })}
+                            {err && <div className="form-error" role="alert" style={{ margin: 0 }}>{t(err)}</div>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {policy.type === 'fairness' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

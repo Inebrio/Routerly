@@ -97,6 +97,30 @@ describe('capabilityPolicy', () => {
     expect(result.routing[0]!.point).toBe(0.0)
   })
 
+  it('excludes a model declaring tools === false when tools present', async () => {
+    const result = await capabilityPolicy(makeInput({
+      request: { model: 'auto', messages: [], tools: [{ type: 'function', function: { name: 'foo' } }] } as any,
+      candidates: [{ model: makeModel('no-tools', { tools: false }) }, { model: makeModel('tools', { tools: true }) }, { model: makeModel('unknown', {}) }],
+    }))
+    expect(result.routing.map(r => r.point)).toEqual([0.0, 1.0, 1.0])
+  })
+
+  it('excludes streaming === false only for stream requests', async () => {
+    const candidates = [{ model: makeModel('no-stream', { streaming: false }) }]
+    const streamed = await capabilityPolicy(makeInput({ request: { model: 'auto', messages: [], stream: true } as any, candidates }))
+    const plain = await capabilityPolicy(makeInput({ request: { model: 'auto', messages: [] } as any, candidates }))
+    expect(streamed.routing[0]!.point).toBe(0.0)
+    expect(plain.routing[0]!.point).toBe(1.0)
+  })
+
+  it('excludes audio === false when the request carries input_audio', async () => {
+    const result = await capabilityPolicy(makeInput({
+      request: { model: 'auto', messages: [{ role: 'user', content: [{ type: 'input_audio', input_audio: { data: 'x', format: 'wav' } }] }] } as any,
+      candidates: [{ model: makeModel('no-audio', { audio: false }) }, { model: makeModel('audio', { audio: true }) }],
+    }))
+    expect(result.routing.map(r => r.point)).toEqual([0.0, 1.0])
+  })
+
   it('penalises models with json === false when json mode requested', async () => {
     const result = await capabilityPolicy(makeInput({
       request: { model: 'auto', messages: [], response_format: { type: 'json_object' } } as any,

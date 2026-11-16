@@ -33,6 +33,8 @@ export interface PolicyInput {
   /** Configurazione specifica della policy (da RouterConfig.policies[n].config) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
+  /** True when the router has a compactor that can run (mode other than never, at least one enabled policy) */
+  compactorActive?: boolean;
   /** Logger opzionale (da Fastify request.log) */
   log?: Logger;
   /** Emette una entry di trace in real-time sullo stream SSE */

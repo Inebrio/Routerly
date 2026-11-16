@@ -104,6 +104,31 @@ function computeOptimizerSavings(
 }
 
 /**
+ * What the compactor did over the compared records, apart from the optimizers
+ * (their `tokensSaved` is measured, this one is the compactor's own before/after).
+ * The summary calls it paid for are `compaction` records, which `isCompared`
+ * excludes, so their cost is summed over every record. A cached summary writes
+ * no record and costs 0.
+ */
+function computeCompactorSavings(
+  records: UsageRecord[],
+  compared: UsageRecord[],
+): NonNullable<SavingsSummary['compactor']> {
+  let calls = 0;
+  let tokensSaved = 0;
+  for (const r of compared) {
+    const c = r.compactor;
+    if (c?.outcome !== 'compacted' && c?.outcome !== 'target-missed') continue;
+    calls += 1;
+    tokensSaved += Math.max(0, c.tokensBefore - c.tokensAfter);
+  }
+  const summaryCostUsd = records
+    .filter(r => r.callType === 'compaction' && r.outcome === 'success')
+    .reduce((sum, r) => sum + (r.cost ?? 0), 0);
+  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd) };
+}
+
+/**
  * Savings layer (T61). Answers two questions over an already filtered record
  * set: what the routed traffic actually cost and took, and what it would have
  * cost and taken had every client call gone to one fixed model instead.
@@ -205,6 +230,7 @@ export function computeSavings(
     cache: { inputTokens: cacheTokens, cost: round(cacheCost) },
     baselines,
     optimizers: computeOptimizerSavings(compared, byId),
+    compactor: computeCompactorSavings(records, compared),
   };
 }
 

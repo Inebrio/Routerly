@@ -238,6 +238,42 @@ export function RouterDashboardTab() {
             </>
           )}
 
+          {/* What the compactor did (ROUT-729). Older services omit the key: treated as zeros. */}
+          {savings && (
+            <>
+              <h3 className="section-title">{t('routers.dashboard.compactor.heading')}</h3>
+              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 ? (
+                <div className="empty-state" style={{ marginBottom: 24 }}>
+                  <p>{t('routers.dashboard.compactor.empty')}</p>
+                </div>
+              ) : (
+                <>
+                  <div className="table-wrap" style={{ marginBottom: 8 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.calls')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.tokensSaved')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.summaryCost')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.calls ?? 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.tokensSaved ?? 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right' }}>{usd(savings.compactor?.summaryCostUsd ?? 0)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 24px' }}>
+                    {t('routers.dashboard.compactor.hint')}
+                  </p>
+                </>
+              )}
+            </>
+          )}
+
           {/* Where the traffic went */}
           <h3 className="section-title">{t('routers.dashboard.traffic.heading')}</h3>
           <div className="table-wrap">
