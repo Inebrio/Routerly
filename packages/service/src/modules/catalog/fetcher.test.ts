@@ -349,8 +349,7 @@ describe('CatalogFetcher', () => {
         return { ok: true, status: 200, json: async () => JSON.parse(CATALOG), text: async () => CATALOG };
       });
 
-      // Use fake timers to advance past the cache TTL without clearing the repo maps.
-      // invalidate() clears repoMeta and repoCatalog, which would prevent the no-change path.
+      // Use fake timers to advance past the cache TTL (the no-change path also works after invalidate()).
       vi.useFakeTimers();
       const fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
