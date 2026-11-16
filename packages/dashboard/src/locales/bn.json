@@ -476,8 +476,6 @@
     "tabs": {
       "profile": "প্রোফাইল",
       "notifications": "বিজ্ঞপ্তি",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "পছন্দ"
     },
     "notifications": {
@@ -591,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP পৃষ্ঠ লোড করতে ব্যর্থ",
-        "revokeFailed": "টোকেন প্রত্যাহার করতে ব্যর্থ"
-      },
-      "revokeConfirm": "MCP টোকেন \"{{name}}\" প্রত্যাহার করুন? এটি ব্যবহার করে এমন ক্লায়েন্টরা তাৎক্ষণিকভাবে কাজ করা বন্ধ করে।",
-      "tokens": {
-        "heading": "MCP টোকেন",
-        "newToken": "নতুন টোকেন",
-        "description": "প্রতিটি টোকেন আপনার হিসাবে কাজ করে: এটি আপনার ভূমিকা যা অনুমতি দেয় তা ঠিক প্রকাশ করে। সম্পূর্ণ মান একবার দেখানো হয়, যে পৃষ্ঠায় এটি তৈরি করে।",
-        "empty": "এখনও কোন MCP টোকেন নেই। একটি তৈরি করুন MCP ক্লায়েন্ট সংযোগ করতে।",
-        "created": "তৈরি করা হয়েছে",
-        "lastUsed": "সর্বশেষ ব্যবহার করা হয়েছে",
-        "expires": "মেয়াদ উত্তীর্ণ",
-        "never": "কখনো",
-        "revokeTitle": "টোকেন প্রত্যাহার করুন"
-      },
       "tools": {
         "heading": "আপনার টোকেন যা টুলস উন্মোচন করে",
         "empty": "আপনার ভূমিকা কোন MCP টুল মঞ্জুর করে না। আপনার প্রয়োজনীয় অনুমতির জন্য একজন প্রশাসকের কাছে জিজ্ঞাসা করুন।",
@@ -628,88 +610,6 @@
         "stdioInstructionsPre": "stdio উপর, CLI ব্রিজ এটি এবং আপনার টোকেন পাস করে। সেবা সরাসরি চালনা পরিবর্তে? সেট করুন",
         "stdioInstructionsAnd": "এবং",
         "stdioInstructionsPost": "নিজেই।"
-      },
-      "newToken": {
-        "backToMcp": "MCP ফিরিয়ে যান",
-        "title": "নতুন MCP টোকেন",
-        "subtitle": "টোকেন আপনার হিসাবে কাজ করে: এটি আপনার ভূমিকা যা অনুমতি দেয় তা ঠিক প্রকাশ করে।",
-        "nameLabel": "নাম",
-        "namePlaceholder": "ল্যাপটপ",
-        "nameHint": "এই টোকেন ব্যবহার করা হয় যেখানে, উদাহরণস্বরূপ \"ল্যাপটপ\" বা \"claude-desktop\"।",
-        "expiryLabel": "মেয়াদোত্তীর্ণ হয়",
-        "expiryHint": "ঐচ্ছিক। এটি খালি রেখে দিন এবং টোকেন কখনো মেয়াদোত্তীর্ণ হয় না, যতক্ষণ না আপনি এটি প্রত্যাহার করুন।",
-        "createButton": "টোকেন তৈরি করুন",
-        "creatingButton": "তৈরি করা হচ্ছে...",
-        "cancelButton": "বাতিল করুন",
-        "tokenSection": {
-          "title": "আপনার টোকেন",
-          "hint": "এখনই অনুলিপি করুন। এটি আর দেখানো হয় না, এবং হারানো টোকেন শুধুমাত্র প্রতিস্থাপন করা যায়।",
-          "copyButton": "অনুলিপি করুন",
-          "copiedButton": "অনুলিপি করা হয়েছে!",
-          "copyTitle": "টোকেন অনুলিপি করুন",
-          "copiedTitle": "অনুলিপি করা হয়েছে!"
-        },
-        "connectSection": {
-          "title": "একটি ক্লায়েন্ট সংযোগ করুন",
-          "hint": "যে ক্লায়েন্ট আপনি সেট আপ করছেন তা বেছে নিন। স্নিপেট ইতিমধ্যে এই টোকেন বহন করে।"
-        },
-        "bridgeSection": {
-          "title": "বা স্থানীয় ব্রিজ ব্যবহার করুন",
-          "hint": "একটি ক্লায়েন্ট যা শুধুমাত্র stdio কথা বলে, CLI ব্রিজ এটি এবং আপনার টোকেন পাস করে।"
-        },
-        "doneButton": "সম্পন্ন",
-        "errors": {
-          "createFailed": "টোকেন তৈরি করতে ব্যর্থ",
-          "copyFailed": "অনুলিপি ব্যর্থ, ম্যানুয়ালি টোকেন নির্বাচন এবং অনুলিপি করুন।"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

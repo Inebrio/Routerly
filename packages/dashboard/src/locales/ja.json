@@ -476,8 +476,6 @@
     "tabs": {
       "profile": "プロファイル",
       "notifications": "通知",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "設定"
     },
     "notifications": {
@@ -591,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCPサーフェスの読み込みに失敗しました",
-        "revokeFailed": "トークンの失効に失敗しました"
-      },
-      "revokeConfirm": "MCPトークン\"{{name}}\"を失効させますか?それを使用しているクライアントは即座に機能を停止します。",
-      "tokens": {
-        "heading": "MCPトークン",
-        "newToken": "新しいトークン",
-        "description": "各トークンはあなたとして機能します: ロールが許可するツールを正確に公開します。完全な値は1回だけ、作成ページで表示されます。",
-        "empty": "MCPトークンはまだありません。MCPクライアントを接続するには、トークンを作成してください。",
-        "created": "作成日時",
-        "lastUsed": "最後に使用された",
-        "expires": "有効期限",
-        "never": "無期限",
-        "revokeTitle": "トークンを失効させる"
-      },
       "tools": {
         "heading": "トークンが公開するツール",
         "empty": "ロールがMCPツールを許可していません。必要な権限については管理者に依頼してください。",
@@ -628,88 +610,6 @@
         "stdioInstructionsPre": "stdioの場合、CLIがこれをブリッジしてトークンを通します。代わりにサービスを直接実行しますか?設定",
         "stdioInstructionsAnd": "と",
         "stdioInstructionsPost": "を自分で。"
-      },
-      "newToken": {
-        "backToMcp": "MCPに戻る",
-        "title": "新しいMCPトークン",
-        "subtitle": "トークンはあなたとして機能します: ロールが許可するツールを正確に公開します。",
-        "nameLabel": "名前",
-        "namePlaceholder": "ノートパソコン",
-        "nameHint": "このトークンが使用される場所(例えば\"laptop\"または\"claude-desktop\")。",
-        "expiryLabel": "有効期限",
-        "expiryHint": "オプション。空白のままにするとトークンは無期限に有効で、失効させるまで。",
-        "createButton": "トークン作成",
-        "creatingButton": "作成中...",
-        "cancelButton": "キャンセル",
-        "tokenSection": {
-          "title": "トークン",
-          "hint": "今すぐコピーしてください。二度と表示されず、失ったトークンは交換するしかできません。",
-          "copyButton": "コピー",
-          "copiedButton": "コピーしました!",
-          "copyTitle": "トークンをコピー",
-          "copiedTitle": "コピーしました!"
-        },
-        "connectSection": {
-          "title": "クライアントを接続",
-          "hint": "配線しているクライアントを選びます。スニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "またはローカルブリッジを使用",
-          "hint": "stdioのみでしゃべるクライアントの場合、CLIがブリッジしてトークンを通します。"
-        },
-        "doneButton": "完了",
-        "errors": {
-          "createFailed": "トークンの作成に失敗しました",
-          "copyFailed": "コピーに失敗しました。トークンを手動で選択してコピーしてください。"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

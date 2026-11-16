@@ -1151,9 +1151,9 @@ export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-// ── Personal MCP surface (tools + tokens of the signed-in user) ──────────────
+// ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { McpToken } from '@routerly/shared';
+import type { AccessToken } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
@@ -1164,30 +1164,16 @@ export interface McpToolRow {
   permission: Permission;
 }
 
-/** A stored MCP token as the API returns it: everything but the hash. */
-export type McpTokenRow = Omit<McpToken, 'tokenHash'>;
+/** A stored token as the API returns it: everything but the hash. */
+export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
 export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
-export const getMyMcpTokens = () => request<McpTokenRow[]>('/me/mcp-tokens');
+export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
-export const createMyMcpToken = (body: { name: string; expiresAt?: string }) =>
-  request<McpTokenRow & { token: string }>('/me/mcp-tokens', { method: 'POST', body: JSON.stringify(body) });
-export const deleteMyMcpToken = (id: string) =>
-  request<void>(`/me/mcp-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
-
-// ── Management API tokens (long-lived, scoped, for automations) ──────────────
-
-import type { ApiToken } from '@routerly/shared';
-
-/** A stored API token as the API returns it: everything but the hash. */
-export type ApiTokenRow = Omit<ApiToken, 'tokenHash'>;
-
-export const getMyApiTokens = () => request<ApiTokenRow[]>('/me/api-tokens');
-/** The raw `token` is returned once, here, and never again. */
-export const createMyApiToken = (body: { name: string; expiresAt: string; permissions: string[] }) =>
-  request<ApiTokenRow & { token: string }>('/me/api-tokens', { method: 'POST', body: JSON.stringify(body) });
-export const deleteMyApiToken = (id: string) =>
-  request<void>(`/me/api-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>
+  request<AccessTokenRow & { token: string }>('/me/access-tokens', { method: 'POST', body: JSON.stringify(body) });
+export const deleteMyAccessToken = (id: string) =>
+  request<void>(`/me/access-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export interface Instance {
   id: string;

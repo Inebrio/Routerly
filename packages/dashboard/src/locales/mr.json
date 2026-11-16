@@ -476,8 +476,6 @@
     "tabs": {
       "profile": "Profile",
       "notifications": "Notifications",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferences"
     },
     "notifications": {
@@ -591,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP पृष्ठभाग लोड करणे अपयशी",
-        "revokeFailed": "टोकन रद्द करणे अपयशी"
-      },
-      "revokeConfirm": "MCP टोकन \"{{name}}\" रद्द करा? हे वापरणारे ग्राहक तत्काल काम करणे बंद करतात.",
-      "tokens": {
-        "heading": "MCP Tokens",
-        "newToken": "नवीन टोकन",
-        "description": "प्रत्येक टोकन आपल्या रूपात कार्य करतो: हे तुमच्या भूमिका परवानगी देणारे साधने उघड करतो. पूर्ण मूल्य एकदा दर्शविले जाते, ते तयार करणारे पृष्ठावर.",
-        "empty": "अजून कोणतेही MCP टोकन नाहीत. MCP क्लायंट कनेक्ट करण्यासाठी एक तयार करा.",
-        "created": "Created",
-        "lastUsed": "शेवटी वापरले",
-        "expires": "Expires",
-        "never": "Never",
-        "revokeTitle": "टोकन रद्द करा"
-      },
       "tools": {
         "heading": "आपल्या टोकन उघड करणारी साधने",
         "empty": "आपल्याकडे कोणतेही MCP साधन मंजूरी नाही. आपल्याला आवश्यक अनुमती साधकाला विचारा.",
@@ -628,88 +610,6 @@
         "stdioInstructionsPre": "stdio वर, CLI हे ब्रिज करतो आणि आपल्या टोकन द्वारे पास करतो. याऐवजी सेवा थेट चलवा? सेट करा",
         "stdioInstructionsAnd": "and",
         "stdioInstructionsPost": "yourself."
-      },
-      "newToken": {
-        "backToMcp": "MCP वर परत",
-        "title": "नवीन MCP टोकन",
-        "subtitle": "टोकन आपल्या रूपात कार्य करतो: हे तुमच्या भूमिका परवानगी देणारे साधने उघड करतो.",
-        "nameLabel": "Name",
-        "namePlaceholder": "laptop",
-        "nameHint": "हे टोकन कोठे वापरले जाते, उदाहरणार्थ \"लॅपटॉप\" किंवा \"claude-desktop\".",
-        "expiryLabel": "समाप्तीचे तारीख",
-        "expiryHint": "वैकल्पिक. त्यास रिक्त सोडा आणि टोकन कधीही समाप्त होत नाही, जोपर्यंत आपण ते रद्द करत नाही.",
-        "createButton": "टोकन तयार करा",
-        "creatingButton": "Creating…",
-        "cancelButton": "Cancel",
-        "tokenSection": {
-          "title": "आपल्या टोकन",
-          "hint": "आता कॉपी करा. ते पुन्हा दर्शविले जाणार नाही, आणि हरविलेले टोकन फक्त बदलले जाऊ शकते.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied!",
-          "copyTitle": "टोकन कॉपी करा",
-          "copiedTitle": "Copied!"
-        },
-        "connectSection": {
-          "title": "एक ग्राहक कनेक्ट करा",
-          "hint": "आपण जोडणारे ग्राहक निवडा. स्निपेट आधीच हे टोकन वाहून नेतो."
-        },
-        "bridgeSection": {
-          "title": "किंवा स्थानीय ब्रिज वापरा",
-          "hint": "केवळ stdio बोलणारे ग्राहकासाठी, CLI हे ब्रिज करतो आणि आपल्या टोकन द्वारे पास करतो."
-        },
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "टोकन तयार करणे अपयशी",
-          "copyFailed": "कॉपी अपयशी, टोकन हाताने निवडा आणि कॉपी करा."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
