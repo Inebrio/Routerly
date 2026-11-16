@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.
@@ -24,6 +25,7 @@ the change itself — never reconstructed after the fact. See
 - **Call configuration in reports.** Usage > Recent calls has a **Call config** column and `routerly report calls` a *Call config* column plus `--json` (with `callConfig`), so cost differences on the same model can be explained from the list.
 - **Translations.** The call configuration texts are now translated in every dashboard language (35 languages had the English text).
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 - **Reasoning effort sent by the client survives the OpenAI↔Anthropic conversion.** An OpenAI client's `reasoning_effort` routed to a Claude model that supports it now reaches the provider as `output_config.effort` (it was dropped), and an Anthropic client's `output_config.effort` routed to an OpenAI reasoning model reaches it as `reasoning_effort`. Models that do not support the setting still never receive it (ROUT-306).
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
@@ -48,6 +50,7 @@ the change itself — never reconstructed after the fact. See
 - **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 - **Anthropic JSON mode.** `response_format: {type: "json_object"}` on `anthropic` and `anthropic-oauth` models is no longer ignored: the request gets a system instruction asking for a bare JSON object, and when the model still wraps its whole reply in a single markdown code fence (chat and streaming) Routerly removes that fence. This is the only reply change and applies only when the client asked for `json_object` (ROUT-728).
 - **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
@@ -99,6 +102,7 @@ the change itself — never reconstructed after the fact. See
 - **Version 0.6.0.** The next release is numbered 0.6.0: while the major is 0, `release.config.mjs` maps a BREAKING CHANGE to a minor bump instead of 1.0.0. The breaking change in this release is that `develop` is now its own channel instead of an alias for `next` (ROUT-539).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 - **Catalog sync removes dropped fields.** When the catalog no longer carries `cache`, `cacheWrite`, `pricingTiers`, `contextWindow` (reset to 0 = unknown) or `capabilities` for a model, the sync now removes them from the model unless the field is overridden, so cost and `catalogDefaults` no longer diverge (ROUT-645).
 
 - **Router assignment now restricts the management API.** A user assigned to specific routers (`routerIds`) no longer lists other routers, cannot call `/api/routers/:id/*` on them (403, including token create) and sees only their usage records in reports, sessions and leaderboard, timeline, traces (stream included) and optimizer preview; the 403 body is `{error:"router_not_assigned"}`. Unassigned users are unchanged (ROUT-596).
@@ -148,6 +152,7 @@ the change itself — never reconstructed after the fact. See
 - **OpenCode doc: model selection.** `docs/integrations/clients/opencode.md` now shows `opencode run -m routerly/routerly/ada` and where to pick the model in the TUI (ROUT-528).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -207,6 +212,7 @@ the change itself — never reconstructed after the fact. See
 - **`azure-openai`, `bedrock` and `vertex` connections now honour `endpoint`** when set (empty keeps the cloud host, no change to default requests).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -245,6 +251,7 @@ the change itself — never reconstructed after the fact. See
 - **README and docs introduction refreshed for 0.5.x.** Positioning as the decision and control layer, all 11 routing policies, current quick start (`router create`, `auth login`), update channels, providers and capabilities, and a dated comparison with LiteLLM, Bifrost, Portkey and OpenRouter (cells sourced from each project's public documentation). A consistency test now keeps the README, the docs introduction and the routing page aligned on policy names and count. Install commands pin `--version v0.5.3` until the default channel resolves to a 0.5.x release. Docker examples use the `v0.5.3` image tag (`latest` still points at 0.2.0).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -332,6 +339,7 @@ the change itself — never reconstructed after the fact. See
 - Dashboard sidebar shows the running Routerly version (small, low contrast) under the sign-out link, so it is visible without opening Settings → About.
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
