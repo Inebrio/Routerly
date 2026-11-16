@@ -82,7 +82,7 @@ Scores models by their recent p95 latency. Faster models receive higher scores.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `functionCalling`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 

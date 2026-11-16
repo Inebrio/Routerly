@@ -43,6 +43,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 
+- **Catalog capabilities match the product.** The Routerly-Providers catalog declares `tools` (was `functionCalling`), `thinking`, `vision`, `json`, `embedding`, `streaming` and `audio`, each value with an official source in `capabilities-sources.json`; an absent flag is unknown. A check (`scripts/check-capabilities.mjs`, also in CI) fails on unknown or legacy flags, wrong types and values without a source. Catalog files for Routerly 0.6.0 and earlier keep the old name `functionCalling`. The daily catalog run writes the source of every capability it applies into the same register.
 - **README as landing page.** New positioning, a first proof with a decision-trace image, three routing recipes, a benchmark with its limits, a dated comparison with sources and a list of known limits. Install commands, comparison and tagline in `docs/intro.md` and the quick-start pins aligned to 0.6.1 (ROUT-731).
 
 - **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
