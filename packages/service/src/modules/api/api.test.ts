@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
@@ -107,6 +107,7 @@ import bcrypt from 'bcrypt'
 import { resolveCodexToken } from '../reverse-proxy/lanes/openaiOAuthForward.js'
 import { verifyTotp, generateTotpSecret, generateBackupCodes, hashBackupCode } from '../auth/totp.js'
 import { catalogFetcher } from '../catalog/fetcher.js'
+import { logAudit } from '../audit/logger.js'
 import { OptimizerRegistry, setOptimizerRegistry, type Optimizer } from '../optimizers/registry.js'
 import { readMessages, writeMessages, tokensOf } from '../optimizers/messages.js'
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js'
@@ -908,21 +909,41 @@ describe('POST /api/setup/first-admin', () => {
 // ─── System info ──────────────────────────────────────────────────────────────
 
 describe('GET /api/system/info', () => {
-  it('returns system info (no auth required)', async () => {
+  it('anonymous: only version and channel (ROUT-408 AC1)', async () => {
     mockReadConfig.mockResolvedValue({} as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info' })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
-    expect(typeof body.version).toBe('string')
-    expect(typeof body.nodeVersion).toBe('string')
+    expect(Object.keys(body).sort()).toEqual(['channel', 'version'])
+  })
+
+  it('invalid bearer is treated as anonymous, not 401 (ROUT-408)', async () => {
+    mockVerifyToken.mockReturnValue(null as any)
+    mockReadConfig.mockResolvedValue({} as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(Object.keys(JSON.parse(res.body)).sort()).toEqual(['channel', 'version'])
+  })
+
+  it('valid session: full payload (ROUT-408 AC2)', async () => {
+    setupAdminAuth()
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    for (const k of ['version', 'channel', 'nodeVersion', 'platform', 'configDir', 'dataDir', 'uptimeSeconds', 'rawChannel', 'isDocker', 'updateInfo']) expect(body).toHaveProperty(k)
   })
 
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
-    mockReadConfig.mockResolvedValue({ channel: 'stable' } as any)
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)
     const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/system/info' })
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
@@ -932,9 +953,10 @@ describe('GET /api/system/info', () => {
   })
 
   it('reports channel and rawChannel identically for a stored canonical channel (RC-4 AC2)', async () => {
-    mockReadConfig.mockResolvedValue({ channel: 'current' } as any)
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'current' }) as any)
     const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/system/info' })
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
@@ -2642,6 +2664,7 @@ describe('GET /api/usage', () => {
     const records = [
       { id: 'd1', timestamp: now, routerId: 'p1', modelId: 'gone', inputTokens: 10, outputTokens: 5, cost: 0.5, priceInput: 1, priceOutput: 2, outcome: 'success', callType: 'completion', latencyMs: 10 },
       { id: 'd2', timestamp: now, routerId: 'p1', modelId: 'live', inputTokens: 10, outputTokens: 5, cost: 0.25, priceInput: 1, priceOutput: 2, outcome: 'success', callType: 'completion', latencyMs: 10 },
+      { id: 'd4', timestamp: now, routerId: 'p1', modelId: 'gone-unpriced', inputTokens: 10, outputTokens: 5, cost: null, modelResolved: true, outcome: 'success', callType: 'completion', latencyMs: 10 },
       { id: 'd3', timestamp: now, routerId: 'pt', modelId: 'claude-client-string', inputTokens: 0, outputTokens: 0, cost: null, outcome: 'success', callType: 'completion', latencyMs: 10 },
     ]
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -2655,7 +2678,7 @@ describe('GET /api/usage', () => {
     const res = await app.inject({ method: 'GET', url: '/api/usage?modelIds=live', headers: adminAuthHeaders() })
     await app.close()
     const body = JSON.parse(res.body)
-    expect(body.deletedModelIds).toEqual(['gone'])
+    expect(body.deletedModelIds).toEqual(['gone', 'gone-unpriced'])
     const all = await (async () => { const a2 = await buildApp(); const r = await a2.inject({ method: 'GET', url: '/api/usage', headers: adminAuthHeaders() }); await a2.close(); return JSON.parse(r.body) })()
     expect(all.byModel.gone.cost).toBeCloseTo(0.5)
     expect(all.summary.totalCost).toBeCloseTo(0.75)
@@ -3015,6 +3038,24 @@ describe('GET /api/usage', () => {
     it('scopes the baselines to the router when one is asked for', async () => {
       const b = await get('savings=1&routerId=p1')
       expect(b.savings.baselines.map((x: any) => x.modelId)).toEqual(['cheap', 'expensive'])
+    })
+
+    it('always carries a compactor block, zeros when nothing was compacted', async () => {
+      const b = await get('savings=1')
+      expect(b.savings.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0 })
+    })
+
+    it('reports compactor calls, tokens saved and summary cost, apart from the optimizers', async () => {
+      const compactor = { modelId: 'cheap', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted', steps: [] }
+      const b = await get('savings=1', {
+        records: [
+          { ...records[0], compactor },
+          { id: 'u3', timestamp: now, routerId: 'p1', modelId: 'cheap', inputTokens: 500, outputTokens: 50, cost: 0.0007, outcome: 'success', callType: 'compaction', latencyMs: 300 },
+        ],
+      })
+      expect(b.savings.compactor).toEqual({ calls: 1, tokensSaved: 4000, summaryCostUsd: 0.0007 })
+      expect(b.savings.comparedCalls).toBe(1) // the summary call is Routerly overhead, not client workload
+      expect(b.savings.optimizers).toEqual([])
     })
 
     it('requires report:read like the rest of the route', async () => {
@@ -6792,7 +6833,7 @@ describe('POST /api/models — optional fields', () => {
         pricingTiers: [{ upTo: 1000000, inputPerMillion: 3, outputPerMillion: 9 }],
         contextWindow: 128000,
         upstreamModelId: 'openai/gpt-4o',
-        capabilities: { supportsTools: true, supportsSystemPrompt: true, supportsJson: true, supportsImages: false, supportsStreaming: true },
+        capabilities: { tools: true, json: true, vision: false, streaming: true },
         limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }],
       }),
     })
@@ -6909,7 +6950,7 @@ describe('PUT /api/models/:id — optional fields', () => {
         pricingTiers: [{ upTo: 500000, inputPerMillion: 2, outputPerMillion: 6 }],
         contextWindow: 32768,
         upstreamModelId: 'openai/gpt-4-turbo',
-        capabilities: { supportsTools: true, supportsSystemPrompt: true, supportsJson: true, supportsImages: true, supportsStreaming: true },
+        capabilities: { tools: true, json: true, vision: true, streaming: true },
         limits: [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 100 }],
       }),
     })
@@ -6941,6 +6982,60 @@ describe('PUT /api/models/:id — optional fields', () => {
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
     expect(body.contextWindow).toBe(128000)
+  })
+
+  describe('capabilities (ROUT-639)', () => {
+    const putModel = async (extra: Record<string, unknown>) => {
+      const app = await buildApp()
+      const res = await app.inject({
+        method: 'PUT', url: '/api/models/gpt4',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify({ provider: 'openai', endpoint: 'https://api.openai.com/v1', inputPerMillion: 5, outputPerMillion: 15, ...extra }),
+      })
+      await app.close()
+      return res
+    }
+    const storedInstance = () => mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').at(-1)?.[1].find((i: { id: string }) => i.id === 'gpt4')
+
+    it('stores every declared capability, maps functionCalling to tools and drops decision', async () => {
+      setupAdminAuth(); seedGpt4()
+      const res = await putModel({ capabilities: { functionCalling: false, thinking: true, vision: false, audio: true, decision: true } })
+      expect(res.statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ tools: false, thinking: true, vision: false, audio: true })
+      expect(JSON.parse(res.body).capabilities).toMatchObject({ tools: false, thinking: true })
+    })
+
+    it('rejects an unknown capability key with 400', async () => {
+      setupAdminAuth(); seedGpt4()
+      const res = await putModel({ capabilities: { teleport: true } })
+      expect(res.statusCode).toBe(400)
+      expect(res.body).toContain('capabilities')
+    })
+
+    it('clears capabilities with null or {} and keeps them when omitted', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { vision: false } })
+      await putModel({})
+      expect(storedInstance().capabilities).toEqual({ vision: false })
+      expect((await putModel({ capabilities: {} })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+      mockWriteConfig.mockClear()
+      seedGpt4({ capabilities: { vision: false } })
+      expect((await putModel({ capabilities: null })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+    })
+
+    it('keeps stored capabilities when the body carries only the derived decision key', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
+      expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ tools: true, vision: false })
+      expect(storedInstance().fieldOverrides?.capabilities).toBeUndefined()
+    })
+
+    it('pins fieldOverrides.capabilities when the request changes them', async () => {
+      setupAdminAuth(); seedGpt4()
+      await putModel({ capabilities: { tools: false } })
+      expect(storedInstance().fieldOverrides?.capabilities).toBe(true)
+    })
   })
 
   it('preserves existing upstreamModelId when body omits it', async () => {
@@ -14628,6 +14723,191 @@ describe('Optimizers API', () => {
     expect((res.json() as Record<string, unknown>)['optimizers']).toEqual(optimizersBody)
   })
 
+  // ── Context policy soft-mode config (ROUT-757) ──
+  const putPolicies = (app: Awaited<ReturnType<typeof buildApp>>, config: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+  })
+
+  it('PUT /api/routers/:id accepts a valid context policy config (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const cfg = { allowCompaction: true, feasibilityRatio: 2.5, compactScore: 0.5 }
+    const res = await putPolicies(app, cfg)
+    const edge = await putPolicies(app, { compactScore: 0 })
+    const none = await putPolicies(app, undefined)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(edge.statusCode).toBe(200)
+    expect(none.statusCode).toBe(200)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', policies: [{ type: 'context', enabled: true, config: cfg }] }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id returns 403 for policies without router:write', async () => {
+    const roRole = { id: 'ro', name: 'RO', permissions: ['router:read'] }
+    const roUser = { id: 'ro-id', email: 'ro@x.com', passwordHash: '$2b$12$h', roleId: 'ro', routerIds: [] }
+    authAs(roUser, [roRole])
+    const app = await buildApp()
+    const res = await putPolicies(app, { allowCompaction: true })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid context policy config', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { feasibilityRatio: 1 }, { feasibilityRatio: 0.5 }, { feasibilityRatio: '2' },
+      { compactScore: 1.5 }, { compactScore: -0.1 },
+      { allowCompaction: 'yes' }, { allowCompaction: 1 },
+      'nope',
+    ]
+    for (const cfg of bad) {
+      const res = await putPolicies(app, cfg)
+      expect(res.statusCode).toBe(400)
+      expect((res.json() as { error: string }).error).toContain('Invalid context policy config')
+    }
+    await app.close()
+  })
+
+  it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = (config: unknown) => app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], policies: [{ type: 'context', enabled: true, config }] }),
+    })
+    const ok = await post({ allowCompaction: true, feasibilityRatio: 3 })
+    const bad = await post({ feasibilityRatio: 1 })
+    await app.close()
+    expect(ok.statusCode).toBe(201)
+    expect(bad.statusCode).toBe(400)
+  })
+
+  // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
+  const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
+  const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], compactor }),
+  })
+
+  it('PUT /api/routers/:id persists compactor with optimizers:manage (200)', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', compactor: compactorBody }),
+    ]))
+  })
+
+  it('PUT /api/routers/:id keeps the stored compactor when the field is absent, clears it on null', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, compactor: compactorBody }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const keep = await app.inject({
+      method: 'PUT', url: '/api/routers/p1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [] }),
+    })
+    const clear = await putCompactor(app, null)
+    await app.close()
+    expect(keep.statusCode).toBe(200)
+    expect((keep.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+    expect(clear.statusCode).toBe(200)
+    expect((clear.json() as Record<string, unknown>)['compactor']).toBeUndefined()
+  })
+
+  it('PUT /api/routers/:id returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await putCompactor(app, compactorBody)
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 for an invalid compactor body', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { ...compactorBody, mode: 'sometimes' },
+      { ...compactorBody, targetPercent: 5 },
+      { ...compactorBody, allowedClasses: ['nuclear'] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true }, { id: 'condense', enabled: false }] },
+      { ...compactorBody, policies: [{ id: 'nope', enabled: true }] },
+      { ...compactorBody, policies: [{ id: 'condense', enabled: true, keep: -1 }] },
+    ]
+    for (const body of bad) expect((await putCompactor(app, body)).statusCode).toBe(400)
+    await app.close()
+  })
+
+  it('PUT /api/routers/:id returns 400 when llm-summary is enabled without a known summaryModelId', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const policies = [{ id: 'llm-summary', enabled: true }]
+    const missing = await putCompactor(app, { ...compactorBody, policies })
+    const unknown = await putCompactor(app, { ...compactorBody, policies, summaryModelId: 'ghost-model' })
+    // A disabled llm-summary does not need a model.
+    const disabled = await putCompactor(app, { ...compactorBody, policies: [{ id: 'llm-summary', enabled: false }] })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(unknown.statusCode).toBe(400)
+    expect((unknown.json() as { error: string }).error).toContain('ghost-model')
+    expect(disabled.statusCode).toBe(200)
+  })
+
+  it('POST /api/routers persists compactor with optimizers:manage (201)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(compactorBody)
+  })
+
+  it('POST /api/routers returns 403 for compactor without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], compactor: compactorBody }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
   it('GET /api/optimizers lists installed optimizers with optimizers:read (200)', async () => {
     installFakeRegistry()
     authAs(adminUser)
@@ -15042,6 +15322,193 @@ describe('PUT /api/routers/:id notifications override (ROUT-335)', () => {
   })
 })
 
+// ─── ROUT-437: catalog-managed model state ───────────────────────────────────
+
+describe('model availability state (ROUT-437)', () => {
+  const connection = { id: 'c1', providerId: 'openai', label: 'openai', credentials: { apiKey: 'secret' }, enabled: true, catalogSync: true }
+  const baseInstance = { connectionId: 'c1', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 0 }
+  const catalogInstance = { ...baseInstance, id: 'openai/a', upstreamModelId: 'a', enabled: false, isNew: true, source: 'catalog' }
+  const handInstance = { ...baseInstance, id: 'hand', upstreamModelId: 'hand' }
+
+  const viewerUser = { id: 'viewer-id', email: 'viewer@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }
+
+  function seed(instances: unknown[], opts: { viewer?: boolean; routers?: unknown[] } = {}) {
+    mockVerifyToken.mockReturnValue({ sub: opts.viewer ? 'viewer-id' : 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser, viewerUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return [connection]
+      if (t === 'routers') return opts.routers ?? []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+  }
+
+  const post = async (payload: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/models/state', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+  const writtenInstances = () => mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as any[] | undefined
+
+  describe('GET /api/models', () => {
+    it('returns enabled normalised to a boolean plus source, isNew and unavailable', async () => {
+      seed([handInstance, { ...catalogInstance, unavailable: 'removed' }])
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+      await app.close()
+      const body = res.json() as any[]
+      expect(body.find(m => m.id === 'hand').enabled).toBe(true)
+      expect(body.find(m => m.id === 'openai/a')).toMatchObject({ enabled: false, isNew: true, source: 'catalog', unavailable: 'removed' })
+      expect(body.find(m => m.id === 'hand').source).toBeUndefined()
+    })
+  })
+
+  describe('POST /api/models/state', () => {
+    it('enables models, clears isNew and returns the redacted models (200)', async () => {
+      seed([handInstance, catalogInstance])
+      const res = await post({ ids: ['openai/a'], enabled: true })
+      expect(res.statusCode).toBe(200)
+      const saved = writtenInstances()!.find(i => i.id === 'openai/a')
+      expect(saved.enabled).toBe(true)
+      expect(saved.isNew).toBeUndefined()
+      expect(saved.source).toBe('catalog')
+      const { models } = res.json() as { models: any[] }
+      expect(models).toHaveLength(1)
+      expect(models[0]).toMatchObject({ id: 'openai/a', enabled: true })
+      expect(models[0].apiKey).toBeUndefined()
+    })
+
+    it('disables models and audits model:disable with the ids', async () => {
+      seed([handInstance, catalogInstance])
+      const res = await post({ ids: ['hand', 'openai/a'], enabled: false })
+      expect(res.statusCode).toBe(200)
+      expect(writtenInstances()!.every(i => i.enabled === false)).toBe(true)
+      expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'model:disable', result: 'success', details: { ids: ['hand', 'openai/a'] } }))
+    })
+
+    it('audits model:enable', async () => {
+      seed([catalogInstance])
+      await post({ ids: ['openai/a'], enabled: true })
+      expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'model:enable', details: { ids: ['openai/a'] } }))
+    })
+
+    it('returns 403 without model:write and writes nothing', async () => {
+      seed([catalogInstance], { viewer: true })
+      const res = await post({ ids: ['openai/a'], enabled: true })
+      expect(res.statusCode).toBe(403)
+      expect(writtenInstances()).toBeUndefined()
+    })
+
+    it('returns 404 naming every unknown id and writes nothing', async () => {
+      seed([catalogInstance])
+      const res = await post({ ids: ['openai/a', 'ghost', 'ghost2'], enabled: true })
+      expect(res.statusCode).toBe(404)
+      expect((res.json() as any).unknown).toEqual(['ghost', 'ghost2'])
+      expect(writtenInstances()).toBeUndefined()
+    })
+
+    it.each([
+      ['empty ids', { ids: [], enabled: true }],
+      ['duplicate ids', { ids: ['a', 'a'], enabled: true }],
+      ['missing enabled', { ids: ['a'] }],
+      ['more than 1000 ids', { ids: Array.from({ length: 1001 }, (_, i) => `m${i}`), enabled: true }],
+    ])('returns 400 for %s', async (_name, payload) => {
+      seed([catalogInstance])
+      const res = await post(payload)
+      expect(res.statusCode).toBe(400)
+      expect(writtenInstances()).toBeUndefined()
+    })
+  })
+
+  describe('PUT /api/models/:id', () => {
+    const put = async (id: string, payload: unknown) => {
+      const app = await buildApp()
+      const res = await app.inject({ method: 'PUT', url: `/api/models/${encodeURIComponent(id)}`, headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+      await app.close()
+      return res
+    }
+
+    it('keeps enabled, source, isNew and unavailable when the price is edited', async () => {
+      seed([{ ...catalogInstance, unavailable: 'deprecated' }])
+      const res = await put('openai/a', { inputPerMillion: 9, outputPerMillion: 15 })
+      expect(res.statusCode).toBe(200)
+      expect(writtenInstances()![0]).toMatchObject({ enabled: false, source: 'catalog', isNew: true, unavailable: 'deprecated' })
+      expect(res.json()).toMatchObject({ enabled: false, isNew: true, source: 'catalog', unavailable: 'deprecated' })
+    })
+
+    it('does not add state flags to a hand-made model', async () => {
+      seed([handInstance])
+      await put('hand', { inputPerMillion: 9, outputPerMillion: 15 })
+      const saved = writtenInstances()![0]
+      for (const k of ['enabled', 'source', 'isNew', 'unavailable']) expect(saved[k]).toBeUndefined()
+    })
+
+    const pinned = {
+      ...catalogInstance, enabled: true, isNew: undefined,
+      cost: { inputPerMillion: 9, outputPerMillion: 15 },
+      fieldOverrides: { inputPerMillion: true },
+      catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15 },
+    }
+
+    it('applies the catalog value at once when a pinned field is unpinned', async () => {
+      seed([pinned])
+      const res = await put('openai/a', { fieldOverrides: {} })
+      expect(res.statusCode).toBe(200)
+      const saved = writtenInstances()![0]
+      expect(saved.cost.inputPerMillion).toBe(2)
+      expect(saved.fieldOverrides).toEqual({})
+    })
+
+    it('keeps the value from the body when the same request unpins and sets the field', async () => {
+      seed([pinned])
+      await put('openai/a', { fieldOverrides: {}, inputPerMillion: 7, outputPerMillion: 15 })
+      expect(writtenInstances()![0].cost.inputPerMillion).toBe(7)
+    })
+
+    it('leaves a field that stays pinned untouched', async () => {
+      seed([pinned])
+      await put('openai/a', { fieldOverrides: { inputPerMillion: true } })
+      expect(writtenInstances()![0].cost.inputPerMillion).toBe(9)
+    })
+
+    it('resets contextWindow and capabilities from the catalog defaults', async () => {
+      seed([{ ...pinned, contextWindow: 1, capabilities: { vision: false }, fieldOverrides: { contextWindow: true, capabilities: true }, catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15, contextWindow: 128000, capabilities: { vision: true } } }])
+      await put('openai/a', { fieldOverrides: {} })
+      expect(writtenInstances()![0]).toMatchObject({ contextWindow: 128000, capabilities: { vision: true } })
+    })
+  })
+
+  describe('DELETE /api/models/:id', () => {
+    it('refuses a catalog model used by a router token (409)', async () => {
+      seed([catalogInstance], { routers: [{ id: 'r1', name: 'R', models: [], tokens: [{ id: 't', models: [{ modelId: 'openai/a' }] }] }] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fa', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(409)
+      expect((res.json() as any).usedBy).toEqual(['r1'])
+    })
+  })
+
+  describe('catalog refresh', () => {
+    it('runs the connection sync after the price sync and adds disabled new models', async () => {
+      seed([])
+      mockCatalogFetcher.getStatus.mockReturnValue([])
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/catalog/refresh', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual([])
+      const added = writtenInstances()!.map(i => i.id)
+      expect(added).toEqual(['openai/gpt-4o', 'openai/gpt-4o-mini'])
+      expect(writtenInstances()![0]).toMatchObject({ enabled: false, isNew: true, source: 'catalog' })
+    })
+
+  })
+})
+
 // ─── POST /api/models/:id/conformance (ROUT-713) ──────────────────────────────
 
 describe('POST /api/models/:id/conformance', () => {
@@ -15070,6 +15537,27 @@ describe('POST /api/models/:id/conformance', () => {
     expect(stored[0]!.conformance.status).toBe(body.status)
   })
 
+  it('GET /api/models exposes verifiedCapabilities and verifiedAt from the stored run (ROUT-723)', async () => {
+    setupAdminAuth()
+    const conformance = { verifiedAt: '2026-11-01T10:00:00.000Z', status: 'limited', verified: { streaming: true, functionCalling: false }, cases: [] }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return [{ ...instance, conformance }, { ...instance, id: 'inst-conf-2' }]
+      if (t === 'connections') return [connection]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+    await app.close()
+    const [verified, never] = res.json()
+    expect(verified.verifiedCapabilities).toEqual({ streaming: true, functionCalling: false })
+    expect(verified.verifiedAt).toBe('2026-11-01T10:00:00.000Z')
+    expect(verified.conformance.status).toBe('limited')
+    expect(never.verifiedCapabilities).toBeUndefined()
+    expect(never.verifiedAt).toBeUndefined()
+  })
+
   it('404 for an unknown model', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
@@ -15087,5 +15575,124 @@ describe('POST /api/models/:id/conformance', () => {
     const res = await app.inject({ method: 'POST', url: '/api/models/inst-conf-1/conformance', headers: { authorization: 'Bearer tok' } })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+})
+
+// ─── ROUT-439: captured prompt/response text ──────────────────────────────────
+
+describe('trace content capture (ROUT-439)', () => {
+  const asRole = (perms: string[], extra: Record<string, unknown[]> = {}) => {
+    mockVerifyToken.mockReturnValue({ sub: 'u1' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'r', name: 'R', permissions: perms }]
+      return extra[t] ?? []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+  }
+  const hdr = () => ({ ...adminAuthHeaders(), 'content-type': 'application/json' })
+  const withText = [{ panel: 'request', message: 'content:received', details: {}, content: { messages: [{ role: 'user', content: 'secret' }] } }]
+  const audited = (action: string) => vi.mocked(logAudit).mock.calls.some(([e]) => e.action === action)
+
+  it('GET /api/traces/:id hides the text without trace:read', async () => {
+    asRole(['report:read'])
+    mockGetTrace.mockReturnValue(withText as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/t1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.body).not.toContain('secret')
+    expect(audited('trace:content-view')).toBe(false)
+  })
+
+  it('GET /api/traces/:id returns the text with trace:read and audits the view', async () => {
+    asRole(['report:read', 'trace:read'])
+    mockGetTrace.mockReturnValue(withText as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/t1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.body).toContain('secret')
+    expect(audited('trace:content-view')).toBe(true)
+  })
+
+  it('GET /api/usage/:id hides the stored text without trace:read, shows it with', async () => {
+    const rec = { id: 'u-1', traceId: 't1', timestamp: new Date().toISOString(), trace: withText }
+    asRole(['report:read'], { usage: [rec] })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.body).not.toContain('secret')
+    asRole(['report:read', 'trace:read'], { usage: [rec] })
+    app = await buildApp()
+    res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.body).toContain('secret')
+  })
+
+  it('PUT router: changing traceContent needs trace:capture (403 without), audited with', async () => {
+    const stored = { id: 'r1', name: 'R', tokens: [], members: [], models: [] }
+    asRole(['router:write', 'router:read'], { routers: [stored] })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+
+    // Unchanged value (the dashboard form always sends it): no permission needed.
+    res = await (async () => { app = await buildApp(); const r = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: false }) }); await app.close(); return r })()
+    expect(res.statusCode).toBe(200)
+
+    asRole(['router:write', 'router:read', 'trace:capture'], { routers: [stored] })
+    app = await buildApp()
+    res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json().traceContent).toBe(true)
+    expect(audited('trace:capture-enable')).toBe(true)
+  })
+
+  it('PUT router: enabling on one router leaves the others off (AC3)', async () => {
+    const a = { id: 'a', name: 'A', tokens: [], members: [], models: [] }
+    const b = { id: 'b', name: 'B', kind: 'orchestrator', tokens: [], members: [], models: [], candidates: [] }
+    asRole(['router:write', 'trace:capture'], { routers: [a, b] })
+    const app = await buildApp()
+    await app.inject({ method: 'PUT', url: '/api/routers/a', headers: hdr(), payload: JSON.stringify({ name: 'A', traceContent: true }) })
+    await app.close()
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'routers')![1] as any[]
+    expect(written.find(r => r.id === 'a').traceContent).toBe(true)
+    expect(written.find(r => r.id === 'b').traceContent).toBeUndefined()
+  })
+
+  it('DELETE /api/traces/content needs trace:capture and is audited', async () => {
+    asRole(['report:read'])
+    let app = await buildApp()
+    let res = await app.inject({ method: 'DELETE', url: '/api/traces/content', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    asRole(['trace:capture'])
+    app = await buildApp()
+    res = await app.inject({ method: 'DELETE', url: '/api/traces/content?routerId=r1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ removed: 0 })
+    expect(audited('trace:content-delete')).toBe(true)
+  })
+
+  it('PUT settings: retention is validated and needs trace:capture', async () => {
+    asRole(['settings:write'], { settings: [] })
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'r', name: 'R', permissions: ['settings:write'] }]
+      return {} as any
+    })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'PUT', url: '/api/settings', headers: hdr(), payload: JSON.stringify({ traceContentRetentionHours: 6 }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    app = await buildApp()
+    res = await app.inject({ method: 'PUT', url: '/api/settings', headers: hdr(), payload: JSON.stringify({ traceContentRetentionHours: -1 }) })
+    await app.close()
+    expect(res.statusCode).toBe(400)
   })
 })

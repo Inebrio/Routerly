@@ -29,7 +29,13 @@ Models created on this connection get the `omniroute/` ID prefix (for example `o
 
 ## Add models
 
-Add the models you want to route to, one per OmniRoute model id. Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
+List what OmniRoute offers, then register the models you want to route to. Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
+
+```bash
+routerly connections models omniroute
+```
+
+In the dashboard, **Models › Add**, provider **Custom**, **Preconfigured**, your connection: the **Model** field is a searchable list of the same models.
 
 ```bash
 routerly model add --id omniroute/auto --provider custom --connection omniroute \
@@ -40,7 +46,7 @@ OmniRoute aliases are virtual models without a price. Set `--input-price` and `-
 
 ## Model ids
 
-Routerly does not list the models of a custom endpoint: register each one by hand (`routerly model discover` browses the built-in catalog, not OmniRoute). Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
+`routerly connections models` (and the model form) read the list from OmniRoute's `/v1/models`, which can hold several hundred ids. Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
 
 A router chooses among its own target models; the `model` field of the client request does not select one.
 
@@ -57,5 +63,5 @@ Routerly returns OmniRoute's response as received, so clients see these differen
 ## Notes
 
 - Streaming and non-streaming calls on both `/v1/chat/completions` and `/v1/messages` go through the generic OpenAI-compatible adapter.
-- Aliases have no price, so cost is 0 unless you set prices on the model.
+- Aliases have no price, so cost is 0 unless you set prices on the model. A price of 0 means «cost not tracked», not «free».
 - Secure the OmniRoute instance itself: by default it listens on all interfaces, and it did not reject a wrong key on `/v1/chat/completions` in the tested version (3.8.52) although `/v1/models` required one. Bind it to loopback or put it behind your network controls, and let only Routerly reach it.

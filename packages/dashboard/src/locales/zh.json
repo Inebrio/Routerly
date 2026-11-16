@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} 进 · {{out}} 出 · {{cached}} 缓存",
       "tokenSub": "{{in}} 进 · {{out}} 出",
       "cutByOptimizers": "{{value}} 被优化器删除",
-      "fewerThanAlways": "{{value}} 少于始终 {{model}}, 估计"
+      "fewerThanAlways": "{{value}} 少于始终 {{model}}, 估计",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "已下载",
@@ -218,7 +219,16 @@
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。"
       },
-      "selectModel": "选择模型"
+      "selectModel": "选择模型",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -348,7 +358,8 @@
         "guardrails": "防护栏",
         "pii": "个人身份信息",
         "optimizers": "优化器",
-        "routerOverhead": "路由器开销"
+        "routerOverhead": "路由器开销",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI路由",
@@ -423,12 +434,25 @@
       "bytes": "字节",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "清除",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用"
+        "logs": "使用",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -1334,6 +1366,16 @@
           "p95Latency": "p95延迟",
           "errors": "错误"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "TTFT超时(毫秒)",
         "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
         "traceContent": "跟踪内容",
-        "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，对任何可以读取报告的人可见。",
+        "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，仅对拥有 trace:read 权限的用户可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "未配置目标模型。",
         "addTarget": "添加目标模型",
         "passthroughLabel": "直通(原始转发)",
-        "passthroughNotRemovable": "直通条目无法删除"
+        "passthroughNotRemovable": "直通条目无法删除",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "例外",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "每个例外都需要一个模式。",
           "duplicateMatch": "匹配项重复“{{match}}”。",
-          "targetMissing": "例外“{{match}}”的目标不是此路由器的模型。"
-        }
+          "targetMissing": "例外“{{match}}”的目标不是此路由器的模型。",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1693,7 +1745,8 @@
         "success": "成功",
         "blocked": "已阻止",
         "error": "错误",
-        "resetButton": "重置过滤器"
+        "resetButton": "重置过滤器",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "总成本",
@@ -1787,6 +1840,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1910,8 @@
         "label": "标签",
         "provider": "提供商",
         "endpoint": "端点",
-        "status": "状态"
+        "status": "状态",
+        "models": "Models"
       },
       "status": {
         "enabled": "已启用",
@@ -1816,7 +1920,20 @@
       "actions": {
         "models": "模型",
         "edit": "编辑",
-        "remove": "删除"
+        "remove": "删除",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1977,10 @@
         "loadFailed": "未能加载连接",
         "updateFailed": "未能更新连接",
         "createFailed": "未能创建连接"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1992,7 +2113,11 @@
         "embeddingModel": "嵌入模型",
         "embeddingModelHint": "此模型生成向量嵌入(不是聊天完成)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "未声明",
+        "yes": "是",
+        "no": "否",
+        "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"
       },
       "pricing": {
         "title": "定价和上下文",
@@ -2003,7 +2128,9 @@
         "cacheWritePerMillion": "缓存写入 $/1M",
         "optional": "(选项)",
         "contextWindow": "上下文窗口",
-        "contextWindowHint": "(令牌，可选)"
+        "contextWindowHint": "(令牌，可选)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -2047,7 +2174,8 @@
       "filters": {
         "allProviders": "所有提供商",
         "allConnections": "所有连接",
-        "searchPlaceholder": "过滤模型..."
+        "searchPlaceholder": "过滤模型...",
+        "allStatuses": "All statuses"
       },
       "discover": "发现",
       "addModel": "添加模型",
@@ -2064,7 +2192,8 @@
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",
         "context": "上下文大小",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "测试",
@@ -2136,6 +2265,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2304,7 +2461,8 @@
       "models": "模型",
       "registered": "已注册",
       "routers": "路由器",
-      "active": "活跃"
+      "active": "活跃",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "连接客户端",
@@ -2489,7 +2647,8 @@
           "latency": "延迟",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "状态"
+          "status": "状态",
+          "callConfig": "调用配置"
         }
       },
       "pagination": {
@@ -2511,7 +2670,8 @@
         "identity": "标识",
         "tokensAndCost": "令牌和成本",
         "performanceAndOutcome": "性能和结果",
-        "traceLog": "跟踪日志"
+        "traceLog": "跟踪日志",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "记录ID",
@@ -2542,7 +2702,19 @@
       "eventCount": "{{count}} 个事件",
       "eventCount_other": "{{count}} 个事件",
       "noTrace": "无可用跟踪。跟踪数据仅为新调用捕获。",
-      "routedByException": "Passthrough 例外"
+      "routedByException": "Passthrough 例外",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2918,6 +3090,25 @@
         "weightedRandom": "加权随机",
         "argmaxHint": "始终选择得分最高的模型。",
         "weightedRandomHint": "按得分加权随机选择：得分越高的模型被选中的概率越大。"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2997,54 +3188,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "调用配置",
+    "hint": "让 router 根据每个请求的估算复杂度，设置其推理强度、最大输出 token 数和详细程度。默认关闭：关闭时不会修改上游调用。",
+    "fromProfileHint": "显示所分配路由配置文件的配置。请在配置文件页面中编辑。",
+    "enable": "启用调用配置",
+    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "fromProfile": "来自配置文件",
+    "tierColumn": "复杂度",
+    "unset": "未设置",
+    "clientPolicy": "替换客户端的值：",
+    "mediumFromTokens": "中等起点（输入 token）",
+    "highFromTokens": "高起点（输入 token）",
+    "thresholdsHint": "估算输入 token 低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "强度",
+      "maxOutputTokens": "最大输出 token 数",
+      "verbosity": "详细程度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "已保留客户端的值",
+      "unsupported": "模型不支持",
+      "invalid": "无效值"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "调用配置",
+      "tier": "档位",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "配置文件"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "输入 token（估算）",
+      "tools": "工具",
+      "messages": "消息",
+      "thresholds": "阈值",
+      "desired": "已配置",
+      "skipped": "已跳过",
+      "none": "无设置",
+      "yes": "是",
+      "no": "否"
+    },
+    "editProfile": "编辑配置文件",
+    "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
+    "error": {
+      "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
+      "invalid_thresholds": "中等阈值必须低于高阈值。"
     }
   }
 }

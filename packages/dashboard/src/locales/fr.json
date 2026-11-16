@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} entrée · {{out}} sortie · {{cached}} mis en cache",
       "tokenSub": "{{in}} entrée · {{out}} sortie",
       "cutByOptimizers": "{{value}} réduit par les optimiseurs",
-      "fewerThanAlways": "{{value}} moins que toujours {{model}}, estimé"
+      "fewerThanAlways": "{{value}} moins que toujours {{model}}, estimé",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Téléchargé",
@@ -218,7 +219,16 @@
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques."
       },
-      "selectModel": "Sélectionner un modèle"
+      "selectModel": "Sélectionner un modèle",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Appliquer à",
@@ -348,7 +358,8 @@
         "guardrails": "Garde-fous",
         "pii": "PII",
         "optimizers": "Optimiseurs",
-        "routerOverhead": "Surcharge du routeur"
+        "routerOverhead": "Surcharge du routeur",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Routage IA",
@@ -423,12 +434,25 @@
       "bytes": "octets",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Effacer",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Utilisation"
+        "logs": "Utilisation",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Retour aux routeurs",
       "backToRoutersTitle": "Retour aux routeurs",
@@ -1334,6 +1366,16 @@
           "p95Latency": "latence p95",
           "errors": "Erreurs"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "Délai d'attente TTFT (ms)",
         "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. Ne limite pas la durée totale de la réponse. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
         "traceContent": "Contenu de la trace",
-        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles à tous ceux qui peuvent lire les rapports.",
+        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles uniquement par les utilisateurs disposant de la permission trace:read.",
         "capturePromptsAndAnswers": "Capturer les prompts et les réponses",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "Aucun modèle cible configuré.",
         "addTarget": "Ajouter un modèle cible",
         "passthroughLabel": "Transfert direct (retransmission brute)",
-        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée"
+        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Exceptions",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "Chaque exception nécessite un motif.",
           "duplicateMatch": "Correspondance en double \"{{match}}\".",
-          "targetMissing": "La cible de l'exception \"{{match}}\" n'est pas un modèle de ce routeur."
-        }
+          "targetMissing": "La cible de l'exception \"{{match}}\" n'est pas un modèle de ce routeur.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1693,7 +1745,8 @@
         "success": "Succès",
         "blocked": "Bloqué",
         "error": "Erreur",
-        "resetButton": "Réinitialiser les filtres"
+        "resetButton": "Réinitialiser les filtres",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Coût total",
@@ -1787,6 +1840,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1807,7 +1910,8 @@
         "label": "Étiquette",
         "provider": "Fournisseur",
         "endpoint": "Point de terminaison",
-        "status": "Statut"
+        "status": "Statut",
+        "models": "Models"
       },
       "status": {
         "enabled": "Activé",
@@ -1816,7 +1920,20 @@
       "actions": {
         "models": "Modèles",
         "edit": "Modifier",
-        "remove": "Supprimer"
+        "remove": "Supprimer",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1860,6 +1977,10 @@
         "loadFailed": "Impossible de charger la connexion",
         "updateFailed": "Impossible de mettre à jour la connexion",
         "createFailed": "Impossible de créer la connexion"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1992,7 +2113,11 @@
         "embeddingModel": "Modèle d'incorporation",
         "embeddingModelHint": "Ce modèle génère des incorporations vectorielles (pas des complétions de chat)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Non déclarée",
+        "yes": "Oui",
+        "no": "Non",
+        "declaredHint": "Non déclarée = inconnue : le modèle reste éligible. Choisissez Non seulement si le modèle en est incapable : les requêtes qui en ont besoin ignoreront ce modèle."
       },
       "pricing": {
         "title": "Tarification & contexte",
@@ -2003,7 +2128,9 @@
         "cacheWritePerMillion": "Écriture de cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Fenêtre de contexte",
-        "contextWindowHint": "(jetons, optionnel)"
+        "contextWindowHint": "(jetons, optionnel)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avancé - Niveaux de tarification",
@@ -2047,7 +2174,8 @@
       "filters": {
         "allProviders": "Tous les fournisseurs",
         "allConnections": "Toutes les connexions",
-        "searchPlaceholder": "Filtrer les modèles..."
+        "searchPlaceholder": "Filtrer les modèles...",
+        "allStatuses": "All statuses"
       },
       "discover": "Découvrir",
       "addModel": "Ajouter un modèle",
@@ -2064,7 +2192,8 @@
         "output": "Sortie $/1M",
         "cache": "Cache $/1M",
         "context": "Taille du contexte",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2136,6 +2265,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2304,7 +2461,8 @@
       "models": "Modèles",
       "registered": "enregistrés",
       "routers": "Routeurs",
-      "active": "actifs"
+      "active": "actifs",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Connecter un client",
@@ -2489,7 +2647,8 @@
           "latency": "Latence",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Statut"
+          "status": "Statut",
+          "callConfig": "Config. d'appel"
         }
       },
       "pagination": {
@@ -2511,7 +2670,8 @@
         "identity": "Identité",
         "tokensAndCost": "Jetons & Coût",
         "performanceAndOutcome": "Performance & Résultat",
-        "traceLog": "Journal de trace"
+        "traceLog": "Journal de trace",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID d'enregistrement",
@@ -2542,7 +2702,19 @@
       "eventCount": "{{count}} événement",
       "eventCount_other": "{{count}} événements",
       "noTrace": "Aucune trace disponible. Les données de trace sont capturées pour les nouveaux appels uniquement.",
-      "routedByException": "Exception Passthrough"
+      "routedByException": "Exception Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2918,6 +3090,25 @@
         "weightedRandom": "Aléatoire pondéré",
         "argmaxHint": "Choisit toujours le modèle avec le meilleur score.",
         "weightedRandomHint": "Choisit au hasard, pondéré par le score : les modèles les mieux notés sont choisis plus souvent."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -3005,15 +3196,11 @@
     "fromProfile": "Du profil",
     "tierColumn": "Complexité",
     "unset": "Non défini",
-    "clientPolicy": "Si le client le définit déjà",
-    "keep": "Conserver la valeur du client",
-    "override": "Remplacer par la valeur du routeur",
+    "clientPolicy": "Remplacer la valeur du client pour",
     "mediumFromTokens": "Moyen à partir de (jetons en entrée)",
     "highFromTokens": "Élevé à partir de (jetons en entrée)",
     "thresholdsHint": "Sous le seuil moyen, les jetons en entrée estimés donnent une complexité faible ; à partir du seuil élevé, elle est élevée. Laisse vide pour les valeurs par défaut (2000 et 16000).",
-    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason `length` / stop_reason `max_tokens`). Sur Anthropic, il plafonne aussi le thinking.",
-    "invalidMax": "Le maximum de jetons en sortie doit être un entier entre {{min}} et {{max}}.",
-    "invalidThresholds": "Le seuil moyen doit être inférieur au seuil élevé.",
+    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason length / stop_reason max_tokens). Sur Anthropic, il plafonne aussi le thinking.",
     "tier": {
       "low": "Faible",
       "medium": "Moyenne",
@@ -3045,6 +3232,12 @@
       "none": "aucun réglage",
       "yes": "oui",
       "no": "non"
+    },
+    "editProfile": "Modifier le profil",
+    "clientPolicyHint": "Désactivé : une valeur déjà envoyée par le client est conservée. Activé : la valeur du routeur la remplace.",
+    "error": {
+      "invalid_max_output_tokens": "Le maximum de tokens de sortie doit être un entier compris entre {{min}} et {{max}}.",
+      "invalid_thresholds": "Le seuil moyen doit être inférieur au seuil élevé."
     }
   }
 }

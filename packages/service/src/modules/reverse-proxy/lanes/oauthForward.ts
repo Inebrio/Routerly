@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
-import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
+import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } from '@routerly/shared';
 import { protocolError } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
@@ -9,12 +9,21 @@ import { createAnthropicScrubTransform } from './anthropicScrub.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
 import { calculateCost } from '../../../lib/cost.js';
+import { handleProviderResult } from '../execute.js';
+import { classifyUpstreamError } from '../../resilience/classifier.js';
+import type { FastifyBaseLogger } from 'fastify';
+
+/** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
+function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): void {
+  const fault = ok ? undefined : classifyUpstreamError(err ?? new Error(`Upstream returned ${status}`), status !== undefined ? { status, body } : undefined);
+  handleProviderResult(model, ok, fault, routerId, log);
+}
 
 /** Output-PII scrub applied to the pass-through response (set when the router has an output policy). */
 export interface PassthroughScrub { effective: EffectivePii; emit?: (entry: TraceEntry) => void }
 
 /** Trace hooks of the request: lets the verbatim lane report the call it forwards. */
-export interface PassthroughTrace { traceId: string; emit?: (entry: TraceEntry) => void; captureContent?: boolean }
+export interface PassthroughTrace { traceId: string; emit?: (entry: TraceEntry) => void; captureContent?: boolean; compactor?: CompactorCallStat }
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
 function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, latencyMs: number, ok: boolean, errorMessage?: string): void {
@@ -166,6 +175,12 @@ export interface UpstreamFailure { status: number; body: unknown; message: strin
 
 const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
 
+/** A fetch that rejected (DNS, refused, TLS): the same shape as an HTTP failure, so the loop can skip to the next candidate. */
+function networkFailure(err: unknown): UpstreamFailure {
+  const message = err instanceof Error ? err.message : 'upstream request failed';
+  return { status: 502, body: { type: 'error', error: { type: 'api_error', message } }, message };
+}
+
 async function drainFailure(upstream: Response): Promise<UpstreamFailure & { text: string }> {
   const text = await upstream.text().catch(() => '');
   let body: unknown = text;
@@ -214,14 +229,14 @@ export async function forwardAnthropicOAuth(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
+    const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
-    const message = err instanceof Error ? err.message : 'upstream request failed';
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, message);
-    const errorBody = { type: 'error', error: { type: 'api_error', message } };
-    if (deferFailure) return { status: 502, body: errorBody, message } satisfies UpstreamFailure;
-    return reply.code(502).send(errorBody);
+    reportHealth(model, routerId, request.log, false, err);
+    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    if (deferFailure) return failure;
+    return reply.code(502).send(failure.body);
   }
 
   request.log.info(
@@ -239,8 +254,10 @@ export async function forwardAnthropicOAuth(
 
   let release!: () => void;
   const finished = new Promise<void>((resolve) => { release = resolve; });
+  let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
@@ -253,11 +270,13 @@ export async function forwardAnthropicOAuth(
       ...(tokenId ? { tokenId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
+      ...(trace?.compactor ? { compactor: trace.compactor } : {}),
     }).catch(() => {});
   };
 
   if (!upstream.ok) {
     const failure = await drainFailure(upstream);
+    failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;
     upstream.headers.forEach((value, key) => {
@@ -337,14 +356,14 @@ export async function forwardAnthropicApiKey(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
+    const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
-    const message = err instanceof Error ? err.message : 'upstream request failed';
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, message);
-    const errorBody = { type: 'error', error: { type: 'api_error', message } };
-    if (deferFailure) return { status: 502, body: errorBody, message } satisfies UpstreamFailure;
-    return reply.code(502).send(errorBody);
+    reportHealth(model, routerId, request.log, false, err);
+    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    if (deferFailure) return failure;
+    return reply.code(502).send(failure.body);
   }
 
   request.log.info(
@@ -354,8 +373,10 @@ export async function forwardAnthropicApiKey(
 
   let release!: () => void;
   const finished = new Promise<void>((resolve) => { release = resolve; });
+  let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
@@ -368,6 +389,7 @@ export async function forwardAnthropicApiKey(
       ...(tokenId ? { tokenId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
+      ...(trace?.compactor ? { compactor: trace.compactor } : {}),
     }).catch(() => {});
   };
 
@@ -375,6 +397,7 @@ export async function forwardAnthropicApiKey(
   // remains, the caller can fall back instead of the client receiving this error.
   if (!upstream.ok && model.provider !== 'anthropic-web') {
     const failure = await drainFailure(upstream);
+    failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;
     upstream.headers.forEach((value, key) => {
