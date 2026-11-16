@@ -1,6 +1,6 @@
 import type { Profile, RouterConfig, RoutingPolicyType } from '@routerly/shared';
 import { readConfig, writeConfig } from '../../config/loader.js';
-import { backupConfigFile } from '../../../lib/backup.js';
+import { backupConfigFile } from '../../config/backup.js';
 
 /**
  * Brings profile data up to the multi-kind shape.
@@ -56,7 +56,7 @@ export async function migrateProfiles(): Promise<number> {
     || (r.securityProfileId != null && DELETED_SECURITY_PRESETS.has(r.securityProfileId))
     || r.optimizerProfileId === NONE_PRESETS.optimizerProfileId
     || r.securityProfileId === NONE_PRESETS.securityProfileId);
-  if (needsRouterRewrite) await backupConfigFile('routers');
+  if (needsRouterRewrite) await backupConfigFile('routers', 'pre-profile-none');
   const migratedRouters = routers.map((router: RouterConfig) => {
     let next = router;
 

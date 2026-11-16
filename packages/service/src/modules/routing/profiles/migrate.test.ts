@@ -10,7 +10,7 @@ vi.mock('../../config/loader.js', () => ({
   }),
 }))
 
-vi.mock('../../../lib/backup.js', () => ({ backupConfigFile: vi.fn(async () => '/tmp/routers.json.bak') }))
+vi.mock('../../config/backup.js', () => ({ backupConfigFile: vi.fn(async () => '/tmp/routers.json.bak') }))
 
 const router = (overrides: Partial<RouterConfig> = {}): RouterConfig =>
   ({ id: 'p1', name: 'Test', tokens: [], members: [], models: [], ...overrides }) as RouterConfig
@@ -97,7 +97,7 @@ describe('migrateProfiles', () => {
 
   it('rewrites the pre-release "None" presets to null, with a backup, keeping custom config', async () => {
     const { migrateProfiles } = await import('./migrate.js')
-    const { backupConfigFile } = await import('../../../lib/backup.js')
+    const { backupConfigFile } = await import('../../config/backup.js')
     const optimizers = { steps: [{ id: 'rtk' as const, enabled: true }] }
     store.routers = [
       router({ id: 'a', optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none', optimizers }),
@@ -106,7 +106,7 @@ describe('migrateProfiles', () => {
     ]
 
     expect(await migrateProfiles()).toBe(2)
-    expect(backupConfigFile).toHaveBeenCalledWith('routers')
+    expect(backupConfigFile).toHaveBeenCalledWith('routers', 'pre-profile-none')
     expect(store.routers[0]).toMatchObject({ optimizerProfileId: null, securityProfileId: null, optimizers })
     expect(store.routers[1]).toMatchObject({ optimizerProfileId: 'optimizer-safe' })
     expect(store.routers[2]).not.toHaveProperty('optimizerProfileId')
@@ -119,7 +119,7 @@ describe('migrateProfiles', () => {
 
   it('makes no backup when nothing needs migrating', async () => {
     const { migrateProfiles } = await import('./migrate.js')
-    const { backupConfigFile } = await import('../../../lib/backup.js')
+    const { backupConfigFile } = await import('../../config/backup.js')
     store.routers = [router({ optimizerProfileId: null })]
     await migrateProfiles()
     expect(backupConfigFile).not.toHaveBeenCalled()
