@@ -271,7 +271,8 @@ describe('passthroughHandler', () => {
   it('derives the upstream name from the id when upstreamModelId is not set', async () => {
     const mockFetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
     vi.stubGlobal('fetch', mockFetch)
-    mockModels([{ ...openaiModel, id: 'openai/text-embedding-3-small', upstreamModelId: undefined }])
+    const { upstreamModelId: _omit, ...noUpstream } = openaiModel
+    mockModels([{ ...noUpstream, id: 'openai/text-embedding-3-small' }])
     const app = await buildApp({ ...testRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] })
     const res = await app.inject({
       method: 'POST',
