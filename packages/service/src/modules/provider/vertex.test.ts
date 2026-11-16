@@ -155,7 +155,8 @@ describe('VertexAdapter — authentication', () => {
     global.fetch = vi.fn().mockResolvedValueOnce({
       ok: false,
       status: 401,
-      text: async () => 'Unauthorized',
+      headers: new Headers(),
+      text: async () => '{"error":"invalid_grant"}',
     }) as any;
 
     const { VertexAdapter } = await import('./vertex.js');
@@ -164,7 +165,7 @@ describe('VertexAdapter — authentication', () => {
         { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
         { ...baseModel, vertexServiceAccountKey: saKey },
       ),
-    ).rejects.toThrow('Vertex token exchange failed 401');
+    ).rejects.toMatchObject({ status: 401, error: { error: 'invalid_grant' } });
   });
 });
 
@@ -371,7 +372,7 @@ describe('VertexAdapter — token exchange error fallback', () => {
     global.fetch = vi.fn().mockResolvedValueOnce({
       ok: false,
       status: 500,
-      statusText: 'Internal Server Error',
+      statusText: 'Internal Server Error', headers: new Headers(),
       text: async () => { throw new Error('text failed'); },
     }) as any;
 
@@ -381,6 +382,6 @@ describe('VertexAdapter — token exchange error fallback', () => {
         { messages: [{ role: 'user' as const, content: 'Hi' }] } as any,
         { ...baseModel, vertexServiceAccountKey: saKey },
       ),
-    ).rejects.toThrow('Vertex token exchange failed 500: Internal Server Error');
+    ).rejects.toThrow('vertex returned 500');
   });
 });

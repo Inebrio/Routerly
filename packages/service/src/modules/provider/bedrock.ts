@@ -8,7 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { developerAsSystem } from './passthrough.js';
+import { developerAsSystem, upstreamError } from './passthrough.js';
 import { openAIToAnthropicResponse } from './messages-compat.js';
 
 // ── AWS Signature V4 ──────────────────────────────────────────────────────────
@@ -135,8 +135,7 @@ export class BedrockAdapter implements ProviderAdapter {
 
     const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: AbortSignal.timeout(model.timeout ?? 60000) });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const data = await resp.json() as any;
@@ -182,8 +181,7 @@ export class BedrockAdapter implements ProviderAdapter {
 
     const resp = await fetch(url, { method: 'POST', headers, body: bodyStr });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     if (!resp.body) throw new Error('Bedrock stream: response body is null');
 
