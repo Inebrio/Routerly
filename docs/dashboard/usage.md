@@ -167,7 +167,7 @@ The **Status** badge in the table uses colour coding:
 Click any row to open the full **Trace view** (`/dashboard/usage/<record id>`),
 where the same token appears as its own **Token** field in the Identity card.
 
-A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card.
+A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card. In the Recent calls list the same label appears under the model id.
 
 ### Trace View
 

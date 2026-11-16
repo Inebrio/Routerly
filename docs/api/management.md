@@ -1325,7 +1325,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
-| `exceptions` | array | Only on `kind: "passthrough"`. `{ match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
+| `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1341,7 +1341,7 @@ the fallback's forwarded-credential caveat.
 ### Passthrough exceptions (router field) {#passthrough-exceptions-router-field}
 
 `PUT /api/routers/:id` accepts `exceptions`, an ordered array of
-`{ match, targetModelId }`. A request with the router's token whose body
+`{ id?, match, targetModelId }`. A request with the router's token whose body
 `model` matches `match` is sent to `targetModelId` instead of following the
 model list. `match` is exact and case-sensitive; `*` stands for any sequence of
 characters. The first matching rule wins. Exceptions are never evaluated on
@@ -1355,6 +1355,7 @@ characters. The first matching rule wins. Exceptions are never evaluated on
 
 | Field | Type | Rules |
 |-------|------|-------|
+| `id` | string | Identity of the rule, assigned by the service when the rule is created (`exc_` + 10 hex) and never recomputed. Send it back to keep a rule's identity when reordering or editing; omit it for a new rule. A missing or repeated id gets a fresh one |
 | `match` | string | Trimmed, 1 to 200 characters |
 | `targetModelId` | string | One of the router's real `models[].modelId`, never the pass-through entry |
 
@@ -1372,12 +1373,16 @@ curl -X PUT http://localhost:3000/api/routers/<id> \
        "exceptions":[{"match":"gpt-4*","targetModelId":"openai/gpt-4o"}]}'
 ```
 
-**Errors** (`400`, body `{ "error": "..." }`; indexes are 0-based):
+**Errors** (management error contract `{ "error": "<code>", "message": "<text>", "fields": [{ "path", "message" }] }`; indexes in `path` are 0-based):
 
-- `Exceptions are only supported on passthrough routers`
-- `Exception #<i>: target "<id>" is not a model of this router`
-- `Exception #<i>: duplicate match "<m>"`
-- `Invalid exceptions` (with `details`) for a shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key.
+| Status | `error` | When | `fields[].path` |
+|--------|---------|------|-----------------|
+| `400` | `validation_failed` | Shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key | `exceptions[i].match`, ... |
+| `422` | `exceptions_not_supported` | Exceptions on a router that is not passthrough | `exceptions` |
+| `422` | `exception_target_not_in_router` | `targetModelId` is not one of the router's real models (the pass-through entry is rejected too) | `exceptions[i].targetModelId` |
+| `422` | `exception_duplicate_match` | Two rules with the same `match` | `exceptions[i].match` |
+
+The order of the array is the matching order: to reorder rules, send the same rules (with their `id`) in the new order. On startup, rules saved before ids existed receive one (the `routers.json` file is copied to `routers.json.bak-pre-exception-ids-<timestamp>` first).
 
 ### Call Configuration (router and profile field) {#call-configuration-router-and-profile-field}
 

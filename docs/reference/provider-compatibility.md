@@ -203,6 +203,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### openai-oauth (Responses via Codex backend)
 - Map `max_tokens` / `max_completion_tokens` to `max_output_tokens`. `[OA3]` `[OA4]`
 - Keep reasoning items and `function_call_output.call_id` pairing on tool continuations; request `include:["reasoning.encrypted_content"]` for stateless use. `[OA2]` `[OA4]`
+- Tool `parameters`: the `pattern` keyword is removed at any depth (the backend rejects valid ECMA patterns such as `^[^\\0]*$` with 400 "is not a regex"; observed ROUT-703). Other keywords (`format`, `$ref`, `oneOf`, `anyOf`, `const`, `additionalProperties`, length limits) forwarded as is: accepted in the ROUT-703 test with Claude Code's `Artifact` schema; no other rejection observed.
 - Codex-backend restrictions: (gap).
 
 ### anthropic / anthropic-oauth
@@ -233,6 +234,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Thinking mode: pass back `reasoning_content` on assistant turns when tools are present. `[DS1]`
 - Thinking mode: drop `required`/named `tool_choice`. `[DS2]`
 - `response_format`: only text/json_object. `[DS2]`
+- Tool `parameters`: drop `pattern`. Real 400 `is not a "regex"` on `^[^\0]*$` (box 31, 2026-11-16, model registered as `custom` on `https://api.deepseek.com/v1`). Other keywords (`format`, `$ref`/`$defs`, `oneOf`, `const`, `additionalProperties:false`, `minLength`/`maxLength`, `patternProperties`) answered 200 on the same run. The profile also applies to a `custom` connection whose host is `api.deepseek.com` (descriptor `hosts`).
 - Strict beta schemas: drop minLength, maxLength, minItems, maxItems; all properties required. `[DS3]`
 
 ### groq

@@ -31,7 +31,8 @@ interface StreamQuery {
   traceId?: string;
 }
 
-function matches(q: StreamQuery, event: TraceEvent): boolean {
+function matches(q: StreamQuery, event: TraceEvent, scope?: Set<string> | null): boolean {
+  if (scope && !(event.routerId && scope.has(event.routerId))) return false;
   if (q.correlationId && event.correlationId !== q.correlationId) return false;
   if (q.routerId && event.routerId !== q.routerId) return false;
   if (q.traceId && event.traceId !== q.traceId) return false;
@@ -64,7 +65,7 @@ export function makeTraceStreamHandler(events: EventBus) {
 
     const unsubscribe = events.subscribe('trace/**', (topic, payload) => {
       const event = payload as TraceEvent;
-      if (!matches(query, event)) return;
+      if (!matches(query, event, req.dashUser?.routerIds)) return;
       rep.raw.write(`event: trace\ndata: ${JSON.stringify({ ...event, topic })}\n\n`);
     });
 

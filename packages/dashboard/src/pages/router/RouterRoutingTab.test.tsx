@@ -2483,3 +2483,68 @@ describe('RouterRoutingTab — disabled and unavailable target models', () => {
     expect(screen.queryByText('openai/gpt-4o (Disabled)')).toBeNull();
   });
 });
+
+// ── Passthrough exceptions card (ROUT-237) ────────────────────────────────────
+
+describe('RouterRoutingTab — passthrough exceptions', () => {
+  const ptRouter = {
+    ...mockRouter,
+    kind: 'passthrough',
+    models: [{ modelId: '__passthrough__' }, { modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
+    exceptions: [
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+    ],
+  };
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+
+  it('reordering and saving sends the rules in the new order, keeping their ids', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.click(screen.getAllByLabelText(/Move item \d+ up/)[1]!);
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { exceptions: unknown[] };
+    expect(payload.exceptions).toEqual([
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('a new rule is sent without id; an empty match blocks the save and is flagged on the field', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText('Add exception')).toBeTruthy());
+    await userEvent.click(screen.getByText('Add exception'));
+    await save();
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    expect(screen.getAllByText('Every exception needs a match pattern.').length).toBeGreaterThan(0);
+    await userEvent.type(screen.getAllByPlaceholderText('gpt-4*')[2]!, 'new-*');
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const rules = (mockUpdateRouter.mock.calls[0]![1] as { exceptions: { id?: string; match: string }[] }).exceptions;
+    expect(rules[2]).toEqual({ match: 'new-*', targetModelId: 'openai/gpt-4o' });
+  });
+
+  it('maps a service 422 field error onto the offending row', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('Duplicate match "gpt-4o"'), { fields: [{ path: 'exceptions[1].match', message: 'Duplicate match "gpt-4o"' }] }));
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.type(screen.getByDisplayValue('claude-*'), 'x');
+    await save();
+    await waitFor(() => expect(screen.getAllByText('Duplicate match "gpt-4o"').length).toBeGreaterThan(1));
+  });
+
+  it('without router:write the card is read-only with the reason', async () => {
+    mockCanWrite = false;
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText(/router:write permission/)).toBeTruthy());
+    expect((screen.getByText('Add exception').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    for (const b of screen.getAllByLabelText('Remove exception')) expect((b as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('a router that is not passthrough shows no exceptions card', async () => {
+    renderTab(mockRouter);
+    await waitFor(() => expect(screen.getByText('Save Routing Configuration')).toBeTruthy());
+    expect(screen.queryByText('Add exception')).toBeNull();
+  });
+});

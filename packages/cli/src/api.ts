@@ -4,7 +4,7 @@ import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
     this.name = 'ApiError';
   }
@@ -138,7 +138,9 @@ async function rawRequest<T>(
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat };
     const why = Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details);
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text);
+    // Machine code of the service error contract ({ error: code, message }), when present.
+    const code = body.message && typeof body.error === 'string' ? body.error : undefined;
+    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
   }
 
   return data as T;
