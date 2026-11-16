@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "মুছুন",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "TTFT টাইম আউট (ms)",
         "ttftTimeoutHint": "যদি একটি মডেল এই সময়ে প্রথম প্রতিক্রিয়া বাইট পাঠায় না, Routerly এটি বাদ দেয় এবং পরবর্তী প্রার্থী চেষ্টা করে। মোট প্রতিক্রিয়া সময় সীমিত করে না। 0 এ সেট করুন প্রদানকারী নেয় পর্যন্ত অপেক্ষা করতে।",
         "traceContent": "ট্রেস সামগ্রী",
-        "traceContentHint": "ট্রেসগুলি সর্বদা মেটাডেটা রেকর্ড করে (মডেল, স্কোর, টোকেন, খরচ, বিলম্ব)। ব্যবহার লগ করা প্রম্পট এবং উত্তর রেকর্ড করতেও এটি চালু করুন। তারা ব্যবহার রেকর্ডের সাথে সংরক্ষিত এবং রিপোর্ট পড়তে পারে যে কারও কাছে দৃশ্যমান।",
+        "traceContentHint": "ট্রেসগুলি সর্বদা মেটাডেটা রেকর্ড করে (মডেল, স্কোর, টোকেন, খরচ, বিলম্ব)। ব্যবহার লগ করা প্রম্পট এবং উত্তর রেকর্ড করতেও এটি চালু করুন। এগুলো ব্যবহার রেকর্ডের সাথে সংরক্ষিত হয় এবং শুধুমাত্র trace:read অনুমতিপ্রাপ্ত ব্যবহারকারীরা দেখতে পারেন।",
         "capturePromptsAndAnswers": "প্রম্পট এবং উত্তর ক্যাপচার করুন",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "প্রতিটি ব্যতিক্রমের জন্য একটি প্যাটার্ন দরকার।",
           "duplicateMatch": "পুনরাবৃত্ত মিল \"{{match}}\"।",
-          "targetMissing": "ব্যতিক্রম \"{{match}}\" এর লক্ষ্য এই রাউটারের মডেল নয়।"
-        }
+          "targetMissing": "ব্যতিক্রম \"{{match}}\" এর লক্ষ্য এই রাউটারের মডেল নয়।",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2631,7 +2646,8 @@
           "latency": "বিলম্ব",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "অবস্থা"
+          "status": "অবস্থা",
+          "callConfig": "কল কনফিগ"
         }
       },
       "pagination": {
@@ -3171,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "কল কনফিগারেশন",
+    "hint": "আনুমানিক জটিলতার ভিত্তিতে প্রতিটি অনুরোধের জন্য router-কে এফোর্ট, সর্বোচ্চ আউটপুট টোকেন ও ভার্বোসিটি ঠিক করতে দিন। ডিফল্টে বন্ধ: বন্ধ থাকলে আপস্ট্রিম কল পরিবর্তন হয় না।",
+    "fromProfileHint": "নির্ধারিত রাউটিং প্রোফাইলের কনফিগারেশন দেখানো হচ্ছে। প্রোফাইল পেজে এটি সম্পাদনা করুন।",
+    "enable": "কল কনফিগারেশন চালু করুন",
+    "disabled": "কল কনফিগারেশন বন্ধ আছে। ক্লায়েন্টের পাঠানো প্যারামিটার সহ অনুরোধ ফরওয়ার্ড করা হয়।",
+    "fromProfile": "প্রোফাইল থেকে",
+    "tierColumn": "জটিলতা",
+    "unset": "সেট করা নেই",
+    "clientPolicy": "ক্লায়েন্টের মান প্রতিস্থাপন করুন:",
+    "mediumFromTokens": "মাঝারি শুরু (ইনপুট টোকেন)",
+    "highFromTokens": "উচ্চ শুরু (ইনপুট টোকেন)",
+    "thresholdsHint": "মাঝারি সীমার নিচে আনুমানিক ইনপুট টোকেন কম জটিলতা; উচ্চ সীমা থেকে তা উচ্চ। ডিফল্টের জন্য (2000 ও 16000) খালি রাখুন।",
+    "hardCapWarning": "সর্বোচ্চ আউটপুট টোকেন একটি কঠোর সীমা: সীমার চেয়ে লম্বা উত্তর কেটে দেওয়া হয় (finish_reason length / stop_reason max_tokens)। Anthropic-এ এটি থিংকিংকেও সীমিত করে।",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "কম",
+      "medium": "মাঝারি",
+      "high": "উচ্চ"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "এফোর্ট",
+      "maxOutputTokens": "সর্বোচ্চ আউটপুট টোকেন",
+      "verbosity": "ভার্বোসিটি"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "ক্লায়েন্টের মান রাখা হয়েছে",
+      "unsupported": "মডেল সমর্থন করে না",
+      "invalid": "অবৈধ মান"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "কল কনফিগারেশন",
+      "tier": "স্তর",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "প্রোফাইল"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "ইনপুট টোকেন (আনুমানিক)",
+      "tools": "টুল",
+      "messages": "বার্তা",
+      "thresholds": "সীমা",
+      "desired": "কনফিগার করা",
+      "skipped": "এড়িয়ে যাওয়া হয়েছে",
+      "none": "কোনো সেটিং নেই",
+      "yes": "হ্যাঁ",
+      "no": "না"
+    },
+    "editProfile": "প্রোফাইল সম্পাদনা",
+    "clientPolicyHint": "বন্ধ: ক্লায়েন্ট ইতিমধ্যে যে মান পাঠায় তা রাখা হয়। চালু: router-এর মান তা প্রতিস্থাপন করে।",
+    "error": {
+      "invalid_max_output_tokens": "সর্বোচ্চ আউটপুট টোকেন অবশ্যই {{min}} থেকে {{max}}-এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।",
+      "invalid_thresholds": "মাঝারি সীমা অবশ্যই উচ্চ সীমার চেয়ে কম হতে হবে।"
     }
   }
 }

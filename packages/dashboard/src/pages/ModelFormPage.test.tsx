@@ -1270,6 +1270,18 @@ describe('ModelFormPage — save create', () => {
     expect(payload.capabilities).toEqual({ embedding: true });
   });
 
+  it('declares the call-setting capabilities reasoningEffort and verbosity (ROUT-306)', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
+    await user.selectOptions(screen.getByLabelText('reasoningEffort'), 'yes');
+    await user.selectOptions(screen.getByLabelText('verbosity'), 'no');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
+  });
+
   it('sends every declared capability, including an explicit No', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');

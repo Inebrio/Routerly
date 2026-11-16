@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Limpar",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "Tempo limite TTFT (ms)",
         "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly aborta-o e tenta o próximo candidato. Não limita a duração total da resposta. Defina para 0 para esperar o tempo que o fornecedor levar.",
         "traceContent": "Conteúdo do rastreamento",
-        "traceContentHint": "Os rastreamentos sempre registam metadados (modelos, pontuações, tokens, custo, latência). Ative isto também para registar os prompts enviados e as respostas recebidas. Armazenam-se com o registo de utilização e são visíveis para qualquer um que possa ler relatórios.",
+        "traceContentHint": "Os rastreamentos sempre registam metadados (modelos, pontuações, tokens, custo, latência). Ative isto também para registar os prompts enviados e as respostas recebidas. São armazenados com o registo de utilização e visíveis apenas para utilizadores com a permissão trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts e respostas",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "Cada exceção precisa de um padrão.",
           "duplicateMatch": "Correspondência duplicada \"{{match}}\".",
-          "targetMissing": "O destino da exceção \"{{match}}\" não é um modelo deste router."
-        }
+          "targetMissing": "O destino da exceção \"{{match}}\" não é um modelo deste router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2631,7 +2646,8 @@
           "latency": "Latência",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Estado"
+          "status": "Estado",
+          "callConfig": "Config. da chamada"
         }
       },
       "pagination": {
@@ -3179,15 +3195,11 @@
     "fromProfile": "Do perfil",
     "tierColumn": "Complexidade",
     "unset": "Não definido",
-    "clientPolicy": "Se o cliente já o definir",
-    "keep": "Manter o valor do cliente",
-    "override": "Substituir pelo valor do router",
+    "clientPolicy": "Substituir o valor do cliente para",
     "mediumFromTokens": "Médio a partir de (tokens de entrada)",
     "highFromTokens": "Alto a partir de (tokens de entrada)",
     "thresholdsHint": "Os tokens de entrada estimados abaixo do limiar médio são complexidade baixa; a partir do limiar alto são altos. Deixa vazio para os valores por defeito (2000 e 16000).",
-    "hardCapWarning": "O máximo de tokens de saída é um limite rígido: respostas mais longas são cortadas (finish_reason `length` / stop_reason `max_tokens`). No Anthropic também limita o thinking.",
-    "invalidMax": "O máximo de tokens de saída tem de ser um inteiro entre {{min}} e {{max}}.",
-    "invalidThresholds": "O limiar médio tem de ser inferior ao alto.",
+    "hardCapWarning": "O máximo de tokens de saída é um limite rígido: respostas mais longas são cortadas (finish_reason length / stop_reason max_tokens). No Anthropic também limita o thinking.",
     "tier": {
       "low": "Baixa",
       "medium": "Média",
@@ -3219,6 +3231,12 @@
       "none": "sem definições",
       "yes": "sim",
       "no": "não"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desativado: um valor que o cliente já envia é mantido. Ativado: o valor do router substitui-o.",
+    "error": {
+      "invalid_max_output_tokens": "O máximo de tokens de saída tem de ser um inteiro entre {{min}} e {{max}}.",
+      "invalid_thresholds": "O limiar médio tem de ser inferior ao limiar alto."
     }
   }
 }

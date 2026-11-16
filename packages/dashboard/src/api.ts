@@ -112,12 +112,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string };
+export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
 
-function httpError(message: string, status: number, code?: string): ApiError {
+function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
   err.status = status;
   if (code) err.code = code;
+  if (fields) err.fields = fields;
   return err;
 }
 
@@ -142,10 +143,10 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // Some routes answer with a machine code plus a sentence (`label_taken` +
     // "Label ... is already used"); the sentence is the one worth showing.
     // /api/usage and others wrap it: { error: { message } }.
-    const body = data as { error?: string | { message?: string }; message?: string };
+    const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code);
+    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
 }
@@ -222,6 +223,10 @@ export interface ModelCapabilities {
   embedding?: boolean;
   streaming?: boolean;
   audio?: boolean;
+  /** Accepts a reasoning effort setting (call configuration). Absent = built-in default applies. */
+  reasoningEffort?: boolean;
+  /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
+  verbosity?: boolean;
   /** Decision model (derived from the provider): answers questions, cannot serve chat. */
   decision?: boolean;
 }
@@ -473,7 +478,7 @@ export const updateRouter = (id: string, data: {
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   callConfig?: CallConfig;
-  exceptions?: PassthroughException[];
+  exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
@@ -515,6 +520,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -687,6 +693,12 @@ export const getUsageRecord = (id: string) =>
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[] }>(`/traces/${id}`);
 
+/** Deletes captured prompt/response text from stored traces (needs trace:capture). */
+export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
+  const q = new URLSearchParams(filter as Record<string, string>).toString();
+  return request<{ removed: number }>(`/traces/content${q ? `?${q}` : ''}`, { method: 'DELETE' });
+};
+
 export interface TraceStreamEvent {
   traceId: string;
   routerId?: string;
@@ -827,6 +839,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Instance-wide default dashboard language for users who haven't picked their own yet. Absent means English. */
   defaultLanguage?: string;
+  /** Hours captured prompt/response text is kept in traces. Absent means 24. */
+  traceContentRetentionHours?: number;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1220,7 +1234,7 @@ export type CreateProfileBody =
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig' | 'traceContent'> &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;
