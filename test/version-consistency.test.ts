@@ -27,4 +27,11 @@ describe('product version stamp', () => {
       for (const m of readFileSync(f, 'utf-8').matchAll(re)) expect(m[1], f).toBe(root)
     }
   })
+
+  it('docs list every valid update channel and never call stable rejected (ROUT-580)', () => {
+    const channels = ['latest', 'current', 'next', 'stable', 'develop']
+    const cfg = readFileSync('docs/getting-started/configuration.md', 'utf-8').split('\n').find((l) => l.startsWith('| `channel`')) ?? ''
+    for (const c of channels) expect(cfg, c).toContain(`"${c}"`)
+    expect(readFileSync('CHANGELOG.md', 'utf-8')).not.toMatch(/`stable` is now rejected/)
+  })
 })

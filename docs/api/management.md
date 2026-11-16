@@ -2351,7 +2351,7 @@ Requires a valid dashboard session (any role). Used by the dashboard's channel s
 
 **Response `200`:**
 ```json
-{ "channels": ["latest", "current", "next", "develop"], "versions": [] }
+{ "channels": ["latest", "current", "next", "stable", "develop"], "versions": [] }
 ```
 
 `channels` always includes the four channel names above, plus any non-semver GitHub tag found among the repository's releases. `versions` is currently always empty.
