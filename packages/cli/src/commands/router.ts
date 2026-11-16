@@ -447,8 +447,14 @@ function exceptionsBody(router: RouterConfig, exceptions: PassthroughException[]
   return { name: router.name, models: router.models, exceptions };
 }
 
+/** Error of the exception commands: `code` is the machine-readable part printed by `--json`. */
+class ExceptionCliError extends Error {
+  constructor(public readonly code: string, message: string) { super(message); }
+}
+const bail = (code: string, message: string): never => { throw new ExceptionCliError(code, message); };
+
 function requirePassthrough(router: RouterConfig): void {
-  if (router.kind !== 'passthrough') cliFail(`Router "${router.name}" is not a passthrough router: exceptions are only supported on passthrough routers.`);
+  if (router.kind !== 'passthrough') bail('not_passthrough', `Router "${router.name}" is not a passthrough router: exceptions are only supported on passthrough routers.`);
 }
 
 /** A rule by its id, or by an unambiguous id prefix (ids are `exc_` + hex). */
@@ -457,9 +463,9 @@ function findRule(rules: PassthroughException[], idOrPrefix: string): number {
   if (exact !== -1) return exact;
   const hits = rules.flatMap((r, i) => (idOrPrefix && r.id.startsWith(idOrPrefix) ? [i] : []));
   if (hits.length === 1) return hits[0]!;
-  cliFail(hits.length > 1
-    ? `Id "${idOrPrefix}" matches ${hits.length} exceptions: use more characters.`
-    : `No exception with id "${idOrPrefix}". Use \`exception list\` to see the ids${rules.length ? '' : ' (there are no exceptions)'}.`);
+  return hits.length > 1
+    ? bail('ambiguous_id', `Id "${idOrPrefix}" matches ${hits.length} exceptions: use more characters.`)
+    : bail('exception_not_found', `No exception with id "${idOrPrefix}". Use \`exception list\` to see the ids${rules.length ? '' : ' (there are no exceptions)'}.`);
 }
 
 async function saveExceptions(router: RouterConfig, exceptions: PassthroughException[]): Promise<PassthroughException[]> {
@@ -471,8 +477,11 @@ function makePassthroughCommand(): Command {
   const cmd = new Command('passthrough').description('Passthrough router settings');
   const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only). Rules are checked in order: the first match wins.');
 
-  const fail = (err: unknown): never => {
-    console.error(chalk.red(`Error: ${(err as Error).message}`));
+  // With --json the error is a parseable { error, code } object on stdout (like the success output); exit code 1 either way.
+  const fail = (err: unknown, json?: boolean): never => {
+    const { message, code } = err as Error & { code?: string };
+    if (json) console.log(JSON.stringify({ error: message, code: code ?? 'error' }, null, 2));
+    else console.error(chalk.red(`Error: ${message}`));
     return process.exit(1);
   };
 
@@ -499,7 +508,7 @@ Examples:
         const table = new Table({ head: ['#', 'Id', 'Match', 'Target'].map(h => chalk.cyan(h)) });
         exceptions.forEach((e, i) => table.push([i + 1, e.id, e.match, e.targetModelId]));
         console.log(table.toString());
-      } catch (err) { fail(err); }
+      } catch (err) { fail(err, opts.json); }
     });
 
   exc.command('add <router>')
@@ -518,14 +527,14 @@ Examples:
         const router = await resolveRouter(nameOrId);
         requirePassthrough(router);
         const match = opts.match.trim();
-        if (!match) cliFail('--match cannot be empty.');
+        if (!match) bail('invalid_match', '--match cannot be empty.');
         if (opts.target === PASSTHROUGH_MODEL_ID || !router.models.some(m => m.modelId === opts.target)) {
-          cliFail(`Target "${opts.target}" is not a model of router "${router.name}". Run \`routerly router model list ${router.name}\`.`);
+          bail('invalid_target', `Target "${opts.target}" is not a model of router "${router.name}". Run \`routerly router model list ${router.name}\`.`);
         }
         const before = router.exceptions ?? [];
         const position = opts.position === undefined ? before.length + 1 : Number(opts.position);
         if (!Number.isInteger(position) || position < 1 || position > before.length + 1) {
-          cliFail(`Invalid --position "${opts.position}": use a number from 1 to ${before.length + 1}.`);
+          bail('invalid_position', `Invalid --position "${opts.position}": use a number from 1 to ${before.length + 1}.`);
         }
         // The service assigns the id of the new rule (the one without an id in the body).
         const draft = [...before];
@@ -537,7 +546,7 @@ Examples:
         }
         const created = saved[position - 1];
         console.log(chalk.green(`✓ Exception ${created?.id ?? ''} added to "${router.name}" at position ${position}: ${match} → ${opts.target}`));
-      } catch (err) { fail(err); }
+      } catch (err) { fail(err, opts.json); }
     });
 
   exc.command('remove <router> <id>')
@@ -558,7 +567,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Exception ${before[index]!.id} removed from "${router.name}".`));
-      } catch (err) { fail(err); }
+      } catch (err) { fail(err, opts.json); }
     });
 
   exc.command('move <router> <id>')
@@ -573,7 +582,7 @@ Examples:
 `)
     .action(async (nameOrId: string, id: string, opts: { to?: string; before?: string; json?: boolean }) => {
       try {
-        if ((opts.to === undefined) === (opts.before === undefined)) cliFail('Give exactly one of --to <n> or --before <id>.');
+        if ((opts.to === undefined) === (opts.before === undefined)) bail('invalid_arguments', 'Give exactly one of --to <n> or --before <id>.');
         const router = await resolveRouter(nameOrId);
         const rules = router.exceptions ?? [];
         const from = findRule(rules, id);
@@ -585,7 +594,7 @@ Examples:
           to = beforeIdx;
         } else {
           const n = Number(opts.to);
-          if (!Number.isInteger(n) || n < 1 || n > rules.length) cliFail(`Invalid --to "${opts.to}": use a number from 1 to ${rules.length}.`);
+          if (!Number.isInteger(n) || n < 1 || n > rules.length) bail('invalid_position', `Invalid --to "${opts.to}": use a number from 1 to ${rules.length}.`);
           to = n - 1;
         }
         rest.splice(to, 0, moving);
@@ -595,7 +604,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Exception ${moving.id} moved to position ${to + 1} of ${rest.length}.`));
-      } catch (err) { fail(err); }
+      } catch (err) { fail(err, opts.json); }
     });
 
   cmd.addCommand(exc);

@@ -892,6 +892,8 @@ routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --to 1
 routerly router passthrough exception remove my-passthrough exc_3fa9c2d1e0
 ```
 
+Errors exit with code `1`. Without `--json` the message goes to stderr (`Error: No exception with id "exc_x"…`). With `--json` the error is printed on stdout as `{ "error": "<message>", "code": "<code>" }`, so a script can parse both outcomes. Codes: `exception_not_found`, `ambiguous_id`, `not_passthrough`, `invalid_target`, `invalid_match`, `invalid_position`, `invalid_arguments`, or the service code (`validation_failed`, `exceptions_not_supported`, `exception_target_not_in_router`, `exception_duplicate_match`).
+
 The order is the matching order (first match wins), so `move` changes behaviour
 when patterns overlap. `list` prints a table with `#` (position), `Id`, `Match`
 and `Target` columns, or `No exceptions: every request follows the router's
