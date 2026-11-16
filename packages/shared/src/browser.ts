@@ -28,6 +28,8 @@ export {
 export type { NotificationCategory, NotificationEventMeta } from './types/notifications.js';
 
 // Usage request types (T60) — plain data plus pure functions
+export { ACCESS_TOKEN_PREFIX, API_TOKEN_MAX_DAYS, ACCESS_TOKEN_WARN_DAYS, TOKEN_ERROR_CODES, SCOPE_PRESETS, permissionArea, scopeFromPreset } from './types/access-tokens.js';
+export type { TokenAudience, TokenErrorCode, ScopePreset } from './types/access-tokens.js';
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
 export type {
   RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
@@ -125,8 +127,7 @@ export type {
   SemanticIntentConfig,
   IntentClassification,
   UserConfig,
-  McpToken,
-  ApiToken,
+  AccessToken,
   RoleConfig,
   Permission,
   Settings,

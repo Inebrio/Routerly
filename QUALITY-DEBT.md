@@ -9,7 +9,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Toggle and three-state control (yes / no / not declared) showing effective value and source.
 - Shared model-option builder (readable label, connection shown separately) used by every model selector.
 - Shared checkbox and label styling; shared date and cost formatters; one detail-row component.
-- A backup step before migrations; a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape with a list of codes in `shared`.
+- A backup step before migrations (a general `backupConfigFile` now exists in `modules/config/backup.ts`, built by ROUT-654; the other migrations do not call it yet); a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape with a list of codes in `shared`.
 
 ## Dashboard
 - Router Compactor tab — policies reordered with arrows; fake "no summary model" option; policy names and descriptions untranslated (defined in `shared`); technical class shown with fixed colors; raw checkboxes; hidden instead of disabled on a new router; no fallback for the summary model on any surface (shared, service, CLI) — one ordered, shared list; translated text; disabled tab.
@@ -40,3 +40,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules — handled in the dashboard only for Experiments; CLI not handled. Status: open.
 - Router isolation — a revert of an earlier fix ("a user assigned to one router sees and manages others") is in the release history — to verify by a work item using a restricted user on the test installation. Status: to verify.
 - Statuses and location — entries written before the review have no "where" and no status: they are open, and whoever touches the area adds the file or screen.
+
+## Added by ROUT-654 (personal access tokens)
+- Deprecated aliases — `/api/me/mcp-tokens` and `routerly mcp token …` kept for one release as thin aliases of the unified access tokens; remove them (routes in `modules/tokens/routes.ts`, CLI in `commands/mcp.ts`, docs). Status: open.
+- Migrations — only `migrateAccessTokens` calls `backupConfigFile`; the other migrations in `modules/config/migrate*.ts` still do not back up. Status: open.
+- Permission picker — built as a shared component (`components/PermissionPicker.tsx`) and adopted by the token page and the Roles page; the routing and user forms that choose permissions, if any, are not checked. Status: to verify.
+- Profile tabs — `ProfileTokensTab` keeps inline-styled sections (tools and connect guide, inherited from the old MCP tab); the token list itself uses shared table classes. Status: open (Style).
+- i18n — new keys `profile.tokens.*` and `permissionPicker.*` are translated only in `en` and `it`; the other 39 locales fall back to English until `npm run i18n:translate` is run with a provider. Status: open.
+- UAT catalog — `docs/uat` and `npm run uat:lint` are not in this branch (ROUT-632 not merged here), so the token cases (create/use/revoke 401, hash not in logs, audit with name, expiry warning, 403 out of scope, scope beyond creator, token cannot create tokens, migrated MCP token still valid, deprecated alias) could not be added. Status: open; whoever merges ROUT-632 adds them.

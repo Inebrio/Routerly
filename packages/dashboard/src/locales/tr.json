@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Bildirimler",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Tercihler"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP yüzeyini yüklemek başarısız oldu",
-        "revokeFailed": "Jetonu iptal etmek başarısız oldu"
-      },
-      "revokeConfirm": "MCP jetonu \"{{name}}\" iptal et? Bunu kullanan istemciler hemen çalışmayı durdurur.",
-      "tokens": {
-        "heading": "MCP Jetonları",
-        "newToken": "Yeni Jeton",
-        "description": "Her jeton siz olarak hareket eder: rolünüzün izin verdiği araçları tam olarak ortaya koymaktadır. Tam değer, onu oluşturan sayfada bir kez gösterilir.",
-        "empty": "Henüz MCP jetonu yok. Bir MCP istemcisini bağlamak için bir tane oluşturun.",
-        "created": "Oluşturuldu",
-        "lastUsed": "Son kullanım",
-        "expires": "Süresi doluyor",
-        "never": "Asla",
-        "revokeTitle": "Jetonu iptal et"
-      },
       "tools": {
         "heading": "Jetonlarınızın Ortaya Koyduğu Araçlar",
         "empty": "Rolünüz MCP aracı vermez. Gereksinim duyduğunuz izinler için bir yöneticiye sorun.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "Stdio üzerinden, CLI onu köprüler ve jetonunuzu geçirir. Bunun yerine hizmeti doğrudan çalıştırıyor musunuz? Ayarla",
         "stdioInstructionsAnd": "ve",
         "stdioInstructionsPost": "kendiniz."
-      },
-      "newToken": {
-        "backToMcp": "MCP'ye geri dön",
-        "title": "Yeni MCP Jetonu",
-        "subtitle": "Jeton siz olarak hareket eder: rolünüzün izin verdiği araçları tam olarak ortaya koymaktadır.",
-        "nameLabel": "Ad",
-        "namePlaceholder": "dizüstü",
-        "nameHint": "Bu jetonun kullanıldığı yer, örneğin \"dizüstü\" veya \"claude-desktop\".",
-        "expiryLabel": "Süresi doluyor",
-        "expiryHint": "İsteğe bağlı. Boş bırakın ve jeton asla dolmaz, siz iptal edene kadar.",
-        "createButton": "Jeton oluştur",
-        "creatingButton": "Oluşturuluyor…",
-        "cancelButton": "İptal",
-        "tokenSection": {
-          "title": "Sizin jetonunuz",
-          "hint": "Şimdi kopyalayın. Bir daha gösterilmeyecek ve kayıp bir jeton yalnızca değiştirilebilir.",
-          "copyButton": "Kopyala",
-          "copiedButton": "Kopyalandı!",
-          "copyTitle": "Jetonu kopyala",
-          "copiedTitle": "Kopyalandı!"
-        },
-        "connectSection": {
-          "title": "İstemciyi bağla",
-          "hint": "Yüklemekte olduğunuz istemciyi seçin. Snippet zaten bu jetonu taşır."
-        },
-        "bridgeSection": {
-          "title": "Veya yerel köprüyü kullan",
-          "hint": "Yalnızca stdio konuşan bir istemci için, CLI onu köprüler ve jetonunuzu geçirir."
-        },
-        "doneButton": "Bitti",
-        "errors": {
-          "createFailed": "Jeton oluşturmak başarısız oldu",
-          "copyFailed": "Kopyalamak başarısız oldu, jetonu manuel olarak seçin ve kopyalayın."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

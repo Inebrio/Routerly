@@ -783,6 +783,12 @@ td .badge {
 
 .login-logo p { color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; }
 
+.notice-warning {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text);
+  border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.82rem;
+}
+
 .form-error {
   background: rgba(239,68,68,0.1);
   border: 1px solid rgba(239,68,68,0.2);
@@ -1322,3 +1328,9 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 
 /* Arabic-script and Hebrew: tracking disconnects joined glyphs */
 [dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* Visually hidden, still read by assistive technology (column headers without text, etc.) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

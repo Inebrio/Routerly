@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "פרופיל",
       "notifications": "התראות",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "העדפות"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "טעינת שכבת ה-MCP נכשלה",
-        "revokeFailed": "ביטול הטוקן נכשל"
-      },
-      "revokeConfirm": "לבטל את טוקן ה-MCP \"{{name}}\"? לקוחות המשתמשים בו יפסיקו לעבוד באופן מיידי.",
-      "tokens": {
-        "heading": "טוקני MCP",
-        "newToken": "טוקן חדש",
-        "description": "כל טוקן פועל בשמך: הוא חושף בדיוק את הכלים שהתפקיד שלך מתיר. הערך המלא מוצג פעם אחת, בעמוד שיוצר אותו.",
-        "empty": "אין עדיין טוקני MCP. צור אחד לחיבור לקוח MCP.",
-        "created": "נוצר",
-        "lastUsed": "שימוש אחרון",
-        "expires": "תפוגה",
-        "never": "לעולם לא",
-        "revokeTitle": "בטל טוקן"
-      },
       "tools": {
         "heading": "כלים שהטוקנים שלך חושפים",
         "empty": "התפקיד שלך לא מעניק שום כלי MCP. פנה למנהל מערכת לגבי ההרשאות שאתה צריך.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "מעל stdio, ה-CLI מגשר ומעביר את הטוקן שלך. מפעיל את השירות באופן ישיר במקום? הגדר",
         "stdioInstructionsAnd": "וגם",
         "stdioInstructionsPost": "בעצמך."
-      },
-      "newToken": {
-        "backToMcp": "חזרה ל-MCP",
-        "title": "טוקן MCP חדש",
-        "subtitle": "הטוקן פועל בשמך: הוא חושף בדיוק את הכלים שהתפקיד שלך מתיר.",
-        "nameLabel": "שם",
-        "namePlaceholder": "מחשב נייד",
-        "nameHint": "היכן טוקן זה משמש, לדוגמה \"מחשב נייד\" או \"claude-desktop\".",
-        "expiryLabel": "תוקף עד",
-        "expiryHint": "אופציונלי. השאר ריק והטוקן לא יפוג, עד שתבטל אותו.",
-        "createButton": "צור טוקן",
-        "creatingButton": "יוצר…",
-        "cancelButton": "ביטול",
-        "tokenSection": {
-          "title": "הטוקן שלך",
-          "hint": "העתק אותו כעת. הוא לא יוצג שוב, וטוקן שאבד ניתן להחליף בלבד.",
-          "copyButton": "העתק",
-          "copiedButton": "הועתק!",
-          "copyTitle": "העתק טוקן",
-          "copiedTitle": "הועתק!"
-        },
-        "connectSection": {
-          "title": "חבר לקוח",
-          "hint": "בחר את הלקוח שאתה מחבר. הקוד כבר נושא את הטוקן הזה."
-        },
-        "bridgeSection": {
-          "title": "או השתמש בגשר המקומי",
-          "hint": "בלקוח שדובר stdio בלבד, ה-CLI מגשר ומעביר את הטוקן שלך."
-        },
-        "doneButton": "סיום",
-        "errors": {
-          "createFailed": "יצירת הטוקן נכשלה",
-          "copyFailed": "ההעתקה נכשלה, בחר והעתק את הטוקן באופן ידני."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

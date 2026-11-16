@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifikácie",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferencie"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nepodarilo sa načítať MCP povrch",
-        "revokeFailed": "Nepodarilo sa odvolať token"
-      },
-      "revokeConfirm": "Odvolať MCP token \"{{name}}\"? Klienti, ktorí ho používajú, prestanú pracovať okamžite.",
-      "tokens": {
-        "heading": "MCP tokeny",
-        "newToken": "Nový token",
-        "description": "Každý token pôsobí ako vy: vystavuje presne nástroje, ktoré vaša rola dovoľuje. Úplná hodnota sa zobrazí raz, na stránke, ktorá ju vytvorí.",
-        "empty": "Žiadne MCP tokeny. Vytvorte jeden na pripojenie MCP klienta.",
-        "created": "Vytvorené",
-        "lastUsed": "Naposledy použité",
-        "expires": "Vyprší",
-        "never": "Nikdy",
-        "revokeTitle": "Odvolať token"
-      },
       "tools": {
         "heading": "Nástroje, ktoré vaše tokeny vystavujú",
         "empty": "Vaša rola nepovoľuje žiadny MCP nástroj. Požiadajte správcu o oprávnenia, ktoré potrebujete.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "Cez stdio, CLI ho premostí a provedie váš token cez. Spúšťate službu priamo? Nastavte",
         "stdioInstructionsAnd": "a",
         "stdioInstructionsPost": "sami."
-      },
-      "newToken": {
-        "backToMcp": "Späť na MCP",
-        "title": "Nový MCP token",
-        "subtitle": "Token pôsobí ako vy: vystavuje presne nástroje, ktoré vaša rola dovoľuje.",
-        "nameLabel": "Názov",
-        "namePlaceholder": "laptop",
-        "nameHint": "Kde sa tento token používa, napríklad \"laptop\" alebo \"claude-desktop\".",
-        "expiryLabel": "Vyprší",
-        "expiryHint": "Voliteľne. Nechajte prázdne a token nikdy nevyprší, kým ho neodvoláte.",
-        "createButton": "Vytvoriť token",
-        "creatingButton": "Vytvára sa…",
-        "cancelButton": "Zrušiť",
-        "tokenSection": {
-          "title": "Váš token",
-          "hint": "Skopírujte ho teraz. Neobjevuje sa znova a stratený token je možné len nahradiť.",
-          "copyButton": "Kopírovať",
-          "copiedButton": "Skopírované!",
-          "copyTitle": "Kopírovať token",
-          "copiedTitle": "Skopírované!"
-        },
-        "connectSection": {
-          "title": "Pripojit klienta",
-          "hint": "Vyberte klienta, ktorého drôtujete. Fragment už má tento token."
-        },
-        "bridgeSection": {
-          "title": "Alebo použite lokálny most",
-          "hint": "Pre klienta, ktorý hovorí len stdio, CLI ho premostí a provedie váš token."
-        },
-        "doneButton": "Hotovo",
-        "errors": {
-          "createFailed": "Nepodarilo sa vytvoriť token",
-          "copyFailed": "Kopírovanie zlyhalo, skopírujte token manuálne."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

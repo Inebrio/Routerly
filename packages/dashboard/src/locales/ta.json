@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "சுயவிவரம்",
       "notifications": "அறிவிப்புகள்",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "விருப்பங்கள்"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP நிலை சுமை தவறிவிட்டது",
-        "revokeFailed": "டோகனை மீளுளு செய்ய தவறிவிட்டது"
-      },
-      "revokeConfirm": "\"{{name}}\" MCP டோகனை மீளுளு செய்க? கிளையன்ட் உடனே வேலை நிறுத்த.",
-      "tokens": {
-        "heading": "MCP டோகன்கள்",
-        "newToken": "புதிய டோகன்",
-        "description": "ஒவ்வொரு டோகன் உங்கள் மாதிரி: இது நிக்க செய்கிறது என்று மீட்டபடுத்துங்கள் அனுமதிகளை. முழு மதிப்பு ஒருமுறை கூறப்பட்ட, பக்கத்தில் அதை உருவாக்குகிறது.",
-        "empty": "MCP டோகன்கள் இல்லை. MCP கிளையன்ட் இணைக்க ஒன்றை உருவாக்க.",
-        "created": "உருவாக்க",
-        "lastUsed": "கடைசியாக பயன்படுத்த",
-        "expires": "இறுதியாக வர",
-        "never": "ஒருபோதுமே",
-        "revokeTitle": "டோகனை மீளுளு செய்"
-      },
       "tools": {
         "heading": "கருவிகளை உங்கள் டோகன்கள் சிறிதாக்குவது",
         "empty": "உங்கள் பாத்திரம் MCP கருவி மறுக்கப்பட்ட. நிர்வாகியிடம் கேட்கவும் அனுமதிகளை தேவை.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "stdio, CLI பாலம் அந்த மற்றும் டோகன் மூலம். சேவை நேரடியாக பயன்படுத்த? அமைপு",
         "stdioInstructionsAnd": "மற்றும்",
         "stdioInstructionsPost": "நিজ."
-      },
-      "newToken": {
-        "backToMcp": "MCP திரும்ப",
-        "title": "புதிய MCP டோகன்",
-        "subtitle": "டோகன் உங்கள் மாதிரி: இது மீட்ட செய்கிறது சரியாக கருவிகளை உங்கள் பாத்திரம் அনுமதிகளை.",
-        "nameLabel": "பெயர்",
-        "namePlaceholder": "laptop",
-        "nameHint": "இந்த டோகன் பயன்படுத்த நேர்த்தான், எடுத்துக்காட்ட \"laptop\" அல்லது \"claude-desktop\".",
-        "expiryLabel": "இறுதியாக வர",
-        "expiryHint": "விரும்பத்தகாய. எம்ப இதை எம்ப மூலம் மீளுளு வரை ஒருபோதுமே வாழ்.",
-        "createButton": "டோகன் உருவாக்க",
-        "creatingButton": "உருவாக்க…",
-        "cancelButton": "ரத்து செய்",
-        "tokenSection": {
-          "title": "உங்கள் டோகன்",
-          "hint": "அதை நகலெடு இப்போது. இது மீண்டும் கூறப்பட்ட வேண்டும் இல்லை, மற்றும் இழந்து டோகன் மாற்றம் செய்ய முடியும்.",
-          "copyButton": "நகலெடு",
-          "copiedButton": "நகலெடு!",
-          "copyTitle": "டோகன் நகலெடு",
-          "copiedTitle": "நகலெடு!"
-        },
-        "connectSection": {
-          "title": "கிளையன்ட் இணைக்கவும்",
-          "hint": "கிளையன்ட் நீங்கள் கம்பி மேலே தேர்ந்தெடு. பகுதி ஏற்கனவே இந்த டோகன் கொண்ட."
-        },
-        "bridgeSection": {
-          "title": "அல்லது உபயோக பிற்பட்ட பாலம்",
-          "hint": "கிளையன்ட் என்று stdio மாத்திரம் பேசுகிறது, CLI பாலம் அந்த மற்றும் டோகன் மூலம்."
-        },
-        "doneButton": "முடிந்த",
-        "errors": {
-          "createFailed": "டோகன் உருவாக்க தவறிவிட்டது",
-          "copyFailed": "நகலெடு தவறிவிட்டது, தேர்ந்தெடு மற்றும் நகலெடு டோகன் மாதிரியாக."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

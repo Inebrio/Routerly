@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "ప్రొఫైల్",
       "notifications": "నోటిఫికేషన్‌లు",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "ఆదరణలు"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP ఉపరితలం లోడ్ చేయడం విఫలమైంది",
-        "revokeFailed": "టోకెన్ ను రిభోక్ చేయడం విఫలమైంది"
-      },
-      "revokeConfirm": "MCP టోకెన్ \"{{name}}\" రిభోక్ చేయండి? ఆ ఉపయోగించిన క్లయింట్‌లు తక్షణం చేయడం నిలిపివేస్తాయి.",
-      "tokens": {
-        "heading": "MCP టోకెన్‌లు",
-        "newToken": "నవీన టోకెన్",
-        "description": "ప్రతిదీ నిజానికి మీ నుండి: ఇది చేయిన నిర్దిష్ట సాధనాలను వెల్లడిస్తుంది మీ పాత్ర అనుమతిస్తుంది. సંపూర్ణ విలువ ఒక్కసారి, దానిని సృష్టించిన పేజీలో చూపబడుతుంది.",
-        "empty": "MCP టోకెన్‌లు లేవు. MCP క్లయింట్‌ను కనెక్ట్ చేయడానికి ఒకటి సృష్టించండి.",
-        "created": "సృష్టించారు",
-        "lastUsed": "చివరిసారి ఉపయోగించారు",
-        "expires": "గడువు ముగుస్తుంది",
-        "never": "ఎప్పుడూ లేదు",
-        "revokeTitle": "టోకెన్ రిభోక్ చేయండి"
-      },
       "tools": {
         "heading": "మీ టోకెన్‌లు ఎక్స్‌పోజ్ చేసిన సాధనాలు",
         "empty": "మీ పాత్ర MCP సాధనం ఇవ్వదు. మీకు అవసరమైన అనుమతుల కోసం అడ్మినిస్ట్రేటర్‌ను అడగండి.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "stdio ఫలితంగా, CLI ఆ బ్రిడ్జ్ చేస్తుంది మరియు మీ టోకెన్‌ను ఆ దిశలో పంపుతుంది. సంస్థాను నేరుగా ఉపయోగిస్తున్నారా? సెట్ చేయండి",
         "stdioInstructionsAnd": "మరియు",
         "stdioInstructionsPost": "మీరు."
-      },
-      "newToken": {
-        "backToMcp": "MCP కు వెనుకకు",
-        "title": "నవీన MCP టోకెన్",
-        "subtitle": "టోకెన్ మీ నుండి చేయిన చర్య: ఇది చేయిన నిర్దిష్ట సాధనాలను వెల్లడిస్తుంది మీ పాత్ర అనుమతిస్తుంది.",
-        "nameLabel": "నామం",
-        "namePlaceholder": "laptop",
-        "nameHint": "ఇది టోకెన్ ఎక్కడ ఉపయోగించబడుతుందో, ఉదాహరణకు \"laptop\" లేదా \"claude-desktop\".",
-        "expiryLabel": "గడువు",
-        "expiryHint": "ఐచ్ఛికం. దీన్ని ఖాళీ వదిలివేయండి మరియు టోకెన్ ఎప్పుడూ గడువు ముగియదు, మీరు దానిని రిభోక్ చేసే వరకు.",
-        "createButton": "టోకెన్ సృష్టించండి",
-        "creatingButton": "సృష్టిస్తోంది…",
-        "cancelButton": "రద్దు చేయండి",
-        "tokenSection": {
-          "title": "మీ టోకెన్",
-          "hint": "ఈ సమయంలో కాపీ చేయండి. ఇది పున: చూపబడదు, మరియు కోల్పోయిన టోకెన్ భర్తీ చేయవచ్చు.",
-          "copyButton": "కాపీ చేయండి",
-          "copiedButton": "కాపీ చేసారు!",
-          "copyTitle": "టోకెన్ కాపీ చేయండి",
-          "copiedTitle": "కాపీ చేసారు!"
-        },
-        "connectSection": {
-          "title": "క్లయింట్‌ను కనెక్ట్ చేయండి",
-          "hint": "మీరు వైర్ చేయిన క్లయింట్‌ను ఎంచుకోండి. స్నిప్ పటిష్టంగా ఈ టోకెన్‌ను కలిగి ఉంది."
-        },
-        "bridgeSection": {
-          "title": "లేదా స్థానిక సేతువను ఉపయోగించండి",
-          "hint": "stdio మాత్రమే చెప్పిన క్లయింట్ కోసం, CLI దానిని బ్రిడ్జ్ చేస్తుంది మరియు మీ టోకెన్‌ను ఆ దిశలో పంపుతుంది."
-        },
-        "doneButton": "సంపూర్ణం",
-        "errors": {
-          "createFailed": "టోకెన్‌ను సృష్టించడం విఫలమైంది",
-          "copyFailed": "కాపీ విఫలమైంది, టోకెన్‌ను నిర్వహణ మరియు కాపీ చేయండి."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

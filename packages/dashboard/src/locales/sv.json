@@ -469,8 +469,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Aviseringar",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Inställningar"
     },
     "notifications": {
@@ -584,22 +582,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Misslyckades att ladda MCP-ytan",
-        "revokeFailed": "Misslyckades att återkalla denna token"
-      },
-      "revokeConfirm": "Återkalla MCP-token \"{{name}}\"? Klienter som använder den upphör att fungera omedelbart.",
-      "tokens": {
-        "heading": "MCP-tokens",
-        "newToken": "Ny token",
-        "description": "Varje token fungerar som dig: den exponerar exakt de verktyg som din roll tillåter. Det fullständiga värdet visas en gång på sidan som skapar det.",
-        "empty": "Inga MCP-tokens ännu. Skapa en för att ansluta en MCP-klient.",
-        "created": "Skapad",
-        "lastUsed": "Senast använd",
-        "expires": "Upphör",
-        "never": "Aldrig",
-        "revokeTitle": "Återkalla token"
-      },
       "tools": {
         "heading": "Verktyg som dina tokens exponerar",
         "empty": "Din roll ger ingen MCP-verktyg. Fråga en administratör om de behörigheter du behöver.",
@@ -621,88 +603,6 @@
         "stdioInstructionsPre": "Över stdio binder CLI den och överför din token. Kör tjänsten direkt istället? Ställ in",
         "stdioInstructionsAnd": "och",
         "stdioInstructionsPost": "själv."
-      },
-      "newToken": {
-        "backToMcp": "Tillbaka till MCP",
-        "title": "Ny MCP-token",
-        "subtitle": "Denna token fungerar som dig: den exponerar exakt de verktyg som din roll tillåter.",
-        "nameLabel": "Namn",
-        "namePlaceholder": "bärbar",
-        "nameHint": "Där denna token används, till exempel \"bärbar\" eller \"claude-desktop\".",
-        "expiryLabel": "Upphör den",
-        "expiryHint": "Valfritt. Lämna det tomt så upphör denna token aldrig, tills du återkallar den.",
-        "createButton": "Skapa token",
-        "creatingButton": "Skapar…",
-        "cancelButton": "Avbryt",
-        "tokenSection": {
-          "title": "Din token",
-          "hint": "Kopiera den nu. Den visas inte igen, och en förlorad token kan bara ersättas.",
-          "copyButton": "Kopiera",
-          "copiedButton": "Kopierad!",
-          "copyTitle": "Kopiera token",
-          "copiedTitle": "Kopierad!"
-        },
-        "connectSection": {
-          "title": "Anslut en klient",
-          "hint": "Välj klienten du kopplar upp. Snippeten bär redan denna token."
-        },
-        "bridgeSection": {
-          "title": "Eller använd den lokala bron",
-          "hint": "För en klient som bara talar stdio binder CLI den och överför din token."
-        },
-        "doneButton": "Färdig",
-        "errors": {
-          "createFailed": "Misslyckades att skapa denna token",
-          "copyFailed": "Kopieringen misslyckades, välj och kopiera denna token manuellt."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {

@@ -812,45 +812,28 @@ export function routerUsesModel(router: RouterConfig, modelId: string): boolean 
 }
 
 /**
- * A named MCP token owned by a user. Unlike RouterToken (plaintext on disk,
- * because the proxy must compare it against an incoming Authorization header of
- * unknown router), an MCP token identifies a single user, so it is stored as a
- * SHA-256 hash and the raw value is shown once, at creation.
+ * A personal access token owned by a user: the one credential for automations
+ * and MCP clients. Only the SHA-256 hash is stored; the raw value is shown once,
+ * at creation. `audience` says which surface accepts it (`mcp` = the /mcp
+ * endpoint, `api` = the management API and CLI); the raw value's prefix
+ * (`sk-rt-mcp-` / `sk-rt-api-`) carries the same fact.
  */
-export interface McpToken {
+export interface AccessToken {
   id: string;
-  /** User-chosen label, unique per user. */
+  /** User-chosen label, unique per user. Shown in the audit for every use. */
   name: string;
+  audience: 'mcp' | 'api';
   /** SHA-256 hash of the raw token. */
   tokenHash: string;
   /** First 14 characters of the raw token, for display. */
   tokenSnippet: string;
   createdAt: string; // ISO 8601
-  /** ISO 8601 timestamp of last use on the MCP surface. */
+  /** ISO 8601 timestamp of last use. */
   lastUsedAt?: string;
-  /** ISO 8601 expiry timestamp; absent means never expires. */
+  /** ISO 8601 expiry; mandatory for `api`, absent on an `mcp` token means never expires. */
   expiresAt?: string;
-}
-
-/**
- * Personal management-API token (`sk-rt-api-…`) for automations. Only the
- * SHA-256 hash is stored; the raw value is shown once. Unlike MCP tokens the
- * expiry is mandatory and the token carries a permission scope, intersected at
- * use time with the owner's current role permissions.
- */
-export interface ApiToken {
-  id: string;
-  /** User-chosen label, unique per user. */
-  name: string;
-  tokenHash: string;
-  /** First 14 characters of the raw token, for display. */
-  tokenSnippet: string;
-  createdAt: string; // ISO 8601
-  lastUsedAt?: string;
-  /** ISO 8601 expiry; mandatory. */
-  expiresAt: string;
-  /** Permissions the token may exercise (subset of its creator's at creation). */
-  permissions: Permission[];
+  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds. */
+  permissions?: Permission[];
 }
 
 export interface UserConfig {
@@ -860,10 +843,8 @@ export interface UserConfig {
   passwordHash: string;
   roleId: string;
   routerIds: string[];
-  /** MCP tokens minted by this user. Each grants exactly this user's permissions. */
-  mcpTokens?: McpToken[];
-  /** Management-API tokens minted by this user, scoped to a subset of this user's permissions. */
-  apiTokens?: ApiToken[];
+  /** Personal access tokens minted by this user (MCP and management API). */
+  accessTokens?: AccessToken[];
   /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
   refreshTokenHash?: string;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */

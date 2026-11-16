@@ -253,46 +253,11 @@ routerly auth login [options]
 | `--email <email>` | Your dashboard email address |
 | `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
-| `--token <token>` | Log in with a management API token (`sk-rt-api-…`) instead of email and password. The account expires with the token and has no refresh token |
+| `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
 If the email is already saved, you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
-
-### `routerly auth api-token`
-
-Long-lived, scoped tokens for automations. They are yours only; no permission beyond being logged in is needed to manage them. Same tokens as the dashboard's [Profile: API tokens tab](../dashboard/profile.md#api-tokens-tab).
-
-```
-routerly auth api-token list [--json]
-routerly auth api-token create <name> --permissions <list> [--days <n>] [--json]
-routerly auth api-token revoke <token-id>
-```
-
-| Option (`create`) | Description |
-|--------|-------------|
-| `--permissions <list>` | Required. Comma-separated permissions, a subset of yours (e.g. `model:read,router:read`) |
-| `--days <n>` | Validity in days, 1-365 (default 90) |
-| `--json` | Output the created token as raw JSON |
-
-```bash
-routerly auth api-token create ci --permissions model:read,router:read --days 30
-```
-```
-✓ API token "ci" created.
-
-Token (save it now, it is shown only once):
-sk-rt-api-8f3c1d...
-  ID:      2f1c0b8a-...
-  Expires: 09/12/2026, 11:00:00
-```
-
-The raw value is returned once; Routerly stores only its SHA-256 hash. Use it on another machine with `routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer token to the management API. The token cannot create tokens or change credentials.
-
-**Error cases:**
-- `--days` outside 1-365: `Error: --days must be an integer between 1 and 365.` (checked before the API call)
-- A permission you do not hold: `Error: …` from the service (403)
-- `revoke` with an unknown id: `API token "<id>" not found.`
 
 ### `routerly auth refresh [alias]`
 
@@ -2844,7 +2809,7 @@ Claude Desktop: connects over MCP only
 }
 
 Docs: https://doc.routerly.ai/next/integrations/clients/claude-desktop
-Create the token with `routerly mcp token create claude-desktop`.
+Create the token with `routerly token create claude-desktop --for mcp`.
 ```
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
@@ -2924,6 +2889,56 @@ Exit code `1`. Cline has no standalone CLI binary. Clients without a
 Exit code: `0` on success, `1` on error (all subcommands).
 
 ---
+
+## `routerly token`
+
+Your personal access tokens: the credential for automations, the CLI and MCP
+clients, so nobody keeps a password on a machine. A token acts as you, limited
+to a scope, and every use is recorded in the audit log under its name. They are
+yours only; no permission beyond being logged in is needed. Same tokens as the
+dashboard's [Profile: Access tokens tab](../dashboard/profile.md#tokens-tab).
+
+```
+routerly token list [--for <api|mcp>] [--all] [--json]
+routerly token create <name> [--for <api|mcp>] [--scope <list|read-only|full>] [--days <n> | --expires <date>] [--json]
+routerly token revoke <token-id>
+```
+
+| Option | Description |
+|--------|-------------|
+| `--for <audience>` | `api` (management API and CLI, default) or `mcp` (the `/mcp` endpoint) |
+| `--all` | `list`: show tokens of both uses |
+| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions) |
+| `--days <n>` | `create`: validity in days. `api`: 1-365, default 90; `mcp`: optional |
+| `--expires <date>` | `create`: expiry date instead of `--days`, e.g. `2027-01-01` |
+| `--json` | Output raw JSON |
+
+```bash
+routerly token create ci --scope read-only --days 30
+```
+```
+✓ API token "ci" created.
+
+Token (save it now, it is shown only once):
+sk-rt-api-8f3c1d...
+  ID:      2f1c0b8a-...
+  Expires: 12/9/2026, 11:00:00 AM
+```
+
+`list` shows ID, name, use, scope, created, last used and expiry; a token
+expiring within 7 days is marked `(expires in Nd)` and an expired one
+`(expired)`. The raw value is returned once; Routerly stores only its SHA-256
+hash. Use an `api` token on another machine with
+`routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer
+token to the management API; it cannot create tokens or change credentials.
+
+**Error cases (checked before the API call):**
+- `--days` out of range: `Error: --days must be an integer between 1 and 365.`
+- `--days` together with `--expires`: `Error: Use either --days or --expires, not both.`
+- `--expires` not a date: `Error: --expires must be a valid date, e.g. 2027-01-01.`
+- `api` without `--scope`: `Error: --scope is required for an api token: a permission list, or read-only | full.`
+- A permission you do not hold, or a duplicate name: `Error: …` from the service (403, 409)
+- `revoke` with an unknown id: `Token "<id>" not found.`
 
 ## `routerly mcp`
 
@@ -3049,75 +3064,11 @@ Diagnostics print to stderr only; stdout is reserved for the MCP protocol
 stream. The process stays attached until the client disconnects; the CLI
 propagates the child process's exit code.
 
-### `routerly mcp token`
+### `routerly mcp token` (deprecated)
 
-Manage your personal MCP tokens. Same tokens as the dashboard's
-[Profile: MCP tab](../dashboard/profile.md#mcp-tab); they are yours only, no
-permission beyond being logged in is required.
-
-#### `routerly mcp token list`
-
-```
-routerly mcp token list [--json]
-```
-
-```bash
-routerly mcp token list
-```
-```
-┌──────────────────────────────────────┬─────────────┬─────────────────┬──────────────────┬──────────────────┬────────────┐
-│ ID                                   │ Name        │ Snippet         │ Created          │ Last used        │ Expires    │
-├──────────────────────────────────────┼─────────────┼─────────────────┼──────────────────┼──────────────────┼────────────┤
-│ 2f1c0b8a-...                         │ laptop      │ sk-rt-mcp-8f3c…  │ 01/07/2026 09:12 │ 31/07/2026 18:40 │ —          │
-└──────────────────────────────────────┴─────────────┴─────────────────┴──────────────────┴──────────────────┴────────────┘
-```
-
-Only the snippet is stored in clear, so this command can never print a usable
-token. With no tokens yet: `No MCP tokens yet. Create one: routerly mcp token create <name>`.
-
-#### `routerly mcp token create`
-
-```
-routerly mcp token create <name> [--expires <date>] [--json]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--expires <date>` | Expiry date, e.g. `2027-01-01`. Omit for a token that never expires |
-| `--json` | Output the created token as raw JSON |
-
-```bash
-routerly mcp token create laptop
-```
-```
-✓ MCP token "laptop" created.
-
-Token (save it now, it is shown only once):
-sk-rt-mcp-8f3c1d...
-  ID:      2f1c0b8a-...
-```
-
-The raw value is returned exactly once, here. Routerly stores only its
-SHA-256 hash.
-
-**Error cases:**
-- `--expires` is not a parseable date: `Error: --expires must be a valid date, e.g. 2027-01-01.` (checked before the API call)
-- The name is already used by one of your tokens: `Error: An MCP token named "<name>" already exists`
-
-#### `routerly mcp token remove`
-
-```
-routerly mcp token remove <token-id>
-```
-
-```bash
-routerly mcp token remove 2f1c0b8a-...
-```
-```
-✓ MCP token revoked. Clients using it stop working immediately.
-```
-
-Unknown id: `MCP token "<id>" not found.`
+Alias of [`routerly token`](#routerly-token) fixed to `--for mcp`, with
+`remove` as another name for `revoke`. It prints `Deprecated: use "routerly token"
+(add --for mcp).` on stderr and will be removed in a later release.
 
 Exit code: `0` on success, `1` on error (all subcommands).
 
