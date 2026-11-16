@@ -1705,6 +1705,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       callConfig?: CallConfig | null;
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
+      moderationFallback?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
@@ -1742,6 +1743,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       compactorUpdate = parsed.data;
     }
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
+    if (req.body.moderationFallback !== undefined && typeof req.body.moderationFallback !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid moderationFallback', fields: [{ path: 'moderationFallback', message: 'expected a boolean' }] });
+    }
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
@@ -1915,6 +1919,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         timeoutMs: req.body.timeoutMs ?? existing.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS,
         // Absent = leave as is; the flag gates prompt/answer capture in traces.
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
+        ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,
@@ -3288,7 +3293,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // Guardrail blocks aren't model errors — exclude them from health entirely (#77).
       const recent = mine.filter(r => new Date(r.timestamp).getTime() >= fiveMinAgo && r.outcome !== 'blocked');
       const total = recent.length;
-      const errors = recent.filter(r => r.outcome !== 'success').length;
+      // A moderation refusal is not a model fault (ROUT-630), same rule as the health policy.
+      const errors = recent.filter(r => r.outcome !== 'success' && !r.moderationRefusal).length;
       const errorRate = total > 0 ? errors / total : 0;
 
       const requestsLastHour = mine.filter(r => new Date(r.timestamp).getTime() >= oneHourAgo).length;

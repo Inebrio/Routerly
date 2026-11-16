@@ -260,6 +260,17 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ traceContent: true })));
   });
 
+  it('saves the moderation fallback toggle and pre-fills it from the router', async () => {
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByRole('switch', { name: /Switch model on moderation refusal/i }); // shared Toggle
+    expect((checkbox as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(checkbox);
+    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
+  });
+
   it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
     mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'trace:capture' } as never);
     renderTab();

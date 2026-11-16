@@ -477,6 +477,7 @@ export const updateRouter = (id: string, data: {
   compactor?: CompactorConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
+  moderationFallback?: boolean;
   callConfig?: CallConfig;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
