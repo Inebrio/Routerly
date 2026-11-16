@@ -19,7 +19,31 @@ If a secret was committed: revoke it first, then rewrite history. Rewriting alon
 
 ## Forks and old clones
 
-After the history rewrite that followed issue #140, any fork or clone created before it still holds the old history. Public forks of `Inebrio/Routerly` (16 at the time of writing, list with `gh api repos/Inebrio/Routerly/forks --paginate --jq '.[].full_name'`) cannot be edited by the maintainers. Decision: the exposed credential was revoked, so the old history carries no live secret and no action is taken on third-party forks; the maintainer's own clones are re-cloned from the rewritten history. Re-check the fork list when a new secret incident happens.
+After the history rewrite that followed issue #140, any fork or clone created before it still holds the old history. Forks cannot be edited by the maintainers. Decision: the exposed credential was revoked, so the old history carries no live secret; no action is taken on third-party forks. Re-check the list when a new secret incident happens (`gh api repos/Inebrio/Routerly/forks --paginate --jq '.[].full_name'`).
+
+Public forks known on 2026-11-16 (17):
+
+| Fork | Created | Decision |
+|---|---|---|
+| `erratas/Routerly` | 2026-11-06 | No action: third-party, cannot be edited; credential revoked |
+| `xiaoajinid-bot/Routerly` | 2026-10-25 | No action: third-party, cannot be edited; credential revoked |
+| `skpassegna/Routerly` | 2026-10-05 | No action: third-party, cannot be edited; credential revoked |
+| `cybergamerknight/Routerlyv2` | 2026-09-13 | No action: third-party, cannot be edited; credential revoked |
+| `paperwave/Routerly` | 2026-09-10 | No action: third-party, cannot be edited; credential revoked |
+| `umairbari/Routerly` | 2026-09-06 | No action: third-party, cannot be edited; credential revoked |
+| `benjackr/Routerly` | 2026-07-20 | No action: third-party, cannot be edited; credential revoked |
+| `droid-mohit/Routerly` | 2026-07-15 | No action: third-party, cannot be edited; credential revoked |
+| `Tenujir/Routerly` | 2026-07-11 | No action: third-party, cannot be edited; credential revoked |
+| `AmSach/Routerly` | 2026-06-28 | No action: third-party, cannot be edited; credential revoked |
+| `homgorn/Routerly-LLM-gateway` | 2026-06-07 | No action: third-party, cannot be edited; credential revoked |
+| `aman02deep/Routerly` | 2026-05-31 | No action: third-party, cannot be edited; credential revoked |
+| `ByartMyars/Routerly` | 2026-05-08 | No action: third-party, cannot be edited; credential revoked |
+| `lguddeti/Routerly` | 2026-04-04 | No action: third-party, cannot be edited; credential revoked |
+| `Beau-Button-LLC/Routerly` | 2026-03-28 | No action: third-party, cannot be edited; credential revoked |
+| `DavidAlphaFox/Routerly` | 2026-03-25 | No action: third-party, cannot be edited; credential revoked |
+| `calsaviour/Routerly` | 2026-03-24 | No action: third-party, cannot be edited; credential revoked |
+
+Maintainer clones (dev machines, build and test boxes, CI caches) are not forks: each one is re-cloned from the rewritten history, never merged or force-pushed back, so the old commits cannot return to the repository.
 
 ## Gitleaks version
 
