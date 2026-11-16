@@ -192,7 +192,7 @@ const CATALOG_FIELDS: readonly CatalogField[] = [
 ];
 
 /**
- * A field that goes from pinned to unpinned takes the catalog value right away (not at the next sync),
+ * A field that goes from pinned to unpinned takes the catalog value (or is removed if the catalog lacks it) right away (not at the next sync),
  * unless the same request sets it explicitly. Mutates `instance`.
  */
 function applyCatalogReset(
@@ -205,10 +205,16 @@ function applyCatalogReset(
   if (!defaults) return;
   for (const f of CATALOG_FIELDS) {
     if (existing.fieldOverrides?.[f] !== true || overrides?.[f] === true) continue;
-    if (defaults[f] === undefined || body[f] !== undefined) continue;
-    if (f === 'contextWindow') instance.contextWindow = defaults[f]!;
-    else if (f === 'capabilities') instance.capabilities = defaults[f]!;
-    else instance.cost = { ...instance.cost, [f]: defaults[f] };
+    if (body[f] !== undefined) continue;
+    // Same rule as the sync: a field the catalog does not carry is removed (contextWindow: 0 = unknown).
+    if (f === 'contextWindow') instance.contextWindow = defaults[f] ?? 0;
+    else if (f === 'capabilities') { if (defaults[f] === undefined) delete instance.capabilities; else instance.capabilities = defaults[f]; }
+    else {
+      const cost = { ...instance.cost };
+      if (defaults[f] === undefined) delete (cost as Record<string, unknown>)[f];
+      else (cost as Record<string, unknown>)[f] = defaults[f];
+      instance.cost = cost;
+    }
   }
 }
 
