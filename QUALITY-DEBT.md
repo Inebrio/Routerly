@@ -55,3 +55,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
+
+## Added by ROUT-491 (upstream model name, 16/11/2026)
+- Upstream model name derivation — `upstreamModelName` (`provider/compat/normalize.ts`) now serves the chat normalizer and the passthrough body rewrite; `provider/openai.ts` and `oauthForward.ts` keep their own variants (oauthForward has its own semantics: anthropic namespace, full id as fallback). Unify after checking each with its test. Status: open.

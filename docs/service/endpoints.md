@@ -160,6 +160,8 @@ Content-Type: application/json
 
 Routerly finds the configured model matching `text-embedding-3-small`, injects the upstream API key, and forwards the request to `https://api.openai.com/v1/embeddings`. The response is streamed back as-is.
 
+The `model` field accepts either the provider's bare name (as above) or the registered Routerly id (e.g. `vendor/text-embedding-3-small`): the id is replaced with the upstream model name before forwarding, as on the chat lane.
+
 ### Error codes
 
 | Code | Cause |

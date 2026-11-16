@@ -268,6 +268,23 @@ describe('passthroughHandler', () => {
     expect(JSON.parse(init.body as string)).toEqual({ model: 'nomic-embed-text', input: 'ciao' })
   })
 
+  it('strips the vendor prefix when the registered id has no upstreamModelId', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', mockFetch)
+    mockModels([{ ...openaiModel, id: 'em/nomic-embed-text' }])
+    const app = await buildApp({ ...testRouter, models: [{ modelId: 'em/nomic-embed-text' }] })
+    await app.inject({
+      method: 'POST',
+      url: '/v1/embeddings',
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify({ model: 'em/nomic-embed-text', input: 'ciao' }),
+    })
+    await app.close()
+    vi.unstubAllGlobals()
+    const [, init] = mockFetch.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(init.body as string).model).toBe('nomic-embed-text')
+  })
+
   it('proxies unhandled /v1/embeddings to upstream and returns response', async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ object: 'list', data: [] }), {

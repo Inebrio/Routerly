@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { ModelConfig, RouterConfig } from '@routerly/shared';
 import { requestTypeFromPath } from '@routerly/shared';
+import { upstreamModelName } from '../provider/compat/normalize.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { resolveRouterByToken, extractRouterToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
@@ -59,8 +60,9 @@ export function pickUpstreamModel(
  */
 export function withUpstreamModelName(body: IncomingBody, model: ModelConfig): IncomingBody {
   if (!body || Buffer.isBuffer(body) || typeof body !== 'object') return body;
-  if (body.model !== model.id || !model.upstreamModelId) return body;
-  return { ...body, model: model.upstreamModelId };
+  if (body.model !== model.id) return body;
+  const name = upstreamModelName(model);
+  return name === model.id ? body : { ...body, model: name };
 }
 
 /**

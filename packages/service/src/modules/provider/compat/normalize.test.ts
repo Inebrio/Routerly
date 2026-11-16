@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
-import { normalizeRequest, normalizeForModel, sanitizeSchema } from './normalize.js';
+import { normalizeRequest, normalizeForModel, sanitizeSchema, upstreamModelName } from './normalize.js';
 import { getProviderDescriptor } from '../descriptor.js';
 import { getProviderAdapter } from '../registry.js';
 
@@ -197,3 +197,12 @@ describe('Anthropic lane continuation (ROUT-704)', () => {
     expect(out).not.toHaveProperty('thinking');
   });
 });
+
+describe('upstreamModelName', () => {
+  const m = (o: object) => ({ id: 'v/name', provider: 'custom', ...o }) as ModelConfig
+  it('prefers upstreamModelId, else strips the vendor prefix, else the id', () => {
+    expect(upstreamModelName(m({ upstreamModelId: 'real' }))).toBe('real')
+    expect(upstreamModelName(m({}))).toBe('name')
+    expect(upstreamModelName(m({ id: 'plain' }))).toBe('plain')
+  })
+})
