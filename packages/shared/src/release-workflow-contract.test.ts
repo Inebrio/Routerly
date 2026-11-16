@@ -108,6 +108,16 @@ describe('RC-5 — release.yml workflow contract', () => {
     expect('gate').not.toBe('release')
   })
 
+  it('A14 — a promotion first requires the GitHub Release of the existing tag (no bare hand-pushed tag)', () => {
+    const steps = loadWorkflow().jobs.release?.steps ?? []
+    const guard = steps.findIndex((s) => s.name === 'Require the published release (addChannel)')
+    const promote = steps.findIndex((s) => s.name === 'Promote existing release')
+    expect(guard, 'guard step').toBeGreaterThan(-1)
+    expect(steps[guard]!.if).toBe("steps.decide.outputs.action == 'addChannel'")
+    expect(steps[guard]!.run).toContain('gh release view "$GIT_TAG"')
+    expect(guard).toBeLessThan(promote)
+  })
+
   it('A8 — jobs.release.outputs keys are exactly released, action, version, git_tag, channel, docker_channel_tag', () => {
     const doc = loadWorkflow()
     const outputs = doc.jobs.release?.outputs

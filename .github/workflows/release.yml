@@ -88,6 +88,20 @@ jobs:
           gh release create "$GIT_TAG" --target "$GITHUB_SHA" --title "$GIT_TAG" --notes-file release-notes.md "${FLAGS[@]}" \
             "routerly-${VERSION}.tar.gz" scripts/install.sh scripts/install.ps1 scripts/install.mjs
 
+      # A promotion needs the GitHub Release the first publish created. A bare
+      # tag pushed by hand (or by an external tool) has none: stop here with the
+      # fix instead of failing later in `gh release edit` or the docker re-tag.
+      - name: Require the published release (addChannel)
+        if: steps.decide.outputs.action == 'addChannel'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_TAG: ${{ steps.decide.outputs.git_tag }}
+        run: |
+          gh release view "$GIT_TAG" > /dev/null 2>&1 || {
+            echo "::error::Tag $GIT_TAG exists but has no GitHub Release: it was pushed outside release.yml. Delete the tag (git push origin :refs/tags/$GIT_TAG) and dispatch again to publish it."
+            exit 1
+          }
+
       # Promotion: the release already exists; only its flags change.
       # --latest is rejected (HTTP 422) on a prerelease, so only main does it.
       - name: Promote existing release

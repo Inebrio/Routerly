@@ -188,7 +188,7 @@ release from via the ref picker:
 
 - Actions tab → **Release Pipeline** → **Run workflow** → pick the branch
   (`main`, `next` or `develop`) in the branch dropdown → **Run workflow**.
-- Or from the CLI: `gh workflow run release.yml --ref <branch>`.
+- Or from the CLI: `gh workflow run release.yml --ref <branch> -f version=X.Y.Z`.
 
 The workflow has one required input, `version` (`X.Y.Z`), typed by the
 maintainer:
@@ -206,6 +206,16 @@ script then chooses the action from git alone:
   fails (typo guard).
 - tag `vX.Y.Z` exists: **promotion** (`addChannel`). The tag must be an
   ancestor of the branch.
+  The run also requires the GitHub Release of that tag and stops before
+  touching anything if it is missing.
+
+**Only `release.yml` creates `vX.Y.Z` tags.** Never push a version tag by
+hand or from another tool (for example a "ship" step of an automation that
+fast-forwards `main` and tags it): a bare tag turns the next dispatch into a
+promotion of a release that does not exist, and the run refuses it with
+`Tag vX.Y.Z exists but has no GitHub Release`. The fix is to delete the bare
+tag and dispatch again. Automations that close a release cycle merge the
+branches and then dispatch `release.yml` with the version; they do not tag.
 
 ## What runs automatically
 
