@@ -278,6 +278,14 @@ describe('syncModelsFromCatalog', () => {
       expect(written().capabilities).toEqual({ tools: true, streaming: true });
     });
 
+    it('imports every capability the catalog declares (tools, streaming, audio) with the current names', async () => {
+      const m = makeModel();
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false } as any }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.6.1');
+      expect(written().capabilities).toEqual({ tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false });
+    });
+
     it('maps pricingTiers fields correctly', async () => {
       const m = makeModel();
       mockGet.mockResolvedValue(openaiCatalog([{
