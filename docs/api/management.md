@@ -181,7 +181,7 @@ POST /api/models
   "inputPerMillion": 0.25,
   "outputPerMillion": 2.0,
   "contextWindow": 128000,
-  "capabilities": { "tools": true, "json": true },
+  "capabilities": { "tools": true, "json": true, "reasoningEffort": true },
   "fieldOverrides": { "inputPerMillion": true }
 }
 ```
@@ -454,6 +454,20 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 **Errors**: `400` `catalog_sync_disabled` · `404` connection not found · `403`
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
+
+### List the Upstream Models of a Connection
+
+```
+GET /api/connections/:id/models
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
+
+Calls `GET <endpoint>/models` on the connection's upstream with the connection's key (the key is never returned) and a 10 s timeout.
+
+**Response `200`:** `{ models: [{ id, ownedBy?, configured }], source: "upstream" }`; `configured` is true when a model with that upstream id is already registered on this connection.
+
+**Errors**: `404` `not_found` · `422` `connection_has_no_endpoint` · `502` `upstream_unreachable` | `upstream_unauthorized` | `upstream_invalid_response` (upstream failures are 502, never 401, which means "session expired" on this API) · `403`
 
 ### Delete Connection
 
@@ -1325,7 +1339,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
-| `exceptions` | array | Only on `kind: "passthrough"`. `{ match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
+| `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1341,7 +1355,7 @@ the fallback's forwarded-credential caveat.
 ### Passthrough exceptions (router field) {#passthrough-exceptions-router-field}
 
 `PUT /api/routers/:id` accepts `exceptions`, an ordered array of
-`{ match, targetModelId }`. A request with the router's token whose body
+`{ id?, match, targetModelId }`. A request with the router's token whose body
 `model` matches `match` is sent to `targetModelId` instead of following the
 model list. `match` is exact and case-sensitive; `*` stands for any sequence of
 characters. The first matching rule wins. Exceptions are never evaluated on
@@ -1355,6 +1369,7 @@ characters. The first matching rule wins. Exceptions are never evaluated on
 
 | Field | Type | Rules |
 |-------|------|-------|
+| `id` | string | Identity of the rule, assigned by the service when the rule is created (`exc_` + 10 hex) and never recomputed. Send it back to keep a rule's identity when reordering or editing; omit it for a new rule. A missing or repeated id gets a fresh one |
 | `match` | string | Trimmed, 1 to 200 characters |
 | `targetModelId` | string | One of the router's real `models[].modelId`, never the pass-through entry |
 
@@ -1372,12 +1387,16 @@ curl -X PUT http://localhost:3000/api/routers/<id> \
        "exceptions":[{"match":"gpt-4*","targetModelId":"openai/gpt-4o"}]}'
 ```
 
-**Errors** (`400`, body `{ "error": "..." }`; indexes are 0-based):
+**Errors** (management error contract `{ "error": "<code>", "message": "<text>", "fields": [{ "path", "message" }] }`; indexes in `path` are 0-based):
 
-- `Exceptions are only supported on passthrough routers`
-- `Exception #<i>: target "<id>" is not a model of this router`
-- `Exception #<i>: duplicate match "<m>"`
-- `Invalid exceptions` (with `details`) for a shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key.
+| Status | `error` | When | `fields[].path` |
+|--------|---------|------|-----------------|
+| `400` | `validation_failed` | Shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key | `exceptions[i].match`, ... |
+| `422` | `exceptions_not_supported` | Exceptions on a router that is not passthrough | `exceptions` |
+| `422` | `exception_target_not_in_router` | `targetModelId` is not one of the router's real models (the pass-through entry is rejected too) | `exceptions[i].targetModelId` |
+| `422` | `exception_duplicate_match` | Two rules with the same `match` | `exceptions[i].match` |
+
+The order of the array is the matching order: to reorder rules, send the same rules (with their `id`) in the new order. On startup, rules saved before ids existed receive one (the `routers.json` file is copied to `routers.json.bak-pre-exception-ids-<timestamp>` first).
 
 ### Call Configuration (router and profile field) {#call-configuration-router-and-profile-field}
 
@@ -2168,7 +2187,15 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `panel` | Which side of the call the entry belongs to: `request`/`response` for the client's own call, `router-request`/`router-response` for the calls Routerly made on its behalf. This is what keeps router overhead out of the request's own cost |
 | `details` | Event-specific metadata (see below) |
 | `at` | Epoch milliseconds |
-| `content` | Prompts and answers. Present **only** for routers with `traceContent: true` (see [Update Router](#update-router)); otherwise the field never exists, in the buffer or on disk |
+| `content` | Prompts and answers. Present **only** where capture is on (`traceContent: true` on the router, orchestrator or passthrough; on a routing profile it covers the routing/judge calls only) **and** the caller holds `trace:read`; otherwise the field is absent from the buffer, from disk and from every response. Viewing it is audited (`trace:content-view`) |
+
+### Captured text (debug capture)
+
+Capture is **off by default** on every system. Changing `traceContent` (routers via `PUT /api/routers/:id`, routing profiles via `PATCH /api/profiles/:id`) needs `trace:capture` on top of the usual write permission, only when the value actually changes; without it the call answers `403`. Reading the text needs `trace:read`: `GET /api/traces/:id`, `GET /api/usage/:id` and `GET /api/traces/stream` return the same entries without `content` to everyone else.
+
+With capture on, snapshots of the text are added phase by phase: `content:received` (as received), `content:preprocessed` (after PII / guardrails / optimizers), `content:to-provider`, `content:from-provider` (the answer as received from the provider, before post-processing), `content:postprocessed` and `content:returned`. For a non-streaming response the snapshot carries `content.body`; for a streamed one it carries `content.responseText`, collected while the chunks pass through and emitted when the stream ends or is cut (nothing is buffered, the client receives the chunks as before). `model:success` also keeps the raw `content.responseText` of the stream. Extra model calls (routing, guardrail, judge) carry their prompt as `content.messages` on `model:request` and their answer as `content.responseText` on `model:success`; a routing profile with `traceContent` lets only its routing calls' text through. Comparing two consecutive snapshots shows what a step changed. Captured text is kept `traceContentRetentionHours` (`PUT /api/settings`, default 24, needs `settings:write` and `trace:capture`) and then deleted automatically; with `0` the text is never written to the usage record (it only reaches live viewers on the trace stream), and lowering the value deletes older text at the next sweep, within a minute. On demand: `DELETE /api/traces/content[?routerId=&traceId=]` (needs `trace:capture`) answers `{ "removed": n }`. Enabling, disabling, viewing, deleting and the retention change are audited (`trace:capture-enable`, `trace:capture-disable`, `trace:content-view`, `trace:content-delete`, `trace:retention-update`).
+
+The Playground sends `x-routerly-capture: live`: the text reaches the viewer's live stream only and is never written to the usage record. Capture only observes: requests and responses on the wire are never changed.
 
 | Entry | When emitted | `details` shape |
 |-------|-------------|-----------------|
@@ -2351,7 +2378,7 @@ Requires a valid dashboard session (any role). Used by the dashboard's channel s
 
 **Response `200`:**
 ```json
-{ "channels": ["latest", "current", "next", "develop"], "versions": [] }
+{ "channels": ["latest", "current", "next", "stable", "develop"], "versions": [] }
 ```
 
 `channels` always includes the four channel names above, plus any non-semver GitHub tag found among the repository's releases. `versions` is currently always empty.

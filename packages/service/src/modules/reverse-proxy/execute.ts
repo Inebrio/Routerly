@@ -194,7 +194,7 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
 // pair only prevents re-emitting provider.degraded/provider.recovered every single call while the
 // store stays in the same state. Delete them once every provider.degraded/.recovered consumer
 // reads the resilience snapshot directly instead of these notification events.
-function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
+export function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
   const modelId = model.id;
   const provider = model.provider;
   const store = getResilienceStore();
@@ -383,6 +383,7 @@ export async function llmChat(
   const t0 = Date.now();
 
   const isRouting = callType === 'routing';
+  const isExtraCall = callType !== 'completion';
   const systemMsg = isRouting
     ? request.messages?.find((m: { role: string }) => m.role === 'system')
     : undefined;
@@ -392,6 +393,7 @@ export async function llmChat(
     message: 'model:request',
     details: {
       modelId: model.id,
+      ...(isExtraCall ? { callType } : {}),
       provider: model.provider,
       stream: false,
       messageCount: request.messages?.length ?? 0,
@@ -400,16 +402,23 @@ export async function llmChat(
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
     },
-    // Prompt text: dropped by publishTrace unless the router opted in.
-    ...(systemMsg != null
-      ? { content: { systemPrompt: (systemMsg as { role: string; content: string }).content } }
+    // Prompt text: dropped by publishTrace unless the router opted in. Extra calls
+    // (routing, guardrail, judge) carry their whole prompt; the main completion is
+    // covered by the content:* phase snapshots.
+    ...(systemMsg != null || isExtraCall
+      ? {
+          content: {
+            ...(systemMsg != null ? { systemPrompt: (systemMsg as { role: string; content: string }).content } : {}),
+            ...(isExtraCall && request.messages !== undefined ? { messages: request.messages } : {}),
+          },
+        }
       : {}),
   });
 
   try {
     const response = await adapter.chatCompletion(request, model, callOptions(ctx));
     const latencyMs = Date.now() - t0;
-    const responseText = isRouting
+    const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
       : undefined;
     const responseJSON = isRouting ? response : undefined;
@@ -434,6 +443,7 @@ export async function llmChat(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...(isExtraCall ? { callType } : {}),
         inputTokens,
         cachedInputTokens: cachedTokens,
         outputTokens,
@@ -750,6 +760,9 @@ export async function llmStream(
             inputPerMillion: model.cost.inputPerMillion,
             outputPerMillion: model.cost.outputPerMillion,
           },
+          // Streamed answer text: the only place a stream's answer is captured
+          // (nothing is buffered on the client path). Dropped by publishTrace unless opted in.
+          content: { responseText: contentAccum },
         });
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);

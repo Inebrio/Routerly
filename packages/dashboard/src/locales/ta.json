@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "அழி",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1427,7 +1434,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "ஒரு மாதிரி கோரை முதல் பதிலுக்கும் பைட் இந்த நேரம் இல் அனுப்பாமல், Routerly நிறுத்த அதை மற்றும் அடுத்த பொறுத்தம் முயற்சி. மொத்த பதிலுக்கும் நெடுக்கு நிலைநிறுத்த வேண்டும் இல்லை. 0 அமைப்பு வழங்குநர் தேவை வரை காத்திருக்க.",
         "traceContent": "தடம் உள்ளடக்கம்",
-        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை சேமிக்கப்பட்ட பயன்பாடு பதிவு மற்றும் பார்வை யாரும் பெற பற்றி.",
+        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை பயன்பாட்டுப் பதிவுடன் சேமிக்கப்படுகின்றன, trace:read அனுமதி உள்ள பயனர்கள் மட்டுமே பார்க்க முடியும்.",
         "capturePromptsAndAnswers": "தூண்டல் மற்றும் விளக்க பெற்",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1507,8 +1514,16 @@
         "errors": {
           "matchRequired": "ஒவ்வொரு விதிவிலக்குக்கும் ஒரு வடிவம் தேவை.",
           "duplicateMatch": "மீண்டும் வரும் பொருத்தம் \"{{match}}\".",
-          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல."
-        }
+          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2631,7 +2646,8 @@
           "latency": "विलंबता",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "स्थिति"
+          "status": "स्थिति",
+          "callConfig": "அழைப்பு கட்டமைப்பு"
         }
       },
       "pagination": {
@@ -3171,54 +3187,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "அழைப்பு கட்டமைப்பு",
+    "hint": "ஒவ்வொரு கோரிக்கையின் மதிப்பிடப்பட்ட சிக்கலுக்கு ஏற்ப முயற்சி, அதிகபட்ச வெளியீட்டு டோக்கன்கள், விரிவுத்தன்மை ஆகியவற்றை திசையாக்குபவர் அமைக்கட்டும். இயல்பாக அணைந்திருக்கும்: அணைந்திருந்தால் அப்ஸ்ட்ரீம் அழைப்பு மாற்றப்படாது.",
+    "fromProfileHint": "ஒதுக்கப்பட்ட வழித்தட சுயவிவரத்தின் கட்டமைப்பு காட்டப்படுகிறது. சுயவிவரப் பக்கத்தில் திருத்தவும்.",
+    "enable": "அழைப்பு கட்டமைப்பை இயக்கு",
+    "disabled": "அழைப்பு கட்டமைப்பு அணைந்துள்ளது. கோரிக்கைகள் கிளையன்ட் அனுப்பிய அளவுருக்களுடன் அனுப்பப்படும்.",
+    "fromProfile": "சுயவிவரத்திலிருந்து",
+    "tierColumn": "சிக்கல்தன்மை",
+    "unset": "அமைக்கப்படவில்லை",
+    "clientPolicy": "கிளையன்ட் மதிப்பை மாற்று:",
+    "mediumFromTokens": "நடுத்தரம் தொடக்கம் (உள்ளீட்டு டோக்கன்கள்)",
+    "highFromTokens": "உயர்வு தொடக்கம் (உள்ளீட்டு டோக்கன்கள்)",
+    "thresholdsHint": "நடுத்தர வரம்புக்குக் கீழுள்ள மதிப்பிடப்பட்ட உள்ளீட்டு டோக்கன்கள் குறைந்த சிக்கலானவை; உயர் வரம்பிலிருந்து அவை உயர் சிக்கலானவை. இயல்புநிலைக்கு (2000 மற்றும் 16000) காலியாக விடவும்.",
+    "hardCapWarning": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் கடுமையான வரம்பு: வரம்பை விட நீண்ட பதில்கள் வெட்டப்படும் (finish_reason length / stop_reason max_tokens). Anthropic-இல் இது சிந்தனையையும் வரம்பிடுகிறது.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "குறைவு",
+      "medium": "நடுத்தரம்",
+      "high": "உயர்வு"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "முயற்சி",
+      "maxOutputTokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள்",
+      "verbosity": "விரிவுத்தன்மை"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "கிளையன்ட் மதிப்பு வைக்கப்பட்டது",
+      "unsupported": "மாடலால் ஆதரிக்கப்படவில்லை",
+      "invalid": "தவறான மதிப்பு"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "அழைப்பு கட்டமைப்பு",
+      "tier": "நிலை",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "திசையாக்குபவர்",
+        "profile": "சுயவிவரம்"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "உள்ளீட்டு டோக்கன்கள் (மதிப்.)",
+      "tools": "கருவிகள்",
+      "messages": "செய்திகள்",
+      "thresholds": "வரம்புகள்",
+      "desired": "கட்டமைக்கப்பட்டது",
+      "skipped": "தவிர்க்கப்பட்டது",
+      "none": "அமைப்புகள் இல்லை",
+      "yes": "ஆம்",
+      "no": "இல்லை"
+    },
+    "editProfile": "சுயவிவரத்தைத் திருத்து",
+    "clientPolicyHint": "அணை: கிளையன்ட் ஏற்கெனவே அனுப்பும் மதிப்பு வைக்கப்படும். இயக்கு: திசையாக்குபவரின் மதிப்பு அதை மாற்றும்.",
+    "error": {
+      "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
+      "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
     }
   }
 }
