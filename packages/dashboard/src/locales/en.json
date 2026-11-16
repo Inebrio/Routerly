@@ -459,6 +459,11 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1496,7 +1501,7 @@
       },
       "exceptions": {
         "title": "Exceptions",
-        "description": "A request whose model name matches a rule is sent to the chosen model instead of being forwarded unchanged. First match wins. Use * as a wildcard. Applies to token-authenticated requests only.",
+        "description": "A request whose model name matches a rule is answered by the chosen model of this router, with the router's own credentials. Anything else is forwarded unchanged. Rules are checked in order and the first match wins. Applies to token-authenticated requests only.",
         "empty": "No exceptions: every request is forwarded unchanged.",
         "noRealModels": "Add a model to this router first: exceptions can only target the router's own models.",
         "add": "Add exception",
@@ -1507,8 +1512,16 @@
         "errors": {
           "matchRequired": "Every exception needs a match pattern.",
           "duplicateMatch": "Duplicate match \"{{match}}\".",
-          "targetMissing": "The target of exception \"{{match}}\" is not a model of this router."
-        }
+          "targetMissing": "The target of exception \"{{match}}\" is not a model of this router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -2120,7 +2133,9 @@
         "contextWindow": "Context Window",
         "contextWindowHint": "(tokens, optional)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -3229,5 +3244,8 @@
       "yes": "yes",
       "no": "no"
     }
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }
