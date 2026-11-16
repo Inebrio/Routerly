@@ -10,7 +10,7 @@ import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '
 import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema } from '../routing/call-config.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -40,6 +40,10 @@ const routingPolicySchema = z.object({
   type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
   enabled: z.boolean(),
   config: z.any().optional(),
+}).superRefine((p, ctx) => {
+  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
+  const r = contextPolicyConfigSchema.safeParse(p.config);
+  if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
 const REMOVED_SELECTOR_POLICY: Record<string, string> = { cheapest: 'cheapest', 'lowest-latency': 'performance', 'round-robin': 'fairness' };
@@ -155,8 +159,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
-    if (parsed.data.kind === 'routing') {
-      const modelsError = await validateRoutingModels({ policies: parsed.data.policies as RoutingPolicy[] });
+    if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
+      const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
+        ? { policies: parsed.data.policies as RoutingPolicy[] }
+        : { guardrails: parsed.data.guardrails });
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
@@ -205,6 +211,14 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       const modelsError = await validateRoutingModels(
         { policies: (parsed.data as { policies: RoutingPolicy[] }).policies },
         { policies: current.policies },
+      );
+      if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
+      const modelsError = await validateRoutingModels(
+        { guardrails: (parsed.data as { guardrails: { rules: { config?: unknown }[] } }).guardrails },
+        { guardrails: current.guardrails },
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }

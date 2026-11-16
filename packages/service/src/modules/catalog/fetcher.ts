@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import type { ProviderRepo } from '@routerly/shared';
+import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -25,7 +25,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean; decision?: boolean };
+    capabilities?: ModelCapabilities;
     pricingTiers?: Array<{
       metric: string;
       above: number;
@@ -48,6 +48,14 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       capabilities: { decision: true },
     }],
   },
+};
+
+// ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list
+// as active. Marked deprecated on merge so the product stops offering them even before the remote catalog
+// is updated; drop an entry once every supported catalog file marks it. Source: OpenAI deprecations page
+// (https://developers.openai.com/api/docs/deprecations), shutdown 2026-10-23 (ROUT-743).
+const SHUT_DOWN_MODELS: Record<string, string[]> = {
+  openai: ['gpt-4.1-nano', 'o1'],
 };
 
 const DEFAULT_REPO: ProviderRepo = {
@@ -150,6 +158,12 @@ class CatalogFetcher {
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
       if (cat && repo.enabled) Object.assign(merged, cat);
+    }
+    for (const [provider, ids] of Object.entries(SHUT_DOWN_MODELS)) {
+      const entry = merged[provider];
+      if (!entry) continue;
+      // copy, never mutate the cached repo catalog
+      merged[provider] = { ...entry, models: entry.models.map(m => ids.includes(m.id) ? { ...m, deprecated: true } : m) };
     }
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
     return merged;

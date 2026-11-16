@@ -21,7 +21,7 @@ describe('core modules processor ordering', () => {
     expect(ids('ingress')).toEqual(['trace.ingress'])
     expect(ids('request.preprocess')).toEqual(['pii.input', 'guardrail.request'])
     expect(ids('routing.prepare')).toEqual(['routing.prepare', 'routing.memory'])
-    expect(ids('upstream.prepare')).toEqual(['budget.upstream'])
+    expect(ids('upstream.prepare')).toEqual(['budget.upstream', 'compactor.apply'])
     expect(ids('response.postprocess')).toEqual(['pii.output', 'guardrail.response'])
     // experiments.judge runs last: it scores the answer after usage and trace
     // recorded the call, and only when an experiment routed it (T72).

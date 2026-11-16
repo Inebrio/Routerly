@@ -89,7 +89,7 @@ two paths above a request takes by default:
   or all excluded by a hard policy).
 
 On that fallback, Routerly forwards the client's request headers to the
-upstream provider, except the one that carries the Routerly token
+upstream provider, except every header that carries the Routerly token
 (`Authorization: Bearer <token>` or `x-api-key`): that credential
 authenticates the client to Routerly only and is never sent upstream. Routerly
 does not substitute or inject any provider credential, so a client that wants

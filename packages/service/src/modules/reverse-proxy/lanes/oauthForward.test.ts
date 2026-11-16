@@ -687,6 +687,7 @@ describe('network failure with later candidates (deferFailure)', () => {
         const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","max_tokens":1}' })
         await app.close()
         vi.unstubAllGlobals()
+        expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorMessage: 'getaddrinfo ENOTFOUND' }))
         if (defer) {
           expect(res.statusCode).toBe(299)
           expect(returned).toMatchObject({ status: 502, message: 'getaddrinfo ENOTFOUND' })
@@ -739,5 +740,38 @@ describe('forwardAnthropicOAuth trace reporting', () => {
     const { entries } = await run(new Response('{"error":{"message":"nope"}}', { status: 500, headers: { 'content-type': 'application/json' } }), false)
     expect(entries.map((e) => e.message)).toEqual(['model:error'])
     expect(entries[0]!.details).toMatchObject({ error: expect.stringContaining('nope') })
+  })
+})
+
+// ROUT-713 AC5 / ROUT-710 regression: every verbatim pass-through lane reports to the trace, not just the OAuth one.
+describe.each([
+  ['forwardAnthropicOAuth (anthropic-oauth)', forwardAnthropicOAuth, oauthModel],
+  ['forwardAnthropicApiKey (anthropic)', forwardAnthropicApiKey, { ...oauthModel, provider: 'anthropic' } as ModelConfig],
+] as const)('pass-through trace parity: %s', (_name, forward, model) => {
+  const run = async (upstream: Response | Error) => {
+    vi.stubGlobal('fetch', upstream instanceof Error ? vi.fn().mockRejectedValue(upstream) : vi.fn().mockResolvedValue(upstream))
+    const entries: TraceEntry[] = []
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.post('/v1/messages', (req, reply) =>
+      forward(req, reply, model, undefined, false, undefined, undefined, { traceId: 'tr-9', emit: (e: TraceEntry) => entries.push(e) }))
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x"}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    return entries
+  }
+
+  it('a successful call leaves a non-empty trace with tokens and the trace id on the usage record', async () => {
+    const body = JSON.stringify({ type: 'message', usage: { input_tokens: 7, output_tokens: 3 } })
+    const entries = await run(new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }))
+    expect(entries.length).toBeGreaterThan(0)
+    expect(entries.find((e) => e.message === 'model:success')!.details).toMatchObject({ inputTokens: 7, outputTokens: 3 })
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ traceId: 'tr-9', outcome: 'success' }))
+  })
+
+  it('a network failure still leaves a model:error entry', async () => {
+    const entries = await run(new Error('ECONNRESET'))
+    expect(entries.map((e) => e.message)).toEqual(['model:error'])
   })
 })

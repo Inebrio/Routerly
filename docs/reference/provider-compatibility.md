@@ -203,6 +203,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### openai-oauth (Responses via Codex backend)
 - Map `max_tokens` / `max_completion_tokens` to `max_output_tokens`. `[OA3]` `[OA4]`
 - Keep reasoning items and `function_call_output.call_id` pairing on tool continuations; request `include:["reasoning.encrypted_content"]` for stateless use. `[OA2]` `[OA4]`
+- Tool `parameters`: the `pattern` keyword is removed at any depth (the backend rejects valid ECMA patterns such as `^[^\\0]*$` with 400 "is not a regex"; observed ROUT-703). Other keywords (`format`, `$ref`, `oneOf`, `anyOf`, `const`, `additionalProperties`, length limits) forwarded as is: accepted in the ROUT-703 test with Claude Code's `Artifact` schema; no other rejection observed.
 - Codex-backend restrictions: (gap).
 
 ### anthropic / anthropic-oauth
@@ -213,6 +214,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Newer models: drop non-default `temperature`/`top_p`/`top_k`. `[AN3]`
 - Do not send assistant prefill on Claude 4.6 and later. `[AN1]`
 - Strict schemas: drop minimum/maximum/multipleOf, minLength/maxLength, array constraints beyond `minItems` 0/1, external `$ref`; set `additionalProperties:false`. `[AN2]`
+- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system` and, because models can still wrap the reply, removes one markdown code fence that encloses the whole reply (chat and streaming). The fence is only removed when the client sent `json_object`. `json_schema` is not translated yet. (ROUT-728)
 
 ### gemini (OpenAI compat)
 - `reasoning_effort`: `minimal` and `low` both mean low; `none` only on 2.5 (drop elsewhere). `[GE1]`
@@ -232,6 +234,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Thinking mode: pass back `reasoning_content` on assistant turns when tools are present. `[DS1]`
 - Thinking mode: drop `required`/named `tool_choice`. `[DS2]`
 - `response_format`: only text/json_object. `[DS2]`
+- Tool `parameters`: drop `pattern`. Real 400 `is not a "regex"` on `^[^\0]*$` (box 31, 2026-11-16, model registered as `custom` on `https://api.deepseek.com/v1`). Other keywords (`format`, `$ref`/`$defs`, `oneOf`, `const`, `additionalProperties:false`, `minLength`/`maxLength`, `patternProperties`) answered 200 on the same run. The profile also applies to a `custom` connection whose host is `api.deepseek.com` (descriptor `hosts`).
 - Strict beta schemas: drop minLength, maxLength, minItems, maxItems; all properties required. `[DS3]`
 
 ### groq
@@ -373,10 +376,12 @@ Result of `routerly model conformance` (corpus in `packages/service/src/modules/
 | deepseek | deepseek-chat | conformant | none |
 | deepseek | deepseek-reasoner | conformant | none |
 | openai | gpt-5-nano | conformant | none |
-| anthropic | claude-haiku-4-5 | limited | `json-mode`: `response_format: json_object` is ignored, JSON comes back in a markdown fence (ROUT-728) |
-| anthropic-oauth | claude-haiku-4-5 | limited | `json-mode`: same as above (ROUT-728) |
+| anthropic | claude-haiku-4-5 | conformant | none (`json-mode` failed on the first run, fixed by ROUT-728 and re-run on 2026-11-12) |
+| anthropic-oauth | claude-haiku-4-5 | conformant | none (same as above, re-run on 2026-11-12) |
 | ollama | nemotron-3.5-bolt:e4b | conformant | none |
 
 Not run (no credentials or no reachable account): gemini, azure-openai, bedrock, vertex, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, openai-oauth. Vision and thinking cases run only on models that declare the capability (gpt-5-nano: vision and thinking; deepseek-reasoner: thinking; Anthropic models: vision).
+
+Notes from the test-phase re-run (build 8e4a6d36): `openai/gpt-4.1-nano` is `limited` only because the account answers 404 (model deprecated). Ollama models registered but not installed on the host answer 404 `model not found`: that `limited` result says nothing about the model, so register only installed models before running the suite. `openai-oauth` and `anthropic-oauth` need a stored subscription token and stay `unverified` without one.
 
 First-run lesson: reasoning models spend a small `max_tokens` budget on reasoning and return empty content. The corpus uses 1024 so a failure means the provider, not the budget.

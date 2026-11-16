@@ -4,7 +4,7 @@ import type { ChatCompletionRequest, ChatCompletionResponse, StreamChunk } from 
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
@@ -117,6 +117,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.req?.experiment ? { experiment: ctx.req.experiment } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
@@ -251,6 +252,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
 
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget: per-candidate isAllowed
       if (ctx.result) return true                       // budget block short-circuits
+      if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)  // openai:upstream sets ctx.result on success
 
       if (ctx.result) {
@@ -268,12 +270,8 @@ export const openaiAttempt: Processor<ProxyContext> = {
         clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body) }
         rememberUpstreamError(router.id, ar.status, ar.body)
       }
-      if (ctx.attemptError !== undefined) {
-        ctx.attemptError = undefined
-        delete ctx.attemptResponse
-      }
       if (model.id === primaryModelId) primaryFailed = true
-      return false
+      return takeAttemptFailure(ctx)
     }, () => {
       // All candidates exhausted.
       void emitEvent('routing.no_candidates', 'critical', { routerId: router.id, requestedModel: ctx.request.model ?? null, traceId: ctx.traceId }, { routerId: router.id, log })
@@ -285,7 +283,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       } else {
         ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
       }
-    })
+    }, laneFallbackOptions(ctx))
   },
 }
 
