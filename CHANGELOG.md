@@ -19,7 +19,7 @@ the change itself — never reconstructed after the fact. See
 - **Call configuration in reports.** Usage > Recent calls has a **Call config** column and `routerly report calls` a *Call config* column plus `--json` (with `callConfig`), so cost differences on the same model can be explained from the list.
 - **Translations.** The call configuration texts are now translated in every dashboard language (35 languages had the English text).
 ### Fixed
-
+- **Reasoning effort sent by the client survives the OpenAI↔Anthropic conversion.** An OpenAI client's `reasoning_effort` routed to a Claude model that supports it now reaches the provider as `output_config.effort` (it was dropped), and an Anthropic client's `output_config.effort` routed to an OpenAI reasoning model reaches it as `reasoning_effort`. Models that do not support the setting still never receive it (ROUT-306).
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
 ### Added
