@@ -1295,7 +1295,7 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Využití",
+        "usage": "Využití",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Chyba při přidávání člena",
         "updateFailed": "Chyba při aktualizaci člena",
         "removeFailed": "Chyba při odstraňování člena"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Vypnuto"
-      },
-      "autoRefreshOff": "Automatické obnovení zakázáno",
-      "autoRefreshEvery": "Automatické obnovení každých {{interval}}",
-      "lastUpdated": "poslední aktualizace: {{time}}",
-      "refresh": "Obnovit",
-      "refreshNowTitle": "Obnovit nyní",
-      "refreshNowButton": "↻ Nyní",
-      "filters": {
-        "period": "Období",
-        "model": "Model",
-        "allModels": "Všechny modely",
-        "type": "Typ",
-        "all": "Vše",
-        "completion": "Dokončení",
-        "router": "Router",
-        "status": "Stav",
-        "success": "Úspěch",
-        "blocked": "Blokováno",
-        "error": "Chyba",
-        "resetButton": "Reset filtrů",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Celkové náklady",
-        "totalCalls": "Celkem volání",
-        "completionCalls": "Volání dokončení",
-        "routerCalls": "Volání routeru",
-        "errors": "Chyby"
-      },
-      "requestLogs": "Logy požadavků",
-      "emptyNoRequests": "Pro tento router nejsou za vybrané období žádné požadavky.",
-      "emptyNoMatches": "Žádné záznamy neodpovídají aktivním filtrům.",
-      "columns": {
-        "time": "Čas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "Vstup",
-        "out": "Výstup",
-        "cost": "Náklady",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stav"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "dokončení",
-      "pagination": {
-        "previous": "← Předchozí",
-        "next": "Další →",
-        "pageOf": "Stránka {{page}} z {{totalPages}}",
-        "totalRecords": "(celkem {{count}} záznamů)"
       }
     },
     "security": {

@@ -1295,7 +1295,7 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Paggamit",
+        "usage": "Paggamit",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Error sa pagdagdag ng miyembro",
         "updateFailed": "Error sa pag-update ng miyembro",
         "removeFailed": "Error sa pag-alis ng miyembro"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Naka-disable ang auto-refresh",
-      "autoRefreshEvery": "Auto-refresh kada {{interval}}",
-      "lastUpdated": "huling na-update: {{time}}",
-      "refresh": "I-refresh",
-      "refreshNowTitle": "I-refresh ngayon",
-      "refreshNowButton": "↻ Ngayon",
-      "filters": {
-        "period": "Panahon",
-        "model": "Model",
-        "allModels": "Lahat ng Model",
-        "type": "Uri",
-        "all": "Lahat",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Tagumpay",
-        "blocked": "Nahadlangan",
-        "error": "Error",
-        "resetButton": "I-reset ang mga filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kabuuang Gastos",
-        "totalCalls": "Kabuuang Tawag",
-        "completionCalls": "Mga Completion Call",
-        "routerCalls": "Mga Router Call",
-        "errors": "Mga Error"
-      },
-      "requestLogs": "Mga Log ng Request",
-      "emptyNoRequests": "Walang request para sa router na ito sa napiling panahon.",
-      "emptyNoMatches": "Walang record na tumutugma sa aktibong filter.",
-      "columns": {
-        "time": "Oras",
-        "model": "Model",
-        "type": "Uri",
-        "in": "In",
-        "out": "Out",
-        "cost": "Gastos",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Nauna",
-        "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "totalRecords": "({{count}} kabuuang record)"
       }
     },
     "security": {

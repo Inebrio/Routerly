@@ -1295,7 +1295,7 @@
         "security": "Təhlükəsizlik",
         "token": "Token",
         "users": "İstifadəçilər",
-        "logs": "İstifadə",
+        "usage": "İstifadə",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Üzv əlavə etmə xətası",
         "updateFailed": "Üzv yeniləmə xətası",
         "removeFailed": "Üzv silmə xətası"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Söndürülüb"
-      },
-      "autoRefreshOff": "Avtomatik yenilənmə deaktivdir",
-      "autoRefreshEvery": "Avtomatik yenilənmə hər {{interval}}",
-      "lastUpdated": "sonuncu yenilənmə: {{time}}",
-      "refresh": "Yenilə",
-      "refreshNowTitle": "İndi yenilə",
-      "refreshNowButton": "↻ İndi",
-      "filters": {
-        "period": "Dövr",
-        "model": "Model",
-        "allModels": "Bütün Modellər",
-        "type": "Növ",
-        "all": "Hamısı",
-        "completion": "Tamamlama",
-        "router": "Router",
-        "status": "Vəziyyət",
-        "success": "Uğurlu",
-        "blocked": "Bloklandı",
-        "error": "Xəta",
-        "resetButton": "Filtrləri sıfırla",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Ümumi Dəyər",
-        "totalCalls": "Ümumi Çağırışlar",
-        "completionCalls": "Tamamlama Çağırışları",
-        "routerCalls": "Router Çağırışları",
-        "errors": "Xətalar"
-      },
-      "requestLogs": "Sorğu Jurnalları",
-      "emptyNoRequests": "Seçilmiş dövrdə bu router üçün sorğu yoxdur.",
-      "emptyNoMatches": "Aktiv filtrlərə uyğun qeyd yoxdur.",
-      "columns": {
-        "time": "Vaxt",
-        "model": "Model",
-        "type": "Növ",
-        "in": "Giriş",
-        "out": "Çıxış",
-        "cost": "Dəyər",
-        "latency": "Gecikmə",
-        "ttft": "TTFT",
-        "tokPerSec": "Token/san",
-        "status": "Vəziyyət"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "tamamlama",
-      "pagination": {
-        "previous": "← Əvvəlki",
-        "next": "Növbəti →",
-        "pageOf": "Səhifə {{page}} / {{totalPages}}",
-        "totalRecords": "(cəmi {{count}} qeyd)"
       }
     },
     "security": {

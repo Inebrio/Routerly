@@ -1295,7 +1295,7 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "שימוש",
+        "usage": "שימוש",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "שגיאה בהוספת חבר",
         "updateFailed": "שגיאה בעדכון חבר",
         "removeFailed": "שגיאה בהסרת חבר"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "כבוי"
-      },
-      "autoRefreshOff": "רענון אוטומטי מכובה",
-      "autoRefreshEvery": "רענון אוטומטי כל {{interval}}",
-      "lastUpdated": "עדכון אחרון: {{time}}",
-      "refresh": "רענן",
-      "refreshNowTitle": "רענן כעת",
-      "refreshNowButton": "↻ כעת",
-      "filters": {
-        "period": "תקופה",
-        "model": "מודל",
-        "allModels": "כל המודלים",
-        "type": "סוג",
-        "all": "הכל",
-        "completion": "השלמה",
-        "router": "נתב",
-        "status": "סטטוס",
-        "success": "הצלחה",
-        "blocked": "חסום",
-        "error": "שגיאה",
-        "resetButton": "אפס מסננים",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "עלות כוללת",
-        "totalCalls": "סך הקריאות",
-        "completionCalls": "קריאות השלמה",
-        "routerCalls": "קריאות נתב",
-        "errors": "שגיאות"
-      },
-      "requestLogs": "יומני בקשות",
-      "emptyNoRequests": "אין בקשות עבור נתב זה בתקופה הנבחרת.",
-      "emptyNoMatches": "אין רשומות המתאימות למסננים הפעילים.",
-      "columns": {
-        "time": "זמן",
-        "model": "מודל",
-        "type": "סוג",
-        "in": "קלט",
-        "out": "פלט",
-        "cost": "עלות",
-        "latency": "זמן תגובה",
-        "ttft": "TTFT",
-        "tokPerSec": "טוק/ש",
-        "status": "סטטוס"
-      },
-      "typeRouter": "נתב",
-      "typeCompletion": "השלמה",
-      "pagination": {
-        "previous": "← הקודם",
-        "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-        "totalRecords": "(סה״כ {{count}} רשומות)"
       }
     },
     "security": {

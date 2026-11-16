@@ -1295,7 +1295,7 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用",
+        "usage": "使用",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "添加成员出错",
         "updateFailed": "更新成员出错",
         "removeFailed": "删除成员出错"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "关闭"
-      },
-      "autoRefreshOff": "自动刷新已禁用",
-      "autoRefreshEvery": "自动刷新每 {{interval}}",
-      "lastUpdated": "最后更新: {{time}}",
-      "refresh": "刷新",
-      "refreshNowTitle": "立即刷新",
-      "refreshNowButton": "↻ 现在",
-      "filters": {
-        "period": "周期",
-        "model": "模型",
-        "allModels": "所有模型",
-        "type": "类型",
-        "all": "全部",
-        "completion": "完成",
-        "router": "路由器",
-        "status": "状态",
-        "success": "成功",
-        "blocked": "已阻止",
-        "error": "错误",
-        "resetButton": "重置过滤器",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "总成本",
-        "totalCalls": "总调用",
-        "completionCalls": "完成调用",
-        "routerCalls": "路由器调用",
-        "errors": "错误"
-      },
-      "requestLogs": "请求日志",
-      "emptyNoRequests": "所选周期内此路由器无请求。",
-      "emptyNoMatches": "没有记录与活跃过滤器匹配。",
-      "columns": {
-        "time": "时间",
-        "model": "模型",
-        "type": "类型",
-        "in": "进",
-        "out": "出",
-        "cost": "成本",
-        "latency": "延迟",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "状态"
-      },
-      "typeRouter": "路由器",
-      "typeCompletion": "完成",
-      "pagination": {
-        "previous": "← 前一个",
-        "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
-        "totalRecords": "({{count}} 总记录)"
       }
     },
     "security": {

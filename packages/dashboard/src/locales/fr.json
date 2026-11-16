@@ -1295,7 +1295,7 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Utilisation",
+        "usage": "Utilisation",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Erreur lors de l'ajout du membre",
         "updateFailed": "Erreur lors de la mise à jour du membre",
         "removeFailed": "Erreur lors de la suppression du membre"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Désactivé"
-      },
-      "autoRefreshOff": "Rafraîchissement automatique désactivé",
-      "autoRefreshEvery": "Rafraîchissement automatique chaque {{interval}}",
-      "lastUpdated": "dernière mise à jour : {{time}}",
-      "refresh": "Rafraîchir",
-      "refreshNowTitle": "Rafraîchir maintenant",
-      "refreshNowButton": "↻ Maintenant",
-      "filters": {
-        "period": "Période",
-        "model": "Modèle",
-        "allModels": "Tous les modèles",
-        "type": "Type",
-        "all": "Tous",
-        "completion": "Complétion",
-        "router": "Routeur",
-        "status": "Statut",
-        "success": "Succès",
-        "blocked": "Bloqué",
-        "error": "Erreur",
-        "resetButton": "Réinitialiser les filtres",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Coût total",
-        "totalCalls": "Appels totaux",
-        "completionCalls": "Appels de complétion",
-        "routerCalls": "Appels du routeur",
-        "errors": "Erreurs"
-      },
-      "requestLogs": "Journaux de requête",
-      "emptyNoRequests": "Aucune requête pour ce routeur dans la période sélectionnée.",
-      "emptyNoMatches": "Aucun enregistrement ne correspond aux filtres actifs.",
-      "columns": {
-        "time": "Heure",
-        "model": "Modèle",
-        "type": "Type",
-        "in": "Entrée",
-        "out": "Sortie",
-        "cost": "Coût",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Statut"
-      },
-      "typeRouter": "routeur",
-      "typeCompletion": "complétion",
-      "pagination": {
-        "previous": "← Précédent",
-        "next": "Suivant →",
-        "pageOf": "Page {{page}} sur {{totalPages}}",
-        "totalRecords": "({{count}} enregistrements au total)"
       }
     },
     "security": {

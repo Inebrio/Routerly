@@ -1295,7 +1295,7 @@
         "security": "Sikkerhed",
         "token": "Token",
         "users": "Brugere",
-        "logs": "Forbrug",
+        "usage": "Forbrug",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Fejl ved tilføjelse af medlem",
         "updateFailed": "Fejl ved opdatering af medlem",
         "removeFailed": "Fejl ved fjernelse af medlem"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Fra"
-      },
-      "autoRefreshOff": "Automatisk opdatering deaktiveret",
-      "autoRefreshEvery": "Automatisk opdatering hver {{interval}}",
-      "lastUpdated": "sidst opdateret: {{time}}",
-      "refresh": "Opdater",
-      "refreshNowTitle": "Opdater nu",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Alle modeller",
-        "type": "Type",
-        "all": "Alle",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Succes",
-        "blocked": "Blokeret",
-        "error": "Fejl",
-        "resetButton": "Nulstil filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Samlet omkostning",
-        "totalCalls": "Opkald i alt",
-        "completionCalls": "Completion-opkald",
-        "routerCalls": "Router-opkald",
-        "errors": "Fejl"
-      },
-      "requestLogs": "Forespørgselslogs",
-      "emptyNoRequests": "Ingen forespørgsler for denne router i den valgte periode.",
-      "emptyNoMatches": "Ingen poster matcher de aktive filtre.",
-      "columns": {
-        "time": "Tidspunkt",
-        "model": "Model",
-        "type": "Type",
-        "in": "Ind",
-        "out": "Ud",
-        "cost": "Omkostning",
-        "latency": "Svartid",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Forrige",
-        "next": "Næste →",
-        "pageOf": "Side {{page}} af {{totalPages}}",
-        "totalRecords": "({{count}} poster i alt)"
       }
     },
     "security": {

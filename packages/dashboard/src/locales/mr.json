@@ -1295,7 +1295,7 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage",
+        "usage": "Usage",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "सदस्य जोडतेवेळी त्रुटी",
         "updateFailed": "सदस्य अपडेट करतेवेळी त्रुटी",
         "removeFailed": "सदस्य हटवतेवेळी त्रुटी"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "स्वयंचलित रीफ्रेश अक्षम",
-      "autoRefreshEvery": "प्रत्येक {{interval}} स्वयंचलित रीफ्रेश",
-      "lastUpdated": "शेवटी अपडेट: {{time}}",
-      "refresh": "Refresh",
-      "refreshNowTitle": "आता रीफ्रेश करा",
-      "refreshNowButton": "↻ आता",
-      "filters": {
-        "period": "Period",
-        "model": "Model",
-        "allModels": "सर्व मॉडेल्स",
-        "type": "Type",
-        "all": "All",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Success",
-        "blocked": "Blocked",
-        "error": "Error",
-        "resetButton": "फिल्टर रिसेट करा",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "एकूण खर्च",
-        "totalCalls": "एकूण कॉल्स",
-        "completionCalls": "पूर्णता कॉल्स",
-        "routerCalls": "Router Calls",
-        "errors": "Errors"
-      },
-      "requestLogs": "विनंती लॉग्स",
-      "emptyNoRequests": "या राउटरसाठी निवडलेल्या कालावधीत विनंती नाहीत।",
-      "emptyNoMatches": "सक्रिय फिल्टर्स सह कोणतेही रेकॉर्ड मेल खात नाहीत।",
-      "columns": {
-        "time": "Time",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Out",
-        "cost": "Cost",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← मागील",
-        "next": "पुढील →",
-        "pageOf": "पृष्ठ {{page}} च्या {{totalPages}} पैकी",
-        "totalRecords": "({{count}} एकूण रेकॉर्ड्स)"
       }
     },
     "security": {

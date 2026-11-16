@@ -1295,7 +1295,7 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況",
+        "usage": "使用状況",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "メンバー追加エラー",
         "updateFailed": "メンバー更新エラー",
         "removeFailed": "メンバー削除エラー"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "オフ"
-      },
-      "autoRefreshOff": "自動更新が無効です",
-      "autoRefreshEvery": "毎{{interval}}自動更新",
-      "lastUpdated": "最後に更新: {{time}}",
-      "refresh": "更新",
-      "refreshNowTitle": "今すぐ更新",
-      "refreshNowButton": "↻ 今すぐ",
-      "filters": {
-        "period": "期間",
-        "model": "モデル",
-        "allModels": "すべてのモデル",
-        "type": "タイプ",
-        "all": "すべて",
-        "completion": "補完",
-        "router": "ルーター",
-        "status": "ステータス",
-        "success": "成功",
-        "blocked": "ブロック",
-        "error": "エラー",
-        "resetButton": "フィルターをリセット",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "総コスト",
-        "totalCalls": "総呼び出し",
-        "completionCalls": "補完呼び出し",
-        "routerCalls": "ルーター呼び出し",
-        "errors": "エラー"
-      },
-      "requestLogs": "リクエストログ",
-      "emptyNoRequests": "選択した期間でこのルーターのリクエストがありません。",
-      "emptyNoMatches": "アクティブなフィルターに一致するレコードがありません。",
-      "columns": {
-        "time": "時刻",
-        "model": "モデル",
-        "type": "タイプ",
-        "in": "入力",
-        "out": "出力",
-        "cost": "コスト",
-        "latency": "遅延",
-        "ttft": "TTFT",
-        "tokPerSec": "トークン/秒",
-        "status": "ステータス"
-      },
-      "typeRouter": "ルーター",
-      "typeCompletion": "補完",
-      "pagination": {
-        "previous": "← 前へ",
-        "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "totalRecords": "(合計{{count}}レコード)"
       }
     },
     "security": {

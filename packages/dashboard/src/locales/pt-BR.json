@@ -1295,7 +1295,7 @@
         "security": "Segurança",
         "token": "Token",
         "users": "Usuários",
-        "logs": "Uso",
+        "usage": "Uso",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Erro ao adicionar membro",
         "updateFailed": "Erro ao atualizar membro",
         "removeFailed": "Erro ao remover membro"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Desligado"
-      },
-      "autoRefreshOff": "Atualização automática desabilitada",
-      "autoRefreshEvery": "Atualizar automaticamente a cada {{interval}}",
-      "lastUpdated": "última atualização: {{time}}",
-      "refresh": "Atualizar",
-      "refreshNowTitle": "Atualizar agora",
-      "refreshNowButton": "↻ Agora",
-      "filters": {
-        "period": "Período",
-        "model": "Modelo",
-        "allModels": "Todos os Modelos",
-        "type": "Tipo",
-        "all": "Tudo",
-        "completion": "Conclusão",
-        "router": "Roteador",
-        "status": "Status",
-        "success": "Sucesso",
-        "blocked": "Bloqueado",
-        "error": "Erro",
-        "resetButton": "Redefinir filtros",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Custo Total",
-        "totalCalls": "Total de Chamadas",
-        "completionCalls": "Chamadas de Conclusão",
-        "routerCalls": "Chamadas do Roteador",
-        "errors": "Erros"
-      },
-      "requestLogs": "Logs de Solicitação",
-      "emptyNoRequests": "Nenhuma solicitação para este roteador no período selecionado.",
-      "emptyNoMatches": "Nenhum registro corresponde aos filtros ativos.",
-      "columns": {
-        "time": "Hora",
-        "model": "Modelo",
-        "type": "Tipo",
-        "in": "Entrada",
-        "out": "Saída",
-        "cost": "Custo",
-        "latency": "Latência",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "roteador",
-      "typeCompletion": "conclusão",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Próximo →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "totalRecords": "({{count}} total de registros)"
       }
     },
     "security": {

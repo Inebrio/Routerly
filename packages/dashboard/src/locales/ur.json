@@ -1295,7 +1295,7 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "logs": "استعمال",
+        "usage": "استعمال",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "رکن شامل کرنے میں خرابی",
         "updateFailed": "رکن اپ ڈیٹ کرنے میں خرابی",
         "removeFailed": "رکن ہٹانے میں خرابی"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "بند"
-      },
-      "autoRefreshOff": "خودکار تازہ کریں غیر فعال",
-      "autoRefreshEvery": "خودکار تازہ کریں ہر {{interval}}",
-      "lastUpdated": "آخری اپ ڈیٹ: {{time}}",
-      "refresh": "تازہ کریں",
-      "refreshNowTitle": "اب تازہ کریں",
-      "refreshNowButton": "↻ اب",
-      "filters": {
-        "period": "مدت",
-        "model": "ماڈل",
-        "allModels": "تمام ماڈلز",
-        "type": "قسم",
-        "all": "تمام",
-        "completion": "مکمل",
-        "router": "روٹر",
-        "status": "حالت",
-        "success": "کامیابی",
-        "blocked": "حجب شدہ",
-        "error": "خرابی",
-        "resetButton": "فلٹرز ری سیٹ کریں",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "کل لاگت",
-        "totalCalls": "کل کالیں",
-        "completionCalls": "مکمل کالیں",
-        "routerCalls": "روٹر کالیں",
-        "errors": "خرابیاں"
-      },
-      "requestLogs": "درخواست لاگز",
-      "emptyNoRequests": "منتخب شدہ مدت میں اس روٹر کے لیے کوئی درخواستیں نہیں۔",
-      "emptyNoMatches": "کوئی ریکارڈ فعال فلٹرز سے مطابقت نہیں رکھتے۔",
-      "columns": {
-        "time": "وقت",
-        "model": "ماڈل",
-        "type": "قسم",
-        "in": "اندر",
-        "out": "باہر",
-        "cost": "لاگت",
-        "latency": "لیٹنسی",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "حالت"
-      },
-      "typeRouter": "روٹر",
-      "typeCompletion": "مکمل",
-      "pagination": {
-        "previous": "← پچھلا",
-        "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "totalRecords": "({{count}} کل ریکارڈز)"
       }
     },
     "security": {

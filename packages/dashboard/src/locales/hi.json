@@ -1295,7 +1295,7 @@
         "security": "सुरक्षा",
         "token": "टोकन",
         "users": "उपयोगकर्ता",
-        "logs": "उपयोग",
+        "usage": "उपयोग",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "सदस्य जोड़ने में त्रुटि",
         "updateFailed": "सदस्य अपडेट करने में त्रुटि",
         "removeFailed": "सदस्य हटाने में त्रुटि"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "बंद"
-      },
-      "autoRefreshOff": "ऑटो-रीफ्रेश अक्षम",
-      "autoRefreshEvery": "हर {{interval}} ऑटो-रीफ्रेश करें",
-      "lastUpdated": "अंतिम अपडेट: {{time}}",
-      "refresh": "ताज़ा करें",
-      "refreshNowTitle": "अभी ताज़ा करें",
-      "refreshNowButton": "↻ अभी",
-      "filters": {
-        "period": "अवधि",
-        "model": "मॉडल",
-        "allModels": "सभी मॉडल",
-        "type": "प्रकार",
-        "all": "सभी",
-        "completion": "पूर्णता",
-        "router": "राउटर",
-        "status": "स्थिति",
-        "success": "सफलता",
-        "blocked": "अवरुद्ध",
-        "error": "त्रुटि",
-        "resetButton": "फ़िल्टर रीसेट करें",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "कुल लागत",
-        "totalCalls": "कुल कॉल",
-        "completionCalls": "पूर्णता कॉल",
-        "routerCalls": "राउटर कॉल",
-        "errors": "त्रुटियां"
-      },
-      "requestLogs": "अनुरोध लॉग",
-      "emptyNoRequests": "चुनी गई अवधि में इस राउटर के लिए कोई अनुरोध नहीं।",
-      "emptyNoMatches": "कोई रिकॉर्ड सक्रिय फ़िल्टर से मेल नहीं खाते।",
-      "columns": {
-        "time": "समय",
-        "model": "मॉडल",
-        "type": "प्रकार",
-        "in": "में",
-        "out": "आउट",
-        "cost": "लागत",
-        "latency": "विलंबता",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "स्थिति"
-      },
-      "typeRouter": "राउटर",
-      "typeCompletion": "पूर्णता",
-      "pagination": {
-        "previous": "← पिछला",
-        "next": "अगला →",
-        "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
-        "totalRecords": "({{count}} कुल रिकॉर्ड)"
       }
     },
     "security": {

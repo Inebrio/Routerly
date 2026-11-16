@@ -1295,7 +1295,7 @@
         "security": "보안",
         "token": "토큰",
         "users": "사용자",
-        "logs": "사용량",
+        "usage": "사용량",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "멤버 추가 오류",
         "updateFailed": "멤버 업데이트 오류",
         "removeFailed": "멤버 제거 오류"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "끄기"
-      },
-      "autoRefreshOff": "자동 새로고침 비활성화됨",
-      "autoRefreshEvery": "매 {{interval}}마다 자동 새로고침",
-      "lastUpdated": "마지막 업데이트: {{time}}",
-      "refresh": "새로고침",
-      "refreshNowTitle": "지금 새로고침",
-      "refreshNowButton": "↻ 지금",
-      "filters": {
-        "period": "기간",
-        "model": "모델",
-        "allModels": "모든 모델",
-        "type": "유형",
-        "all": "모두",
-        "completion": "완료",
-        "router": "라우터",
-        "status": "상태",
-        "success": "성공",
-        "blocked": "차단됨",
-        "error": "오류",
-        "resetButton": "필터 재설정",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "총 비용",
-        "totalCalls": "총 호출",
-        "completionCalls": "완료 호출",
-        "routerCalls": "라우터 호출",
-        "errors": "오류"
-      },
-      "requestLogs": "요청 로그",
-      "emptyNoRequests": "선택한 기간에 이 라우터의 요청이 없습니다.",
-      "emptyNoMatches": "활성 필터와 일치하는 기록이 없습니다.",
-      "columns": {
-        "time": "시간",
-        "model": "모델",
-        "type": "유형",
-        "in": "입력",
-        "out": "출력",
-        "cost": "비용",
-        "latency": "레이턴시",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "상태"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← 이전",
-        "next": "다음 →",
-        "pageOf": "페이지 {{page}}/{{totalPages}}",
-        "totalRecords": "({{count}}개 총 기록)"
       }
     },
     "security": {

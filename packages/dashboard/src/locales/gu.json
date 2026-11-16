@@ -1295,7 +1295,7 @@
         "security": "સુરક્ષા",
         "token": "ટોકન",
         "users": "વપરાશકર્તાઓ",
-        "logs": "ઉપયોગ",
+        "usage": "ઉપયોગ",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "સભ્ય ઉમેરવામાં ભૂલ",
         "updateFailed": "સભ્ય અપડેટ નિષ્ફળ",
         "removeFailed": "સભ્ય દૂર કરવું નિષ્ફળ"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "બંધ"
-      },
-      "autoRefreshOff": "આપોઆપ-તાજું અક્ષમ",
-      "autoRefreshEvery": "આપોઆપ-તાજું દર {{interval}}",
-      "lastUpdated": "છેલ્લે અપડેટ: {{time}}",
-      "refresh": "તાજું કરો",
-      "refreshNowTitle": "હવે તાજું કરો",
-      "refreshNowButton": "↻ હવે",
-      "filters": {
-        "period": "સમયગાળો",
-        "model": "મોડલ",
-        "allModels": "બધા મોડલ્સ",
-        "type": "પ્રકાર",
-        "all": "બધા",
-        "completion": "પૂર્ણતા",
-        "router": "રાઉટર",
-        "status": "સ્થિતિ",
-        "success": "સફલતા",
-        "blocked": "બ્લોક કરાયું",
-        "error": "ભૂલ",
-        "resetButton": "ફિલ્ટર્સ રીસેટ કરો",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "કુલ ખર્ચ",
-        "totalCalls": "કુલ કૉલ્સ",
-        "completionCalls": "પૂર્ણતા કૉલ્સ",
-        "routerCalls": "રાઉટર કૉલ્સ",
-        "errors": "ભૂલો"
-      },
-      "requestLogs": "વિનંતી લોગ્સ",
-      "emptyNoRequests": "પસંદ કરેલ સમયગાળામાં આ રાઉટર માટે કોઈ વિનંતીઓ નથી.",
-      "emptyNoMatches": "રેકોર્ડ્સ સક્રિય ફિલ્ટર્સ સાથે મેળતા નથી.",
-      "columns": {
-        "time": "સમય",
-        "model": "મોડલ",
-        "type": "પ્રકાર",
-        "in": "ઇન",
-        "out": "આઉટ",
-        "cost": "ખર્ચ",
-        "latency": "વિલંબ",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "સ્થિતિ"
-      },
-      "typeRouter": "રાઉટર",
-      "typeCompletion": "પૂર્ણતા",
-      "pagination": {
-        "previous": "← પાછલું",
-        "next": "આગલું →",
-        "pageOf": "પૃષ્ઠ {{page}} નું {{totalPages}}",
-        "totalRecords": "({{count}} કુલ રેકોર્ડ્સ)"
       }
     },
     "security": {

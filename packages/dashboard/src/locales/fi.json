@@ -1295,7 +1295,7 @@
         "security": "Turvallisuus",
         "token": "Token",
         "users": "Käyttäjät",
-        "logs": "Käyttö",
+        "usage": "Käyttö",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Virhe lisättäessä jäsentä",
         "updateFailed": "Virhe päivitettäessä jäsentä",
         "removeFailed": "Virhe poistettaessa jäsentä"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Pois"
-      },
-      "autoRefreshOff": "Automaattinen päivitys pois käytöstä",
-      "autoRefreshEvery": "Automaattinen päivitys välein {{interval}}",
-      "lastUpdated": "viimeksi päivitetty: {{time}}",
-      "refresh": "Päivitä",
-      "refreshNowTitle": "Päivitä nyt",
-      "refreshNowButton": "↻ Nyt",
-      "filters": {
-        "period": "Ajanjakso",
-        "model": "Malli",
-        "allModels": "Kaikki mallit",
-        "type": "Tyyppi",
-        "all": "Kaikki",
-        "completion": "Täydennys",
-        "router": "Reititin",
-        "status": "Tila",
-        "success": "Onnistui",
-        "blocked": "Estetty",
-        "error": "Virhe",
-        "resetButton": "Nollaa suodattimet",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kokonaiskustannus",
-        "totalCalls": "Kutsuja yhteensä",
-        "completionCalls": "Täydennyskutsut",
-        "routerCalls": "Reitityskutsut",
-        "errors": "Virheet"
-      },
-      "requestLogs": "Pyyntöloki",
-      "emptyNoRequests": "Ei pyyntöjä tälle reitittimelle valitulla ajanjaksolla.",
-      "emptyNoMatches": "Mikään tietue ei vastaa aktiivisia suodattimia.",
-      "columns": {
-        "time": "Aika",
-        "model": "Malli",
-        "type": "Tyyppi",
-        "in": "Sisään",
-        "out": "Ulos",
-        "cost": "Kustannus",
-        "latency": "Vasteaika",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Tila"
-      },
-      "typeRouter": "reititin",
-      "typeCompletion": "täydennys",
-      "pagination": {
-        "previous": "← Edellinen",
-        "next": "Seuraava →",
-        "pageOf": "Sivu {{page}} / {{totalPages}}",
-        "totalRecords": "(yhteensä {{count}} tietuetta)"
       }
     },
     "security": {

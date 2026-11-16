@@ -1295,7 +1295,7 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "logs": "பயன்பாடு",
+        "usage": "பயன்பாடு",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "உறுப்பினரைச் சேர்க்கும் போது பிழை",
         "updateFailed": "உறுப்பினரைப் புதுப்பிக்கும் போது பிழை",
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "தன்னியக்க புதிப்பிக்க முடக்க",
-      "autoRefreshEvery": "ஒவ்வொரு {{interval}} தன்னியக்க புதிப்பிக்க",
-      "lastUpdated": "கடைசி புதிப்பிக்கப்பட்டது: {{time}}",
-      "refresh": "புதிப்பிக்கவும்",
-      "refreshNowTitle": "இப்போது புதிப்பிக்கவும்",
-      "refreshNowButton": "↻ இப்போது",
-      "filters": {
-        "period": "काल",
-        "model": "மாதிரி",
-        "allModels": "அனைத்து மாதிரிகள்",
-        "type": "प्रकार",
-        "all": "அனைத்து",
-        "completion": "முடிப்பு",
-        "router": "திசையாக்குபவர்",
-        "status": "நிலை",
-        "success": "வெற்றி",
-        "blocked": "தொண்டு",
-        "error": "பிழை",
-        "resetButton": "வடிகட்ட மாற்றவும்",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "மொத்த செலவு",
-        "totalCalls": "மொத்த அழைப்புகள்",
-        "completionCalls": "முடிப்பு அழைப்புகள்",
-        "routerCalls": "திசையாக்குபவர் அழைப்புகள்",
-        "errors": "பிழைகளை"
-      },
-      "requestLogs": "கோரிக்கை சொல்ல",
-      "emptyNoRequests": "இந்த திசையாக்குபவர் தேர்ந்தெடுக்கப்பட்ட கால எந்த கோரிக்கைகளை இல்லை.",
-      "emptyNoMatches": "எந்த தகவல் செயல்பட்ட வடிகட்ட பொருத்தம் வேண்டாம் இல்.",
-      "columns": {
-        "time": "நேரம்",
-        "model": "மாதிரி",
-        "type": "प्रकार",
-        "in": "உள்ளீடு",
-        "out": "வெளியீடு",
-        "cost": "செலவு",
-        "latency": "தாமதம்",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "நிலை"
-      },
-      "typeRouter": "திசையாக்குபவர்",
-      "typeCompletion": "முடிப்பு",
-      "pagination": {
-        "previous": "← முந்தைய",
-        "next": "அடுத்த →",
-        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்",
-        "totalRecords": "({{count}} மொத்த தகவல்)"
       }
     },
     "security": {

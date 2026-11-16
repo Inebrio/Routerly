@@ -15,7 +15,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Router Compactor tab — policies reordered with arrows; fake "no summary model" option; policy names and descriptions untranslated (defined in `shared`); technical class shown with fixed colors; raw checkboxes; hidden instead of disabled on a new router; no fallback for the summary model on any surface (shared, service, CLI) — one ordered, shared list; translated text; disabled tab.
 - Security rules — fallback models in an unordered multi-select; rules cannot be reordered — ordered shared list.
 - Model form › Capabilities — native unstyled selects; raw key as label; seven dropdowns for a three-state value; raw JSON default; no write-permission handling — three-state control, translated labels, effective value and source, read-only for read-only users.
-- Usage, Timeline and router Logs — three views of the same calls with different permissions — one source of truth.
+- Usage and Timeline — two views of the same calls with different permissions — one source of truth (the router Logs view was removed in ROUT-712: router entry opens Usage filtered).
 - Profiles — built-in "none" entries although absence is possible; other fake "none" options in optimizer, call config, checkpoints, test page — clearable controls.
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.

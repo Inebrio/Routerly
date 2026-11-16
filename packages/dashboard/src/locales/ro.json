@@ -1295,7 +1295,7 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "logs": "Utilizare",
+        "usage": "Utilizare",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "Eroare la adăugarea membru",
         "updateFailed": "Eroare la actualizarea membru",
         "removeFailed": "Eroare la eliminarea membru"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Oprit"
-      },
-      "autoRefreshOff": "Reîmprospătare automată dezactivată",
-      "autoRefreshEvery": "Reîmprospătare automată fiecare {{interval}}",
-      "lastUpdated": "ultima actualizare: {{time}}",
-      "refresh": "Reîmprospătează",
-      "refreshNowTitle": "Reîmprospătează acum",
-      "refreshNowButton": "↻ Acum",
-      "filters": {
-        "period": "Perioadă",
-        "model": "Model",
-        "allModels": "Toate modelele",
-        "type": "Tip",
-        "all": "Toate",
-        "completion": "Completare",
-        "router": "Router",
-        "status": "Stare",
-        "success": "Succes",
-        "blocked": "Blocat",
-        "error": "Eroare",
-        "resetButton": "Resetează filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Cost total",
-        "totalCalls": "Apeluri totale",
-        "completionCalls": "Apeluri completare",
-        "routerCalls": "Apeluri router",
-        "errors": "Erori"
-      },
-      "requestLogs": "Jurnale cereri",
-      "emptyNoRequests": "Nicio cerere pentru acest router în perioada selectată.",
-      "emptyNoMatches": "Nicio înregistrare nu se potrivește cu filtrele active.",
-      "columns": {
-        "time": "Timp",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Intrare",
-        "out": "Ieșire",
-        "cost": "Cost",
-        "latency": "Latență",
-        "ttft": "TTFT",
-        "tokPerSec": "Jet/s",
-        "status": "Stare"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completare",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
-        "totalRecords": "({{count}} înregistrări totale)"
       }
     },
     "security": {

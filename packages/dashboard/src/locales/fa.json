@@ -1295,7 +1295,7 @@
         "security": "امنیت",
         "token": "توکن",
         "users": "کاربران",
-        "logs": "مصرف",
+        "usage": "مصرف",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "خطا در افزودن عضو",
         "updateFailed": "خطا در به‌روزرسانی عضو",
         "removeFailed": "خطا در حذف عضو"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "خاموش"
-      },
-      "autoRefreshOff": "بازخوانی خودکار غیرفعال است",
-      "autoRefreshEvery": "بازخوانی خودکار هر {{interval}}",
-      "lastUpdated": "آخرین به‌روزرسانی: {{time}}",
-      "refresh": "بازخوانی",
-      "refreshNowTitle": "اکنون بازخوانی شود",
-      "refreshNowButton": "↻ اکنون",
-      "filters": {
-        "period": "دوره",
-        "model": "مدل",
-        "allModels": "همه مدل‌ها",
-        "type": "نوع",
-        "all": "همه",
-        "completion": "تکمیل",
-        "router": "روتر",
-        "status": "وضعیت",
-        "success": "موفق",
-        "blocked": "مسدود",
-        "error": "خطا",
-        "resetButton": "بازنشانی فیلترها",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "هزینه کل",
-        "totalCalls": "کل فراخوانی‌ها",
-        "completionCalls": "فراخوانی‌های تکمیل",
-        "routerCalls": "فراخوانی‌های روتر",
-        "errors": "خطاها"
-      },
-      "requestLogs": "گزارش درخواست‌ها",
-      "emptyNoRequests": "هیچ درخواستی برای این روتر در دوره انتخاب‌شده وجود ندارد.",
-      "emptyNoMatches": "هیچ رکوردی با فیلترهای فعال مطابقت ندارد.",
-      "columns": {
-        "time": "زمان",
-        "model": "مدل",
-        "type": "نوع",
-        "in": "ورودی",
-        "out": "خروجی",
-        "cost": "هزینه",
-        "latency": "تأخیر",
-        "ttft": "TTFT",
-        "tokPerSec": "توکن/ثانیه",
-        "status": "وضعیت"
-      },
-      "typeRouter": "روتر",
-      "typeCompletion": "تکمیل",
-      "pagination": {
-        "previous": "← قبلی",
-        "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
-        "totalRecords": "({{count}} رکورد)"
       }
     },
     "security": {

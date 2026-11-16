@@ -12,7 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
-
+- **The router Logs tab is gone: the router's Usage entry opens the Usage page filtered on that router.** One view of the calls instead of two. `/dashboard/usage?router=<id>` applies the router filter (then stays as a normal stored filter), the entry is hidden without `report:read`, and the old `/dashboard/routers/<id>/logs` URL redirects. Usage rows now carry a real link on the time cell: middle click and Ctrl/Cmd+click open the record in a new tab.
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
 ### Added

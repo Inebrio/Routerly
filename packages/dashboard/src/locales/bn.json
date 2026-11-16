@@ -1295,7 +1295,7 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "logs": "ব্যবহার",
+        "usage": "ব্যবহার",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1718,62 +1718,6 @@
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "বন্ধ"
-      },
-      "autoRefreshOff": "স্বয়ংক্রিয় রিফ্রেশ অক্ষম",
-      "autoRefreshEvery": "প্রতি {{interval}} স্বয়ংক্রিয় রিফ্রেশ করুন",
-      "lastUpdated": "সর্বশেষ আপডেট: {{time}}",
-      "refresh": "রিফ্রেশ করুন",
-      "refreshNowTitle": "এখনই রিফ্রেশ করুন",
-      "refreshNowButton": "↻ এখনই",
-      "filters": {
-        "period": "সময়কাল",
-        "model": "মডেল",
-        "allModels": "সমস্ত মডেল",
-        "type": "প্রকার",
-        "all": "সব",
-        "completion": "সমাপ্তি",
-        "router": "রাউটার",
-        "status": "অবস্থা",
-        "success": "সাফল্য",
-        "blocked": "ব্লক করা",
-        "error": "ত্রুটি",
-        "resetButton": "ফিল্টার রিসেট করুন",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "মোট খরচ",
-        "totalCalls": "মোট কল",
-        "completionCalls": "সমাপ্তি কল",
-        "routerCalls": "রাউটার কল",
-        "errors": "ত্রুটি"
-      },
-      "requestLogs": "অনুরোধ লগ",
-      "emptyNoRequests": "নির্বাচিত সময়কালে এই রাউটারের জন্য কোন অনুরোধ নেই।",
-      "emptyNoMatches": "কোন রেকর্ড সক্রিয় ফিল্টারগুলি ম্যাচ করে না।",
-      "columns": {
-        "time": "সময়",
-        "model": "মডেল",
-        "type": "প্রকার",
-        "in": "ইনপুট",
-        "out": "আউটপুট",
-        "cost": "খরচ",
-        "latency": "বিলম্ব",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "অবস্থা"
-      },
-      "typeRouter": "রাউটার",
-      "typeCompletion": "সমাপ্তি",
-      "pagination": {
-        "previous": "← আগেরটি",
-        "next": "পরবর্তী →",
-        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-        "totalRecords": "({{count}} মোট রেকর্ড)"
       }
     },
     "security": {
