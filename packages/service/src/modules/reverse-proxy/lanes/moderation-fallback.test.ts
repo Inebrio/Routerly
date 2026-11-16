@@ -53,6 +53,33 @@ describe.each([['openai', openaiAttempt], ['anthropic', anthropicAttempt]] as co
     expect(logAudit).not.toHaveBeenCalled()
   })
 
+  it('real OpenAI/Azure SDK error shape (inner error object) is recognised: off returns the original 400, on switches (ROUT-630)', async () => {
+    const { upstreamResponseFromError } = await import('../execute.js')
+    const inner = { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' }
+    const sdkErr = Object.assign(new Error('400 The response was filtered'), { status: 400, headers: {}, error: inner })
+    for (const on of [false, true]) {
+      resetModerationMemory(); logAudit.mockClear()
+      const calls: string[] = []
+      const ctx = ctxFor(protocol, on, ['a1', 'b1'], ['b1'], calls)
+      runPhase.mockImplementation(async (phase: string) => {
+        if (phase !== 'upstream.execute') return
+        const id = ctx.attempt!.model.id
+        calls.push(id)
+        if (id === 'b1') ctx.result = { kind: 'json', status: 200, body: { id: 'ok' } } as never
+        else { ctx.attemptError = sdkErr; ctx.attemptResponse = upstreamResponseFromError(sdkErr)! }
+      })
+      await lane.run(ctx)
+      if (on) {
+        expect(calls).toEqual(['a1', 'b1'])
+        expect(logAudit).toHaveBeenCalledWith(expect.objectContaining({ action: 'proxy:moderation_fallback', details: expect.objectContaining({ from: 'a1', to: 'b1' }) }))
+      } else {
+        expect(calls).toEqual(['a1'])
+        expect(ctx.result).toMatchObject({ kind: 'block', status: 400 })
+        if (protocol === 'openai') expect((ctx.result as { body: unknown }).body).toEqual({ error: inner })
+      }
+    }
+  })
+
   it('setting on: skips same-provider models and answers from another provider', async () => {
     const calls: string[] = []
     const ctx = ctxFor(protocol, true, ['a1', 'a2', 'b1'], ['b1'], calls)

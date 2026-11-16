@@ -182,11 +182,22 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
     if (!m) return undefined;
     const msg = e.message as string;
     let body: unknown;
-    try { body = JSON.parse(msg.slice(msg.indexOf('{', m.index))); } catch { body = { error: { message: msg } }; }
+    try { body = wireErrorBody(JSON.parse(msg.slice(msg.indexOf('{', m.index)))); } catch { body = { error: { message: msg } }; }
     return { status: Number(m[1]), body };
   }
   const headers = e.headers && typeof e.headers === 'object' ? (e.headers as Record<string, string>) : undefined;
-  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: e.error } : {}) };
+  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: wireErrorBody(e.error) } : {}) };
+}
+
+/**
+ * The OpenAI/Azure SDK exposes only the inner error object (`{message,type,code}`) and Bedrock's
+ * JSON carries `{message}` at top level: restore the `{error: {...}}` envelope every consumer
+ * (classifier, moderation fallback, upstreamErrorBody) reads. Anthropic bodies already have it.
+ */
+function wireErrorBody(body: unknown): unknown {
+  if (!body || typeof body !== 'object' || 'error' in body) return body;
+  const b = body as Record<string, unknown>;
+  return typeof b['message'] === 'string' || typeof b['code'] === 'string' ? { error: b } : body;
 }
 
 // ponytail: providerFailCounts/providerDegraded are now a thin event-dedup shim over the

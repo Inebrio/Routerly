@@ -1907,8 +1907,22 @@ describe('upstreamResponseFromError', () => {
   it('recovers status and body from Bedrock and Vertex plain Errors', async () => {
     const { upstreamResponseFromError } = await import('./execute.js')
     expect(upstreamResponseFromError(new Error('Bedrock error 403: {"message":"The security token included in the request is invalid."}')))
-      .toEqual({ status: 403, body: { message: 'The security token included in the request is invalid.' } })
+      .toEqual({ status: 403, body: { error: { message: 'The security token included in the request is invalid.' } } })
     expect(upstreamResponseFromError(new Error('Vertex token exchange failed 401: invalid_grant'))).toMatchObject({ status: 401 })
+  })
+
+  it('restores the wire envelope of OpenAI/Azure SDK errors so a content_filter 400 is classified as content-safety (ROUT-630)', async () => {
+    const { upstreamResponseFromError } = await import('./execute.js')
+    const { classifyUpstreamError } = await import('../resilience/classifier.js')
+    // Real AzureOpenAI APIError shape: `.error` is the INNER object, not the HTTP body.
+    const inner = { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' }
+    const err = Object.assign(new Error('400 The response was filtered'), { status: 400, headers: {}, error: inner })
+    const res = upstreamResponseFromError(err)
+    expect(res).toEqual({ status: 400, headers: {}, body: { error: inner } })
+    expect(classifyUpstreamError(err, res).category).toBe('content-safety')
+    // Anthropic SDK `.error` is already the full body: untouched.
+    const anthropicBody = { type: 'error', error: { type: 'invalid_request_error', message: 'x' } }
+    expect(upstreamResponseFromError(Object.assign(new Error('400'), { status: 400, error: anthropicBody }))?.body).toBe(anthropicBody)
   })
 })
 
