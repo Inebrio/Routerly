@@ -1816,6 +1816,17 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     )
   })
 
+  it('a failing routing (scoring) call is not recorded in the resilience store', async () => {
+    const store = makeFakeStore(99)
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, error: { type: 'rate_limit_error' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(sdkErr) } as any)
+    const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-no-health'), ctx)).rejects.toThrow('rate limited')
+    expect(store.records).toHaveLength(0)
+  })
+
   it('llmChat failure records a classified fault built from an SDK-shaped error (status/headers/error body)', async () => {
     const store = makeFakeStore(99)
     setResilienceStore(store)
@@ -1978,5 +1989,40 @@ describe('call settings (ROUT-306)', () => {
     expect(adapter.chatCompletion.mock.calls[0]![0].max_tokens).toBe(777)
     expect(adapter.chatCompletion.mock.calls[1]![0]).toBe(req)
     expect(adapter.chatCompletion.mock.calls[1]![2].callSettings).toEqual({})
+  })
+})
+
+describe('content capture of streamed answers and extra calls (ROUT-439)', () => {
+  it('llmStream puts the accumulated answer text on model:success', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* s() {
+      yield { choices: [{ delta: { content: 'Hel' } }] }
+      yield { choices: [{ delta: { content: 'lo' } }] }
+    }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(s()) } as any)
+    const emitted: any[] = []
+    const result = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    for await (const _ of result.chunks) { /* consume */ }
+    expect(emitted.find(e => e.message === 'model:success')?.content?.responseText).toBe('Hello')
+  })
+
+  it('llmChat judge call carries prompt messages and answer text', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    const emitted: any[] = []
+    const messages = [{ role: 'user', content: 'judge this' }]
+    await llmChat({ messages } as any, makeModel(), makeCtx({ callType: 'judge', emit: (e: any) => emitted.push(e) }))
+    expect(emitted.find(e => e.message === 'model:request')?.content?.messages).toEqual(messages)
+    expect(emitted.find(e => e.message === 'model:success')?.content?.responseText).toBe('Hello')
+  })
+
+  it('llmChat main completion carries no content on model events', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    const emitted: any[] = []
+    await llmChat({ messages: [{ role: 'user', content: 'x' }] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    expect(emitted.find(e => e.message === 'model:request')?.content).toBeUndefined()
+    expect(emitted.find(e => e.message === 'model:success')?.content).toBeUndefined()
   })
 })

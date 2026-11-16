@@ -60,10 +60,10 @@ describe('matchException', () => {
     id: 'pt', kind: 'passthrough',
     models: [{ modelId: PASSTHROUGH_MODEL_ID }, { modelId: 'm1' }, { modelId: 'm2' }],
     exceptions: [
-      { match: 'gpt-*', targetModelId: 'm1' },
-      { match: 'gpt-4o', targetModelId: 'm2' },
-      { match: 'stale', targetModelId: 'foreign' },
-      { match: 'sentinel', targetModelId: PASSTHROUGH_MODEL_ID },
+      { id: 'e1', match:'gpt-*', targetModelId: 'm1' },
+      { id: 'e2', match:'gpt-4o', targetModelId: 'm2' },
+      { id: 'e3', match:'stale', targetModelId: 'foreign' },
+      { id: 'e4', match:'sentinel', targetModelId: PASSTHROUGH_MODEL_ID },
     ],
   } as unknown as RouterConfig
 
@@ -159,9 +159,9 @@ beforeEach(async () => {
     id: 'pt-1', name: 'pt', kind: 'passthrough', slug: 'pt', tokens: [], members: [], policies: [],
     models: [{ modelId: PASSTHROUGH_MODEL_ID }, { modelId: 'openai/x' }, { modelId: 'anthropic/y' }],
     exceptions: [
-      { match: 'gpt-4o', targetModelId: 'openai/x' },
-      { match: 'claude-*-canary', targetModelId: 'anthropic/y' },
-      { match: 'claude-via-openai', targetModelId: 'openai/x' },
+      { id: 'e5', match:'gpt-4o', targetModelId: 'openai/x' },
+      { id: 'e6', match:'claude-*-canary', targetModelId: 'anthropic/y' },
+      { id: 'e7', match:'claude-via-openai', targetModelId: 'openai/x' },
     ],
   } as RouterConfig
   const token = { id: 'tok-a', token: ROUTER_TOKEN, tokenSnippet: 'sk-rt-tok-', createdAt: new Date().toISOString() }
@@ -291,7 +291,7 @@ describe('passthrough exceptions on the token-authenticated lanes', () => {
   })
 
   it('a matched request whose target fails answers with the target error, never raw-forwards', async () => {
-    router.exceptions = [{ match: 'gpt-4o', targetModelId: 'openai/x' }]
+    router.exceptions = [{ id: 'e8', match:'gpt-4o', targetModelId: 'openai/x' }]
     const models: ModelConfig[] = [
       { id: 'openai/x', name: 'x', provider: 'openai', endpoint: 'http://127.0.0.1:1/v1', apiKey: OPENAI_KEY, cost: zeroCost } as ModelConfig,
     ]

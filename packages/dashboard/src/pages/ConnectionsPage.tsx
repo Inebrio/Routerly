@@ -1,13 +1,15 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope } from 'lucide-react';
+import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth,
+  getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { useProviderLabels } from '../hooks/useProviderLabels';
+import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
 
 const ORPHAN = '__none__';
 const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
@@ -17,6 +19,7 @@ const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
 export function ConnectionsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
@@ -31,6 +34,8 @@ export function ConnectionsPage() {
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
+  const [syncing, setSyncing] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
@@ -69,6 +74,23 @@ export function ConnectionsPage() {
     });
   }
 
+  async function handleSync(conn: Connection) {
+    setSyncing(conn.id);
+    setError('');
+    setNotice('');
+    try {
+      const sum = await syncConnection(conn.id);
+      setNotice(sum.catalogAvailable
+        ? t('connections.list.sync.done', { label: conn.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
+        : t('connections.list.sync.catalogUnavailable', { label: conn.label }));
+      if (canReadModels) setModels(await getModels().catch(() => models));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('connections.list.sync.failed'));
+    } finally {
+      setSyncing(null);
+    }
+  }
+
   function toggle(id: string) {
     setExpanded(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   }
@@ -102,23 +124,33 @@ export function ConnectionsPage() {
     const list = modelsOf(connId);
     const addHref = connId === ORPHAN ? '/dashboard/models/new' : `/dashboard/models/new?connection=${encodeURIComponent(connId)}`;
     return (
-      <div className="tree-models" style={{ padding: '4px 0 8px 28px' }}>
-        {list.length === 0 && <p style={{ margin: '6px 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('connections.tree.noModels')}</p>}
+      <div className="tree-models">
+        {list.length === 0 && <p className="tree-empty">{t('connections.tree.noModels')}</p>}
         {list.map(m => {
           const h = health.get(m.id);
           const tr = tests[m.id];
+          const st = modelStatus(m);
+          const reason = st === 'unavailable' && m.unavailable ? ` (${t(`models.page.status.reason.${m.unavailable}`)})` : '';
           return (
-            <div key={m.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '5px 0', borderTop: '1px solid var(--border)' }}>
-              {h && <span title={h.status} style={{ width: 8, height: 8, borderRadius: '50%', background: HEALTH_COLOR[h.status], flexShrink: 0 }} />}
-              <span className="mono" style={{ flex: '1 1 160px', minWidth: 0, overflowWrap: 'anywhere' }}>{m.id}</span>
-              {!connEnabled && <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{t('connections.list.status.disabled')}</span>}
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                {t('connections.tree.price', { input: m.cost.inputPerMillion ?? '—', output: m.cost.outputPerMillion ?? '—' })}
+            <div key={m.id} className="tree-model">
+              {h && (
+                <span className="tree-health" style={{ color: HEALTH_COLOR[h.status] }}>
+                  <span className="tree-health-dot" style={{ background: HEALTH_COLOR[h.status] }} />
+                  {t(`models.page.health.status.${h.status}`)}
+                </span>
+              )}
+              <span className="mono tree-model-id">{m.id}</span>
+              <span className={`badge ${MODEL_STATUS_BADGE[st]}`}>{t(`models.page.status.${st}`)}{reason}</span>
+              {!connEnabled && st === 'enabled' && <span className="tree-model-info">{t('connections.list.status.disabled')}</span>}
+              <span className="tree-model-info">
+                {m.cost.inputPerMillion == null && m.cost.outputPerMillion == null
+                  ? '—'
+                  : t('connections.tree.price', { input: m.cost.inputPerMillion ?? '—', output: m.cost.outputPerMillion ?? '—' })}
                 {m.contextWindow ? ` · ${Math.round(m.contextWindow / 1000)}k` : ''}
               </span>
-              {tr === 'loading' && <span style={{ fontSize: '0.7rem' }}>…</span>}
+              {tr === 'loading' && <span className="tree-model-info">…</span>}
               {tr && tr !== 'loading' && (
-                <span style={{ fontSize: '0.7rem', color: tr.ok ? 'var(--success)' : 'var(--danger)' }} title={tr.error}>
+                <span className="tree-model-info" style={{ color: tr.ok ? 'var(--success)' : 'var(--danger)' }} title={tr.error}>
                   {tr.ok ? `✓ ${tr.latencyMs}ms` : `✗ ${tr.error?.slice(0, 30)}`}
                 </span>
               )}
@@ -133,12 +165,26 @@ export function ConnectionsPage() {
           );
         })}
         {canWriteModels && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          <div className="tree-add">
             <Link to={addHref} className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
             <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
           </div>
         )}
       </div>
+    );
+  }
+
+  /** Total, new and unavailable models of a connection, shown next to its name. */
+  function renderCount(connId: string) {
+    const own = modelsOf(connId);
+    const fresh = own.filter(m => m.isNew).length;
+    const unavailable = own.filter(m => m.unavailable).length;
+    return (
+      <span className="tree-count">
+        {t('connections.tree.modelCount', { count: own.length })}
+        {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
+        {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
+      </span>
     );
   }
 
@@ -168,6 +214,8 @@ export function ConnectionsPage() {
           <div className="form-error" role="alert" style={{ marginBottom: 20 }} ref={el => el?.scrollIntoView?.({ block: 'center' })}>{error}</div>
         )}
 
+        {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
+
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
@@ -186,86 +234,72 @@ export function ConnectionsPage() {
             {connections.length === 0 ? (
               <div className="empty-state"><Plug size={40} /><p>{t('connections.list.empty')}</p></div>
             ) : (
-              <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{t('connections.list.columns.label')}</th>
-                      <th>{t('connections.list.columns.provider')}</th>
-                      <th className="hide-narrow">{t('connections.list.columns.endpoint')}</th>
-                      <th>{t('connections.list.columns.status')}</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {connections.map(conn => (
-                      <Fragment key={conn.id}>
-                      <tr
-                        {...(canManage ? {
-                          style: { cursor: 'pointer' },
-                          onClick: () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`),
-                        } : {})}
-                      >
-                        <td>
-                          {canReadModels ? (
-                            <button
-                              className="btn-icon"
-                              aria-expanded={expanded.has(conn.id)}
-                              aria-label={t('connections.tree.toggle', { label: conn.label })}
-                              onClick={e => { e.stopPropagation(); toggle(conn.id); }}
-                              style={{ marginRight: 6 }}
-                            >
-                              {expanded.has(conn.id) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                            </button>
-                          ) : null}
-                          {conn.label}
-                          {canReadModels && (
-                            <span style={{ marginLeft: 8, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                              {t('connections.tree.modelCount', { count: modelsOf(conn.id).length })}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <span className={`badge badge-${conn.providerId}`}>{conn.providerId}</span>
+              <ul className="tree">
+                {connections.map(conn => (
+                  <li key={conn.id} className="tree-node">
+                    <div
+                      className={`tree-row${canManage ? ' is-clickable' : ''}`}
+                      {...(canManage ? { onClick: () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`) } : {})}
+                    >
+                      <div className="tree-main">
+                        {canReadModels && (
+                          <button
+                            className="btn-icon"
+                            aria-expanded={expanded.has(conn.id)}
+                            aria-label={t('connections.tree.toggle', { label: conn.label })}
+                            onClick={e => { e.stopPropagation(); toggle(conn.id); }}
+                          >
+                            {expanded.has(conn.id) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                          </button>
+                        )}
+                        <span className="tree-label">{conn.label}</span>
+                        {canReadModels && renderCount(conn.id)}
+                      </div>
+                      <div className="tree-meta">
+                        <span>
+                          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
                           {/* A custom connection is only telling once it says what it points at (T205) */}
                           {conn.providerName && (
-                            <span style={{ marginLeft: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
+                            <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
                           )}
-                        </td>
-                        <td className="hide-narrow"><span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{conn.endpoint || '—'}</span></td>
-                        <td>
-                          <span style={{ fontSize: '0.8rem', color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
-                            {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
-                          </span>
-                        </td>
-                        <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
-                          <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} className="btn-icon" title={t('connections.list.actions.models')}>
-                            <Boxes size={15} />
-                          </Link>
-                          {canManage && (
-                            <>
-                              <button className="btn-icon" onClick={() => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`)} title={t('connections.list.actions.edit')}>
-                                <Edit2 size={15} />
-                              </button>
-                              <button className="btn-icon danger" onClick={() => handleDelete(conn)} title={t('connections.list.actions.remove')}>
-                                <Trash2 size={15} />
-                              </button>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                      {canReadModels && expanded.has(conn.id) && (
-                        <tr><td colSpan={5} style={{ padding: 0 }}>{renderModels(conn.id, conn.enabled)}</td></tr>
-                      )}
-                      </Fragment>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </span>
+                        <span className="mono tree-endpoint">{conn.endpoint || '—'}</span>
+                        <span style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
+                          {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
+                        </span>
+                      </div>
+                      <div className="tree-actions" onClick={e => e.stopPropagation()}>
+                        <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} className="btn-icon" title={t('connections.list.actions.models')} aria-label={`${t('connections.list.actions.models')} ${conn.label}`}>
+                          <Boxes size={15} />
+                        </Link>
+                        {canManage && (
+                          <>
+                            <button
+                              className="btn-icon" disabled={!conn.catalogSync || syncing !== null}
+                              onClick={() => void handleSync(conn)}
+                              title={conn.catalogSync ? t('connections.list.actions.sync') : t('connections.list.actions.syncOff')}
+                              aria-label={`${t('connections.list.actions.sync')} ${conn.label}`}
+                            >
+                              {syncing === conn.id ? <span className="spinner" /> : <RefreshCw size={15} />}
+                            </button>
+                            <button className="btn-icon" onClick={() => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`)} title={t('connections.list.actions.edit')} aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}>
+                              <Edit2 size={15} />
+                            </button>
+                            <button className="btn-icon danger" onClick={() => handleDelete(conn)} title={t('connections.list.actions.remove')} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}>
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {canReadModels && expanded.has(conn.id) && renderModels(conn.id, conn.enabled)}
+                  </li>
+                ))}
+              </ul>
             )}
             {canReadModels && modelsOf(ORPHAN).length > 0 && (
-              <div style={{ marginTop: 20 }}>
-                <h3 style={{ fontSize: '0.9rem' }}>{t('connections.tree.orphans', { count: modelsOf(ORPHAN).length })}</h3>
+              <div className="tree-orphans">
+                <h3>{t('connections.tree.orphans', { count: modelsOf(ORPHAN).length })}</h3>
                 {renderModels(ORPHAN)}
               </div>
             )}

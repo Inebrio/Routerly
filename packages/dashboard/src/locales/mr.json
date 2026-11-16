@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} इन · {{out}} आउट · {{cached}} कैश किया गया",
       "tokenSub": "{{in}} इन · {{out}} आउट",
       "cutByOptimizers": "{{value}} ऑप्टिमाइज़र द्वारा काट दिया गया",
-      "fewerThanAlways": "हमेशा {{model}} की तुलना में {{value}} कम, अनुमानित"
+      "fewerThanAlways": "हमेशा {{model}} की तुलना में {{value}} कम, अनुमानित",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Downloaded",
@@ -218,7 +219,16 @@
         "semantic-intent": "एम्बेडिंग का उपयोग करके शब्दार्थ इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे पर मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास से मेल खाता है कठोर-फिल्टर पूल; अस्पष्ट मिलान शीर्ष-2 पूल विलय करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर देता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति अलग रहती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन रखती है।"
       },
-      "selectModel": "मॉडल चुनें"
+      "selectModel": "मॉडल चुनें",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -348,7 +358,8 @@
         "guardrails": "Guardrails",
         "pii": "PII",
         "optimizers": "Optimizers",
-        "routerOverhead": "Router overhead"
+        "routerOverhead": "Router overhead",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI मार्गनिर्देशन",
@@ -423,12 +434,25 @@
       "bytes": "bytes",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "साफ करा",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage"
+        "logs": "Usage",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "राउटर वर परत",
       "backToRoutersTitle": "राउटरमध्ये परत",
@@ -1334,6 +1366,16 @@
           "p95Latency": "p95 विलंब",
           "errors": "Errors"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "TTFT टाइमआउट (ms)",
         "ttftTimeoutHint": "जर मॉडेल या वेळेत प्रथम प्रतिक्रिया बाइट पाठवत नाही तर Routerly ते बाधित करतो आणि पुढील उमेदवार प्रयत्न करतो. एकूण प्रतिक्रिया कालावधी मर्यादित करत नाही. प्रदाता घेतो तोपर्यंत प्रतीक्षा करण्यासाठी 0 सेट करा.",
         "traceContent": "ट्रेस सामग्री",
-        "traceContentHint": "ट्रेस नेहमी मेटाडेटा (मॉडेल, स्कोर, टोकन, खर्च, विलंब) रेकॉर्ड करतात. पाठवलेल्या प्रॉम्प्ट आणि प्राप्त उत्तरे रेकॉर्ड करण्यासाठी हे चालू करा. ते वापर रेकॉर्डसह संचयित केले जातात आणि अहवाल वाचू शकणारे कोणालाही दृश्यमान आहेत.",
+        "traceContentHint": "ट्रेस नेहमी मेटाडेटा (मॉडेल, स्कोर, टोकन, खर्च, विलंब) रेकॉर्ड करतात. पाठवलेल्या प्रॉम्प्ट आणि प्राप्त उत्तरे रेकॉर्ड करण्यासाठी हे चालू करा. ते वापर रेकॉर्डसह संचयित केले जातात आणि फक्त trace:read परवानगी असलेल्या वापरकर्त्यांना दिसतात.",
         "capturePromptsAndAnswers": "प्रॉम्प्ट आणि उत्तरे कॅप्चर करा",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "कोणतेही लक्ष्य मॉडेल कॉन्फिगर नाही.",
         "addTarget": "लक्ष्य मॉडेल जोडा",
         "passthroughLabel": "पास-थ्रू (कच्चे फॉरवर्ड)",
-        "passthroughNotRemovable": "पास-थ्रू नोंद काढली जाऊ शकत नाही"
+        "passthroughNotRemovable": "पास-थ्रू नोंद काढली जाऊ शकत नाही",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "अपवाद",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "प्रत्येक अपवादासाठी नमुना आवश्यक आहे.",
           "duplicateMatch": "पुनरावृत्त जुळणी \"{{match}}\".",
-          "targetMissing": "अपवाद \"{{match}}\" चे लक्ष्य या राउटरचे मॉडेल नाही."
-        }
+          "targetMissing": "अपवाद \"{{match}}\" चे लक्ष्य या राउटरचे मॉडेल नाही.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1587,9 +1639,10 @@
         "noTargetModels": "प्रथम मार्गनिर्देशन टॅबमध्ये लक्ष्य मॉडेल जोडा.",
         "noOverride": "कोणतेही अधिभूत नाही",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "कोणतीही मर्यादा नाही",
         "noLimitsSet": "कोणतीही मर्यादा सेट नाही — मुख्य पासून वारसा. अधिभूत करण्यासाठी खाली एक मर्यादा जोडा.",
         "metric": "Metric",
@@ -1637,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "टोकन सेव्ह करतेवेळी त्रुटी"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1746,8 @@
         "success": "Success",
         "blocked": "Blocked",
         "error": "Error",
-        "resetButton": "फिल्टर रिसेट करा"
+        "resetButton": "फिल्टर रिसेट करा",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "एकूण खर्च",
@@ -1786,6 +1841,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1911,8 @@
         "label": "Label",
         "provider": "Provider",
         "endpoint": "Endpoint",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Enabled",
@@ -1815,7 +1921,20 @@
       "actions": {
         "models": "Models",
         "edit": "Edit",
-        "remove": "Remove"
+        "remove": "Remove",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1978,10 @@
         "loadFailed": "कनेक्शन लोड करणे अयशस्वी",
         "updateFailed": "कनेक्शन अपडेट करणे अयशस्वी",
         "createFailed": "कनेक्शन तयार करणे अयशस्वी"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     },
     "tree": {
@@ -2001,7 +2124,11 @@
         "embeddingModel": "एम्बेडिंग मॉडेल",
         "embeddingModelHint": "हा मॉडेल वेक्टर एम्बेडिंग तयार करते (चॅट समाप्तिनाही)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "घोषित नाही",
+        "yes": "होय",
+        "no": "नाही",
+        "declaredHint": "घोषित नाही = अज्ञात: मॉडेल पात्र राहते. मॉडेल हे करू शकत नसेल तरच नाही निवडा: ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतील."
       },
       "pricing": {
         "title": "किंमत आणि संदर्भ",
@@ -2012,7 +2139,9 @@
         "cacheWritePerMillion": "कॅश लेखन $/1M",
         "optional": "(opt.)",
         "contextWindow": "संदर्भ विंडो",
-        "contextWindowHint": "(टोकन्स, वैकल्पिक)"
+        "contextWindowHint": "(टोकन्स, वैकल्पिक)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "प्रगत — किंमत स्तर",
@@ -2056,7 +2185,8 @@
       "filters": {
         "allProviders": "सर्व प्रदाते",
         "allConnections": "सर्व कनेक्शन्स",
-        "searchPlaceholder": "मॉडेल्स फिल्टर करा…"
+        "searchPlaceholder": "मॉडेल्स फिल्टर करा…",
+        "allStatuses": "All statuses"
       },
       "discover": "Discover",
       "addModel": "मॉडेल जोडा",
@@ -2073,7 +2203,8 @@
         "output": "आउटपुट $/1M",
         "cache": "कॅश $/1M",
         "context": "संदर्भ आकार",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2145,6 +2276,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2313,7 +2472,8 @@
       "models": "Models",
       "registered": "registered",
       "routers": "Routers",
-      "active": "active"
+      "active": "active",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "क्लायंट कनेक्ट करा",
@@ -2498,7 +2658,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "कॉल कॉन्फिग"
         }
       },
       "pagination": {
@@ -2520,7 +2681,8 @@
         "identity": "Identity",
         "tokensAndCost": "टोकन्स आणि खर्च",
         "performanceAndOutcome": "कार्यक्षमता आणि परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रेकॉर्ड ID",
@@ -2551,7 +2713,19 @@
       "eventCount": "{{count}} event",
       "eventCount_other": "{{count}} events",
       "noTrace": "कोणतेही ट्रेस उपलब्ध नाही. ट्रेस डेटा फक्त नवीन कॉल्ससाठी कॅप्चर केला जातो।",
-      "routedByException": "Passthrough अपवाद"
+      "routedByException": "Passthrough अपवाद",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2920,6 +3094,32 @@
         "notFound": "प्रोफाइल आढळला नाही.",
         "loadFailed": "प्रोफाइल लोड करणे अयशस्वी",
         "saveFailed": "प्रोफाइल सेव करणे अयशस्वी"
+      },
+      "selector": {
+        "label": "निवडकर्ता",
+        "argmax": "सर्वाधिक गुण (argmax)",
+        "weightedRandom": "भारित यादृच्छिक",
+        "argmaxHint": "नेहमी सर्वाधिक गुण असलेले मॉडेल निवडतो.",
+        "weightedRandomHint": "गुणांनुसार भारित यादृच्छिक निवड: जास्त गुणांचे मॉडेल अधिक वेळा निवडले जातात."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2999,54 +3199,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "कॉल कॉन्फिगरेशन",
+    "hint": "प्रत्येक विनंतीच्या अंदाजित गुंतागुंतीनुसार राउटरला प्रयत्न, कमाल आउटपुट टोकन आणि वर्बोसिटी ठरवू द्या. डिफॉल्टनुसार बंद: बंद असताना अपस्ट्रीम कॉल बदलला जात नाही.",
+    "fromProfileHint": "नेमून दिलेल्या राउटिंग प्रोफाइलचे कॉन्फिगरेशन दाखवले आहे. ते प्रोफाइल पेजवर संपादित करा.",
+    "enable": "कॉल कॉन्फिगरेशन चालू करा",
+    "disabled": "कॉल कॉन्फिगरेशन बंद आहे. विनंत्या क्लायंटने पाठवलेल्या पॅरामीटरसह पुढे पाठवल्या जातात.",
+    "fromProfile": "प्रोफाइलमधून",
+    "tierColumn": "गुंतागुंत",
+    "unset": "सेट नाही",
+    "clientPolicy": "क्लायंटची किंमत बदला:",
+    "mediumFromTokens": "मध्यमची सुरुवात (इनपुट टोकन)",
+    "highFromTokens": "उच्चची सुरुवात (इनपुट टोकन)",
+    "thresholdsHint": "मध्यम मर्यादेपेक्षा कमी अंदाजित इनपुट टोकन कमी गुंतागुंतीचे असतात; उच्च मर्यादेपासून ते उच्च गुंतागुंतीचे असतात. डिफॉल्टसाठी (2000 आणि 16000) रिकामे सोडा.",
+    "hardCapWarning": "कमाल आउटपुट टोकन ही कठोर मर्यादा आहे: मर्यादेपेक्षा लांब उत्तरे कापली जातात (finish_reason length / stop_reason max_tokens). Anthropic वर ते थिंकिंगलाही मर्यादित करते.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "कमी",
+      "medium": "मध्यम",
+      "high": "उच्च"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "प्रयत्न",
+      "maxOutputTokens": "कमाल आउटपुट टोकन",
+      "verbosity": "वर्बोसिटी"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "क्लायंटची किंमत ठेवली",
+      "unsupported": "मॉडेलद्वारे समर्थित नाही",
+      "invalid": "अवैध किंमत"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "कॉल कॉन्फिगरेशन",
+      "tier": "स्तर",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "राउटर",
+        "profile": "प्रोफाइल"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "इनपुट टोकन (अंदाजे)",
+      "tools": "टूल्स",
+      "messages": "संदेश",
+      "thresholds": "मर्यादा",
+      "desired": "कॉन्फिगर केलेले",
+      "skipped": "वगळले",
+      "none": "सेटिंग्ज नाहीत",
+      "yes": "होय",
+      "no": "नाही"
+    },
+    "editProfile": "प्रोफाइल संपादित करा",
+    "clientPolicyHint": "बंद: क्लायंट आधीच पाठवत असलेली किंमत ठेवली जाते. चालू: राउटरची किंमत ती बदलते.",
+    "error": {
+      "invalid_max_output_tokens": "कमाल आउटपुट टोकन {{min}} ते {{max}} मधील पूर्णांक असावा.",
+      "invalid_thresholds": "मध्यम मर्यादा उच्च मर्यादेपेक्षा कमी असावी."
     }
   }
 }

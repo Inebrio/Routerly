@@ -1,4 +1,5 @@
-import type { ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import { routerUsesModel } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 
 const BASE = '/api';
@@ -111,12 +112,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string };
+export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
 
-function httpError(message: string, status: number, code?: string): ApiError {
+function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
   err.status = status;
   if (code) err.code = code;
+  if (fields) err.fields = fields;
   return err;
 }
 
@@ -141,10 +143,10 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // Some routes answer with a machine code plus a sentence (`label_taken` +
     // "Label ... is already used"); the sentence is the one worth showing.
     // /api/usage and others wrap it: { error: { message } }.
-    const body = data as { error?: string | { message?: string }; message?: string };
+    const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code);
+    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
 }
@@ -212,11 +214,19 @@ export interface PricingTier {
 }
 
 export interface ModelCapabilities {
+  tools?: boolean;
+  /** @deprecated legacy name of `tools` */
+  functionCalling?: boolean;
   thinking?: boolean;
   vision?: boolean;
-  functionCalling?: boolean;
   json?: boolean;
   embedding?: boolean;
+  streaming?: boolean;
+  audio?: boolean;
+  /** Accepts a reasoning effort setting (call configuration). Absent = built-in default applies. */
+  reasoningEffort?: boolean;
+  /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
+  verbosity?: boolean;
   /** Decision model (derived from the provider): answers questions, cannot serve chat. */
   decision?: boolean;
 }
@@ -243,9 +253,20 @@ export interface Model {
     contextWindow?: number;
     capabilities?: ModelCapabilities;
   };
+  /** Absent/true = routable; false = disabled by the operator or not yet enabled. */
+  enabled?: boolean;
+  /** Created by catalog sync; absent = created by hand. */
+  source?: 'catalog';
+  /** Catalog-added and not yet acted on by an operator. */
+  isNew?: boolean;
+  /** Set by sync when the catalog dropped or deprecated the model. */
+  unavailable?: 'removed' | 'deprecated';
 }
 
 export const getModels = () => request<Model[]>('/models');
+/** Enable or disable several models in one call. */
+export const setModelsEnabled = (ids: string[], enabled: boolean) =>
+  request<{ models: Model[] }>('/models/state', { method: 'POST', body: JSON.stringify({ ids, enabled }) });
 
 export interface CatalogEntry {
   id: string;
@@ -423,6 +444,8 @@ export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candi
 };
 
 export const getRouters = () => request<Router[]>('/routers');
+/** `routerUsesModel` on a list/detail response (only the raw token value differs from RouterConfig). */
+export const routerReferencesModel = (r: Router, modelId: string) => routerUsesModel(r as unknown as RouterConfig, modelId);
 
 export const createRouter = (data: {
   name: string;
@@ -451,10 +474,11 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  compactor?: CompactorConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   callConfig?: CallConfig;
-  exceptions?: PassthroughException[];
+  exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
@@ -496,6 +520,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -541,7 +566,7 @@ export interface TraceEntry {
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
   inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
-  callType?: 'routing' | 'completion' | 'guardrail' | 'judge';
+  callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;
   trace?: TraceEntry[];
@@ -557,6 +582,8 @@ export interface UsageRecord {
   routedBy?: 'exception';
   /** Call configuration decision applied to this call (absent when none). */
   callConfig?: AppliedCallConfig;
+  /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
+  compactor?: CompactorCallStat;
 }
 
 import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
@@ -665,6 +692,12 @@ export const getUsageRecord = (id: string) =>
 
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[] }>(`/traces/${id}`);
+
+/** Deletes captured prompt/response text from stored traces (needs trace:capture). */
+export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
+  const q = new URLSearchParams(filter as Record<string, string>).toString();
+  return request<{ removed: number }>(`/traces/content${q ? `?${q}` : ''}`, { method: 'DELETE' });
+};
 
 export interface TraceStreamEvent {
   traceId: string;
@@ -806,6 +839,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Instance-wide default dashboard language for users who haven't picked their own yet. Absent means English. */
   defaultLanguage?: string;
+  /** Hours captured prompt/response text is kept in traces. Absent means 24. */
+  traceContentRetentionHours?: number;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1093,18 +1128,26 @@ export interface Connection {
   credentials?: Record<string, string>;
   endpoint?: string;
   enabled: boolean;
+  /** Models of this connection are loaded from the provider catalog (absent = off). */
+  catalogSync?: boolean;
+  catalogSeen?: string[];
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
+/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
+export const getConnectionModels = (id: string) =>
+  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean;
-}) => request<Connection>('/connections', { method: 'POST', body: JSON.stringify(data) });
+  endpoint?: string; enabled: boolean; catalogSync?: boolean;
+}) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean;
-}>) => request<Connection>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+  endpoint?: string; enabled: boolean; catalogSync: boolean;
+}>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const syncConnection = (id: string) =>
+  request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Personal MCP surface (tools + tokens of the signed-in user) ──────────────
@@ -1191,7 +1234,7 @@ export type CreateProfileBody =
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig' | 'traceContent'> &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;
@@ -1322,6 +1365,8 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
   runtimeInstalled: boolean;
+  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
+  runtimeError?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 

@@ -1,7 +1,7 @@
-import type { AppliedCallConfig, UsageRecord, CallType, OptimizerCallStat, RequestType } from '@routerly/shared';
+import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost } from '../../lib/cost.js';
-import { getTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -42,6 +42,8 @@ export interface TrackUsageParams {
   piiRedacted?: string[];
   /** What each optimizer step removed from this prompt, changed steps only (T63) */
   optimizerStats?: OptimizerCallStat[];
+  /** What the compactor did to this call's request (ROUT-729) */
+  compactor?: CompactorCallStat;
   /** Experiment that routed this call, and the variant it drew (T71) */
   experimentId?: string;
   experimentVariantId?: string;
@@ -98,9 +100,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.errorMessage !== undefined ? { errorMessage: params.errorMessage } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
-    ...(params.traceId ? { trace: getTrace(params.traceId) ?? [] } : {}),
+    ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
-    ...(priced ? priced : {}),
+    ...(priced ? { ...priced, modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
     ...(params.tokenId ? { tokenId: params.tokenId } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
@@ -109,6 +111,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
+    ...(params.compactor ? { compactor: params.compactor } : {}),
     ...(params.experimentId ? { experimentId: params.experimentId } : {}),
     ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),

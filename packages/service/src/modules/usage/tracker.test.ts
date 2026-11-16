@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('../config/loader.js', () => ({ appendUsageRecord: vi.fn().mockResolvedValue(undefined) }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), isTraceOpen: vi.fn(() => false) }))
+const { getTraceMock } = vi.hoisted(() => ({ getTraceMock: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock, isTraceOpen: vi.fn(() => false) }))
 vi.mock('./pending.js', () => ({ deferRecord: vi.fn() }))
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'test-uuid') }))
 
@@ -68,6 +69,14 @@ describe('trackUsage', () => {
     await trackUsage({ ...base, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
     expect(mockAppendUsageRecord.mock.calls[1]![0].cost).toBeNull()
+    expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBeUndefined()
+  })
+
+  it('flags records priced against a configured model, even one without prices (ROUT-292)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const model = { id: 'm-noprice', cost: {} } as never
+    await trackUsage({ routerId: 'proj-1', model, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBe(true)
   })
 
   it('calculates cached token cost correctly', async () => {
@@ -267,6 +276,15 @@ describe('trackUsage', () => {
     })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record).not.toHaveProperty('optimizers')
+  })
+
+  it('writes the compactor stat under `compactor` and omits it when absent (ROUT-729)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const stat = { modelId: 'm', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 6000, outcome: 'compacted', steps: [] }
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', compactor: stat as any })
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].compactor).toEqual(stat)
+    expect(mockAppendUsageRecord.mock.calls[1]![0]).not.toHaveProperty('compactor')
   })
 
   it('stamps the experiment and variant that routed the call (T71)', async () => {

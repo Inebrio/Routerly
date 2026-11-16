@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} in · {{out}} ut · {{cached}} cachad",
       "tokenSub": "{{in}} in · {{out}} ut",
       "cutByOptimizers": "{{value}} skuren av optimerare",
-      "fewerThanAlways": "{{value}} färre än alltid {{model}}, uppskattat"
+      "fewerThanAlways": "{{value}} färre än alltid {{model}}, uppskattat",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Nedladdad",
@@ -218,7 +219,16 @@
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer."
       },
-      "selectModel": "Välj modell"
+      "selectModel": "Välj modell",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Gäller för",
@@ -348,7 +358,8 @@
         "guardrails": "Skyddkontroller",
         "pii": "PII",
         "optimizers": "Optimerare",
-        "routerOverhead": "Routerbelastning"
+        "routerOverhead": "Routerbelastning",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI-routning",
@@ -423,12 +434,25 @@
       "bytes": "byte",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Rensa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1267,7 +1297,9 @@
         "security": "Säkerhet",
         "token": "Token",
         "users": "Användare",
-        "logs": "Användning"
+        "logs": "Användning",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Tillbaka till routrar",
       "backToRoutersTitle": "Tillbaka till routrar",
@@ -1334,6 +1366,16 @@
           "p95Latency": "p95 latens",
           "errors": "Fel"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,7 +1434,7 @@
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Begränsar inte total svarslängd. Ställ på 0 för att vänta så länge providern tar.",
         "traceContent": "Spårinnehål",
-        "traceContentHint": "Spår registrerar alltid metadata (modeller, poäng, tokens, kostnad, latens). Slå på detta för att också registrera instruktionerna som skickats och svar som mottagits. De lagras med användningsposten och är synliga för alla som kan läsa rapporter.",
+        "traceContentHint": "Spår registrerar alltid metadata (modeller, poäng, tokens, kostnad, latens). Slå på detta för att också registrera instruktionerna som skickats och svar som mottagits. De lagras med användningsposten och är bara synliga för användare med behörigheten trace:read.",
         "capturePromptsAndAnswers": "Fånga instruktioner och svar",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
@@ -1455,7 +1497,9 @@
         "empty": "Inga målmodeller konfigurerade.",
         "addTarget": "Lägg till målmodell",
         "passthroughLabel": "Genomströmning (rå vidarebefordran)",
-        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort"
+        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Undantag",
@@ -1470,8 +1514,16 @@
         "errors": {
           "matchRequired": "Varje undantag kräver ett mönster.",
           "duplicateMatch": "Dubblett av \"{{match}}\".",
-          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern."
-        }
+          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1587,9 +1639,10 @@
         "noTargetModels": "Lägg till målmodeller i routningsfliken först.",
         "noOverride": "ingen åsidosättning",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Inga begränsningar",
         "noLimitsSet": "Inga begränsningar inställda — ärver från förälder. Lägg till en begränsning nedan för att åsidosätta.",
         "metric": "Mätvärde",
@@ -1637,7 +1690,8 @@
         },
         "errors": {
           "saveFailed": "Fel vid sparande av token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1746,8 @@
         "success": "Framgång",
         "blocked": "Blockerad",
         "error": "Fel",
-        "resetButton": "Återställ filter"
+        "resetButton": "Återställ filter",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Total kostnad",
@@ -1786,6 +1841,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1911,8 @@
         "label": "Etikett",
         "provider": "Leverantör",
         "endpoint": "Slutpunkt",
-        "status": "Status"
+        "status": "Status",
+        "models": "Models"
       },
       "status": {
         "enabled": "Aktiverad",
@@ -1815,7 +1921,20 @@
       "actions": {
         "models": "Modeller",
         "edit": "Redigera",
-        "remove": "Ta bort"
+        "remove": "Ta bort",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1978,10 @@
         "loadFailed": "Misslyckades att ladda anslutning",
         "updateFailed": "Misslyckades att uppdatera anslutning",
         "createFailed": "Misslyckades att skapa anslutning"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     },
     "tree": {
@@ -2001,7 +2124,11 @@
         "embeddingModel": "Inbäddningsmodell",
         "embeddingModelHint": "Denna modell genererar vektorinbäddningar (inte chatkomple teringar)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Inte angiven",
+        "yes": "Ja",
+        "no": "Nej",
+        "declaredHint": "Inte angiven = okänd: modellen förblir valbar. Välj Nej bara om modellen inte kan: förfrågningar som kräver det hoppar över modellen."
       },
       "pricing": {
         "title": "Prissättning & kontext",
@@ -2012,7 +2139,9 @@
         "cacheWritePerMillion": "Cache-skrivning $/1M",
         "optional": "(valfritt)",
         "contextWindow": "Kontextfönster",
-        "contextWindowHint": "(tokens, valfritt)"
+        "contextWindowHint": "(tokens, valfritt)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",
@@ -2056,7 +2185,8 @@
       "filters": {
         "allProviders": "Alla leverantörer",
         "allConnections": "Alla anslutningar",
-        "searchPlaceholder": "Filtrera modeller…"
+        "searchPlaceholder": "Filtrera modeller…",
+        "allStatuses": "All statuses"
       },
       "discover": "Upptäck",
       "addModel": "Lägg till modell",
@@ -2073,7 +2203,8 @@
         "output": "Utmatning $/1M",
         "cache": "Cache $/1M",
         "context": "Kontextstorlek",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2145,6 +2276,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2313,7 +2472,8 @@
       "models": "Modeller",
       "registered": "registrerad",
       "routers": "Routrar",
-      "active": "aktiv"
+      "active": "aktiv",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Anslut en klient",
@@ -2498,7 +2658,8 @@
           "latency": "Latens",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Anropskonfig."
         }
       },
       "pagination": {
@@ -2520,7 +2681,8 @@
         "identity": "Identitet",
         "tokensAndCost": "Tokens & kostnad",
         "performanceAndOutcome": "Prestanda & resultat",
-        "traceLog": "Spårlogg"
+        "traceLog": "Spårlogg",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -2551,7 +2713,19 @@
       "eventCount": "{{count}} händelse",
       "eventCount_other": "{{count}} händelser",
       "noTrace": "Inget spår tillgängligt. Spårdata är endast kapterad för nya samtal.",
-      "routedByException": "Passthrough-undantag"
+      "routedByException": "Passthrough-undantag",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2920,6 +3094,32 @@
         "notFound": "Profil hittades inte.",
         "loadFailed": "Misslyckades att ladda profil",
         "saveFailed": "Misslyckades att spara profil"
+      },
+      "selector": {
+        "label": "Väljare",
+        "argmax": "Högsta poäng (argmax)",
+        "weightedRandom": "Viktat slumpmässigt",
+        "argmaxHint": "Väljer alltid modellen med högst poäng.",
+        "weightedRandomHint": "Väljer slumpmässigt viktat efter poäng: modeller med högre poäng väljs oftare."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2999,54 +3199,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Anropskonfiguration",
+    "hint": "Låt routern ställa in nivå, maximalt antal utdatatokens och utförlighet för varje förfrågan utifrån dess uppskattade komplexitet. Av som standard: när den är av ändras inte anropet till leverantören.",
+    "fromProfileHint": "Visar konfigurationen för den tilldelade routingprofilen. Redigera den på profilsidan.",
+    "enable": "Aktivera anropskonfiguration",
+    "disabled": "Anropskonfigurationen är av. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
+    "fromProfile": "Från profil",
+    "tierColumn": "Komplexitet",
+    "unset": "Ej angiven",
+    "clientPolicy": "Ersätt klientens värde för",
+    "mediumFromTokens": "Medel från (indatatokens)",
+    "highFromTokens": "Hög från (indatatokens)",
+    "thresholdsHint": "Uppskattade indatatokens under medelgränsen räknas som låg komplexitet; från höggränsen räknas de som hög. Lämna tomt för standardvärdena (2000 och 16000).",
+    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason length / stop_reason max_tokens). Hos Anthropic begränsar den även tänkandet.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nivå",
+      "maxOutputTokens": "Max utdatatokens",
+      "verbosity": "Utförlighet"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "klientens värde behölls",
+      "unsupported": "stöds inte av modellen",
+      "invalid": "ogiltigt värde"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "ANROPSKONFIGURATION",
+      "tier": "nivå",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Indatatokens (uppsk.)",
+      "tools": "Verktyg",
+      "messages": "Meddelanden",
+      "thresholds": "Gränser",
+      "desired": "Konfigurerat",
+      "skipped": "hoppades över",
+      "none": "inga inställningar",
+      "yes": "ja",
+      "no": "nej"
+    },
+    "editProfile": "Redigera profil",
+    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: routerns värde ersätter det.",
+    "error": {
+      "invalid_max_output_tokens": "Max utdatatokens måste vara ett heltal mellan {{min}} och {{max}}.",
+      "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen."
     }
   }
 }
