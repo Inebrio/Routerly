@@ -1432,7 +1432,7 @@
         "ttftTimeout": "TTFTタイムアウト(ms)",
         "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。総レスポンス時間を制限しません。0に設定するとプロバイダーが費やす時間までを待機します。",
         "traceContent": "トレースコンテンツ",
-        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、レポートを読む権限のある誰もが見ることができます。",
+        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、trace:read 権限を持つユーザーだけが見ることができます。",
         "capturePromptsAndAnswers": "プロンプトと回答をキャプチャ",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

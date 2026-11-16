@@ -1432,7 +1432,7 @@
         "ttftTimeout": "Časový limit TTFT (ms)",
         "ttftTimeoutHint": "Pokud model neodešle první bajt odpovědi v tomto čase, Routerly jej přeruší a zkusí dalšího kandidáta. Nemá vliv na celkovou dobu odpovědi. Nastavte na 0, pokud chcete čekat, jak dlouho poskytovatel potřebuje.",
         "traceContent": "Obsah trasování",
-        "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a jsou viditelné pro každého, kdo si může přečíst reporty.",
+        "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a vidí je pouze uživatelé s oprávněním trace:read.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

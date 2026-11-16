@@ -1432,7 +1432,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
         "traceContent": "Trace content",
-        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita ng sinumang makakabasa ng mga report.",
+        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

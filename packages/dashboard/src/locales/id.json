@@ -1432,7 +1432,7 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
         "traceContent": "Jejak konten",
-        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Mereka disimpan dengan catatan penggunaan dan terlihat oleh siapa pun yang dapat membaca laporan.",
+        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Disimpan bersama catatan penggunaan dan hanya terlihat oleh pengguna dengan izin trace:read.",
         "capturePromptsAndAnswers": "Ambil prompt dan jawaban",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

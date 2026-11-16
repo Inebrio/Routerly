@@ -132,7 +132,7 @@ Examples:
     .option('--require-mfa <bool>', 'Require two-factor authentication for all users (true|false)')
     .option('--usage-retention-days <n>', 'Drop usage history records older than N days (empty string clears it)')
     .option('--usage-retention-max-mb <n>', 'Cap usage history file size in MB, dropping oldest records first (empty string clears it)')
-    .option('--trace-content-retention-hours <n>', 'Hours captured prompt/response text is kept (default 24, 0 = never kept). Needs trace:capture')
+    .option('--trace-content-retention-hours <n>', 'Hours captured prompt/response text is kept (default 24, 0 = never kept). Needs settings:write and trace:capture')
     .option('--default-language <code>', 'Instance-wide default dashboard language for users who haven\'t picked their own yet')
     .action(async (opts: {
       port?: string; host?: string; dashboard?: string;

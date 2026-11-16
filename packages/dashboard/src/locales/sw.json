@@ -1432,7 +1432,7 @@
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "traceContent": "Kuchukuza maudhui",
-        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Husambaza na kukamatia matumizi na kuonekana kwa kila mtu anaweza kusoma ripoti.",
+        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Huhifadhiwa pamoja na rekodi ya matumizi na huonekana tu kwa watumiaji wenye ruhusa ya trace:read.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
