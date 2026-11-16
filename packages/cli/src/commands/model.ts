@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, isDecisionModel, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
@@ -257,7 +257,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(m.cost?.inputPerMillion), fmtUsd(m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -317,8 +317,8 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      console.log(line('Input $/1M', fmtUsd(m.cost?.inputPerMillion)));
-      console.log(line('Output $/1M', fmtUsd(m.cost?.outputPerMillion)));
+      console.log(line('Input $/1M', fmtUsd(listedPrice(m, m.cost?.inputPerMillion))));
+      console.log(line('Output $/1M', fmtUsd(listedPrice(m, m.cost?.outputPerMillion))));
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 

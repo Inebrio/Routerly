@@ -13,10 +13,12 @@ A decision provider is configured like any other provider: a connection with the
 
 ```bash
 routerly connections add --provider-id typesafe --label "TypeSafe" --api-key <key>
-routerly model add --id jev-latest --provider typesafe --api-key <key>
+routerly model enable --connection TypeSafe --new
 ```
 
-In the dashboard use **Connections › Add** and **Models › Add** (or **Models › Discover**) with the provider `typesafe`. The default endpoint is `https://api.typesafe.ai/v1`.
+Adding the connection loads `jev-latest` from the catalog, disabled and marked new: enable it instead of adding it again with `model add`, or you get the same model twice. The catalog does not carry a price (shown as `-`); set your contract price with `model edit` if you want cost attributed.
+
+In the dashboard use **Connections › Add** with the provider `typesafe`, then enable the new model in **Models** (or add a different one with **Models › Add**). The default endpoint is `https://api.typesafe.ai/v1`.
 
 The model gets `capabilities.decision: true` from its provider. The flag is not editable. The dashboard shows a "Decision model" notice in place of the embedding checkbox, and Discover shows a "Decision" badge.
 
