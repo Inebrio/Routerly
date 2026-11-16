@@ -7,7 +7,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Missing building blocks (build generally, then adopt)
 - Shared sortable list: `SortableList` now exists (ROUT-237, drag plus keyboard buttons). Adopters still to migrate: routing policies editor, policy models inside it, security rules fallback models, Compactor policies, Settings › Catalog, router target models. Status: in progress.
 - Toggle and three-state control (yes / no / not declared) showing effective value and source.
-- Shared model-option builder: `modelOptions()` now exists (ROUT-237, readable name + id as description). Adopters still to migrate: router target models, routing policy model pickers, security rules, token restrictions, other model selectors. Connection shown separately still needs the connection label. Status: in progress.
+- Shared model-option builder: `modelOptions()` exists (ROUT-237, readable name + id as description) and `modelsOfKind` (chat or decision, ROUT-244) filters by kind; both are used by routing, security rules, optimizer, Compactor, experiments and profiles. Still open: connection shown separately (needs the connection label), and the selectors of Usage, token restrictions and the policies editor still build their own options.
 - Shared checkbox and label styling; shared date and cost formatters; one detail-row component.
 - A backup step before migrations: `backupConfigFile()` exists (ROUT-237) but is called only by the exception-id migration; the other migrations (profiles, models, connections) still do not use it; a key-parity test for translations; a parity record of capabilities across API, CLI, dashboard and docs; a way to take a credential-free copy of the test instance data; a single error shape: the list of codes now exists in `shared` (`API_ERROR_CODES`) with only the passthrough-exception codes; every other route is still mixed (see API errors).
 
@@ -42,6 +42,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules — handled in the dashboard only for Experiments; CLI not handled. Status: open.
 - Router isolation — a revert of an earlier fix ("a user assigned to one router sees and manages others") is in the release history — to verify by a work item using a restricted user on the test installation. Status: to verify.
 - Statuses and location — entries written before the review have no "where" and no status: they are open, and whoever touches the area adds the file or screen.
+
+- Decision models — storage holds price 0 for a provider with no published price (the UI/CLI no longer require it, and the form says no cost is attributed); lists show 0 as `-` for decision models (`listedPrice` in shared); a real "unknown" needs optional cost in the schema plus a migration. Trace renderer shows `decision:*` entries generically (no dedicated layout). Locales other than English fall back to English for the new `decision.*` and `models.form.pricing.*` keys. Where: `packages/service/src/modules/decision`, `ModelFormPage`. Status: open (ROUT-244).
 
 ## Added by ROUT-237 (Passthrough exceptions rework, 15/11/2026)
 - Router PUT read-modify-write — the CLI (`exception add|remove|move`) reads the router, edits the list and PUTs the whole router; two concurrent writers: the last one wins. Needs a version check (etag / `updatedAt`) on `PUT /api/routers/:id`. Where: `packages/cli/src/commands/router.ts`, `service/src/modules/api/api.ts`. Status: open (to verify under concurrency).

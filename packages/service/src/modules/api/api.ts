@@ -19,7 +19,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { routerUsesModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
@@ -86,7 +86,7 @@ function hashToken(t: string): string {
 async function unknownModelWarnings(models: { modelId: string }[]): Promise<string[] | undefined> {
   const all = await listEffectiveModelsIncludingDisabled();
   const known = new Set(all.map(m => m.id));
-  const decision = new Set(all.filter(m => m.capabilities?.decision === true).map(m => m.id));
+  const decision = new Set(all.filter(isDecisionModel).map(m => m.id));
   const ids = [...new Set(models.map(m => m.modelId))].filter(id => id !== PASSTHROUGH_MODEL_ID);
   const warnings = [
     ...ids.filter(id => !known.has(id)).map(id => `Model "${id}" is not in the model registry`),
@@ -1339,7 +1339,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         await embedder.embed(['ping'], model.upstreamModelId ?? model.id);
         return reply.send({ ok: true, latencyMs: Date.now() - t0 });
       }
-      if (model.capabilities?.decision === true) {
+      if (isDecisionModel(model)) {
         // A decision model has no chat endpoint: probe it with one yes/no question.
         await decide(model, 'Hello', { probe: { type: 'noul', instructions: 'Is this text a greeting?' } });
         return reply.send({ ok: true, latencyMs: Date.now() - t0 });
@@ -1358,7 +1358,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const model = await loadEffectiveModel(req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
-    if (model.capabilities?.embedding === true || model.capabilities?.decision === true) {
+    if (model.capabilities?.embedding === true || isDecisionModel(model)) {
       return reply.status(400).send({ error: 'Conformance runs only on chat models' });
     }
     const result = await runConformance(invokerFor(model, req.log), model.capabilities);
@@ -1421,7 +1421,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           },
           local: providerKey === 'ollama',
           embedding: m.capabilities?.embedding === true,
-          decision: m.capabilities?.decision === true,
+          decision: isDecisionModel(m),
           isConfigured: configuredIds.has(m.id),
         }))
     );
@@ -2561,7 +2561,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const baselineIds = activeModels
         // An embedding model cannot answer a completion call, so repricing the
         // routed traffic on one is meaningless: it never becomes a baseline.
-        .filter(m => inPlay.has(m.id) && m.capabilities?.embedding !== true && m.capabilities?.decision !== true)
+        .filter(m => inPlay.has(m.id) && m.capabilities?.embedding !== true && !isDecisionModel(m))
         .filter(m => m.cost.inputPerMillion > 0 || m.cost.outputPerMillion > 0)
         .map(m => m.id);
       const computed = computeSavings(filtered, allModels, baselineIds);

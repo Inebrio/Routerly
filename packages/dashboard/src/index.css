@@ -554,6 +554,10 @@ td .badge {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
+  /* default look for providers without their own .badge-<id> rule (ROUT-244): always a pill */
+  background: rgba(148,163,184,0.12);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148,163,184,0.28);
 }
 
 .badge-openai   { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
@@ -965,6 +969,17 @@ td .badge {
   margin-bottom: 24px;
   line-height: 1.5;
   opacity: 0.7;
+}
+
+.notice-info {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+  border-radius: var(--radius-sm, 6px);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
 }
 
 .grid-3 {

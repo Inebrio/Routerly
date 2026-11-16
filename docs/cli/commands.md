@@ -386,7 +386,7 @@ Display all details of a model, including pricing, context window, capabilities,
 **Output includes:**
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
 - Pricing (input/output/cache rates, pricing tiers, context window)
-- Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision)
+- Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision) and, for a decision model, its kind and the third-party data notice
 - Catalog tracking section (only if the model is linked to a catalog entry):
   - **Auto-synced fields** - fields currently tracking the catalog
   - **Overridden fields** - locked fields with their catalog defaults shown
@@ -415,6 +415,14 @@ routerly model conformance gpt-5-mini --json
 ```
 
 ---
+
+### `routerly model test`
+
+```bash
+routerly model test <id> [--json]
+```
+
+Probes a model with a minimal request and prints whether it answered and how long it took: a one-token ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. The probe is billed by the provider. Exit code 1 when it fails (wrong key, unreachable endpoint), with the provider's error. Needs `model:read`; same call as the **Test** button in the dashboard.
 
 ### `routerly model add`
 
