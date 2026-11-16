@@ -59,3 +59,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-547 (OmniRoute as upstream, 16/11/2026)
 - Model form, custom provider in «Custom» mode (inline endpoint and key) — no model list: the upstream models are listed only for a saved connection (`GET /api/connections/:id/models`) — list from the typed endpoint and key without saving first, or steer the user to a saved connection. Status: open.
 - Virtual upstream models (OmniRoute aliases `auto`, `auto/best-coding`) — registered with price 0, indistinguishable from a free model; same root as «unknown costs reported as 0» — unknown price as its own state (ROUT-510). Status: open.
+
+## Added by ROUT-492 (dashboard vitest hang under load, 16/11/2026)
+- Dashboard test run has no global time cap — vitest has no run-level timeout; a stuck run ends only through the worker start limit (fixed 60 s in vitest 4.1.8, not configurable), `testTimeout`/`hookTimeout` 30 s and `teardownTimeout` 30 s. Fix applied only to the dashboard (`pool: 'threads'`, `maxWorkers: 2`); `cli` and `service` keep the default pool because no stall was observed there. If they stall, apply the same pool change, or wrap the run in `timeout`. Where: `packages/dashboard/vitest.config.ts`. Status: open (mitigated).
