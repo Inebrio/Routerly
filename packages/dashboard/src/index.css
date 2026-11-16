@@ -1415,7 +1415,8 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; }
 .tree-row.is-clickable { cursor: pointer; }
 .tree-row.is-clickable:hover { background: var(--surface-active); }
-.tree-main { flex: 1 1 200px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.tree-main { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.tree-title { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .tree-label { font-weight: 600; overflow-wrap: anywhere; }
 .tree-count { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 .tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }

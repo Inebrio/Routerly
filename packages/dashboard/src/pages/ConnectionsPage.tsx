@@ -252,8 +252,10 @@ export function ConnectionsPage() {
                             {expanded.has(conn.id) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                           </button>
                         )}
-                        <span className="tree-label">{conn.label}</span>
-                        {canReadModels && renderCount(conn.id)}
+                        <span className="tree-title">
+                          <span className="tree-label">{conn.label}</span>
+                          {canReadModels && renderCount(conn.id)}
+                        </span>
                       </div>
                       <div className="tree-meta">
                         <span>
