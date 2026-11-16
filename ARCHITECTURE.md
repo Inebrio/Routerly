@@ -34,6 +34,7 @@ The reference for how Routerly is built and changed: service, API, CLI, shared p
 ## 4. Reference inventory (living; update it in the change that alters it)
 - Packages: `shared` (types, contracts, catalog), `service` (gateway and management API; features as modules under `src/modules`, cross-cutting code in `core`, startup in `bootstrap`, utilities and paths in `lib`), `cli` (one file per area under `src/commands`), `dashboard`.
 - Modules can be disabled and then register no routes (principle 13; not every surface handles it yet: see `QUALITY-DEBT.md`).
+- `service/src/lib/backup.ts` `backupConfigFile(name)` copies a stored config file to `<file>.bak-<timestamp>`; a migration calls it before rewriting (used by the profiles migration).
 - State is files under the Routerly home (`config/`, `data/`; paths in `service/src/lib/paths.ts`); modules declare `migrate()` and the kernel runs them in dependency order.
 - Permissions are `area:action` strings in `shared`; default roles map them.
 - **Error contract** (management API = everything under `/api` except the protocol-compatible gateway endpoints and their reverse-proxy routes, authentication routes included): `{ "error": "<snake_case_code>", "message": "<human text>", "fields": [{ "path": "…", "message": "…" }] }` (`fields` only for validation); 400 malformed or schema violation, 401, 403, 404, 409 conflict, 422 valid request that breaks a business rule. Codes already used by clients (for example `mfa_required`) are kept. The list of codes lives in `shared`.

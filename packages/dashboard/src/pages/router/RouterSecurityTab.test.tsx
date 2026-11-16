@@ -26,13 +26,18 @@ vi.mock('../../components/SearchableSelect', () => ({
     onChange,
     placeholder,
     ariaLabel,
+    clearable,
+    onClear,
   }: {
     options: { value: string; label: string }[];
     value: string;
     onChange: (v: string) => void;
     placeholder?: string;
     ariaLabel?: string;
+    clearable?: boolean;
+    onClear?: () => void;
   }) => (
+    <>
     <select
       data-testid={`searchable-${placeholder ?? 'select'}`}
       aria-label={ariaLabel ?? placeholder ?? 'select'}
@@ -42,6 +47,8 @@ vi.mock('../../components/SearchableSelect', () => ({
       <option value="">—</option>
       {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
+    {clearable && onClear && value !== '' && <button type="button" aria-label={`clear ${ariaLabel}`} onClick={onClear} />}
+    </>
   ),
 }));
 
@@ -2236,14 +2243,33 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: 'custom-sec' }));
   });
 
-  it('reports an error when no security profile exists', async () => {
+  it('with no profile available, Profile mode starts with no profile and is saveable (ROUT-696)', async () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([]);
     renderTab();
     await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
-    await waitFor(() => expect(screen.getByText(/No security profile available/)).toBeInTheDocument());
-    expect(mockAssignProfile).not.toHaveBeenCalled();
+    expect(screen.getByText(/No guardrail and no PII policy apply/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
+    expect(screen.queryByText(/No security profile available/)).not.toBeInTheDocument();
+  });
+
+  it('clearing the assigned profile saves profile mode with no profile (null)', async () => {
+    const user = userEvent.setup();
+    renderTab(assignedRouter);
+    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'clear Security Profile' }));
+    expect(screen.getByLabelText('Security Profile')).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
+  });
+
+  it('a router stored with null opens in Profile mode with no profile and no custom editor', async () => {
+    renderTab({ ...assignedRouter, securityProfileId: null });
+    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toHaveValue(''));
+    expect(screen.getByText(/No guardrail and no PII policy apply/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
   });
 
   it('while assigned, hides the editor and lists the profile rules and PII policies', async () => {
@@ -2284,7 +2310,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
     // The profile's regex rule ('secret') is not copied into the editor.
     expect(screen.queryByDisplayValue('secret')).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: { mode: 'custom' } }));
   });
 
   it('Copy into custom fills the editor from the profile after confirmation, without saving', async () => {

@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",
         "saveFailed": "Erro ao guardar otimizadores",
-        "previewFailed": "Erro ao executar pré-visualização",
-        "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página Perfis."
+        "previewFailed": "Erro ao executar pré-visualização"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Guardado!",
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de segurança",
-        "saveFailed": "Erro ao guardar definições de segurança",
-        "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
+        "saveFailed": "Erro ao guardar definições de segurança"
       }
     },
     "test": {

@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Gagal menugaskan profil pengoptimal",
         "saveFailed": "Kesalahan menyimpan pengoptimal",
-        "previewFailed": "Kesalahan menjalankan pratinjau",
-        "noProfileAvailable": "Tidak ada profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
+        "previewFailed": "Kesalahan menjalankan pratinjau"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Tersimpan!",
       "errors": {
         "assignFailed": "Gagal menugaskan profil keamanan",
-        "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
-        "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
+        "saveFailed": "Kesalahan menyimpan pengaturan keamanan"
       }
     },
     "test": {

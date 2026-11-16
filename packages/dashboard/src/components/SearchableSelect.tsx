@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export interface SelectOption {
@@ -17,6 +17,9 @@ interface SearchableSelectProps {
   style?: React.CSSProperties;
   /** Accessible name for the combobox (item-6 replaced native <select>, which lost the <label> association). */
   ariaLabel?: string;
+  /** Optional value: shows a clear button while a value is set; `onClear` receives the click. Absence is expressed by clearing, never by a fake option. */
+  clearable?: boolean;
+  onClear?: () => void;
 }
 
 export function SearchableSelect({
@@ -27,6 +30,8 @@ export function SearchableSelect({
   disabled,
   style,
   ariaLabel,
+  clearable,
+  onClear,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -92,6 +97,18 @@ export function SearchableSelect({
         <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {selected ? selected.label : (placeholder ?? t('common.select'))}
         </span>
+        {clearable && onClear && selected && !disabled && (
+          <button
+            type="button"
+            className="btn-icon"
+            aria-label={t('common.clearSelection')}
+            title={t('common.clearSelection')}
+            onClick={e => { e.stopPropagation(); onClear(); }}
+            style={{ display: 'inline-flex', flexShrink: 0, padding: 2 }}
+          >
+            <X size={14} />
+          </button>
+        )}
         <ChevronDown size={14} style={{ flexShrink: 0, marginInlineStart: 6, color: 'var(--text-muted)', transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }} />
       </div>
 

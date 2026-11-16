@@ -1757,30 +1757,35 @@ Requires `profiles:manage` permission.
 ### `routerly profiles set`
 
 ```
-routerly profiles set <router> <kind> [profileId] [--none] [--json]
+routerly profiles set <router> <kind> [profileId | --none | --custom] [--json]
 ```
 
-Assign or clear the profile of one kind for a router. Provide `profileId` to assign it, or `--none` to clear the assignment and fall back to the router's own inline configuration for that kind. The other two kinds are left untouched.
+Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`.
 
 | Option | Description |
 |--------|-------------|
-| `--none` | Clear the assignment for this kind |
+| `--none` | No profile (optimizer and security only) |
+| `--custom` | Back to the router's own custom settings |
 | `--json` | Output the updated (sanitized) router as raw JSON |
 
 ```bash
 routerly profiles set my-api routing auto
 routerly profiles set my-api optimizer optimizer-aggressive
 routerly profiles set my-api security --none
+routerly profiles set my-api optimizer --custom
 ```
 
 **Output on success:**
 ```
 ✓ routing profile set to "auto" on router "my-api"
 ```
-(or `✓ security profile cleared on router "my-api"` with `--none`)
+(or `✓ security profile set to none on router "my-api"` with `--none`, `set to custom` with `--custom`)
+
+**Behaviour change:** before 0.6.1 `--none` meant "back to custom"; that is now `--custom`.
 
 **Error cases:**
-- Neither `profileId` nor `--none` given: `Error: provide a profileId or --none.`
+- Not exactly one of `profileId`, `--none`, `--custom`: `Error: provide exactly one of a profileId, --none or --custom.`
+- `--none` on `routing`: `Error: a routing profile always applies: use --custom or a profileId.`
 - Unknown kind: `Unknown kind "<value>". Expected one of: routing, optimizer, security.`
 - Router not found: `Router "<name>" not found. Run \`routerly router list\` to see available routers.`
 

@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
         "saveFailed": "Chyba pri ukladaní optimalizátorov",
-        "previewFailed": "Chyba pri spúšťaní náhľadu",
-        "noProfileAvailable": "Žiadny profil optimalizátora k dispozícií. Vytvorte jeden zo stránky Profily."
+        "previewFailed": "Chyba pri spúšťaní náhľadu"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Uložené!",
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil bezpečnosti",
-        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
-        "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
+        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti"
       }
     },
     "test": {

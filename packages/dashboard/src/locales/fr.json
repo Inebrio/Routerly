@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Impossible d'assigner le profil d'optimiseur",
         "saveFailed": "Erreur lors de l'enregistrement des optimiseurs",
-        "previewFailed": "Erreur lors de l'exécution de l'aperçu",
-        "noProfileAvailable": "Aucun profil d'optimiseur disponible. Créez-en un à partir de la page Profils."
+        "previewFailed": "Erreur lors de l'exécution de l'aperçu"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Enregistré !",
       "errors": {
         "assignFailed": "Impossible d'assigner le profil de sécurité",
-        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité",
-        "noProfileAvailable": "Aucun profil de sécurité disponible. Créez-en un à partir de la page Profils."
+        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité"
       }
     },
     "test": {

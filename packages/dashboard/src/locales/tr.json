@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "İyileştirici profilini atama başarısız oldu",
         "saveFailed": "İyileştiricileri kaydetme hatası",
-        "previewFailed": "Önizlemeyi çalıştırma hatası",
-        "noProfileAvailable": "Hiçbir iyileştirici profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
+        "previewFailed": "Önizlemeyi çalıştırma hatası"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Kaydedildi!",
       "errors": {
         "assignFailed": "Güvenlik profilini atama başarısız oldu",
-        "saveFailed": "Güvenlik ayarlarını kaydetme hatası",
-        "noProfileAvailable": "Hiçbir güvenlik profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
+        "saveFailed": "Güvenlik ayarlarını kaydetme hatası"
       }
     },
     "test": {

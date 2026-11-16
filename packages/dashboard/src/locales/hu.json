@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Nem sikerült az optimalizáló profil hozzárendelése",
         "saveFailed": "Hiba az optimalizálók mentésénél",
-        "previewFailed": "Hiba az előnézet futtatásánál",
-        "noProfileAvailable": "Nincsenek elérhető optimalizáló profilok. Hozzon létre egyet a Profilok oldalon."
+        "previewFailed": "Hiba az előnézet futtatásánál"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Mentve!",
       "errors": {
         "assignFailed": "Nem sikerült a biztonsági profil hozzárendelése",
-        "saveFailed": "Hiba a biztonsági beállítások mentésénél",
-        "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a Profilok oldalon."
+        "saveFailed": "Hiba a biztonsági beállítások mentésénél"
       }
     },
     "test": {

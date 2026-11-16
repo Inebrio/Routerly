@@ -1,5 +1,6 @@
 import type { Profile, RouterConfig, RoutingPolicyType } from '@routerly/shared';
 import { readConfig, writeConfig } from '../../config/loader.js';
+import { backupConfigFile } from '../../../lib/backup.js';
 
 /**
  * Brings profile data up to the multi-kind shape.
@@ -20,6 +21,10 @@ import { readConfig, writeConfig } from '../../config/loader.js';
  * policies, selector and fallback strategy, so routing is unchanged. Any other
  * retired preset id is left alone and stays resolvable as a legacy built-in.
  *
+ * The "None" presets (`optimizer-none`, `security-none`) of the 0.6.1 pre-release
+ * are replaced by absence: a router bound to one becomes `null` (profile mode,
+ * no profile). The routers file is backed up first.
+ *
  * The two security presets are the exception: they were deleted outright, not
  * retired, so a router still pointing at one has the dangling id stripped. The
  * router then runs with no guardrails and no PII policy, which is what "no
@@ -38,15 +43,31 @@ const REMOVED_SELECTORS: Record<string, RoutingPolicyType> = {
 /** Security presets that no longer exist. A router pointing at one is cleared. */
 const DELETED_SECURITY_PRESETS = new Set(['security-standard', 'security-strict']);
 
+/** Pre-release "None" presets, now expressed as `null` on the router. */
+const NONE_PRESETS = { optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none' } as const;
+
 /** Returns how many records were rewritten, routers and overlays together. */
 export async function migrateProfiles(): Promise<number> {
   let changed = 0;
 
   const routers = await readConfig('routers');
+  const needsRouterRewrite = routers.some(r =>
+    r.profileId !== undefined
+    || (r.securityProfileId != null && DELETED_SECURITY_PRESETS.has(r.securityProfileId))
+    || r.optimizerProfileId === NONE_PRESETS.optimizerProfileId
+    || r.securityProfileId === NONE_PRESETS.securityProfileId);
+  if (needsRouterRewrite) await backupConfigFile('routers');
   const migratedRouters = routers.map((router: RouterConfig) => {
     let next = router;
 
-    if (next.securityProfileId !== undefined && DELETED_SECURITY_PRESETS.has(next.securityProfileId)) {
+    for (const field of ['optimizerProfileId', 'securityProfileId'] as const) {
+      if (next[field] === NONE_PRESETS[field]) {
+        changed++;
+        next = { ...next, [field]: null };
+      }
+    }
+
+    if (next.securityProfileId != null && DELETED_SECURITY_PRESETS.has(next.securityProfileId)) {
       changed++;
       const { securityProfileId: _gone, ...rest } = next;
       next = rest;

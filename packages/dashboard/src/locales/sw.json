@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
-        "previewFailed": "Hitilafu kuendesha muhtasari",
-        "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "previewFailed": "Hitilafu kuendesha muhtasari"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Kutunzwa!",
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
-        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
-        "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama"
       }
     },
     "test": {

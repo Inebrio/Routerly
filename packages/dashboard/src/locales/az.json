@@ -1567,8 +1567,7 @@
       "errors": {
         "assignFailed": "Optimizator profilini təyin etmək alınmadı",
         "saveFailed": "Optimizatorları saxlama xətası",
-        "previewFailed": "Önizləməni işə salma xətası",
-        "noProfileAvailable": "Optimizator profili mövcud deyil. Profillər səhifəsindən bir yaradın."
+        "previewFailed": "Önizləməni işə salma xətası"
       }
     },
     "token": {
@@ -1782,8 +1781,7 @@
       "saved": "Saxlanıldı!",
       "errors": {
         "assignFailed": "Təhlükəsizlik profilini təyin etmək alınmadı",
-        "saveFailed": "Təhlükəsizlik parametrlərini saxlama xətası",
-        "noProfileAvailable": "Təhlükəsizlik profili mövcud deyil. Profillər səhifəsindən bir yaradın."
+        "saveFailed": "Təhlükəsizlik parametrlərini saxlama xətası"
       }
     },
     "test": {

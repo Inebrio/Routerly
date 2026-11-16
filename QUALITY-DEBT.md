@@ -16,7 +16,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Security rules — fallback models in an unordered multi-select; rules cannot be reordered — ordered shared list.
 - Model form › Capabilities — native unstyled selects; raw key as label; seven dropdowns for a three-state value; raw JSON default; no write-permission handling — three-state control, translated labels, effective value and source, read-only for read-only users.
 - Usage, Timeline and router Logs — three views of the same calls with different permissions — one source of truth.
-- Profiles — built-in "none" entries although absence is possible; other fake "none" options in optimizer, call config, checkpoints, test page — clearable controls.
+- Profiles — fake "none" options in call config, checkpoints, test page — clearable controls (`SearchableSelect` now has `clearable`). Optimizer and security corrected by ROUT-696 (built-in "none" presets removed; `null` = no profile).
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.
 - Permissions — Model and Connection forms lack write checks; several router tabs and menu entries not filtered.
@@ -29,7 +29,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
 - Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
 - API errors — mixed shapes — the contract in `ARCHITECTURE.md`.
-- Migrations — no backup before modifying.
+- Migrations — `lib/backup.ts` `backupConfigFile` (ROUT-696) exists and is used by the profiles migration only: the other migrations still modify without a backup.
 - i18n — some languages miss keys; constants in `shared` untranslated.
 
 ## Added after review (13/11/2026)
