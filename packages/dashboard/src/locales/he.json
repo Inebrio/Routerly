@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",
-        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)"
       },
       "saveChanges": "שמור שינויים",
       "createClone": "צור שכפול",

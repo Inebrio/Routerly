@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراك Pro/Max)",
-        "openaiOauth": "OpenAI (اشتراك ChatGPT Plus/Pro)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (اشتراك ChatGPT Plus/Pro)"
       },
       "saveChanges": "حفظ التغييرات",
       "createClone": "إنشاء نسخة",

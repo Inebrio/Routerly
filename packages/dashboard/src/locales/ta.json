@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max சந்தா)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro சந்தா)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro சந்தா)"
       },
       "saveChanges": "மாற்றங்கள் சேமிக்க",
       "createClone": "நகல் உருவாக்க",

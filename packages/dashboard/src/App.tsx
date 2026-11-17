@@ -382,7 +382,10 @@ function ProtectedShell() {
   function handleTelemetryChoice(enabled: boolean) {
     setTelemetryUndecided(false);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    updateSettings({ telemetry: { enabled } } as any).catch(/* v8 ignore next */ () => { /* non-critical */ });
+    updateSettings({ telemetry: { enabled } } as any)
+      // An open Settings page shows the same data: tell it, so there is one source of truth on screen.
+      .then(s => window.dispatchEvent(new CustomEvent('routerly:settings', { detail: s })))
+      .catch(/* v8 ignore next */ () => { /* non-critical */ });
   }
 
   const showUpdateBanner = !bannerDismissed && !isDocker && user?.role === 'admin' && updateInfo?.available;

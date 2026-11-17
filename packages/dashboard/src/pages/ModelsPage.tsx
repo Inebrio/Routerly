@@ -481,7 +481,7 @@ export function ModelsPage() {
     </th>
   );
 
-  const thStyle: React.CSSProperties = { cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' };
+  const thStyle: React.CSSProperties = { cursor: 'pointer', userSelect: 'none' };
   const thInner = (label: string, key: SortKey) => (
     <span style={{ display: 'inline-flex', alignItems: 'center' }} onClick={() => handleSort(key)}>
       {label}<SortIcon col={key} sortKey={sortKey} sortDir={sortDir} />
@@ -624,7 +624,7 @@ export function ModelsPage() {
             ) : (
               <>
                 <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                  <table style={{ minWidth: 700 }}>
+                  <table className="table-compact">
                     <thead>
                       <tr>
                         {canWriteModels && (
@@ -658,9 +658,9 @@ export function ModelsPage() {
                                 <input type="checkbox" aria-label={t('models.page.state.selectRow', { id: m.id })} checked={selected.has(m.id)} onChange={() => toggleSelected(m.id)} />
                               </td>
                             )}
-                            <td><span className="mono">{m.id}</span></td>
+                            <td style={{ minWidth: 110 }}><span className="mono">{m.id}</span></td>
                             <td><span className={`badge badge-${m.provider}`}>{providerLabel(m.provider)}</span></td>
-                            <td><span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
+                            <td><span className="mono" title={m.endpoint} style={{ display: 'inline-block', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom', fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
                             <td style={{ whiteSpace: 'nowrap' }}>
                               {(() => {
                                 const st = modelStatus(m);
@@ -689,14 +689,14 @@ export function ModelsPage() {
                                 const failed = c.cases.filter(x => x.status === 'fail').map(x => x.id).join(', ');
                                 const date = new Date(c.verifiedAt).toLocaleDateString();
                                 return (
-                                  <span style={{ fontSize: '0.7rem', whiteSpace: 'nowrap', color: c.status === 'conformant' ? 'var(--success)' : 'var(--warning)' }}
+                                  <span style={{ fontSize: '0.7rem', color: c.status === 'conformant' ? 'var(--success)' : 'var(--warning)' }}
                                     title={failed ? t('models.page.conformance.failedCases', { cases: failed }) : undefined}>
                                     {t(`models.page.conformance.${c.status}`, { date })}
                                   </span>
                                 );
                               })()}
                             </td>
-                            <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }} onClick={e => e.stopPropagation()}>
+                            <td style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end', alignItems: 'center', width: 104 }} onClick={e => e.stopPropagation()}>
                               {(() => {
                                 const tr = testResults[m.id];
                                 if (tr === 'loading') return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>…</span>;

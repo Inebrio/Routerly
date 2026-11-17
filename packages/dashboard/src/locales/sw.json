@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
-        "openaiOauth": "OpenAI (usambaji wa ChatGPT Plus/Pro)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (usambaji wa ChatGPT Plus/Pro)"
       },
       "saveChanges": "Kutengeneza Mabadiliko",
       "createClone": "Tengeneza Nakala",

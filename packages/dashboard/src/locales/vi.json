@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Đăng ký Pro/Max)",
-        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)"
       },
       "saveChanges": "Lưu các thay đổi",
       "createClone": "Tạo bản sao",

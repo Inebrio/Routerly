@@ -377,6 +377,9 @@ input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 768px) {
   .overview-split { grid-template-columns: minmax(0, 1fr); }
+  /* Calls by model: all four columns visible on a phone, tighter cell padding. */
+  .overview-split table.table-compact thead th,
+  .overview-split table.table-compact tbody td { padding-inline: 4px; }
 }
 
 .page-header {

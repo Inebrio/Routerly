@@ -122,6 +122,13 @@ export function SettingsGeneralTab() {
     load();
   }, [canRead]);
 
+  // The telemetry banner (App) saves settings from outside this page.
+  useEffect(() => {
+    const onSaved = (e: Event) => setSettings((e as CustomEvent<Settings>).detail);
+    window.addEventListener('routerly:settings', onSaved);
+    return () => window.removeEventListener('routerly:settings', onSaved);
+  }, []);
+
   async function load() {
     setLoading(true);
     try {

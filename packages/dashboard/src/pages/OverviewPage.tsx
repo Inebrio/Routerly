@@ -15,11 +15,13 @@ import { ChartTooltip, axisProps, seriesColor, useChartTheme } from '../componen
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker.js';
 import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeriesData, type SavingsMetric } from '../components/savings.js';
 import { useFilterState } from '../hooks/useFilterState.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatCost } from '../utils/traceUtils.js';
 
 export function OverviewPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const narrow = useMediaQuery('(max-width: 768px)');
   const [stats, setStats] = useState<UsageStats | null>(null);
   const [statsError, setStatsError] = useState(false);
   // Same picker the Usage page carries, so a window means the same thing on both (T203),
@@ -175,7 +177,7 @@ export function OverviewPage() {
                 <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 32 }}>
                   <CartesianGrid stroke={chartTheme.grid} strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" {...axisProps(chartTheme)} tickFormatter={v => compactCost(Number(v))} />
-                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={110} />
+                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={narrow ? 72 : 110} />
                   <Tooltip
                     cursor={{ fill: chartTheme.cursor, fillOpacity: 0.12 }}
                     content={
@@ -199,7 +201,7 @@ export function OverviewPage() {
           <div className="chart-card" style={{ marginBottom: 0 }}>
             <h3>{t('overview.callsByModel')}</h3>
             <div className="table-wrap">
-              <table>
+              <table className="table-compact">
                 <thead>
                   <tr>
                     <th>{t('overview.columns.model')}</th>

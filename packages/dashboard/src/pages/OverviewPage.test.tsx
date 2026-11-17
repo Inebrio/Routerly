@@ -139,6 +139,11 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(container.querySelector('.overview-split')?.children).toHaveLength(2));
   });
 
+  it('ROUT-419 calls-by-model table uses the compact layout so all columns fit on a phone', async () => {
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelector('.overview-split table.table-compact')).not.toBeNull());
+  });
+
   it('renders page header', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());

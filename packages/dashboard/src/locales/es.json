@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (suscripción Pro/Max)",
-        "openaiOauth": "OpenAI (suscripción ChatGPT Plus/Pro)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (suscripción ChatGPT Plus/Pro)"
       },
       "saveChanges": "Guardar cambios",
       "createClone": "Crear clon",

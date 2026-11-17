@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)"
       },
       "saveChanges": "変更を保存",
       "createClone": "クローンを作成",

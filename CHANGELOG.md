@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 ### Fixed
+- Dashboard (ROUT-635): `lang` of the page follows the chosen language; Model Discovery without `model:read` shows the no-permission state and sends no catalog request; Edit model shows the readable provider name for web providers; the "stays silent" hint of external notification channels disappears once events are selected; the New Token label menu follows the theme; Overview on a phone and the Models tab at 1280px fit without horizontal scroll; the Settings telemetry text updates when the banner choice is made; removed the unused SettingsNotificationsTab.
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.

@@ -178,6 +178,8 @@ Removing a model that is assigned to active router routing configurations will c
 
 Navigate to `/dashboard/models/discover` (or click **Discover** on the Models page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
 
+The page needs the `model:read` permission; without it the page shows a no-permission message and does not load the catalog.
+
 ![Model Discovery catalog showing provider filter and per-model Add buttons](../assets/screenshot-models-discover.png)
 
 | Column | Description |

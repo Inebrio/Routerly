@@ -72,3 +72,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-630 (Moderation fallback, 16/11/2026)
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `moderationFallback` nor its twin `traceContent`: both can only be set after creation (`PUT /api/routers/:id`, `router edit`, General tab). Where: `service/src/modules/api/api.ts` (POST /api/routers), `cli/src/commands/router.ts` (create). Status: open.
 - CLI paired boolean flags — `--moderation-fallback --no-moderation-fallback` (and the twin `--trace-content --no-trace-content`) are accepted together; the last one wins silently. Should be rejected as conflicting (commander `.conflicts()`), in every command with `--x/--no-x` pairs. Where: `cli/src/commands/router.ts` (router edit). Status: open.
+
+## Added by ROUT-635 (dashboard polish from UAT, 17/11/2026)
+- Theme tokens — `var(--surface)` is used in 9 places of `packages/dashboard/src` but is not defined in `index.css` (the declaration is dropped, so those surfaces are transparent); `RouterTokenTab` was moved to `--bg-surface`. Adopt `--bg-surface` / `--bg-elevated` in the others (e.g. the bulk bar in `ModelsPage.tsx`). Status: open.
+- Notifications i18n — after removing the dead `SettingsNotificationsTab`, some `settings.notifications.*` keys may be orphaned (not checked key by key). Add an orphan-key check to `i18n.test.ts`. Status: open.

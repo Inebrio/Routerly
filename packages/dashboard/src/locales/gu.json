@@ -2055,9 +2055,7 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max સંધારણ)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro સંધારણ)",
-        "openaiWeb": "OpenAI (ChatGPT web session)",
-        "anthropicWeb": "Anthropic (Claude.ai web session)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro સંધારણ)"
       },
       "saveChanges": "પરિવર્તનો સાચવો",
       "createClone": "ક્લોન બનાવો",

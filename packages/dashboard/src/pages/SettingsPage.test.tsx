@@ -424,6 +424,14 @@ describe('SettingsGeneralTab', () => {
     expect(screen.queryByText(/not made a choice yet/)).not.toBeNull();
   });
 
+  it('ROUT-420 updates the telemetry text when the banner saves the choice', async () => {
+    renderGeneral();
+    await waitFor(() => screen.getByText(/not made a choice yet/));
+    act(() => { window.dispatchEvent(new CustomEvent('routerly:settings', { detail: { ...baseSettings, telemetry: { enabled: true, installId: 'x1' } } })); });
+    await waitFor(() => screen.getByText(/Anonymous install metrics are enabled/));
+    expect(screen.queryByText(/not made a choice yet/)).toBeNull();
+  });
+
   it('shows "enabled" text when telemetry.enabled is true', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, telemetry: { enabled: true, installId: 'abc123' } } as never);
     renderGeneral();
