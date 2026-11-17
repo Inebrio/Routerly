@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "ไฟล์การตั้งค่าบางไฟล์มีการเข้าถึงที่ได้รับอนุญาต ({{files}})। การเริ่มต้นและคำขอยังคงใช้งานได้ ซ่อมแซมจากการตั้งค่า → ความปลอดภัย หรือจากระบบไฟล์ของโฮสต์เมื่อสะดวก",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "ข้อมูลบางส่วนไม่สามารถใช้งานได้ชั่วคราว ผู้ดูแลระบบได้รับแจ้งแล้ว",
       "dismiss": "ปิด",
       "updateAvailable": "Routerly v{{latest}} พร้อมใช้งาน คุณใช้ v{{current}} อยู่",
       "updateLink": "อัปเดตในการตั้งค่า",
@@ -171,6 +171,7 @@
       "title": "นโยบายการกำหนดเส้นทาง",
       "subtitle": "นโยบายกำหนดวิธีกำหนดเส้นทางคำขอ ดำเนินการตามลำดับจากบนลงล่าง",
       "removePolicy": "ลบนโยบาย",
+      "disabledBadge": "ปิดใช้งาน",
       "removeIntent": "ลบความตั้งใจ",
       "removeExample": "ลบตัวอย่าง",
       "routingModels": "รุ่นการกำหนดเส้นทาง",
@@ -420,19 +421,19 @@
       "encoding": "การเข้ารหัส",
       "frames": "เฟรม",
       "bytes": "ไบต์",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "นโยบายล้มเหลวและถูกละเว้นจากการจัดอันดับ",
+      "rankingAlgorithm": "อัลกอริทึมการจัดอันดับ",
+      "orchestratorRecap": "การจัดอันดับ ORCHESTRATOR"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "อัลกอริทึมการจัดอันดับ",
+      "hint": "วิธีการแปลงผลลัพธ์นโยบายเป็นลำดับที่โมเดลจะถูกทดลองใช้",
+      "fromProfile": "จากโปรไฟล์",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนนโยบาย เรียงลำดับคะแนนดีที่สุดก่อน",
+          "orchestratorDescription": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนคุณภาพนโยบายเพื่อจัดลำดับ Router ที่เป็นผู้สมัคร"
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "เปิดใช้งาน",
         "disable": "ปิดใช้งาน"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "คุณไม่มีสิทธิ์ในการดูการตั้งค่า"
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "ระบบ - เริ่มต้น",
         "systemShutdown": "ระบบ - ปิด",
         "systemUpdateAvailable": "ระบบ - อัปเดตพร้อม",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} ผู้ใช้",
         "userCount_other": "{{count}} ผู้ใช้",
         "everyone": "ทุกคน",
-        "noEvents": "No events (silent)"
+        "noEvents": "ไม่มีเหตุการณ์ (เงียบ)"
       },
       "errors": {
         "loadFailed": "ไม่สามารถโหลด"
@@ -834,7 +835,7 @@
           "apiKey": "API Key",
           "connectionString": "สตริงการเชื่อมต่อ",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "รหัสลับของลูกค้า",
           "refreshToken": "Refresh Token",
           "url": "URL",
           "method": "วิธี",
@@ -852,9 +853,9 @@
         },
         "optional": "(เลือกได้)",
         "keepCurrentPlaceholder": "ปล่อยให้ว่างเพื่อเก็บไว้ปัจจุบัน",
-        "removeSecret": "Remove secret",
+        "removeSecret": "ลบความลับ",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "จะถูกลบเมื่อบันทึก",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "เวลาพักร้อน",
           "cooldownSuffix": "วินาที (0 = ไม่มีเวลาพักร้อน)",
           "cooldownHint": "ช่วงเวลาขั้นต่ำก่อนที่ช่องนี้สามารถยิงอีกครั้งสำหรับเหตุการณ์เดียวกัน",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "ไม่ได้เลือกเหตุการณ์: ช่องทางนี้จะไม่รับข้อมูลใด ๆ (เว้นว่างเพื่อปิดใช้งาน)",
+          "eventsHintExternal": "ไม่ได้เลือกเหตุการณ์: ช่องทางนี้จะเงียบ เลือกเหตุการณ์ที่ต้องการให้รับข้อมูล"
         },
         "recipients": {
           "heading": "ผู้รับ / เป้าหมาย",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "ค้นหาช่อง…",
         "noResults": "ไม่มีผลลัพธ์",
         "emptyTitle": "ยังไม่มีช่องการแจ้งเตือนที่ตั้งค่าไว้",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "คุณไม่มีสิทธิ์ในการดูช่องการแจ้งเตือน",
         "noMatch": "ไม่มีช่องที่ตรงกับตัวกรองที่ใช้งาน",
         "nameInlinePlaceholder": "ป้ายกำกับ (เลือกได้)",
         "columns": {
@@ -979,12 +980,12 @@
       "apiKey": "API Key",
       "connectionString": "สตริงการเชื่อมต่อ",
       "clientId": "Client ID",
-      "clientSecret": "Client Secret",
-      "refreshToken": "Refresh Token",
+      "clientSecret": "รหัสลับลูกค้า",
+      "refreshToken": "รีเฟรชโทเค็น",
       "method": "วิธี",
-      "botToken": "Bot Token",
-      "channelId": "Channel ID",
-      "webhookUrl": "Webhook URL",
+      "botToken": "โทเค็นบอท",
+      "channelId": "รหัสช่องทาง",
+      "webhookUrl": "URL เว็บฮุก",
       "integrationKey": "ปุ่มบูรณาการ"
     },
     "integrations": {
@@ -1041,7 +1042,7 @@
           "site": "ไซต์"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write URL",
+          "remoteWriteUrl": "URL เขียนข้อมูลระยะไกล",
           "description": "พบใน <strong>Grafana Cloud → การเชื่อมต่อ → พรอมีธิอัส → รายละเอียด</strong> เป็น \"Remote Write Endpoint\"",
           "username": "ชื่อผู้ใช้ / Stack ID",
           "usernameHint": "ID ตัวเลขที่แสดงในรายละเอียดการเชื่อมต่อ Prometheus",
@@ -1081,7 +1082,7 @@
       "saving": "กำลังบันทึก…",
       "save": "บันทึก",
       "addButton": "เพิ่มการรวม",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "คุณไม่มีสิทธิ์ดูการเชื่อมต่อ"
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "ตรวจสอบล่าสุด"
       },
       "noCheckPerformed": "ยังไม่มีการตรวจสอบการอัปเดต",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "การตรวจสอบอัปเดตถูกปิดใช้งานในอินสแตนซ์นี้",
+      "updateCheckFailed": "การตรวจสอบอัปเดตล้มเหลว: {{error}}",
       "checkForUpdates": "ตรวจสอบการอัปเดต",
       "checking": "กำลังตรวจสอบ…",
       "updateTo": "อัปเดตเป็น v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "logs": "บันทึก"
+        "logs": "บันทึก",
+        "test": "ทดสอบ"
       },
       "backToRouters": "กลับไปเราเตอร์",
       "backToRoutersTitle": "กลับไปเราเตอร์",
@@ -1339,13 +1341,13 @@
         "passthroughPath": "เส้นทาง",
         "passthroughPathHint": "กลายเป็นส่วนหนึ่งของ URL ที่ไคลเอนต์เรียก: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "การตั้งค่าขั้นสูง",
-        "ttftTimeout": "TTFT Timeout (ms)",
+        "ttftTimeout": "หมดเวลารอ TTFT (มิลลิวินาที)",
         "ttftTimeoutHint": "หากรุ่นไม่ส่งไบต์การตอบสนองแรกภายในเวลานี้ Routerly ยกเลิกและลองผู้สมัครรายถัดไป ไม่ จำกัด ระยะเวลารวม ตั้งค่าเป็น 0 เพื่อรอตราบใจผู้ให้บริการจนถึง",
         "traceContent": "ติดตามเนื้อหา",
         "traceContentHint": "ร่องรอยบันทึกข้อมูลมูลค่า (รุ่น คะแนน โทเค็น ต้นทุน ความล่าช้า) เปิดนี้ให้บันทึกพรอมต์ที่ส่งและคำตอบที่ได้รับเช่นกัน พวกเขาจัดเก็บกับเรกคอร์ดการใช้งานและมองเห็นให้ใครก็ได้ที่สามารถอ่านรายงาน",
         "capturePromptsAndAnswers": "เก็บพรอมต์และคำตอบ",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "ช่องทางแจ้งเตือน",
+        "notificationChannelsHint": "ส่งเหตุการณ์ของ Router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
         "createRouter": "สร้างเราเตอร์",
         "createOrchestrator": "สร้าง Orchestrator",
@@ -1428,7 +1430,7 @@
       "saving": "กำลังบันทึก...",
       "saved": "บันทึกแล้ว",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "รันสายงาน: {{name}}",
         "title": "เก็บโทเค็นพรอมต์ดู",
         "description": "เรียกใช้ไพพไลน์ปัจจุบัน (ไม่บันทึก) ในพรอมต์เพื่อดูว่าแต่ละขั้นตอนลบออกและราคาเท่าใด เลือกหนึ่งในสนทนาตัวอย่าง หรือพิมพ์พรอมต์ของคุณเอง",
         "promptLabel": "พรอมต์",
@@ -1527,7 +1529,7 @@
         "periodLabel": "ช่วงเวลา",
         "every": "ทุก",
         "maxCost": "แม็กซ์ ($)",
-        "maxCalls": "Max (n.)",
+        "maxCalls": "สูงสุด (จำนวน)",
         "maxTokens": "Max (โทเค็น)",
         "allCombosSet": "การรวมเมตริก/ช่วงเวลาทั้งหมดได้รับการตั้งค่าแล้ว",
         "addLimit": "เพิ่มขีดจำกัด",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "เปิดเผยบันทึก #{{turn}} · {{count}} เหตุการณ์"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: Router นี้จะใช้การตั้งค่าที่กำหนดเองของตัวเอง ยังไม่มีอะไรบังคับใช้จนกว่าคุณจะบันทึก",
+      "pendingProfile": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: Router นี้จะใช้โปรไฟล์ “{{label}}” ยังไม่มีอะไรบังคับใช้จนกว่าคุณจะบันทึก",
+      "discard": "ละทิ้งการเปลี่ยนแปลง",
+      "startFromAria": "เริ่มการตั้งค่ากำหนดเองจากโปรไฟล์",
+      "startFromPlaceholder": "เริ่มจากโปรไฟล์…",
+      "startFromButton": "คัดลอกเป็นกำหนดเอง",
+      "replaceConfirm": "นี่จะแทนที่การตั้งค่ากำหนดเองในตัวแก้ไขด้วยสำเนาของโปรไฟล์ การตั้งค่าที่เก็บไว้จะเปลี่ยนแปลงเมื่อคุณบันทึกเท่านั้น",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "เขียนแคช $/1M",
         "optional": "(opt.)",
         "contextWindow": "หน้าต่างบริบท",
-        "contextWindowHint": "(โทเค็น เลือกได้)"
+        "contextWindowHint": "(โทเค็น เลือกได้)",
+        "timeout": "หมดเวลา",
+        "timeoutHint": "(มิลลิวินาที ตัวเลือก — ค่าเริ่มต้น 60000)"
       },
       "tiers": {
         "title": "ขั้นสูง - ราคาชั้น",
@@ -1949,8 +1953,8 @@
         "addLimit": "เพิ่มขีดจำกัด"
       },
       "providerLabels": {
-        "anthropicOauth": "Anthropic (Pro/Max subscription)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subscription)"
+        "anthropicOauth": "Anthropic (สมัครสมาชิก Pro/Max)",
+        "openaiOauth": "OpenAI (สมัครสมาชิก ChatGPT Plus/Pro)"
       },
       "saveChanges": "บันทึกการเปลี่ยนแปลง",
       "createClone": "สร้างโคลน",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "รุ่น",
       "subtitle": "ผู้ให้บริการ LLM ลงทะเบียนกับ Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "คุณไม่มีสิทธิ์ดูโมเดล",
       "tabs": {
         "models": "รุ่น",
         "health": "สุขภาพ"
@@ -2046,7 +2050,7 @@
           "minutesAgo": "{{count}}m ที่แล้ว",
           "hoursAgo": "{{count}}h ที่แล้ว",
           "daysAgo": "{{count}}d ที่แล้ว",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}น {{sec}}ว",
           "sec": "{{sec}}s",
           "cooldown": "ระยะพักร้อน {{time}}",
           "lockout": "การล็อก {{time}}"
@@ -2085,7 +2089,7 @@
       "backToExperiments": "กลับไปการทดลอง",
       "newExperiment": "การทดลองใหม่",
       "loading": "กำลังโหลด...",
-      "experimentId": "Experiment ID:",
+      "experimentId": "รหัสทดลอง:",
       "disabledTabTitle": "บันทึกการทดลองก่อนเพื่อปลดล็อกแท็บนี้",
       "errors": {
         "notFound": "ไม่พบการทดลอง"
@@ -2299,7 +2303,7 @@
       "page": "หน้า {{page}} ของ {{totalPages}}",
       "total": "({{count}} รวม)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "คุณไม่มีสิทธิ์ดูบันทึกการตรวจสอบ"
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "ไม่สามารถสร้างบทบาท",
       "deleteFailed": "ไม่สามารถลบบทบาท"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "คุณไม่มีสิทธิ์ดูบทบาท"
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "การตั้งค่าการเรียก",
+    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
+    "fromProfileHint": "แสดงการตั้งค่าของโปรไฟล์เส้นทางที่กำหนด แก้ไขได้ในหน้าที่เกี่ยวกับโปรไฟล์",
+    "enable": "เปิดใช้งานการตั้งค่าการเรียก",
+    "disabled": "การตั้งค่าการเรียกถูกปิด คำขอจะถูกส่งต่อโดยใช้พารามิเตอร์ที่ลูกค้าส่งมา",
+    "fromProfile": "จากโปรไฟล์",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "ถ้าลูกค้ากำหนดค่าไว้แล้ว",
+    "keep": "เก็บค่าของลูกค้าไว้",
+    "override": "ใช้ค่า Router แทน",
+    "mediumFromTokens": "กลางจาก (โทเคนอินพุต)",
+    "highFromTokens": "สูงจาก (โทเคนอินพุต)",
+    "thresholdsHint": "โทเคนอินพุตที่ต่ำกว่าค่ากลางโดยประมาณถือว่ามีความซับซ้อนต่ำ; เกินค่าความสูงถือว่าสูง ทิ้งไว้เปล่าสำหรับค่าเริ่มต้น (2000 และ 16000)",
+    "hardCapWarning": "จำนวนโทเคนเอาต์พุตสูงสุดเป็นขีดจำกัดเด็ดขาด: การตอบสนองที่ยาวกว่าขีดจำกัดจะถูกตัด (finish_reason `length` / stop_reason `max_tokens`) ใน Anthropic ยังจำกัดเวลาคิดด้วย",
+    "invalidMax": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
+    "invalidThresholds": "ค่ากลางต้องน้อยกว่าค่าสูง",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "จำนวนโทเคนเอาต์พุตสูงสุด",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "เก็บค่าของลูกค้าไว้",
+      "unsupported": "โมเดลไม่รองรับ",
+      "invalid": "ค่าไม่ถูกต้อง"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "การตั้งค่า CALL",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "โทเคนอินพุต (ประมาณ)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "ไม่มีการตั้งค่า",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "ความเป็นส่วนตัว",
+    "disclaimer": "การมีสิทธิ์เป็นการคัดเลือกจากเมตาดาต้าที่ประกาศที่นี่ ไม่ใช่ใบรับรองทางกฎหมาย และ Routerly ไม่ตรวจสอบกับผู้ให้บริการ",
+    "property": {
+      "retention": "การเก็บรักษา",
+      "training": "การฝึกสอน",
+      "region": "ภูมิภาค"
+    },
+    "value": {
+      "unknown": "ไม่ทราบ",
+      "retention": {
+        "zero": "ไม่มีการเก็บรักษา",
+        "retained": "เก็บรักษาไว้"
+      },
+      "training": {
+        "excluded": "ไม่รวมสำหรับการฝึกสอน",
+        "used": "อาจใช้สำหรับการฝึกสอน"
+      }
+    },
+    "source": {
+      "verified": "ตรวจสอบแล้ว",
+      "operator": "ผู้ดำเนินการ"
+    },
+    "field": {
+      "value": "ค่า",
+      "source": "แหล่งที่มา",
+      "verifiedAt": "ตรวจสอบเมื่อ",
+      "expiresAt": "หมดอายุเมื่อ",
+      "reference": "การอ้างอิง",
+      "regionPlaceholder": "เช่น eu, us, eu-west-1",
+      "referencePlaceholder": "URL หรือบันทึก (ไม่ใช่ความลับ)",
+      "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ"
+    },
+    "metadata": {
+      "hint": "สิ่งที่ผู้ให้บริการรับรองสำหรับการเชื่อมต่อนี้ คุณสมบัติที่ไม่ได้ตั้งค่าถือว่าไม่ทราบและไม่เคยเป็นไปตามข้อกำหนด",
+      "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
+      "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
+      "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้"
+    },
+    "errors": {
+      "invalid": "แก้ไขข้อผิดพลาดเมตาดาต้าความเป็นส่วนตัวก่อนบันทึก",
+      "verifiedAtRequired": "วันที่ตรวจสอบต้องระบุ",
+      "verifiedAtInvalid": "วันที่ไม่ถูกต้อง",
+      "expiresAtInvalid": "วันที่ไม่ถูกต้อง",
+      "region": "ใช้ตัวอักษร 2-32 ตัว: ตัวพิมพ์เล็ก ตัวเลข และเครื่องหมายขีดกลาง",
+      "referenceTooLong": "ยาวไม่เกิน 500 ตัวอักษร",
+      "regionInvalid": "รหัสภูมิภาคไม่ถูกต้อง: ตัวพิมพ์เล็ก ตัวเลข และเครื่องหมายขีดกลาง 2-32 ตัวอักษร",
+      "loadFailed": "ไม่สามารถโหลดการวินิจฉัยความเป็นส่วนตัวได้"
+    },
+    "requirements": {
+      "title": "ข้อกำหนดความเป็นส่วนตัว",
+      "hint": "ปลายทางที่ไม่ตรงกับข้อกำหนดทั้งหมดจะถูกยกเว้นจากการกำหนดเส้นทางและการเรียกภายใน เมตาดาต้าที่ไม่รู้จัก หมดอายุ หรือไม่ได้รับการยืนยันจะไม่ผ่านทุกกรณี",
+      "zeroRetention": "ไม่เก็บข้อมูลใด ๆ",
+      "zeroRetentionHint": "ผู้ให้บริการต้องไม่เก็บคำถามหรือผลลัพธ์ใด ๆ",
+      "noTraining": "ห้ามใช้เพื่อการฝึกอบรม",
+      "noTrainingHint": "ผู้ให้บริการต้องไม่ใช้คำถามหรือผลลัพธ์เพื่อการฝึกอบรม",
+      "regions": "ภูมิภาคที่ได้รับอนุญาต",
+      "regionsHint": "ต้องตรงกับรหัสภูมิภาคที่ระบุ (eu-west-1 ไม่ใช่ eu) กด Enter เพื่อเพิ่ม",
+      "regionsPlaceholder": "เพิ่มรหัสภูมิภาค",
+      "addRegion": "เพิ่ม",
+      "removeRegion": "ลบ {{region}}",
+      "verifiedOnly": "เฉพาะข้อเรียกร้องที่ได้รับการยืนยันเท่านั้น",
+      "verifiedOnlyHint": "ข้อเรียกร้องที่ประกาศโดยผู้ดำเนินการจะไม่ผ่าน",
+      "none": "ไม่มีข้อกำหนด: ปลายทางทุกแห่งมีสิทธิ์",
+      "fromProfile": "จากโปรไฟล์",
+      "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
+      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด"
+    },
+    "eligibility": {
+      "title": "ความเหมาะสมของปลายทาง",
+      "inactive": "ไม่มีข้อกำหนดความเป็นส่วนตัวที่เปิดใช้งาน ดังนั้นปลายทางทั้งหมดจึงผ่านเกณฑ์",
+      "effective": "ข้อกำหนดที่มีผลบังคับใช้",
+      "destination": "ปลายทาง",
+      "roleCol": "บทบาท",
+      "status": "สถานะ",
+      "reasons": "เหตุผล",
+      "claims": "ข้อเรียกร้องที่ประกาศ",
+      "eligible": "ผ่านเกณฑ์",
+      "excluded": "ถูกยกเว้น",
+      "unknownClaim": "ไม่ทราบ",
+      "expired": "หมดอายุ",
+      "expires": "จนถึง {{date}}",
+      "empty": "Router นี้ไม่มีปลายทางใด ๆ",
+      "loading": "กำลังโหลดความเหมาะสม...",
+      "role": {
+        "candidate": "ผู้สมัคร",
+        "routing-llm": "Routing LLM",
+        "guardrail": "ระบบป้องกัน",
+        "semantic-intent": "ความหมายตามเจตนา"
+      },
+      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์"
+    },
+    "reason": {
+      "retention_unknown": "ไม่ทราบระยะเวลาการเก็บข้อมูล",
+      "retention_expired": "ระยะเวลาการเก็บข้อมูลหมดอายุ",
+      "retention_unverified": "ระยะเวลาการเก็บข้อมูลประกาศโดยผู้ดำเนินการเท่านั้น",
+      "retention_mismatch": "ระยะเวลาการเก็บข้อมูลไม่เป็นศูนย์",
+      "training_unknown": "ไม่ทราบการฝึกอบรม",
+      "training_expired": "ความอ้างสิทธิ์การฝึกอบรมหมดอายุ",
+      "training_unverified": "การฝึกอบรมประกาศโดยผู้ดำเนินการเท่านั้น",
+      "training_mismatch": "อาจถูกใช้เพื่อการฝึกอบรม",
+      "region_unknown": "ไม่ทราบภูมิภาค",
+      "region_expired": "ความอ้างสิทธิ์ภูมิภาคหมดอายุ",
+      "region_unverified": "ภูมิภาคประกาศโดยผู้ดำเนินการเท่านั้น",
+      "region_mismatch": "ภูมิภาคไม่ได้รับอนุญาต",
+      "passthrough_unverifiable": "ไม่สามารถตรวจสอบ Passthrough ได้"
+    },
+    "trace": {
+      "routerTitle": "ตัวกรองความเป็นส่วนตัว",
+      "checkedTitle": "ตรวจสอบความเป็นส่วนตัว",
+      "blockedTitle": "บล็อกความเป็นส่วนตัว",
+      "required": "จำเป็น",
+      "eligible": "มีสิทธิ์",
+      "excluded": "ถูกยกเว้น",
+      "none": "ไม่มี",
+      "call": "เรียก"
     }
   }
 }

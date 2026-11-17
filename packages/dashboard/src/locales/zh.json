@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "部分数据暂时不可用。管理员已收到通知。",
       "dismiss": "关闭",
       "updateAvailable": "Routerly v{{latest}} 已发布。您当前使用的是 v{{current}}。",
       "updateLink": "在设置中更新",
@@ -171,6 +171,7 @@
       "title": "路由策略",
       "subtitle": "策略决定了如何路由请求。它们按从上到下的顺序执行。",
       "removePolicy": "删除策略",
+      "disabledBadge": "已禁用",
       "removeIntent": "删除意图",
       "removeExample": "删除示例",
       "routingModels": "路由模型",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "会话令牌",
       "awsSessionTokenOptionalHint": "(可选，用于临时凭证)",
       "awsSessionTokenPlaceholder": "AQoDYXdz...",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP项目ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "位置",
       "gcpLocationDefaultHint": "(默认: us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "编码",
       "frames": "帧",
       "bytes": "字节",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "策略失败，未计入排名",
+      "rankingAlgorithm": "排名算法",
+      "orchestratorRecap": "ORCHESTRATOR 排名"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "排名算法",
+      "hint": "策略结果如何转化为模型尝试顺序。",
+      "fromProfile": "来自配置文件",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "策略评分的加权平均，最高分优先。",
+          "orchestratorDescription": "策略质量分的加权平均对候选路由器进行排序。"
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "启用",
         "disable": "禁用"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "您无权查看设置。"
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "系统 - 启动",
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "系统 – 不安全的文件权限"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} 个用户",
         "userCount_other": "{{count}} 个用户",
         "everyone": "所有人",
-        "noEvents": "No events (silent)"
+        "noEvents": "无事件（静默）"
       },
       "errors": {
         "loadFailed": "未能加载"
@@ -852,9 +853,9 @@
         },
         "optional": "(可选)",
         "keepCurrentPlaceholder": "留空以保持当前",
-        "removeSecret": "Remove secret",
+        "removeSecret": "移除密钥",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "保存时将被移除",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "冷却",
           "cooldownSuffix": "秒(0 = 无冷却)",
           "cooldownHint": "此频道再次触发相同事件前的最小间隔。",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "未选择任何事件：此通道不会接收任何内容（留空以禁用）。",
+          "eventsHintExternal": "未选择任何事件：此通道保持静默。请选择应接收的事件。"
         },
         "recipients": {
           "heading": "收件人 / 目标",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "搜索频道...",
         "noResults": "无结果",
         "emptyTitle": "尚未配置任何通知频道。",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "您无权查看通知通道。",
         "noMatch": "没有频道与活跃过滤器匹配。",
         "nameInlinePlaceholder": "标签(可选)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "保存中...",
       "save": "保存",
       "addButton": "添加集成",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "您无权查看集成。"
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "最后检查"
       },
       "noCheckPerformed": "尚未执行更新检查。",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "此实例已禁用更新检查。",
+      "updateCheckFailed": "更新检查失败：{{error}}",
       "checkForUpdates": "检查更新",
       "checking": "检查中...",
       "updateTo": "更新到 v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "日志"
+        "logs": "日志",
+        "test": "测试"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -1344,8 +1346,8 @@
         "traceContent": "跟踪内容",
         "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，对任何可以读取报告的人可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "通知通道",
+        "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
         "createRouter": "创建路由器",
         "createOrchestrator": "创建编排器",
@@ -1428,7 +1430,7 @@
       "saving": "保存中...",
       "saved": "已保存",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "管道运行：{{name}}",
         "title": "预览令牌节省",
         "description": "在提示上运行当前(未保存)管道，查看每个步骤删除的内容及其成本。选择其中一个示例对话或键入您自己的提示。",
         "promptLabel": "提示",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "轮 #{{turn}} 跟踪日志 · {{count}} 个事件"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "未保存更改：此路由器将使用其自定义设置。保存前无效。",
+      "pendingProfile": "未保存更改：此路由器将使用配置文件“{{label}}”。保存前无效。",
+      "discard": "放弃更改",
+      "startFromAria": "从配置文件开始自定义设置",
+      "startFromPlaceholder": "从配置文件开始…",
+      "startFromButton": "复制到自定义",
+      "replaceConfirm": "这将用配置文件的副本替换编辑器中当前的自定义设置。仅在保存时更改存储的设置。",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "缓存写入 $/1M",
         "optional": "(选项)",
         "contextWindow": "上下文窗口",
-        "contextWindowHint": "(令牌，可选)"
+        "contextWindowHint": "(令牌，可选)",
+        "timeout": "超时",
+        "timeoutHint": "（毫秒，选填 — 默认60000）"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "模型",
       "subtitle": "注册到Routerly的LLM提供商",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",
         "health": "健康"
@@ -2299,7 +2303,7 @@
       "page": "第 {{page}} / {{totalPages}} 页",
       "total": "({{count}} 总计)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "您没有查看审计日志的权限。"
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "未能创建角色",
       "deleteFailed": "未能删除角色"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "您没有查看角色的权限。"
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "调用配置",
+    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
+    "fromProfileHint": "显示分配的路由配置文件的配置。请在配置文件页面编辑。",
+    "enable": "启用调用配置",
+    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "fromProfile": "来自配置文件",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "如果客户端已设置",
+    "keep": "保留客户端值",
+    "override": "用路由器值覆盖",
+    "mediumFromTokens": "中等阈值（输入令牌数）",
+    "highFromTokens": "高阈值（输入令牌数）",
+    "thresholdsHint": "估算的输入令牌数低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出令牌数为硬上限：超过此限制的回复会被截断（finish_reason `length` / stop_reason `max_tokens`）。在 Anthropic 也是思考上限。",
+    "invalidMax": "最大输出令牌数必须是 {{min}} 到 {{max}} 之间的整数。",
+    "invalidThresholds": "中等阈值必须低于高阈值。",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "最大输出令牌数",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "保留客户端值",
+      "unsupported": "模型不支持",
+      "invalid": "无效值"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "调用配置",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "输入令牌（估计）",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "无设置",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "隐私",
+    "disclaimer": "合规性基于此处声明的元数据选择。这不是法律认证，且 Routerly 不会针对提供方进行验证。",
+    "property": {
+      "retention": "保留",
+      "training": "训练",
+      "region": "地区"
+    },
+    "value": {
+      "unknown": "未知",
+      "retention": {
+        "zero": "零保留",
+        "retained": "已保留"
+      },
+      "training": {
+        "excluded": "排除训练",
+        "used": "可能用于训练"
+      }
+    },
+    "source": {
+      "verified": "已验证",
+      "operator": "运营商"
+    },
+    "field": {
+      "value": "数值",
+      "source": "来源",
+      "verifiedAt": "验证时间",
+      "expiresAt": "过期时间",
+      "reference": "参考",
+      "regionPlaceholder": "例如 eu, us, eu-west-1",
+      "referencePlaceholder": "URL 或注释（绝不包含秘密）",
+      "expiresPlaceholder": "默认：验证后 365 天"
+    },
+    "metadata": {
+      "hint": "提供者对该连接的承诺。未设置属性为未知，且永不满足需求。",
+      "inherited": "从连接继承：{{value}}",
+      "inheritedNone": "连接未声明（未知）",
+      "ownHint": "此处声明将覆盖此模型的连接设置。"
+    },
+    "errors": {
+      "invalid": "保存前请修复隐私元数据错误。",
+      "verifiedAtRequired": "验证日期为必填",
+      "verifiedAtInvalid": "无效日期",
+      "expiresAtInvalid": "无效日期",
+      "region": "请使用 2-32 个字符：小写字母、数字和连字符",
+      "referenceTooLong": "最多 500 字符",
+      "regionInvalid": "无效区域代码：小写字母、数字和连字符，2-32 字符",
+      "loadFailed": "无法加载隐私诊断数据。"
+    },
+    "requirements": {
+      "title": "隐私要求",
+      "hint": "未满足所有要求的目标将被排除在路由和内部调用之外。未知、过期或未验证的元数据永不满足条件。",
+      "zeroRetention": "零保留",
+      "zeroRetentionHint": "提供者不得保留提示或输出内容。",
+      "noTraining": "禁止训练使用",
+      "noTrainingHint": "提供者不得将提示或输出用于训练。",
+      "regions": "允许区域",
+      "regionsHint": "必须与声明的区域代码完全匹配（eu-west-1 不等于 eu）。按回车添加。",
+      "regionsPlaceholder": "添加区域代码",
+      "addRegion": "添加",
+      "removeRegion": "移除 {{region}}",
+      "verifiedOnly": "仅限已验证声明",
+      "verifiedOnlyHint": "运营商声明不满足条件。",
+      "none": "无要求：所有目标均符合条件。",
+      "fromProfile": "来自配置文件",
+      "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
+      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。"
+    },
+    "eligibility": {
+      "title": "目的地资格",
+      "inactive": "没有启用隐私要求，因此所有目的地都符合资格。",
+      "effective": "有效要求",
+      "destination": "目的地",
+      "roleCol": "角色",
+      "status": "状态",
+      "reasons": "原因",
+      "claims": "声明的权限",
+      "eligible": "合格",
+      "excluded": "排除",
+      "unknownClaim": "未知",
+      "expired": "已过期",
+      "expires": "直到 {{date}}",
+      "empty": "此路由器没有目的地。",
+      "loading": "正在加载资格...",
+      "role": {
+        "candidate": "候选",
+        "routing-llm": "路由 LLM",
+        "guardrail": "安全阈值",
+        "semantic-intent": "语义意图"
+      },
+      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。"
+    },
+    "reason": {
+      "retention_unknown": "保存期限未知",
+      "retention_expired": "保存声明已过期",
+      "retention_unverified": "保存仅由运营商声明",
+      "retention_mismatch": "保存期限非零",
+      "training_unknown": "训练情况未知",
+      "training_expired": "训练声明已过期",
+      "training_unverified": "训练仅由运营商声明",
+      "training_mismatch": "可能用于训练",
+      "region_unknown": "区域未知",
+      "region_expired": "区域声明已过期",
+      "region_unverified": "区域仅由运营商声明",
+      "region_mismatch": "区域不允许",
+      "passthrough_unverifiable": "Passthrough 无法验证"
+    },
+    "trace": {
+      "routerTitle": "隐私过滤器",
+      "checkedTitle": "隐私检查",
+      "blockedTitle": "隐私阻止",
+      "required": "必需",
+      "eligible": "合格",
+      "excluded": "排除",
+      "none": "无",
+      "call": "调用"
     }
   }
 }

@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Certains fichiers de configuration ont un accès permissif ({{files}}). Le démarrage et les requêtes fonctionnent toujours. Corrigez cela dans Paramètres → Sécurité, ou dans le système de fichiers hôte quand c'est pratique.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Certaines données sont temporairement indisponibles. Un administrateur a été informé.",
       "dismiss": "Rejeter",
       "updateAvailable": "Routerly v{{latest}} est disponible. Vous êtes sur v{{current}}.",
       "updateLink": "Mettre à jour dans Paramètres",
@@ -171,6 +171,7 @@
       "title": "Politiques de routage",
       "subtitle": "Les politiques déterminent comment les requêtes sont routées. Elles sont exécutées de haut en bas.",
       "removePolicy": "Supprimer la politique",
+      "disabledBadge": "Désactivé",
       "removeIntent": "Supprimer l'intention",
       "removeExample": "Supprimer l'exemple",
       "routingModels": "Modèles de routage",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "Jeton de session",
       "awsSessionTokenOptionalHint": "(optionnel, pour les informations d'identification temporaires)",
       "awsSessionTokenPlaceholder": "AQoDYXdz...",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "ID du projet GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Emplacement",
       "gcpLocationDefaultHint": "(par défaut : us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "encodage",
       "frames": "images",
       "bytes": "octets",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Les règles ont échoué et ont été exclues du classement",
+      "rankingAlgorithm": "Algorithme de classement",
+      "orchestratorRecap": "CLASSEMENT ORCHESTRATEUR"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Algorithme de classement",
+      "hint": "Comment les résultats des règles sont convertis en ordre d'essai des modèles.",
+      "fromProfile": "depuis le profil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Moyenne pondérée des scores des règles, meilleur score en premier.",
+          "orchestratorDescription": "La moyenne pondérée des scores de qualité des règles ordonne les routeurs candidats."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Activer",
         "disable": "Désactiver"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Vous n'avez pas la permission de voir les paramètres."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "Système - Démarrage",
         "systemShutdown": "Système - Arrêt",
         "systemUpdateAvailable": "Système - Mise à jour disponible",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Système – Permissions de fichiers non sécurisées"
       },
       "removeChannelTooltip": "Supprimer le canal",
       "removeChannelConfirm": "Supprimer le canal ?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} utilisateur",
         "userCount_other": "{{count}} utilisateurs",
         "everyone": "Tout le monde",
-        "noEvents": "No events (silent)"
+        "noEvents": "Aucun événement (silencieux)"
       },
       "errors": {
         "loadFailed": "Impossible de charger"
@@ -852,9 +853,9 @@
         },
         "optional": "(optionnel)",
         "keepCurrentPlaceholder": "Laisser vide pour conserver le actuel",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Supprimer le secret",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Sera supprimé lors de l'enregistrement",
         "emailFromAddressPlaceholder": "noreply@exemple.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.exemple.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Refroidissement",
           "cooldownSuffix": "secondes (0 = pas de refroidissement)",
           "cooldownHint": "Intervalle minimum avant que ce canal ne puisse se déclencher à nouveau pour le même événement.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Aucun événement sélectionné : ce canal ne reçoit rien (laisser vide pour désactiver).",
+          "eventsHintExternal": "Aucun événement sélectionné : ce canal reste silencieux. Sélectionnez les événements qu'il doit recevoir."
         },
         "recipients": {
           "heading": "Destinataires / Cibles",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Rechercher les canaux...",
         "noResults": "Aucun résultat",
         "emptyTitle": "Aucun canal de notification configuré pour l'instant.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Vous n'avez pas la permission de voir les canaux de notification.",
         "noMatch": "Aucun canal ne correspond aux filtres actifs.",
         "nameInlinePlaceholder": "Étiquette (optionnel)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "Enregistrement...",
       "save": "Enregistrer",
       "addButton": "Ajouter une intégration",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Vous n'avez pas la permission de voir les intégrations."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Dernièrement vérifié"
       },
       "noCheckPerformed": "Aucune vérification de mise à jour n'a été effectuée pour l'instant.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "La vérification des mises à jour est désactivée sur cette instance.",
+      "updateCheckFailed": "Échec de la vérification des mises à jour : {{error}}",
       "checkForUpdates": "Vérifier les mises à jour",
       "checking": "Vérification en cours...",
       "updateTo": "Mettre à jour vers v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Journaux"
+        "logs": "Journaux",
+        "test": "Test"
       },
       "backToRouters": "Retour aux routeurs",
       "backToRoutersTitle": "Retour aux routeurs",
@@ -1344,8 +1346,8 @@
         "traceContent": "Contenu de la trace",
         "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles à tous ceux qui peuvent lire les rapports.",
         "capturePromptsAndAnswers": "Capturer les prompts et les réponses",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Canaux de notification",
+        "notificationChannelsHint": "Envoyez également les événements de ce routeur à ces canaux, en plus des canaux globaux correspondants.",
         "saveChanges": "Enregistrer les modifications",
         "createRouter": "Créer un routeur",
         "createOrchestrator": "Créer un Orchestrateur",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Journal de trace du tour #{{turn}} · {{count}} événements"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Changement non enregistré : ce routeur utilisera ses propres paramètres personnalisés. Rien n'est appliqué tant que vous n'enregistrez pas.",
+      "pendingProfile": "Changement non enregistré : ce routeur utilisera le profil « {{label}} ». Rien n'est appliqué tant que vous n'enregistrez pas.",
+      "discard": "Annuler la modification",
+      "startFromAria": "Commencer les paramètres personnalisés à partir d'un profil",
+      "startFromPlaceholder": "Commencer à partir d'un profil…",
+      "startFromButton": "Copier dans personnalisé",
+      "replaceConfirm": "Cela remplace les paramètres personnalisés actuellement dans l'éditeur par une copie du profil. Les paramètres enregistrés ne changent que lorsque vous enregistrez.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Écriture de cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Fenêtre de contexte",
-        "contextWindowHint": "(jetons, optionnel)"
+        "contextWindowHint": "(jetons, optionnel)",
+        "timeout": "Délai d'attente",
+        "timeoutHint": "(ms, optionnel — par défaut 60000)"
       },
       "tiers": {
         "title": "Avancé - Niveaux de tarification",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modèles",
       "subtitle": "Fournisseurs LLM enregistrés avec Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Vous n'avez pas la permission de voir les modèles.",
       "tabs": {
         "models": "Modèles",
         "health": "Santé"
@@ -2299,7 +2303,7 @@
       "page": "Page {{page}} sur {{totalPages}}",
       "total": "({{count}} au total)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Vous n'avez pas la permission de voir le journal d'audit."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Impossible de créer le rôle",
       "deleteFailed": "Impossible de supprimer le rôle"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Vous n'avez pas la permission de voir les rôles."
   },
   "profiles": {
     "list": {
@@ -2878,6 +2882,124 @@
       "none": "aucun réglage",
       "yes": "oui",
       "no": "non"
+    }
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "disclaimer": "L'éligibilité est une sélection sur les métadonnées déclarées ici. Ce n'est pas une certification légale, et Routerly ne la vérifie pas auprès du fournisseur.",
+    "property": {
+      "retention": "Rétention",
+      "training": "Entraînement",
+      "region": "Région"
+    },
+    "value": {
+      "unknown": "Inconnu",
+      "retention": {
+        "zero": "Rétention zéro",
+        "retained": "Retenu"
+      },
+      "training": {
+        "excluded": "Exclu de l'entraînement",
+        "used": "Peut être utilisé pour l'entraînement"
+      }
+    },
+    "source": {
+      "verified": "Vérifié",
+      "operator": "Opérateur"
+    },
+    "field": {
+      "value": "Valeur",
+      "source": "Source",
+      "verifiedAt": "Vérifié le",
+      "expiresAt": "Expire le",
+      "reference": "Référence",
+      "regionPlaceholder": "ex. eu, us, eu-west-1",
+      "referencePlaceholder": "URL ou note (jamais un secret)",
+      "expiresPlaceholder": "par défaut : 365 jours après la vérification"
+    },
+    "metadata": {
+      "hint": "Ce que le fournisseur s'engage pour cette connexion. Une propriété non définie est inconnue et ne satisfait jamais une exigence.",
+      "inherited": "Hérité de la connexion : {{value}}",
+      "inheritedNone": "Non déclaré sur la connexion (inconnu)",
+      "ownHint": "Déclarer une valeur ici remplace la connexion pour ce modèle."
+    },
+    "errors": {
+      "invalid": "Corrigez les erreurs des métadonnées de confidentialité avant d'enregistrer.",
+      "verifiedAtRequired": "La date de vérification est requise",
+      "verifiedAtInvalid": "Date invalide",
+      "expiresAtInvalid": "Date invalide",
+      "region": "Utilisez 2 à 32 caractères : lettres minuscules, chiffres et tirets",
+      "referenceTooLong": "Au maximum 500 caractères",
+      "regionInvalid": "Code région invalide : lettres minuscules, chiffres et tirets, 2 à 32 caractères",
+      "loadFailed": "Impossible de charger le diagnostic de confidentialité."
+    },
+    "requirements": {
+      "title": "Exigences de confidentialité",
+      "hint": "Les destinations ne satisfaisant pas chaque exigence sont exclues du routage et des appels internes. Les métadonnées inconnues, expirées ou non vérifiées ne satisfont jamais.",
+      "zeroRetention": "Rétention nulle",
+      "zeroRetentionHint": "Le fournisseur ne doit pas conserver les prompts ni les résultats.",
+      "noTraining": "Pas d’utilisation pour l’entraînement",
+      "noTrainingHint": "Le fournisseur ne doit pas utiliser les prompts ni les résultats pour l’entraînement.",
+      "regions": "Régions autorisées",
+      "regionsHint": "Correspondance exacte avec le code région déclaré (eu-west-1 n’est pas eu). Appuyez sur Entrée pour ajouter.",
+      "regionsPlaceholder": "Ajouter un code région",
+      "addRegion": "Ajouter",
+      "removeRegion": "Supprimer {{region}}",
+      "verifiedOnly": "Réclamations vérifiées uniquement",
+      "verifiedOnlyHint": "Les réclamations déclarées par l’opérateur ne satisfont pas.",
+      "none": "Aucune exigence : toutes les destinations sont éligibles.",
+      "fromProfile": "Depuis le profil",
+      "fromProfileHint": "Le profil lié « {{label}} » ajoute ces exigences. Elles sont fusionnées avec celles du router : la combinaison la plus stricte s’applique.",
+      "mergeNote": "Les exigences du router et de son profil lié sont fusionnées ; la plus stricte s’applique."
+    },
+    "eligibility": {
+      "title": "Éligibilité des destinations",
+      "inactive": "Aucune exigence de confidentialité n’est active, donc toutes les destinations sont éligibles.",
+      "effective": "Exigences effectives",
+      "destination": "Destination",
+      "roleCol": "Rôle",
+      "status": "Statut",
+      "reasons": "Raisons",
+      "claims": "Réclamations déclarées",
+      "eligible": "Éligible",
+      "excluded": "Exclue",
+      "unknownClaim": "inconnue",
+      "expired": "expirée",
+      "expires": "jusqu’à {{date}}",
+      "empty": "Ce router n’a pas de destinations.",
+      "loading": "Chargement de l’éligibilité…",
+      "role": {
+        "candidate": "Candidat",
+        "routing-llm": "LLM de routage",
+        "guardrail": "Barrière de sécurité",
+        "semantic-intent": "Intention sémantique"
+      },
+      "passthrough": "Le transfert Passthrough n'est jamais éligible tant que les exigences de confidentialité sont actives : il utilise les propres identifiants du client, donc Routerly ne peut pas connaître son plan, sa région ou sa rétention. Seuls les modèles propres à ce routeur sont éligibles."
+    },
+    "reason": {
+      "retention_unknown": "Rétention inconnue",
+      "retention_expired": "Délai de rétention expiré",
+      "retention_unverified": "Rétention uniquement déclarée par l'opérateur",
+      "retention_mismatch": "Rétention non nulle",
+      "training_unknown": "Formation inconnue",
+      "training_expired": "Délai de formation expiré",
+      "training_unverified": "Formation uniquement déclarée par l'opérateur",
+      "training_mismatch": "Peut être utilisé pour la formation",
+      "region_unknown": "Région inconnue",
+      "region_expired": "Délai de région expiré",
+      "region_unverified": "Région uniquement déclarée par l'opérateur",
+      "region_mismatch": "Région non autorisée",
+      "passthrough_unverifiable": "Passthrough ne peut pas être vérifié"
+    },
+    "trace": {
+      "routerTitle": "Filtre de confidentialité",
+      "checkedTitle": "Vérification de confidentialité",
+      "blockedTitle": "Confidentialité bloquée",
+      "required": "Requis",
+      "eligible": "Éligible",
+      "excluded": "Exclu",
+      "none": "aucun",
+      "call": "Appel"
     }
   }
 }

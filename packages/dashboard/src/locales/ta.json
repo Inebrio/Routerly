@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "சில கட்டமைப்பு கோப்புகளுக்கு அனுமதிக்க கூடிய அணுகல் உள்ளது ({{files}})। தொடக்கம் மற்றும் கோரிக்கைகள் இன்னும் சரியாக வேலை செய்கின்றன. அமைப்புகள் → பாதுகாப்பு இலிருந்து சரிசெய்யவும், அல்லது வசதியான போது ஹோஸ்ட் கோப்பு முறைமையிலிருந்து சரிசெய்யவும்.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "சில தரவு தற்காலிகமாக கிடைக்கவில்லை. ஒரு நிர்வாகியை அறிவித்துள்ளோம்.",
       "dismiss": "நிராகரிக்கவும்",
       "updateAvailable": "Routerly v{{latest}} கிடைக்கிறது. நீங்கள் v{{current}} இல் இருக்கிறீர்கள்.",
       "updateLink": "அமைப்புகளில் புதுப்பிக்கவும்",
@@ -171,6 +171,7 @@
       "title": "திசையாக்கல் கொள்கைகள்",
       "subtitle": "கொள்கைகள் கோரிக்கைகள் எப்படி திசையாக்குபவர் என்பதை தீர்மானிக்கின்றன. அவை மேலிருந்து கீழுக்கு வரிசையில் இயக்கப்படுகின்றன.",
       "removePolicy": "கொள்கை அகற்றவும்",
+      "disabledBadge": "நிறுத்தப்பட்டது",
       "removeIntent": "உদ்தேசம் அகற்றவும்",
       "removeExample": "உதாரணம் அகற்றவும்",
       "routingModels": "திசையாக்கும் மாதிரிகள்",
@@ -277,14 +278,14 @@
       "awsSessionTokenLabel": "அமர்வு டோகன்",
       "awsSessionTokenOptionalHint": "(விரும்பத்தகாய, தற்காலிக நிலைமைகளுக்கு)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP திட்ட ஐடி",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "இடம்",
       "gcpLocationDefaultHint": "(முன்னிருப்பு: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
       "gcpServiceAccountKeyLabel": "சேவைக் கணக்கு விசை",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "Endpoint URL",
+      "endpointUrl": "என்ட்பாயின்ட் URL",
       "optional": "(விரும்பத்தகாய)",
       "webProvider": {
         "unofficialWarningTitle": "அதிகாரமற்ற வழங்குநர் — உங்கள் சொந்த ஆபத்தில்.",
@@ -420,19 +421,19 @@
       "encoding": "குறியாக்கம்",
       "frames": "பிரேம்கள்",
       "bytes": "பைட்டுகள்",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "கொள்கைகள் தோல்வியடைந்து தரவரிசையிலிருந்து விலக்கப்பட்டுள்ளன",
+      "rankingAlgorithm": "தரவரிசை மூலப்பொருள்",
+      "orchestratorRecap": "ORCHESTRATOR தரவரிசை"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "தரவரிசை மூலப்பொருள்",
+      "hint": "கொள்கை விளைவுகள் மாடல்கள் முயற்சிக்கப்படும் வரிசையாக எப்படி மாற்றப்படுகிறது.",
+      "fromProfile": "சுயவிவரத்திலிருந்து",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "கொள்கை மதிப்பெண்களின் பரிசுத்திடப்பட்ட சராசரி, சிறந்த மதிப்பெண் முதலில்.",
+          "orchestratorDescription": "கொள்கை தரமான மதிப்பெண்களின் பரிசுத்திடப்பட்ட சராசரி வேட்புமான ரூட்டர்களை வரிசைப்படுத்துகிறது."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "இயக்கவும்",
         "disable": "முடக்கவும்"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "அமைப்புகளை பார்க்க உங்களுக்கு அனுமதி இல்லை."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "கணினி – தொடக்கம்",
         "systemShutdown": "கணினி – ஹிறுக்கம்",
         "systemUpdateAvailable": "கணினி – புதிப்பிக்க கிடைக்கிறது",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "அமைப்பு – பாதுகாப்பற்ற கோப்பு அனுமதிகள்"
       },
       "removeChannelTooltip": "சிறை அகற்றவும்",
       "removeChannelConfirm": "சிறை அகற்ற?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} பயனர்",
         "userCount_other": "{{count}} பயனர்கள்",
         "everyone": "அனைவரும்",
-        "noEvents": "No events (silent)"
+        "noEvents": "திராடல் இல்லை (அமைதியான)"
       },
       "errors": {
         "loadFailed": "சுமை தவறிவிட்டது"
@@ -852,9 +853,9 @@
         },
         "optional": "(விரும்பத்தகாய)",
         "keepCurrentPlaceholder": "தற்போதைய பயணப் விட விட்டு",
-        "removeSecret": "Remove secret",
+        "removeSecret": "ரகசியத்தை அகற்று",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "சேமிப்பதில் அகற்றப்படும்",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Cooldown",
           "cooldownSuffix": "விநாடி (0 = மூட்டை சீல் நிலை)",
           "cooldownHint": "குறைந்த अंतराल இந்த சिறை பயண்ட் மறு ஒரே நிகழ்வு।",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "எந்த நிகழ்வும் தேர்ந்தெடுக்கப்படவில்லை: இந்த சேனல் எதையும் பெறவில்லை (இதை முடக்க காலியாக வைக்கவும்).",
+          "eventsHintExternal": "எந்த நிகழ்வும் தேர்ந்தெடுக்கப்படவில்லை: இந்த சேனல் அமைதியானது. அது பெற வேண்டிய நிகழ்வுகளை தேர்ந்தெடுக்கவும்."
         },
         "recipients": {
           "heading": "பெறுநர்கள் / இலக்கங்கள்",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "சிறைகளை தேடு…",
         "noResults": "முடிவுகள் இல்லை",
         "emptyTitle": "எந்த அறிவிப்பு சिறைகளை அமைப்பு வேண்டும் இல்லை.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "அறிவிப்புக் கூடங்களைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
         "noMatch": "எந்த சिறைகளை செயல்பட்ட வடிகட்ட பொருத்தம் நிலை।",
         "nameInlinePlaceholder": "பெயர் (விரும்பத்தகாய)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "சேமிக்கப்படுகிறது…",
       "save": "சேமிக்க",
       "addButton": "ஒருங்கிணைப்பு சேர்க்கவும்",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "ஒத்திசைவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "கடைசி சோதனை"
       },
       "noCheckPerformed": "புதிப்பிக்க சோதனை செயல்படுத்த வேண்டும் இல்லை.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "இந்த அங்கத்தில் புதுப்பிப்பு சரிபார்ப்பு நிறுத்தப்பட்டுள்ளது.",
+      "updateCheckFailed": "புதுப்பிப்பு சரிபார்ப்பு தோல்வியடைந்தது: {{error}}",
       "checkForUpdates": "புதிப்பிக்கம் சோதனை",
       "checking": "சோதனை…",
       "updateTo": "v{{version}} குக்குவிக்கவும்",
@@ -1217,7 +1218,8 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "logs": "சொல்ல"
+        "logs": "சொல்ல",
+        "test": "சோதனை"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
       "backToRoutersTitle": "திசையாக்குபவர்கள் திரும்ப",
@@ -1339,13 +1341,13 @@
         "passthroughPath": "பாதை",
         "passthroughPathHint": "கிளையண்டுகள் அழைக்கும் URL-ன் பகுதியாக மாறுகிறது: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "மேம்பட்ட அமைப்புகளை",
-        "ttftTimeout": "TTFT Timeout (ms)",
+        "ttftTimeout": "TTFT நேர விலக்கு (மி.வெ)",
         "ttftTimeoutHint": "ஒரு மாதிரி கோரை முதல் பதிலுக்கும் பைட் இந்த நேரம் இல் அனுப்பாமல், Routerly நிறுத்த அதை மற்றும் அடுத்த பொறுத்தம் முயற்சி. மொத்த பதிலுக்கும் நெடுக்கு நிலைநிறுத்த வேண்டும் இல்லை. 0 அமைப்பு வழங்குநர் தேவை வரை காத்திருக்க.",
         "traceContent": "தடம் உள்ளடக்கம்",
         "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை சேமிக்கப்பட்ட பயன்பாடு பதிவு மற்றும் பார்வை யாரும் பெற பற்றி.",
         "capturePromptsAndAnswers": "தூண்டல் மற்றும் விளக்க பெற்",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "அறிவிப்பு சேனல்கள்",
+        "notificationChannelsHint": "இத்துடன் உள்ள சேனல்கள் மட்டுமல்லாமல், இந்த ரூட்டரின் நிகழ்வுகளையும் இச்சேனல்களுக்கு அனுப்பு.",
         "saveChanges": "மாற்றங்கள் சேமிக்க",
         "createRouter": "திசையாக்குபவர் உருவாக்க",
         "createOrchestrator": "ஆர்கெஸ்ட்ரேட்டர் உருவாக்கவும்",
@@ -1428,7 +1430,7 @@
       "saving": "சேமிக்கப்படுகிறது...",
       "saved": "சேமிக்கப்பட்டது",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "பைப்ப்லைன் இயக்கம்: {{name}}",
         "title": "டோகன் சேமிப்பு முன்",
         "description": "தற்போதைய (சேமிக்கப்படாத) குழாய இயக்க ஒரு தூண்டல் மூலம் பார்வை என்ன ஒவ்வொரு கட்ட குறைக்க மற்றும் என்ன அதை செலவு. பொறுத்தம் மாதிரிக் உரை தொட்டுக்கள் ஒன்று, அல்லது வகை உங்கள் சொந்த தூண்டல்.",
         "promptLabel": "தூண்டல்",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "பாலி #{{turn}} தடம் சொல்ல · {{count}} ஈவன்கள்"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "சேமிக்கப்படாத மாற்றம்: இந்த ரூட்டர் தனது சொந்த விருப்ப அமைப்புகளைப் பயன்படுத்தும். நீங்கள் சேமிக்கும் வரையில் எதுவும் பிரயோகிக்கப்படாது.",
+      "pendingProfile": "சேமிக்கப்படாத மாற்றம்: இந்த ரூட்டர் “{{label}}” என்ற சுயவிவரத்தைப் பயன்படுத்தும். நீங்கள் சேமிக்கும் வரையில் எதுவும் பிரயோகிக்கப்படாது.",
+      "discard": "மாற்றத்தை மறந்துவிடு",
+      "startFromAria": "சுயவிவரத்திலிருந்து தனிப்பயன் அமைப்புகளைத் தொடங்கு",
+      "startFromPlaceholder": "ஒரு சுயவிவரத்தில் இருந்து தொடங்கவும்…",
+      "startFromButton": "தனிப்பயன் அடிப்படைக்கு நகலெடுக்கவும்",
+      "replaceConfirm": "இது தற்போது ஆசிரியியில் உள்ள தனிப்பயன் அமைப்புகளை சுயவிவரத்தின் பிரதியுடன் மாற்றும். சேமித்தபோது மட்டுமே சேமிக்கப்படும் அமைப்புகள் மாறும்.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "கேச் எழுதுக $/1M",
         "optional": "(opt.)",
         "contextWindow": "சூழல் சாளரம்",
-        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)"
+        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)",
+        "timeout": "நேர அவசரம்",
+        "timeoutHint": "(எம்எஸ், விருப்பத்தேர்வு — இயல்புநிலை 60000)"
       },
       "tiers": {
         "title": "மேம்பட்ட — விலை தளை",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "மாதிரிகள்",
       "subtitle": "LLM வழங்குநர்கள் Routerly உடன் பதிவு",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "நீங்கள் மாடல்களை பார்ப்பதற்கான அனுமதி இல்லை.",
       "tabs": {
         "models": "மாதிரிகள்",
         "health": "ஆரோக்கியம்"
@@ -2046,7 +2050,7 @@
           "minutesAgo": "{{count}}m முன்",
           "hoursAgo": "{{count}}h முன்",
           "daysAgo": "{{count}}d முன்",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}மி {{sec}}வி",
           "sec": "{{sec}}s",
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
@@ -2248,7 +2252,7 @@
   "setup": {
     "welcome": "சுவாகதம்! உங்கள் அமைப்பு விட.",
     "welcomeSubtitle": "முதல் நிர்வாகி கணக்கு Routerly நிர்வகம் தொடங்க உருவாக்க.",
-    "betaBadge": "🚧 Beta",
+    "betaBadge": "🚧 பீட்டா",
     "betaNotice": "Routerly செயல்படி பரிணாமம் அதிக. பிழைகள் ஏற்படலாம்।",
     "betaFeedback": "உங்கள் கணிப்பு அதை வெளிச்சமுக்திறக்கு வடிவ — ",
     "betaLink": "சிக्कल் மாணवृत்तি அல्લو ",
@@ -2299,7 +2303,7 @@
       "page": "பக்கம் {{page}} {{totalPages}} இல்",
       "total": "({{count}} மொத्त)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "நீங்கள் ஆடிட் பதிவு பார்ப்பதற்கான அனுமதி இல்லை."
   },
   "usage": {
     "page": {
@@ -2315,7 +2319,7 @@
         "1m": "1m",
         "5m": "5m"
       },
-      "liveButton": "● Live",
+      "liveButton": "● நேரடி",
       "liveButtonTitle": {
         "disable": "Live பயன்मोडे अक्षम",
         "enable": "Live मोड सक्षम (हर 2s ताजा)"
@@ -2696,7 +2700,7 @@
       "createFailed": "भूमिका बनाने में विफल",
       "deleteFailed": "भूमिका हटाने में विफल"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "நீங்கள் பொறுப்புகளை பார்ப்பதற்கான அனுமதி இல்லை."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "கால் அமைப்பு",
+    "hint": "ஒவ்வொரு கோரிக்கைக்கும் அதன் மதிப்பிடப்பட்ட சிக்கல்படுத்தல் அடிப்படையில் முயற்சி, அதிகபட்ச வெளியீடு டோக்கன்கள் மற்றும் விரிவுருகை ஆகியவற்றை ரவுடர் அமைக்கும். இயல்புமாக இயலுமையாக இல்லாது இருக்கும்: இயலுமையாக இல்லாத போது, மேல்மட்ட கால் மாற்றம்ாடுக்காது.",
+    "fromProfileHint": "ஒதுக்கிய ரவுடிங் சுயவிவரத்தின் அமைப்பு காட்சியிடப்படுகிறது. அதை சுயவிவரப் பக்கத்தில் தொகுக்கவும்.",
+    "enable": "கால் அமைப்பை இயக்குக",
+    "disabled": "கால் அமைப்பு இயலுமையாக இல்லை. கோரிக்கைகள் வாடிக்கையாளர் அனுப்பிய அளவுருக்களுடன் முன்னெடுக்கப்படும்.",
+    "fromProfile": "சுயவிவரத்திலிருந்து",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "வாடிக்கையாளர் ஏற்கனவே அமைத்திருந்தால்",
+    "keep": "வாடிக்கையாளர் மதிப்பை வைத்திருத்து",
+    "override": "ரவுடர் மதிப்பால் மீட்டமைக்கவும்",
+    "mediumFromTokens": "இடையில் தொடங்கும் (உள்ளீடு டோக்கன்கள்)",
+    "highFromTokens": "உயரவில் தொடங்கும் (உள்ளீடு டோக்கன்கள்)",
+    "thresholdsHint": "இடையில் எல்லை அளவிட இடைவிடா டோக்கன்கள் குறைந்த சிக்கலாகும்; உயர்வு எல்லையை தாண்டும் போது மிகுதி சிக்கலாகும். இயல்புநிலைக்கான வெற்று விட இடவளர் (2000 மற்றும் 16000).",
+    "hardCapWarning": "அதிகபட்ச வெளியீடு டோக்கன்கள் கடின வரம்பு: வரம்பை மீறும் பதில்கள் நொறுங்கும் (finish_reason `length` / stop_reason `max_tokens`). Anthropic-ல் இது சிந்தனையையும் கட்டுப்படுத்தும்.",
+    "invalidMax": "அதிகபட்ச வெளியீடு டோக்கன்கள் {{min}} மற்றும் {{max}} இடையேயான முழங்கி எண் ஆக இருக்க வேண்டும்.",
+    "invalidThresholds": "இடையில் எல்லை உயர்வை விட குறைவாக இருக்க வேண்டும்.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "அதிகபட்ச வெளியீடு டோக்கன்கள்",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "வாடிக்கையாளர் மதிப்பு வைத்திருக்கப்பட்டது",
+      "unsupported": "மாடல் ஆதரிக்கவில்லை",
+      "invalid": "தவறான மதிப்பு"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "கால் அமைப்பு",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "உள்ளீடு டோக்கன்கள் (ஏற்றுக்கொள்ளப்பட்டது)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "எந்த அமைப்பும் இல்லை",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "தனியுரிமை",
+    "disclaimer": "தகுதி என்பது இங்கு அறிவிக்கப்பட்ட மெட்டாடேட்டாவில் உள்ள தேர்வு ஆகும். இது சட்டமான சான்றிதழ் அல்ல, மற்றும் Routerly அதனை வழங்குநருடன் சரிபார்க்காது.",
+    "property": {
+      "retention": "தாங்கல்",
+      "training": "பயிற்சி",
+      "region": "பரப்பு"
+    },
+    "value": {
+      "unknown": "அறியப்படாதது",
+      "retention": {
+        "zero": "ஏதுமில்லை துணைவு",
+        "retained": "துணைவு செய்யப்பட்டது"
+      },
+      "training": {
+        "excluded": "பயிற்சியில் இருந்து நீக்கப்பட்டது",
+        "used": "பயிற்சிக்கு பயன்படுத்தப்படலாம்"
+      }
+    },
+    "source": {
+      "verified": "சரிபார்க்கப்பட்டது",
+      "operator": "ஆபரேட்டர்"
+    },
+    "field": {
+      "value": "மதிப்பு",
+      "source": "மூலம்",
+      "verifiedAt": "சரிபார்க்கப்பட்ட தேதி",
+      "expiresAt": "காலாவதியான தேதி",
+      "reference": "குறிப்பு",
+      "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
+      "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
+      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்"
+    },
+    "metadata": {
+      "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
+      "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
+      "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+    },
+    "errors": {
+      "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
+      "verifiedAtRequired": "சரிபார்க்கப்பட்ட தேதி அவசியம்",
+      "verifiedAtInvalid": "செல்லுபடியாகாத தேதி",
+      "expiresAtInvalid": "செல்லுபடியாகாத தேதி",
+      "region": "2-32 எழுத்துக்கள்: சிறிய எழுத்துக்கள், எண்கள் மற்றும் குறுக்கு கோடுகள் பயன்படுத்தவும்",
+      "referenceTooLong": "அதிகபட்சம் 500 எழுத்துக்கள்",
+      "regionInvalid": "செல்லுபடியாகாத பிரதேச குறியீடு: சிறிய எழுத்துக்கள், எண்கள் மற்றும் குறுக்கு கோடுகள், 2-32 எழுத்துக்கள்",
+      "loadFailed": "தனியுரிமை ஆய்வுகளை ஏற்ற முடியவில்லை."
+    },
+    "requirements": {
+      "title": "தனியுரிமை தேவைகள்",
+      "hint": "ஒவ்வொரு தேவையும் பூர்த்தி செய்யாத இடங்கள் வழி அமைக்கும் மற்றும் உள்ளக அழைப்புகளிலிருந்து நீக்கப்படும். அறியப்படாதவை, காலாவதியானவை அல்லது சரிபார்க்கப்படாதவை ஒருபோதும் பூர்த்தி செய்யாது.",
+      "zeroRetention": "ஈட்டுதல் இல்லாதவை",
+      "zeroRetentionHint": "வழங்குனர் கேள்விகள் அல்லது வெளியீடுகளை பாதுகாக்க கூடாது.",
+      "noTraining": "பயிற்சி பயன் இல்லை",
+      "noTrainingHint": "வழங்குனர் கேள்விகள் அல்லது வெளியீடுகளை பயிற்சிக்காக பயன்படுத்தக்கூடாது.",
+      "regions": "அனுமதிக்கப்பட்ட பிரதேசங்கள்",
+      "regionsHint": "அறிவிக்கப்பட்ட பிரதேச குறியீட்டுடன் கொண்ட அதே பொருத்தம் (eu-west-1 என்பது eu அல்ல). சேர்க்க Enter அழுத்தவும்.",
+      "regionsPlaceholder": "ஒரு பிரதேச குறியீட்டை சேர்க்கவும்",
+      "addRegion": "சேர்க்கவும்",
+      "removeRegion": "{{region}} நீக்கவும்",
+      "verifiedOnly": "சரிபார்க்கப்பட்ட கோரிக்கைகள் மட்டுமே",
+      "verifiedOnlyHint": "ஆபரேட்டர்-அறிவித்த கோரிக்கைகள் பூர்த்தி செய்யாது.",
+      "none": "எந்த தேவைகளும் இல்லை: ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
+      "fromProfile": "சுயவிவரத்திலிருந்து",
+      "fromProfileHint": "இணைக்கப்பட்ட சுயவிவரம் \"{{label}}\" இந்த தேவைகளைக் கூட்டுகிறது. அவை ராட்டரின் சொந்த தேவைகளுடன் இணைக்கப்படுகின்றன: கடுமையானது பொருந்தும்.",
+      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்."
+    },
+    "eligibility": {
+      "title": "இலக்க destinuym தகுதி",
+      "inactive": "எந்த தனியுரிமை தேவைகள் செல்லுபடியானவையாக இல்லை, ஆகையால் ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
+      "effective": "விளைவான தேவைகள்",
+      "destination": "இலக்கு",
+      "roleCol": "பங்கு",
+      "status": "நிலை",
+      "reasons": "காரணங்கள்",
+      "claims": "மறைந்த கோரிக்கைகள்",
+      "eligible": "தகுதியுடையது",
+      "excluded": "வெளியேற்றப்பட்டது",
+      "unknownClaim": "அறியப்படாதது",
+      "expired": "காலாவதியானது",
+      "expires": "{{date}} வரை",
+      "empty": "இந்த ராட்டருக்கு எந்த இலக்கங்களும் இல்லை.",
+      "loading": "தகுதியை ஏற்றுகிறது...",
+      "role": {
+        "candidate": "அரசு வேட்பாளர்",
+        "routing-llm": "ரூட்டிங் LLM",
+        "guardrail": "பாதுகாவல்துறை",
+        "semantic-intent": "அர்த்த நோக்கம்"
+      },
+      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன."
+    },
+    "reason": {
+      "retention_unknown": "வைத்திருப்பு தெரியவில்லை",
+      "retention_expired": "வைத்திருப்பு கோரிக்கை காலாவதியானது",
+      "retention_unverified": "வைத்திருப்பு பரிசோதனை செய்யப்படவில்லை",
+      "retention_mismatch": "வைத்திருப்பு பூஜ்யம் அல்ல",
+      "training_unknown": "பயிற்சி தெரியவில்லை",
+      "training_expired": "பயிற்சி கோரிக்கை காலாவதியானது",
+      "training_unverified": "பயிற்சி மட்டும் இயக்குநர் அறிவித்தது",
+      "training_mismatch": "பயிற்சிக்குப் பயன்படுத்தப்படலாம்",
+      "region_unknown": "பிராந்தியத் தெரியவில்லை",
+      "region_expired": "பிராந்தியக் கோரிக்கை காலாவதியானது",
+      "region_unverified": "பிராந்தியம் மட்டும் இயக்குநர் அறிவித்தது",
+      "region_mismatch": "பிராந்தியம் அனுமதிக்கப்படவில்லை",
+      "passthrough_unverifiable": "Passthrough சரிபார்க்க இயலாது"
+    },
+    "trace": {
+      "routerTitle": "தனியுரிமை வடிகட்டி",
+      "checkedTitle": "தனியுரிமை சரிபார்ப்பு",
+      "blockedTitle": "தனியுரிமை தடுப்பு",
+      "required": "தேவை",
+      "eligible": "தகுதி பெற்றவர்",
+      "excluded": "விலக்கு",
+      "none": "எதுவும் இல்லை",
+      "call": "அழைப்பு"
     }
   }
 }

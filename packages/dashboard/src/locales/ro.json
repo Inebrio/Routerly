@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Unele fișiere de configurare au acces permisiv ({{files}}). Pornirea și cererile continuă să funcționeze. Remediați din Setări → Securitate, sau din sistemul de fișiere al gazdei când este convenabil.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Unele date nu sunt disponibile temporar. Un administrator a fost notificat.",
       "dismiss": "Respinge",
       "updateAvailable": "Routerly v{{latest}} este disponibil. Ești pe v{{current}}.",
       "updateLink": "Actualizează în Setări",
@@ -171,6 +171,7 @@
       "title": "Politici de rutare",
       "subtitle": "Politicile determină cum sunt direcționate cererile. Sunt executate în ordine de sus în jos.",
       "removePolicy": "Elimină politică",
+      "disabledBadge": "Dezactivat",
       "removeIntent": "Elimină intenție",
       "removeExample": "Elimină exemplu",
       "routingModels": "Modele de rutare",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "Token de sesiune",
       "awsSessionTokenOptionalHint": "(opțional, pentru acreditări temporare)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "ID proiect GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Locație",
       "gcpLocationDefaultHint": "(implicit: us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "codificare",
       "frames": "cadre",
       "bytes": "octeți",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Politicile au eșuat și au fost excluse din clasament",
+      "rankingAlgorithm": "Algoritmul de clasificare",
+      "orchestratorRecap": "CLASAMENT ORCHESTRATOR"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Algoritmul de clasificare",
+      "hint": "Cum sunt transformate rezultatele politicii în ordinea în care sunt încercate modelele.",
+      "fromProfile": "din profil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Media ponderată a scorurilor politicii, cel mai bun scor primul.",
+          "orchestratorDescription": "Media ponderată a scorurilor de calitate a politicii ordonează routerele candidate."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Activează",
         "disable": "Dezactivează"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Nu aveți permisiunea de a vizualiza setările."
     },
     "notifications": {
       "providers": {
@@ -721,7 +722,7 @@
         },
         "google": {
           "label": "Google / Gmail",
-          "description": "Gmail via OAuth2"
+          "description": "Gmail prin OAuth2"
         },
         "webhook": {
           "label": "Webhook",
@@ -763,7 +764,7 @@
         "systemStartup": "Sistem – Pornire",
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} utilizator",
         "userCount_other": "{{count}} utilizatori",
         "everyone": "Toți",
-        "noEvents": "No events (silent)"
+        "noEvents": "Niciun eveniment (silencios)"
       },
       "errors": {
         "loadFailed": "Nu s-a putut încărca"
@@ -852,9 +853,9 @@
         },
         "optional": "(opțional)",
         "keepCurrentPlaceholder": "Lăsați gol pentru a păstra actual",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Elimină secretul",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Va fi eliminat la salvare",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Tiempo de espera",
           "cooldownSuffix": "secunde (0 = fără timp de espera)",
           "cooldownHint": "Interval minim înainte ca acest canal să poată declanșa din nou pentru același eveniment.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Niciun eveniment selectat: acest canal nu primește nimic (lăsați gol pentru a dezactiva).",
+          "eventsHintExternal": "Niciun eveniment selectat: acest canal rămâne silențios. Selectați evenimentele pe care ar trebui să le primească."
         },
         "recipients": {
           "heading": "Destinatari / Ținte",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Caută canale…",
         "noResults": "Niciun rezultat",
         "emptyTitle": "Niciun canal de notificare configurat încă.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Nu aveți permisiunea de a vizualiza canalele de notificare.",
         "noMatch": "Niciun canal nu se potrivește cu filtrele active.",
         "nameInlinePlaceholder": "Etichetă (opțional)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "Se salvează…",
       "save": "Salvează",
       "addButton": "Adaugă integrare",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Nu aveți permisiunea de a vizualiza integrările."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Ultima verificare"
       },
       "noCheckPerformed": "Nicio verificare de actualizare efectuată încă.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Verificarea actualizărilor este dezactivată pe această instanță.",
+      "updateCheckFailed": "Verificarea actualizărilor a eșuat: {{error}}",
       "checkForUpdates": "Caută actualizări",
       "checking": "Se verifică…",
       "updateTo": "Actualizează la v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "logs": "Jurnale"
+        "logs": "Jurnale",
+        "test": "Test"
       },
       "backToRouters": "Înapoi la rutere",
       "backToRoutersTitle": "Înapoi la rutere",
@@ -1239,7 +1241,7 @@
         "callCount": "1 apel",
         "callCount_other": "{{count}} apeluri",
         "latency": "Latență",
-        "medianP95": "median · p95 {{value}}",
+        "medianP95": "mediana · p95 {{value}}",
         "ttft": "Timp până la primul jetons",
         "notMeasured": "nu s-a măsurat pe aceste apeluri",
         "reliability": "Fiabilitate",
@@ -1344,8 +1346,8 @@
         "traceContent": "Trasare conținut",
         "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și vizibile oricui poate citi rapoarte.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Canale de notificare",
+        "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
         "createRouter": "Creează router",
         "createOrchestrator": "Creează Orchestrator",
@@ -1428,7 +1430,7 @@
       "saving": "Se salvează...",
       "saved": "Salvat",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Executare pipeline: {{name}}",
         "title": "Previzualizare economii jetoane",
         "description": "Rulează conducta actuală (nesalvată) pe o instrucțiune pentru a vedea ce elimină fiecare pas și cât costă. Alege din conversații exemplu, sau tastează propria instrucțiune.",
         "promptLabel": "Instrucțiune",
@@ -1526,8 +1528,8 @@
         "type": "Tip",
         "periodLabel": "Perioadă",
         "every": "Fiecare",
-        "maxCost": "Max ($)",
-        "maxCalls": "Max (n.)",
+        "maxCost": "Maxim ($)",
+        "maxCalls": "Maxim (nr.)",
         "maxTokens": "Max (jetoane)",
         "allCombosSet": "Toate combinațiile de metrică/perioadă sunt deja setate",
         "addLimit": "Adaugă limită",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Jurnal trasă rând #{{turn}} · {{count}} evenimente"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Modificare nesalvată: acest router va utiliza setările sale personalizate. Nimic nu este aplicat până nu salvați.",
+      "pendingProfile": "Modificare nesalvată: acest router va utiliza profilul „{{label}}”. Nimic nu este aplicat până nu salvați.",
+      "discard": "Renunță la modificare",
+      "startFromAria": "Pornește setările personalizate de la un profil",
+      "startFromPlaceholder": "Pornește de la un profil…",
+      "startFromButton": "Copiază în personalizat",
+      "replaceConfirm": "Aceasta înlocuiește setările personalizate din editor cu o copie a profilului. Setările stocate se schimbă doar când salvați.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Scriere cache $/1M",
         "optional": "(opt.)",
         "contextWindow": "Fereastră context",
-        "contextWindowHint": "(jetoane, opțional)"
+        "contextWindowHint": "(jetoane, opțional)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, opțional — implicit 60000)"
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modele",
       "subtitle": "Furnizori LLM înregistrați cu Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Nu aveți permisiunea de a vizualiza modelele.",
       "tabs": {
         "models": "Modele",
         "health": "Sănătate"
@@ -2299,7 +2303,7 @@
       "page": "Pagina {{page}} din {{totalPages}}",
       "total": "({{count}} total)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Nu aveți permisiunea de a vizualiza jurnalul de audit."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Nu s-a putut crea rol",
       "deleteFailed": "Nu s-a putut șterge rol"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Nu aveți permisiunea de a vizualiza rolurile."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Configurare apel",
+    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
+    "fromProfileHint": "Se afișează configurația profilului de rutare atribuit. Editați-l pe pagina profilului.",
+    "enable": "Activează configurarea apelului",
+    "disabled": "Configurarea apelului este oprită. Cererile sunt redirecționate cu parametrii trimiși de client.",
+    "fromProfile": "Din profil",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Dacă clientul îl setează deja",
+    "keep": "Păstrează valoarea clientului",
+    "override": "Suprascrie cu valoarea routerului",
+    "mediumFromTokens": "Mediu de la (tokeni de intrare)",
+    "highFromTokens": "Ridicat de la (tokeni de intrare)",
+    "thresholdsHint": "Estimarea tokenilor de intrare sub pragul mediu sunt de complexitate scăzută; de la pragul înalt sunt de complexitate ridicată. Lăsați gol pentru valorile implicite (2000 și 16000).",
+    "hardCapWarning": "Maximul de tokeni de ieșire este o limită strictă: răspunsurile mai lungi decât această limită sunt întrerupte (finish_reason `length` / stop_reason `max_tokens`). Pe Anthropic limitează și procesarea internă.",
+    "invalidMax": "Maximul tokenilor de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
+    "invalidThresholds": "Pragul mediu trebuie să fie mai mic decât pragul înalt.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maxim tokeni ieșire",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "valoarea clientului păstrată",
+      "unsupported": "nu este suportată de model",
+      "invalid": "valoare invalidă"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "CONFIGURARE APEL",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Tokeni intrare (est.)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "fără setări",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Confidențialitate",
+    "disclaimer": "Eligibilitatea este o selecție pe baza metadatelor declarate aici. Nu este o certificare legală, iar Routerly nu o verifică față de furnizor.",
+    "property": {
+      "retention": "Păstrare",
+      "training": "Antrenament",
+      "region": "Regiune"
+    },
+    "value": {
+      "unknown": "Necunoscut",
+      "retention": {
+        "zero": "Nicio păstrare",
+        "retained": "Păstrat"
+      },
+      "training": {
+        "excluded": "Exclus din antrenament",
+        "used": "Poate fi folosit pentru antrenament"
+      }
+    },
+    "source": {
+      "verified": "Verificat",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Valoare",
+      "source": "Sursă",
+      "verifiedAt": "Verificat la",
+      "expiresAt": "Expiră la",
+      "reference": "Referință",
+      "regionPlaceholder": "ex. eu, us, eu-west-1",
+      "referencePlaceholder": "URL sau notă (niciodată un secret)",
+      "expiresPlaceholder": "implicit: 365 zile după verificare"
+    },
+    "metadata": {
+      "hint": "Ce se angajează furnizorul pentru această conexiune. O proprietate nedeclarată este necunoscută și niciodată nu satisface o cerință.",
+      "inherited": "Moștenit de la conexiune: {{value}}",
+      "inheritedNone": "Nedeclarat pe conexiune (necunoscut)",
+      "ownHint": "Declararea unei valori aici suprascrie conexiunea pentru acest model."
+    },
+    "errors": {
+      "invalid": "Remediați erorile de metadate de confidențialitate înainte de salvare.",
+      "verifiedAtRequired": "Data de verificare este obligatorie",
+      "verifiedAtInvalid": "Dată invalidă",
+      "expiresAtInvalid": "Dată invalidă",
+      "region": "Folosiți 2-32 caractere: litere mici, cifre și cratime",
+      "referenceTooLong": "Maximum 500 de caractere",
+      "regionInvalid": "Cod regional invalid: litere mici, cifre și cratime, 2-32 caractere",
+      "loadFailed": "Nu s-au putut încărca diagnosticele de confidențialitate."
+    },
+    "requirements": {
+      "title": "Cerințe de confidențialitate",
+      "hint": "Destinațiile care nu îndeplinesc toate cerințele sunt excluse din rutare și din apelurile interne. Metadatele necunoscute, expirate sau neverificate nu satisfac niciodată.",
+      "zeroRetention": "Fără retenție",
+      "zeroRetentionHint": "Furnizorul nu trebuie să păstreze prompturile sau rezultatele.",
+      "noTraining": "Fără utilizare pentru antrenament",
+      "noTrainingHint": "Furnizorul nu trebuie să folosească prompturile sau rezultatele pentru antrenament.",
+      "regions": "Regiuni permise",
+      "regionsHint": "Potrivire exactă cu codul regiunii declarate (eu-west-1 nu este eu). Apăsați Enter pentru a adăuga.",
+      "regionsPlaceholder": "Adaugă un cod de regiune",
+      "addRegion": "Adaugă",
+      "removeRegion": "Elimină {{region}}",
+      "verifiedOnly": "Doar revendicări verificate",
+      "verifiedOnlyHint": "Revendicările declarate de operator nu sunt validate.",
+      "none": "Fără cerințe: orice destinație este eligibilă.",
+      "fromProfile": "Din profil",
+      "fromProfileHint": "Profilul legat „{{label}}” adaugă aceste cerințe. Ele sunt combinate cu cele ale routerului: se aplică cea mai strictă combinație.",
+      "mergeNote": "Cerințele routerului și ale profilului legat sunt combinate; se aplică cea mai strictă."
+    },
+    "eligibility": {
+      "title": "Eligibilitatea destinației",
+      "inactive": "Nicio cerință de confidențialitate nu este activă, deci orice destinație este eligibilă.",
+      "effective": "Cerințe efective",
+      "destination": "Destinație",
+      "roleCol": "Rol",
+      "status": "Stare",
+      "reasons": "Motive",
+      "claims": "Revendicări declarate",
+      "eligible": "Eligibil",
+      "excluded": "Exclus",
+      "unknownClaim": "necunoscut",
+      "expired": "expirat",
+      "expires": "până la {{date}}",
+      "empty": "Acest router nu are destinații.",
+      "loading": "Se încarcă eligibilitatea...",
+      "role": {
+        "candidate": "Candidat",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Barieră de protecție",
+        "semantic-intent": "Intent semantic"
+      },
+      "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router."
+    },
+    "reason": {
+      "retention_unknown": "Reținere necunoscută",
+      "retention_expired": "Drept de reținere expirat",
+      "retention_unverified": "Reținere declarată doar de operator",
+      "retention_mismatch": "Reținere diferită de zero",
+      "training_unknown": "Antrenament necunoscut",
+      "training_expired": "Drept de antrenament expirat",
+      "training_unverified": "Antrenament declarat doar de operator",
+      "training_mismatch": "Poate fi folosit pentru antrenament",
+      "region_unknown": "Regiune necunoscută",
+      "region_expired": "Drept de regiune expirat",
+      "region_unverified": "Regiune declarată doar de operator",
+      "region_mismatch": "Regiune nepermisă",
+      "passthrough_unverifiable": "Passthrough nu poate fi verificat"
+    },
+    "trace": {
+      "routerTitle": "Filtru de confidențialitate",
+      "checkedTitle": "Verificare confidențialitate",
+      "blockedTitle": "Confidențialitate blocată",
+      "required": "Necesare",
+      "eligible": "Eligibil",
+      "excluded": "Exclus",
+      "none": "niciunul",
+      "call": "Apel"
     }
   }
 }

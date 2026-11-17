@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "일부 구성 파일에는 허용 가능한 액세스 권한이 있습니다 ({{files}})। 시작 및 요청이 계속 작동합니다. 설정 → 보안에서 수정하거나 편할 때 호스트 파일 시스템에서 수정하세요.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "일부 데이터에 일시적으로 접근할 수 없습니다. 관리자에게 알림이 전송되었습니다.",
       "dismiss": "닫기",
       "updateAvailable": "Routerly v{{latest}}를 사용할 수 있습니다. 현재 v{{current}}를 사용 중입니다.",
       "updateLink": "설정에서 업데이트",
@@ -171,6 +171,7 @@
       "title": "라우팅 정책",
       "subtitle": "정책은 요청이 라우팅되는 방식을 결정합니다. 위에서 아래로 순서대로 실행됩니다.",
       "removePolicy": "정책 제거",
+      "disabledBadge": "사용 안 함",
       "removeIntent": "의도 제거",
       "removeExample": "예시 제거",
       "routingModels": "라우팅 모델",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "세션 토큰",
       "awsSessionTokenOptionalHint": "(선택 사항, 임시 자격 증명용)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP 프로젝트 ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "위치",
       "gcpLocationDefaultHint": "(기본값: us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "인코딩",
       "frames": "프레임",
       "bytes": "바이트",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "정책이 실패하여 순위에서 제외되었습니다",
+      "rankingAlgorithm": "순위 알고리즘",
+      "orchestratorRecap": "ORCHESTRATOR 순위"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "순위 알고리즘",
+      "hint": "정책 결과가 모델을 시도하는 순서로 변환되는 방법입니다.",
+      "fromProfile": "프로필에서",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "정책 점수의 가중 평균, 최고 점수 우선.",
+          "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 Router의 순서를 결정합니다."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "활성화",
         "disable": "비활성화"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "설정 보기 권한이 없습니다."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "시스템 - 시작됨",
         "systemShutdown": "시스템 - 종료됨",
         "systemUpdateAvailable": "시스템 - 업데이트 사용 가능",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "시스템 – 위험한 파일 권한"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}}개 사용자",
         "userCount_other": "{{count}}개 사용자",
         "everyone": "모두",
-        "noEvents": "No events (silent)"
+        "noEvents": "이벤트 없음 (무음)"
       },
       "errors": {
         "loadFailed": "로드 실패"
@@ -852,9 +853,9 @@
         },
         "optional": "(선택 사항)",
         "keepCurrentPlaceholder": "현재 상태를 유지하려면 비워두세요",
-        "removeSecret": "Remove secret",
+        "removeSecret": "비밀 제거",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "저장 시 제거됩니다",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "쿨다운",
           "cooldownSuffix": "초(0 = 쿨다운 없음)",
           "cooldownHint": "이 채널이 동일한 이벤트에 대해 다시 실행되기 전의 최소 간격.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "선택된 이벤트 없음: 이 채널은 아무 것도 받지 않습니다 (비활성화하려면 비워 두세요).",
+          "eventsHintExternal": "선택된 이벤트 없음: 이 채널은 무음 상태입니다. 수신할 이벤트를 선택하세요."
         },
         "recipients": {
           "heading": "수신자/대상",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "채널 검색…",
         "noResults": "결과 없음",
         "emptyTitle": "아직 알림 채널이 구성되지 않았습니다.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "알림 채널 보기 권한이 없습니다.",
         "noMatch": "활성 필터와 일치하는 채널이 없습니다.",
         "nameInlinePlaceholder": "레이블(선택 사항)",
         "columns": {
@@ -995,7 +996,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "푸시 — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1003,7 +1004,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "푸시 — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1011,7 +1012,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "푸시 — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1081,7 +1082,7 @@
       "saving": "저장 중…",
       "save": "저장",
       "addButton": "통합 추가",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "통합 보기 권한이 없습니다."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "마지막 확인"
       },
       "noCheckPerformed": "아직 업데이트 확인이 수행되지 않았습니다.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "이 인스턴스에서 업데이트 확인이 비활성화되어 있습니다.",
+      "updateCheckFailed": "업데이트 확인 실패: {{error}}",
       "checkForUpdates": "업데이트 확인",
       "checking": "확인 중…",
       "updateTo": "v{{version}}으로 업데이트",
@@ -1217,7 +1218,8 @@
         "security": "보안",
         "token": "토큰",
         "users": "사용자",
-        "logs": "로그"
+        "logs": "로그",
+        "test": "테스트"
       },
       "backToRouters": "라우터로 돌아가기",
       "backToRoutersTitle": "라우터로 돌아가기",
@@ -1344,8 +1346,8 @@
         "traceContent": "추적 콘텐츠",
         "traceContentHint": "추적은 항상 메타데이터(모델, 점수, 토큰, 비용, 레이턴시)를 기록합니다. 보낸 프롬프트와 받은 답변도 기록하려면 켜십시오. 사용 기록과 함께 저장되며 보고서를 읽을 수 있는 모든 사람이 볼 수 있습니다.",
         "capturePromptsAndAnswers": "프롬프트 및 답변 캡처",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "알림 채널",
+        "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 Router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
         "createRouter": "라우터 생성",
         "createOrchestrator": "오케스트레이터 생성",
@@ -1428,7 +1430,7 @@
       "saving": "저장 중...",
       "saved": "저장됨",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "파이프라인 실행: {{name}}",
         "title": "토큰 절약 미리보기",
         "description": "현재(저장되지 않음) 파이프라인을 프롬프트에 대해 실행하여 각 단계가 제거하는 것과 비용을 확인합니다. 샘플 대화 중 하나를 선택하거나 고유 프롬프트를 입력하세요.",
         "promptLabel": "프롬프트",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "턴 #{{turn}} 추적 로그 · {{count}}개 이벤트"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "저장되지 않은 변경 사항: 이 Router는 자체 맞춤 설정을 사용합니다. 저장할 때까지 적용되지 않습니다.",
+      "pendingProfile": "저장되지 않은 변경 사항: 이 라우터는 프로필 “{{label}}”을(를) 사용합니다. 저장할 때까지 적용되지 않습니다.",
+      "discard": "변경 사항 취소",
+      "startFromAria": "프로필에서 사용자 설정 시작",
+      "startFromPlaceholder": "프로필에서 시작…",
+      "startFromButton": "사용자 설정에 복사",
+      "replaceConfirm": "이 작업은 편집기에 있는 사용자 설정을 프로필 복사본으로 대체합니다. 저장할 때만 저장된 설정이 변경됩니다.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "캐시 쓰기 $/1M",
         "optional": "(opt.)",
         "contextWindow": "문맥 윈도우",
-        "contextWindowHint": "(토큰, 선택 사항)"
+        "contextWindowHint": "(토큰, 선택 사항)",
+        "timeout": "타임아웃",
+        "timeoutHint": "(ms, 선택 사항 — 기본값 60000)"
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "모델",
       "subtitle": "Routerly에 등록된 LLM 제공업체",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "모델을 볼 권한이 없습니다.",
       "tabs": {
         "models": "모델",
         "health": "상태"
@@ -2299,7 +2303,7 @@
       "page": "페이지 {{page}}/{{totalPages}}",
       "total": "({{count}}개 총계)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "감사 로그를 볼 권한이 없습니다."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "역할 생성 실패",
       "deleteFailed": "역할 삭제 실패"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "역할을 볼 권한이 없습니다."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "호출 구성",
+    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
+    "fromProfileHint": "할당된 라우팅 프로필의 구성을 표시합니다. 프로필 페이지에서 편집하세요.",
+    "enable": "호출 구성 활성화",
+    "disabled": "호출 구성이 꺼져 있습니다. 요청은 클라이언트가 보낸 매개변수로 전달됩니다.",
+    "fromProfile": "프로필로부터",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "클라이언트가 이미 설정한 경우",
+    "keep": "클라이언트 값을 유지",
+    "override": "라우터 값으로 재정의",
+    "mediumFromTokens": "중간 기준 (입력 토큰 수)",
+    "highFromTokens": "높은 기준 (입력 토큰 수)",
+    "thresholdsHint": "중간 기준 미만의 추정 입력 토큰 수는 낮은 복잡도이며, 높은 기준부터는 높은 복잡도입니다. 기본값(2000 및 16000)을 사용하려면 비워 두세요.",
+    "hardCapWarning": "최대 출력 토큰 수는 절대 제한입니다: 제한을 초과하는 응답은 잘립니다 (finish_reason `length` / stop_reason `max_tokens`). Anthropic에서는 사고 과정도 제한합니다.",
+    "invalidMax": "최대 출력 토큰 수는 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
+    "invalidThresholds": "중간 기준은 높은 기준보다 낮아야 합니다.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "최대 출력 토큰 수",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "클라이언트 값 유지됨",
+      "unsupported": "모델에서 지원하지 않음",
+      "invalid": "유효하지 않은 값"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "호출 구성",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "입력 토큰 (추정)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "설정 없음",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "개인정보 보호",
+    "disclaimer": "적격성은 여기 선언된 메타데이터를 기반으로 한 선택 사항입니다. 이는 법적 인증이 아니며, Routerly는 공급자와 대조 확인하지 않습니다.",
+    "property": {
+      "retention": "보존",
+      "training": "학습",
+      "region": "지역"
+    },
+    "value": {
+      "unknown": "알 수 없음",
+      "retention": {
+        "zero": "보존 없음",
+        "retained": "보존됨"
+      },
+      "training": {
+        "excluded": "학습에서 제외됨",
+        "used": "학습에 사용될 수 있음"
+      }
+    },
+    "source": {
+      "verified": "검증됨",
+      "operator": "운영자"
+    },
+    "field": {
+      "value": "값",
+      "source": "출처",
+      "verifiedAt": "검증일",
+      "expiresAt": "만료일",
+      "reference": "참고",
+      "regionPlaceholder": "예: eu, us, eu-west-1",
+      "referencePlaceholder": "URL 또는 메모 (비밀 정보 아님)",
+      "expiresPlaceholder": "기본값: 검증 후 365일"
+    },
+    "metadata": {
+      "hint": "이 연결에 대해 제공자가 약속한 내용입니다. 속성이 설정되지 않으면 알 수 없으며 요구사항을 충족하지 않습니다.",
+      "inherited": "연결에서 상속됨: {{value}}",
+      "inheritedNone": "연결에 선언되지 않음 (알 수 없음)",
+      "ownHint": "여기에 값을 선언하면 이 모델의 연결 설정을 덮어씁니다."
+    },
+    "errors": {
+      "invalid": "저장하기 전에 개인정보 메타데이터 오류를 수정하세요.",
+      "verifiedAtRequired": "검증일이 필요합니다",
+      "verifiedAtInvalid": "잘못된 날짜",
+      "expiresAtInvalid": "잘못된 날짜",
+      "region": "2-32자: 소문자, 숫자 및 하이픈만 사용 가능",
+      "referenceTooLong": "최대 500자",
+      "regionInvalid": "유효하지 않은 지역 코드: 소문자, 숫자 및 하이픈, 2-32자",
+      "loadFailed": "개인정보 진단 정보를 불러올 수 없습니다."
+    },
+    "requirements": {
+      "title": "개인정보 요구사항",
+      "hint": "모든 요구사항을 충족하지 않는 대상은 라우팅 및 내부 호출에서 제외됩니다. 알 수 없거나 만료되었거나 검증되지 않은 메타데이터는 충족하지 않습니다.",
+      "zeroRetention": "보존 없음",
+      "zeroRetentionHint": "제공자는 프롬프트 또는 출력물을 보존해서는 안 됩니다.",
+      "noTraining": "학습에 사용 금지",
+      "noTrainingHint": "제공자는 프롬프트 또는 출력물을 학습에 사용해서는 안 됩니다.",
+      "regions": "허용 지역",
+      "regionsHint": "선언된 지역 코드와 정확히 일치해야 합니다 (eu-west-1은 eu 아님). Enter 키를 눌러 추가하세요.",
+      "regionsPlaceholder": "지역 코드를 추가하세요",
+      "addRegion": "추가",
+      "removeRegion": "{{region}} 제거",
+      "verifiedOnly": "검증된 클레임만",
+      "verifiedOnlyHint": "운영자 선언 클레임은 충족하지 않습니다.",
+      "none": "요구 사항 없음: 모든 대상이 유효합니다.",
+      "fromProfile": "프로필에서",
+      "fromProfileHint": "연결된 프로필 \"{{label}}\"이(가) 이러한 요구 사항을 추가합니다. 이는 라우터의 자체 요구 사항과 병합되며, 가장 엄격한 조합이 적용됩니다.",
+      "mergeNote": "라우터와 연결된 프로필의 요구 사항이 병합되며, 가장 엄격한 요구 사항이 적용됩니다."
+    },
+    "eligibility": {
+      "title": "대상 적격성",
+      "inactive": "활성화된 개인 정보 요구 사항이 없으므로 모든 대상이 적격입니다.",
+      "effective": "유효한 요구 사항",
+      "destination": "대상",
+      "roleCol": "역할",
+      "status": "상태",
+      "reasons": "이유",
+      "claims": "선언된 클레임",
+      "eligible": "적격",
+      "excluded": "제외됨",
+      "unknownClaim": "알 수 없음",
+      "expired": "만료됨",
+      "expires": "{{date}}까지",
+      "empty": "이 라우터에는 대상이 없습니다.",
+      "loading": "적격성 로드 중...",
+      "role": {
+        "candidate": "후보",
+        "routing-llm": "라우팅 LLM",
+        "guardrail": "가드레일",
+        "semantic-intent": "의미적 의도"
+      },
+      "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다."
+    },
+    "reason": {
+      "retention_unknown": "보존 정보 알 수 없음",
+      "retention_expired": "보존 클레임 만료됨",
+      "retention_unverified": "보존이 운영자만 선언함",
+      "retention_mismatch": "보존이 0이 아님",
+      "training_unknown": "학습 정보 알 수 없음",
+      "training_expired": "학습 클레임 만료됨",
+      "training_unverified": "학습이 운영자만 선언함",
+      "training_mismatch": "학습에 사용될 수 있음",
+      "region_unknown": "리전 정보 알 수 없음",
+      "region_expired": "리전 클레임 만료됨",
+      "region_unverified": "리전이 운영자만 선언함",
+      "region_mismatch": "허용되지 않은 리전",
+      "passthrough_unverifiable": "Passthrough는 검증할 수 없음"
+    },
+    "trace": {
+      "routerTitle": "개인정보 필터",
+      "checkedTitle": "개인정보 검사",
+      "blockedTitle": "개인정보 차단됨",
+      "required": "필수",
+      "eligible": "적격",
+      "excluded": "제외됨",
+      "none": "없음",
+      "call": "호출"
     }
   }
 }

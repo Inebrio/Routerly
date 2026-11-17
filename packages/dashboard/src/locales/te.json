@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "కొన్ని కాన్ఫిగరేషన్ ఫైలులకు అనుమతితో కూడిన యాక్సెస్ ఉంది ({{files}})। ప్రారంభం మరియు అభ్యర్థనలు ఇప్పటికీ పనిచేస్తాయి. సెట్టింగ్‌లు → భద్రత నుండి దీన్ని సరిదిద్దండి, లేదా సుబిధకరమైనప్పుడు హోస్ట్ ఫైల్‌సిస్టమ్ నుండి సరిదిద్దండి.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "కొన్ని డేటా తాత్కాలికంగా అందుబాటులో లేవు. ఒక నిర్వాహకుడికి సమాచారమిచ్చారు.",
       "dismiss": "విస్మరించండి",
       "updateAvailable": "Routerly v{{latest}} అందుబాటులో ఉంది. మీరు v{{current}}లో ఉన్నారు.",
       "updateLink": "సెట్టింగ్‌లలో నవీకరించండి",
@@ -157,8 +157,8 @@
       "tokens": "టోకెన్‌లు",
       "in": "In: {{value}}",
       "out": "Out: {{value}}",
-      "tokenSubWithCache": "{{in}} in · {{out}} out · {{cached}} cached",
-      "tokenSub": "{{in}} in · {{out}} out",
+      "tokenSubWithCache": "{{in}} లో · {{out}} వెలుపల · {{cached}} సঞ্চయం",
+      "tokenSub": "{{in}} లో · {{out}} వెలుపల",
       "cutByOptimizers": "{{value}} ఆప్టిమైజర్‌ల ద్వారా కత్తిరించారు",
       "fewerThanAlways": "{{value}} ఎప్పుడూ {{model}} కంటే తక్కువ, అంచనా"
     },
@@ -171,6 +171,7 @@
       "title": "రూటింగ్ విధానాలు",
       "subtitle": "విధానాలు అభ్యర్థనలు ఎలా రూట్ చేయబడతాయో నిర్ణయిస్తాయి. అవి ఎగువ నుండి దిగువకు క్రమంలో అమలు చేయబడతాయి.",
       "removePolicy": "విధానాన్ని తీసివేయండి",
+      "disabledBadge": "నిష్క్రియం",
       "removeIntent": "ఉద్దేశ్యాన్ని తీసివేయండి",
       "removeExample": "ఉదాహరణను తీసివేయండి",
       "routingModels": "రూటింగ్ మోడల్‌లు",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "సెషన్ టోకెన్",
       "awsSessionTokenOptionalHint": "(ఐచ్ఛికం, తాత్కాలిక నిమ్నాభిలాష కోసం)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP ప్రాజెక్ట్ ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "స్థానం",
       "gcpLocationDefaultHint": "(డిఫాల్ట్: us-central1)",
@@ -361,19 +362,19 @@
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
       "responseJson": "ప్రతిస్పందన JSON",
-      "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
+      "cacheEmbeddingCall": "CACHE EMBEDDING కాల్",
       "fallbackAttempt": "ఫాల్‌బ్యాక్ #{{attempt}}",
       "embeddingModel": "ఎంబెడింగ్ మోడల్",
       "upstreamModel": "అప్‌స్ట్రీమ్ మోడల్",
       "provider": "ప్రదాత",
       "source": "మూలం",
       "endpoint": "ఎండ్‌పాయింట్",
-      "cacheHit": "CACHE HIT",
+      "cacheHit": "CACHE హిట్",
       "ttlExtended": "TTL విస్తరించారు",
       "model": "మోడల్",
       "similarity": "సారూప్యత",
       "embedding": "ఎంబెడింగ్",
-      "cacheMiss": "CACHE MISS",
+      "cacheMiss": "CACHE మిస్",
       "details": "వివరాలు",
       "excludedByLimits": "పరిమితుల ద్వారా తోలుకు పెట్టారు",
       "finalRanking": "చివరిచ ర్యాంకింగ్",
@@ -420,19 +421,19 @@
       "encoding": "ఎన్‌కోడింగ్",
       "frames": "ఫ్రేమ్‌లు",
       "bytes": "బైట్‌లు",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "పాలసీలు విఫలమయ్యి ర్యాంకింగ్ నుండి మినహాయించబడ్డాయి",
+      "rankingAlgorithm": "ర్యాంకింగ్ అల్గోరిథమ్",
+      "orchestratorRecap": "ORCHESTRATOR ర్యాంకింగ్"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "ర్యాంకింగ్ అల్గోరిథమ్",
+      "hint": "పాలసీ ఫలితాలు మోడళ్ళను పరీక్షించే ఆర్డర్‌గా మార్చే విధానం.",
+      "fromProfile": "ప్రొఫైల్ నుండి",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "పాలసీ స్కోర్లు యొక్క వెయిటెడ్ సగటు, ఉత్తమ స్కోరు మొదట.",
+          "orchestratorDescription": "పాలసీ నాణ్యత స్కోర్లు ఆధారంగా అభ్యర్థి Routerలను ఆర్డర్ చేస్తుంది."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "ప్రారంభం చేయండి",
         "disable": "నిష్క్రియం చేయండి"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "సెట్టింగ్స్ చూడడానికి మీకు అనుమతులు లేవు."
     },
     "notifications": {
       "providers": {
@@ -721,7 +722,7 @@
         },
         "google": {
           "label": "Google / Gmail",
-          "description": "Gmail via OAuth2"
+          "description": "OAuth2 ద్వారా Gmail"
         },
         "webhook": {
           "label": "Webhook",
@@ -763,7 +764,7 @@
         "systemStartup": "సిస్టమ్ – ప్రారంభం చేసారు",
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} ఆర్డర",
         "userCount_other": "{{count}} ఆర్డర",
         "everyone": "అందరూ",
-        "noEvents": "No events (silent)"
+        "noEvents": "ఘటనలు లేవు (నిశ్శబ్దం)"
       },
       "errors": {
         "loadFailed": "లోడ్ చేయడం విఫలమైంది"
@@ -852,9 +853,9 @@
         },
         "optional": "(ఐచ్ఛికం)",
         "keepCurrentPlaceholder": "ప్రస్తుత ఆర్డర చేయుటకు",
-        "removeSecret": "Remove secret",
+        "removeSecret": "రహస్యమైనది తీసివేయండి",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "సేవ్ చేయగానే తీసివేయబడుతుంది",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "కూల్‌డౌన్",
           "cooldownSuffix": "సెకన్లు (0 = కూల్‌డౌన్ లేదు)",
           "cooldownHint": "ఆ సరిభాగం తిరిగి కాల్ చేయుటకు ముందు కనీస విరామం।",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "ఘటనలు ఎంచుకోలేదు: ఈ చానెల్ ఏమి స్వీకరించదు (అసమర్ధం చేయడానికి ఫাঁকা వదిలేయండి).",
+          "eventsHintExternal": "ఘటనలు ఎంచుకోలేదు: ఈ చానెల్ నిశ్శబ్దంగా ఉంటుంది. అందుకోవాల్సిన ఘటనలను ఎంచుకోండి."
         },
         "recipients": {
           "heading": "గ్రహీత / లక్ష్య",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "సరిభాగాలను శోధించండి…",
         "noResults": "ఫలితాలు లేవు",
         "emptyTitle": "ఇంకా నోటిఫికేషన్ సరిభాగాలు ఆర్డర చేయబడలేదు.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "నోటిఫికేషన్ చానెల్స్ చూడడానికి మీకు అనుమతులు లేవు.",
         "noMatch": "క్రియాశీల ఫిల్టర్‌లకు సరిభాగాలు సరిపోవు.",
         "nameInlinePlaceholder": "లేబుల్ (ఐచ్ఛికం)",
         "columns": {
@@ -995,7 +996,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "పుష్ — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1003,7 +1004,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "పుష్ — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1011,7 +1012,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "పుష్ — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1081,7 +1082,7 @@
       "saving": "సేవ చేస్తోంది…",
       "save": "సేవ చేయండి",
       "addButton": "సమన్వయం జోడించండి",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "ఇంటిగ్రేషన్లు చూడడానికి మీకు అనుమతులు లేవు."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "చివరిసారి తనిఖీ చేసారు"
       },
       "noCheckPerformed": "ఇంకా నవీకరణ తనిఖీ చేయబడలేదు.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "ఈ ఇన్స్టాన్స్‌లో నవీకరణ తనిఖీ నిలిపివేయబడింది.",
+      "updateCheckFailed": "నవీకరణ తనిఖీ విఫలమైంది: {{error}}",
       "checkForUpdates": "నవీకరణల కోసం తనిఖీ చేయండి",
       "checking": "తనిఖీ చేస్తోంది…",
       "updateTo": "v{{version}}కు నవీకరించండి",
@@ -1217,7 +1218,8 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "logs": "లాగ్‌లు"
+        "logs": "లాగ్‌లు",
+        "test": "పరీక్ష"
       },
       "backToRouters": "రౌటర్‌లకు వెనుకకు",
       "backToRoutersTitle": "రౌటర్‌లకు వెనుకకు",
@@ -1344,8 +1346,8 @@
         "traceContent": "ట్రేస్ కంటెంట్",
         "traceContentHint": "ట్రేస్‌లు ఎప్పుడూ సమాచారం రికార్డ్ చేస్తాయి (మోడల్‌లు, స్కోర్‌లు, టోకెన్‌లు, ధర, లేటెన్సీ). ఈ ప్రాంప్ట్‌లను పంపిన మరియు చేరుకున్న ప్రతిస్పందనలను రికార్డ్ చేయుటకు దీనిని ఆన్ చేయండి. ఉపయోగ రికార్డ్ తో నిల్లబడవు మరియు నివేదనలను చదువుటకు అనుమతిచేసిన అందరికి చూపబడుతుంది.",
         "capturePromptsAndAnswers": "ప్రాంప్ట్‌లు మరియు చేరుకున్న సందేశాలను సంగ్రహించండి",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "నోటిఫికేషన్ చానల్స్",
+        "notificationChannelsHint": "గ్లోబల్‌గా సరిపోలే చానల్స్‌కు అదనంగా, ఈ రౌటర్ ఈ ఈవెంట్స్‌ను కూడా ఈ చానల్స్‌కు పంపండి.",
         "saveChanges": "మార్పులను సేవ చేయండి",
         "createRouter": "రౌటర్ సృష్టించండి",
         "createOrchestrator": "ఆర్కెస్ట్రేటర్ సృష్టించండి",
@@ -1428,7 +1430,7 @@
       "saving": "సేవ చేస్తోంది...",
       "saved": "సేవ చేసారు",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "పైప్‌లైన్ రన్: {{name}}",
         "title": "టోకెన్ బ్యాకపు సూచన చూడండి",
         "description": "ప్రస్తుత (సేవ చేయని) పైపు ప్రాంప్ట్‌పై నడుపండి ప్రతిదీ దశ తీసివేస్తుందో మరియు ఇది ఖర్చు చేస్తుందో చూడటానికి. నమూనా సంభాషణలలో ఒకటి ఎంచుకోండి, లేదా మీ తన ప్రాంప్ట్ వర్ణించండి.",
         "promptLabel": "ప్రాంప్ట్",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "పరిమితి #{{turn}} ట్రేస్ లాగ్ · {{count}} ఈవెంట్‌లు"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "సేవ్ చేయని మార్పు: ఈ రౌటర్ తన స్వంత కస్టమ్ సెట్టింగ్స్ ఉపయోగిస్తుంది. మీరు సేవ్ చేయకపోతే ఏమీ సంభవించదు.",
+      "pendingProfile": "సేవ్ చేయని మార్పు: ఈ రౌటర్ “{{label}}” ప్రొఫైల్ ను ఉపయోగిస్తుంది. మీరు సేవ్ చేయకుంటే ఎలాంటి కార్యాచరణ లేదు.",
+      "discard": "మార్పు తీసివేయి",
+      "startFromAria": "ప్రొఫైల్ నుండి కస్టమ్ సెట్టింగ్స్ ప్రారంభించండి",
+      "startFromPlaceholder": "ప్రొఫైల్ నుండి ప్రారంభించండి…",
+      "startFromButton": "కస్టమ్‌లో కాపీ చేయండి",
+      "replaceConfirm": "ఇది శాశ్వత సెట్టింగ్స్ ను ప్రొఫైల్ కాపీతో మార్చుతుంది. స్టోర్ చేసిన సెట్టింగ్స్ సేవ్ చేసినప్పుడు మాత్రమే మారుతాయి.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "కేష్ రాయండి $/1M",
         "optional": "(opt.)",
         "contextWindow": "సందర్భం విండో",
-        "contextWindowHint": "(టోకెన్‌లు, ఐచ్ఛికం)"
+        "contextWindowHint": "(టోకెన్‌లు, ఐచ్ఛికం)",
+        "timeout": "టైమ్ అవుట్",
+        "timeoutHint": "(మిల్లీసెకండ్లలో, ఐచ్ఛికం - డిఫాల్ట్ 60000)"
       },
       "tiers": {
         "title": "ఆధునిక — ధర స్థరాలు",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "మోడల్‌లు",
       "subtitle": "Routerly తో నమోదు చేసిన LLM ప్రదాతలు",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "మీకు మోడల్స్ ని చూడడానికి అనుమతి లేదు.",
       "tabs": {
         "models": "మోడల్‌లు",
         "health": "ఆరోగ్య"
@@ -2299,7 +2303,7 @@
       "page": "పేజీ {{page}} / {{totalPages}}",
       "total": "({{count}} మొత్తం)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "మీకు ఆడిట్ లాగ్ చూడటానికి అనుమతి లేదు."
   },
   "usage": {
     "page": {
@@ -2315,7 +2319,7 @@
         "1m": "1m",
         "5m": "5m"
       },
-      "liveButton": "● Live",
+      "liveButton": "● ప్రత్యక్షం",
       "liveButtonTitle": {
         "disable": "లైవ్ మోడ్ నిష్క్రియం చేయండు",
         "enable": "లైవ్ మోడ్ ప్రారంభం చేయండు (ప్రతి 2s రిఫ్రెష్ చేయండు)"
@@ -2696,7 +2700,7 @@
       "createFailed": "పాత్ర సృష్టించడం విఫలమైంది",
       "deleteFailed": "పాత్ర తొలగించడం విఫలమైంది"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "మీకు పాత్రలను చూడటానికి అనుమతి లేదు."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "కాల్ కాన్ఫిగరేషన్",
+    "hint": "ప్రతి అభ్యర్థన కోసం సాందర్భాన్ని అంచనా వేసి రౌటర్ కష్టతరత, గరిష్ట అవుట్‌పుట్ టోకన్లు మరియు verbosity ను సెట్ చేసుకోనివ్వండి. డిఫాల్ట్‌గా ఆఫ్: ఆఫ్ అయినప్పుడు, అప్‌స్ట్రీమ్ కాల్ మారదు.",
+    "fromProfileHint": "నియమించిన రౌటింగ్ ప్రొఫైల్ యొక్క కాన్ఫిగరేషన్ చూపిస్తోంది. ప్రొఫైల్ పేజీలో దాన్ని ఎడిట్ చేయండి.",
+    "enable": "కాల్ కాన్ఫిగరేషన్ నిష్ప్రభం చేయండి",
+    "disabled": "కాల్ కాన్ఫిగరేషన్ ఆఫ్. అభ్యర్థనలు క్లయింట్ పంపిన పరామితులతోనే పంపబడతాయి.",
+    "fromProfile": "ప్రొఫైల్ నుండి",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "క్లయింట్ ఇప్పటికే సెట్టింగ్ చేస్తే",
+    "keep": "క్లయింట్ విలువను ఉంచు",
+    "override": "రౌటర్ విలువతో మార్చు",
+    "mediumFromTokens": "మధ్యమం మొదలు (ఇన్‌పుట్ టోకన్లు)",
+    "highFromTokens": "అధికం మొదలు (ఇన్‌పుట్ టోకన్లు)",
+    "thresholdsHint": "మధ్యమ అంచుని కంటే తక్కువ ఉన్న అంచనా టోకన్లు తక్కువ కష్టం; అధిక అంచుని మించి ఉన్నవి ఎక్కువ కష్టం. డిఫాల్ట్‌లు (2000 మరియు 16000) కోసం ఖాళీగా ఉంచండి.",
+    "hardCapWarning": "గరిష్ట అవుట్‌పుట్ టోకన్లు కఠిన పరిమితి: పరిమితి కంటే ఎక్కువ పొడవైన ప్రతిస్పందనలు కోతబడతాయి (finish_reason `length` / stop_reason `max_tokens`). Anthropic లో ఇది ఆలోచనకూ పరిమితి వేస్తుంది.",
+    "invalidMax": "గరిష్ట అవుట్‌పుట్ టోకన్లు {{min}} మరియు {{max}} మధ్య ఒక పూర్త్ధా సంఖ్య ఉండాలి.",
+    "invalidThresholds": "మధ్యమ అంచు అధిక అంచు కంటే తక్కువగా ఉండాలి.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "గరిష్ట అవుట్‌పుట్ టోకన్లు",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "క్లయింట్ విలువ నిలిపివేయబడింది",
+      "unsupported": "మోడల్ మద్దతు లేదు",
+      "invalid": "చెల్లని విలువ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "కాల్ కాన్ఫిగరేషన్",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "ఇన్‌పుట్ టోకెన్లు (అంచనా)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "సెట్టింగ్స్ లేవు",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "గోప్యత",
+    "disclaimer": "అర్హత అనేది ఇక్కడ పేర్కొన్న మెటాడేటాపై ఒక ఎంపిక. ఇది కానూను ధ్రువీకరణ కాదు, మరియు Routerly ఇది ప్రొవైడర్‌తో తనిఖీ చేయదు.",
+    "property": {
+      "retention": "ధారణ",
+      "training": "శిక్షణ",
+      "region": "ప్రాంతం"
+    },
+    "value": {
+      "unknown": "తెలియదు",
+      "retention": {
+        "zero": "జీరో ధారణ",
+        "retained": "ధారించబడింది"
+      },
+      "training": {
+        "excluded": "శిక్షణ నుంచి వివృత్తం",
+        "used": "శిక్షణ కోసం ఉపయోగించవచ్చు"
+      }
+    },
+    "source": {
+      "verified": "ధృవీకరించబడింది",
+      "operator": "ఆపరేటర్"
+    },
+    "field": {
+      "value": "విలువ",
+      "source": "మూలం",
+      "verifiedAt": "ధృవీకరించిన తేదీ",
+      "expiresAt": "గడువు ముగిసే తేదీ",
+      "reference": "సూచన",
+      "regionPlaceholder": "ఉదా: eu, us, eu-west-1",
+      "referencePlaceholder": "URL లేదా గమనిక (ఎప్పుడూ రహస్యం కాదు)",
+      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు"
+    },
+    "metadata": {
+      "hint": "ఈ కనెక్షన్ కోసం ప్రొవైడర్ మనోనిబంధన. సెట్ చేయని ప్రాపర్టీ తెలియని మరియు ఏవైనా అవసరాలను తీరుస్తేనని ఉండదు.",
+      "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
+      "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
+      "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది."
+    },
+    "errors": {
+      "invalid": "సేవ్ చేయక ముందు గోప్యత మెటాడేటా దోషాలను సరిచూడండి.",
+      "verifiedAtRequired": "ధృవీకరించిన-తేదీ అవసరం",
+      "verifiedAtInvalid": "చెల్లని తేదీ",
+      "expiresAtInvalid": "చెల్లని తేదీ",
+      "region": "2-32 అక్షరాలుంటుంది: చిన్న అక్షరాలు, అంకెలు, హైఫెన్లు",
+      "referenceTooLong": "గరిష్టం 500 అక్షరాలు",
+      "regionInvalid": "చెల్లని ప్రాంత కోడ్: చిన్న అక్షరాలు, అంకెలు, హైఫెన్లు, 2-32 అక్షరాలు",
+      "loadFailed": "గోప్యత డయాగ్నొస్టిక్స్ లోడ్ చేయలేకపోయాము."
+    },
+    "requirements": {
+      "title": "గోప్యత అవసరాలు",
+      "hint": "ప్రతి అవసరాన్ని తీరుస్తున్న గమ్యస్థానాలు మాత్రమే రూటింగ్ మరియు అంతర్గత పిలుపుల నుండి తప్పించబడతాయి. తెలియని, గడువు ముగిసిన లేదా ధృవీకరించని మెటాడేటా ఎప్పుడూ తీరుస్తుంది కాదు.",
+      "zeroRetention": "జీరో ధారణ",
+      "zeroRetentionHint": "ప్రొవైడర్ ప్రాంప్ట్‌లు లేదా అవుట్‌పుట్‌లను ధారించకూడదు.",
+      "noTraining": "శిక్షణ ఉపయోగం లేదు",
+      "noTrainingHint": "ప్రొవైడర్ ప్రాంప్ట్‌లు లేదా అవుట్‌పుట్‌లను శిక్షణ కోసం ఉపయోగించకూడదు.",
+      "regions": "అనుమతిపొందిన ప్రాంతాలు",
+      "regionsHint": "ప్రకటించిన ప్రాంత కోడ్‌కు ఖచ్చితమైన మ్యాచ్ (eu-west-1 అనేది eu కాదని). చేర్చడానికి ఎంటర్ నొక్కండి.",
+      "regionsPlaceholder": "ప్రాంత కోడ్ ను జోడించండి",
+      "addRegion": "జోడించు",
+      "removeRegion": "{{region}} ని తీసివేయి",
+      "verifiedOnly": "కేవలం నిర్ధారిత హక్కులే",
+      "verifiedOnlyHint": "అపరేటరు ప్రకటించిన హక్కులు సరిపోదు.",
+      "none": "ఏ అవసరాలూ వద్దు: ప్రతి గమ్యం అర్హతను కలిగి ఉంటుంది.",
+      "fromProfile": "ప్రొఫైల్ నుండి",
+      "fromProfileHint": "బైండ్ చేసిన ప్రొఫైల్ \"{{label}}\" ఈ అవసరాలను జోడిస్తుంది. అవి రౌటర్ని స్వంత అవసరాలతో కలిపి: అత్యంత కఠినమైన కలయిక వర్తిస్తుంది.",
+      "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది."
+    },
+    "eligibility": {
+      "title": "గమ్యస్థానం అర్హత",
+      "inactive": "ఏ ప్రైవసీ అవసరాలు సక్రియంగా లేవు, కాబట్టి ప్రతి గమ్యం అర్హత పొందుతుంది.",
+      "effective": "ప్రభావవంతమైన అవసరాలు",
+      "destination": "గమ్యం",
+      "roleCol": "పాత్ర",
+      "status": "స్థితి",
+      "reasons": "కారణాలు",
+      "claims": "ప్రకటించిన హక్కులు",
+      "eligible": "అర్హత కలిగిన",
+      "excluded": "విలేకపడ్డ",
+      "unknownClaim": "తెలియదు",
+      "expired": "కాలపరిమితి ముగిసింది",
+      "expires": "{{date}} వరకు",
+      "empty": "ఈ రౌటరుకు ఏ గమ్యస్థానాలు లేవు.",
+      "loading": "అర్హత పాఠం లోడవుతుంది...",
+      "role": {
+        "candidate": "పోటిదారు",
+        "routing-llm": "రౌటింగ్ LLM",
+        "guardrail": "గార్డ్రెయిల్",
+        "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం"
+      },
+      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి."
+    },
+    "reason": {
+      "retention_unknown": "నిల్వ తెలియదు",
+      "retention_expired": "నిల్వ హక్కు కాలపరిమితి ముగిసింది",
+      "retention_unverified": "నిల్వ కేవలం అపరేటరు ప్రకటనగా ఉంది",
+      "retention_mismatch": "నిల్వ సున్నా కాదు",
+      "training_unknown": "శిక్షణ తెలియదు",
+      "training_expired": "శిక్షణ హక్కు కాలపరిమితి ముగిసింది",
+      "training_unverified": "శిక్షణ కేవలం అపరేటరు ప్రకటనగా ఉంది",
+      "training_mismatch": "శిక్షణ కోసం ఉపయోగించబడవచ్చు",
+      "region_unknown": "ప్రాంతం తెలియదు",
+      "region_expired": "ప్రాంత క్లెయిమ్ గడువు ముగిసింది",
+      "region_unverified": "ప్రాంతం కేవలం ఆపరేటర్ ప్రకటించినది",
+      "region_mismatch": "ప్రాంతం అనుమతించబడలేదు",
+      "passthrough_unverifiable": "Passthrough ధృవీకరించలేము"
+    },
+    "trace": {
+      "routerTitle": "గోప్యతా ఫిల్టర్",
+      "checkedTitle": "గోప్యతా తనిఖీ",
+      "blockedTitle": "గోప్యతా అడ్డా పెట్టబడింది",
+      "required": "అవసరం",
+      "eligible": "అర్హుడు",
+      "excluded": "బహిష్కరించబడింది",
+      "none": "ఏమీ లేదు",
+      "call": "కాల్"
     }
   }
 }

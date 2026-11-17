@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Einige Daten sind vorübergehend nicht verfügbar. Ein Administrator wurde benachrichtigt.",
       "dismiss": "Ausblenden",
       "updateAvailable": "Routerly v{{latest}} ist verfügbar. Du nutzt v{{current}}.",
       "updateLink": "In den Einstellungen aktualisieren",
@@ -171,6 +171,7 @@
       "title": "Routing-Richtlinien",
       "subtitle": "Richtlinien bestimmen, wie Anfragen geroutet werden. Sie werden von oben nach unten ausgeführt.",
       "removePolicy": "Richtlinie entfernen",
+      "disabledBadge": "Deaktiviert",
       "removeIntent": "Intent entfernen",
       "removeExample": "Beispiel entfernen",
       "routingModels": "Routing-Modelle",
@@ -269,15 +270,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-Region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS Zugriffsschlüssel-ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS Geheimer Zugriffsschlüssel",
       "awsSecretAccessKeyPlaceholderExisting": "Leer lassen, um vorhandenen Wert zu behalten",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Session-Token",
       "awsSessionTokenOptionalHint": "(optional, für temporäre Anmeldedaten)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP-Projekt-ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Standort",
       "gcpLocationDefaultHint": "(Standard: us-central1)",
@@ -289,7 +290,7 @@
       "webProvider": {
         "unofficialWarningTitle": "Inoffizieller Anbieter — Nutzung auf eigenes Risiko.",
         "unofficialWarningBody": "Diese Integration verwendet eine undokumentierte interne API, die sich jederzeit ohne Vorankündigung ändern oder ausfallen kann. Sie kann gegen die Nutzungsbedingungen des Anbieters verstoßen und zu einer Kontosperrung führen.",
-        "accessTokenLabel": "Access Token",
+        "accessTokenLabel": "Zugriffstoken",
         "sessionTokenLabel": "Session-Token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Wert des sessionKey-Cookies einfügen (sk-ant-sid…)",
@@ -414,25 +415,25 @@
       "tok": "{{value}} Tok",
       "reason": "Grund",
       "budgetBlocked": "BUDGET BLOCKIERT",
-      "budgetOk": "BUDGET OK",
+      "budgetOk": "Budget in Ordnung",
       "egressSent": "EGRESS GESENDET",
       "status": "Status",
       "encoding": "Kodierung",
       "frames": "Frames",
       "bytes": "Bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Richtlinien schlugen fehl und wurden aus dem Ranking ausgeschlossen",
+      "rankingAlgorithm": "Ranking-Algorithmus",
+      "orchestratorRecap": "Orchestrator-Ranking"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Ranking-Algorithmus",
+      "hint": "Wie die Richtlinienergebnisse in die Reihenfolge der getesteten Modelle einfließen.",
+      "fromProfile": "vom Profil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Gewichtetes Mittel der Richtlinien-Scores, der beste Score zuerst.",
+          "orchestratorDescription": "Gewichtetes Mittel der Richtlinien-Qualitätswerte ordnet die Kandidaten-Router."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Aktivieren",
         "disable": "Deaktivieren"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen."
     },
     "notifications": {
       "providers": {
@@ -716,8 +717,8 @@
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "label": "Azure Kommunikation",
+          "description": "Azure Kommunikationsdienste"
         },
         "google": {
           "label": "Google / Gmail",
@@ -733,7 +734,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Teams Eingehender Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -763,7 +764,7 @@
         "systemStartup": "System – Start",
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} Benutzer",
         "userCount_other": "{{count}} Benutzer",
         "everyone": "Alle",
-        "noEvents": "No events (silent)"
+        "noEvents": "Keine Ereignisse (stumm)"
       },
       "errors": {
         "loadFailed": "Laden fehlgeschlagen"
@@ -829,12 +830,12 @@
           "username": "Benutzername",
           "password": "Passwort",
           "awsRegion": "AWS-Region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Zugriffsschlüssel-ID",
+          "secretAccessKey": "Geheimer Zugriffsschlüssel",
           "apiKey": "API-Schlüssel",
           "connectionString": "Verbindungszeichenfolge",
           "clientId": "Client-ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "Client-Geheimnis",
           "refreshToken": "Refresh-Token",
           "url": "URL",
           "method": "Methode",
@@ -852,9 +853,9 @@
         },
         "optional": "(optional)",
         "keepCurrentPlaceholder": "Leer lassen, um aktuellen Wert zu behalten",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Geheimnis entfernen",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Wird beim Speichern entfernt.",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Abklingzeit",
           "cooldownSuffix": "Sekunden (0 = keine Abklingzeit)",
           "cooldownHint": "Mindestintervall, bevor dieser Kanal für dasselbe Ereignis erneut ausgelöst werden kann.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Keine Ereignisse ausgewählt: Dieser Kanal empfängt nichts (zum Deaktivieren leer lassen).",
+          "eventsHintExternal": "Keine Ereignisse ausgewählt: Dieser Kanal bleibt stumm. Wählen Sie die Ereignisse aus, die er empfangen soll."
         },
         "recipients": {
           "heading": "Empfänger / Ziele",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Kanäle suchen…",
         "noResults": "Keine Ergebnisse",
         "emptyTitle": "Noch keine Benachrichtigungskanäle konfiguriert.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Sie haben keine Berechtigung, Benachrichtigungskanäle anzuzeigen.",
         "noMatch": "Keine Kanäle entsprechen den aktiven Filtern.",
         "nameInlinePlaceholder": "Bezeichnung (optional)",
         "columns": {
@@ -979,7 +980,7 @@
       "apiKey": "API-Schlüssel",
       "connectionString": "Verbindungszeichenfolge",
       "clientId": "Client-ID",
-      "clientSecret": "Client Secret",
+      "clientSecret": "Client-Geheimnis",
       "refreshToken": "Refresh-Token",
       "method": "Methode",
       "botToken": "Bot-Token",
@@ -995,7 +996,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "Push — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1003,7 +1004,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "Push — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1011,7 +1012,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "Push — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1081,7 +1082,7 @@
       "saving": "Wird gespeichert…",
       "save": "Speichern",
       "addButton": "Integration hinzufügen",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Sie haben keine Berechtigung, Integrationen anzuzeigen."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Zuletzt geprüft"
       },
       "noCheckPerformed": "Noch keine Update-Prüfung durchgeführt.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Update-Überprüfung ist auf dieser Instanz deaktiviert.",
+      "updateCheckFailed": "Update-Überprüfung fehlgeschlagen: {{error}}",
       "checkForUpdates": "Nach Updates suchen",
       "checking": "Wird geprüft…",
       "updateTo": "Auf v{{version}} aktualisieren",
@@ -1217,7 +1218,8 @@
         "security": "Sicherheit",
         "token": "Token",
         "users": "Benutzer",
-        "logs": "Logs"
+        "logs": "Logs",
+        "test": "Test"
       },
       "backToRouters": "Zurück zu Router",
       "backToRoutersTitle": "Zurück zu Router",
@@ -1344,8 +1346,8 @@
         "traceContent": "Inhaltsspur",
         "traceContentHint": "Spuren erfassen immer Metadaten (Modelle, Bewertungen, Tokens, Kosten, Latenz). Aktiviere dies, um auch die gesendeten Prompts und erhaltenen Antworten zu erfassen. Sie werden mit dem Nutzungsdatensatz gespeichert und sind für jeden sichtbar, der Berichte lesen kann.",
         "capturePromptsAndAnswers": "Prompts und Antworten erfassen",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Benachrichtigungskanäle",
+        "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Runde #{{turn}} Spurprotokoll · {{count}} Ereignisse"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Ungespeicherte Änderung: Dieser Router verwendet eigene benutzerdefinierte Einstellungen. Nichts wird angewendet, bis Sie speichern.",
+      "pendingProfile": "Ungespeicherte Änderung: Dieser Router wird das Profil “{{label}}” verwenden. Nichts wird angewendet, bis Sie speichern.",
+      "discard": "Änderung verwerfen",
+      "startFromAria": "Aus Profil starten",
+      "startFromPlaceholder": "Aus Profil starten…",
+      "startFromButton": "In benutzerdefinierte Einstellungen kopieren",
+      "replaceConfirm": "Dies ersetzt die aktuell im Editor gespeicherten benutzerdefinierten Einstellungen durch eine Kopie des Profils. Die gespeicherten Einstellungen ändern sich erst beim Speichern.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Cache-Schreiben $/1M",
         "optional": "(opt.)",
         "contextWindow": "Kontextfenster",
-        "contextWindowHint": "(Tokens, optional)"
+        "contextWindowHint": "(Tokens, optional)",
+        "timeout": "Zeitlimit",
+        "timeoutHint": "(ms, optional — Standardwert 60000)"
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modelle",
       "subtitle": "Bei Routerly registrierte LLM-Anbieter",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Sie haben keine Berechtigung, Modelle anzuzeigen.",
       "tabs": {
         "models": "Modelle",
         "health": "Gesundheit"
@@ -2299,7 +2303,7 @@
       "page": "Seite {{page}} von {{totalPages}}",
       "total": "({{count}} insgesamt)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Sie haben keine Berechtigung, das Audit-Log anzuzeigen."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Rolle konnte nicht erstellt werden",
       "deleteFailed": "Rolle konnte nicht gelöscht werden"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Sie haben keine Berechtigung, Rollen anzuzeigen."
   },
   "profiles": {
     "list": {
@@ -2878,6 +2882,124 @@
       "none": "keine Einstellungen",
       "yes": "ja",
       "no": "nein"
+    }
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "disclaimer": "Die Berechtigung ist eine Auswahl der hier angegebenen Metadaten. Sie ist keine rechtliche Zertifizierung, und Routerly überprüft sie nicht gegenüber dem Anbieter.",
+    "property": {
+      "retention": "Aufbewahrung",
+      "training": "Training",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Unbekannt",
+      "retention": {
+        "zero": "Null-Aufbewahrung",
+        "retained": "Beibehalten"
+      },
+      "training": {
+        "excluded": "Aus dem Training ausgeschlossen",
+        "used": "Kann zum Training verwendet werden"
+      }
+    },
+    "source": {
+      "verified": "Verifiziert",
+      "operator": "Betreiber"
+    },
+    "field": {
+      "value": "Wert",
+      "source": "Quelle",
+      "verifiedAt": "Verifiziert am",
+      "expiresAt": "Ablaufdatum",
+      "reference": "Referenz",
+      "regionPlaceholder": "z. B. eu, us, eu-west-1",
+      "referencePlaceholder": "URL oder Hinweis (kein Geheimnis)",
+      "expiresPlaceholder": "Standard: 365 Tage nach der Verifizierung"
+    },
+    "metadata": {
+      "hint": "Was der Anbieter für diese Verbindung zusichert. Eine nicht gesetzte Eigenschaft ist unbekannt und erfüllt niemals eine Anforderung.",
+      "inherited": "Von der Verbindung: {{value}}",
+      "inheritedNone": "Nicht in der Verbindung deklariert (unbekannt)",
+      "ownHint": "Durch das Festlegen eines Werts hier wird die Verbindung für dieses Modell überschrieben."
+    },
+    "errors": {
+      "invalid": "Beheben Sie die Datenschutz-Metadatenfehler, bevor Sie speichern.",
+      "verifiedAtRequired": "Verifizierungsdatum erforderlich",
+      "verifiedAtInvalid": "Ungültiges Datum",
+      "expiresAtInvalid": "Ungültiges Datum",
+      "region": "Verwenden Sie 2-32 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche",
+      "referenceTooLong": "Höchstens 500 Zeichen",
+      "regionInvalid": "Ungültiger Regionscode: Kleinbuchstaben, Ziffern und Bindestriche, 2-32 Zeichen",
+      "loadFailed": "Konnte die Datenschutz-Diagnose nicht laden."
+    },
+    "requirements": {
+      "title": "Datenschutzanforderungen",
+      "hint": "Ziele, die nicht alle Anforderungen erfüllen, werden vom Routing und von internen Aufrufen ausgeschlossen. Unbekannte, abgelaufene oder unverifizierte Metadaten erfüllen niemals.",
+      "zeroRetention": "Keine Aufbewahrung",
+      "zeroRetentionHint": "Der Anbieter darf keine Eingaben oder Ausgaben speichern.",
+      "noTraining": "Keine Trainingsnutzung",
+      "noTrainingHint": "Der Anbieter darf Eingaben oder Ausgaben nicht für Trainingszwecke verwenden.",
+      "regions": "Erlaubte Regionen",
+      "regionsHint": "Genaue Übereinstimmung mit dem deklarierten Regionscode (eu-west-1 ist nicht eu). Drücken Sie Enter, um eine Region hinzuzufügen.",
+      "regionsPlaceholder": "Regionscode hinzufügen",
+      "addRegion": "Hinzufügen",
+      "removeRegion": "Region {{region}} entfernen",
+      "verifiedOnly": "Nur verifizierte Angaben",
+      "verifiedOnlyHint": "Vom Betreiber gemachte Angaben erfüllen nicht.",
+      "none": "Keine Anforderungen: Jedes Ziel ist berechtigt.",
+      "fromProfile": "Aus Profil",
+      "fromProfileHint": "Das gebundene Profil \"{{label}}\" fügt diese Anforderungen hinzu. Sie werden mit den eigenen des Routers zusammengeführt: Die strengste Kombination gilt.",
+      "mergeNote": "Anforderungen des Routers und des gebundenen Profils werden zusammengeführt; die strengste gilt."
+    },
+    "eligibility": {
+      "title": "Zielberechtigung",
+      "inactive": "Keine Datenschutzanforderungen sind aktiv, daher ist jedes Ziel berechtigt.",
+      "effective": "Gültige Anforderungen",
+      "destination": "Ziel",
+      "roleCol": "Rolle",
+      "status": "Status",
+      "reasons": "Gründe",
+      "claims": "Deklarierte Ansprüche",
+      "eligible": "Berechtigt",
+      "excluded": "Ausgeschlossen",
+      "unknownClaim": "unbekannt",
+      "expired": "abgelaufen",
+      "expires": "bis {{date}}",
+      "empty": "Dieser Router hat keine Ziele.",
+      "loading": "Lade Berechtigungen...",
+      "role": {
+        "candidate": "Kandidat",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Schutzregel",
+        "semantic-intent": "Semantische Absicht"
+      },
+      "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt."
+    },
+    "reason": {
+      "retention_unknown": "Aufbewahrung unbekannt",
+      "retention_expired": "Aufbewahrungsanspruch abgelaufen",
+      "retention_unverified": "Aufbewahrung nur vom Betreiber deklariert",
+      "retention_mismatch": "Aufbewahrung ungleich Null",
+      "training_unknown": "Training unbekannt",
+      "training_expired": "Trainingsanspruch abgelaufen",
+      "training_unverified": "Training nur vom Betreiber deklariert",
+      "training_mismatch": "Kann zum Training verwendet werden",
+      "region_unknown": "Region unbekannt",
+      "region_expired": "Regionenanspruch abgelaufen",
+      "region_unverified": "Region nur vom Betreiber deklariert",
+      "region_mismatch": "Region nicht erlaubt",
+      "passthrough_unverifiable": "Passthrough kann nicht verifiziert werden"
+    },
+    "trace": {
+      "routerTitle": "Datenschutz-Filter",
+      "checkedTitle": "Datenschutzprüfung",
+      "blockedTitle": "Datenschutz blockiert",
+      "required": "Erforderlich",
+      "eligible": "Berechtigt",
+      "excluded": "Ausgeschlossen",
+      "none": "keine",
+      "call": "Aufruf"
     }
   }
 }

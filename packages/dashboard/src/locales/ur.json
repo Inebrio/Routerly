@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "کچھ تشکیل فائلوں کے پاس اجازت والی رسائی ہے ({{files}})۔ شروعات اور درخواستیں ابھی بھی کام کر رہی ہیں۔ اسے سیٹنگز → سیکیورٹی سے ٹھیک کریں، یا جب سہولت سے ہو تو ہوسٹ فائل سسٹم سے ٹھیک کریں۔",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "کچھ ڈیٹا عارضی طور پر دستیاب نہیں ہے۔ ایک ایڈمنسٹریٹر کو مطلع کر دیا گیا ہے۔",
       "dismiss": "مسترد کریں",
       "updateAvailable": "Routerly v{{latest}} دستیاب ہے۔ آپ v{{current}} پر ہیں۔",
       "updateLink": "سیٹنگز میں اپ ڈیٹ کریں",
@@ -171,6 +171,7 @@
       "title": "روٹنگ پالیسیز",
       "subtitle": "پالیسیز طے کرتی ہیں کہ درخواستیں کیسے روٹ ہوں۔ وہ اوپر سے نیچے کی طرف ترتیب میں انجام دی جاتی ہیں۔",
       "removePolicy": "پالیسی ہٹائیں",
+      "disabledBadge": "غیر فعال",
       "removeIntent": "مقصد ہٹائیں",
       "removeExample": "مثال ہٹائیں",
       "routingModels": "روٹنگ ماڈلز",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "سیشن ٹوکن",
       "awsSessionTokenOptionalHint": "(عارضی اعتبارات کے لیے اختیاری)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP پروجیکٹ ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "مقام",
       "gcpLocationDefaultHint": "(ڈیفالٹ: us-central1)",
@@ -361,19 +362,19 @@
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
       "responseJson": "ردعمل JSON",
-      "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
-      "fallbackAttempt": "fallback #{{attempt}}",
+      "cacheEmbeddingCall": "کیچ ایمبیڈنگ کال",
+      "fallbackAttempt": "فال بیک #{{attempt}}",
       "embeddingModel": "ایمبیڈنگ ماڈل",
       "upstreamModel": "اپسٹریم ماڈل",
       "provider": "فراہم کنندہ",
       "source": "ذریعہ",
       "endpoint": "اختتام",
-      "cacheHit": "CACHE HIT",
+      "cacheHit": "کیچ ہٹ",
       "ttlExtended": "TTL میں اضافہ",
       "model": "ماڈل",
       "similarity": "مماثلت",
       "embedding": "ایمبیڈنگ",
-      "cacheMiss": "CACHE MISS",
+      "cacheMiss": "کیچ مس",
       "details": "تفصیلات",
       "excludedByLimits": "حدود کے ذریعے خارج",
       "finalRanking": "حتمی درجہ بندی",
@@ -420,19 +421,19 @@
       "encoding": "انکوڈنگ",
       "frames": "فریمز",
       "bytes": "بائٹس",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "پالیسیاں ناکام ہوئیں اور درجہ بندی سے باہر رہیں",
+      "rankingAlgorithm": "درجہ بندی الگورتھم",
+      "orchestratorRecap": "آرکیسٹریٹر درجہ بندی"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "درجہ بندی الگورتھم",
+      "hint": "پالسی کے نتائج کو اس ترتیب میں کیسے تبدیل کیا جاتا ہے جس میں ماڈلز کو آزمایا جاتا ہے۔",
+      "fromProfile": "پروفائل سے",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "پالسی سکورز کا وزنی اوسط، بہترین سکور پہلے۔",
+          "orchestratorDescription": "پالسی معیار کے سکورز کا وزنی اوسط ممکنہ روٹرز کو ترتیب دیتا ہے۔"
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "فعال کریں",
         "disable": "غیر فعال کریں"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "آپ کے پاس سیٹنگز دیکھنے کی اجازت نہیں ہے۔"
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "سسٹم – شروعات",
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} صارف",
         "userCount_other": "{{count}} صارفین",
         "everyone": "سب",
-        "noEvents": "No events (silent)"
+        "noEvents": "کوئی ایونٹس نہیں (خاموش)"
       },
       "errors": {
         "loadFailed": "لوڈ کرنے میں ناکام"
@@ -852,9 +853,9 @@
         },
         "optional": "(اختیاری)",
         "keepCurrentPlaceholder": "موجودہ رکھنے کے لیے خالی چھوڑیں",
-        "removeSecret": "Remove secret",
+        "removeSecret": "راز ہٹائیں",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "محفوظ کرتے وقت ہٹا دیا جائے گا",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "سردی",
           "cooldownSuffix": "سیکنڈ (0 = کوئی سردی نہیں)",
           "cooldownHint": "اس چینل دوبارہ اسی واقعے کے لیے آگے بڑھ سکتا ہے کم از کم وقفہ۔",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "کوئی ایونٹ منتخب نہیں: یہ چینل کچھ وصول نہیں کرے گا (ڈس ایبل کرنے کے لیے خالی چھوڑیں)۔",
+          "eventsHintExternal": "کوئی ایونٹ منتخب نہیں: یہ چینل خاموش رہے گا۔ وہ ایونٹس منتخب کریں جو اسے وصول کرنے چاہئیں۔"
         },
         "recipients": {
           "heading": "وصول کنندگان / ہدف",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "چینلز تلاش کریں...",
         "noResults": "کوئی نتائج نہیں",
         "emptyTitle": "ابھی کوئی اطلاع چینل کنفیگر شدہ نہیں۔",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "آپ کے پاس نوٹیفکیشن چینلز دیکھنے کی اجازت نہیں ہے۔",
         "noMatch": "کوئی چینلز فعال فلٹرز سے مطابقت نہیں رکھتے۔",
         "nameInlinePlaceholder": "لیبل (اختیاری)",
         "columns": {
@@ -995,7 +996,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "پش — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1003,7 +1004,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "پش — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1011,7 +1012,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "پش — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1081,7 +1082,7 @@
       "saving": "محفوظ کیا جا رہا ہے...",
       "save": "محفوظ کریں",
       "addButton": "انضمام شامل کریں",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "آپ کے پاس انٹیگریشنز دیکھنے کی اجازت نہیں ہے۔"
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "آخری چیک"
       },
       "noCheckPerformed": "ابھی کوئی اپ ڈیٹ چیک نہیں کیا گیا۔",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "اس انسٹانس پر اپڈیٹ چیک غیر فعال ہے۔",
+      "updateCheckFailed": "اپڈیٹ چیک ناکام ہوگیا: {{error}}",
       "checkForUpdates": "اپ ڈیٹس کے لیے چیک کریں",
       "checking": "چیک کیا جا رہا ہے...",
       "updateTo": "v{{version}} پر اپ ڈیٹ کریں",
@@ -1217,7 +1218,8 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "logs": "لاگز"
+        "logs": "لاگز",
+        "test": "ٹیسٹ"
       },
       "backToRouters": "روٹرز پر واپس",
       "backToRoutersTitle": "روٹرز پر واپس",
@@ -1344,8 +1346,8 @@
         "traceContent": "مواد کا نشان",
         "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ وہ استعمال ریکارڈ کے ساتھ ذخیرہ ہوتے ہیں اور کوئی بھی رپورٹ پڑھ سکتا ہے۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "اطلاع رسانی چینلز",
+        "notificationChannelsHint": "اس روٹر کے واقعات کو ان چینلز پر بھی بھیجیں، اس کے علاوہ وہ چینلز جو عالمی طور پر میچ کرتے ہیں۔",
         "saveChanges": "تبدیلیاں محفوظ کریں",
         "createRouter": "روٹر بنائیں",
         "createOrchestrator": "آرکسٹریٹر بنائیں",
@@ -1428,7 +1430,7 @@
       "saving": "محفوظ کیا جا رہا ہے...",
       "saved": "محفوظ",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "پائپ لائن رن: {{name}}",
         "title": "ٹوکن بچتوں کو پیش نظارہ کریں",
         "description": "ہر مرحلہ کیا ہٹاتا ہے اور اس کی لاگت دیکھنے کے لیے ایک پروموٹ پر موجودہ (غیر محفوظ) پائپ لائن چلائیں۔ نمونہ بات چیتوں میں سے ایک منتخب کریں، یا اپنا پروموٹ درج کریں۔",
         "promptLabel": "پروموٹ",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "موڑ #{{turn}} نشان لاگ · {{count}} واقعات"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "غیر محفوظ تبدیلی: یہ روٹر اپنی کسٹم ترتیبات استعمال کرے گا۔ کچھ بھی لاگو نہیں ہوتا جب تک کہ آپ اسے محفوظ نہ کریں۔",
+      "pendingProfile": "غیر محفوظ تبدیلی: یہ روٹر پروفائل “{{label}}” استعمال کرے گا۔ کچھ بھی لاگو نہیں ہوتا جب تک کہ آپ اسے محفوظ نہ کریں۔",
+      "discard": "تبدیلی کو رد کریں",
+      "startFromAria": "کسٹم ترتیبات کو ایک پروفائل سے شروع کریں",
+      "startFromPlaceholder": "کسی پروفائل سے شروع کریں…",
+      "startFromButton": "کسٹم میں کاپی کریں",
+      "replaceConfirm": "یہ موجودہ ایڈیٹر میں موجود کسٹم ترتیبات کو پروفائل کی ایک کاپی سے بدل دیتا ہے۔ صرف جب آپ محفوظ کریں گے محفوظ شدہ ترتیبات بدلیں گی۔",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "کیش لکھیں $/1M",
         "optional": "(opt.)",
         "contextWindow": "سیاق و سباق کی ونڈو",
-        "contextWindowHint": "(ٹوکنز، اختیاری)"
+        "contextWindowHint": "(ٹوکنز، اختیاری)",
+        "timeout": "ٹائم آؤٹ",
+        "timeoutHint": "(ms، اختیاری — ڈیفالٹ 60000)"
       },
       "tiers": {
         "title": "اعلیٰ — قیمتوں کے درجات",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "ماڈلز",
       "subtitle": "Routerly کے ساتھ رجسٹرڈ LLM فراہم کنندگان",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "آپ کو ماڈلز دیکھنے کی اجازت نہیں ہے۔",
       "tabs": {
         "models": "ماڈلز",
         "health": "صحت"
@@ -2046,7 +2050,7 @@
           "minutesAgo": "{{count}}m پہلے",
           "hoursAgo": "{{count}}h پہلے",
           "daysAgo": "{{count}}d پہلے",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}} منٹ {{sec}} سیکنڈ",
           "sec": "{{sec}}s",
           "cooldown": "سردی {{time}}",
           "lockout": "قرنطین {{time}}"
@@ -2299,7 +2303,7 @@
       "page": "صفحہ {{page}} میں {{totalPages}}",
       "total": "({{count}} کل)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "آپ کو آڈٹ لاگ دیکھنے کی اجازت نہیں ہے۔"
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "کردار بنانے میں ناکام",
       "deleteFailed": "کردار حذف کرنے میں ناکام"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "آپ کو رولز دیکھنے کی اجازت نہیں ہے۔"
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "کال کی ترتیب",
+    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔",
+    "fromProfileHint": "مقرر کردہ روٹنگ پروفائل کی ترتیب دکھا رہا ہے۔ اسے پروفائل صفحہ پر ترمیم کریں۔",
+    "enable": "کال کی ترتیب کو فعال کریں",
+    "disabled": "کال کی ترتیب بند ہے۔ درخواستیں وہی پیرا میٹرز کے ساتھ فارورڈ کی جاتی ہیں جو کلائنٹ نے بھیجے تھے۔",
+    "fromProfile": "پروفائل سے",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "اگر کلائنٹ نے پہلے ہی سیٹ کیا ہو",
+    "keep": "کلائنٹ کی قدر برقرار رکھیں",
+    "override": "روٹر کی قدر سے اوور رائیڈ کریں",
+    "mediumFromTokens": "میڈیم (ان پٹ ٹوکنز) سے",
+    "highFromTokens": "ہائی (ان پٹ ٹوکنز) سے",
+    "thresholdsHint": "میڈیم تھریشولڈ سے نیچے اندازہ شدہ ان پٹ ٹوکنز کم پیچیدگی ظاہر کرتے ہیں؛ ہائی تھریشولڈ سے اوپر یہ زیادہ پیچیدگی ہوتی ہے۔ خالی چھوڑ دیں تاکہ ڈیفالٹ (2000 اور 16000) استعمال ہو۔",
+    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: اس حد سے زیادہ لمبی جوابات کاٹ دیے جاتے ہیں (finish_reason `length` / stop_reason `max_tokens`)۔ Anthropic پر یہ سوچنے کو بھی محدود کرتا ہے۔",
+    "invalidMax": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز کو {{min}} اور {{max}} کے درمیان ایک عدد ہونا چاہیے۔",
+    "invalidThresholds": "میڈیم تھریشولڈ ہائی تھریشولڈ سے کم ہونا چاہیے۔",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "کلائنٹ کی قدر برقرار رکھی گئی",
+      "unsupported": "ماڈل کی جانب سے سپورٹ نہیں کیا گیا",
+      "invalid": "غلط قدر"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "کال کی ترتیب",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "ان پٹ ٹوکنز (اندازہ)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "کوئی ترتیب نہیں",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "رازداری",
+    "disclaimer": "اہلیت یہاں اعلان کردہ میٹا ڈیٹا پر مبنی انتخاب ہے۔ یہ قانونی تصدیق نہیں ہے، اور Routerly اسے فراہم کنندہ کے خلاف نہیں چیک کرتا۔",
+    "property": {
+      "retention": "محفوظ کرنے کی مدت",
+      "training": "تربیت",
+      "region": "علاقہ"
+    },
+    "value": {
+      "unknown": "نامعلوم",
+      "retention": {
+        "zero": "کوئی محفوظ نہیں",
+        "retained": "محفوظ کیا گیا"
+      },
+      "training": {
+        "excluded": "تربیت سے خارج",
+        "used": "تربیت کے لیے استعمال ہو سکتا ہے"
+      }
+    },
+    "source": {
+      "verified": "تصدیق شدہ",
+      "operator": "آپریٹر"
+    },
+    "field": {
+      "value": "قدر",
+      "source": "ذرائع",
+      "verifiedAt": "تصدیق شدہ تاریخ",
+      "expiresAt": "میعاد ختم ہونے کی تاریخ",
+      "reference": "حوالہ",
+      "regionPlaceholder": "مثلاً eu، us، eu-west-1",
+      "referencePlaceholder": "URL یا نوٹ (کبھی راز نہیں)",
+      "expiresPlaceholder": "ڈیفالٹ: تصدیق کے 365 دن بعد"
+    },
+    "metadata": {
+      "hint": "جو فراہم کنندہ اس کنکشن کے لیے وعدہ کرتا ہے۔ ایک غیر سیٹ پراپرٹی نامعلوم ہوتی ہے اور کبھی بھی تقاضا پورا نہیں کرتی۔",
+      "inherited": "کنکشن سے وراثت میں ملا: {{value}}",
+      "inheritedNone": "کنکشن پر اعلان نہیں کیا گیا (نامعلوم)",
+      "ownHint": "یہاں قدر کا اعلان اس ماڈل کے لیے کنکشن کو اوور رائیڈ کرتا ہے۔"
+    },
+    "errors": {
+      "invalid": "محفوظ کرنے سے پہلے رازداری کے میٹا ڈیٹا کی غلطیاں درست کریں۔",
+      "verifiedAtRequired": "تصدیق شدہ تاریخ درکار ہے",
+      "verifiedAtInvalid": "غلط تاریخ",
+      "expiresAtInvalid": "غلط تاریخ",
+      "region": "2-32 حروف استعمال کریں: چھوٹے حروف، اعداد، اور ہائفنز",
+      "referenceTooLong": "زیادہ سے زیادہ 500 حروف",
+      "regionInvalid": "غلط علاقہ کوڈ: چھوٹے حروف، اعداد، اور ہائفنز، 2-32 حروف",
+      "loadFailed": "رازداری کی جانچ بار نہیں ہو سکی۔"
+    },
+    "requirements": {
+      "title": "رازداری کی ضروریات",
+      "hint": "وہ منزلیں جو ہر شرط پوری نہیں کرتیں روٹنگ اور داخلی کالز سے خارج ہیں۔ نامعلوم، ختم شدہ یا غیر تصدیق شدہ میٹا ڈیٹا کبھی بھی شرط پوری نہیں کرتا۔",
+      "zeroRetention": "کوئی محفوظ نہیں",
+      "zeroRetentionHint": "فراہم کنندہ کو پریمپٹ یا آؤٹ پٹس محفوظ نہیں کرنے چاہئیں۔",
+      "noTraining": "تربیت کے لیے استعمال نہ ہو",
+      "noTrainingHint": "فراہم کنندہ کو پریمپٹ یا آؤٹ پٹس کو تربیت کے لیے استعمال نہیں کرنا چاہیے۔",
+      "regions": "مجاز علاقہ جات",
+      "regionsHint": "اعلان کردہ علاقہ کوڈ سے بالکل میل کھائے (eu-west-1، eu نہیں ہے)۔ شامل کرنے کے لیے انٹر دبائیں۔",
+      "regionsPlaceholder": "علاقہ کوڈ شامل کریں",
+      "addRegion": "شامل کریں",
+      "removeRegion": "{{region}} ہٹائیں",
+      "verifiedOnly": "صرف مصدقہ دعوے",
+      "verifiedOnlyHint": "آپریٹر کی طرف سے بیان کردہ دعوے تسلی بخش نہیں ہیں۔",
+      "none": "کوئی شرط نہیں: ہر منزل اہل ہے۔",
+      "fromProfile": "پروفائل سے",
+      "fromProfileHint": "متعلقہ پروفائل \"{{label}}\" یہ شرائط شامل کرتا ہے۔ یہ روٹر کی اپنی شرائط کے ساتھ ضم ہوتے ہیں: سخت ترین ملاپ لاگو ہوتا ہے۔",
+      "mergeNote": "روٹر اور اس کی متعلقہ پروفائل کی شرائط ضم کی گئی ہیں؛ سخت ترین لاگو ہوتا ہے۔"
+    },
+    "eligibility": {
+      "title": "منزل کی اہلیت",
+      "inactive": "کوئی پرائیویسی شرائط فعال نہیں ہیں، اس لیے ہر منزل اہل ہے۔",
+      "effective": "موثر شرائط",
+      "destination": "منزل",
+      "roleCol": "کردار",
+      "status": "حیثیت",
+      "reasons": "وجوہات",
+      "claims": "بیان کردہ دعوے",
+      "eligible": "اہل",
+      "excluded": "مستثنیٰ",
+      "unknownClaim": "نامعلوم",
+      "expired": "میعاد ختم",
+      "expires": "{{date}} تک",
+      "empty": "اس روٹر کے کوئی منزلیں نہیں ہیں۔",
+      "loading": "اہلیت لوڈ ہو رہی ہے...",
+      "role": {
+        "candidate": "امیدوار",
+        "routing-llm": "راؤٹنگ LLM",
+        "guardrail": "گارڈریل",
+        "semantic-intent": "معنوی ارادہ"
+      },
+      "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔"
+    },
+    "reason": {
+      "retention_unknown": "حفاظت نامعلوم",
+      "retention_expired": "حفاظت کا دعویٰ ختم شدہ",
+      "retention_unverified": "حفاظت صرف آپریٹر کی طرف سے بیان کردہ",
+      "retention_mismatch": "حفاظت صفر نہیں ہے",
+      "training_unknown": "تربیت نامعلوم",
+      "training_expired": "تربیت کے دعویٰ کی میعاد ختم",
+      "training_unverified": "تربیت صرف آپریٹر کی طرف سے بیان کردہ",
+      "training_mismatch": "تربیت کے لیے استعمال ہو سکتا ہے",
+      "region_unknown": "علاقہ نامعلوم",
+      "region_expired": "علاقے کے دعوے کی میعاد ختم",
+      "region_unverified": "علاقہ صرف آپریٹر کی طرف سے بیان کردہ",
+      "region_mismatch": "علاقہ اجازت یافتہ نہیں",
+      "passthrough_unverifiable": "Passthrough کی تصدیق نہیں ہو سکتی"
+    },
+    "trace": {
+      "routerTitle": "پرائیویسی فلٹر",
+      "checkedTitle": "پرائیویسی چیک",
+      "blockedTitle": "پرائیویسی بلاکڈ",
+      "required": "ضروری",
+      "eligible": "قابلِ انتخاب",
+      "excluded": "اخراج شدہ",
+      "none": "کوئی نہیں",
+      "call": "کال"
     }
   }
 }

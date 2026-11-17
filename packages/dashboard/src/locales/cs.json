@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v Nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Některá data jsou dočasně nedostupná. Administrátor byl upozorněn.",
       "dismiss": "Zavřít",
       "updateAvailable": "Je k dispozici Routerly v{{latest}}. Vy používáte v{{current}}.",
       "updateLink": "Aktualizovat v Nastavení",
@@ -171,6 +171,7 @@
       "title": "Směrovací politiky",
       "subtitle": "Politiky určují, jak se požadavky směrují. Vykonávají se v pořadí shora dolů.",
       "removePolicy": "Odstranit politiku",
+      "disabledBadge": "Zakázáno",
       "removeIntent": "Odstranit záměr",
       "removeExample": "Odstranit příklad",
       "routingModels": "Směrovací modely",
@@ -420,19 +421,19 @@
       "encoding": "kódování",
       "frames": "rámce",
       "bytes": "bajty",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Pravidla selhala a byla vynechána v pořadí",
+      "rankingAlgorithm": "Algoritmus řazení",
+      "orchestratorRecap": "ORCHESTRÁTOR ŘAZENÍ"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Algoritmus řazení",
+      "hint": "Jak jsou výsledky zásad převedeny do pořadí, v jakém jsou modely zkoušeny.",
+      "fromProfile": "z profilu",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Vážený průměr skóre pravidel, nejlepší skóre první.",
+          "orchestratorDescription": "Vážený průměr kvality pravidel určuje pořadí kandidátních Routerů."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Povolit",
         "disable": "Zakázat"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Nemáte oprávnění zobrazit nastavení."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "Systém – Spuštění",
         "systemShutdown": "Systém – Vypnutí",
         "systemUpdateAvailable": "Systém – Dostupná aktualizace",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů"
       },
       "removeChannelTooltip": "Odstranit kanál",
       "removeChannelConfirm": "Odstranit kanál?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} uživatel",
         "userCount_other": "{{count}} uživatelů",
         "everyone": "Všichni",
-        "noEvents": "No events (silent)"
+        "noEvents": "Žádné události (ticho)"
       },
       "errors": {
         "loadFailed": "Načtení se nezdařilo"
@@ -852,9 +853,9 @@
         },
         "optional": "(volitelné)",
         "keepCurrentPlaceholder": "Nechte prázdné pro zachování aktuální hodnoty",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Odebrat tajemství",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Bude odstraněno po uložení",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Prodleva",
           "cooldownSuffix": "sekund (0 = bez prodlevy)",
           "cooldownHint": "Minimální interval, než se tento kanál může znovu spustit pro stejnou událost.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Nejsou vybrány žádné události: tento kanál nic nedostává (ponechte prázdné pro vypnutí).",
+          "eventsHintExternal": "Nejsou vybrány žádné události: tento kanál zůstává tichý. Vyberte události, které má přijímat."
         },
         "recipients": {
           "heading": "Příjemci / Cíle",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Hledat kanály…",
         "noResults": "Žádné výsledky",
         "emptyTitle": "Zatím nejsou nastaveny žádné oznamovací kanály.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Nemáte oprávnění zobrazit kanály notifikací.",
         "noMatch": "Žádný kanál neodpovídá aktivním filtrům.",
         "nameInlinePlaceholder": "Popisek (volitelné)",
         "columns": {
@@ -978,11 +979,11 @@
       "port": "Port",
       "apiKey": "API klíč",
       "connectionString": "Připojovací řetězec",
-      "clientId": "Client ID",
-      "clientSecret": "Client Secret",
-      "refreshToken": "Refresh Token",
+      "clientId": "ID klienta",
+      "clientSecret": "Tajný klíč klienta",
+      "refreshToken": "Obnovovací token",
       "method": "Metoda",
-      "botToken": "Bot Token",
+      "botToken": "Bot token",
       "channelId": "ID kanálu",
       "webhookUrl": "URL Webhooku",
       "integrationKey": "Klíč integrace"
@@ -1024,7 +1025,7 @@
       "headersHint": "(volitelné, jeden na řádek: Klíč: Hodnota)",
       "fields": {
         "prometheus": {
-          "bearerToken": "Bearer Token",
+          "bearerToken": "Bearer token",
           "placeholder": "Nechte prázdné pro otevřený přístup",
           "description": "Vystavuje <code>/metrics</code> v textovém formátu Prometheus. Nastavte token pro vyžadování Bearer ověření."
         },
@@ -1081,7 +1082,7 @@
       "saving": "Ukládá se…",
       "save": "Uložit",
       "addButton": "Přidat integraci",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Nemáte oprávnění zobrazit integrace."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Poslední kontrola"
       },
       "noCheckPerformed": "Zatím nebyla provedena žádná kontrola aktualizací.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Kontrola aktualizací je na této instanci zakázaná.",
+      "updateCheckFailed": "Kontrola aktualizací selhala: {{error}}",
       "checkForUpdates": "Zkontrolovat aktualizace",
       "checking": "Kontroluje se…",
       "updateTo": "Aktualizovat na v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Logy"
+        "logs": "Logy",
+        "test": "Test"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -1344,8 +1346,8 @@
         "traceContent": "Obsah trasování",
         "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a jsou viditelné pro každého, kdo si může přečíst reporty.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Notifikační kanály",
+        "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
         "createRouter": "Vytvořit router",
         "createOrchestrator": "Vytvořit Orchestrator",
@@ -1428,7 +1430,7 @@
       "saving": "Ukládá se...",
       "saved": "Uloženo",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Spuštění pipeline: {{name}}",
         "title": "Náhled úspor tokenů",
         "description": "Spusťte aktuální (neuloženou) pipeline na promptu, abyste viděli, co každý krok odstraní a co to stojí. Vyberte jednu z ukázkových konverzací, nebo napište vlastní prompt.",
         "promptLabel": "Prompt",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Log trasování kola #{{turn}} · {{count}} událostí"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Uložena změna: tento router bude používat vlastní nastavení. Nic není aplikováno, dokud neuložíte.",
+      "pendingProfile": "Uložena změna: tento router bude používat profil „{{label}}“. Nic není aplikováno, dokud neuložíte.",
+      "discard": "Zahodit změnu",
+      "startFromAria": "Začít s vlastním nastavením od profilu",
+      "startFromPlaceholder": "Začít od profilu…",
+      "startFromButton": "Zkopírovat do vlastního",
+      "replaceConfirm": "Tímto nahradíte vlastní nastavení aktuálně v editoru kopií profilu. Uložená nastavení se změní až po uložení.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Zápis do mezipaměti $/1M",
         "optional": "(volit.)",
         "contextWindow": "Kontextové okno",
-        "contextWindowHint": "(tokeny, volitelné)"
+        "contextWindowHint": "(tokeny, volitelné)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, volitelné — výchozí 60000)"
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modely",
       "subtitle": "Poskytovatelé LLM registrovaní u Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Nemáte oprávnění zobrazit modely.",
       "tabs": {
         "models": "Modely",
         "health": "Zdraví"
@@ -2299,7 +2303,7 @@
       "page": "Stránka {{page}} z {{totalPages}}",
       "total": "(celkem {{count}})"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Nemáte oprávnění zobrazit auditní záznamy."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Nepodařilo se vytvořit roli",
       "deleteFailed": "Nepodařilo se smazat roli"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Nemáte oprávnění zobrazit role."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Konfigurace volání",
+    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
+    "fromProfileHint": "Zobrazuje konfiguraci přiřazeného routing profilu. Upravit na stránce profilu.",
+    "enable": "Povolit konfiguraci volání",
+    "disabled": "Konfigurace volání je vypnutá. Požadavky jsou přeposílány s parametry, které odeslal klient.",
+    "fromProfile": "Z profilu",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Pokud to klient už nastavuje",
+    "keep": "Ponechat hodnotu klienta",
+    "override": "Přepsat hodnotou Routeru",
+    "mediumFromTokens": "Medium od (vstupní tokeny)",
+    "highFromTokens": "High od (vstupní tokeny)",
+    "thresholdsHint": "Odhadované vstupní tokeny pod střední hranicí znamenají nízkou složitost; od vysoké hranice jsou vysoké. Nechte prázdné pro výchozí hodnoty (2000 a 16000).",
+    "hardCapWarning": "Max output tokens je tvrdý limit: odpovědi delší než limit jsou zkráceny (finish_reason `length` / stop_reason `max_tokens`). U Anthropic také omezuje přemýšlení.",
+    "invalidMax": "Max output tokens musí být celé číslo mezi {{min}} a {{max}}.",
+    "invalidThresholds": "Střední hranice musí být nižší než vysoká hranice.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2858,26 +2862,144 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "hodnota klienta ponechána",
+      "unsupported": "model to nepodporuje",
+      "invalid": "neplatná hodnota"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "KONFIGURACE VOLÁNÍ",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Vstupní tokeny (odh.)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "žádná nastavení",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Ochrana soukromí",
+    "disclaimer": "Vhodnost je výběr na základě zde deklarovaných metadat. Není to právní certifikace a Routerly to neověřuje vůči poskytovateli.",
+    "property": {
+      "retention": "Uchovávání",
+      "training": "Trénink",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Neznámé",
+      "retention": {
+        "zero": "Nenachází se",
+        "retained": "Uchováváno"
+      },
+      "training": {
+        "excluded": "Vyloučeno z tréninku",
+        "used": "Může být použito pro trénink"
+      }
+    },
+    "source": {
+      "verified": "Ověřeno",
+      "operator": "Provozovatel"
+    },
+    "field": {
+      "value": "Hodnota",
+      "source": "Zdroj",
+      "verifiedAt": "Ověřeno dne",
+      "expiresAt": "Platnost do",
+      "reference": "Reference",
+      "regionPlaceholder": "např. eu, us, eu-west-1",
+      "referencePlaceholder": "URL nebo poznámka (nikdy žádné tajemství)",
+      "expiresPlaceholder": "výchozí: 365 dní po ověření"
+    },
+    "metadata": {
+      "hint": "Co poskytovatel pro toto připojení zaručuje. Nenastavená vlastnost je neznámá a nikdy nesplňuje požadavek.",
+      "inherited": "Zděděno z připojení: {{value}}",
+      "inheritedNone": "Není deklarováno v připojení (neznámo)",
+      "ownHint": "Deklarace hodnoty zde přepíše hodnotu z připojení pro tento model."
+    },
+    "errors": {
+      "invalid": "Opravte chyby v metadatech ochrany soukromí před uložením.",
+      "verifiedAtRequired": "Datum ověření je povinné",
+      "verifiedAtInvalid": "Neplatné datum",
+      "expiresAtInvalid": "Neplatné datum",
+      "region": "Použijte 2-32 znaků: malá písmena, číslice a pomlčky",
+      "referenceTooLong": "Maximálně 500 znaků",
+      "regionInvalid": "Neplatný kód regionu: malá písmena, číslice a pomlčky, 2-32 znaků",
+      "loadFailed": "Nepodařilo se načíst diagnostiku ochrany soukromí."
+    },
+    "requirements": {
+      "title": "Požadavky na ochranu soukromí",
+      "hint": "Cíle, které nesplňují každý požadavek, jsou vyloučeny z trasování i interních volání. Neznámá, expirovaná nebo neověřená metadata nikdy nesplňují požadavky.",
+      "zeroRetention": "Žádné uchovávání dat",
+      "zeroRetentionHint": "Poskytovatel nesmí uchovávat dotazy ani výstupy.",
+      "noTraining": "Bez využití pro trénink",
+      "noTrainingHint": "Poskytovatel nesmí používat dotazy ani výstupy k tréninku.",
+      "regions": "Povolené regiony",
+      "regionsHint": "Přesná shoda s deklarovaným kódem regionu (eu-west-1 není eu). Stiskněte Enter pro přidání.",
+      "regionsPlaceholder": "Přidejte kód regionu",
+      "addRegion": "Přidat",
+      "removeRegion": "Odstranit {{region}}",
+      "verifiedOnly": "Pouze ověřené nároky",
+      "verifiedOnlyHint": "Nároky deklarované operátorem nesplňují požadavek.",
+      "none": "Žádné požadavky: každý cíl je způsobilý.",
+      "fromProfile": "Z profilu",
+      "fromProfileHint": "Vázaný profil „{{label}}“ přidává tyto požadavky. Jsou sloučeny s požadavky routeru; platí nejpřísnější kombinace.",
+      "mergeNote": "Požadavky routeru a jeho vázaného profilu jsou sloučeny; platí nejpřísnější."
+    },
+    "eligibility": {
+      "title": "Způsobilost cíle",
+      "inactive": "Nejsou aktivní žádné požadavky na ochranu soukromí, takže každý cíl je způsobilý.",
+      "effective": "Platné požadavky",
+      "destination": "Cíl",
+      "roleCol": "Role",
+      "status": "Stav",
+      "reasons": "Důvody",
+      "claims": "Prohlášená tvrzení",
+      "eligible": "Způsobilý",
+      "excluded": "Vyloučený",
+      "unknownClaim": "neznámý",
+      "expired": "vypršelo",
+      "expires": "platí do {{date}}",
+      "empty": "Tento router nemá destinace.",
+      "loading": "Načítání způsobilosti...",
+      "role": {
+        "candidate": "Kandidát",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Ochranný prvek",
+        "semantic-intent": "Sémantický záměr"
+      },
+      "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru."
+    },
+    "reason": {
+      "retention_unknown": "Uchovávání neznámé",
+      "retention_expired": "Platnost uchovávání vypršela",
+      "retention_unverified": "Uchovávání jen deklarováno operátorem",
+      "retention_mismatch": "Uchovávání není nulové",
+      "training_unknown": "Trénink neznámý",
+      "training_expired": "Platnost tréninku vypršela",
+      "training_unverified": "Trénink jen deklarován operátorem",
+      "training_mismatch": "Může být použito pro trénink",
+      "region_unknown": "Region neznámý",
+      "region_expired": "Platnost regionu vypršela",
+      "region_unverified": "Region jen deklarován operátorem",
+      "region_mismatch": "Region není povolen",
+      "passthrough_unverifiable": "Passthrough nelze ověřit"
+    },
+    "trace": {
+      "routerTitle": "Filtr ochrany soukromí",
+      "checkedTitle": "Kontrola ochrany soukromí",
+      "blockedTitle": "Ochrana soukromí zablokována",
+      "required": "Požadováno",
+      "eligible": "Způsobilý",
+      "excluded": "Vyloučený",
+      "none": "žádný",
+      "call": "Volání"
     }
   }
 }

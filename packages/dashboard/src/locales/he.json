@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "לכמה קובצי הגדרות יש גישה מתירנית ({{files}}). ההפעלה והבקשות עדיין פועלות. תקן זאת מ-הגדרות → אבטחה, או מה-filesystem של המארח כשזה נוח.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "חלק מהנתונים זמינים באופן זמני בלבד. מנהל מערכת קיבל התראה.",
       "dismiss": "התעלם",
       "updateAvailable": "גרסה v{{latest}} של Routerly זמינה. אתם נמצאים בגרסה v{{current}}.",
       "updateLink": "עדכון בהגדרות",
@@ -171,6 +171,7 @@
       "title": "מדיניות ניתוב",
       "subtitle": "מדיניות קובעת כיצד בקשות מנותבות. הן מבוצעות בסדר מלמעלה למטה.",
       "removePolicy": "הסר מדיניות",
+      "disabledBadge": "מושבת",
       "removeIntent": "הסר כוונה",
       "removeExample": "הסר דוגמה",
       "routingModels": "מודלי ניתוב",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "טוקן סשן",
       "awsSessionTokenOptionalHint": "(אופציונלי, לאישורים זמניים)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "מזהה פרויקט GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "מיקום",
       "gcpLocationDefaultHint": "(ברירת מחדל: us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "קידוד",
       "frames": "מסגרות",
       "bytes": "בייטים",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "מדיניות נכשלה ונשמטה מדירוג",
+      "rankingAlgorithm": "אלגוריתם דירוג",
+      "orchestratorRecap": "דירוג ORCHESTRATOR"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "אלגוריתם דירוג",
+      "hint": "כיצד התוצאות של המדיניות מומרות לסדר שבו המודלים נבחנים.",
+      "fromProfile": "מתוך פרופיל",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "ממוצע משוקלל של ציוני המדיניות, הציון הטוב ביותר ראשון.",
+          "orchestratorDescription": "ממוצע משוקלל של ציוני איכות המדיניות מסדר את הנתבים המועמדים."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "הפעל",
         "disable": "כבה"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "אין לך הרשאה לצפות בהגדרות."
     },
     "notifications": {
       "providers": {
@@ -709,7 +710,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Simple Email Service"
+          "description": "שירות הדואר הפשוט של AWS"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -717,7 +718,7 @@
         },
         "azure": {
           "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "description": "שירותי התקשורת של Azure"
         },
         "google": {
           "label": "Google / Gmail",
@@ -733,11 +734,11 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "מוקד הכניסה של Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Events API v2"
+          "description": "API אירועים של PagerDuty גרסה 2"
         },
         "discord": {
           "label": "Discord",
@@ -763,7 +764,7 @@
         "systemStartup": "מערכת – הפעלה",
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} משתמש",
         "userCount_other": "{{count}} משתמשים",
         "everyone": "כולם",
-        "noEvents": "No events (silent)"
+        "noEvents": "אין אירועים (שקט)"
       },
       "errors": {
         "loadFailed": "הטעינה נכשלה"
@@ -852,9 +853,9 @@
         },
         "optional": "(אופציונלי)",
         "keepCurrentPlaceholder": "השאר ריק לשמירה על הערך הנוכחי",
-        "removeSecret": "Remove secret",
+        "removeSecret": "הסר סוד",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "הוסר בשמירה",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "תקופת צינון",
           "cooldownSuffix": "שניות (0 = ללא צינון)",
           "cooldownHint": "המרווח המינימלי לפני שערוץ זה יכול להתריע שוב על אותו אירוע.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "לא נבחרו אירועים: ערוץ זה אינו מקבל דבר (השאר ריק כדי להשבית).",
+          "eventsHintExternal": "לא נבחרו אירועים: ערוץ זה נשאר שקט. בחר את האירועים שהוא יקבל."
         },
         "recipients": {
           "heading": "נמענים / מטרות",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "חפש ערוצים…",
         "noResults": "אין תוצאות",
         "emptyTitle": "עדיין לא הוגדרו ערוצי התראות.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "אין לך הרשאה לצפות בערוצי ההודעות.",
         "noMatch": "אין ערוצים המתאימים למסננים הפעילים.",
         "nameInlinePlaceholder": "תווית (אופציונלי)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "שומר…",
       "save": "שמור",
       "addButton": "הוסף אינטגרציה",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "אין לך הרשאה לצפות בשילובים."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "נבדק לאחרונה"
       },
       "noCheckPerformed": "לא בוצעה עדיין בדיקת עדכונים.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "בדיקת עדכון מושבתת במופע זה.",
+      "updateCheckFailed": "בדיקת עדכון נכשלה: {{error}}",
       "checkForUpdates": "בדוק עדכונים",
       "checking": "בודק…",
       "updateTo": "עדכן לגרסה v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "יומנים"
+        "logs": "יומנים",
+        "test": "בדיקה"
       },
       "backToRouters": "חזרה לנתבים",
       "backToRoutersTitle": "חזרה לנתבים",
@@ -1344,8 +1346,8 @@
         "traceContent": "תוכן עקבה",
         "traceContentHint": "עקבות תמיד רושמות מטא-דאטה (מודלים, ניקודים, טוקנים, עלות, זמן תגובה). הפעל זאת כדי לרשום גם את הפרומפטים שנשלחו והתשובות שהתקבלו. הם נשמרים עם רשומת השימוש וגלויים לכל מי שיכול לקרוא דוחות.",
         "capturePromptsAndAnswers": "לכוד פרומפטים ותשובות",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "ערוצי התראות",
+        "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
         "createRouter": "צור נתב",
         "createOrchestrator": "צור אורקסטרטור",
@@ -1428,7 +1430,7 @@
       "saving": "שומר...",
       "saved": "נשמר",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "הרצת Pipeline: {{name}}",
         "title": "תצוגה מקדימה של חיסכון טוקנים",
         "description": "הפעל את הצנרת הנוכחית (הלא שמורה) על פרומפט לראות מה כל שלב מסיר ומה הוא עולה. בחר אחת מהשיחות לדוגמה, או הקלד פרומפט משלך.",
         "promptLabel": "פרומפט",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "יומן עקבה תור #{{turn}} · {{count}} אירועים"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "שינוי לא שמור: נתב זה ישתמש בהגדרות מותאמות אישית משלו. לא ייושם דבר עד שתשמור.",
+      "pendingProfile": "שינוי לא שמור: נתב זה ישתמש בפרופיל \"{{label}}\". לא ייושם דבר עד שתשמור.",
+      "discard": "בטל שינוי",
+      "startFromAria": "התחל הגדרות מותאמות מפרופיל",
+      "startFromPlaceholder": "התחל מפרופיל…",
+      "startFromButton": "העתק להתאמה אישית",
+      "replaceConfirm": "פעולה זו תח替 את ההגדרות המותאמות הנוכחיות בעורך בהעתק של הפרופיל. ההגדרות המאוחסנות משתנות רק כאשר תשמור.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "כתיבת מטמון $/1M",
         "optional": "(אופצ.)",
         "contextWindow": "חלון הקשר",
-        "contextWindowHint": "(טוקנים, אופציונלי)"
+        "contextWindowHint": "(טוקנים, אופציונלי)",
+        "timeout": "פסק זמן",
+        "timeoutHint": "(ms, אופציונלי — ברירת מחדל 60000)"
       },
       "tiers": {
         "title": "מתקדם — שכבות תמחור",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "מודלים",
       "subtitle": "ספקי LLM הרשומים ב-Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",
         "health": "תקינות"
@@ -2299,7 +2303,7 @@
       "page": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "(סה״כ {{count}})"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "אין לך הרשאה לצפות ביומן הביקורת."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "יצירת התפקיד נכשלה",
       "deleteFailed": "מחיקת התפקיד נכשלה"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "אין לך הרשאה לצפות בתפקידים."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "הגדרת שיחה",
+    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה.",
+    "fromProfileHint": "מציג את ההגדרות של פרופיל הראוטינג שהוקצה. ערוך אותן בדף הפרופיל.",
+    "enable": "אפשר הגדרת שיחה",
+    "disabled": "הגדרת השיחה כבויה. הבקשות מועברות עם הפרמטרים שהלקוח שלח.",
+    "fromProfile": "מהפרופיל",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "אם הלקוח כבר מגדיר זאת",
+    "keep": "שמור על הערך של הלקוח",
+    "override": "בטל והחלף בערך של ה-Router",
+    "mediumFromTokens": "בינוני מ-(טוקנים קלט)",
+    "highFromTokens": "גבוה מ-(טוקנים קלט)",
+    "thresholdsHint": "טוקני הקלט המשוערים מתחת לסף הבינוני הם מורכבות נמוכה; מהסף הגבוה הם מורכבות גבוהה. השאר ריק לברירות המחדל (2000 ו-16000).",
+    "hardCapWarning": "מספר מקסימלי של טוקנים לפלט הוא הגבלה מחמירה: תגובות ארוכות מההגבלה ייחתכו (finish_reason `length` / stop_reason `max_tokens`). ב-Anthropic זה גם מגביל חשיבה.",
+    "invalidMax": "מספר טוקנים מקסימלי לפלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
+    "invalidThresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "מספר טוקנים מקסימלי לפלט",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "הערך של הלקוח נשמר",
+      "unsupported": "המודל לא תומך בכך",
+      "invalid": "ערך לא חוקי"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "הגדרת שיחה",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "טוקני קלט (משוער)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "ללא הגדרות",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "פרטיות",
+    "disclaimer": "זכאות היא בחירה במטא-דאטה שמוצהר כאן. זה לא אישור חוקי, ו-Routerly לא מאמת זאת מול הספק.",
+    "property": {
+      "retention": "שמירה",
+      "training": "אימון",
+      "region": "אזור"
+    },
+    "value": {
+      "unknown": "לא ידוע",
+      "retention": {
+        "zero": "אפס שמירה",
+        "retained": "נשמר"
+      },
+      "training": {
+        "excluded": "מוצהר מחוץ לאימון",
+        "used": "עשוי לשמש לאימון"
+      }
+    },
+    "source": {
+      "verified": "מאומת",
+      "operator": "מפעיל"
+    },
+    "field": {
+      "value": "ערך",
+      "source": "מקור",
+      "verifiedAt": "אומת בתאריך",
+      "expiresAt": "פג תוקף בתאריך",
+      "reference": "הפניה",
+      "regionPlaceholder": "למשל eu, us, eu-west-1",
+      "referencePlaceholder": "URL או הערה (לעולם לא סוד)",
+      "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות"
+    },
+    "metadata": {
+      "hint": "מה שספק מתחייב אליו עבור חיבור זה. מאפיין לא מוגדר הוא לא ידוע ולעולם לא מקיים דרישה.",
+      "inherited": "יורש מהחיבור: {{value}}",
+      "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
+      "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה."
+    },
+    "errors": {
+      "invalid": "תקן את שגיאות המטא-נתונים לפני השמירה.",
+      "verifiedAtRequired": "נדרש תאריך אימות",
+      "verifiedAtInvalid": "תאריך לא חוקי",
+      "expiresAtInvalid": "תאריך לא חוקי",
+      "region": "השתמש ב-2-32 תווים: אותיות קטנות, ספרות ומקפים",
+      "referenceTooLong": "עד 500 תווים",
+      "regionInvalid": "קוד אזור שגוי: אותיות קטנות, ספרות ומקפים, 2-32 תווים",
+      "loadFailed": "אי אפשר לטעון את אבחון הפרטיות."
+    },
+    "requirements": {
+      "title": "דרישות פרטיות",
+      "hint": "יעדים שאינם עומדים בכל דרישה יוצאו מהניתוב ומהקריאות הפנימיות. מטא-נתונים לא ידועים, שפג תוקפם או לא מאומתים לעולם לא מקיימים.",
+      "zeroRetention": "אפס שמירה",
+      "zeroRetentionHint": "הספק לא יאחסן פרומפטים או תוצאות.",
+      "noTraining": "אין שימוש לאימון",
+      "noTrainingHint": "הספק לא ישתמש בפרומפטים או תוצאות לאימון.",
+      "regions": "אזורים מותרים",
+      "regionsHint": "התאמה מדויקת לקוד האזור המוצהר (eu-west-1 אינו eu). הקש Enter להוספה.",
+      "regionsPlaceholder": "הוסף קוד אזור",
+      "addRegion": "הוסף",
+      "removeRegion": "הסר {{region}}",
+      "verifiedOnly": "רק טענות מאומתות",
+      "verifiedOnlyHint": "טענות שמוצהרות על ידי מפעיל אינן מספקות.",
+      "none": "אין דרישות: כל יעד מתאים.",
+      "fromProfile": "מהפרופיל",
+      "fromProfileHint": "הפרופיל המקושר \"{{label}}\" מוסיף דרישות אלה. הן מתמזגות עם דרישות ה-Router עצמו: מתקבלת השילוב המחמיר ביותר.",
+      "mergeNote": "דרישות ה-Router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר."
+    },
+    "eligibility": {
+      "title": "התאמת יעד",
+      "inactive": "אין דרישות פרטיות פעילות, לכן כל יעד מתאים.",
+      "effective": "דרישות בפועל",
+      "destination": "יעד",
+      "roleCol": "תפקיד",
+      "status": "מצב",
+      "reasons": "סיבות",
+      "claims": "טענות מוגדרות",
+      "eligible": "מתאים",
+      "excluded": "מופלץ",
+      "unknownClaim": "לא ידוע",
+      "expired": "פג תוקף",
+      "expires": "עד {{date}}",
+      "empty": "ל-Router זה אין יעדים.",
+      "loading": "טוען התאמה...",
+      "role": {
+        "candidate": "מועמד",
+        "routing-llm": "הפניית LLM",
+        "guardrail": "מיגון",
+        "semantic-intent": "כוונה סמנטית"
+      },
+      "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים."
+    },
+    "reason": {
+      "retention_unknown": "שמירה לא ידועה",
+      "retention_expired": "טענת שמירה פגה תוקף",
+      "retention_unverified": "שמירה מוכרזת רק על ידי המפעיל",
+      "retention_mismatch": "שמירה אינה אפס",
+      "training_unknown": "אימון לא ידוע",
+      "training_expired": "טענת אימון פגה תוקף",
+      "training_unverified": "אימון מוכרז רק על ידי המפעיל",
+      "training_mismatch": "עלול לשמש לאימון",
+      "region_unknown": "אזור לא ידוע",
+      "region_expired": "טענת אזור פגה תוקף",
+      "region_unverified": "אזור מוכרז רק על ידי המפעיל",
+      "region_mismatch": "האזור אינו מורשה",
+      "passthrough_unverifiable": "لا ניתן לאמת העברה ב-Passthrough"
+    },
+    "trace": {
+      "routerTitle": "מסנן פרטיות",
+      "checkedTitle": "בדיקת פרטיות",
+      "blockedTitle": "חסימה פרטיות",
+      "required": "נדרש",
+      "eligible": "זכאי",
+      "excluded": "מנותק",
+      "none": "אין",
+      "call": "שיחה"
     }
   }
 }

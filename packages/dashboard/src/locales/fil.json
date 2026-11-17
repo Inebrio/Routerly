@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Ang ilang data ay pansamantalang hindi available. Naabisuhan na ang isang administrador.",
       "dismiss": "Isara",
       "updateAvailable": "Available na ang Routerly v{{latest}}. Ikaw ay sa v{{current}}.",
       "updateLink": "I-update sa Mga Setting",
@@ -141,7 +141,7 @@
       "input": "Input",
       "output": "Output",
       "actual": "Aktwal",
-      "clientCalls": "{{count}} client call",
+      "clientCalls": "{{count}} tawag ng kliyente",
       "clientCalls_other": "{{count}} na client call",
       "comparedAgainst": ", inihambing laban sa pagpapadala nito sa bawat isa sa",
       "comparedAgainst_other": ", inihambing laban sa pagpapadala ng lahat sa bawat isa sa",
@@ -171,6 +171,7 @@
       "title": "Mga Patakaran sa Routing",
       "subtitle": "Ang mga patakaran ay tumutukoy kung paano nairuruta ang mga request. Isinasagawa ang mga ito sa pagkasunod-sunod mula sa taas hanggang ibaba.",
       "removePolicy": "Alisin ang patakaran",
+      "disabledBadge": "Hindi aktibo",
       "removeIntent": "Alisin ang intent",
       "removeExample": "Alisin ang halimbawa",
       "routingModels": "Mga Routing Model",
@@ -184,7 +185,7 @@
       "ambiguityMargin": "Margin ng kalabuan",
       "maxCallsPerWindow": "Max na tawag kada window",
       "addFallbackModel": "Magdagdag ng Fallback Model",
-      "autoRoutingLabel": "Auto Routing",
+      "autoRoutingLabel": "Awtomatikong Pag-ruta",
       "autoRoutingHint": "Kung pinagana, ipinamamahagi ang trapiko nang walang custom na prompt. Kung hindi pinagana, maaari kang sumulat ng partikular na prompt na nagtuturo sa AI kung kailan pipiliin ang bawat target model.",
       "additionalPromptInfoLabel": "Karagdagang Impormasyon sa Prompt",
       "additionalPromptInfoPlaceholder": "Karagdagang tagubilin na isasama sa routing prompt...",
@@ -226,7 +227,7 @@
       "target": "Target",
       "embeddingModel": "Embedding model",
       "judgeModel": "Judge model",
-      "contentGuardrails": "Content Guardrails",
+      "contentGuardrails": "Mga Patnubay sa Nilalaman",
       "piiPolicies": "Mga PII Policy",
       "addSecurityPolicyPlaceholder": "Magdagdag ng security policy...",
       "removePolicyTooltip": "Alisin ang patakaran",
@@ -258,7 +259,7 @@
       "streamingDisabledWarningBody": "Isa o higit pang rule ang nakakonfigure upang hadlangan ang mga response (target: response o pareho). Dahil kailangang suriin nang buo ang buong response bago gumawa ng desisyon sa pagharang, hinahawakan ng Routerly ang response sa kabuuan bago ito ibalik sa client. Hindi available ang streaming habang aktibo ang isang rule na humaharang sa response; makakatanggap ang mga client ng kumpletong response nang sabay-sabay sa halip na paunti-unti."
     },
     "connectionFields": {
-      "azureResourceName": "Azure Resource Name",
+      "azureResourceName": "Pangalan ng Azure Resource",
       "azureResourceNamePlaceholder": "myresource",
       "azureResourceNameHint": "Ang pangalan ng Azure OpenAI resource (mula sa Azure portal).",
       "deploymentId": "Deployment ID",
@@ -267,7 +268,7 @@
       "azureApiVersionLabel": "API Version",
       "azureApiVersionDefaultHint": "(default: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "AWS Region",
+      "awsRegion": "Rehiyon ng AWS",
       "awsRegionPlaceholder": "us-east-1",
       "awsAccessKeyId": "AWS Access Key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
@@ -282,9 +283,9 @@
       "gcpLocationLabel": "Lokasyon",
       "gcpLocationDefaultHint": "(default: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Service Account Key",
+      "gcpServiceAccountKeyLabel": "Sususi ng Service Account",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "Endpoint URL",
+      "endpointUrl": "URL ng Endpoint",
       "optional": "(opsyonal)",
       "webProvider": {
         "unofficialWarningTitle": "Hindi opisyal na provider — gamitin sa iyong sariling panganib.",
@@ -351,12 +352,12 @@
       },
       "policyType": {
         "llm": "AI Routing",
-        "rateLimit": "Rate Limit",
+        "rateLimit": "Limitasyon ng Rate",
         "budgetRemaining": "Natitirang Budget",
-        "semanticIntent": "Semantic Intent",
+        "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model"
       },
-      "rawDetails": "raw details",
+      "rawDetails": "mga raw na detalye",
       "technicalDetails": "detalye sa teknolohiya",
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -376,16 +377,16 @@
       "cacheMiss": "CACHE MISS",
       "details": "detalye",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
-      "finalRanking": "FINAL RANKING",
+      "finalRanking": "PANGHULING RANKING",
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
       "weight": "timbang {{value}}",
       "allScores": "lahat ng score",
       "noPolicyData": "Walang policy data (maaaring sira ang record o mula sa lumang bersyon)",
-      "requestGuardrailBlocked": "REQUEST GUARDRAIL BLOCKED",
-      "requestGuardrailTriggered": "REQUEST GUARDRAIL TRIGGERED",
-      "responseGuardrailBlocked": "RESPONSE GUARDRAIL BLOCKED",
-      "responseGuardrailTriggered": "RESPONSE GUARDRAIL TRIGGERED",
+      "requestGuardrailBlocked": "NAHARANGAN ANG REQUEST GUARDRAIL",
+      "requestGuardrailTriggered": "NAKIPAG-TRIGGER ANG REQUEST GUARDRAIL",
+      "responseGuardrailBlocked": "NAHARANGAN ANG RESPONSE GUARDRAIL",
+      "responseGuardrailTriggered": "NAKIPAG-TRIGGER ANG RESPONSE GUARDRAIL",
       "rule": "Rule",
       "action": "Aksyon",
       "guardrailsEvaluated": "MGA GUARDRAIL NA NASURI ({{target}})",
@@ -394,11 +395,11 @@
       "promptInjection": "Prompt injection",
       "injects": "itutok",
       "judgeResponse": "Tugon ng judge",
-      "piiScrubbed": "PII SCRUBBED",
-      "piiScanned": "PII SCANNED ({{target}})",
+      "piiScrubbed": "PII NAALIS",
+      "piiScanned": "PII NASURI ({{target}})",
       "policies": "mga patakaran",
       "entityTypes": "mga uri ng entity",
-      "customPatterns": "custom patterns",
+      "customPatterns": "custom na mga pattern",
       "scanned": "na-scan",
       "redacted": "binura",
       "took": "tumagal",
@@ -415,24 +416,24 @@
       "reason": "dahilan",
       "budgetBlocked": "BUDGET BLOCKED",
       "budgetOk": "BUDGET OK",
-      "egressSent": "EGRESS SENT",
+      "egressSent": "EGRESS Ipinadala",
       "status": "status",
       "encoding": "encoding",
       "frames": "mga frame",
       "bytes": "bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
+      "policiesFailed": "Nabigo ang mga patakaran at hindi isinama sa ranggo",
+      "rankingAlgorithm": "Algorithm ng pagraranggo",
       "orchestratorRecap": "ORCHESTRATOR RANKING"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Algorithm ng pagraranggo",
+      "hint": "Paano isinasalin ang mga resulta ng patakaran sa pagkakasunod-sunod ng pagsubok sa mga modelo.",
+      "fromProfile": "mula sa profile",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Tinimbang na mean ng mga score ng patakaran, pinakamataas na score muna.",
+          "orchestratorDescription": "Tinimbang na mean ng mga kalidad na score ng patakaran ang nag-uutos sa mga kandidato ng Router."
         }
       }
     }
@@ -524,7 +525,7 @@
         }
       },
       "tfa": {
-        "heading": "Two-Factor Authentication",
+        "heading": "Dalawang-Hakbang na Pagpapatotoo",
         "notEnabled": "Hindi pinagana ang 2FA. Protektahan ang iyong account gamit ang time-based one-time password.",
         "enableButton": "Paganahin ang Two-Factor Authentication",
         "scanInstructions": "I-scan ang QR code na ito gamit ang iyong authenticator app (Google Authenticator, Authy, atbp.), pagkatapos ilagay ang 6-digit code upang kumpirmahin.",
@@ -536,7 +537,7 @@
           "step3": "Ilagay ang secret na nasa ibaba"
         },
         "mobileLink": "Pindutin dito sa mobile upang buksan ang authenticator",
-        "manualEntryLabel": "Manual entry secret:",
+        "manualEntryLabel": "Manwal na lihim na entry:",
         "saveBackupCodes": "I-save ang mga backup code na ito. Ang bawat isa ay maaaring gamitin nang isang beses kung mawala ang access mo sa iyong authenticator.",
         "copyBackupCodes": "Kopyahin ang mga backup code",
         "confirmCodeLabel": "Ilagay ang code mula sa iyong app upang i-activate",
@@ -669,7 +670,7 @@
         "heading": "Mga Runtime Setting",
         "logLevel": "Antas ng Log",
         "logLevelHint": "Kontrolado ang detalye ng mga log ng service.",
-        "publicUrl": "Public URL",
+        "publicUrl": "Pampublikong URL",
         "publicUrlHint": "Base URL kung saan naaabot ang service mula sa mga panlabas na client (hal. <code>http://192.168.1.10:3000</code>). Ginagamit sa seksyong <strong>Paano magkonekta</strong> ng bawat router. Kapaki-pakinabang kung ang dashboard ay tumatakbo sa ibang makina o port kaysa sa service.",
         "usageRetention": "Paggamit ng Retention",
         "noLimit": "Walang limitasyon",
@@ -683,7 +684,7 @@
         "defaultLanguageHint": "Wika ng dashboard para sa mga gumagamit na hindi pa nakapili ng kanilang sariling wika. Hindi hindi-lamang ang personal na pagpili ng user."
       },
       "telemetry": {
-        "heading": "Anonymous Metrics",
+        "heading": "Hindi Kilalang Metrics",
         "neverAutomatic": "Hindi kailanman awtomatikong nagpapadala ng data ang Routerly.",
         "noChoice": "Wala ka pang napiling opsyon.",
         "enabledStatus": "Pinagana ang anonymous install metrics.",
@@ -695,17 +696,17 @@
         "enable": "Paganahin",
         "disable": "I-disable"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Wala kang pahintulot upang tingnan ang mga setting."
     },
     "notifications": {
       "providers": {
         "dashboard": {
-          "label": "Dashboard (in-app inbox)",
+          "label": "Dashboard (sa app inbox)",
           "description": "Ipinapadala ang mga kaganapan sa in-app inbox"
         },
         "smtp": {
           "label": "SMTP",
-          "description": "Custom mail server"
+          "description": "Custom na mail server"
         },
         "ses": {
           "label": "Amazon SES",
@@ -717,7 +718,7 @@
         },
         "azure": {
           "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "description": "Mga Serbisyo ng Azure Communication"
         },
         "google": {
           "label": "Google / Gmail",
@@ -760,10 +761,10 @@
         "budgetThresholdReached": "Budget – Naabot ang Threshold",
         "budgetExceeded": "Budget – Nalampasan",
         "budgetReset": "Budget – Na-reset",
-        "systemStartup": "System – Startup",
-        "systemShutdown": "System – Shutdown",
+        "systemStartup": "Sistema – Pagsisimula",
+        "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang Update",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga Pahintulot ng File"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} user",
         "userCount_other": "{{count}} user",
         "everyone": "Lahat",
-        "noEvents": "No events (silent)"
+        "noEvents": "Walang mga kaganapan (tahimik)"
       },
       "errors": {
         "loadFailed": "Nabigong i-load"
@@ -828,7 +829,7 @@
           "tls": "TLS/SSL",
           "username": "Username",
           "password": "Password",
-          "awsRegion": "AWS Region",
+          "awsRegion": "Rehiyon ng AWS",
           "accessKeyId": "Access Key ID",
           "secretAccessKey": "Secret Access Key",
           "apiKey": "API Key",
@@ -852,9 +853,9 @@
         },
         "optional": "(opsyonal)",
         "keepCurrentPlaceholder": "Iwanang blangko upang panatilihin ang kasalukuyan",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Alisin ang sikreto",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Mabubura kapag nase-save",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Cooldown",
           "cooldownSuffix": "segundo (0 = walang cooldown)",
           "cooldownHint": "Minimum na agwat bago makapag-fire ulit ang channel na ito para sa parehong kaganapan.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Walang napiling mga kaganapan: hindi tatanggap ng anuman ang channel na ito (iwanang walang laman para i-disable).",
+          "eventsHintExternal": "Walang napiling mga kaganapan: mananatiling tahimik ang channel na ito. Piliin ang mga kaganapan na dapat nitong tanggapin."
         },
         "recipients": {
           "heading": "Mga Tatanggap / Target",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Maghanap ng mga channel…",
         "noResults": "Walang resulta",
         "emptyTitle": "Walang nakakonfigureng notification channel pa.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Wala kang pahintulot upang makita ang mga notification channel.",
         "noMatch": "Walang channel na tumutugma sa aktibong filter.",
         "nameInlinePlaceholder": "Label (opsyonal)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "Sine-save…",
       "save": "I-save",
       "addButton": "Magdagdag ng Integration",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Huling nasuri"
       },
       "noCheckPerformed": "Walang update check na isinagawa pa.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Hindi pinagana ang tsek ng update sa instance na ito.",
+      "updateCheckFailed": "Nabigong i-check ang update: {{error}}",
       "checkForUpdates": "Suriin ang mga update",
       "checking": "Sinusuri…",
       "updateTo": "I-update sa v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Mga Log"
+        "logs": "Mga Log",
+        "test": "Subukan"
       },
       "backToRouters": "Bumalik sa Mga Router",
       "backToRoutersTitle": "Bumalik sa mga router",
@@ -1341,11 +1343,11 @@
         "advancedSettings": "Mga advanced na setting",
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
-        "traceContent": "Trace content",
+        "traceContent": "Nilalaman ng trace",
         "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita ng sinumang makakabasa ng mga report.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Mga notification channel",
+        "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga Pagbabago",
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
@@ -1437,7 +1439,7 @@
         "fixturesHint": "Mga sample conversation na kasama sa Routerly. Hindi nagtatala ang Routerly ng tunay na mga prompt.",
         "modelLabel": "Model",
         "modelAriaLabel": "Model na ipapreview",
-        "modelWithContext": "{{id}} ({{k}}k context)",
+        "modelWithContext": "{{id}} ({{k}}k na konteksto)",
         "noModelOption": "Walang model",
         "modelHint": "Ang mga hakbang na nagbabawas upang umagap sa context window ay kailangang malaman kung aling window. Kung walang model, nilalaktawan ang mga ito, tulad lamang ng gagawin sa isang request na nagbabanggit ng model na walang alam ang Routerly ng window.",
         "sampleAriaLabel": "Sample prompt",
@@ -1684,7 +1686,7 @@
         "unknown": "Nagkaroon ng hindi kilalang error",
         "onlyImages": "Suportado lamang ang mga attachment na larawan para sa vision models sa kasalukuyan."
       },
-      "title": "Test Chat",
+      "title": "Subukan ang Chat",
       "subtitle": "Magpadala ng mga test query sa pamamagitan ng routing gateway.",
       "routerToken": "Router Token:",
       "hideToken": "Itago ang Token",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Turn #{{turn}} trace log · {{count}} kaganapan"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Hindi na-save na pagbabago: gagamit ang router na ito ng sariling custom na mga setting. Walang mailalapat hangga't hindi mo sine-save.",
+      "pendingProfile": "Hindi na-save na pagbabago: gagamit ang router na ito ng profile na “{{label}}”. Walang mailalapat hangga't hindi mo sine-save.",
+      "discard": "Itapon ang pagbabago",
+      "startFromAria": "Simulan ang custom na mga setting mula sa isang profile",
+      "startFromPlaceholder": "Magsimula mula sa isang profile…",
+      "startFromButton": "Kopyahin sa custom",
+      "replaceConfirm": "Papalitan nito ang custom na mga setting na kasalukuyang nasa editor ng isang kopya ng profile. Nagbabago ang naka-store na mga setting lamang kapag nag-save ka.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1897,10 +1899,10 @@
         "upstreamProviderDescPre": "Ginagamit bilang prefix para sa Routerly ID (hal.",
         "upstreamProviderDescPost": ").",
         "model": "Model",
-        "upstreamModelHint": "(upstream model ID)",
+        "upstreamModelHint": "(ID ng upstream na modelo)",
         "upstreamModelPlaceholder": "hal. deepseek-r1, mistral-large-latest",
         "upstreamModelDesc": "Ang model identifier na ipinapadala sa upstream API endpoint.",
-        "modelPreset": "Model Preset",
+        "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
         "customModelPlaceholder": "hal. my-fine-tuned-model"
       },
@@ -1917,7 +1919,7 @@
       "capabilities": {
         "title": "Mga Kapasidad",
         "description": "Tukuyin ang uri at mga kapasidad ng model na ito.",
-        "embeddingModel": "Embedding model",
+        "embeddingModel": "Modelong embedding",
         "embeddingModelHint": "Ang model na ito ay gumagawa ng vector embeddings (hindi chat completions)"
       },
       "pricing": {
@@ -1928,8 +1930,10 @@
         "cachePerMillion": "Cache read $/1M",
         "cacheWritePerMillion": "Cache write $/1M",
         "optional": "(opsyonal)",
-        "contextWindow": "Context Window",
-        "contextWindowHint": "(tokens, opsyonal)"
+        "contextWindow": "Bintana ng Konteksto",
+        "contextWindowHint": "(tokens, opsyonal)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, opsyonal — default 60000)"
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",
@@ -1937,7 +1941,7 @@
         "removeTier": "Alisin ang tier",
         "above": "Sa itaas ng",
         "metric": "Metric",
-        "metricContextTokens": "Context tokens",
+        "metricContextTokens": "Mga token ng konteksto",
         "overridePricing": "I-override ang presyo",
         "addTier": "Magdagdag ng pricing tier"
       },
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Mga Model",
       "subtitle": "Mga LLM provider na naka-rehistro sa Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Wala kang pahintulot na tingnan ang mga modelo.",
       "tabs": {
         "models": "Mga Model",
         "health": "Health"
@@ -1989,7 +1993,7 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
-        "context": "Context Size"
+        "context": "Sukat ng Konteksto"
       },
       "actions": {
         "test": "Test",
@@ -2001,7 +2005,7 @@
         "previous": "← Nauna",
         "next": "Susunod →",
         "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "total": "({{count}} model)",
+        "total": "({{count}} modelo)",
         "total_other": "({{count}} na model)"
       },
       "health": {
@@ -2021,7 +2025,7 @@
           "provider": "Provider",
           "status": "Status",
           "circuit": "Circuit",
-          "errorRate": "Error rate (5m)",
+          "errorRate": "Rate ng error (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Mga Request (1h)",
           "lastSuccess": "Huling tagumpay",
@@ -2085,7 +2089,7 @@
       "backToExperiments": "Bumalik sa mga eksperimento",
       "newExperiment": "Bagong Eksperimento",
       "loading": "Nag-lo-load...",
-      "experimentId": "Experiment ID:",
+      "experimentId": "ID ng Eksperimento:",
       "disabledTabTitle": "I-save muna ang eksperimento upang mabuksan ang tab na ito",
       "errors": {
         "notFound": "Hindi natagpuan ang eksperimento"
@@ -2166,13 +2170,13 @@
         "calls": "Mga Tawag",
         "share": "Bahagi",
         "errors": "Mga Error",
-        "tokens": "Tokens in / out",
+        "tokens": "Mga token papasok / palabas",
         "cost": "Gastos",
         "costPerCall": "Gastos / tawag",
-        "avgLatency": "Avg latency",
+        "avgLatency": "Karaniwang latency",
         "p95": "p95",
         "ttft": "TTFT",
-        "judgeScore": "Judge score"
+        "judgeScore": "Iskor ng judge"
       }
     },
     "token": {
@@ -2212,7 +2216,7 @@
     "stats": {
       "totalCalls": "Kabuuang Tawag",
       "callsBreakdown": "{{routing}} routing · {{completion}} completion",
-      "successRate": "Success Rate",
+      "successRate": "Rate ng Tagumpay",
       "ofAllRequests": "sa lahat ng request",
       "errors": "Mga Error",
       "failedRequests": "nabigong request",
@@ -2299,7 +2303,7 @@
       "page": "Pahina {{page}} ng {{totalPages}}",
       "total": "({{count}} kabuuan)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Wala kang pahintulot na tingnan ang audit log."
   },
   "usage": {
     "page": {
@@ -2376,9 +2380,9 @@
         "provider": "Provider",
         "calls": "Mga Tawag",
         "errors": "Mga Error",
-        "successRate": "Success rate",
-        "avgLatency": "Avg latency",
-        "p95Latency": "P95 latency",
+        "successRate": "Rate ng tagumpay",
+        "avgLatency": "Karaniwang pagkaantala",
+        "p95Latency": "P95 pagkaantala",
         "inputTokens": "Input tokens",
         "outputTokens": "Output tokens",
         "costPer1k": "Gastos / 1K",
@@ -2523,7 +2527,7 @@
       "show": "Ipakita ang debug",
       "empty": "Walang debug data pa.",
       "emptyHint": "Magpadala ng mensahe upang makita ang mga detalye ng routing.",
-      "turnTraceLog": "Turn #{{turn}} trace log",
+      "turnTraceLog": "Trace log ng Turn #{{turn}}",
       "resize": "Baguhin ang laki ng debug panel"
     },
     "compare": {
@@ -2663,32 +2667,32 @@
       "cancel": "Kanselahin"
     },
     "permissions": {
-      "routerRead": "Routers – Read",
-      "routerWrite": "Routers – Write",
-      "modelRead": "Models – Read",
-      "modelWrite": "Models – Write",
-      "userRead": "Users – Read",
-      "userWrite": "Users – Write",
-      "reportRead": "Reports – Read",
-      "settingsRead": "Settings – Read",
-      "settingsWrite": "Settings – Write",
-      "notificationWrite": "Notifications – Write",
-      "tokenRead": "Tokens – Read",
-      "tokenWrite": "Tokens – Write",
-      "roleWrite": "Roles – Write",
-      "auditRead": "Audit Log – Read",
-      "modulesRead": "Modules – Read",
-      "modulesManage": "Modules – Manage",
-      "connectionsRead": "Connections – Read",
-      "connectionsManage": "Connections – Manage",
-      "resilienceRead": "Resilience – Read",
-      "resilienceManage": "Resilience – Manage",
-      "profilesRead": "Routing Profiles – Read",
-      "profilesManage": "Routing Profiles – Manage",
-      "optimizersRead": "Optimizers – Read",
-      "optimizersManage": "Optimizers – Manage",
-      "experimentsRead": "Experiments – Read",
-      "experimentsManage": "Experiments – Manage"
+      "routerRead": "Routers – Basahin",
+      "routerWrite": "Routers – Isulat",
+      "modelRead": "Models – Basahin",
+      "modelWrite": "Models – Isulat",
+      "userRead": "Users – Basahin",
+      "userWrite": "Users – Isulat",
+      "reportRead": "Mga ulat – Basahin",
+      "settingsRead": "Mga setting – Basahin",
+      "settingsWrite": "Mga setting – Isulat",
+      "notificationWrite": "Mga notification – Isulat",
+      "tokenRead": "Tokens – Basahin",
+      "tokenWrite": "Tokens – Isulat",
+      "roleWrite": "Mga Role – Isulat",
+      "auditRead": "Audit Log – Basahin",
+      "modulesRead": "Mga Module – Basahin",
+      "modulesManage": "Mga Module – Pamahalaan",
+      "connectionsRead": "Mga Koneksyon – Basahin",
+      "connectionsManage": "Mga Koneksyon – Pamahalaan",
+      "resilienceRead": "Resilience – Basahin",
+      "resilienceManage": "Resilience – Pamahalaan",
+      "profilesRead": "Routing Profiles – Basahin",
+      "profilesManage": "Routing Profiles – Pamahalaan",
+      "optimizersRead": "Mga Optimizer – Basahin",
+      "optimizersManage": "Mga Optimizer – Pamahalaan",
+      "experimentsRead": "Mga Eksperimento – Basahin",
+      "experimentsManage": "Mga Eksperimento – Pamahalaan"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga role",
@@ -2696,7 +2700,7 @@
       "createFailed": "Nabigong gumawa ng role",
       "deleteFailed": "Nabigong burahin ang role"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Wala kang pahintulot na makita ang mga tungkulin."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Kahulugan ng tawag",
+    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
+    "fromProfileHint": "Ipinapakita ang kahulugan ng naka-assign na routing profile. I-edit ito sa pahina ng profile.",
+    "enable": "Payagan ang kahulugan ng tawag",
+    "disabled": "Naka-off ang kahulugan ng tawag. Ang mga kahilingan ay ipinapasa na may mga parameter na ipinadala ng client.",
+    "fromProfile": "Mula sa profile",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Kung ito ay naitakda na ng client",
+    "keep": "Panatilihin ang halaga ng client",
+    "override": "Palitan gamit ang halaga ng router",
+    "mediumFromTokens": "Katamtaman mula sa (input tokens)",
+    "highFromTokens": "Mataas mula sa (input tokens)",
+    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay mababang kumplikado; mula sa high threshold ay mataas. Iwanang blangko para sa default (2000 at 16000).",
+    "hardCapWarning": "Ang Max output tokens ay isang hard cap: ang mga sagot na mas mahaba sa cap ay pinuputol (finish_reason `length` / stop_reason `max_tokens`). Sa Anthropic, pinuputol din nito ang pag-iisip.",
+    "invalidMax": "Ang Max output tokens ay dapat isang integer sa pagitan ng {{min}} at {{max}}.",
+    "invalidThresholds": "Ang medium threshold ay dapat mas mababa kaysa sa high threshold.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2858,26 +2862,144 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "pinanatili ang halaga ng client",
+      "unsupported": "hindi sinusuportahan ng modelo",
+      "invalid": "di-wastong halaga"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "KAHLINGAN NG TAWAG",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Input tokens (tantiyado)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "walang mga setting",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Pribado",
+    "disclaimer": "Ang pagiging karapat-dapat ay isang seleksyon sa metadata na idineklara dito. Hindi ito isang legal na sertipikasyon, at hindi ito sinusuri ng Routerly laban sa provider.",
+    "property": {
+      "retention": "Pag-iingat",
+      "training": "Pagsasanay",
+      "region": "Rehiyon"
+    },
+    "value": {
+      "unknown": "Hindi alam",
+      "retention": {
+        "zero": "Walang pag-iingat",
+        "retained": "Napanatili"
+      },
+      "training": {
+        "excluded": "Hindi kasama sa pagsasanay",
+        "used": "Maaaring gamitin para sa pagsasanay"
+      }
+    },
+    "source": {
+      "verified": "Napatunayan",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Halaga",
+      "source": "Pinagmulan",
+      "verifiedAt": "Napatunayan noong",
+      "expiresAt": "Mag-e-expire noong",
+      "reference": "Sanggunian",
+      "regionPlaceholder": "hal. eu, us, eu-west-1",
+      "referencePlaceholder": "URL o tala (huwag kailanman sekreto)",
+      "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay"
+    },
+    "metadata": {
+      "hint": "Ang ipinangako ng provider para sa koneksyong ito. Ang hindi itinalagang katangian ay hindi kilala at hindi kailanman pumapasa sa pangangailangan.",
+      "inherited": "Namana mula sa koneksyon: {{value}}",
+      "inheritedNone": "Hindi ipinahayag sa koneksyon (hindi kilala)",
+      "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito."
+    },
+    "errors": {
+      "invalid": "Ayusin ang mga error sa privacy metadata bago mag-save.",
+      "verifiedAtRequired": "Kinakailangan ang petsa kung kailan napatunayan",
+      "verifiedAtInvalid": "Di-wastong petsa",
+      "expiresAtInvalid": "Di-wastong petsa",
+      "region": "Gumamit ng 2-32 na character: maliit na letra, numero, at gitling",
+      "referenceTooLong": "Hanggang 500 na character lamang",
+      "regionInvalid": "Di-wastong code ng rehiyon: maliit na letra, numero, at gitling, 2-32 na character",
+      "loadFailed": "Hindi ma-load ang privacy diagnostics."
+    },
+    "requirements": {
+      "title": "Mga pangangailangan sa privacy",
+      "hint": "Ang mga destinasyong hindi nakakatugon sa bawat pangangailangan ay hindi isasama sa routing at internal na mga tawag. Ang hindi kilala, lipas, o hindi napatunayang metadata ay hindi kailanman pumapasa.",
+      "zeroRetention": "Zero retention",
+      "zeroRetentionHint": "Hindi dapat i-retain ng provider ang mga prompt o output.",
+      "noTraining": "Walang paggamit sa pagsasanay",
+      "noTrainingHint": "Hindi dapat gamitin ng provider ang mga prompt o output para sa pagsasanay.",
+      "regions": "Pinapayagang mga rehiyon",
+      "regionsHint": "Eksaktong tugma sa ipinahayag na rehiyon code (ang eu-west-1 ay hindi katulad ng eu). Pindutin ang Enter para magdagdag.",
+      "regionsPlaceholder": "Magdagdag ng rehiyon code",
+      "addRegion": "Magdagdag",
+      "removeRegion": "Alisin ang {{region}}",
+      "verifiedOnly": "Mga napatunayang claim lamang",
+      "verifiedOnlyHint": "Hindi pumapasa ang claim na inihayag ng operator.",
+      "none": "Walang mga pangangailangan: lahat ng destinasyon ay karapat-dapat.",
+      "fromProfile": "Mula sa profile",
+      "fromProfileHint": "Idinadagdag ng naka-bind na profile na \"{{label}}\" ang mga pangangailangan na ito. Pinagsasama ito sa router mismo: ang pinakamahigpit na kumbinasyon ang umiiral.",
+      "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral."
+    },
+    "eligibility": {
+      "title": "Karapat-dapat na destinasyon",
+      "inactive": "Walang nakabukas na pangangailangan sa privacy, kaya't lahat ng destinasyon ay karapat-dapat.",
+      "effective": "Epektibong mga kinakailangan",
+      "destination": "Patutunguhan",
+      "roleCol": "Tungkulin",
+      "status": "Kalagayan",
+      "reasons": "Mga dahilan",
+      "claims": "Ipinahayag na mga pahayag",
+      "eligible": "Karapat-dapat",
+      "excluded": "Hindi kabilang",
+      "unknownClaim": "hindi alam",
+      "expired": "nag-expire",
+      "expires": "hanggang {{date}}",
+      "empty": "Walang patutunguhan ang router na ito.",
+      "loading": "Nilo-load ang pagiging karapat-dapat...",
+      "role": {
+        "candidate": "Kandidato",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Semantikong layunin"
+      },
+      "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat."
+    },
+    "reason": {
+      "retention_unknown": "Hindi alam ang pagpapanatili",
+      "retention_expired": "Nag-expire ang pahayag ng pagpapanatili",
+      "retention_unverified": "Pagpapanatili ay tanging ipinahayag ng operator",
+      "retention_mismatch": "Hindi zero ang pagpapanatili",
+      "training_unknown": "Hindi alam ang pagsasanay",
+      "training_expired": "Nag-expire ang pahayag ng pagsasanay",
+      "training_unverified": "Pagsasanay ay tanging ipinahayag ng operator",
+      "training_mismatch": "Maaaring gamitin para sa pagsasanay",
+      "region_unknown": "Hindi alam ang rehiyon",
+      "region_expired": "Nag-expire ang pahayag ng rehiyon",
+      "region_unverified": "Rehiyon ay tanging ipinahayag ng operator",
+      "region_mismatch": "Hindi pinapayagan ang rehiyon",
+      "passthrough_unverifiable": "Hindi mapapatunayan ang Passthrough"
+    },
+    "trace": {
+      "routerTitle": "Pang-sala sa privacy",
+      "checkedTitle": "Suri ng privacy",
+      "blockedTitle": "Na-block ng privacy",
+      "required": "Kinakailangan",
+      "eligible": "Karapat-dapat",
+      "excluded": "Hindi kabilang",
+      "none": "wala",
+      "call": "Tawag"
     }
   }
 }

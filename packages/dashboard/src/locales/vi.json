@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Một số dữ liệu tạm thời không khả dụng. Quản trị viên đã được thông báo.",
       "dismiss": "Bỏ qua",
       "updateAvailable": "Routerly v{{latest}} có sẵn. Bạn đang dùng v{{current}}.",
       "updateLink": "Cập nhật trong Cài đặt",
@@ -171,6 +171,7 @@
       "title": "Chính sách định tuyến",
       "subtitle": "Các chính sách xác định cách định tuyến yêu cầu. Chúng được thực hiện theo thứ tự từ trên xuống dưới.",
       "removePolicy": "Xóa chính sách",
+      "disabledBadge": "Đã tắt",
       "removeIntent": "Xóa ý định",
       "removeExample": "Xóa ví dụ",
       "routingModels": "Mô hình định tuyến",
@@ -277,7 +278,7 @@
       "awsSessionTokenLabel": "Token phiên",
       "awsSessionTokenOptionalHint": "(tùy chọn, cho thông tin đăng nhập tạm thời)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "ID Dự án GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Vị trí",
       "gcpLocationDefaultHint": "(mặc định: us-central1)",
@@ -420,19 +421,19 @@
       "encoding": "mã hóa",
       "frames": "khung",
       "bytes": "byte",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Chính sách không thành công và bị loại khỏi bảng xếp hạng",
+      "rankingAlgorithm": "Thuật toán xếp hạng",
+      "orchestratorRecap": "XẾP HẠNG ORCHESTRATOR"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Thuật toán xếp hạng",
+      "hint": "Cách kết quả chính sách được chuyển thành thứ tự thử nghiệm các mô hình.",
+      "fromProfile": "từ hồ sơ",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Trung bình trọng số của các điểm chính sách, điểm cao nhất trước.",
+          "orchestratorDescription": "Trung bình trọng số của điểm chất lượng chính sách để sắp xếp các router ứng viên."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Bật",
         "disable": "Tắt"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Bạn không có quyền xem cài đặt."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "Hệ thống - Khởi động",
         "systemShutdown": "Hệ thống - Tắt",
         "systemUpdateAvailable": "Hệ thống - Cập nhật có sẵn",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn"
       },
       "removeChannelTooltip": "Xóa kênh",
       "removeChannelConfirm": "Xóa kênh?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} người dùng",
         "userCount_other": "{{count}} người dùng",
         "everyone": "Mọi người",
-        "noEvents": "No events (silent)"
+        "noEvents": "Không có sự kiện (yên lặng)"
       },
       "errors": {
         "loadFailed": "Không thể tải"
@@ -852,9 +853,9 @@
         },
         "optional": "(tùy chọn)",
         "keepCurrentPlaceholder": "Để trống để giữ hiện tại",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Xóa bí mật",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Sẽ bị xóa khi lưu",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Thời gian hạ nhiệt",
           "cooldownSuffix": "giây (0 = không hạ nhiệt)",
           "cooldownHint": "Khoảng thời gian tối thiểu trước khi kênh này có thể kích hoạt lại cho cùng một sự kiện.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Không sự kiện được chọn: kênh này không nhận gì (để trống để tắt).",
+          "eventsHintExternal": "Không sự kiện được chọn: kênh này sẽ im lặng. Chọn các sự kiện mà nó nên nhận."
         },
         "recipients": {
           "heading": "Người nhận / Mục tiêu",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Tìm kiếm kênh…",
         "noResults": "Không có kết quả",
         "emptyTitle": "Chưa cấu hình kênh thông báo nào.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Bạn không có quyền xem các kênh thông báo.",
         "noMatch": "Không có kênh nào phù hợp với các bộ lọc hoạt động.",
         "nameInlinePlaceholder": "Nhãn (tùy chọn)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "Đang lưu…",
       "save": "Lưu",
       "addButton": "Thêm tích hợp",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Bạn không có quyền xem các tích hợp."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Lần kiểm tra cuối"
       },
       "noCheckPerformed": "Chưa thực hiện kiểm tra cập nhật.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Kiểm tra cập nhật đã bị tắt trên phiên bản này.",
+      "updateCheckFailed": "Kiểm tra cập nhật thất bại: {{error}}",
       "checkForUpdates": "Kiểm tra cập nhật",
       "checking": "Đang kiểm tra…",
       "updateTo": "Cập nhật thành v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Bảo mật",
         "token": "Token",
         "users": "Người dùng",
-        "logs": "Nhật ký"
+        "logs": "Nhật ký",
+        "test": "Kiểm tra"
       },
       "backToRouters": "Quay lại bộ định tuyến",
       "backToRoutersTitle": "Quay lại bộ định tuyến",
@@ -1239,7 +1241,7 @@
         "callCount": "1 cuộc gọi",
         "callCount_other": "{{count}} cuộc gọi",
         "latency": "Độ trễ",
-        "medianP95": "median · p95 {{value}}",
+        "medianP95": "trung vị · p95 {{value}}",
         "ttft": "Thời gian tới token đầu tiên",
         "notMeasured": "không được đo trên những cuộc gọi này",
         "reliability": "Độ tin cậy",
@@ -1344,8 +1346,8 @@
         "traceContent": "Vết nội dung",
         "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và hiển thị cho bất kỳ ai có thể đọc báo cáo.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Kênh thông báo",
+        "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
@@ -1428,7 +1430,7 @@
       "saving": "Đang lưu...",
       "saved": "Đã lưu",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Chạy pipeline: {{name}}",
         "title": "Xem trước tiết kiệm token",
         "description": "Chạy đường ống hiện tại (chưa lưu) qua một nhắc để xem những gì mỗi bước loại bỏ và chi phí là gì. Chọn một trong các cuộc trò chuyện mẫu, hoặc nhập nhắc của riêng bạn.",
         "promptLabel": "Nhắc",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Lượt #{{turn}} nhật ký vết · {{count}} sự kiện"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Thay đổi chưa lưu: router này sẽ dùng cài đặt tùy chỉnh riêng. Không áp dụng gì cho đến khi bạn lưu.",
+      "pendingProfile": "Thay đổi chưa lưu: router này sẽ dùng hồ sơ “{{label}}”. Không áp dụng gì cho đến khi bạn lưu.",
+      "discard": "Bỏ thay đổi",
+      "startFromAria": "Bắt đầu cài đặt tùy chỉnh từ một hồ sơ",
+      "startFromPlaceholder": "Bắt đầu từ một hồ sơ…",
+      "startFromButton": "Sao chép vào tùy chỉnh",
+      "replaceConfirm": "Điều này sẽ thay thế các cài đặt tùy chỉnh hiện có trong trình chỉnh sửa bằng một bản sao của hồ sơ. Cài đặt được lưu chỉ thay đổi khi bạn lưu.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Bộ nhớ cache ghi $/1M",
         "optional": "(tùy chọn)",
         "contextWindow": "Cửa sổ ngữ cảnh",
-        "contextWindowHint": "(token, tùy chọn)"
+        "contextWindowHint": "(token, tùy chọn)",
+        "timeout": "Thời gian chờ",
+        "timeoutHint": "(ms, tùy chọn — mặc định 60000)"
       },
       "tiers": {
         "title": "Nâng cao - Tầng định giá",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Mô hình",
       "subtitle": "Mô hình nhà cung cấp LLM được đăng ký với Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Bạn không có quyền xem mô hình.",
       "tabs": {
         "models": "Mô hình",
         "health": "Sức khỏe"
@@ -2299,7 +2303,7 @@
       "page": "Trang {{page}} của {{totalPages}}",
       "total": "({{count}} tổng cộng)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Bạn không có quyền xem nhật ký kiểm tra."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Không thể tạo vai trò",
       "deleteFailed": "Không thể xóa vai trò"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Bạn không có quyền xem vai trò."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Cấu hình cuộc gọi",
+    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
+    "fromProfileHint": "Hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa nó trên trang hồ sơ.",
+    "enable": "Bật cấu hình cuộc gọi",
+    "disabled": "Cấu hình cuộc gọi đang tắt. Các yêu cầu được chuyển tiếp với các tham số mà client gửi.",
+    "fromProfile": "Từ hồ sơ",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Nếu client đã thiết lập",
+    "keep": "Giữ giá trị client",
+    "override": "Ghi đè bằng giá trị router",
+    "mediumFromTokens": "Trung bình từ (input tokens)",
+    "highFromTokens": "Cao từ (input tokens)",
+    "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình là độ phức tạp thấp; từ ngưỡng cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
+    "hardCapWarning": "Max output tokens là mức giới hạn cứng: phản hồi dài hơn mức này sẽ bị cắt (finish_reason `length` / stop_reason `max_tokens`). Trên Anthropic cũng giới hạn suy nghĩ.",
+    "invalidMax": "Max output tokens phải là số nguyên trong khoảng {{min}} đến {{max}}.",
+    "invalidThresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2858,26 +2862,144 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "giá trị client được giữ",
+      "unsupported": "mô hình không hỗ trợ",
+      "invalid": "giá trị không hợp lệ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "CẤU HÌNH CUỘC GỌI",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Input tokens (ước tính)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "không có cài đặt",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Quyền riêng tư",
+    "disclaimer": "Điều kiện đủ là sự lựa chọn dựa trên siêu dữ liệu được khai báo tại đây. Đây không phải là chứng nhận pháp lý, và Routerly không xác minh điều này với nhà cung cấp.",
+    "property": {
+      "retention": "Lưu trữ",
+      "training": "Đào tạo",
+      "region": "Khu vực"
+    },
+    "value": {
+      "unknown": "Không rõ",
+      "retention": {
+        "zero": "Không lưu trữ",
+        "retained": "Được lưu trữ"
+      },
+      "training": {
+        "excluded": "Không dùng để huấn luyện",
+        "used": "Có thể dùng để huấn luyện"
+      }
+    },
+    "source": {
+      "verified": "Đã xác minh",
+      "operator": "Nhà vận hành"
+    },
+    "field": {
+      "value": "Giá trị",
+      "source": "Nguồn",
+      "verifiedAt": "Xác minh vào",
+      "expiresAt": "Hết hạn vào",
+      "reference": "Tham chiếu",
+      "regionPlaceholder": "ví dụ: eu, us, eu-west-1",
+      "referencePlaceholder": "URL hoặc ghi chú (không bao giờ là bí mật)",
+      "expiresPlaceholder": "mặc định: 365 ngày sau khi xác minh"
+    },
+    "metadata": {
+      "hint": "Những cam kết của nhà cung cấp cho kết nối này. Thuộc tính không đặt được coi là không rõ và không bao giờ đáp ứng yêu cầu.",
+      "inherited": "Kế thừa từ kết nối: {{value}}",
+      "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
+      "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này."
+    },
+    "errors": {
+      "invalid": "Sửa lỗi metadata quyền riêng tư trước khi lưu.",
+      "verifiedAtRequired": "Cần có ngày xác minh",
+      "verifiedAtInvalid": "Ngày không hợp lệ",
+      "expiresAtInvalid": "Ngày không hợp lệ",
+      "region": "Dùng 2-32 ký tự: chữ thường, số và dấu gạch ngang",
+      "referenceTooLong": "Tối đa 500 ký tự",
+      "regionInvalid": "Mã vùng không hợp lệ: chữ thường, số và dấu gạch ngang, 2-32 ký tự",
+      "loadFailed": "Không thể tải thông tin chẩn đoán quyền riêng tư."
+    },
+    "requirements": {
+      "title": "Yêu cầu về quyền riêng tư",
+      "hint": "Các điểm đến không đáp ứng tất cả yêu cầu sẽ bị loại khỏi định tuyến và các cuộc gọi nội bộ. Metadata không rõ, hết hạn hoặc chưa xác minh không bao giờ đáp ứng.",
+      "zeroRetention": "Không lưu trữ",
+      "zeroRetentionHint": "Nhà cung cấp không được lưu giữ lời nhắc hay kết quả.",
+      "noTraining": "Không dùng để huấn luyện",
+      "noTrainingHint": "Nhà cung cấp không được dùng lời nhắc hay kết quả để huấn luyện.",
+      "regions": "Vùng cho phép",
+      "regionsHint": "Phải khớp chính xác mã vùng khai báo (eu-west-1 không phải eu). Nhấn Enter để thêm.",
+      "regionsPlaceholder": "Thêm mã vùng",
+      "addRegion": "Thêm",
+      "removeRegion": "Xóa {{region}}",
+      "verifiedOnly": "Chỉ chấp nhận khai báo đã xác minh",
+      "verifiedOnlyHint": "Các khai báo từ nhà vận hành không được chấp nhận.",
+      "none": "Không có yêu cầu: mọi đích đến đều đủ điều kiện.",
+      "fromProfile": "Từ hồ sơ",
+      "fromProfileHint": "Hồ sơ ràng buộc \"{{label}}\" thêm các yêu cầu này. Chúng được hợp nhất với yêu cầu riêng của router: áp dụng tổ hợp nghiêm ngặt nhất.",
+      "mergeNote": "Yêu cầu của router và hồ sơ ràng buộc được hợp nhất; áp dụng yêu cầu nghiêm ngặt nhất."
+    },
+    "eligibility": {
+      "title": "Tình trạng đủ điều kiện của đích đến",
+      "inactive": "Không có yêu cầu bảo mật nào đang hoạt động, do đó mọi đích đến đều đủ điều kiện.",
+      "effective": "Yêu cầu hiệu lực",
+      "destination": "Đích đến",
+      "roleCol": "Vai trò",
+      "status": "Trạng thái",
+      "reasons": "Lý do",
+      "claims": "Khai báo cam kết",
+      "eligible": "Đủ điều kiện",
+      "excluded": "Bị loại",
+      "unknownClaim": "không rõ",
+      "expired": "hết hạn",
+      "expires": "đến {{date}}",
+      "empty": "Router này không có đích đến nào.",
+      "loading": "Đang tải tình trạng đủ điều kiện...",
+      "role": {
+        "candidate": "Ứng viên",
+        "routing-llm": "Chuyển hướng LLM",
+        "guardrail": "Hàng rào bảo vệ",
+        "semantic-intent": "Ý định ngữ nghĩa"
+      },
+      "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện."
+    },
+    "reason": {
+      "retention_unknown": "Không rõ lưu giữ",
+      "retention_expired": "Khai báo lưu giữ đã hết hạn",
+      "retention_unverified": "Lưu giữ chỉ do nhà điều hành khai báo",
+      "retention_mismatch": "Lưu giữ không bằng không",
+      "training_unknown": "Không rõ đào tạo",
+      "training_expired": "Khai báo đào tạo đã hết hạn",
+      "training_unverified": "Đào tạo chỉ do nhà điều hành khai báo",
+      "training_mismatch": "Có thể được dùng để đào tạo",
+      "region_unknown": "Vùng không rõ",
+      "region_expired": "Khai báo vùng đã hết hạn",
+      "region_unverified": "Vùng chỉ do nhà điều hành khai báo",
+      "region_mismatch": "Vùng không được phép",
+      "passthrough_unverifiable": "Không thể xác minh Passthrough"
+    },
+    "trace": {
+      "routerTitle": "Bộ lọc bảo mật",
+      "checkedTitle": "Kiểm tra bảo mật",
+      "blockedTitle": "Bảo mật chặn",
+      "required": "Bắt buộc",
+      "eligible": "Đủ điều kiện",
+      "excluded": "Loại trừ",
+      "none": "không có",
+      "call": "Gọi"
     }
   }
 }

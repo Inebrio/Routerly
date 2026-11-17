@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Bəzi məlumatlar müvəqqəti olaraq mövcud deyil. İdarəçiyə xəbər verildi.",
       "dismiss": "Bağla",
       "updateAvailable": "Routerly v{{latest}} mövcuddur. Siz v{{current}} versiyasındasınız.",
       "updateLink": "Parametrlərdə yenilə",
@@ -171,6 +171,7 @@
       "title": "Yönləndirmə Siyasətləri",
       "subtitle": "Siyasətlər sorğuların necə yönləndirildiyini müəyyən edir. Onlar yuxarıdan aşağıya ardıcıllıqla icra olunur.",
       "removePolicy": "Siyasəti sil",
+      "disabledBadge": "Deaktivdir",
       "removeIntent": "Niyyəti sil",
       "removeExample": "Nümunəni sil",
       "routingModels": "Yönləndirmə Modelləri",
@@ -261,35 +262,35 @@
       "azureResourceName": "Azure Resurs Adı",
       "azureResourceNamePlaceholder": "myresource",
       "azureResourceNameHint": "Azure OpenAI resursunun adı (Azure portalından).",
-      "deploymentId": "Deployment ID",
+      "deploymentId": "Yerləşdirmə ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
       "deploymentIdHint": "Azure OpenAI Studio-da yaratdığınız deployment adı.",
       "azureApiVersionLabel": "API Versiyası",
       "azureApiVersionDefaultHint": "(standart: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "AWS Region",
+      "awsRegion": "AWS Bölgəsi",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS Giriş Açarı ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS Gizli Giriş Açarı",
       "awsSecretAccessKeyPlaceholderExisting": "Mövcud dəyəri saxlamaq üçün boş qoyun",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Sessiya Tokeni",
       "awsSessionTokenOptionalHint": "(isteğe bağlı, müvəqqəti kimlik məlumatları üçün)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP Layihə ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Yerləşmə",
       "gcpLocationDefaultHint": "(standart: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
       "gcpServiceAccountKeyLabel": "Xidmət Hesabı Açarı",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "Endpoint URL",
+      "endpointUrl": "Uç nöqtəsi URL",
       "optional": "(isteğe bağlı)",
       "webProvider": {
         "unofficialWarningTitle": "Qeyri-rəsmi provayder — öz riskinizlə istifadə edin.",
         "unofficialWarningBody": "Bu inteqrasiya sənədləşdirilməmiş daxili API-dən istifadə edir, bu da xəbərdarlıq etmədən dəyişə və ya pozula bilər. Provayderin İstifadə Şərtlərini pozaraq hesabın dayandırılmasına səbəb ola bilər.",
-        "accessTokenLabel": "Access Token",
+        "accessTokenLabel": "Giriş Tokeni",
         "sessionTokenLabel": "Sessiya Tokeni",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "sessionKey cookie dəyərini yapışdırın (sk-ant-sid…)",
@@ -420,19 +421,19 @@
       "encoding": "kodlaşdırma",
       "frames": "kadrlar",
       "bytes": "baytlar",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Siyasətlər uğursuz oldu və sıralamadan çıxarıldı",
+      "rankingAlgorithm": "Sıralama alqoritmi",
+      "orchestratorRecap": "ORKESTRATOR SIRALAMASI"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Sıralama alqoritmi",
+      "hint": "Siyasət nəticələrinin modellərin sınanma ardıcıllığına necə çevrildiyi.",
+      "fromProfile": "profil əsasında",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
+          "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri Router-ları ardıcıllıqla yerləşdirir."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Aktivləşdir",
         "disable": "Deaktivləşdir"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur."
     },
     "notifications": {
       "providers": {
@@ -709,15 +710,15 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Simple Email Service"
+          "description": "AWS Sadə E-poçt Xidməti"
         },
         "sendgrid": {
           "label": "SendGrid",
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "label": "Azure Kommunikasiya",
+          "description": "Azure Kommunikasiya Xidmətləri"
         },
         "google": {
           "label": "Google / Gmail",
@@ -737,7 +738,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Events API v2"
+          "description": "PagerDuty Hadisələr API v2"
         },
         "discord": {
           "label": "Discord",
@@ -763,7 +764,7 @@
         "systemStartup": "Sistem – Başlanğıc",
         "systemShutdown": "Sistem – Söndürmə",
         "systemUpdateAvailable": "Sistem – Yenilənmə Mövcuddur",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Sistem – Təhlükəli Fayl İcazələri"
       },
       "removeChannelTooltip": "Kanalı sil",
       "removeChannelConfirm": "Kanal silinsin?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} istifadəçi",
         "userCount_other": "{{count}} istifadəçi",
         "everyone": "Hamı",
-        "noEvents": "No events (silent)"
+        "noEvents": "Hadisə yoxdur (səsiz)"
       },
       "errors": {
         "loadFailed": "Yükləmək alınmadı"
@@ -828,20 +829,20 @@
           "tls": "TLS/SSL",
           "username": "İstifadəçi adı",
           "password": "Parol",
-          "awsRegion": "AWS Region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "awsRegion": "AWS Bölgəsi",
+          "accessKeyId": "Giriş Açarı ID",
+          "secretAccessKey": "Gizli Giriş Açarı",
           "apiKey": "API Açarı",
           "connectionString": "Bağlantı Sətri",
-          "clientId": "Client ID",
-          "clientSecret": "Client Secret",
-          "refreshToken": "Refresh Token",
+          "clientId": "Müştəri ID",
+          "clientSecret": "Müştəri Gizli Açarı",
+          "refreshToken": "Yeniləmə Tokeni",
           "url": "URL",
           "method": "Metod",
           "signingSecret": "İmza Sirri",
           "botToken": "Bot Tokeni",
           "channelId": "Kanal ID",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "Vebhook URL",
           "integrationKey": "İnteqrasiya Açarı"
         },
         "values": {
@@ -852,9 +853,9 @@
         },
         "optional": "(isteğe bağlı)",
         "keepCurrentPlaceholder": "Cari dəyəri saxlamaq üçün boş qoyun",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Sirri sil",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Saxlananda silinəcək",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Sərinləmə",
           "cooldownSuffix": "saniyə (0 = sərinləmə yoxdur)",
           "cooldownHint": "Bu kanalın eyni hadisə üçün yenidən işə düşməsindən əvvəl minimum interval.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Heç bir hadisə seçilmədi: bu kanal heç nə almır (deaktiv etmək üçün boş qoyun).",
+          "eventsHintExternal": "Heç bir hadisə seçilmədi: bu kanal sükutda qalır. Qəbul edəcəyi hadisələri seçin."
         },
         "recipients": {
           "heading": "Alıcılar / Hədəflər",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Kanalları axtar…",
         "noResults": "Nəticə yoxdur",
         "emptyTitle": "Hələ heç bir bildiriş kanalı konfiqurasiya edilməyib.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Bildiriş kanallarını görmək üçün icazəniz yoxdur.",
         "noMatch": "Aktiv filtrlərə uyğun kanal yoxdur.",
         "nameInlinePlaceholder": "Ad (isteğe bağlı)",
         "columns": {
@@ -978,13 +979,13 @@
       "port": "Port",
       "apiKey": "API Açarı",
       "connectionString": "Bağlantı Sətri",
-      "clientId": "Client ID",
-      "clientSecret": "Client Secret",
-      "refreshToken": "Refresh Token",
+      "clientId": "Müştəri ID",
+      "clientSecret": "Müştəri Sirri",
+      "refreshToken": "Yeniləmə Tokeni",
       "method": "Metod",
       "botToken": "Bot Tokeni",
       "channelId": "Kanal ID",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "Vebhook Ünvanı",
       "integrationKey": "İnteqrasiya Açarı"
     },
     "integrations": {
@@ -995,7 +996,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "Göndərmə — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1003,7 +1004,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "Göndərmə — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1011,7 +1012,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "Göndərmə — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1041,7 +1042,7 @@
           "site": "Sayt"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write URL",
+          "remoteWriteUrl": "Uzaq Yazma URL",
           "description": "<strong>Grafana Cloud → Connections → Prometheus → Details</strong> bölməsində \"Remote Write Endpoint\" kimi tapılır.",
           "username": "İstifadəçi adı / Stack ID",
           "usernameHint": "Prometheus bağlantı detallarında göstərilən rəqəm ID.",
@@ -1081,7 +1082,7 @@
       "saving": "Saxlanılır…",
       "save": "Saxla",
       "addButton": "İnteqrasiya Əlavə Et",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Sonuncu yoxlanılma"
       },
       "noCheckPerformed": "Hələ yenilənmə yoxlanılmayıb.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Bu nümunədə yeniləmə yoxlaması deaktiv edilib.",
+      "updateCheckFailed": "Yeniləmə yoxlaması uğursuz oldu: {{error}}",
       "checkForUpdates": "Yenilənmələri yoxla",
       "checking": "Yoxlanılır…",
       "updateTo": "v{{version}}-ə yenilə",
@@ -1184,7 +1185,7 @@
     "list": {
       "title": "Routerlər",
       "subtitle": "Routerly-yə giriş edən müştəri tətbiqlər",
-      "count": "1 router",
+      "count": "1 marşrut",
       "count_other": "{{count}} router",
       "newRouter": "Yeni Router",
       "newOrchestrator": "Yeni Orkestrator",
@@ -1217,7 +1218,8 @@
         "security": "Təhlükəsizlik",
         "token": "Token",
         "users": "İstifadəçilər",
-        "logs": "Jurnallar"
+        "logs": "Jurnallar",
+        "test": "Sınaq"
       },
       "backToRouters": "Routerlərə qayıt",
       "backToRoutersTitle": "Routerlərə qayıt",
@@ -1239,7 +1241,7 @@
         "callCount": "1 çağırış",
         "callCount_other": "{{count}} çağırış",
         "latency": "Gecikmə",
-        "medianP95": "median · p95 {{value}}",
+        "medianP95": "Ortanca · p95 {{value}}",
         "ttft": "İlk tokenə qədər vaxt",
         "notMeasured": "bu çağırışlarda ölçülməyib",
         "reliability": "Etibarlılıq",
@@ -1339,13 +1341,13 @@
         "passthroughPath": "Yol",
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Əlavə parametrlər",
-        "ttftTimeout": "TTFT Timeout (ms)",
+        "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Ümumi cavab müddətini məhdudlaşdırmır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
         "traceContent": "Məzmun izi",
         "traceContentHint": "İzlər həmişə metadatanı qeyd edir (modellər, ballar, tokenlər, dəyər, gecikmə). Göndərilən sorğuları və alınan cavabları da qeyd etmək üçün bunu aktivləşdirin. Onlar istifadə qeydi ilə birgə saxlanılır və hesabatları oxuya bilən hər kəsə görünür.",
         "capturePromptsAndAnswers": "Sorğuları və cavabları qeyd et",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Bildiriş kanalları",
+        "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri Saxla",
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
@@ -1428,7 +1430,7 @@
       "saving": "Saxlanılır...",
       "saved": "Saxlanıldı",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Pipeline icrası: {{name}}",
         "title": "Token qənaətinə önizləmə",
         "description": "Hər addımın nə çıxardığını və nə qədər başa gəldiyini görmək üçün cari (saxlanmamış) boru xəttini bir sorğu üzərində işə salın. Nümunə söhbətlərdən birini seçin, ya da öz sorğunuzu yazın.",
         "promptLabel": "Sorğu",
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Növbə #{{turn}} iz jurnalı · {{count}} hadisə"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Saxlanılmayan dəyişiklik: bu router özəl ayarlarını istifadə edəcək. Saxlayana qədər heç nə tətbiq olunmur.",
+      "pendingProfile": "Saxlanılmayan dəyişiklik: bu router profil “{{label}}” istifadə edəcək. Saxlayana qədər heç nə tətbiq olunmur.",
+      "discard": "Dəyişiklikləri ləğv et",
+      "startFromAria": "Xüsusi ayarları bir profildən başlayın.",
+      "startFromPlaceholder": "Bir profildən başlayın…",
+      "startFromButton": "Xüsusi ayarlara köçür.",
+      "replaceConfirm": "Bu, redaktor içindəki hazırkı özəl ayarları profilin nüsəsi ilə əvəz edir. Saxlanan ayarlar yalnız yadda saxlayanda dəyişir.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Keş yazma $/1M",
         "optional": "(isteğe bağlı)",
         "contextWindow": "Kontekst Pəncərəsi",
-        "contextWindowHint": "(tokenlər, isteğe bağlı)"
+        "contextWindowHint": "(tokenlər, isteğe bağlı)",
+        "timeout": "Zaman Aşımı",
+        "timeoutHint": "(ms, optional — varsayılan 60000)"
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modellər",
       "subtitle": "Routerly-yə qeydiyyatdan keçmiş LLM provayderləri",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Modelləri görmək üçün icazəniz yoxdur.",
       "tabs": {
         "models": "Modellər",
         "health": "Sağlamlıq"
@@ -2299,7 +2303,7 @@
       "page": "Səhifə {{page}} / {{totalPages}}",
       "total": "(cəmi {{count}})"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Audit jurnalını görmək üçün icazəniz yoxdur."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Rolu yaratmaq alınmadı",
       "deleteFailed": "Rolu silmək alınmadı"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Rollara baxmaq icazəniz yoxdur."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Çağrı konfiqurasiyası",
+    "hint": "Marşrutlayıcıya hər sorğu üçün səy, maksimum çıxış tokenləri və açıqlıq səviyyəsini qiymətləndirilmiş mürəkkəbliyinə əsasən təyin etməsinə icazə verin. Standart olaraq söndürülüdür: söndürüldükdə yuxarı axın çağırışı dəyişdirilmir.",
+    "fromProfileHint": "Təyin olunmuş marşrutlama profilinin konfiqurasiyasını göstərir. Profil səhifəsində redaktə edin.",
+    "enable": "Çağrı konfiqurasiyasını aktivləşdirin.",
+    "disabled": "Çağrı konfiqurasiyası söndürülüb. İstəklər müştərinin göndərdiyi parametrlərlə yönləndirilir.",
+    "fromProfile": "Profildən",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Əgər müştəri onu artıq təyin edirsə",
+    "keep": "Müştəri dəyərini saxla",
+    "override": "Marşrutlayıcı dəyəri ilə əvəz edin.",
+    "mediumFromTokens": "Giriş tokenlərindən orta səviyyə",
+    "highFromTokens": "Giriş tokenlərindən yüksək səviyyə",
+    "thresholdsHint": "Proqnozlaşdırılan daxil olan tokenlər orta həddin altında olduqda aşağı mürəkkəbdir; yüksək həddən isə yüksəkdir. Əsas dəyərlər üçün boş buraxın (2000 və 16000).",
+    "hardCapWarning": "Maksimum çıxış tokenləri sərt hədddir: həddən uzun cavablar kəsilir (finish_reason `length` / stop_reason `max_tokens`). Anthropic-də həm də düşünmə prosesi məhdudlaşdırılır.",
+    "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasındakı tam ədəd olmalıdır.",
+    "invalidThresholds": "Orta hədd yüksək həddən kiçik olmalıdır.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2854,30 +2858,148 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maksimum çıxış tokenləri",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "Müştəri dəyəri saxlanıldı",
+      "unsupported": "model tərəfindən dəstəklənmir",
+      "invalid": "səhv dəyər"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "ÇAĞRI KONFİGURASİYASI",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Giriş tokenləri (təx.)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "parametrlər yoxdur",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Məxfilik",
+    "disclaimer": "Uyğunluq burada bəyan olunan metadataya əsasən seçilir. Bu hüquqi sertifikatlaşdırma deyil və Routerly onu təminatçı ilə müqayisə etmir.",
+    "property": {
+      "retention": "Saxlanma müddəti",
+      "training": "Təlim",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Naməlum",
+      "retention": {
+        "zero": "Sıfır saxlanma müddəti",
+        "retained": "Saxlanılır"
+      },
+      "training": {
+        "excluded": "Təlimdən istisna edilmiş",
+        "used": "Təlim üçün istifadə edilə bilər"
+      }
+    },
+    "source": {
+      "verified": "Təsdiqlənmiş",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Dəyər",
+      "source": "Mənbə",
+      "verifiedAt": "Təsdiqlənmə tarixi",
+      "expiresAt": "Bitmə tarixi",
+      "reference": "İstinad",
+      "regionPlaceholder": "məsələn: eu, us, eu-west-1",
+      "referencePlaceholder": "URL və ya qeyd (heç vaxt sirr deyil)",
+      "expiresPlaceholder": "standart: təsdiqdən sonra 365 gün"
+    },
+    "metadata": {
+      "hint": "Bu əlaqə üçün təminatçının öhdəlikləri nədir. Təyin edilməmiş xüsusiyyətlər məlum deyil və heç vaxt tələbləri ödəməz.",
+      "inherited": "Bağlantıdan mirasdır: {{value}}",
+      "inheritedNone": "Bağlantıda bildirilmir (məlum deyil)",
+      "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur."
+    },
+    "errors": {
+      "invalid": "Saxlamadan əvvəl gizlilik metadatalarını düzəldin.",
+      "verifiedAtRequired": "Təsdiq olunmuş tarix tələb olunur",
+      "verifiedAtInvalid": "Etibarsız tarix",
+      "expiresAtInvalid": "Etibarsız tarix",
+      "region": "2-32 simvoldan istifadə edin: kiçik hərflər, rəqəmlər və tirelər",
+      "referenceTooLong": "Ən çox 500 simvol",
+      "regionInvalid": "Yanlış bölgə kodu: kiçik hərflər, rəqəmlər və tirelər, 2-32 simvol",
+      "loadFailed": "Gizlilik diaqnostikalarını yükləmək mümkün olmadı."
+    },
+    "requirements": {
+      "title": "Gizlilik tələbləri",
+      "hint": "Hədəflər bütün tələblərə cavab vermədikdə marşrutlaşdırma və daxili çağırışlardan çıxarılır. Məlum olmayan, müddəti keçmiş və ya təsdiqlənməmiş metadatan heç vaxt tələbi ödəməz.",
+      "zeroRetention": "Sıfır saxlama",
+      "zeroRetentionHint": "Təminatçı sorğuları və çıxışları saxlmamalıdır.",
+      "noTraining": "Təlim üçün istifadə edilməməlidir",
+      "noTrainingHint": "Təminatçı təlim üçün sorğuları və çıxışları istifadə etməməlidir.",
+      "regions": "İcazə verilən bölgələr",
+      "regionsHint": "Bildirilən bölgə koduna dəqiq uyğunluq (eu-west-1 eu deyil). Əlavə etmək üçün Enter-ə basın.",
+      "regionsPlaceholder": "Bölgə kodu əlavə edin",
+      "addRegion": "Əlavə et",
+      "removeRegion": "{{region}} bölgəsini çıxarın",
+      "verifiedOnly": "Yalnız təsdiqlənmiş iddialar",
+      "verifiedOnlyHint": "Əməliyyatçı tərəfindən bildirilən iddialar uyğun gəlmir.",
+      "none": "Tələblər yoxdur: hər bir hədəf uyğun sayılır.",
+      "fromProfile": "Profildən",
+      "fromProfileHint": "Bağlı profil \"{{label}}\" bu tələbləri əlavə edir. Onlar Router-ın öz tələbləri ilə birləşdirilir: ən sərt kombinasiyaya tətbiq olunur.",
+      "mergeNote": "Router-ın öz tələbləri ilə bağlı profilin tələbləri birləşdirilir; ən sərtinə tətbiq olunur."
+    },
+    "eligibility": {
+      "title": "Hədəf uyğunluğu",
+      "inactive": "Gizlilik tələbləri aktiv deyil, buna görə hər bir hədəf uyğundur.",
+      "effective": "Tətbiq olunan tələblər",
+      "destination": "Hədəf",
+      "roleCol": "Rol",
+      "status": "Vəziyyət",
+      "reasons": "Səbəblər",
+      "claims": "Bəyan edilmiş iddialar",
+      "eligible": "Uyğun",
+      "excluded": "Dışlandı",
+      "unknownClaim": "bilinmir",
+      "expired": "bitmiş",
+      "expires": "{{date}}-ə qədər",
+      "empty": "Bu routerin heç bir təyinatı yoxdur.",
+      "loading": "Uyğunluq yüklənir...",
+      "role": {
+        "candidate": "Namizəd",
+        "routing-llm": "Yönləndirmə LLM",
+        "guardrail": "Qoruyucu çəpər",
+        "semantic-intent": "Semantik niyyət"
+      },
+      "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir."
+    },
+    "reason": {
+      "retention_unknown": "Saxlama bilinmir",
+      "retention_expired": "Saxlama iddiası müddəti bitdi",
+      "retention_unverified": "Saxlama yalnız operator tərəfindən elan edilib",
+      "retention_mismatch": "Saxlama sıfır deyil",
+      "training_unknown": "Təlim bilinmir",
+      "training_expired": "Təlim iddiası müddəti keçdi",
+      "training_unverified": "Təlim yalnız operator tərəfindən bəyan edilmişdir",
+      "training_mismatch": "Təlim üçün istifadə edilə bilər",
+      "region_unknown": "Region bilinmir",
+      "region_expired": "Region iddiası müddəti keçdi",
+      "region_unverified": "Region yalnız operator tərəfindən bəyan edilib",
+      "region_mismatch": "Region icazəsizdir",
+      "passthrough_unverifiable": "Passthrough doğrulanamaz"
+    },
+    "trace": {
+      "routerTitle": "Gizlilik filtri",
+      "checkedTitle": "Gizlilik yoxlaması",
+      "blockedTitle": "Gizlilik bloklandı",
+      "required": "Zəruri",
+      "eligible": "Uyğun",
+      "excluded": "Dışlandı",
+      "none": "heç biri",
+      "call": "Çağırış"
     }
   }
 }

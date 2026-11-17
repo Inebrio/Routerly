@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Sommige gegevens zijn tijdelijk niet beschikbaar. Een beheerder is op de hoogte gebracht.",
       "dismiss": "Sluiten",
       "updateAvailable": "Routerly v{{latest}} is beschikbaar. U bent op v{{current}}.",
       "updateLink": "Update in Instellingen",
@@ -171,12 +171,13 @@
       "title": "Routeringsbeleid",
       "subtitle": "Beleid bepaalt hoe verzoeken worden gerouteerd. Zij worden van boven naar beneden uitgevoerd.",
       "removePolicy": "Beleid verwijderen",
+      "disabledBadge": "Uitgeschakeld",
       "removeIntent": "Intentie verwijderen",
       "removeExample": "Voorbeeld verwijderen",
       "routingModels": "Routeringsmodellen",
       "embeddingModels": "Insluitingsmodellen",
       "maxCompletionTokens": "Max voltooi tokens",
-      "maxPromptChars": "Max prompt chars",
+      "maxPromptChars": "Max prompttekens",
       "similarityThreshold": "Gelijkenis drempel",
       "previousMessages": "Vorige berichten",
       "intents": "Intenties",
@@ -420,19 +421,19 @@
       "encoding": "codering",
       "frames": "frames",
       "bytes": "bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
+      "policiesFailed": "Policies zijn mislukt en zijn overgeslagen in de rangschikking",
+      "rankingAlgorithm": "Ranking-algoritme",
       "orchestratorRecap": "ORCHESTRATOR RANKING"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Ranking-algoritme",
+      "hint": "Hoe de beleidsresultaten worden omgezet in de volgorde waarin modellen worden geprobeerd.",
+      "fromProfile": "van profiel",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Gewogen gemiddelde van de beleidscores, beste score eerst.",
+          "orchestratorDescription": "Gewogen gemiddelde van de kwaliteitscores van het beleid bepaalt de volgorde van kandidaat-routers."
         }
       }
     }
@@ -695,7 +696,7 @@
         "enable": "Inschakelen",
         "disable": "Uitschakelen"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken."
     },
     "notifications": {
       "providers": {
@@ -763,7 +764,7 @@
         "systemStartup": "Systeem - Opstarten",
         "systemShutdown": "Systeem - Afsluiten",
         "systemUpdateAvailable": "Systeem - Update beschikbaar",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -813,7 +814,7 @@
         "userCount": "{{count}} gebruiker",
         "userCount_other": "{{count}} gebruikers",
         "everyone": "Iedereen",
-        "noEvents": "No events (silent)"
+        "noEvents": "Geen evenementen (stil)"
       },
       "errors": {
         "loadFailed": "Kan niet laden"
@@ -852,9 +853,9 @@
         },
         "optional": "(optioneel)",
         "keepCurrentPlaceholder": "Leeg laten om huidigeerte behouden",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Verwijder geheim",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Wordt verwijderd bij opslaan",
         "emailFromAddressPlaceholder": "noreply@voorbeeld.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.voorbeeld.com",
@@ -881,8 +882,8 @@
           "cooldownHeading": "Cooldown",
           "cooldownSuffix": "seconden (0 = geen cooldown)",
           "cooldownHint": "Minimaal interval voordat dit kanaal opnieuw kan afgaan voor dezelfde gebeurtenis.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Geen evenementen geselecteerd: dit kanaal ontvangt niets (leeg laten om uit te schakelen).",
+          "eventsHintExternal": "Geen evenementen geselecteerd: dit kanaal blijft stil. Selecteer de evenementen die het moet ontvangen."
         },
         "recipients": {
           "heading": "Ontvangers / Doelen",
@@ -921,7 +922,7 @@
         "addSearchPlaceholder": "Kanalen zoeken...",
         "noResults": "Geen resultaten",
         "emptyTitle": "Nog geen notification kanalen geconfigureerd.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Je hebt geen toestemming om meldingskanalen te bekijken.",
         "noMatch": "Geen kanalen passen bij de actieve filters.",
         "nameInlinePlaceholder": "Label (optioneel)",
         "columns": {
@@ -1081,7 +1082,7 @@
       "saving": "Opslaan...",
       "save": "Opslaan",
       "addButton": "Integratie toevoegen",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Je hebt geen toestemming om integraties te bekijken."
     },
     "catalog": {
       "errors": {
@@ -1136,8 +1137,8 @@
         "lastChecked": "Laatst gecontroleerd"
       },
       "noCheckPerformed": "Nog geen updatecontrole uitgevoerd.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "De updatecontrole is uitgeschakeld op deze instantie.",
+      "updateCheckFailed": "Updatecontrole mislukt: {{error}}",
       "checkForUpdates": "Op updates controleren",
       "checking": "Controleren...",
       "updateTo": "Update naar v{{version}}",
@@ -1217,7 +1218,8 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "logs": "Logboeken"
+        "logs": "Logboeken",
+        "test": "Testen"
       },
       "backToRouters": "Terug naar Routers",
       "backToRoutersTitle": "Terug naar routers",
@@ -1344,8 +1346,8 @@
         "traceContent": "Content traceren",
         "traceContentHint": "Traces registreren altijd metagegevens (modellen, scores, tokens, kosten, latentie). Schakel dit in om ook de verzonden prompts en ontvangen antwoorden op te slaan. Ze worden opgeslagen met de gebruiksrecord en zijn zichtbaar voor iedereen die rapporten kan lezen.",
         "capturePromptsAndAnswers": "Prompts en antwoorden vastleggen",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Notificatiekanalen",
+        "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
         "createRouter": "Router aanmaken",
         "createOrchestrator": "Orchestrator maken",
@@ -1428,7 +1430,7 @@
       "saving": "Opslaan...",
       "saved": "Opgeslagen",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Pipeline-run: {{name}}",
         "title": "Token-besparing voorvertoning",
         "description": "Voer de huidigelopen) pijplijn uit op een prompt om te zien wat elke stap verwijdert en wat het kost. Kies een van de voorbeeldgesprekken of typ uw eigen prompt.",
         "promptLabel": "Prompt",
@@ -1526,9 +1528,9 @@
         "type": "Type",
         "periodLabel": "Periode",
         "every": "Elke",
-        "maxCost": "Max ($)",
-        "maxCalls": "Max (n.)",
-        "maxTokens": "Max (tokens)",
+        "maxCost": "Max. (€)",
+        "maxCalls": "Max. (n.)",
+        "maxTokens": "Max. (tokens)",
         "allCombosSet": "Alle metriek/periode-combinaties zijn al ingesteld",
         "addLimit": "Limiet toevoegen",
         "windowType": {
@@ -1708,13 +1710,13 @@
       "turnTraceLog_other": "Beurt #{{turn}} trace logboek · {{count}} gebeurtenissen"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Niet-opgeslagen wijziging: deze router gebruikt eigen aangepaste instellingen. Niets wordt toegepast totdat je opslaat.",
+      "pendingProfile": "Niet-opgeslagen wijziging: deze router gebruikt het profiel “{{label}}”. Niets wordt toegepast totdat je opslaat.",
+      "discard": "Wijziging negeren",
+      "startFromAria": "Begin aangepaste instellingen vanaf een profiel",
+      "startFromPlaceholder": "Begin vanaf een profiel…",
+      "startFromButton": "Kopieer naar aangepast",
+      "replaceConfirm": "Dit vervangt de aangepaste instellingen in de editor met een kopie van het profiel. De opgeslagen instellingen veranderen alleen als je opslaat.",
       "replaceConfirmButton": "Replace"
     }
   },
@@ -1929,7 +1931,9 @@
         "cacheWritePerMillion": "Cache schrijven $/1M",
         "optional": "(opt.)",
         "contextWindow": "Contextvenster",
-        "contextWindowHint": "(tokens, optioneel)"
+        "contextWindowHint": "(tokens, optioneel)",
+        "timeout": "Time-out",
+        "timeoutHint": "(ms, optioneel — standaard 60000)"
       },
       "tiers": {
         "title": "Geavanceerd - Prijstrappen",
@@ -1959,7 +1963,7 @@
     "page": {
       "title": "Modellen",
       "subtitle": "LLM-providers geregistreerd bij Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Je hebt geen toestemming om modellen te bekijken.",
       "tabs": {
         "models": "Modellen",
         "health": "Gezondheid"
@@ -2248,7 +2252,7 @@
   "setup": {
     "welcome": "Welkom! Laten we u inrichten.",
     "welcomeSubtitle": "Maak het eerste admin-account aan om Routerly te beheren.",
-    "betaBadge": "🚧 Beta",
+    "betaBadge": "🚧 Bèta",
     "betaNotice": "Routerly ontwikkelt zich actief. Fouten kunnen zich voordoen.",
     "betaFeedback": "Uw feedback helpt bepalen wat het wordt -",
     "betaLink": "meld problemen of deel ideeën",
@@ -2299,7 +2303,7 @@
       "page": "Pagina {{page}} van {{totalPages}}",
       "total": "({{count}} totaal)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken."
   },
   "usage": {
     "page": {
@@ -2696,7 +2700,7 @@
       "createFailed": "Kan rol niet aanmaken",
       "deleteFailed": "Kan rol niet verwijderen"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Je hebt geen toestemming om rollen te bekijken."
   },
   "profiles": {
     "list": {
@@ -2830,23 +2834,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Oproepconfiguratie",
+    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
+    "fromProfileHint": "De configuratie van het toegewezen routeringsprofiel wordt weergegeven. Bewerk dit op de profielpagina.",
+    "enable": "Schakel oproepconfiguratie in",
+    "disabled": "Oproepconfiguratie is uitgeschakeld. Verzoeken worden doorgestuurd met de parameters die de client heeft verzonden.",
+    "fromProfile": "Van profiel",
     "tierColumn": "Complexity",
     "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "clientPolicy": "Als de client het al instelt",
+    "keep": "Clientwaarde behouden",
+    "override": "Overschrijf met Routerly-waarde",
+    "mediumFromTokens": "Medium vanaf (invoertokens)",
+    "highFromTokens": "Hoog vanaf (invoertokens)",
+    "thresholdsHint": "Geschatte invoertokens onder de mediumdrempel zijn van lage complexiteit; vanaf de hoge drempel zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
+    "hardCapWarning": "Max output tokens is een harde limiet: antwoorden die langer zijn dan de limiet worden afgekapt (finish_reason `length` / stop_reason `max_tokens`). Bij Anthropic wordt ook het denkniveau begrensd.",
+    "invalidMax": "Max output tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
+    "invalidThresholds": "De mediumdrempel moet lager zijn dan de hoegdrempel.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -2858,26 +2862,144 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "clientwaarde behouden",
+      "unsupported": "niet ondersteund door het model",
+      "invalid": "ongeldige waarde"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "OPROEPCONFIGURATIE",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "Invoertokens (geschat)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "geen instellingen",
       "yes": "yes",
       "no": "no"
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "disclaimer": "Geschiktheid is een selectie gebaseerd op de hier opgegeven metadata. Het is geen juridische certificering en Routerly verifieert dit niet bij de aanbieder.",
+    "property": {
+      "retention": "Bewaring",
+      "training": "Training",
+      "region": "Regio"
+    },
+    "value": {
+      "unknown": "Onbekend",
+      "retention": {
+        "zero": "Geen bewaring",
+        "retained": "Bewaarwaarde"
+      },
+      "training": {
+        "excluded": "Uitsluitend voor training",
+        "used": "Kan worden gebruikt voor training"
+      }
+    },
+    "source": {
+      "verified": "Geverifieerd",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Waarde",
+      "source": "Bron",
+      "verifiedAt": "Geverifieerd op",
+      "expiresAt": "Verloopt op",
+      "reference": "Referentie",
+      "regionPlaceholder": "bijv. eu, us, eu-west-1",
+      "referencePlaceholder": "URL of notitie (nooit een geheim)",
+      "expiresPlaceholder": "standaard: 365 dagen na verificatie"
+    },
+    "metadata": {
+      "hint": "Wat de provider voor deze verbinding toezegt. Een niet ingestelde eigenschap is onbekend en voldoet nooit aan een eis.",
+      "inherited": "Overgeërfd van de verbinding: {{value}}",
+      "inheritedNone": "Niet gedeclareerd op de verbinding (onbekend)",
+      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model."
+    },
+    "errors": {
+      "invalid": "Los de fouten in de privacymetadata op voordat u opslaat.",
+      "verifiedAtRequired": "Datum van verificatie is verplicht",
+      "verifiedAtInvalid": "Ongeldige datum",
+      "expiresAtInvalid": "Ongeldige datum",
+      "region": "Gebruik 2-32 tekens: kleine letters, cijfers en koppeltekens",
+      "referenceTooLong": "Maximaal 500 tekens",
+      "regionInvalid": "Ongeldige regiocode: kleine letters, cijfers en koppeltekens, 2-32 tekens",
+      "loadFailed": "Kon de privacydiagnostiek niet laden."
+    },
+    "requirements": {
+      "title": "Privacy-eisen",
+      "hint": "Bestemmingen die niet aan elke eis voldoen worden uitgesloten van routering en interne oproepen. Onbekende, verlopen of niet-geverifieerde metadata voldoen nooit.",
+      "zeroRetention": "Geen opslag",
+      "zeroRetentionHint": "De provider mag prompt- of outputgegevens niet opslaan.",
+      "noTraining": "Geen trainingsgebruik",
+      "noTrainingHint": "De provider mag prompts of outputs niet gebruiken voor training.",
+      "regions": "Toegestane regio's",
+      "regionsHint": "Exacte match met de opgegeven regiocode (eu-west-1 is niet eu). Druk op Enter om toe te voegen.",
+      "regionsPlaceholder": "Voeg een regiocode toe",
+      "addRegion": "Toevoegen",
+      "removeRegion": "Verwijder {{region}}",
+      "verifiedOnly": "Alleen geverifieerde claims",
+      "verifiedOnlyHint": "Claims gedeclareerd door de operator voldoen niet.",
+      "none": "Geen eisen: elke bestemming komt in aanmerking.",
+      "fromProfile": "Van profiel",
+      "fromProfileHint": "Het gebonden profiel \"{{label}}\" voegt deze eisen toe. Ze worden samengevoegd met die van de router: de strengste combinatie geldt.",
+      "mergeNote": "Eisen van de router en het gebonden profiel worden samengevoegd; de strengste geldt."
+    },
+    "eligibility": {
+      "title": "Bestemmingsgeschiktheid",
+      "inactive": "Er zijn geen actieve privacy-eisen, dus elke bestemming is geschikt.",
+      "effective": "Effectieve eisen",
+      "destination": "Bestemming",
+      "roleCol": "Rol",
+      "status": "Status",
+      "reasons": "Redenen",
+      "claims": "Gedeclareerde claims",
+      "eligible": "Geschikt",
+      "excluded": "Uitgesloten",
+      "unknownClaim": "onbekend",
+      "expired": "verlopen",
+      "expires": "tot {{date}}",
+      "empty": "Deze router heeft geen bestemmingen.",
+      "loading": "Bezig met laden van geschiktheid...",
+      "role": {
+        "candidate": "Kandidaat",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Semantische intentie"
+      },
+      "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking."
+    },
+    "reason": {
+      "retention_unknown": "Retentie onbekend",
+      "retention_expired": "Retentieclaim verlopen",
+      "retention_unverified": "Retentie alleen door operator opgegeven",
+      "retention_mismatch": "Retentie niet nul",
+      "training_unknown": "Training onbekend",
+      "training_expired": "Trainingsclaim verlopen",
+      "training_unverified": "Training alleen door operator opgegeven",
+      "training_mismatch": "Kan worden gebruikt voor training",
+      "region_unknown": "Regio onbekend",
+      "region_expired": "Regioclaim verlopen",
+      "region_unverified": "Regio alleen door operator opgegeven",
+      "region_mismatch": "Regio niet toegestaan",
+      "passthrough_unverifiable": "Passthrough kan niet worden geverifieerd"
+    },
+    "trace": {
+      "routerTitle": "Privacyfilter",
+      "checkedTitle": "Privacycontrole",
+      "blockedTitle": "Privacy geblokkeerd",
+      "required": "Vereist",
+      "eligible": "Geschikt",
+      "excluded": "Uitgesloten",
+      "none": "geen",
+      "call": "Oproep"
     }
   }
 }
