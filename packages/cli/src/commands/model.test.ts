@@ -801,6 +801,17 @@ describe('routerly model edit', () => {
     expect(cost.cachePerMillion).toBe(0.5);
   });
 
+  it('--cache-price "" resets cachePerMillion to the catalog value', async () => {
+    mockApi.mockResolvedValueOnce([{
+      ...baseModel,
+      cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5 },
+    }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-price', '');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cachePerMillion']).toBeUndefined();
+    expect((putBody['fieldOverrides'] as Record<string, boolean>)['cachePerMillion']).toBe(false);
+  });
+
   it('preserves existing cache price when not provided and existing has it', async () => {
     mockApi.mockResolvedValueOnce([{
       ...baseModel,

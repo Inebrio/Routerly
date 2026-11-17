@@ -658,6 +658,8 @@ Examples:
       const timeout = parseTimeoutOpt(opts.timeout);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
+      // --cache-price "" clears the override: back to the catalog value.
+      if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
       const badField = resetFields.find(f => !(RESETTABLE_FIELDS as readonly string[]).includes(f));
       if (badField) {
         console.error(chalk.red(`--reset: unknown field "${badField}" (allowed: ${RESETTABLE_FIELDS.join(', ')})`));
@@ -701,7 +703,7 @@ Examples:
       const updatedCost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
-        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : opts.cachePrice !== '' && existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 
@@ -724,7 +726,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
         await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);

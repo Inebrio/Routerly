@@ -67,6 +67,7 @@ the change itself — never reconstructed after the fact. See
 
 - **CLI `report`: tiny costs no longer shown as `$0.000000`.** A cost above 0 that rounds to zero at 6 decimals (e.g. an embedding call of 1.6e-7) is shown as `<$0.000001` in `report calls`, `usage`, `savings` and the related tables; a cost of 0 stays `$0.000000`. Display only: the recorded cost is unchanged (ROUT-536).
 
+- **CLI: `report calls --json`, empty values clear.** `routerly report calls` accepts `--json`; `model edit --cache-price ""` removes the cache-price override (back to the catalog value); clearing both usage retention limits removes `usageRetention` from settings.json instead of saving `{}` (ROUT-535).
 - **Catalog: unpinning a field the catalog no longer carries removes it.** Resetting a pinned price, cache price, pricing tiers, context window or capabilities to the catalog now removes the value when the catalog entry has none (context window back to 0 = unknown), the same rule as the catalog sync, instead of keeping the old value (ROUT-645).
 
 - **A refused prompt no longer locks the model out.** A `content-safety` fault used to remove the model from every router for 5 minutes; it is now recorded as last fault only (ROUT-630).
