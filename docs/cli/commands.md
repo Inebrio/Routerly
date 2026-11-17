@@ -2626,7 +2626,7 @@ routerly clients list
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ claude-code       │ Claude Code           │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
-│ claude-desktop    │ Claude Desktop        │ documented        │ mcp      │
+│ claude-desktop    │ Claude Desktop        │ documented        │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ codex             │ Codex                 │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
@@ -2823,35 +2823,6 @@ Docs: https://doc.routerly.ai/next/integrations/clients/cline
 Clients with a config file print the path plus the block to paste (Zed,
 `~/.config/zed/settings.json`); clients configured through environment
 variables print the variables (`generic-openai`, `generic-anthropic`).
-
-**MCP-only clients** print the `mcpServers` block and the command that mints
-the token. No router token is involved, so `--router` is not needed:
-
-```bash
-routerly clients configure claude-desktop
-```
-```
-Claude Desktop: connects over MCP only
-  Config file: ~/Library/Application Support/Claude/claude_desktop_config.json
-
-{
-  "mcpServers": {
-    "routerly": {
-      "command": "routerly",
-      "args": [
-        "mcp",
-        "serve"
-      ],
-      "env": {
-        "ROUTERLY_MCP_TOKEN": "<YOUR_MCP_TOKEN>"
-      }
-    }
-  }
-}
-
-Docs: https://doc.routerly.ai/next/integrations/clients/claude-desktop
-Create the token with `routerly token create claude-desktop --for mcp`.
-```
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
 
