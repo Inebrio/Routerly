@@ -103,6 +103,21 @@ describe('status --json', () => {
     expect(out.service.listeningAddr).toBe('0.0.0.0:3000');
   });
 
+  it('reports the effective port (ROUTERLY_PORT) from listeningAddresses', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
+    mockApi
+      .mockResolvedValueOnce({ version: '1', uptimeSeconds: 1, nodeVersion: '20' })
+      .mockResolvedValueOnce({ host: '127.0.0.1', port: 3000, listeningAddresses: ['http://127.0.0.1:3301'], dashboardEnabled: false, logLevel: 'info' })
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'status', '--json']);
+    const out = JSON.parse(lines.join('\n'));
+    expect(out.service.port).toBe(3301);
+    expect(out.service.listeningAddr).toBe('127.0.0.1:3301');
+  });
+
   it('sets service.reachable:false when expired token (no API calls)', async () => {
     mockGetCurrentAccount.mockResolvedValueOnce(expiredAccount);
     const lines: string[] = [];

@@ -12,6 +12,13 @@ export function formatUptime(seconds: number): string {
   return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
+/** Port the service really listens on (ROUTERLY_PORT overrides settings.port); the API reports it in listeningAddresses. */
+function effectivePortOf(settings: Settings): number {
+  const addr = (settings as Settings & { listeningAddresses?: string[] }).listeningAddresses?.[0];
+  const port = addr ? Number(new URL(addr).port) : NaN;
+  return Number.isInteger(port) && port > 0 ? port : settings.port ?? 3000;
+}
+
 interface SystemInfo {
   version: string;
   uptimeSeconds: number;
@@ -68,8 +75,8 @@ Examples:
               version: info?.version ?? null,
               uptimeSeconds: info?.uptimeSeconds ?? null,
               host: settings?.host ?? null,
-              port: settings?.port ?? null,
-              listeningAddr: settings ? `${settings.host ?? '0.0.0.0'}:${settings.port ?? 3000}` : null,
+              port: settings ? effectivePortOf(settings) : null,
+              listeningAddr: settings ? `${settings.host ?? '0.0.0.0'}:${effectivePortOf(settings)}` : null,
               dashboardEnabled: settings?.dashboardEnabled ?? null,
               dashboardUrl: settings?.dashboardEnabled ? `${account.serverUrl}/dashboard/` : null,
               logLevel: settings?.logLevel ?? null,
@@ -128,7 +135,7 @@ Examples:
         }
 
         if (settings) {
-          const listenAddr = `${settings.host ?? '0.0.0.0'}:${settings.port ?? 3000}`;
+          const listenAddr = `${settings.host ?? '0.0.0.0'}:${effectivePortOf(settings)}`;
           console.log(`  ${chalk.cyan('Listening:')}     ${listenAddr}`);
 
           if (settings.dashboardEnabled) {
