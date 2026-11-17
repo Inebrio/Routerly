@@ -8,6 +8,8 @@ import type { Model, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit } 
 import { useRouter } from './RouterLayout';
 import { LabelInput } from './RouterTokenTab';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
+import { useAuth } from '../../AuthContext';
 
 // ── Limit helpers ─────────────────────────────────────────────────────────────
 type LimitRow = {
@@ -133,6 +135,9 @@ type EditModel = {
 
 export function RouterTokenEditPage() {
   const { t } = useTranslation();
+  const { can } = useAuth();
+  // Same rule as RouterTokenTab and the PUT route: router:write or token:write.
+  const canWrite = can('token:write') || can('router:write');
   const { id: routerId, tokenId } = useParams<{ id: string; tokenId: string }>();
   const navigate = useNavigate();
   const { router, setRouter } = useRouter();
@@ -250,6 +255,9 @@ export function RouterTokenEditPage() {
 
         <form onSubmit={handleUpdate}>
           {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+          {!canWrite && <div className="notice-info" style={{ marginBottom: 16 }}>{t('routers.token.edit.readOnly')}</div>}
+
+          <ReadOnlyFieldset readOnly={!canWrite}>
 
           <div className="form-group">
             <label className="form-label">{t('routers.token.edit.token')}</label>
@@ -353,6 +361,15 @@ export function RouterTokenEditPage() {
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>
+                          <div className="form-group" style={{ margin: '0 0 12px' }}>
+                            <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('routers.token.edit.limitsMode')}</label>
+                            <SearchableSelect
+                              value={override!.limitsMode}
+                              onChange={v => setEditModels(prev => prev.map(m => m.modelId === pm.modelId ? { ...m, limitsMode: v as LimitsMode } : m))}
+                              options={(['replace', 'extend', 'disable'] as const).map(v => ({ value: v, label: t(`routers.token.edit.limitsMode${v[0]!.toUpperCase()}${v.slice(1)}`) }))}
+                            />
+                            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('routers.token.edit.limitsModeHint')}</p>
+                          </div>
                           {override!.limitRows.length === 0 && (
                             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 8px', fontStyle: 'italic' }}>
                               {t('routers.token.edit.noLimitsSet')}
@@ -430,14 +447,6 @@ export function RouterTokenEditPage() {
                               </div>
                             );
                           })}
-                          <div className="form-group" style={{ margin: '12px 0 0' }}>
-                            <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('routers.token.edit.limitsMode')}</label>
-                            <SearchableSelect
-                              value={override!.limitsMode}
-                              onChange={v => setEditModels(prev => prev.map(m => m.modelId === pm.modelId ? { ...m, limitsMode: v as LimitsMode } : m))}
-                              options={(['replace', 'extend', 'disable'] as const).map(v => ({ value: v, label: t(`routers.token.edit.limitsMode${v[0]!.toUpperCase()}${v.slice(1)}`) }))}
-                            />
-                          </div>
                           <button type="button" onClick={() => addLimitRow(pm.modelId)}
                             disabled={!freeCombo}
                             title={!freeCombo ? t('routers.token.edit.allCombosSet') : undefined}
@@ -455,10 +464,14 @@ export function RouterTokenEditPage() {
             )}
           </div>
 
+          </ReadOnlyFieldset>
+
           <div style={{ display: 'flex', gap: 10, marginTop: 28 }}>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
-            </button>
+            {canWrite && (
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={loading}>
               {t('routers.token.create.cancel')}
             </button>

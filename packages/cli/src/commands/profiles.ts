@@ -248,6 +248,8 @@ Examples:
     .addOption(fallbackOption('What to do when a model fails: next-best | retry-after-cooldown | abort (routing profiles only)'))
     .option('--call-config <json|@file>', 'Replace the call configuration (routing profiles only): inline JSON or @path')
     .option('--clear-call-config', 'Remove the call configuration')
+    .option('--trace-content', 'Capture the text of the routing/judge calls made with this profile (routing profiles only, needs trace:capture; off by default)')
+    .option('--no-trace-content', 'Stop capturing text for this profile')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -258,11 +260,11 @@ Examples:
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
 `)
-    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; json?: boolean }) => {
+    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; traceContent?: boolean; json?: boolean }) => {
       try {
         if (opts.callConfig !== undefined && opts.clearCallConfig) fail('Error: --call-config and --clear-call-config are mutually exclusive.');
-        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig) {
-          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config.');
+        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig && opts.traceContent === undefined) {
+          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config (or --trace-content).');
         }
         const callConfig = opts.clearCallConfig ? null : opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
         const profile = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(id)}`, {
@@ -271,6 +273,7 @@ Examples:
           ...(opts.selector !== undefined ? { selector: opts.selector } : {}),
           ...(opts.fallbackStrategy !== undefined ? { fallbackStrategy: opts.fallbackStrategy } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
+          ...(opts.traceContent !== undefined ? { traceContent: opts.traceContent } : {}),
         });
         warnIfAbort(opts.fallbackStrategy);
         if (opts.json) {

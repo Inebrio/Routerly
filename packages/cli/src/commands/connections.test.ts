@@ -454,3 +454,32 @@ describe('connections --catalog-sync', () => {
     expect(out).not.toHaveProperty('credentials');
   });
 });
+
+describe('connections models', () => {
+  const models = { source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] };
+
+  it('lists the upstream models of a connection resolved by label', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni']);
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/connections/c1/models');
+    expect(String(log.mock.calls[0]![0])).toContain('auto/best-coding');
+  });
+
+  it('--json prints the service answer', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1', '--json']);
+    expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual(models);
+  });
+
+  it('prints the service message and exits 1 on an upstream error', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockRejectedValueOnce(new ApiError(502, 'Cannot reach http://x/v1'));
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni'])).rejects.toThrow('exit');
+    expect(String(err.mock.calls[0]![0])).toContain('502');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});

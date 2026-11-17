@@ -7,11 +7,12 @@ import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type 
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
 import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
-import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
+import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
@@ -262,8 +263,9 @@ export function RouterRoutingTab() {
       return;
     }
 
-    if (!profileAssigned && callConfigError(callConfig)) {
-      setErr(t(callConfigError(callConfig)!, { min: 16, max: 1000000 }));
+    const callConfigMsg = profileAssigned ? null : callConfigErrorMessage(t, callConfig);
+    if (callConfigMsg) {
+      setErr(callConfigMsg);
       return;
     }
 
@@ -406,9 +408,9 @@ export function RouterRoutingTab() {
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
                 {t('routers.routing.form.profileHint')}
               </p>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
-                {t('common.rankingAlgorithm.title')}: {t(`common.rankingAlgorithm.options.${profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM}.label`)} ({t('common.rankingAlgorithm.fromProfile')})
-              </p>
+              <div style={{ marginTop: 16 }}>
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              </div>
               <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
@@ -423,14 +425,12 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
                 availableModels={availableModels}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES } : {})}
-                rankingAlgorithm={rankingAlgorithm}
-                onRankingAlgorithmChange={setRankingAlgorithm}
-                rankingAlgorithmContext={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'}
+                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
@@ -627,7 +627,7 @@ export function RouterRoutingTab() {
 
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
         {profileAssigned
-          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" />
+          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/profiles/${assignedProfileId}`} />
           : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}

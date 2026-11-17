@@ -32,12 +32,48 @@ function phaseLabel(phase: string): string {
   return phase.split('.').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' · ');
 }
 
+/** What a pre/post-processing step changed in the text, versus the previous snapshot of the same side. */
+interface SnapshotDiff { changed: boolean; removed: string[]; added: string[] }
+
+const lines = (c: unknown): string[] => JSON.stringify(c, null, 2).split('\n');
+
+/**
+ * Consecutive `content:*` snapshots (prompt side, response side) are compared in
+ * the order they were emitted; the first one of each side has nothing to compare to.
+ */
+function snapshotDiffs(entries: TraceEntry[]): Map<TraceEntry, SnapshotDiff> {
+  const out = new Map<TraceEntry, SnapshotDiff>();
+  const prev: Record<string, TraceEntry> = {};
+  for (const e of entries) {
+    if (!e.message.startsWith('content:') || !e.content) continue;
+    const before = prev[e.panel];
+    prev[e.panel] = e;
+    if (!before?.content) continue;
+    const a = lines(before.content), b = lines(e.content);
+    const inA = new Set(a), inB = new Set(b);
+    const removed = a.filter(l => !inB.has(l)), added = b.filter(l => !inA.has(l));
+    out.set(e, { changed: removed.length + added.length > 0 || a.length !== b.length, removed, added });
+  }
+  return out;
+}
+
+function SnapshotDiffView({ diff }: { diff: SnapshotDiff | undefined }) {
+  if (!diff) return null;
+  if (!diff.changed) return <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '2px 0 6px' }}>No change from the previous step</div>;
+  return (
+    <pre style={{ margin: '2px 0 6px', padding: 8, fontSize: '0.75rem', whiteSpace: 'pre-wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }} aria-label="Changes from the previous step">
+      {diff.removed.map((l, i) => <div key={`r${i}`} style={{ color: 'var(--danger)' }}>- {l}</div>)}
+      {diff.added.map((l, i) => <div key={`a${i}`} style={{ color: '#10b981' }}>+ {l}</div>)}
+    </pre>
+  );
+}
+
 /**
  * The entries of one pipeline phase, in the order the modules emitted them, each
  * stamped with the module that spoke and how far into the request it was.
  */
-function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
-  phase: string; entries: TraceEntry[]; startedAt: number; defaultOpen: boolean;
+function PhaseSection({ phase, entries, startedAt, defaultOpen, diffs }: {
+  phase: string; entries: TraceEntry[]; startedAt: number; defaultOpen: boolean; diffs: Map<TraceEntry, SnapshotDiff>;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const modules = [...new Set(entries.map(e => e.module).filter(Boolean))] as string[];
@@ -79,6 +115,7 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
                 </span>
               )}
               <TraceEntryRenderer entry={e} />
+              <SnapshotDiffView diff={diffs.get(e)} />
             </div>
           ))}
         </div>
@@ -99,6 +136,7 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
   // carry no phase, so those fall back to the panel grouping below.
   const phases = [...new Set(detail.map(e => e.phase).filter(Boolean))] as string[];
   if (phases.length > 0) {
+    const diffs = snapshotDiffs(detail);
     const startedAt = detail.find(e => e.at != null)?.at ?? 0;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -108,6 +146,7 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
             phase={phase}
             startedAt={startedAt}
             defaultOpen={!collapsed}
+            diffs={diffs}
             entries={detail.filter(e => e.phase === phase)}
           />
         ))}

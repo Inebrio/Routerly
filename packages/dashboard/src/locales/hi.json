@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -460,6 +461,7 @@
         }
       }
     },
+    "clear": "साफ़ करें",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -474,8 +476,6 @@
     "tabs": {
       "profile": "प्रोफाइल",
       "notifications": "सूचनाएं",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "प्राथमिकताएं"
     },
     "notifications": {
@@ -589,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP सतह को लोड करने में विफल",
-        "revokeFailed": "टोकन को रद्द करने में विफल"
-      },
-      "revokeConfirm": "MCP टोकन \"{{name}}\" को रद्द करें? इसका उपयोग करने वाले क्लाइंट तुरंत काम करना बंद कर देते हैं।",
-      "tokens": {
-        "heading": "MCP टोकन",
-        "newToken": "नया टोकन",
-        "description": "प्रत्येक टोकन आपके रूप में कार्य करता है: यह आपकी भूमिका को अनुमति देता है वैसे ही उपकरणों को उजागर करता है। पूर्ण मान एक बार दिखाया जाता है, उस पृष्ठ पर जो इसे बनाता है।",
-        "empty": "अभी कोई MCP टोकन नहीं हैं। एक MCP क्लाइंट को कनेक्ट करने के लिए एक बनाएं।",
-        "created": "बनाया गया",
-        "lastUsed": "अंतिम उपयोग",
-        "expires": "समाप्त हो जाता है",
-        "never": "कभी नहीं",
-        "revokeTitle": "टोकन रद्द करें"
-      },
       "tools": {
         "heading": "आपके टोकन उजागर करने वाले उपकरण",
         "empty": "आपकी भूमिका कोई MCP उपकरण प्रदान नहीं करता है। आपको आवश्यक अनुमतियों के लिए प्रशासक से पूछें।",
@@ -626,88 +610,6 @@
         "stdioInstructionsPre": "Stdio पर, CLI इसे पुल करता है और आपका टोकन पास करता है। सीधे सेवा चला रहे हैं? सेट करें",
         "stdioInstructionsAnd": "और",
         "stdioInstructionsPost": "अपने आप।"
-      },
-      "newToken": {
-        "backToMcp": "MCP पर वापस जाएं",
-        "title": "नया MCP टोकन",
-        "subtitle": "टोकन आपके रूप में कार्य करता है: यह आपकी भूमिका को अनुमति देता है वैसे ही उपकरणों को उजागर करता है।",
-        "nameLabel": "नाम",
-        "namePlaceholder": "लैपटॉप",
-        "nameHint": "जहां इस टोकन का उपयोग किया जाता है, उदाहरण के लिए \"लैपटॉप\" या \"claude-desktop\"।",
-        "expiryLabel": "समाप्त होता है",
-        "expiryHint": "वैकल्पिक। इसे खाली छोड़ें और टोकन कभी समाप्त नहीं होता, जब तक आप इसे रद्द नहीं करते।",
-        "createButton": "टोकन बनाएं",
-        "creatingButton": "बना रहे हैं...",
-        "cancelButton": "रद्द करें",
-        "tokenSection": {
-          "title": "आपका टोकन",
-          "hint": "अभी कॉपी करें। यह फिर से नहीं दिखाया जाएगा, और एक खोया हुआ टोकन केवल प्रतिस्थापित हो सकता है।",
-          "copyButton": "कॉपी करें",
-          "copiedButton": "कॉपी किया गया!",
-          "copyTitle": "टोकन कॉपी करें",
-          "copiedTitle": "कॉपी किया गया!"
-        },
-        "connectSection": {
-          "title": "एक क्लाइंट कनेक्ट करें",
-          "hint": "वह क्लाइंट चुनें जिसे आप वायर कर रहे हैं। स्निपेट पहले से इस टोकन को ले जाता है।"
-        },
-        "bridgeSection": {
-          "title": "या स्थानीय पुल का उपयोग करें",
-          "hint": "केवल stdio बोलने वाले क्लाइंट के लिए, CLI इसे पुल करता है और आपका टोकन पास करता है।"
-        },
-        "doneButton": "किया",
-        "errors": {
-          "createFailed": "टोकन बनाने में विफल",
-          "copyFailed": "कॉपी विफल, टोकन को मैनुअली चुनें और कॉपी करें।"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1432,8 +1334,11 @@
         "ttftTimeout": "TTFT टाइमआउट (ms)",
         "ttftTimeoutHint": "यदि कोई मॉडल इस समय के भीतर पहली प्रतिक्रिया बाइट नहीं भेजता, तो Routerly इसे त्याग देता है और अगले उम्मीदवार को कोशिश करता है। कुल प्रतिक्रिया अवधि को सीमित नहीं करता। इसे 0 पर सेट करें जब तक प्रदाता चाहे प्रतीक्षा करने के लिए।",
         "traceContent": "ट्रेस सामग्री",
-        "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। उन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और जो भी रिपोर्ट पढ़ सकते हैं उन्हें दृश्य।",
+        "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। इन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और केवल trace:read अनुमति वाले उपयोगकर्ता ही इन्हें देख सकते हैं।",
         "capturePromptsAndAnswers": "प्रॉम्प्ट और उत्तर कैप्चर करें",
+        "moderationFallback": "मॉडरेशन पर वैकल्पिक मॉडल",
+        "moderationFallbackHint": "जब कोई प्रदाता सामग्री नीति के कारण किसी अनुरोध को अस्वीकार करता है (किसी त्रुटि या उत्तर में अस्वीकृति चिह्न के साथ), तो इस राउटर का कोई दूसरा मॉडल किसी अलग प्रदाता पर आज़माया जाता है (अधिकतम दो)। बंद: क्लाइंट को मूल अस्वीकृति मिलती है। अस्वीकृत प्रॉम्प्ट स्थानापन्न मॉडल को भेजा जाता है।",
+        "moderationFallbackToggle": "मॉडरेशन अस्वीकृति पर मॉडल बदलें",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "परिवर्तन सहेजें",
@@ -1637,9 +1542,10 @@
         "noTargetModels": "पहले राउटिंग टैब में लक्ष्य मॉडल जोड़ें।",
         "noOverride": "कोई ओवरराइड नहीं",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "कोई सीमा नहीं",
         "noLimitsSet": "कोई सीमा सेट नहीं — माता-पिता से विरासत में मिल रहा है। ओवरराइड करने के लिए नीचे एक सीमा जोड़ें।",
         "metric": "मीट्रिक",
@@ -1687,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "टोकन सहेजने में त्रुटि"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2644,7 +2551,8 @@
           "latency": "विलंबता",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "स्थिति"
+          "status": "स्थिति",
+          "callConfig": "कॉल कॉन्फ़िग"
         }
       },
       "pagination": {
@@ -3184,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "कॉल कॉन्फ़िगरेशन",
+    "hint": "राउटर को हर अनुरोध की अनुमानित जटिलता के आधार पर प्रयास, अधिकतम आउटपुट टोकन और वर्बोसिटी तय करने दें। डिफ़ॉल्ट रूप से बंद: बंद होने पर अपस्ट्रीम कॉल में कोई बदलाव नहीं होता।",
+    "fromProfileHint": "असाइन किए गए रूटिंग प्रोफ़ाइल का कॉन्फ़िगरेशन दिख रहा है। इसे प्रोफ़ाइल पेज पर संपादित करें।",
+    "enable": "कॉल कॉन्फ़िगरेशन चालू करें",
+    "disabled": "कॉल कॉन्फ़िगरेशन बंद है। अनुरोध क्लाइंट द्वारा भेजे गए पैरामीटर के साथ आगे भेजे जाते हैं।",
+    "fromProfile": "प्रोफ़ाइल से",
+    "tierColumn": "जटिलता",
+    "unset": "सेट नहीं",
+    "clientPolicy": "क्लाइंट का मान बदलें:",
+    "mediumFromTokens": "मध्यम की शुरुआत (इनपुट टोकन)",
+    "highFromTokens": "उच्च की शुरुआत (इनपुट टोकन)",
+    "thresholdsHint": "मध्यम सीमा से कम अनुमानित इनपुट टोकन कम जटिलता के हैं; उच्च सीमा से वे उच्च जटिलता के हैं। डिफ़ॉल्ट (2000 और 16000) के लिए खाली छोड़ें।",
+    "hardCapWarning": "अधिकतम आउटपुट टोकन एक कठोर सीमा है: सीमा से लंबे उत्तर काट दिए जाते हैं (finish_reason length / stop_reason max_tokens)। Anthropic पर यह थिंकिंग को भी सीमित करता है।",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "निम्न",
+      "medium": "मध्यम",
+      "high": "उच्च"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "प्रयास",
+      "maxOutputTokens": "अधिकतम आउटपुट टोकन",
+      "verbosity": "वर्बोसिटी"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "क्लाइंट का मान रखा गया",
+      "unsupported": "मॉडल द्वारा समर्थित नहीं",
+      "invalid": "अमान्य मान"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "कॉल कॉन्फ़िगरेशन",
+      "tier": "स्तर",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "राउटर",
+        "profile": "प्रोफ़ाइल"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "इनपुट टोकन (अनु.)",
+      "tools": "टूल",
+      "messages": "संदेश",
+      "thresholds": "सीमाएँ",
+      "desired": "कॉन्फ़िगर किया गया",
+      "skipped": "छोड़ा गया",
+      "none": "कोई सेटिंग नहीं",
+      "yes": "हाँ",
+      "no": "नहीं"
+    },
+    "editProfile": "प्रोफ़ाइल संपादित करें",
+    "clientPolicyHint": "बंद: क्लाइंट जो मान पहले से भेजता है वह रखा जाता है। चालू: राउटर का मान उसे बदल देता है।",
+    "error": {
+      "invalid_max_output_tokens": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच का पूर्णांक होना चाहिए।",
+      "invalid_thresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।"
     }
   }
 }

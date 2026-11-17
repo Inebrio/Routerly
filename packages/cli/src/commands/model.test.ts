@@ -667,6 +667,12 @@ describe('routerly model remove', () => {
 // ── model edit ────────────────────────────────────────────────────────────────
 
 describe('routerly model --capabilities', () => {
+  it('accepts the call-setting capabilities reasoningEffort and verbosity', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'custom', '--capabilities', 'reasoningEffort,verbosity=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { reasoningEffort: true, verbosity: false } }));
+  });
+
   it('add sends parsed capabilities (bare key = true)', async () => {
     mockApi.mockResolvedValue(baseModel);
     await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'tools,vision=false,streaming');

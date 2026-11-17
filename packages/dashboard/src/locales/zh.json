@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -460,6 +461,7 @@
         }
       }
     },
+    "clear": "清除",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -474,8 +476,6 @@
     "tabs": {
       "profile": "配置文件",
       "notifications": "通知",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "偏好"
     },
     "notifications": {
@@ -589,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "未能加载MCP表面",
-        "revokeFailed": "未能撤销令牌"
-      },
-      "revokeConfirm": "撤销MCP令牌\"{{name}}\"？使用它的客户端将立即停止工作。",
-      "tokens": {
-        "heading": "MCP令牌",
-        "newToken": "新令牌",
-        "description": "每个令牌都充当您: 它公开您的角色允许的工具。完整值显示一次，在创建它的页面上。",
-        "empty": "还没有MCP令牌。创建一个以连接MCP客户端。",
-        "created": "已创建",
-        "lastUsed": "最后使用",
-        "expires": "过期",
-        "never": "永不",
-        "revokeTitle": "撤销令牌"
-      },
       "tools": {
         "heading": "您的令牌公开的工具",
         "empty": "您的角色不允许任何MCP工具。请向管理员请求您需要的权限。",
@@ -626,88 +610,6 @@
         "stdioInstructionsPre": "通过stdio，CLI桥接它并传递您的令牌。运行服务直接？设置",
         "stdioInstructionsAnd": "和",
         "stdioInstructionsPost": "您自己。"
-      },
-      "newToken": {
-        "backToMcp": "返回MCP",
-        "title": "新MCP令牌",
-        "subtitle": "令牌充当您: 它公开您的角色允许的工具。",
-        "nameLabel": "名称",
-        "namePlaceholder": "laptop",
-        "nameHint": "此令牌的使用位置，例如\"laptop\"或\"claude-desktop\"。",
-        "expiryLabel": "过期时间",
-        "expiryHint": "可选。留空，令牌永不过期，直到您撤销它。",
-        "createButton": "创建令牌",
-        "creatingButton": "创建中...",
-        "cancelButton": "取消",
-        "tokenSection": {
-          "title": "您的令牌",
-          "hint": "现在复制它。它不会再显示，失去的令牌只能被替换。",
-          "copyButton": "复制",
-          "copiedButton": "已复制!",
-          "copyTitle": "复制令牌",
-          "copiedTitle": "已复制!"
-        },
-        "connectSection": {
-          "title": "连接客户端",
-          "hint": "选择您正在连接的客户端。代码段已包含此令牌。"
-        },
-        "bridgeSection": {
-          "title": "或使用本地桥接",
-          "hint": "对于仅支持stdio的客户端，CLI桥接它并传递您的令牌。"
-        },
-        "doneButton": "完成",
-        "errors": {
-          "createFailed": "未能创建令牌",
-          "copyFailed": "复制失败，请手动选择并复制令牌。"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1432,8 +1334,11 @@
         "ttftTimeout": "TTFT超时(毫秒)",
         "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
         "traceContent": "跟踪内容",
-        "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，对任何可以读取报告的人可见。",
+        "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，仅对拥有 trace:read 权限的用户可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
+        "moderationFallback": "审核拒绝时的回退",
+        "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
+        "moderationFallbackToggle": "审核拒绝时切换模型",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "保存更改",
@@ -1637,9 +1542,10 @@
         "noTargetModels": "先在路由标签页添加目标模型。",
         "noOverride": "无覆盖",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "无限制",
         "noLimitsSet": "未设置限制 - 从父级继承。在下面添加限制以覆盖。",
         "metric": "指标",
@@ -1687,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "保存令牌出错"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2644,7 +2551,8 @@
           "latency": "延迟",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "状态"
+          "status": "状态",
+          "callConfig": "调用配置"
         }
       },
       "pagination": {
@@ -3184,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "调用配置",
+    "hint": "让 router 根据每个请求的估算复杂度，设置其推理强度、最大输出 token 数和详细程度。默认关闭：关闭时不会修改上游调用。",
+    "fromProfileHint": "显示所分配路由配置文件的配置。请在配置文件页面中编辑。",
+    "enable": "启用调用配置",
+    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "fromProfile": "来自配置文件",
+    "tierColumn": "复杂度",
+    "unset": "未设置",
+    "clientPolicy": "替换客户端的值：",
+    "mediumFromTokens": "中等起点（输入 token）",
+    "highFromTokens": "高起点（输入 token）",
+    "thresholdsHint": "估算输入 token 低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "强度",
+      "maxOutputTokens": "最大输出 token 数",
+      "verbosity": "详细程度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "已保留客户端的值",
+      "unsupported": "模型不支持",
+      "invalid": "无效值"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "调用配置",
+      "tier": "档位",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "配置文件"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "输入 token（估算）",
+      "tools": "工具",
+      "messages": "消息",
+      "thresholds": "阈值",
+      "desired": "已配置",
+      "skipped": "已跳过",
+      "none": "无设置",
+      "yes": "是",
+      "no": "否"
+    },
+    "editProfile": "编辑配置文件",
+    "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
+    "error": {
+      "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
+      "invalid_thresholds": "中等阈值必须低于高阈值。"
     }
   }
 }

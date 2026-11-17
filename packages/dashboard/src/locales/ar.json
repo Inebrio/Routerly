@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -460,6 +461,7 @@
         }
       }
     },
+    "clear": "مسح",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -474,8 +476,6 @@
     "tabs": {
       "profile": "الملف الشخصي",
       "notifications": "الإشعارات",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "التفضيلات"
     },
     "notifications": {
@@ -589,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "تعذّر تحميل واجهة MCP",
-        "revokeFailed": "تعذّر إبطال الرمز"
-      },
-      "revokeConfirm": "هل تريد إبطال رمز MCP \"{{name}}\"؟ ستتوقف التطبيقات التي تستخدمه عن العمل فورًا.",
-      "tokens": {
-        "heading": "رموز MCP",
-        "newToken": "رمز جديد",
-        "description": "يتصرف كل رمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك. تُعرض القيمة الكاملة مرة واحدة فقط، في الصفحة التي تنشئه.",
-        "empty": "لا توجد رموز MCP بعد. أنشئ واحدًا لربط عميل MCP.",
-        "created": "تاريخ الإنشاء",
-        "lastUsed": "آخر استخدام",
-        "expires": "تاريخ الانتهاء",
-        "never": "أبدًا",
-        "revokeTitle": "إبطال الرمز"
-      },
       "tools": {
         "heading": "الأدوات التي تكشفها رموزك",
         "empty": "لا يمنح دورك أي أداة MCP. اطلب من مسؤول النظام الصلاحيات التي تحتاجها.",
@@ -626,88 +610,6 @@
         "stdioInstructionsPre": "عبر stdio، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا. تشغّل الخدمة مباشرةً بدلًا من ذلك؟ اضبط",
         "stdioInstructionsAnd": "و",
         "stdioInstructionsPost": "بنفسك."
-      },
-      "newToken": {
-        "backToMcp": "العودة إلى MCP",
-        "title": "رمز MCP جديد",
-        "subtitle": "يتصرف الرمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك.",
-        "nameLabel": "الاسم",
-        "namePlaceholder": "الحاسوب المحمول",
-        "nameHint": "أين يُستخدم هذا الرمز، مثل \"الحاسوب المحمول\" أو \"claude-desktop\".",
-        "expiryLabel": "تاريخ الانتهاء",
-        "expiryHint": "اختياري. اتركه فارغًا وسيبقى الرمز صالحًا إلى الأبد، حتى تقوم بإبطاله.",
-        "createButton": "إنشاء رمز",
-        "creatingButton": "جارٍ الإنشاء…",
-        "cancelButton": "إلغاء",
-        "tokenSection": {
-          "title": "رمزك",
-          "hint": "انسخه الآن. لن يُعرض مرة أخرى، ولا يمكن استبدال رمز مفقود إلا بإنشاء رمز جديد.",
-          "copyButton": "نسخ",
-          "copiedButton": "تم النسخ!",
-          "copyTitle": "نسخ الرمز",
-          "copiedTitle": "تم النسخ!"
-        },
-        "connectSection": {
-          "title": "ربط عميل",
-          "hint": "اختر العميل الذي تقوم بإعداده. المقتطف يتضمن هذا الرمز مسبقًا."
-        },
-        "bridgeSection": {
-          "title": "أو استخدم الجسر المحلي",
-          "hint": "لعميل يتحدث stdio فقط، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا."
-        },
-        "doneButton": "تم",
-        "errors": {
-          "createFailed": "تعذّر إنشاء الرمز",
-          "copyFailed": "فشل النسخ، حدد الرمز وانسخه يدويًا."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1432,8 +1334,11 @@
         "ttftTimeout": "مهلة TTFT (مللي ثانية)",
         "ttftTimeoutHint": "إذا لم يرسل النموذج أول بايت من الاستجابة خلال هذا الوقت، يُلغي Routerly الطلب ويجرّب المرشح التالي. لا يحدّ من إجمالي مدة الاستجابة. اضبطه على 0 للانتظار طالما احتاج المزوّد.",
         "traceContent": "محتوى التتبّع",
-        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام وتكون مرئية لأي شخص يمكنه قراءة التقارير.",
+        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام ولا يراها إلا من لديه صلاحية trace:read.",
         "capturePromptsAndAnswers": "التقاط المطالبات والإجابات",
+        "moderationFallback": "البديل عند رفض الإشراف",
+        "moderationFallbackHint": "عندما يرفض مزوّد طلبًا لأسباب تتعلق بسياسة المحتوى (بخطأ أو بعلامة رفض في إجابته)، تتم تجربة نموذج آخر من هذا الموجّه لدى مزوّد مختلف (اثنان على الأكثر). متوقف: يتلقى العميل الرفض الأصلي. تُرسَل المطالبة المرفوضة إلى النموذج البديل.",
+        "moderationFallbackToggle": "التبديل إلى نموذج آخر عند رفض الإشراف",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "حفظ التغييرات",
@@ -1637,9 +1542,10 @@
         "noTargetModels": "أضف نماذج مستهدفة في تبويب التوجيه أولًا.",
         "noOverride": "بدون تجاوز",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "بلا حدود",
         "noLimitsSet": "لا توجد حدود معيّنة — يرث من الأصل. أضف حدًا أدناه لتجاوزه.",
         "metric": "المقياس",
@@ -1687,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "خطأ في حفظ الرمز"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2644,7 +2551,8 @@
           "latency": "زمن الاستجابة",
           "ttft": "TTFT",
           "tokensPerSec": "رمز/ثانية",
-          "status": "الحالة"
+          "status": "الحالة",
+          "callConfig": "إعداد الاستدعاء"
         }
       },
       "pagination": {
@@ -3184,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "إعداد الاستدعاء",
+    "hint": "دع الموجّه يحدد الجهد والحد الأقصى لرموز الإخراج ومستوى التفصيل لكل طلب بحسب تعقيده المقدّر. معطّل افتراضيًا: عند التعطيل لا يتغير الاستدعاء المرسل إلى المزوّد.",
+    "fromProfileHint": "يعرض إعداد ملف التوجيه المعيّن. عدّله من صفحة الملف.",
+    "enable": "تفعيل إعداد الاستدعاء",
+    "disabled": "إعداد الاستدعاء معطّل. تُمرَّر الطلبات بالمعاملات التي أرسلها العميل.",
+    "fromProfile": "من الملف",
+    "tierColumn": "التعقيد",
+    "unset": "غير محدد",
+    "clientPolicy": "استبدال قيمة العميل لـ",
+    "mediumFromTokens": "متوسط من (رموز الإدخال)",
+    "highFromTokens": "مرتفع من (رموز الإدخال)",
+    "thresholdsHint": "رموز الإدخال المقدّرة الأقل من حد المتوسط تُعدّ تعقيدًا منخفضًا؛ ومن حد المرتفع فما فوق تُعدّ مرتفعة. اتركه فارغًا للقيم الافتراضية (2000 و16000).",
+    "hardCapWarning": "الحد الأقصى لرموز الإخراج حد صارم: تُقطع الاستجابات الأطول منه (finish_reason length / stop_reason max_tokens). في Anthropic يحدّ أيضًا من التفكير.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "مرتفع"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "الجهد",
+      "maxOutputTokens": "الحد الأقصى لرموز الإخراج",
+      "verbosity": "مستوى التفصيل"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "تم الإبقاء على قيمة العميل",
+      "unsupported": "غير مدعوم من النموذج",
+      "invalid": "قيمة غير صالحة"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "إعداد الاستدعاء",
+      "tier": "المستوى",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "الموجّه",
+        "profile": "الملف"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "رموز الإدخال (تقديري)",
+      "tools": "الأدوات",
+      "messages": "الرسائل",
+      "thresholds": "الحدود",
+      "desired": "المُعدّ",
+      "skipped": "تم التخطي",
+      "none": "بلا إعدادات",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "editProfile": "تعديل الملف",
+    "clientPolicyHint": "معطّل: تُحفظ القيمة التي يرسلها العميل بالفعل. مفعّل: تحل قيمة الموجّه محلها.",
+    "error": {
+      "invalid_max_output_tokens": "يجب أن يكون الحد الأقصى لرموز الإخراج عددًا صحيحًا بين {{min}} و{{max}}.",
+      "invalid_thresholds": "يجب أن يكون حد المتوسط أقل من حد المرتفع."
     }
   }
 }

@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -460,6 +461,7 @@
         }
       }
     },
+    "clear": "Borrar",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -474,8 +476,6 @@
     "tabs": {
       "profile": "Perfil",
       "notifications": "Notificaciones",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferencias"
     },
     "notifications": {
@@ -589,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "No se pudo cargar la superficie MCP",
-        "revokeFailed": "No se pudo revocar el token"
-      },
-      "revokeConfirm": "¿Revocar el token MCP \"{{name}}\"? Los clientes que lo usan dejarán de funcionar de inmediato.",
-      "tokens": {
-        "heading": "Tokens MCP",
-        "newToken": "Nuevo token",
-        "description": "Cada token actúa como tú: expone exactamente las herramientas que tu rol permite. El valor completo se muestra una sola vez, en la página que lo crea.",
-        "empty": "Aún no hay tokens MCP. Crea uno para conectar un cliente MCP.",
-        "created": "Creado",
-        "lastUsed": "Último uso",
-        "expires": "Caduca",
-        "never": "Nunca",
-        "revokeTitle": "Revocar token"
-      },
       "tools": {
         "heading": "Herramientas que exponen tus tokens",
         "empty": "Tu rol no concede ninguna herramienta MCP. Pide a un administrador los permisos que necesitas.",
@@ -626,88 +610,6 @@
         "stdioInstructionsPre": "Por stdio, la CLI hace de puente y pasa tu token automáticamente. ¿Ejecutas el servicio directamente en su lugar? Configura",
         "stdioInstructionsAnd": "y",
         "stdioInstructionsPost": "tú mismo."
-      },
-      "newToken": {
-        "backToMcp": "Volver a MCP",
-        "title": "Nuevo token MCP",
-        "subtitle": "El token actúa como tú: expone exactamente las herramientas que tu rol permite.",
-        "nameLabel": "Nombre",
-        "namePlaceholder": "portátil",
-        "nameHint": "Dónde se usa este token, por ejemplo \"portátil\" o \"claude-desktop\".",
-        "expiryLabel": "Caduca el",
-        "expiryHint": "Opcional. Déjalo vacío y el token nunca caducará, hasta que lo revoques.",
-        "createButton": "Crear token",
-        "creatingButton": "Creando…",
-        "cancelButton": "Cancelar",
-        "tokenSection": {
-          "title": "Tu token",
-          "hint": "Cópialo ahora. No se volverá a mostrar, y un token perdido solo se puede reemplazar.",
-          "copyButton": "Copiar",
-          "copiedButton": "¡Copiado!",
-          "copyTitle": "Copiar token",
-          "copiedTitle": "¡Copiado!"
-        },
-        "connectSection": {
-          "title": "Conectar un cliente",
-          "hint": "Elige el cliente que estás configurando. El fragmento ya incluye este token."
-        },
-        "bridgeSection": {
-          "title": "O usa el puente local",
-          "hint": "Para un cliente que solo habla stdio, la CLI hace de puente y pasa tu token automáticamente."
-        },
-        "doneButton": "Listo",
-        "errors": {
-          "createFailed": "No se pudo crear el token",
-          "copyFailed": "Error al copiar, selecciona y copia el token manualmente."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1432,8 +1334,11 @@
         "ttftTimeout": "Tiempo límite de TTFT (ms)",
         "ttftTimeoutHint": "Si un modelo no envía el primer byte de respuesta dentro de este tiempo, Routerly lo cancela e intenta con el siguiente candidato. No limita la duración total de la respuesta. Ponlo en 0 para esperar lo que el proveedor necesite.",
         "traceContent": "Contenido de la traza",
-        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y son visibles para cualquiera que pueda leer los informes.",
+        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y solo son visibles para quienes tienen el permiso trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts y respuestas",
+        "moderationFallback": "Alternativa por moderación",
+        "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
+        "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Guardar cambios",
@@ -1637,9 +1542,10 @@
         "noTargetModels": "Añade modelos objetivo en la pestaña de Enrutamiento primero.",
         "noOverride": "sin anulación",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Sin límites",
         "noLimitsSet": "No hay límites configurados — se hereda del padre. Añade un límite abajo para anularlo.",
         "metric": "Métrica",
@@ -1687,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "Error al guardar el token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2644,7 +2551,8 @@
           "latency": "Latencia",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Estado"
+          "status": "Estado",
+          "callConfig": "Config. de llamada"
         }
       },
       "pagination": {
@@ -3191,16 +3099,12 @@
     "disabled": "La configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros del cliente.",
     "fromProfile": "Del perfil",
     "tierColumn": "Complejidad",
-    "unset": "Sin definir",
-    "clientPolicy": "Si el cliente ya lo define",
-    "keep": "Mantener el valor del cliente",
-    "override": "Sobrescribir con el valor del router",
+    "unset": "No definido",
+    "clientPolicy": "Reemplazar el valor del cliente para",
     "mediumFromTokens": "Medio desde (tokens de entrada)",
     "highFromTokens": "Alto desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
-    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason `length` / stop_reason `max_tokens`). En Anthropic también limita el thinking.",
-    "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
-    "invalidThresholds": "El umbral medio debe ser menor que el alto.",
+    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
     "tier": {
       "low": "Baja",
       "medium": "Media",
@@ -3220,7 +3124,7 @@
       "title": "CONFIGURACIÓN DE LLAMADA",
       "tier": "nivel",
       "source": {
-        "router": "router",
+        "router": "enrutador",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3232,6 +3136,12 @@
       "none": "sin ajustes",
       "yes": "sí",
       "no": "no"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desactivado: se conserva el valor que el cliente ya envía. Activado: lo reemplaza el valor del enrutador.",
+    "error": {
+      "invalid_max_output_tokens": "El máximo de tokens de salida debe ser un entero entre {{min}} y {{max}}.",
+      "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto."
     }
   }
 }
