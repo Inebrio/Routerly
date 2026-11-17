@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
+import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
 
@@ -247,7 +248,7 @@ export interface BudgetThresholds {
 }
 
 /** Every capability a model can declare, in display order. `decision` is derived from the provider, never user-set. */
-export const CAPABILITY_KEYS = ['tools', 'thinking', 'vision', 'json', 'embedding', 'streaming', 'audio', 'decision'] as const;
+export const CAPABILITY_KEYS = ['tools', 'thinking', 'vision', 'json', 'embedding', 'streaming', 'audio', 'reasoningEffort', 'verbosity', 'decision'] as const;
 export type CapabilityKey = typeof CAPABILITY_KEYS[number];
 
 /**
@@ -271,6 +272,10 @@ export interface ModelCapabilities {
   streaming?: boolean;
   /** Whether the model accepts audio input */
   audio?: boolean;
+  /** Whether the model accepts a reasoning effort setting (call configuration). Absent = the built-in default of `callSettingSupport` applies. */
+  reasoningEffort?: boolean;
+  /** Whether the model accepts a verbosity setting (call configuration). Absent = the built-in default applies. */
+  verbosity?: boolean;
   /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
   decision?: boolean;
 }
@@ -483,6 +488,86 @@ export interface AppliedCallConfig {
   skipped?: CallSettingSkip[]
 }
 
+// ── Validation (one source for service, CLI and dashboard) ──
+
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds'
+export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
+
+export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
+  return {
+    mediumFromTokens: cfg.thresholds?.mediumFromTokens ?? CALL_DEFAULT_THRESHOLDS.mediumFromTokens,
+    highFromTokens: cfg.thresholds?.highFromTokens ?? CALL_DEFAULT_THRESHOLDS.highFromTokens,
+  }
+}
+
+/** Business rules of a call configuration beyond the field types. Empty list = valid. */
+export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue[] {
+  if (!cfg) return []
+  const issues: CallConfigIssue[] = []
+  for (const tier of CALL_TIERS) {
+    const m = cfg.tiers?.[tier]?.maxOutputTokens
+    if (m !== undefined && (!Number.isInteger(m) || m < CALL_MAX_OUTPUT_TOKENS_MIN || m > CALL_MAX_OUTPUT_TOKENS_MAX)) {
+      issues.push({ code: 'invalid_max_output_tokens', path: `tiers.${tier}.maxOutputTokens`, message: `maxOutputTokens must be an integer between ${CALL_MAX_OUTPUT_TOKENS_MIN} and ${CALL_MAX_OUTPUT_TOKENS_MAX}` })
+    }
+  }
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
+  if (!Number.isInteger(mediumFromTokens) || !Number.isInteger(highFromTokens) || mediumFromTokens < 1 || highFromTokens < 1 || mediumFromTokens >= highFromTokens) {
+    issues.push({ code: 'invalid_thresholds', path: 'thresholds', message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})` })
+  }
+  return issues
+}
+
+// ── Per-model support ──
+
+type SupportModel = Pick<ModelConfig, 'id' | 'provider' | 'upstreamModelId' | 'capabilities'>
+
+/** Upstream model name, same derivation the verbatim forwarders use for the `model` field. */
+function upstreamName(model: SupportModel): string {
+  const raw = model.upstreamModelId ?? model.id
+  const prefix = `${model.id.split('/')[0]}/`
+  return (raw.startsWith(prefix) ? raw.slice(prefix.length) : raw) || model.id
+}
+
+// Anthropic models documented to accept `output_config.effort`
+// (https://platform.claude.com/docs/en/build-with-claude/effort, 2026-11-04).
+const ANTHROPIC_EFFORT_MODEL =
+  /^(claude-(fable-5(-1)?|mythos-5(-1)?|mythos-preview|opus-5(-5)?|sonnet-5(-5)?|haiku-5-5|opus-4-[678]|sonnet-4-6)(-\d{8})?|claude-opus-4-5-20251101)$/
+const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
+// Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
+// (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
+const MAX_TOKENS_PROVIDERS = new Set([
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
+])
+
+/** Built-in knowledge of what the provider API accepts; used when the model does not declare it. */
+export function defaultCallSettingSupport(setting: CallSettingId, model: SupportModel): boolean {
+  const name = upstreamName(model)
+  switch (setting) {
+    case 'effort':
+      if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && isReasoningModel(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
+    case 'verbosity':
+      return OPENAI_FAMILIES.has(model.provider) && supportsVerbosity(name)
+    case 'maxOutputTokens':
+      return MAX_TOKENS_PROVIDERS.has(model.provider)
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether a model receives a call setting, and where the answer comes from: the model's
+ * declared capability wins; otherwise the built-in default. maxOutputTokens is a property
+ * of the provider adapter, not of the model, so it is never declared per model.
+ */
+export function callSettingSupport(setting: CallSettingId, model: SupportModel): { supported: boolean; source: 'declared' | 'default' } {
+  const declared = setting === 'effort' ? model.capabilities?.reasoningEffort : setting === 'verbosity' ? model.capabilities?.verbosity : undefined
+  return declared === undefined
+    ? { supported: defaultCallSettingSupport(setting, model), source: 'default' }
+    : { supported: declared, source: 'declared' }
+}
+
 export interface RoutingProfile extends ProfileBase {
   kind: 'routing';
   policies: RoutingPolicy[];
@@ -492,6 +577,8 @@ export interface RoutingProfile extends ProfileBase {
   callConfig?: CallConfig;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
+  traceContent?: boolean;
 }
 
 export interface OptimizerProfile extends ProfileBase {
@@ -511,6 +598,31 @@ export interface SecurityProfile extends ProfileBase {
 }
 
 export type Profile = RoutingProfile | OptimizerProfile | SecurityProfile;
+
+/** Reference to the profile a router actually uses: enough to name it, never its content. */
+export interface RouterProfileRef {
+  id: string;
+  label: string;
+  version: number;
+  builtin: boolean;
+}
+
+/**
+ * What the service really applies to a router (ROUT-685): derived at read time from the same
+ * resolvers the routing uses, never stored. Clients show it; they never recompute it.
+ * `policiesSource` is 'profile' when a bound routing profile supplies the policies and 'router'
+ * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
+ * at a routing profile that no longer exists: routing then uses the default policies.
+ */
+export interface RouterEffectiveRouting {
+  routingProfile: RouterProfileRef | null;
+  optimizerProfile: RouterProfileRef | null;
+  policies: RoutingPolicy[];
+  policiesSource: 'profile' | 'router';
+  rankingAlgorithm: RankingAlgorithmId;
+  unresolvedProfileId?: string;
+  unresolvedOptimizerProfileId?: string;
+}
 
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
@@ -772,6 +884,8 @@ export interface RouterConfig {
 
   /** Ordered list of routing policies applied to requests */
   policies?: RoutingPolicy[];
+  /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
+  effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   models: RouterModelRef[];
@@ -793,10 +907,17 @@ export interface RouterConfig {
    * `policies` are used. Same contract for the two ids below.
    */
   routingProfileId?: string;
-  /** Active optimizer profile id. Absent means custom: the router's own `optimizers` are used. */
-  optimizerProfileId?: string;
-  /** Active security profile id. Absent means custom: the router's own `guardrails`/`pii` are used. */
-  securityProfileId?: string;
+  /**
+   * Active optimizer profile id. Three states: absent = custom (the router's own
+   * `optimizers` are used), an id = that profile, `null` = profile mode with no
+   * profile (no optimizer step runs; saved custom steps are kept but unused).
+   */
+  optimizerProfileId?: string | null;
+  /**
+   * Active security profile id. Same three states as `optimizerProfileId`:
+   * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
+   */
+  securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
@@ -808,6 +929,11 @@ export interface RouterConfig {
    * a trace carries metadata only (models, scores, tokens, cost, latency).
    */
   traceContent?: boolean;
+  /**
+   * On a moderation refusal returned as an error, try another model of this router on a
+   * different provider (at most two). Off by default: the client gets the original error.
+   */
+  moderationFallback?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
@@ -821,45 +947,28 @@ export function routerUsesModel(router: RouterConfig, modelId: string): boolean 
 }
 
 /**
- * A named MCP token owned by a user. Unlike RouterToken (plaintext on disk,
- * because the proxy must compare it against an incoming Authorization header of
- * unknown router), an MCP token identifies a single user, so it is stored as a
- * SHA-256 hash and the raw value is shown once, at creation.
+ * A personal access token owned by a user: the one credential for automations
+ * and MCP clients. Only the SHA-256 hash is stored; the raw value is shown once,
+ * at creation. `audience` says which surface accepts it (`mcp` = the /mcp
+ * endpoint, `api` = the management API and CLI); the raw value's prefix
+ * (`sk-rt-mcp-` / `sk-rt-api-`) carries the same fact.
  */
-export interface McpToken {
+export interface AccessToken {
   id: string;
-  /** User-chosen label, unique per user. */
+  /** User-chosen label, unique per user. Shown in the audit for every use. */
   name: string;
+  audience: 'mcp' | 'api';
   /** SHA-256 hash of the raw token. */
   tokenHash: string;
   /** First 14 characters of the raw token, for display. */
   tokenSnippet: string;
   createdAt: string; // ISO 8601
-  /** ISO 8601 timestamp of last use on the MCP surface. */
+  /** ISO 8601 timestamp of last use. */
   lastUsedAt?: string;
-  /** ISO 8601 expiry timestamp; absent means never expires. */
+  /** ISO 8601 expiry; mandatory for `api`, absent on an `mcp` token means never expires. */
   expiresAt?: string;
-}
-
-/**
- * Personal management-API token (`sk-rt-api-…`) for automations. Only the
- * SHA-256 hash is stored; the raw value is shown once. Unlike MCP tokens the
- * expiry is mandatory and the token carries a permission scope, intersected at
- * use time with the owner's current role permissions.
- */
-export interface ApiToken {
-  id: string;
-  /** User-chosen label, unique per user. */
-  name: string;
-  tokenHash: string;
-  /** First 14 characters of the raw token, for display. */
-  tokenSnippet: string;
-  createdAt: string; // ISO 8601
-  lastUsedAt?: string;
-  /** ISO 8601 expiry; mandatory. */
-  expiresAt: string;
-  /** Permissions the token may exercise (subset of its creator's at creation). */
-  permissions: Permission[];
+  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds. */
+  permissions?: Permission[];
 }
 
 export interface UserConfig {
@@ -869,10 +978,8 @@ export interface UserConfig {
   passwordHash: string;
   roleId: string;
   routerIds: string[];
-  /** MCP tokens minted by this user. Each grants exactly this user's permissions. */
-  mcpTokens?: McpToken[];
-  /** Management-API tokens minted by this user, scoped to a subset of this user's permissions. */
-  apiTokens?: ApiToken[];
+  /** Personal access tokens minted by this user (MCP and management API). */
+  accessTokens?: AccessToken[];
   /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
   refreshTokenHash?: string;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */
@@ -922,7 +1029,11 @@ export type Permission =
   | 'optimizers:read'
   | 'optimizers:manage'
   | 'experiments:read'
-  | 'experiments:manage';
+  | 'experiments:manage'
+  /** Enable/disable prompt+response capture per system and delete captured text. */
+  | 'trace:capture'
+  /** See captured prompt/response text. Without it the text is never returned. */
+  | 'trace:read';
 
 // ─── Integration types ────────────────────────────────────────────────────────
 
@@ -1090,6 +1201,8 @@ export interface Settings {
   providerRepos?: ProviderRepo[];
   /** Usage/billing history retention policy. Absent = no policy configured (unbounded). */
   usageRetention?: UsageRetentionConfig;
+  /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
+  traceContentRetentionHours?: number;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */
@@ -1444,6 +1557,12 @@ export interface UsageRecord {
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;
+  /**
+   * Set on an `error` record when the provider refused the request for content policy
+   * (classifier category `content-safety`). A refusal is an outcome of the request, not a
+   * model fault: health scoring and the health report do not count it as an error (ROUT-630).
+   */
+  moderationRefusal?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

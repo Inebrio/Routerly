@@ -21,7 +21,6 @@ vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div
 vi.mock('./pages/router/RouterRoutingTab', () => ({ RouterRoutingTab: () => <div>RouterRoutingTab</div> }));
 vi.mock('./pages/router/RouterTokenTab', () => ({ RouterTokenTab: () => <div>RouterTokenTab</div> }));
 vi.mock('./pages/router/RouterUsersTab', () => ({ RouterUsersTab: () => <div>RouterUsersTab</div> }));
-vi.mock('./pages/router/RouterLogsTab', () => ({ RouterLogsTab: () => <div>RouterLogsTab</div> }));
 vi.mock('./pages/router/RouterSecurityTab', () => ({ RouterSecurityTab: () => <div>RouterSecurityTab</div> }));
 vi.mock('./pages/router/RouterTokenCreatePage', () => ({ RouterTokenCreatePage: () => <div>RouterTokenCreatePage</div> }));
 vi.mock('./pages/router/RouterTokenEditPage', () => ({ RouterTokenEditPage: () => <div>RouterTokenEditPage</div> }));

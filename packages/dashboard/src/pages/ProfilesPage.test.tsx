@@ -79,6 +79,7 @@ describe('profileSummary', () => {
   });
 
   it('pluralizes empty configurations', () => {
+    expect(profileSummary({ ...routingProfile, selector: 'weighted-random' } as never, () => 'Weighted random')).toBe('1 policy enabled · Weighted random');
     expect(profileSummary({ ...routingProfile, policies: [] } as never)).toBe('0 policies enabled · argmax');
     expect(profileSummary({ ...optimizerProfile, optimizers: { steps: [] } } as never)).toBe('0 steps enabled');
     expect(profileSummary({ ...securityProfile, guardrails: {}, pii: {} } as never)).toBe('0 guardrails, 0 PII policies');
@@ -94,7 +95,7 @@ describe('ProfilesPage', () => {
   it('opens on the routing tab and shows only routing profiles', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
-    expect(screen.getByText('1 policy enabled · argmax')).toBeInTheDocument();
+    expect(screen.getByText('1 policy enabled · Highest score (argmax)')).toBeInTheDocument();
     expect(screen.queryByText('Safe')).not.toBeInTheDocument();
     expect(screen.queryByText('My Security')).not.toBeInTheDocument();
   });

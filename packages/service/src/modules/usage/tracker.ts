@@ -1,7 +1,7 @@
 import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost } from '../../lib/cost.js';
-import { getTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -22,6 +22,8 @@ export interface TrackUsageParams {
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
+  /** Provider refused the request for content policy (see UsageRecord.moderationRefusal). */
+  moderationRefusal?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
@@ -98,9 +100,10 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.latencyMs > 0 ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: params.errorMessage } : {}),
+    ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
-    ...(params.traceId ? { trace: getTrace(params.traceId) ?? [] } : {}),
+    ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
     ...(priced ? { ...priced, modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),

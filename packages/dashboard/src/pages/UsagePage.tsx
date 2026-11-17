@@ -1,7 +1,8 @@
+import { CallSettingsText } from '../components/CallConfigEditor';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
@@ -128,6 +129,14 @@ export function UsagePage() {
   const [showAllModels, setShowAllModels] = useState(false);
   const latestTimestampRef              = useRef<string | null>(null);
   const navigate = useNavigate();
+  // Deep link from a router (?router=<id>): applied once, then dropped from the URL
+  // so the filter lives in the usual stored state.
+  const linkedRouter = searchParams.get('router');
+  useEffect(() => {
+    if (!linkedRouter) return;
+    setRouterIds([linkedRouter]);
+    setSearchParams(prev => { prev.delete('router'); return prev; }, { replace: true });
+  }, [linkedRouter]);
 
   const POLL_OPTIONS: { label: string; value: number }[] = [
     { label: t('usage.page.poll.off'), value: 0 },
@@ -824,6 +833,7 @@ export function UsagePage() {
                         <th>{t('usage.page.recentCalls.columns.time')}</th><th>{t('usage.page.recentCalls.columns.router')}</th><th>{t('usage.page.recentCalls.columns.model')}</th><th>{t('usage.page.recentCalls.columns.type')}</th><th>{t('usage.page.recentCalls.columns.caller')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.in')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.out')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.cost')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.latency')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.ttft')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.tokensPerSec')}</th>
+                        <th>{t('usage.page.recentCalls.columns.callConfig')}</th>
                         <th>{t('usage.page.recentCalls.columns.status')}</th>
                       </tr>
                     </thead>
@@ -841,10 +851,18 @@ export function UsagePage() {
                               cursor: 'pointer',
                               borderLeft: `3px solid ${callerColor ?? 'transparent'}`,
                             }}
-                            onClick={() => navigate(`/dashboard/usage/${r.id}`, { state: { record: r } })}
+                            onClick={e => {
+                              const href = `/dashboard/usage/${r.id}`;
+                              if (e.ctrlKey || e.metaKey) window.open(href, '_blank');
+                              else navigate(href, { state: { record: r } });
+                            }}
+                            onAuxClick={e => { if (e.button === 1 && !(e.target as HTMLElement).closest('a')) window.open(`/dashboard/usage/${r.id}`, '_blank'); }}
                           >
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                              {new Date(r.timestamp).toLocaleString()}
+                              {/* A real link: middle click, Ctrl+click and "open in new tab" work on the time cell */}
+                              <Link to={`/dashboard/usage/${r.id}`} state={{ record: r }} style={{ color: 'inherit', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>
+                                {new Date(r.timestamp).toLocaleString()}
+                              </Link>
                             </td>
                             <td style={{ fontSize: '0.78rem' }}>
                               {routers.find(p => p.id === r.routerId)?.name ?? <span className="mono" style={{ fontSize: '0.72rem' }}>{r.routerId}</span>}
@@ -885,6 +903,11 @@ export function UsagePage() {
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs}ms</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>
+                            <td style={{ fontSize: '0.78rem' }}>
+                              {r.callConfig
+                                ? <><span className="badge badge-neutral">{t(`callConfig.tier.${r.callConfig.tier}`)}</span> <CallSettingsText settings={r.callConfig.applied} /></>
+                                : <span className="text-muted">—</span>}
+                            </td>
                             <td>
                               <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>
                                 {r.outcome}

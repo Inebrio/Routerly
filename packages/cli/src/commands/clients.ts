@@ -222,7 +222,7 @@ Examples:
             return;
           }
           printManualSteps(meta, steps, 'connects over MCP only');
-          console.log(chalk.gray(`Create the token with \`routerly mcp token create ${meta.id}\`.`));
+          console.log(chalk.gray(`Create the token with \`routerly token create ${meta.id} --for mcp\`.`));
           return;
         }
 

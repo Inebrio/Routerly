@@ -76,9 +76,9 @@ const tokenRow = {
 /** Routes the mocked api() by method+path, as the CLI token flow makes 1-3 calls. */
 function routeApi(existing: unknown[] = []) {
   mockApi.mockImplementation(async (method: string, path: string) => {
-    if (method === 'GET' && path === '/api/me/mcp-tokens') return existing;
+    if (method === 'GET' && path === '/api/me/access-tokens') return existing;
     if (method === 'DELETE') return undefined;
-    if (method === 'POST' && path === '/api/me/mcp-tokens') {
+    if (method === 'POST' && path === '/api/me/access-tokens') {
       return { ...tokenRow, id: 'tok-cli', name: 'routerly-cli', token: 'sk-rt-mcp-minted' };
     }
     throw new Error(`unexpected api call: ${method} ${path}`);
@@ -168,7 +168,7 @@ describe('mcp test', () => {
     vi.stubGlobal('fetch', fetchSpy);
     const lines = captureLog();
     await makeCmd().parseAsync(['node', 'mcp', 'test', 'list_models']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/me/mcp-tokens', { name: 'routerly-cli' });
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/me/access-tokens', { name: 'routerly-cli', audience: 'mcp' });
     const [url, init] = fetchSpy.mock.calls[0]!;
     expect(url).toBe('http://localhost:3000/mcp');
     expect(init.headers.Authorization).toBe('Bearer sk-rt-mcp-minted');
@@ -187,7 +187,7 @@ describe('mcp test', () => {
     });
     vi.stubGlobal('fetch', fetchSpy);
     await makeCmd().parseAsync(['node', 'mcp', 'test', 'list_models']);
-    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/me/mcp-tokens/tok-old');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/me/access-tokens/tok-old');
     vi.unstubAllGlobals();
   });
 
@@ -351,117 +351,28 @@ describe('mcp serve', () => {
 
 // ─── mcp token ───────────────────────────────────────────────────────────────
 
-describe('mcp token list', () => {
+describe('mcp token (deprecated alias of "routerly token --for mcp")', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('prints the caller\'s tokens without any raw value', async () => {
-    mockApi.mockResolvedValueOnce([tokenRow]);
+  it('lists only mcp tokens and warns about the deprecation', async () => {
+    mockApi.mockResolvedValueOnce([{ ...tokenRow, audience: 'mcp' }, { ...tokenRow, id: 'a1', name: 'ci', audience: 'api' }]);
     const lines = captureLog();
     await makeCmd().parseAsync(['node', 'mcp', 'token', 'list']);
-    const out = lines.join('\n');
-    expect(out).toContain('laptop');
-    expect(out).toContain('sk-rt-mcp-abc');
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/me/mcp-tokens');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/me/access-tokens');
+    expect(lines.join('\n')).toContain('laptop');
+    expect(lines.join('\n')).not.toContain('ci');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Deprecated'));
   });
 
-  it('outputs valid JSON with --json', async () => {
-    mockApi.mockResolvedValueOnce([tokenRow]);
-    const lines = captureLog();
-    await makeCmd().parseAsync(['node', 'mcp', 'token', 'list', '--json']);
-    expect(JSON.parse(lines.join('\n'))).toEqual([tokenRow]);
-  });
-
-  it('points at the create command when there is no token', async () => {
-    mockApi.mockResolvedValueOnce([]);
-    const lines = captureLog();
-    await makeCmd().parseAsync(['node', 'mcp', 'token', 'list']);
-    expect(lines.join('\n')).toContain('routerly mcp token create');
-  });
-
-  it('exits 1 on ApiError', async () => {
-    const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(500, 'boom'));
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(makeCmd().parseAsync(['node', 'mcp', 'token', 'list'])).rejects.toThrow('exit');
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-});
-
-describe('mcp token create', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  it('reveals the raw token once', async () => {
-    mockApi.mockResolvedValueOnce({ ...tokenRow, token: 'sk-rt-mcp-raw' });
-    const lines = captureLog();
+  it('creates an mcp token with the new endpoint and revokes with the old verb', async () => {
+    mockApi.mockResolvedValueOnce({ ...tokenRow, audience: 'mcp', token: 'sk-rt-mcp-raw' });
     await makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'laptop']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/me/mcp-tokens', { name: 'laptop' });
-    const out = lines.join('\n');
-    expect(out).toContain('sk-rt-mcp-raw');
-    expect(out).toContain('shown only once');
-  });
-
-  it('sends --expires as an ISO instant', async () => {
-    mockApi.mockResolvedValueOnce({ ...tokenRow, token: 'sk-rt-mcp-raw' });
-    await makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'ci', '--expires', '2027-01-01']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/me/mcp-tokens', {
-      name: 'ci',
-      expiresAt: '2027-01-01T00:00:00.000Z',
-    });
-  });
-
-  it('rejects an unparseable --expires before calling the API', async () => {
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(
-      makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'ci', '--expires', 'someday']),
-    ).rejects.toThrow('exit');
-    expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(mockApi).not.toHaveBeenCalled();
-  });
-
-  it('outputs raw JSON with --json', async () => {
-    const created = { ...tokenRow, token: 'sk-rt-mcp-raw' };
-    mockApi.mockResolvedValueOnce(created);
-    const lines = captureLog();
-    await makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'laptop', '--json']);
-    expect(JSON.parse(lines.join('\n'))).toEqual(created);
-  });
-
-  it('surfaces a duplicate name (409) and exits 1', async () => {
-    const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(409, 'An MCP token named "laptop" already exists'));
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(makeCmd().parseAsync(['node', 'mcp', 'token', 'create', 'laptop'])).rejects.toThrow('exit');
-    expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('already exists'));
-  });
-});
-
-describe('mcp token remove', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  it('revokes the token', async () => {
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/me/access-tokens', { name: 'laptop', audience: 'mcp' });
     mockApi.mockResolvedValueOnce(undefined);
-    const lines = captureLog();
     await makeCmd().parseAsync(['node', 'mcp', 'token', 'remove', 'tok-1']);
-    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/me/mcp-tokens/tok-1');
-    expect(lines.join('\n')).toContain('revoked');
-  });
-
-  it('reports an unknown id and exits 1', async () => {
-    const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(404, 'Token not found'));
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(makeCmd().parseAsync(['node', 'mcp', 'token', 'remove', 'nope'])).rejects.toThrow('exit');
-    expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/me/access-tokens/tok-1');
   });
 });

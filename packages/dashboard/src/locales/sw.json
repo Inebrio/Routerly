@@ -227,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modeli mbadala",
+        "embeddingProvider": "Mtoa huduma wa kuingiza",
+        "memory": "Kumbukumbu",
+        "thinking": "Kufikiri",
+        "includeReason": "Jumuisha sababu",
+        "windowMinutes": "Dirisha (dakika)",
+        "bonus": "Bonasi",
+        "circuitBreaker": "Kivunja mzunguko",
+        "halfLifeMinutes": "Nusu-maisha (dakika)",
+        "minSamples": "Sampuli za chini",
+        "pseudoCounts": "Hesabu bandia",
+        "yes": "ndiyo",
+        "no": "hapana"
       }
     },
     "securityRules": {
@@ -460,6 +475,7 @@
         }
       }
     },
+    "clear": "Futa",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -474,8 +490,6 @@
     "tabs": {
       "profile": "Wasifu",
       "notifications": "Arifa",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Upendeleo"
     },
     "notifications": {
@@ -589,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Kushindwa kupakia uso wa MCP",
-        "revokeFailed": "Kushindwa kutengeneza upya ishara"
-      },
-      "revokeConfirm": "Tengeneza upya ishara ya MCP \"{{name}}\"? Wateja wanaotumia ifanya kazi kiotomatiki.",
-      "tokens": {
-        "heading": "Ishara za MCP",
-        "newToken": "Ishara Jipya",
-        "description": "Kila ishara inafanya kazi yako: inaonyesha vikala vyote ambavyo jukumu lako linakubali. Thamani nzima inaonyeshwa mara moja, kwenye ukurasa unaoutengeneza.",
-        "empty": "Hakuna ishara za MCP bado. Tengeneza moja kuunganisha mteja wa MCP.",
-        "created": "Kutengenezwa",
-        "lastUsed": "Iliyotumika mwisho",
-        "expires": "Inaendesha",
-        "never": "Kamwe",
-        "revokeTitle": "Tengeneza upya ishara"
-      },
       "tools": {
         "heading": "Zana Ambazo Ishara Zako Ziko",
         "empty": "Jukumu lako halina zana ya MCP. Mwaliko msimamizi kwa ruhusa unayohitaji.",
@@ -626,88 +624,6 @@
         "stdioInstructionsPre": "Kupitia stdio, CLI inaingiza na kuota ishara yako kupitia. Endesha huduma moja kwa moja? Weka",
         "stdioInstructionsAnd": "na",
         "stdioInstructionsPost": "wewe."
-      },
-      "newToken": {
-        "backToMcp": "Kurudi kwenye MCP",
-        "title": "Ishara Jipya ya MCP",
-        "subtitle": "Ishara inafanya kazi yako: inaonyesha vikala vyote ambavyo jukumu lako linakubali.",
-        "nameLabel": "Jina",
-        "namePlaceholder": "laptop",
-        "nameHint": "Ambapo ishara hii inatumika, kwa mfano \"laptop\" au \"claude-desktop\".",
-        "expiryLabel": "Inaendesha",
-        "expiryHint": "Wa utakata. Acha tupu na ishara kamwe haitengenezi, hadi kutengeneza upya.",
-        "createButton": "Tengeneza ishara",
-        "creatingButton": "Inatengeneza…",
-        "cancelButton": "Ghairi",
-        "tokenSection": {
-          "title": "Ishara yako",
-          "hint": "Nakili sasa. Haionyeshwa tena, na ishara iliyopotea inaweza kubadilishwa tu.",
-          "copyButton": "Nakili",
-          "copiedButton": "Kunakiliwa!",
-          "copyTitle": "Nakili ishara",
-          "copiedTitle": "Kunakiliwa!"
-        },
-        "connectSection": {
-          "title": "Unganisha mteja",
-          "hint": "Chagua mteja unayeweka juu. Sehemu tayari ina ishara hii."
-        },
-        "bridgeSection": {
-          "title": "Au tumia mtaji wa ndani",
-          "hint": "Kwa mteja anayezungumza stdio tu, CLI inaingiza na kuota ishara yako kupitia."
-        },
-        "doneButton": "Kumaalizia",
-        "errors": {
-          "createFailed": "Kushindwa kutengeneza ishara",
-          "copyFailed": "Kunakili kushindwa, chagua na kunakili ishara kwa mikono."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1295,7 +1211,7 @@
         "security": "Usalama",
         "token": "Ishara",
         "users": "Watumiaji",
-        "logs": "Matumizi",
+        "usage": "Matumizi",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1432,8 +1348,11 @@
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "traceContent": "Kuchukuza maudhui",
-        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Husambaza na kukamatia matumizi na kuonekana kwa kila mtu anaweza kusoma ripoti.",
+        "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Huhifadhiwa pamoja na rekodi ya matumizi na huonekana tu kwa watumiaji wenye ruhusa ya trace:read.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",
+        "moderationFallback": "Mbadala wakati wa udhibiti",
+        "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
+        "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Kutengeneza Mabadiliko",
@@ -1580,8 +1499,7 @@
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
-        "previewFailed": "Hitilafu kuendesha muhtasari",
-        "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "previewFailed": "Hitilafu kuendesha muhtasari"
       }
     },
     "token": {
@@ -1637,9 +1555,10 @@
         "noTargetModels": "Ongeza modeli za lengwa katika kichupo cha Njia kwanza.",
         "noOverride": "hakuna kuboreshwa",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Hakuna vikomo",
         "noLimitsSet": "Hakuna vikomo iliyowekwa — kurithi kutoka wazazi. Ongeza kiwango hapa chini kuboreshwa.",
         "metric": "Kiashiria",
@@ -1687,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "Hitilafu kutengeneza ishara"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1720,62 +1640,6 @@
         "removeFailed": "Hitilafu kuondoa mjumbe"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Juu"
-      },
-      "autoRefreshOff": "Autorefresh imezuiliwa",
-      "autoRefreshEvery": "Autorefresh kila {{interval}}",
-      "lastUpdated": "kuboreshwa mwisho: {{time}}",
-      "refresh": "Kutengeneza Upya",
-      "refreshNowTitle": "Kutengeneza upya sasa",
-      "refreshNowButton": "↻ Sasa",
-      "filters": {
-        "period": "Kipindi",
-        "model": "Modeli",
-        "allModels": "Modeli Zote",
-        "type": "Aina",
-        "all": "Zote",
-        "completion": "Kamatafu",
-        "router": "Njia",
-        "status": "Hali",
-        "success": "Mafanikio",
-        "blocked": "Imedhibitiwa",
-        "error": "Hitilafu",
-        "resetButton": "Sezesha Vyombo",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Gharama ya Jumla",
-        "totalCalls": "Simu za Jumla",
-        "completionCalls": "Simu za Kamatafu",
-        "routerCalls": "Simu za Njia",
-        "errors": "Hitilafu"
-      },
-      "requestLogs": "Kasia la Ombi",
-      "emptyNoRequests": "Hakuna maombi kwa njia hii katika kipindi kinachochaguliwa.",
-      "emptyNoMatches": "Hakuna kukamatia inayolingana na vyombo vya viasishwa.",
-      "columns": {
-        "time": "Saa",
-        "model": "Modeli",
-        "type": "Aina",
-        "in": "Ndani",
-        "out": "Nje",
-        "cost": "Gharama",
-        "latency": "Kabila",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Hali"
-      },
-      "typeRouter": "njia",
-      "typeCompletion": "kamatafu",
-      "pagination": {
-        "previous": "← Ililopita",
-        "next": "Ijayo →",
-        "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
-        "totalRecords": "({{count}} kukamatia kwa jumla)"
-      }
-    },
     "security": {
       "title": "Usalama",
       "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII.",
@@ -1795,8 +1659,7 @@
       "saved": "Kutunzwa!",
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
-        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
-        "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama"
       }
     },
     "test": {
@@ -1887,6 +1750,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Wasifu wa Njia",
+      "optimizerProfile": "Wasifu wa Mboreshaji",
+      "unresolved": "{{id}} (haikupatikana, sera za chaguo-msingi zinatumika)",
+      "noPolicies": "Hakuna sera"
     }
   },
   "connections": {
@@ -2644,7 +2513,8 @@
           "latency": "Kabila",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Hali"
+          "status": "Hali",
+          "callConfig": "Usanidi wa simu"
         }
       },
       "pagination": {
@@ -3172,54 +3042,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Usanidi wa simu",
+    "hint": "Acha router iweke juhudi, tokeni za juu za pato na urefu wa maelezo kwa kila ombi, kulingana na ugumu unaokadiriwa. Imezimwa kwa chaguo-msingi: ikizimwa, simu ya upstream haibadilishwi.",
+    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa routing uliokabidhiwa. Uhariri kwenye ukurasa wa wasifu.",
+    "enable": "Washa usanidi wa simu",
+    "disabled": "Usanidi wa simu umezimwa. Maombi hupitishwa na vigezo alivyotuma mteja.",
+    "fromProfile": "Kutoka wasifuni",
+    "tierColumn": "Ugumu",
+    "unset": "Haijawekwa",
+    "clientPolicy": "Badilisha thamani ya mteja kwa",
+    "mediumFromTokens": "Wastani kuanzia (tokeni za ingizo)",
+    "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
+    "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha wastani ni ugumu wa chini; kuanzia kizingiti cha juu ni ugumu wa juu. Acha wazi kwa chaguo-msingi (2000 na 16000).",
+    "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason length / stop_reason max_tokens). Kwenye Anthropic pia hudhibiti kufikiri.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Chini",
+      "medium": "Wastani",
+      "high": "Juu"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Juhudi",
+      "maxOutputTokens": "Tokeni za juu za pato",
+      "verbosity": "Urefu wa maelezo"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "thamani ya mteja imehifadhiwa",
+      "unsupported": "haitumiki na modeli",
+      "invalid": "thamani si sahihi"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "USANIDI WA SIMU",
+      "tier": "kiwango",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "wasifu"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeni za ingizo (makadirio)",
+      "tools": "Zana",
+      "messages": "Ujumbe",
+      "thresholds": "Vizingiti",
+      "desired": "Imesanidiwa",
+      "skipped": "imerukwa",
+      "none": "hakuna mipangilio",
+      "yes": "ndiyo",
+      "no": "hapana"
+    },
+    "editProfile": "Hariri wasifu",
+    "clientPolicyHint": "Imezimwa: thamani ambayo mteja tayari anatuma huhifadhiwa. Imewashwa: thamani ya router huichukua nafasi.",
+    "error": {
+      "invalid_max_output_tokens": "Tokeni za juu za pato lazima ziwe nambari kamili kati ya {{min}} na {{max}}.",
+      "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu."
     }
   }
 }

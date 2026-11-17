@@ -4,7 +4,7 @@ import { SearchableSelect } from './SearchableSelect';
 import { ConfirmDialog } from './ConfirmDialog';
 
 /** Shown while the profile/custom choice differs from what is stored. */
-export function PendingProfileNotice({ profileLabel, onDiscard }: { profileLabel: string | null; onDiscard: () => void }) {
+export function PendingProfileNotice({ profileLabel, none = false, onDiscard }: { profileLabel: string | null; none?: boolean; onDiscard: () => void }) {
   const { t } = useTranslation();
   return (
     <div
@@ -16,7 +16,9 @@ export function PendingProfileNotice({ profileLabel, onDiscard }: { profileLabel
       }}
     >
       <span style={{ flex: 1, minWidth: 200 }}>
-        {profileLabel === null
+        {none
+          ? t('routers.profileDraft.pendingNone')
+          : profileLabel === null
           ? t('routers.profileDraft.pendingCustom')
           : t('routers.profileDraft.pendingProfile', { label: profileLabel })}
       </span>

@@ -200,6 +200,8 @@ A section only appears when that part of the pipeline did something.
 
 #### Call configuration
 
+The **Recent calls** table has a **Call config** column with the tier and the settings sent (`—` when none applied), so the same model's calls can be compared without opening each record.
+
 When the router applied a [call configuration](../concepts/call-configuration.md), the record page has a **Call configuration** row: the tier and whether it came from the router or a profile, the settings sent (effort, max output tokens, verbosity) and, when something was not sent, the setting with the reason (`client value kept`, `not supported by the model`, `invalid value`). Records without one show no row.
 
 #### Trace log
