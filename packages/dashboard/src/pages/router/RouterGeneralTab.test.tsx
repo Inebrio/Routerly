@@ -336,7 +336,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => screen.queryByText('TTFT Timeout (ms)'));
+    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
     const inputs = document.querySelectorAll('input[type="number"]');
     await userEvent.clear(inputs[0]!);
     await userEvent.type(inputs[0]!, '10000');

@@ -145,6 +145,18 @@ function renderPage(path: string, state?: unknown) {
   );
 }
 
+// Provider and model options come from the catalog, which loads asynchronously:
+// the select can already show its default value while the option to pick is not
+// rendered yet. Wait for the option before selecting it.
+async function pick(
+  user: { selectOptions: (el: Element, value: string) => Promise<void> },
+  select: HTMLElement,
+  value: string,
+) {
+  await waitFor(() => expect(Array.from((select as HTMLSelectElement).options).some(o => o.value === value)).toBe(true));
+  await user.selectOptions(select, value);
+}
+
 beforeEach(() => {
   mockGetModels.mockResolvedValue([]);
   mockGetProviders.mockResolvedValue({
@@ -659,7 +671,7 @@ describe('ModelFormPage — provider change via select', () => {
     });
 
     const providerSelect = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
-    await user.selectOptions(providerSelect, 'anthropic');
+    await pick(user, providerSelect, 'anthropic');
 
     await waitFor(() => {
       expect(providerSelect.value).toBe('anthropic');
@@ -676,7 +688,7 @@ describe('ModelFormPage — provider change via select', () => {
     });
 
     const providerSelect = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
-    await user.selectOptions(providerSelect, 'custom');
+    await pick(user, providerSelect, 'custom');
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText('e.g. deepseek, mistral, groq')).toBeTruthy();
@@ -693,7 +705,7 @@ describe('ModelFormPage — provider change via select', () => {
     });
 
     const providerSelect = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
-    await user.selectOptions(providerSelect, 'ollama');
+    await pick(user, providerSelect, 'ollama');
 
     await waitFor(() => {
       // ollama has no models, so only custom input is shown
@@ -729,7 +741,7 @@ describe('ModelFormPage — connection picker', () => {
     expect(screen.queryByText('Anthropic Main')).toBeNull();
 
     const connSelect = screen.getByText('OpenAI Prod').closest('select') as HTMLSelectElement;
-    await user.selectOptions(connSelect, 'conn-openai-1');
+    await pick(user, connSelect, 'conn-openai-1');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
@@ -752,11 +764,11 @@ describe('ModelFormPage — connection picker', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.selectOptions(screen.getAllByRole('combobox')[0] as HTMLSelectElement, 'custom');
+    await pick(user, screen.getAllByRole('combobox')[0] as HTMLSelectElement, 'custom');
     await user.click(screen.getByRole('button', { name: 'Preconfigured' }));
 
     const connSelect = await waitFor(() => screen.getByText('DeepSeek').closest('select') as HTMLSelectElement);
-    await user.selectOptions(connSelect, 'conn-custom-1');
+    await pick(user, connSelect, 'conn-custom-1');
 
     const upstream = screen.getByPlaceholderText('e.g. deepseek, mistral, groq') as HTMLInputElement;
     await waitFor(() => expect(upstream.value).toBe('deepseek'));
@@ -800,7 +812,7 @@ describe('ModelFormPage — connection picker', () => {
     expect(screen.queryByText('Anthropic Main')).toBeNull();
 
     const providerSelect = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
-    await user.selectOptions(providerSelect, 'anthropic');
+    await pick(user, providerSelect, 'anthropic');
 
     await waitFor(() => expect(screen.getByText('Anthropic Main')).toBeTruthy());
     expect(screen.queryByText('OpenAI Prod')).toBeNull();
@@ -851,7 +863,7 @@ describe('ModelFormPage — model preset select', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
-    await user.selectOptions(modelSelect, '__custom__');
+    await pick(user, modelSelect, '__custom__');
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText('e.g. my-fine-tuned-model')).toBeTruthy();
@@ -872,7 +884,7 @@ describe('ModelFormPage — model preset select', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
-    await user.selectOptions(modelSelect, 'gpt-5.2');
+    await pick(user, modelSelect, 'gpt-5.2');
 
     await waitFor(() => {
       const spinners = screen.getAllByRole('spinbutton') as HTMLInputElement[];
@@ -1072,7 +1084,7 @@ describe('ModelFormPage — limits', () => {
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
     expect(windowTypeSelect).toBeTruthy();
 
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
 
     await waitFor(() => {
       // Rolling shows "hours", "minutes" etc.
@@ -1097,7 +1109,7 @@ describe('ModelFormPage — limits', () => {
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const metricSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'calls'));
     expect(metricSelect).toBeTruthy();
-    await user.selectOptions(metricSelect!, 'calls');
+    await pick(user, metricSelect!, 'calls');
 
     await waitFor(() => {
       // Max label changes to "Max (n.)" for calls
@@ -1121,7 +1133,7 @@ describe('ModelFormPage — limits', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const metricSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'input_tokens'));
-    await user.selectOptions(metricSelect!, 'input_tokens');
+    await pick(user, metricSelect!, 'input_tokens');
 
     await waitFor(() => {
       expect(screen.getByText(/Max \(tokens\)/)).toBeTruthy();
@@ -1266,7 +1278,7 @@ describe('ModelFormPage — save create', () => {
     });
 
     const checkbox = screen.getByLabelText('embedding');
-    await user.selectOptions(checkbox, 'yes');
+    await pick(user, checkbox, 'yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
@@ -1278,8 +1290,8 @@ describe('ModelFormPage — save create', () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');
     await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
-    await user.selectOptions(screen.getByLabelText('reasoningEffort'), 'yes');
-    await user.selectOptions(screen.getByLabelText('verbosity'), 'no');
+    await pick(user, screen.getByLabelText('reasoningEffort'), 'yes');
+    await pick(user, screen.getByLabelText('verbosity'), 'no');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -1295,8 +1307,8 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.selectOptions(screen.getByLabelText('tools'), 'no');
-    await user.selectOptions(screen.getByLabelText('vision'), 'yes');
+    await pick(user, screen.getByLabelText('tools'), 'no');
+    await pick(user, screen.getByLabelText('vision'), 'yes');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -1370,7 +1382,7 @@ describe('ModelFormPage — save create', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
 
     await waitFor(() => expect(screen.getByText('hours')).toBeTruthy());
 
@@ -2026,10 +2038,10 @@ describe('ModelFormPage — capabilities', () => {
     });
 
     const checkbox = screen.getByLabelText('embedding');
-    await user.selectOptions(checkbox, 'yes');
+    await pick(user, checkbox, 'yes');
 
     // Back to undeclared
-    await user.selectOptions(checkbox, '');
+    await pick(user, checkbox, '');
     expect((checkbox as HTMLSelectElement).value).toBe('');
   });
 });
@@ -2176,7 +2188,7 @@ describe('ModelFormPage — applyPreset edge cases', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
-    await user.selectOptions(modelSelect, '__custom__');
+    await pick(user, modelSelect, '__custom__');
 
     await waitFor(() => {
       const customInput = screen.getByPlaceholderText('e.g. my-fine-tuned-model') as HTMLInputElement;
@@ -2478,7 +2490,7 @@ describe('ModelFormPage — limit period select', () => {
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const periodSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'monthly'));
     expect(periodSelect).toBeTruthy();
-    await user.selectOptions(periodSelect!, 'weekly');
+    await pick(user, periodSelect!, 'weekly');
 
     expect(periodSelect!.value).toBe('weekly');
   });
@@ -2498,12 +2510,12 @@ describe('ModelFormPage — limit period select', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
     await waitFor(() => expect(screen.getByText('hours')).toBeTruthy());
 
     const rollingUnitSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'day'));
     if (rollingUnitSelect) {
-      await user.selectOptions(rollingUnitSelect, 'day');
+      await pick(user, rollingUnitSelect, 'day');
       expect(rollingUnitSelect.value).toBe('day');
     }
   });
@@ -2978,7 +2990,7 @@ describe('ModelFormPage — rolling limit amount and unit onChange', () => {
     // Switch to rolling window type
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
     await waitFor(() => expect(screen.getByPlaceholderText('24')).toBeTruthy());
 
     // Change rolling amount
@@ -2991,7 +3003,7 @@ describe('ModelFormPage — rolling limit amount and unit onChange', () => {
     const rollingSelects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const rollingUnitSel = rollingSelects.find(s => Array.from(s.options).some(o => o.value === 'day'));
     if (rollingUnitSel) {
-      await user.selectOptions(rollingUnitSel, 'day');
+      await pick(user, rollingUnitSel, 'day');
       expect(rollingUnitSel.value).toBe('day');
     }
   });
@@ -3011,7 +3023,7 @@ describe('ModelFormPage — rolling limit amount and unit onChange', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
     await waitFor(() => expect(screen.getByPlaceholderText('24')).toBeTruthy());
 
     // The delete X button inside the grid row
@@ -3078,7 +3090,7 @@ describe('ModelFormPage — handleProviderChange', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const providerSelect = selects[0]!;
-    await user.selectOptions(providerSelect, 'anthropic');
+    await pick(user, providerSelect, 'anthropic');
 
     await waitFor(() => {
       expect(providerSelect.value).toBe('anthropic');
@@ -3097,7 +3109,7 @@ describe('ModelFormPage — handleProviderChange', () => {
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const providerSelect = selects[0]!;
     await waitFor(() => expect(screen.getByRole('option', { name: /ollama/i })).toBeTruthy());
-    await user.selectOptions(providerSelect, 'ollama');
+    await pick(user, providerSelect, 'ollama');
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText('e.g. my-fine-tuned-model')).toBeTruthy();
@@ -3120,7 +3132,7 @@ describe('ModelFormPage — custom model id input onChange', () => {
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const providerSelect = selects[0]!;
     await waitFor(() => expect(screen.getByRole('option', { name: /ollama/i })).toBeTruthy());
-    await user.selectOptions(providerSelect, 'ollama');
+    await pick(user, providerSelect, 'ollama');
 
     await waitFor(() => expect(screen.getByPlaceholderText('e.g. my-fine-tuned-model')).toBeTruthy());
 
@@ -3372,7 +3384,7 @@ describe('ModelFormPage — rowToLimit rollingAmount zero fallback', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const windowTypeSelect = selects.find(s => Array.from(s.options).some(o => o.value === 'rolling'));
-    await user.selectOptions(windowTypeSelect!, 'rolling');
+    await pick(user, windowTypeSelect!, 'rolling');
     await waitFor(() => expect(screen.getByPlaceholderText('24')).toBeTruthy());
 
     // Clear rolling amount (makes it empty → parseInt('') = NaN → || 1)
@@ -3697,7 +3709,7 @@ describe('ModelFormPage — models of a custom connection', () => {
     open();
     const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
     expect(mockGetConnectionModels).toHaveBeenCalledWith('c1');
-    await userEvent.selectOptions(sel, 'auto/best-coding');
+    await pick(userEvent, sel, 'auto/best-coding');
     expect(sel.value).toBe('auto/best-coding');
     expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
   });
