@@ -56,6 +56,7 @@ the change itself — never reconstructed after the fact. See
 
 - **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
 
+- **Security: injection warning.** The «Request payload modified by injection … nothing is blocked» banner on Routers > Security now appears only for enabled rules that inject without blocking; it is hidden for disabled rules and for rules that block (response target) (ROUT-446).
 - **uat-box: restart script no longer leaves `EADDRINUSE`.** `scripts/uat/restart-service.sh` waits for the old service process to exit and the port to be free (SIGKILL after 15 s) before starting the new one, and fails if more than one process is left (ROUT-433).
 ### Fixed
 - Anthropic lane (`/v1/messages`): the `context`, `capability`, `semantic-intent` and `llm` routing policies now read the raw Anthropic body through one shared reader (`routing/request-content.ts`): the context estimate counts `system`, `tools`, `tool_use` and `tool_result`, `image` blocks exclude models without vision, intent and llm routing use the real user text and the `system` field (ROUT-672).

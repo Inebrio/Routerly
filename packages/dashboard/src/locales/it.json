@@ -1844,13 +1844,11 @@
       },
       "policies": {
         "title": "Policy",
-        "subtitle": "(dalla meno alla più distruttiva, si ferma sotto il target)",
+        "subtitle": "Trascina per riordinare, attiva/disattiva per abilitare. Vengono eseguite dall'alto in basso, dalla meno alla più distruttiva, e si fermano appena la richiesta è sotto il target.",
         "empty": "Nessuna policy. Aggiungine una sotto.",
         "enableAria": "Abilita {{label}}",
         "keep": "Mantieni ultimi",
         "keepAuto": "auto",
-        "moveUp": "Sposta su",
-        "moveDown": "Sposta giù",
         "remove": "Rimuovi {{label}}",
         "add": "+ Aggiungi policy"
       },
