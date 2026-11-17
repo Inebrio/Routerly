@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max predplatné)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro predplatné)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro predplatné)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "Uložiť zmeny",
       "createClone": "Vytvoriť klon",

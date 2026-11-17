@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro abunəsi)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro abunəsi)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "Dəyişiklikləri Saxla",
       "createClone": "Klon Yarat",

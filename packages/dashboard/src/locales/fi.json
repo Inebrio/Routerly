@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro -tilaus)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro -tilaus)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "Tallenna muutokset",
       "createClone": "Luo klooni",

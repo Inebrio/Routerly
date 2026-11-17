@@ -148,6 +148,14 @@ describe('AC10 direction', () => {
     expect(document.documentElement.dir).toBe('ltr');
     expect(auth.updateUser).toHaveBeenCalledWith({ language: 'en' });
   });
+
+  it('html lang follows the chosen language', async () => {
+    browser(['ar']);
+    mount();
+    await waitFor(() => expect(document.documentElement.lang).toBe('ar'));
+    await act(async () => { await setter('en'); });
+    expect(document.documentElement.lang).toBe('en');
+  });
 });
 
 describe('setLanguage (S3)', () => {

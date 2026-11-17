@@ -619,6 +619,19 @@ describe('ModelFormPage — provider-specific fields', () => {
     expect(screen.getAllByText(/Subscription OAuth Token/).length).toBeGreaterThan(0);
   });
 
+  it('web providers show a readable label, not the raw id', async () => {
+    renderPage('/dashboard/models/new?provider=openai-web');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'openai-web') throw new Error('not yet');
+    });
+    const sel = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
+    const labels = Array.from(sel.options).map(o => o.textContent);
+    expect(labels).toContain('OpenAI (ChatGPT web session)');
+    expect(labels).toContain('Anthropic (Claude.ai web session)');
+    expect(labels).not.toContain('openai-web');
+  });
+
   it('openai-oauth shows subscription info and Test button', async () => {
     renderPage('/dashboard/models/new?provider=openai-oauth');
 

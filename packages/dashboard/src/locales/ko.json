@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max 구독)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Pro 구독)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Pro 구독)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "변경 사항 저장",
       "createClone": "복제 생성",

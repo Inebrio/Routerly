@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "మార్పులను సేవ చేయండి",
       "createClone": "నకలు సృష్టించండి",

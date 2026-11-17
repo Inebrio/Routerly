@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max رکنیت)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro رکنیت)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro رکنیت)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "تبدیلیاں محفوظ کریں",
       "createClone": "کلون بنائیں",

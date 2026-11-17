@@ -30,6 +30,7 @@ function savedLanguage(code: string | null | undefined): string | null {
 function applyDirection(code: string) {
   const lang = SUPPORTED_LANGUAGES.find(l => l.code === code);
   document.documentElement.dir = lang?.rtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = code;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

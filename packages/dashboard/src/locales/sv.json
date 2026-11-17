@@ -2055,7 +2055,9 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-prenumeration)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-prenumeration)",
+        "openaiWeb": "OpenAI (ChatGPT web session)",
+        "anthropicWeb": "Anthropic (Claude.ai web session)"
       },
       "saveChanges": "Spara ändringar",
       "createClone": "Skapa klon",
