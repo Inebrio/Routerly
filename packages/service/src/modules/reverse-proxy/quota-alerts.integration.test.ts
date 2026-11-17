@@ -86,3 +86,23 @@ describe('model quota alerts with an open trace (ROUT-683)', () => {
     expect(await readUsageRecords()).toHaveLength(1)
   })
 })
+
+describe('read concurrent with the trace flush (ROUT-683)', () => {
+  it('counts the record while its write is still running', async () => {
+    const { readUsageRecords } = await import('../usage/usageStore.js')
+    const { appendUsageRecords } = await import('../config/loader.js')
+    let release!: () => void
+    vi.mocked(appendUsageRecords).mockImplementationOnce(async (rs: UsageRecord[]) => {
+      await new Promise<void>(r => { release = r })
+      stored.push(...rs)
+    })
+    openTrace('tc')
+    await trackUsage({ routerId: 'r1', model, inputTokens: 1, outputTokens: 1, latencyMs: 10, outcome: 'success', traceId: 'tc' })
+    closeTrace('tc')
+    const flushing = flushTrace('tc')
+    expect(await readUsageRecords()).toHaveLength(1)
+    release()
+    await flushing
+    expect(await readUsageRecords()).toHaveLength(1)
+  })
+})

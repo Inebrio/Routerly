@@ -13,9 +13,21 @@ import { pendingRecords } from './pending.js'
 // Records still held for an open trace (usage/pending.ts) are included: they are
 // already accounted, so a limit or alert checked right after the call sees it (ROUT-683).
 export async function readUsageRecords(opts?: { sinceMs?: number }): Promise<UsageRecord[]> {
+  // Snapshot the held records BEFORE the file read: a record is always either in
+  // the snapshot or already written when the read starts. One written during the
+  // read can be in both, so it is dropped from the snapshot by id (ROUT-683).
+  const held = pendingRecords()
   const all = (await readConfig('usage')) as UsageRecord[]
   const stored = opts?.sinceMs === undefined ? all : usageSince(all, opts.sinceMs)
-  const held = pendingRecords()
   if (held.length === 0) return stored
-  return stored.concat(opts?.sinceMs === undefined ? held : usageSince(held, opts.sinceMs))
+  const missing = new Set(held.map(r => r.id))
+  const oldest = Math.min(...held.map(r => Date.parse(r.timestamp)))
+  for (let i = stored.length - 1; i >= 0 && missing.size > 0; i--) {
+    const r = stored[i]!
+    if (Date.parse(r.timestamp) < oldest) break
+    missing.delete(r.id)
+  }
+  const extra = held.filter(r => missing.has(r.id))
+  if (extra.length === 0) return stored
+  return stored.concat(opts?.sinceMs === undefined ? extra : usageSince(extra, opts.sinceMs))
 }
