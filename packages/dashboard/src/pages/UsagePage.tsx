@@ -763,7 +763,7 @@ export function UsagePage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {visibleRows.map(({ modelId, v, totalTok, successRate, costPer1k, rank, provider }) => {
+                      {visibleRows.map(({ modelId, v, successRate, costPer1k, rank, provider }) => {
                         const isBest = modelId === bestModelId;
                         const displayRank = rank === Infinity ? '—' : String(rank);
                         return (
@@ -789,7 +789,7 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }}>{v.inputTokens.toLocaleString()}</td>
                             <td style={{ textAlign: 'right' }}>{v.outputTokens.toLocaleString()}</td>
                             <td style={{ textAlign: 'right' }} className="mono">
-                              {totalTok > 0 ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                              {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
                             <td style={{ textAlign: 'right' }} className="mono">{v.cost == null ? '—' : fmtCallCost(v.cost)}</td>
                           </tr>

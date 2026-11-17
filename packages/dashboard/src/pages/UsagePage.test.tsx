@@ -1222,6 +1222,10 @@ describe('UsagePage — byModel cost null fallback', () => {
     const row = screen.getAllByText(/null-cost/)[0]!.closest('tr') as HTMLElement;
     expect(row.textContent).toContain('—');
     expect(row.textContent).not.toContain('$0');
+    // COST / 1K and COST (USD): both unknown, never "$Infinity" (ROUT-778 ritorno 2)
+    expect(row.textContent).not.toContain('Infinity');
+    const tds = Array.from(row.querySelectorAll('td'));
+    expect(tds.slice(-2).map(td => td.textContent?.trim())).toEqual(['—', '—']);
   });
 });
 
