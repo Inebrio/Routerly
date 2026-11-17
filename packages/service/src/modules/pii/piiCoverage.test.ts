@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import type { PiiEntity } from '@routerly/shared';
 import { scrubPii, scrubMessages, StreamingScrubber } from './piiScrubber.js';
 
 // Pins the examples published in docs/concepts/security.md and docs/guides/pii-protection.md
 // (synthetic data only). If one fails, fix the docs together with the code.
-const ALL = ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'];
+const ALL: PiiEntity[] = ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'];
 
 function stream(text: string, size: number, step: number): string {
   const s = new StreamingScrubber({ entities: ALL, outputBufferSize: size });
