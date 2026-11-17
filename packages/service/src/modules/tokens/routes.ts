@@ -54,10 +54,10 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
         parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
     }
     const { name, audience, expiresAt, permissions } = parsed.data
+    const exp = expiresAt ? new Date(expiresAt).getTime() : undefined
+    if (exp !== undefined && exp <= Date.now()) return fail(reply, 422, 'token_expiry_past', 'The expiry date must be in the future', [{ path: 'expiresAt', message: 'in the past' }])
     if (audience === 'api') {
-      if (!expiresAt) return fail(reply, 422, 'token_expiry_required', 'An API token needs an expiry date', [{ path: 'expiresAt', message: 'required' }])
-      const exp = new Date(expiresAt).getTime()
-      if (exp <= Date.now()) return fail(reply, 422, 'token_expiry_past', 'The expiry date must be in the future', [{ path: 'expiresAt', message: 'in the past' }])
+      if (exp === undefined) return fail(reply, 422, 'token_expiry_required', 'An API token needs an expiry date', [{ path: 'expiresAt', message: 'required' }])
       if (exp > Date.now() + API_TOKEN_MAX_DAYS * DAY_MS) {
         return fail(reply, 422, 'token_expiry_too_far', `The expiry date must be within ${API_TOKEN_MAX_DAYS} days`, [{ path: 'expiresAt', message: `max ${API_TOKEN_MAX_DAYS} days` }])
       }
