@@ -25,7 +25,6 @@
       "routers": "রাউটার",
       "experiments": "পরীক্ষা",
       "usage": "ব্যবহার",
-      "timeline": "Timeline",
       "playground": "খেলার মাঠ",
       "settings": "সেটিংস",
       "connectApp": "অ্যাপ সংযোগ করুন",
@@ -2533,6 +2532,10 @@
         "next": "পরবর্তী",
         "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
         "totalRecords": "({{count}} মোট রেকর্ড)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2595,25 +2598,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

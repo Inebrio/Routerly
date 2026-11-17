@@ -15,7 +15,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Router Compactor tab — policies reordered with arrows; fake "no summary model" option; policy names and descriptions untranslated (defined in `shared`); technical class shown with fixed colors; raw checkboxes; hidden instead of disabled on a new router; no fallback for the summary model on any surface (shared, service, CLI) — one ordered, shared list; translated text; disabled tab.
 - Security rules — fallback models in an unordered multi-select; rules cannot be reordered — ordered shared list.
 - Model form › Capabilities — native unstyled selects; raw key as label; seven dropdowns for a three-state value; raw JSON default; no write-permission handling — three-state control, translated labels, effective value and source, read-only for read-only users.
-- Usage and Timeline — two views of the same calls with different permissions — one source of truth (the router Logs view was removed in ROUT-712: router entry opens Usage filtered).
+- Usage and Timeline — two views of the same calls with different permissions — one source of truth (the router Logs view was removed in ROUT-712: router entry opens Usage filtered; Timeline merged into Usage as a tab, ROUT-778; the Timeline tab still has its own `fmtCost`, the shared cost formatter is open).
 - Profiles — fake "none" options in call config, checkpoints, test page — clearable controls (`SearchableSelect` now has `clearable`). Optimizer and security corrected by ROUT-696 (built-in "none" presets removed; `null` = no profile).
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.
@@ -27,7 +27,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Service, API, CLI, data
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
-- Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
+- Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify. Status: fixed in ROUT-778 (`null` + `unpricedCalls` on /api/usage, /api/timeline, dashboard and CLI; the Router Calls card says it counts policy decision calls). Still open: MCP `get_usage_summary`, `/api/usage/sessions` and the savings series (`summary.savings`/`series` in `modules/usage/savings.ts`, drawn by "What routing saved") still sum an unknown cost as 0: with only unpriced calls the chart plots a $0 point (seen on a local instance, ROUT-778).
 - API errors — mixed shapes — the contract in `ARCHITECTURE.md`. `PUT /api/routers/:id/tokens/:tokenId` now uses it (`validationFailedBody` in `modules/api/schemas.ts`, ROUT-624); `POST /api/routers/:id/tokens` still returns zod `flatten()`. Optimizers routes other than `POST /api/optimizers/llmlingua2/model` (ROUT-715) still answer `{ error: <phrase> }`.
 - Optional native dependencies — import catch-alls that rename the cause as "not installed" (ROUT-715 fixed llmlingua-2 only): audit other `catch` around dynamic imports and keep the real cause. llmlingua-2 real compression on the Alpine image: ROUT-727.
 - i18n — `common.optimizerSteps.runtime.*` exists only in en and it (others fall back to English).
@@ -73,6 +73,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - ROUT-665 — calls on the native Anthropic lane (also those diverted by an exception) have an empty trace and no traceId. Status: open (Todo on Plane).
 - i18n — the new passthrough-exception and `common.sortable` keys exist in every locale but are English text outside `en` and `it`; the pre-existing exception keys are translated. Status: open.
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
+- ROUT-778 — the two new Usage tab labels (`usage.page.tabs.calls|timeline`) are English text in every locale except `en` and `it`. The Usage tabs use the query-string mechanism of Models (`?tab=`), the recorded debt of Tabs above, not nested routes. The CLI `report timeline --router` takes one router while the API and the dashboard take a list. Status: open.
 
 ## Added by ROUT-547 (OmniRoute as upstream, 16/11/2026)
 - Model form, custom provider in «Custom» mode (inline endpoint and key) — no model list: the upstream models are listed only for a saved connection (`GET /api/connections/:id/models`) — list from the typed endpoint and key without saving first, or steer the user to a saved connection. Status: open.

@@ -25,7 +25,6 @@
       "routers": "Routrar",
       "experiments": "Experiment",
       "usage": "Användning",
-      "timeline": "Timeline",
       "playground": "Lekplats",
       "settings": "Inställningar",
       "connectApp": "Anslut app",
@@ -2533,6 +2532,10 @@
         "next": "Nästa",
         "pageOf": "Sida {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} totalt records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2595,25 +2598,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

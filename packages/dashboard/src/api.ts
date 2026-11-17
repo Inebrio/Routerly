@@ -592,9 +592,13 @@ export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType
 
 export interface UsageStats {
   summary: {
-    totalCost: number; totalCalls: number; successCalls: number; errorCalls: number;
-    routingCalls: number; completionCalls: number; routingCost: number; completionCost: number;
-    guardrailCalls?: number; guardrailCost?: number; blockedCalls?: number;
+    /** USD; null when no successful call in the window has a known cost (ROUT-778). Same for the per-caller costs. */
+    totalCost: number | null;
+    /** Successful calls with no known price, left out of totalCost. */
+    unpricedCalls?: number;
+    totalCalls: number; successCalls: number; errorCalls: number;
+    routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
+    guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
     latencyMedianMs?: number; latencyP95Ms?: number;
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
@@ -662,8 +666,8 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
 export interface TimelineFilters {
   from?: string;
   to?: string;
-  routerId?: string;
-  tokenId?: string;
+  routerIds?: string[];
+  tokenIds?: string[];
   sessionId?: string;
   endUserId?: string;
   kind?: string;
@@ -674,7 +678,7 @@ export interface TimelineFilters {
 
 export interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number | null; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -682,8 +686,8 @@ export interface TimelineResponse {
 export const getTimeline = (f: TimelineFilters = {}) => {
   const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
   for (const [k, v] of Object.entries(f)) {
-    if (v == null || v === '' || v === 'all') continue;
-    params.set(k, String(v));
+    if (v == null || v === '' || v === 'all' || (Array.isArray(v) && v.length === 0)) continue;
+    params.set(k, Array.isArray(v) ? v.join(',') : String(v));
   }
   return request<TimelineResponse>(`/timeline?${params.toString()}`);
 };
