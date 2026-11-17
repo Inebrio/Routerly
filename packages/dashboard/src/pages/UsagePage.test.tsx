@@ -1037,7 +1037,7 @@ describe('UsagePage — prevMax new-row detection', () => {
     // Multiple Refresh clicks to ensure prevMax !== null is reached
     await userEvent.click(screen.getByTitle('Refresh now'));
     await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 3);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(3));
     expect(screen.getByTitle('Refresh now')).toBeTruthy();
   });
 
@@ -1057,7 +1057,7 @@ describe('UsagePage — prevMax new-row detection', () => {
     // Multiple refreshes: after first sets prevMax=ts1, subsequent have rec-same ts1 → NOT newer → ids.size=0
     await userEvent.click(screen.getByTitle('Refresh now'));
     await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 3);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(3));
     // ids.size=0 → setNewRowIds not called → no row-new class
     expect(document.querySelector('.row-new')).toBeNull();
   });
@@ -1069,7 +1069,7 @@ describe('UsagePage — prevMax new-row detection', () => {
     renderPage();
     await waitFor(() => screen.getByText('Total Calls'));
     await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 2);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(2));
     expect(screen.getByTitle('Refresh now')).toBeTruthy();
   });
 
@@ -1086,7 +1086,7 @@ describe('UsagePage — prevMax new-row detection', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(twoRecords);
     renderPage();
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 1);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(1));
     expect(screen.getByTitle('Refresh now')).toBeTruthy();
   });
 
