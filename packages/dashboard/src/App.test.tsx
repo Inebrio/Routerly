@@ -460,6 +460,23 @@ describe('Sidebar', () => {
     expect(screen.getByText('Usage')).toBeTruthy();
   });
 
+  it('shows Usage only with report:read', async () => {
+    const auth = (can: (p: string) => boolean) => ({
+      user: adminUser, isLoading: false, login: vi.fn(), loginDirect: vi.fn(),
+      logout: logoutFn, updateUser: vi.fn(), can: vi.fn(can),
+    });
+    mockUseAuth.mockReturnValue(auth(p => p !== 'report:read'));
+    renderApp();
+    await waitFor(() => screen.getByText('Overview'));
+    expect(screen.queryByText('Usage')).toBeNull();
+    expect(screen.queryByText('Timeline')).toBeNull();
+
+    mockUseAuth.mockReturnValue(auth(() => true));
+    cleanup();
+    renderApp();
+    await waitFor(() => expect(screen.getByText('Usage')).toBeTruthy());
+  });
+
   it('offers Experiments only when the module answers', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
