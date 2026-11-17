@@ -21,16 +21,16 @@ async function openAdvanced(kind: 'router' | 'passthrough') {
 }
 
 describe('RouterCreateForm — TTFT timeout local-model note (ROUT-505)', () => {
-  it('shows the note for a router with the default 2000 ms timeout', async () => {
+  it('shows the note when the timeout is lowered below 10 s', async () => {
     await openAdvanced('router');
+    const input = screen.getByDisplayValue('30000');
+    await userEvent.clear(input);
+    await userEvent.type(input, '2000');
     expect(screen.getByText(/Local models \(Ollama, custom\).*30000/)).toBeTruthy();
   });
 
-  it('hides the note once the timeout is raised to 30000', async () => {
+  it('does not show the note with the default 30000 timeout', async () => {
     await openAdvanced('router');
-    const input = screen.getByDisplayValue('2000');
-    await userEvent.clear(input);
-    await userEvent.type(input, '30000');
     expect(screen.queryByText(/Local models/)).toBeNull();
   });
 
