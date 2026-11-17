@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "Optimointiprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa optimoijia",
-        "previewFailed": "Virhe suoritettaessa esikatselua",
-        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "previewFailed": "Virhe suoritettaessa esikatselua"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "Tallennettu!",
       "errors": {
         "assignFailed": "Turvallisuusprofiilin liittäminen epäonnistui",
-        "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia",
-        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia"
       }
     },
     "test": {

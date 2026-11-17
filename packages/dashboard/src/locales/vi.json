@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",
         "saveFailed": "Lỗi khi lưu trình tối ưu hóa",
-        "previewFailed": "Lỗi khi chạy xem trước",
-        "noProfileAvailable": "Không có hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang Hồ sơ."
+        "previewFailed": "Lỗi khi chạy xem trước"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "Đã lưu!",
       "errors": {
         "assignFailed": "Không thể gán hồ sơ bảo mật",
-        "saveFailed": "Lỗi khi lưu cài đặt bảo mật",
-        "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
+        "saveFailed": "Lỗi khi lưu cài đặt bảo mật"
       }
     },
     "test": {

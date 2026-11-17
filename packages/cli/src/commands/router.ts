@@ -1723,8 +1723,9 @@ Examples:
         const ranking = await resolveRanking(router);
         const enabledPolicies = ranking.policies.filter(p => p.enabled).map(p => p.type);
         if (ranking.profileId) console.log(chalk.gray(`    Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        if (router.optimizerProfileId) {
-          console.log(chalk.gray(`    Optimizer profile: `) + profileSummary(router.optimizerProfileId, await findBoundProfile('optimizer', router.optimizerProfileId)));
+        for (const [kind, label, id] of [['optimizer', 'Optimizer', router.optimizerProfileId], ['security', 'Security', router.securityProfileId]] as const) {
+          if (id === null) console.log(chalk.gray(`    ${label} profile: `) + chalk.gray('none (no profile)'));
+          else if (id) console.log(chalk.gray(`    ${label} profile: `) + profileSummary(id, await findBoundProfile(kind, id)));
         }
         console.log(chalk.gray(`    Policies:        `) + (enabledPolicies.length ? enabledPolicies.join(', ') : chalk.gray('(none enabled)')) + (ranking.source === 'profile' ? chalk.gray(' (from profile)') : ''));
         console.log(chalk.gray(`    Ranking:         `) + ranking.algorithm);

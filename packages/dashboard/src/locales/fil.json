@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "Nabigong itakda ang optimizer profile",
         "saveFailed": "Error sa pagsave ng mga optimizer",
-        "previewFailed": "Error sa pagpatakbo ng preview",
-        "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa Profiles page."
+        "previewFailed": "Error sa pagpatakbo ng preview"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "Na-save!",
       "errors": {
         "assignFailed": "Nabigong itakda ang security profile",
-        "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
-        "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
+        "saveFailed": "Error sa pagsave ng mga setting ng seguridad"
       }
     },
     "test": {

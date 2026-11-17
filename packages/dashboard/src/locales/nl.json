@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "Kan optimizerprofiel niet toewijzen",
         "saveFailed": "Fout bij het opslaan van optimizers",
-        "previewFailed": "Fout bij het uitvoeren van voorvertoning",
-        "noProfileAvailable": "Geen optimizerprofiel beschikbaar. Maak een op de profielenpagina."
+        "previewFailed": "Fout bij het uitvoeren van voorvertoning"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "Opgeslagen!",
       "errors": {
         "assignFailed": "Kan veiligheidsprofiel niet toewijzen",
-        "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen",
-        "noProfileAvailable": "Geen veiligheidsprofiel beschikbaar. Maak een op de profielenpagina."
+        "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen"
       }
     },
     "test": {

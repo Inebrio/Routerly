@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu optymalizatora",
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
-        "previewFailed": "Błąd podczas uruchamiania podglądu",
-        "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
+        "previewFailed": "Błąd podczas uruchamiania podglądu"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "Zapisano!",
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
-        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
-        "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
+        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa"
       }
     },
     "test": {

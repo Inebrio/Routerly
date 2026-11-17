@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "未能分配优化器配置文件",
         "saveFailed": "保存优化器出错",
-        "previewFailed": "运行预览出错",
-        "noProfileAvailable": "无可用的优化器配置文件。从配置文件页面创建一个。"
+        "previewFailed": "运行预览出错"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "已保存!",
       "errors": {
         "assignFailed": "未能分配安全配置文件",
-        "saveFailed": "保存安全设置出错",
-        "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
+        "saveFailed": "保存安全设置出错"
       }
     },
     "test": {

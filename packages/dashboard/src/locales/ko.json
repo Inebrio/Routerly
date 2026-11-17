@@ -1485,8 +1485,7 @@
       "errors": {
         "assignFailed": "최적화기 프로필 할당 실패",
         "saveFailed": "최적화기 저장 오류",
-        "previewFailed": "미리보기 실행 오류",
-        "noProfileAvailable": "사용 가능한 최적화기 프로필이 없습니다. 프로필 페이지에서 새로 만드세요."
+        "previewFailed": "미리보기 실행 오류"
       }
     },
     "token": {
@@ -1702,8 +1701,7 @@
       "saved": "저장됨!",
       "errors": {
         "assignFailed": "보안 프로필 할당 실패",
-        "saveFailed": "보안 설정 저장 오류",
-        "noProfileAvailable": "사용 가능한 보안 프로필이 없습니다. 프로필 페이지에서 새로 만드세요."
+        "saveFailed": "보안 설정 저장 오류"
       }
     },
     "test": {

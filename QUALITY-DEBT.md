@@ -16,7 +16,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Security rules — fallback models in an unordered multi-select; rules cannot be reordered — ordered shared list.
 - Model form › Capabilities — native unstyled selects; raw key as label; seven dropdowns for a three-state value; raw JSON default; no write-permission handling — three-state control, translated labels, effective value and source, read-only for read-only users.
 - Usage, Timeline and router Logs — three views of the same calls with different permissions — one source of truth.
-- Profiles — built-in "none" entries although absence is possible; other fake "none" options in optimizer, call config, checkpoints, test page — clearable controls.
+- Profiles — fake "none" options in call config, checkpoints, test page — clearable controls (`SearchableSelect` now has `clearable`). Optimizer and security corrected by ROUT-696 (built-in "none" presets removed; `null` = no profile).
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.
 - Permissions — Model and Connection forms lack write checks; several router tabs and menu entries not filtered.

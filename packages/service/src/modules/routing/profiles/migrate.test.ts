@@ -93,6 +93,24 @@ describe('migrateProfiles', () => {
     expect(writeConfig).not.toHaveBeenCalled()
   })
 
+  it('rewrites the pre-release "None" presets to null, keeping custom config', async () => {
+    const { migrateProfiles } = await import('./migrate.js')
+    const optimizers = { steps: [{ id: 'rtk' as const, enabled: true }] }
+    store.routers = [
+      router({ id: 'a', optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none', optimizers }),
+      router({ id: 'b', optimizerProfileId: 'optimizer-safe' }),
+      router({ id: 'c' }),
+    ]
+
+    expect(await migrateProfiles()).toBe(2)
+    expect(store.routers[0]).toMatchObject({ optimizerProfileId: null, securityProfileId: null, optimizers })
+    expect(store.routers[1]).toMatchObject({ optimizerProfileId: 'optimizer-safe' })
+    expect(store.routers[2]).not.toHaveProperty('optimizerProfileId')
+
+    // idempotent: second run changes nothing
+    expect(await migrateProfiles()).toBe(0)
+  })
+
   it('writes nothing when there is nothing to migrate', async () => {
     const { migrateProfiles } = await import('./migrate.js')
     const { writeConfig } = await import('../../config/loader.js')

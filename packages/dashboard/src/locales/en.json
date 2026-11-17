@@ -1536,6 +1536,8 @@
         "ariaLabel": "Optimizer Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Steps come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(disabled)",
         "thresholdSuffix": ", threshold {{threshold}}"
       },
@@ -1580,8 +1582,7 @@
       "errors": {
         "assignFailed": "Failed to assign optimizer profile",
         "saveFailed": "Error saving optimizers",
-        "previewFailed": "Error running preview",
-        "noProfileAvailable": "No optimizer profile available. Create one from the Profiles page."
+        "previewFailed": "Error running preview"
       }
     },
     "token": {
@@ -1789,6 +1790,8 @@
         "ariaLabel": "Security Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Guardrails and PII policies come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", blocking",
         "disabledSuffix": ", disabled",
         "piiRedaction": "PII redaction ({{target}})"
@@ -1797,8 +1800,7 @@
       "saved": "Saved!",
       "errors": {
         "assignFailed": "Failed to assign security profile",
-        "saveFailed": "Error saving security settings",
-        "noProfileAvailable": "No security profile available. Create one from the Profiles page."
+        "saveFailed": "Error saving security settings"
       }
     },
     "test": {
@@ -1832,6 +1834,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",

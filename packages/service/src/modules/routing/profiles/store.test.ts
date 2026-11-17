@@ -162,13 +162,27 @@ describe('resolveOptimizerProfile', () => {
   })
 })
 
-describe('optimizer-none preset', () => {
-  it('replaces stored custom steps with zero steps', async () => {
+describe('optimizerProfileId null (profile mode, no profile)', () => {
+  it('ignores the stored custom steps: the effective router has no optimizers', async () => {
+    const { applyProfiles, resolveOptimizerProfile } = await import('./store.js')
+    const saved = router({ optimizerProfileId: null, optimizers: { steps: [{ id: 'rtk', enabled: true }] } })
+    expect(await resolveOptimizerProfile(saved)).toBeUndefined()
+    const applied = await applyProfiles(saved)
+    expect(applied.optimizers).toBeUndefined()
+    expect(saved.optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] }) // stored config untouched
+  })
+
+  it('does not touch security custom config when only the optimizer is null', async () => {
     const { applyProfiles } = await import('./store.js')
-    const applied = await applyProfiles(
-      router({ optimizerProfileId: 'optimizer-none', optimizers: { steps: [{ id: 'rtk', enabled: true }] } }),
-    )
-    expect(applied.optimizers).toEqual({ steps: [] })
+    const guardrails = { rules: [{ id: 'r1', type: 'regex', pattern: 's', enabled: true }] } as never
+    const applied = await applyProfiles(router({ optimizerProfileId: null, guardrails }))
+    expect(applied.guardrails).toEqual(guardrails)
+  })
+
+  it('an absent id keeps the custom steps (custom is a different state)', async () => {
+    const { applyProfiles } = await import('./store.js')
+    const applied = await applyProfiles(router({ securityProfileId: null, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }))
+    expect(applied.optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
   })
 })
 
@@ -218,17 +232,17 @@ describe('applyProfiles', () => {
     profilesFixture = []
   })
 
-  it('security-none ignores the stored Custom guardrails and PII policies', async () => {
+  it('securityProfileId null ignores the stored Custom guardrails and PII policies', async () => {
     const { applyProfiles } = await import('./store.js')
     const applied = await applyProfiles(
       router({
-        securityProfileId: 'security-none',
+        securityProfileId: null,
         guardrails: { rules: [{ id: 'r1', type: 'regex', pattern: 'secret', enabled: true }] } as never,
         pii: { policies: [{ target: 'request', entities: ['EMAIL'] }] } as never,
       }),
     )
-    expect(applied.guardrails?.rules).toEqual([])
-    expect(applied.pii?.policies).toEqual([])
+    expect(applied.guardrails).toBeUndefined()
+    expect(applied.pii).toBeUndefined()
   })
 
   it('leaves routing alone: the router resolves its own profile', async () => {

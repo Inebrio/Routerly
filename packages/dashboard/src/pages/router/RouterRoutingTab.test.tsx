@@ -2297,7 +2297,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: { mode: 'custom' } }));
   });
 
   it('clicking the already active mode does nothing', async () => {

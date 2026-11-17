@@ -880,10 +880,17 @@ export interface RouterConfig {
    * `policies` are used. Same contract for the two ids below.
    */
   routingProfileId?: string;
-  /** Active optimizer profile id. Absent means custom: the router's own `optimizers` are used. */
-  optimizerProfileId?: string;
-  /** Active security profile id. Absent means custom: the router's own `guardrails`/`pii` are used. */
-  securityProfileId?: string;
+  /**
+   * Active optimizer profile id. Three states: absent = custom (the router's own
+   * `optimizers` are used), an id = that profile, `null` = profile mode with no
+   * profile (no optimizer step runs; saved custom steps are kept but unused).
+   */
+  optimizerProfileId?: string | null;
+  /**
+   * Active security profile id. Same three states as `optimizerProfileId`:
+   * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
+   */
+  securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */

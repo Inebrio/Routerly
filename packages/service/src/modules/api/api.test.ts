@@ -14970,6 +14970,25 @@ describe('Optimizers API', () => {
     expect(body.pipeline).toMatchObject({ kind: 'profile', profileId: 'optimizer-safe' })
   })
 
+  it('POST /api/optimizers/preview with optimizerProfileId null runs zero steps, not the saved custom steps (ROUT-696)', async () => {
+    installFakeRegistry()
+    authAs(adminUser)
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (t: string) =>
+      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/optimizers/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ routerId: 'pn', sampleMessages: [{ role: 'user', content: 'hello there' }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as { perStep: unknown[]; pipeline: { kind: string } }
+    expect(body.perStep).toEqual([])
+    expect(body.pipeline.kind).toBe('none')
+  })
+
   it('POST /api/optimizers/preview without steps and without a profile runs the saved custom steps; explicit steps win', async () => {
     installFakeRegistry()
     authAs(adminUser)
