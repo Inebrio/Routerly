@@ -156,16 +156,19 @@ describe('VertexAdapter — authentication', () => {
       ok: false,
       status: 401,
       headers: new Headers(),
-      text: async () => '{"error":"invalid_grant"}',
+      text: async () => '{"error":"invalid_grant","error_description":"Invalid grant: account not found"}',
     }) as any;
 
     const { VertexAdapter } = await import('./vertex.js');
-    await expect(
-      new VertexAdapter().chatCompletion(
-        { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
-        { ...baseModel, vertexServiceAccountKey: saKey },
-      ),
-    ).rejects.toMatchObject({ status: 401, error: { error: 'invalid_grant' } });
+    const err = await new VertexAdapter().chatCompletion(
+      { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
+      { ...baseModel, vertexServiceAccountKey: saKey },
+    ).catch((e: unknown) => e as { status: number; error: unknown });
+    expect(err).toMatchObject({ status: 401, error: { error: 'invalid_grant' } });
+    // The Google text reaches the client instead of the "no error body" fallback.
+    const { upstreamErrorBody } = await import('../../lib/protocol-errors.js');
+    expect(upstreamErrorBody('openai', err.status, err.error)).toMatchObject({ error: { message: 'Invalid grant: account not found', code: 'invalid_grant' } });
+    expect(upstreamErrorBody('anthropic', err.status, err.error)).toMatchObject({ error: { message: 'Invalid grant: account not found' } });
   });
 });
 
