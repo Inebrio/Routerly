@@ -110,6 +110,12 @@ export async function runCandidateLoop<T>(
   onExhausted();
 }
 
+/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
+export function hasLaterCandidate(ctx: ProxyContext): boolean {
+  const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
+  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
+}
+
 /**
  * Reads and clears the failure the last attempt stashed on the context. `'skip'` when nothing was
  * stashed (a local budget skip). The reason is a status or an error NAME, never a message: provider

@@ -120,7 +120,8 @@ export function RouterTestTab() {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${cleanKey}`,
-          'x-routerly-trace': correlationId
+          'x-routerly-trace': correlationId,
+          'x-routerly-capture': 'live'
         },
         body: JSON.stringify(payload),
         signal: controller.signal

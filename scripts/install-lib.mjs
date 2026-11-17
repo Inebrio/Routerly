@@ -64,6 +64,11 @@ export function uninstallPaths(dir, fallbackFiles) {
   return out;
 }
 
+/** True when the environment says an automated test is running: install tests must then use a sandbox. */
+export function isTestRun(env) {
+  return env.ROUTERLY_INSTALL_TEST === '1' || !!env.VITEST || env.NODE_ENV === 'test';
+}
+
 /** Marker file that makes a folder a valid sandbox for installer tests. */
 export const SANDBOX_MARKER = '.routerly-sandbox';
 /** Real locations an installer test must never use, nor contain. */

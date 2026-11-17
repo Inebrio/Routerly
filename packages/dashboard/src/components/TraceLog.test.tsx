@@ -78,4 +78,18 @@ describe('TraceLog', () => {
     expect(screen.getByText('Model Request')).toBeTruthy();
     expect(screen.getByText(/regex:secret/)).toBeTruthy();
   });
+
+  it('shows what a step changed between two text snapshots (ROUT-439)', () => {
+    const snap = (message: string, phase: string, text: string): TraceEntry => ({ message, phase, module: 'content', panel: 'request', details: {}, at: 1, content: { messages: [text] } });
+    render(<TraceLog entries={[
+      snap('content:received', 'ingress', 'mail a@b.c'),
+      snap('content:preprocessed', 'request.preprocess', 'mail [EMAIL]'),
+      snap('content:to-provider', 'upstream.prepare', 'mail [EMAIL]'),
+    ]} />);
+    const changed = screen.getAllByLabelText('Changes from the previous step');
+    expect(changed).toHaveLength(1);
+    expect(changed[0]!.textContent).toContain('mail a@b.c');
+    expect(changed[0]!.textContent).toContain('mail [EMAIL]');
+    expect(screen.getByText('No change from the previous step')).toBeTruthy();
+  });
 });

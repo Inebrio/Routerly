@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} إدخال · {{out}} إخراج · {{cached}} من الذاكرة المؤقتة",
       "tokenSub": "{{in}} إدخال · {{out}} إخراج",
       "cutByOptimizers": "تم تقليل {{value}} بواسطة المحسّنات",
-      "fewerThanAlways": "أقل بمقدار {{value}} من استخدام {{model}} دائمًا، بشكل تقديري"
+      "fewerThanAlways": "أقل بمقدار {{value}} من استخدام {{model}} دائمًا، بشكل تقديري",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "تم التنزيل",
@@ -219,7 +220,30 @@
         "model-preference": "عندما يطلب العميل نموذجًا محددًا (وليس routerly/ada)، تمنح مكافأة قابلة للتهيئة لذلك النموذج. عندما لا يُعبَّر عن تفضيل، تمتنع السياسة. يتحكم الموضع في القائمة بمدى وزن التفضيل مقابل السياسات الأخرى."
       },
       "selectModel": "اختر نموذجًا",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "النماذج الاحتياطية",
+        "embeddingProvider": "مزوّد التضمين",
+        "memory": "الذاكرة",
+        "thinking": "التفكير",
+        "includeReason": "تضمين السبب",
+        "windowMinutes": "النافذة (بالدقائق)",
+        "bonus": "المكافأة",
+        "circuitBreaker": "قاطع الدائرة",
+        "halfLifeMinutes": "نصف العمر (بالدقائق)",
+        "minSamples": "الحد الأدنى من العينات",
+        "pseudoCounts": "العدّ الزائف",
+        "yes": "نعم",
+        "no": "لا"
+      }
     },
     "securityRules": {
       "applyTo": "تطبيق على",
@@ -349,7 +373,8 @@
         "guardrails": "الحواجز الأمنية",
         "pii": "PII",
         "optimizers": "المحسّنات",
-        "routerOverhead": "النفقات العامة للموجّه"
+        "routerOverhead": "النفقات العامة للموجّه",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "التوجيه بالذكاء الاصطناعي",
@@ -424,12 +449,25 @@
       "bytes": "بايت",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -437,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "مسح",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -447,8 +491,6 @@
     "tabs": {
       "profile": "الملف الشخصي",
       "notifications": "الإشعارات",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "التفضيلات"
     },
     "notifications": {
@@ -562,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "تعذّر تحميل واجهة MCP",
-        "revokeFailed": "تعذّر إبطال الرمز"
-      },
-      "revokeConfirm": "هل تريد إبطال رمز MCP \"{{name}}\"؟ ستتوقف التطبيقات التي تستخدمه عن العمل فورًا.",
-      "tokens": {
-        "heading": "رموز MCP",
-        "newToken": "رمز جديد",
-        "description": "يتصرف كل رمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك. تُعرض القيمة الكاملة مرة واحدة فقط، في الصفحة التي تنشئه.",
-        "empty": "لا توجد رموز MCP بعد. أنشئ واحدًا لربط عميل MCP.",
-        "created": "تاريخ الإنشاء",
-        "lastUsed": "آخر استخدام",
-        "expires": "تاريخ الانتهاء",
-        "never": "أبدًا",
-        "revokeTitle": "إبطال الرمز"
-      },
       "tools": {
         "heading": "الأدوات التي تكشفها رموزك",
         "empty": "لا يمنح دورك أي أداة MCP. اطلب من مسؤول النظام الصلاحيات التي تحتاجها.",
@@ -599,88 +625,6 @@
         "stdioInstructionsPre": "عبر stdio، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا. تشغّل الخدمة مباشرةً بدلًا من ذلك؟ اضبط",
         "stdioInstructionsAnd": "و",
         "stdioInstructionsPost": "بنفسك."
-      },
-      "newToken": {
-        "backToMcp": "العودة إلى MCP",
-        "title": "رمز MCP جديد",
-        "subtitle": "يتصرف الرمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك.",
-        "nameLabel": "الاسم",
-        "namePlaceholder": "الحاسوب المحمول",
-        "nameHint": "أين يُستخدم هذا الرمز، مثل \"الحاسوب المحمول\" أو \"claude-desktop\".",
-        "expiryLabel": "تاريخ الانتهاء",
-        "expiryHint": "اختياري. اتركه فارغًا وسيبقى الرمز صالحًا إلى الأبد، حتى تقوم بإبطاله.",
-        "createButton": "إنشاء رمز",
-        "creatingButton": "جارٍ الإنشاء…",
-        "cancelButton": "إلغاء",
-        "tokenSection": {
-          "title": "رمزك",
-          "hint": "انسخه الآن. لن يُعرض مرة أخرى، ولا يمكن استبدال رمز مفقود إلا بإنشاء رمز جديد.",
-          "copyButton": "نسخ",
-          "copiedButton": "تم النسخ!",
-          "copyTitle": "نسخ الرمز",
-          "copiedTitle": "تم النسخ!"
-        },
-        "connectSection": {
-          "title": "ربط عميل",
-          "hint": "اختر العميل الذي تقوم بإعداده. المقتطف يتضمن هذا الرمز مسبقًا."
-        },
-        "bridgeSection": {
-          "title": "أو استخدم الجسر المحلي",
-          "hint": "لعميل يتحدث stdio فقط، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا."
-        },
-        "doneButton": "تم",
-        "errors": {
-          "createFailed": "تعذّر إنشاء الرمز",
-          "copyFailed": "فشل النسخ، حدد الرمز وانسخه يدويًا."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1268,8 +1212,9 @@
         "security": "الأمان",
         "token": "الرمز",
         "users": "المستخدمون",
-        "logs": "الاستخدام",
-        "test": "Test"
+        "usage": "الاستخدام",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "العودة إلى الموجّهات",
       "backToRoutersTitle": "العودة إلى الموجّهات",
@@ -1336,6 +1281,16 @@
           "p95Latency": "زمن استجابة p95",
           "errors": "الأخطاء"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1394,8 +1349,11 @@
         "ttftTimeout": "مهلة TTFT (مللي ثانية)",
         "ttftTimeoutHint": "إذا لم يرسل النموذج أول بايت من الاستجابة خلال هذا الوقت، يُلغي Routerly الطلب ويجرّب المرشح التالي. لا يحدّ من إجمالي مدة الاستجابة. اضبطه على 0 للانتظار طالما احتاج المزوّد.",
         "traceContent": "محتوى التتبّع",
-        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام وتكون مرئية لأي شخص يمكنه قراءة التقارير.",
+        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام ولا يراها إلا من لديه صلاحية trace:read.",
         "capturePromptsAndAnswers": "التقاط المطالبات والإجابات",
+        "moderationFallback": "البديل عند رفض الإشراف",
+        "moderationFallbackHint": "عندما يرفض مزوّد طلبًا لأسباب تتعلق بسياسة المحتوى (بخطأ أو بعلامة رفض في إجابته)، تتم تجربة نموذج آخر من هذا الموجّه لدى مزوّد مختلف (اثنان على الأكثر). متوقف: يتلقى العميل الرفض الأصلي. تُرسَل المطالبة المرفوضة إلى النموذج البديل.",
+        "moderationFallbackToggle": "التبديل إلى نموذج آخر عند رفض الإشراف",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "حفظ التغييرات",
@@ -1474,8 +1432,16 @@
         "errors": {
           "matchRequired": "يحتاج كل استثناء إلى نمط.",
           "duplicateMatch": "مطابقة مكررة \"{{match}}\".",
-          "targetMissing": "هدف الاستثناء \"{{match}}\" ليس نموذجاً في هذا الموجّه."
-        }
+          "targetMissing": "هدف الاستثناء \"{{match}}\" ليس نموذجاً في هذا الموجّه.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1534,8 +1500,7 @@
       "errors": {
         "assignFailed": "تعذّر تعيين ملف المحسّن التعريفي",
         "saveFailed": "خطأ في حفظ المحسّنات",
-        "previewFailed": "خطأ في تشغيل المعاينة",
-        "noProfileAvailable": "لا يوجد ملف محسّن تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "previewFailed": "خطأ في تشغيل المعاينة"
       }
     },
     "token": {
@@ -1591,9 +1556,10 @@
         "noTargetModels": "أضف نماذج مستهدفة في تبويب التوجيه أولًا.",
         "noOverride": "بدون تجاوز",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "بلا حدود",
         "noLimitsSet": "لا توجد حدود معيّنة — يرث من الأصل. أضف حدًا أدناه لتجاوزه.",
         "metric": "المقياس",
@@ -1641,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "خطأ في حفظ الرمز"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1674,61 +1641,6 @@
         "removeFailed": "خطأ في إزالة العضو"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "إيقاف"
-      },
-      "autoRefreshOff": "التحديث التلقائي معطّل",
-      "autoRefreshEvery": "تحديث تلقائي كل {{interval}}",
-      "lastUpdated": "آخر تحديث: {{time}}",
-      "refresh": "تحديث",
-      "refreshNowTitle": "تحديث الآن",
-      "refreshNowButton": "↻ الآن",
-      "filters": {
-        "period": "الفترة",
-        "model": "النموذج",
-        "allModels": "كل النماذج",
-        "type": "النوع",
-        "all": "الكل",
-        "completion": "إكمال",
-        "router": "الموجّه",
-        "status": "الحالة",
-        "success": "نجاح",
-        "blocked": "محظور",
-        "error": "خطأ",
-        "resetButton": "إعادة تعيين المرشحات"
-      },
-      "stats": {
-        "totalCost": "إجمالي التكلفة",
-        "totalCalls": "إجمالي الطلبات",
-        "completionCalls": "طلبات الإكمال",
-        "routerCalls": "طلبات الموجّه",
-        "errors": "الأخطاء"
-      },
-      "requestLogs": "سجلات الطلبات",
-      "emptyNoRequests": "لا توجد طلبات لهذا الموجّه في الفترة المحددة.",
-      "emptyNoMatches": "لا توجد سجلات مطابقة للمرشحات النشطة.",
-      "columns": {
-        "time": "الوقت",
-        "model": "النموذج",
-        "type": "النوع",
-        "in": "الإدخال",
-        "out": "الإخراج",
-        "cost": "التكلفة",
-        "latency": "زمن الاستجابة",
-        "ttft": "TTFT",
-        "tokPerSec": "رمز/ثانية",
-        "status": "الحالة"
-      },
-      "typeRouter": "موجّه",
-      "typeCompletion": "إكمال",
-      "pagination": {
-        "previous": "→ السابق",
-        "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
-        "totalRecords": "(الإجمالي {{count}} سجل)"
-      }
-    },
     "security": {
       "title": "الأمان",
       "description": "استخدم ملفًا أمنيًا تعريفيًا مشتركًا، أو حدّد الحواجز الأمنية وسياسات PII الخاصة بهذا الموجّه.",
@@ -1748,8 +1660,7 @@
       "saved": "تم الحفظ!",
       "errors": {
         "assignFailed": "تعذّر تعيين الملف الأمني التعريفي",
-        "saveFailed": "خطأ في حفظ إعدادات الأمان",
-        "noProfileAvailable": "لا يوجد ملف أمني تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "saveFailed": "خطأ في حفظ إعدادات الأمان"
       }
     },
     "test": {
@@ -1790,6 +1701,62 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "ملف التوجيه التعريفي",
+      "optimizerProfile": "ملف المحسّن التعريفي",
+      "unresolved": "{{id}} (غير موجود، تُطبَّق السياسات الافتراضية)",
+      "noPolicies": "لا توجد سياسات"
     }
   },
   "connections": {
@@ -1882,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "إظهار أو إخفاء نماذج {{label}}",
+      "modelCount": "{{count}} نموذج",
+      "modelCount_other": "{{count}} نماذج",
+      "noModels": "لا توجد نماذج على هذا الاتصال بعد.",
+      "price": "${{input}} إدخال / ${{output}} إخراج لكل 1M",
+      "addModel": "إضافة نموذج",
+      "discover": "اكتشاف النماذج",
+      "orphans": "نماذج بدون اتصال ({{count}})"
     }
   },
   "models": {
@@ -2013,7 +1990,11 @@
         "embeddingModel": "نموذج تضمين",
         "embeddingModelHint": "ينتج هذا النموذج تضمينات متجهية (وليس إكمالات محادثة)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "غير معلن",
+        "yes": "نعم",
+        "no": "لا",
+        "declaredHint": "غير معلن = غير معروف: يبقى النموذج مؤهلاً. اختر لا فقط إذا كان النموذج لا يدعمها: ستتجاوز الطلبات التي تحتاجها هذا النموذج."
       },
       "pricing": {
         "title": "التسعير والسياق",
@@ -2543,7 +2524,8 @@
           "latency": "زمن الاستجابة",
           "ttft": "TTFT",
           "tokensPerSec": "رمز/ثانية",
-          "status": "الحالة"
+          "status": "الحالة",
+          "callConfig": "إعداد الاستدعاء"
         }
       },
       "pagination": {
@@ -2565,7 +2547,8 @@
         "identity": "الهوية",
         "tokensAndCost": "الرموز والتكلفة",
         "performanceAndOutcome": "الأداء والنتيجة",
-        "traceLog": "سجل التتبّع"
+        "traceLog": "سجل التتبّع",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "معرّف السجل",
@@ -2596,7 +2579,19 @@
       "eventCount": "{{count}} حدث",
       "eventCount_other": "{{count}} أحداث",
       "noTrace": "لا يوجد تتبّع متاح. تُلتقط بيانات التتبّع للطلبات الجديدة فقط.",
-      "routedByException": "استثناء Passthrough"
+      "routedByException": "استثناء Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -3070,54 +3065,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "إعداد الاستدعاء",
+    "hint": "دع الموجّه يحدد الجهد والحد الأقصى لرموز الإخراج ومستوى التفصيل لكل طلب بحسب تعقيده المقدّر. معطّل افتراضيًا: عند التعطيل لا يتغير الاستدعاء المرسل إلى المزوّد.",
+    "fromProfileHint": "يعرض إعداد ملف التوجيه المعيّن. عدّله من صفحة الملف.",
+    "enable": "تفعيل إعداد الاستدعاء",
+    "disabled": "إعداد الاستدعاء معطّل. تُمرَّر الطلبات بالمعاملات التي أرسلها العميل.",
+    "fromProfile": "من الملف",
+    "tierColumn": "التعقيد",
+    "unset": "غير محدد",
+    "clientPolicy": "استبدال قيمة العميل لـ",
+    "mediumFromTokens": "متوسط من (رموز الإدخال)",
+    "highFromTokens": "مرتفع من (رموز الإدخال)",
+    "thresholdsHint": "رموز الإدخال المقدّرة الأقل من حد المتوسط تُعدّ تعقيدًا منخفضًا؛ ومن حد المرتفع فما فوق تُعدّ مرتفعة. اتركه فارغًا للقيم الافتراضية (2000 و16000).",
+    "hardCapWarning": "الحد الأقصى لرموز الإخراج حد صارم: تُقطع الاستجابات الأطول منه (finish_reason length / stop_reason max_tokens). في Anthropic يحدّ أيضًا من التفكير.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "مرتفع"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "الجهد",
+      "maxOutputTokens": "الحد الأقصى لرموز الإخراج",
+      "verbosity": "مستوى التفصيل"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "تم الإبقاء على قيمة العميل",
+      "unsupported": "غير مدعوم من النموذج",
+      "invalid": "قيمة غير صالحة"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "إعداد الاستدعاء",
+      "tier": "المستوى",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "الموجّه",
+        "profile": "الملف"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "رموز الإدخال (تقديري)",
+      "tools": "الأدوات",
+      "messages": "الرسائل",
+      "thresholds": "الحدود",
+      "desired": "المُعدّ",
+      "skipped": "تم التخطي",
+      "none": "بلا إعدادات",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "editProfile": "تعديل الملف",
+    "clientPolicyHint": "معطّل: تُحفظ القيمة التي يرسلها العميل بالفعل. مفعّل: تحل قيمة الموجّه محلها.",
+    "error": {
+      "invalid_max_output_tokens": "يجب أن يكون الحد الأقصى لرموز الإخراج عددًا صحيحًا بين {{min}} و{{max}}.",
+      "invalid_thresholds": "يجب أن يكون حد المتوسط أقل من حد المرتفع."
     }
   }
 }

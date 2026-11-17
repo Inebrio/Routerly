@@ -5,7 +5,7 @@ sidebar_position: 10
 
 # Dashboard: Profile
 
-The Profile page lets each logged-in user manage their own account settings, their personal notification inbox, and the MCP tokens that let an AI client act on their behalf. Access it by clicking your email address in the sidebar (bottom-left of the screen).
+The Profile page lets each logged-in user manage their own account settings, their personal notification inbox, and the access tokens that let an AI client act on their behalf. Access it by clicking your email address in the sidebar (bottom-left of the screen).
 
 ![My Profile page showing Profile and Notifications tabs](../assets/screenshot-profile.png)
 
@@ -99,60 +99,50 @@ Use the **Archive** button in the detail drawer or the bulk action bar **Archive
 
 ---
 
-## API Tokens Tab {#api-tokens-tab}
+## Access Tokens Tab {#tokens-tab}
 
-The API tokens tab, at `/dashboard/profile/api-tokens`, manages long-lived
-tokens for automations and the CLI. A token acts as you, limited to the
-permissions you pick, and always expires. Every user has this tab.
+The access tokens tab, at `/dashboard/profile/tokens`, is where you manage the
+tokens that let an automation, the CLI or an [MCP](../concepts/mcp.md) client
+act as you without your password, and see what an MCP client connected with
+them would be able to do. Every user has this tab, with no extra permission
+needed. (`/dashboard/profile/mcp` and `/dashboard/profile/api-tokens`, the
+two tabs of earlier versions, redirect here.)
 
-Each card shows the name, the visible prefix (`sk-rt-api-…`), the permissions
-in scope, **Created**, **Last used** and **Expires**. A token expiring within
-7 days shows an **Expires soon** badge; an expired one shows **Expired**.
+A token has a **use**: *Management API and CLI* (`sk-rt-api-…`) or *MCP*
+(`sk-rt-mcp-…`). It is limited to the permissions you pick and never exceeds
+yours, expires on the date you choose and can be revoked at any time. Every use
+is recorded in the audit log under the token's name.
 
-To create one, click **+ New Token** (`/dashboard/profile/api-tokens/new`),
-enter a **Name** (shown in the audit log for every request), an **Expires on**
-date (default 90 days, at most 365) and at least one permission. Only the
-permissions you hold are offered. The raw value appears once, with a **Copy**
-button and the `routerly auth login --token` command; Routerly stores only its
-SHA-256 hash. The trash icon revokes a token after a confirmation, immediately.
+### Tokens
 
----
-
-## MCP Tab {#mcp-tab}
-
-The MCP tab is where you manage your own [MCP](../concepts/mcp.md) tokens and
-see what an MCP client connected with them would be able to do. It is
-reachable directly at `/dashboard/profile/mcp`.
-
-An MCP token acts as you: it grants exactly the permissions of your role, and
-nothing another user does affects it. Every user has this tab, with no extra
-permission needed.
-
-### MCP Tokens
-
-The list shows one card per token, with its name, the visible prefix of the
-value (`sk-rt-mcp-…`, the rest is never stored in clear), and **Created**,
-**Last used**, and **Expires** (`Never` when the token has no expiry or has
-never been used).
+One table, one row per token: name with the visible prefix, **Use**, **Scope**
+(`All your permissions`, or the number of permissions, with their names in the
+tooltip), **Created**, **Last used** (`Never used`), **Expires** (`No expiry`).
+A token expiring within 7 days shows an **Expires soon** badge and an expired
+one **Expired**, and a notice above the table names them. The trash icon
+revokes a token after a confirmation, immediately.
 
 To create one:
 
-1. Click **+ New Token**, which opens `/dashboard/profile/mcp/new`
-2. Enter a **Name** (e.g. `laptop`, `desktop`, `ci`), unique among your tokens
-3. Optionally pick an **Expires on** date; leave it empty and the token never
-   expires, until you revoke it
-4. Click **Create token**
+1. Click **+ New token**, which opens `/dashboard/profile/tokens/new`
+2. Choose the **Use**
+3. Enter a **Name** (e.g. `nightly-ci`, `laptop`), unique among your tokens
+4. Pick **Expires on**: mandatory for the management API (default 90 days, at
+   most 365), optional for MCP
+5. Pick the **Permissions**: grouped by area and named in words, only the ones
+   you hold, with **Read only**, **All my permissions** and **Clear**. Mandatory
+   for the management API; for MCP tick **Limit to some of my permissions**,
+   otherwise the token has all of them
+6. Click **Create token**
 
 The raw value appears once, on that page, with a **Copy** button. Copy it
 before leaving: Routerly stores only its SHA-256 hash and cannot show it
-again. Losing it means creating a new token.
+again. Losing it means creating a new token. For a management API token the
+page also shows the `routerly auth login --token` command.
 
-Below the value, the same page shows the configuration for the client you
-pick, with the token already in it, so the wiring can be pasted without a
-detour through the docs. **Done** goes back to the tab.
-
-The trash icon revokes a token after a confirmation. Revocation is immediate:
-any client using that token stops working on its next call.
+For an MCP token, below the value the same page shows the configuration for
+the client you pick, with the token already in it, so the wiring can be pasted
+without a detour through the docs. **Done** goes back to the tab.
 
 ### Tools Your Tokens Expose
 

@@ -166,7 +166,7 @@ function ComparePanel({
       const cleanKey = key.trim().replace(/[''"""']/g, '');
       const res = await fetch('/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
@@ -584,7 +584,7 @@ export function TestPage() {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
       const res = await fetch('/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });

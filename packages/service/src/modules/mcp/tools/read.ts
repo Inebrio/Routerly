@@ -11,6 +11,8 @@ import { isModelRoutable } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { routeRequest } from '../../routing/router.js'
+import { estimateInputTokens } from '../../routing/request-content.js'
+import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
@@ -96,7 +98,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). Does not call any provider. No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. Does not call any provider. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -121,8 +123,23 @@ export const routePreviewTool: McpToolEntry = {
     const request: ChatCompletionRequest = { model: inp.model ?? '', messages: inp.messages ?? [] }
     const result = await routeRequest(request, resolved.router)
     const call = result.callDecision
+    // Dry compactor decision per candidate (routers only; orchestrators and passthrough never compact).
+    let models: unknown[] = result.models
+    if ((resolved.router.kind ?? 'router') === 'router') {
+      const windows = new Map((await listEffectiveModelsIncludingDisabled()).map((m) => [m.id, m.contextWindow]))
+      const estimated = estimateInputTokens(request)
+      models = result.models.map((c, i) => ({
+        ...c,
+        compactor: previewCompactorDecision(
+          resolved.router.compactor,
+          estimated,
+          windows.get(c.model) || undefined,
+          i === result.models.length - 1,
+        ),
+      }))
+    }
     return jsonResult({
-      models: result.models,
+      models,
       trace: result.trace,
       ...(call ? { callConfig: { tier: call.tier, source: call.source, signals: call.signals, desired: call.desired } } : {}),
     })
@@ -157,10 +174,8 @@ export const usageSummaryTool: McpToolEntry = {
     if ('error' in resolved) return resolved.error
 
     const since = Date.now() - windowHours * 3_600_000
-    const records = await readUsageRecords()
-    const scoped = records.filter(
-      (r) => r.routerId === resolved.router.id && new Date(r.timestamp).getTime() >= since,
-    )
+    const records = await readUsageRecords({ sinceMs: since })
+    const scoped = records.filter((r) => r.routerId === resolved.router.id)
     return jsonResult({
       routerId: resolved.router.id,
       windowHours,

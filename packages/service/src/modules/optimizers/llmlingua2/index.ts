@@ -81,7 +81,7 @@ export const llmlingua2Optimizer: Optimizer = {
 
   explain(ctx) {
     const problem = model.runtimeProblem()
-    if (problem) return `${problem}.`
+    if (problem) return model.describeRuntimeFailure(problem)
     const checkpoint = model.checkpointFor(modelKeyOf(ctx))
     if (!model.isModelAvailable(modelKeyOf(ctx))) {
       return `Checkpoint ${checkpoint.label} is not downloaded yet. Install it from the optimizer tab or with \`routerly optimizers model --install ${checkpoint.key}\`.`

@@ -60,9 +60,13 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Context Window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
    - **Pricing Tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- check all that apply
+   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. Decision is shown read-only, as an information notice that also says request and response text goes to the provider (pricing fields are optional for such a provider, since its price may not be published)
 
 3. Click **Save**
+
+### Choosing the Model of a Custom Connection
+
+For a `custom` provider with a **Preconfigured** connection chosen (and `connections:read`), the **Model** field is a searchable list of the models the connection's upstream offers (`GET <endpoint>/models`), each marked when it is already registered. Choose **custom model name** to type an id the upstream does not list. While loading the list shows a status line; when the upstream cannot be reached or rejects the key the error is shown with **Retry** and the field falls back to typing the name. Models without a published price (aliases) are registered with price 0: their cost is not tracked.
 
 ### Preconfigured vs Custom Connection
 

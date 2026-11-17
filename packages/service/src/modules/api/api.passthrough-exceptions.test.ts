@@ -45,7 +45,7 @@ const storedRouter = (extra: Record<string, unknown> = {}) => ({
   id: 'r1', name: 'R', kind: 'passthrough', tokens: [], members: [], policies: [],
   models: [{ modelId: PT }, { modelId: 'm1' }, { modelId: 'm2' }], ...extra,
 })
-const RULES = [{ match: 'gpt-4o', targetModelId: 'm1' }, { match: 'claude-*', targetModelId: 'm2' }]
+const RULES = [{ id: 'e1', match: 'gpt-4o', targetModelId: 'm1' }, { id: 'e2', match: 'claude-*', targetModelId: 'm2' }]
 
 /** One permission through a custom role; `extra` seeds other config keys. */
 function authWith(perm: string, routers: unknown[] = [], extra: Record<string, unknown[]> = {}) {
@@ -103,10 +103,25 @@ describe('PUT /api/routers/:id — passthrough exceptions', () => {
     expect('exceptions' in lastWrittenRouters()[0]).toBe(false)
   })
 
+  it('assigns an id to a rule without one, keeps a supplied one, replaces a clashing one', async () => {
+    const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions: [
+      { match: 'a', targetModelId: 'm1' }, { id: 'keep', match: 'b', targetModelId: 'm1' }, { id: 'keep', match: 'c', targetModelId: 'm2' },
+    ] })
+    const ids = res.json().exceptions.map((e: { id: string }) => e.id)
+    expect(ids[1]).toBe('keep')
+    expect(new Set(ids).size).toBe(3)
+    expect(ids.every((i: string) => typeof i === 'string' && i.length > 0)).toBe(true)
+  })
+
+  it('reordering keeps ids and applies the new order', async () => {
+    const res = await put('/api/routers/r1', authWith('router:write', [storedRouter({ exceptions: RULES })]), { exceptions: [RULES[1], RULES[0]] })
+    expect(res.json().exceptions).toEqual([RULES[1], RULES[0]])
+  })
+
   it('trims the match before storing', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions: [{ match: '  gpt-4o ', targetModelId: 'm1' }] })
     expect(res.statusCode).toBe(200)
-    expect(res.json().exceptions).toEqual([{ match: 'gpt-4o', targetModelId: 'm1' }])
+    expect(res.json().exceptions).toEqual([{ id: expect.any(String), match: 'gpt-4o', targetModelId: 'm1' }])
   })
 
   it.each([
@@ -119,39 +134,43 @@ describe('PUT /api/routers/:id — passthrough exceptions', () => {
   ])('Zod: rejects %s with 400 and writes nothing', async (_n, exceptions) => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toBe('Invalid exceptions')
+    expect(res.json()).toMatchObject({ error: 'validation_failed', message: 'Invalid exceptions', fields: expect.any(Array) })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('rejects a target that is not a model of the router', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions: [{ match: 'a', targetModelId: 'm1' }, { match: 'b', targetModelId: 'foreign' }] })
-    expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error: 'Exception #1: target "foreign" is not a model of this router' })
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toEqual({
+      error: 'exception_target_not_in_router',
+      message: 'Target "foreign" is not a model of this router',
+      fields: [{ path: 'exceptions[1].targetModelId', message: 'Target "foreign" is not a model of this router' }],
+    })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('rejects the sentinel as a target', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions: [{ match: 'a', targetModelId: PT }] })
-    expect(res.statusCode).toBe(400)
-    expect(res.json().error).toBe(`Exception #0: target "${PT}" is not a model of this router`)
+    expect(res.statusCode).toBe(422)
+    expect(res.json().error).toBe('exception_target_not_in_router')
   })
 
   it('rejects a duplicate match', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter()]), { exceptions: [{ match: 'a', targetModelId: 'm1' }, { match: 'a', targetModelId: 'm2' }] })
-    expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error: 'Exception #1: duplicate match "a"' })
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toMatchObject({ error: 'exception_duplicate_match', fields: [{ path: 'exceptions[1].match', message: 'Duplicate match "a"' }] })
   })
 
   it('rejects exceptions on a router-kind router', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter({ kind: undefined, models: [{ modelId: 'm1' }] })]), { exceptions: RULES })
-    expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error: 'Exceptions are only supported on passthrough routers' })
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toMatchObject({ error: 'exceptions_not_supported', fields: [{ path: 'exceptions' }] })
   })
 
   it('rejects a models edit that drops a targeted model', async () => {
     const res = await put('/api/routers/r1', authWith('router:write', [storedRouter({ exceptions: RULES })]), { models: [{ modelId: PT }, { modelId: 'm1' }] })
-    expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error: 'Exception #1: target "m2" is not a model of this router' })
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toMatchObject({ error: 'exception_target_not_in_router', fields: [{ path: 'exceptions[1].targetModelId' }] })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -187,7 +206,7 @@ describe('PUT /api/models/:id — rename cascades into exceptions', () => {
     })
     expect(res.statusCode).toBe(200)
     const stored = lastWrittenRouters()[0]
-    expect(stored.exceptions).toEqual([{ match: 'gpt-4o', targetModelId: 'm1-renamed' }, { match: 'claude-*', targetModelId: 'm2' }])
+    expect(stored.exceptions).toEqual([{ id: 'e1', match: 'gpt-4o', targetModelId: 'm1-renamed' }, { id: 'e2', match: 'claude-*', targetModelId: 'm2' }])
     expect(stored.models.map((m: { modelId: string }) => m.modelId)).toContain('m1-renamed')
   })
 })

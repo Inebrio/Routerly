@@ -66,9 +66,9 @@ function makeStats(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(entry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <UsagePage />
     </MemoryRouter>
   );
@@ -89,6 +89,16 @@ describe('UsagePage — without permissions (ROUT-384)', () => {
     await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
     expect(getUsage).not.toHaveBeenCalled();
     expect(getModels).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsagePage — router deep link (ROUT-712)', () => {
+  it('?router=<id> filters the calls on that router', async () => {
+    localStorage.clear();
+    vi.mocked(getUsage).mockClear();
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage('/dashboard/usage?router=r-9');
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => JSON.stringify(c).includes('r-9'))).toBe(true));
   });
 });
 
@@ -651,11 +661,13 @@ describe('UsagePage — records table', () => {
     vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([
       makeRecord({ id: 'r-guard', callType: 'guardrail' }),
       makeRecord({ id: 'r-judge', callType: 'judge' }),
+      makeRecord({ id: 'r-compact', callType: 'compaction' }),
     ]));
     renderPage();
     await waitFor(() => {
       expect(screen.getByText('guardrail')).toBeTruthy();
       expect(screen.getByText('judge')).toBeTruthy();
+      expect(screen.getByText('compaction')).toBeTruthy();
     });
   });
 
@@ -681,6 +693,19 @@ describe('UsagePage — records table', () => {
     expect(row).toBeTruthy();
     fireEvent.click(row);
     // navigation attempted (no error thrown means navigate was called)
+  });
+
+  it('row time cell is a real link; Ctrl+click and middle click open a new tab (ROUT-712)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ id: 'rec-link' })]));
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    renderPage();
+    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
+    const row = document.querySelector('tbody tr') as HTMLElement;
+    expect(row.querySelector('a')!.getAttribute('href')).toBe('/dashboard/usage/rec-link');
+    fireEvent.click(row, { ctrlKey: true });
+    fireEvent(row, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(open).toHaveBeenCalledTimes(2);
+    open.mockRestore();
   });
 
   it('shows "X / total" count in Recent Calls when pagination present', async () => {
@@ -1826,6 +1851,12 @@ describe('UsagePage — savings (T209)', () => {
     // Time saved was never explainable from the numbers on screen, so it is gone.
     expect(screen.queryByText('Time saved')).toBeNull();
     expect(screen.getByText('1.2k cut by optimizers')).toBeTruthy();
+  });
+
+  it('adds the compactor tokens to the tokens card, apart from the optimizers', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: { ...SAVINGS, compactor: { calls: 2, tokensSaved: 3400, summaryCostUsd: 0 } } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('1.2k cut by optimizers · 3.4k cut by the compactor')).toBeTruthy());
   });
 
   it('sums the per-model tokens into one compact card', async () => {

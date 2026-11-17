@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import type { ProviderRepo } from '@routerly/shared';
+import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -25,7 +25,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean; decision?: boolean };
+    capabilities?: ModelCapabilities;
     pricingTiers?: Array<{
       metric: string;
       above: number;
@@ -103,11 +103,10 @@ class CatalogFetcher {
     this.repoCatalog.clear();
   }
 
+  // Drops only the TTL cache: the next get() re-checks upstream, but repoCatalog/repoMeta stay so a failed
+  // fetch (offline GitHub) still serves the previous data instead of the built-in only.
   invalidate(): void {
     this.cache = null;
-    this.repoStatus.clear();
-    this.repoMeta.clear();
-    this.repoCatalog.clear();
   }
 
   getStatus(): RepoStatus[] {
