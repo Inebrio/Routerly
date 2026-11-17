@@ -39,7 +39,7 @@ function outcomeBadge(outcome: string): string {
 
 const KIND_BADGE: Record<string, string> = {
   attempt: 'badge-completion', routing: 'badge-router', guardrail: 'badge-warning',
-  judge: 'badge-neutral', mcp: 'badge-policy', proxy: 'badge-neutral',
+  judge: 'badge-neutral', compaction: 'badge-neutral', mcp: 'badge-policy', proxy: 'badge-neutral',
 };
 
 const mutedStyle: React.CSSProperties = { color: 'var(--text-muted)' };

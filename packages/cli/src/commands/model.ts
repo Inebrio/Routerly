@@ -2,7 +2,8 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
+import { CAPABILITY_KEYS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
+import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
@@ -19,6 +20,32 @@ function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: un
     case 'new': return m.isNew === true;
     case 'unavailable': return !!m.unavailable;
   }
+}
+
+/** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
+function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
+  const c = normalizeCapabilities(caps);
+  if (!c) return '';
+  return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
+}
+
+/**
+ * Parse `--capabilities tools,vision=false,streaming`: a bare key means true, `key=false` excludes the
+ * model for requests that need it, an empty string clears every declaration. `decision` is derived, not settable.
+ * Legacy `functionCalling` is accepted as an alias of `tools`.
+ */
+export function parseCapabilitiesOpt(raw: string): ModelCapabilities {
+  const out: Record<string, boolean> = {};
+  for (const part of raw.split(',').map(p => p.trim()).filter(Boolean)) {
+    const [key, value = 'true', ...extra] = part.split('=');
+    const settable = CAPABILITY_KEYS.filter(k => k !== 'decision');
+    if (!(settable.includes(key as never) || key === 'functionCalling') || extra.length || !['true', 'false'].includes(value)) {
+      console.error(chalk.red(`--capabilities: invalid entry "${part}" (keys: ${settable.join(', ')}; values: true|false)`));
+      process.exit(1);
+    }
+    out[key!] = value === 'true';
+  }
+  return normalizeCapabilities(out);
 }
 
 function conformanceLabel(c: ConformanceResult | undefined): string {
@@ -220,7 +247,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['ID', 'Provider', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
         for (const m of models) {
           const overridden = m.fieldOverrides ? Object.values(m.fieldOverrides).some(Boolean) : false;
@@ -230,7 +257,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(m.cost?.inputPerMillion), fmtUsd(m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -264,7 +291,7 @@ Examples:
       }
 
       if (opts.json) {
-        console.log(JSON.stringify(m, null, 2));
+        console.log(JSON.stringify(m.capabilities ? { ...m, capabilities: normalizeCapabilities(m.capabilities) } : m, null, 2));
         return;
       }
 
@@ -279,13 +306,9 @@ Examples:
       console.log(line('Endpoint', m.endpoint ?? ''));
       if (m.contextWindow) console.log(line('Context window', `${m.contextWindow.toLocaleString()} tokens`));
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
-      if (m.capabilities) {
-        const caps = Object.entries(m.capabilities)
-          .filter(([, v]) => v)
-          .map(([k]) => k)
-          .join(', ');
-        if (caps) console.log(line('Capabilities', caps));
-      }
+      const caps = capabilitiesLabel(m.capabilities);
+      if (caps) console.log(line('Capabilities', caps));
+      if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
       if (m.conformance) {
@@ -294,8 +317,8 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      console.log(line('Input $/1M', fmtUsd(m.cost?.inputPerMillion)));
-      console.log(line('Output $/1M', fmtUsd(m.cost?.outputPerMillion)));
+      console.log(line('Input $/1M', fmtUsd(listedPrice(m, m.cost?.inputPerMillion))));
+      console.log(line('Output $/1M', fmtUsd(listedPrice(m, m.cost?.outputPerMillion))));
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
@@ -353,9 +376,33 @@ Examples:
       }
     });
 
+  cmd.command('test <id>')
+    .description('Probe a model with a minimal request and report whether it answers')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Chat models get a one-token ping, embedding models an embeddings call, decision models one yes/no question.
+Calls are billed by the provider. Exit code 1 when the probe fails.
+
+Examples:
+  routerly model test typesafe/jev-latest
+  routerly model test gpt-4o --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ ok: boolean; latencyMs: number; error?: string }>('POST', `/api/models/${encodeURIComponent(id)}/test`);
+        if (opts.json) console.log(JSON.stringify(r, null, 2));
+        else if (r.ok) console.log(chalk.green(`${id}: ok (${r.latencyMs} ms)`));
+        else console.log(chalk.red(`${id}: failed after ${r.latencyMs} ms — ${r.error ?? 'unknown error'}`));
+        if (!r.ok) process.exitCode = 1;
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model')
+    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -368,7 +415,7 @@ Examples:
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
-  routerly model add --id jev-latest --provider typesafe --api-key <key> --input-price 0 --output-price 0
+  routerly model add --id jev-latest --provider typesafe --api-key <key>
 
   # Custom endpoint with monthly budget cap
   routerly model add --id my-model --provider custom \\
@@ -411,6 +458,7 @@ Examples:
     .option('--vertex-sa-key <path>', 'Path to service account JSON key file (vertex provider)')
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
@@ -419,9 +467,10 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string;
+      cfClearance?: string; timeout?: string; capabilities?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const preset = PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
       const inputPerMillion = opts.inputPrice ? parseFloat(opts.inputPrice) : preset?.inputPerMillion;
@@ -504,6 +553,7 @@ Examples:
         // The API reads flat price fields, not a nested `cost` object.
         ...cost,
         ...(timeout ? { timeout } : {}),
+        ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
         ...(limits?.length ? { limits } : {}),
         ...(opts.connection
           ? { connectionId }
@@ -577,6 +627,9 @@ Examples:
   routerly model edit gpt-4o \\
     --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":200}]'
 
+  # Declare capabilities (bare key = true, key=false excludes the model; '' clears)
+  routerly model edit gpt-4o --capabilities tools,vision,streaming=false
+
   # Rename a model
   routerly model edit old-id --new-id new-id
 
@@ -591,6 +644,7 @@ Examples:
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache cost per 1M tokens in USD')
     .option('--context-window <tokens>', 'Context window size in tokens')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
@@ -599,9 +653,10 @@ Examples:
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       const badField = resetFields.find(f => !(RESETTABLE_FIELDS as readonly string[]).includes(f));
       if (badField) {
@@ -659,6 +714,8 @@ Examples:
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
         ...(timeout !== undefined ? { timeout: timeout === 0 ? null : timeout } : {}),
+        // Omitted keeps the stored declarations; `{}` clears them.
+        ...(capabilities ? { capabilities } : {}),
         // Un-pin the fields: the service takes the catalog value right away.
         ...(resetFields.length ? { fieldOverrides: { ...existing.fieldOverrides, ...Object.fromEntries(resetFields.map(f => [f, false])) } } : {}),
         // PUT clears limits when the body omits them: resend the existing ones.
@@ -667,7 +724,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
         await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
@@ -730,7 +787,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing')
+    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `

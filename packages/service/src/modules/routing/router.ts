@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -114,7 +114,7 @@ export async function scoreCandidates(
         return null;
       }
       // A decision model answers predefined questions and cannot serve chat.
-      if (model.capabilities?.decision === true) {
+      if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
         return null;
       }
@@ -278,6 +278,10 @@ export async function scoreCandidates(
   });
   emit?.(profileEntry);
 
+  // The context policy keeps an over-window model alive only if the router compactor can act at all.
+  const compactorActive = router.compactor !== undefined && router.compactor !== null
+    && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
+
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
     policiesWithWeight.map(async ({ type, weight, config }) => {
@@ -287,7 +291,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);

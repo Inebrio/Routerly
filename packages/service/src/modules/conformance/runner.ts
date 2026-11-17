@@ -1,4 +1,4 @@
-import type { ConformanceCaseResult, ConformanceResult, ModelCapabilities } from '@routerly/shared';
+import { normalizeCapabilities, type ConformanceCaseResult, type ConformanceResult, type ModelCapabilities } from '@routerly/shared';
 import { CORPUS, type ConformanceCase, type Invoker } from './corpus.js';
 
 const CASE_TIMEOUT_MS = 60_000;
@@ -16,9 +16,10 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  */
 export async function runConformance(
   invoker: Invoker,
-  declared: ModelCapabilities | undefined,
+  declaredCaps: ModelCapabilities | undefined,
   opts: { corpus?: ConformanceCase[]; timeoutMs?: number; now?: () => Date } = {},
 ): Promise<ConformanceResult> {
+  const declared = normalizeCapabilities(declaredCaps);
   const cases: ConformanceCaseResult[] = [];
   const verified: ConformanceResult['verified'] = {};
   const failedCaps = new Set<string>();

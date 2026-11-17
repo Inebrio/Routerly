@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}}入力・{{out}}出力・{{cached}}キャッシュ",
       "tokenSub": "{{in}}入力・{{out}}出力",
       "cutByOptimizers": "オプティマイザーで{{value}}削減",
-      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値"
+      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ダウンロード済み",
@@ -219,7 +220,30 @@
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。"
       },
       "selectModel": "モデルを選択",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "フォールバックモデル",
+        "embeddingProvider": "埋め込みプロバイダー",
+        "memory": "メモリ",
+        "thinking": "思考",
+        "includeReason": "理由を含める",
+        "windowMinutes": "ウィンドウ（分）",
+        "bonus": "ボーナス",
+        "circuitBreaker": "サーキットブレーカー",
+        "halfLifeMinutes": "半減期（分）",
+        "minSamples": "最小サンプル数",
+        "pseudoCounts": "擬似カウント",
+        "yes": "はい",
+        "no": "いいえ"
+      }
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -349,7 +373,8 @@
         "guardrails": "ガードレール",
         "pii": "PII",
         "optimizers": "オプティマイザー",
-        "routerOverhead": "ルーターオーバーヘッド"
+        "routerOverhead": "ルーターオーバーヘッド",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AIルーティング",
@@ -424,12 +449,25 @@
       "bytes": "バイト",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -437,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "クリア",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -447,8 +491,6 @@
     "tabs": {
       "profile": "プロファイル",
       "notifications": "通知",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "設定"
     },
     "notifications": {
@@ -562,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCPサーフェスの読み込みに失敗しました",
-        "revokeFailed": "トークンの失効に失敗しました"
-      },
-      "revokeConfirm": "MCPトークン\"{{name}}\"を失効させますか?それを使用しているクライアントは即座に機能を停止します。",
-      "tokens": {
-        "heading": "MCPトークン",
-        "newToken": "新しいトークン",
-        "description": "各トークンはあなたとして機能します: ロールが許可するツールを正確に公開します。完全な値は1回だけ、作成ページで表示されます。",
-        "empty": "MCPトークンはまだありません。MCPクライアントを接続するには、トークンを作成してください。",
-        "created": "作成日時",
-        "lastUsed": "最後に使用された",
-        "expires": "有効期限",
-        "never": "無期限",
-        "revokeTitle": "トークンを失効させる"
-      },
       "tools": {
         "heading": "トークンが公開するツール",
         "empty": "ロールがMCPツールを許可していません。必要な権限については管理者に依頼してください。",
@@ -599,88 +625,6 @@
         "stdioInstructionsPre": "stdioの場合、CLIがこれをブリッジしてトークンを通します。代わりにサービスを直接実行しますか?設定",
         "stdioInstructionsAnd": "と",
         "stdioInstructionsPost": "を自分で。"
-      },
-      "newToken": {
-        "backToMcp": "MCPに戻る",
-        "title": "新しいMCPトークン",
-        "subtitle": "トークンはあなたとして機能します: ロールが許可するツールを正確に公開します。",
-        "nameLabel": "名前",
-        "namePlaceholder": "ノートパソコン",
-        "nameHint": "このトークンが使用される場所(例えば\"laptop\"または\"claude-desktop\")。",
-        "expiryLabel": "有効期限",
-        "expiryHint": "オプション。空白のままにするとトークンは無期限に有効で、失効させるまで。",
-        "createButton": "トークン作成",
-        "creatingButton": "作成中...",
-        "cancelButton": "キャンセル",
-        "tokenSection": {
-          "title": "トークン",
-          "hint": "今すぐコピーしてください。二度と表示されず、失ったトークンは交換するしかできません。",
-          "copyButton": "コピー",
-          "copiedButton": "コピーしました!",
-          "copyTitle": "トークンをコピー",
-          "copiedTitle": "コピーしました!"
-        },
-        "connectSection": {
-          "title": "クライアントを接続",
-          "hint": "配線しているクライアントを選びます。スニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "またはローカルブリッジを使用",
-          "hint": "stdioのみでしゃべるクライアントの場合、CLIがブリッジしてトークンを通します。"
-        },
-        "doneButton": "完了",
-        "errors": {
-          "createFailed": "トークンの作成に失敗しました",
-          "copyFailed": "コピーに失敗しました。トークンを手動で選択してコピーしてください。"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1268,8 +1212,9 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況",
-        "test": "Test"
+        "usage": "使用状況",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -1336,6 +1281,16 @@
           "p95Latency": "p95遅延",
           "errors": "エラー"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1394,8 +1349,11 @@
         "ttftTimeout": "TTFTタイムアウト(ms)",
         "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。総レスポンス時間を制限しません。0に設定するとプロバイダーが費やす時間までを待機します。",
         "traceContent": "トレースコンテンツ",
-        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、レポートを読む権限のある誰もが見ることができます。",
+        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、trace:read 権限を持つユーザーだけが見ることができます。",
         "capturePromptsAndAnswers": "プロンプトと回答をキャプチャ",
+        "moderationFallback": "モデレーション時のフォールバック",
+        "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
+        "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "変更を保存",
@@ -1474,8 +1432,16 @@
         "errors": {
           "matchRequired": "すべての例外にパターンが必要です。",
           "duplicateMatch": "一致パターン「{{match}}」が重複しています。",
-          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。"
-        }
+          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1534,8 +1500,7 @@
       "errors": {
         "assignFailed": "オプティマイザープロファイル割り当てに失敗しました",
         "saveFailed": "オプティマイザー保存エラー",
-        "previewFailed": "プレビュー実行エラー",
-        "noProfileAvailable": "使用可能なオプティマイザープロファイルがありません。プロファイルページから1つを作成してください。"
+        "previewFailed": "プレビュー実行エラー"
       }
     },
     "token": {
@@ -1591,9 +1556,10 @@
         "noTargetModels": "ルーティングタブでまずターゲットモデルを追加してください。",
         "noOverride": "オーバーライドなし",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "制限なし",
         "noLimitsSet": "制限が設定されていません — 親から継承します。以下にオーバーライドする制限を追加してください。",
         "metric": "メトリック",
@@ -1641,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "トークン保存エラー"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1674,61 +1641,6 @@
         "removeFailed": "メンバー削除エラー"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "オフ"
-      },
-      "autoRefreshOff": "自動更新が無効です",
-      "autoRefreshEvery": "毎{{interval}}自動更新",
-      "lastUpdated": "最後に更新: {{time}}",
-      "refresh": "更新",
-      "refreshNowTitle": "今すぐ更新",
-      "refreshNowButton": "↻ 今すぐ",
-      "filters": {
-        "period": "期間",
-        "model": "モデル",
-        "allModels": "すべてのモデル",
-        "type": "タイプ",
-        "all": "すべて",
-        "completion": "補完",
-        "router": "ルーター",
-        "status": "ステータス",
-        "success": "成功",
-        "blocked": "ブロック",
-        "error": "エラー",
-        "resetButton": "フィルターをリセット"
-      },
-      "stats": {
-        "totalCost": "総コスト",
-        "totalCalls": "総呼び出し",
-        "completionCalls": "補完呼び出し",
-        "routerCalls": "ルーター呼び出し",
-        "errors": "エラー"
-      },
-      "requestLogs": "リクエストログ",
-      "emptyNoRequests": "選択した期間でこのルーターのリクエストがありません。",
-      "emptyNoMatches": "アクティブなフィルターに一致するレコードがありません。",
-      "columns": {
-        "time": "時刻",
-        "model": "モデル",
-        "type": "タイプ",
-        "in": "入力",
-        "out": "出力",
-        "cost": "コスト",
-        "latency": "遅延",
-        "ttft": "TTFT",
-        "tokPerSec": "トークン/秒",
-        "status": "ステータス"
-      },
-      "typeRouter": "ルーター",
-      "typeCompletion": "補完",
-      "pagination": {
-        "previous": "← 前へ",
-        "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "totalRecords": "(合計{{count}}レコード)"
-      }
-    },
     "security": {
       "title": "セキュリティ",
       "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。",
@@ -1748,8 +1660,7 @@
       "saved": "保存されました!",
       "errors": {
         "assignFailed": "セキュリティプロファイル割り当てに失敗しました",
-        "saveFailed": "セキュリティ設定保存エラー",
-        "noProfileAvailable": "使用可能なセキュリティプロファイルがありません。プロファイルページから1つを作成してください。"
+        "saveFailed": "セキュリティ設定保存エラー"
       }
     },
     "test": {
@@ -1790,6 +1701,62 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "ルーティングプロファイル",
+      "optimizerProfile": "オプティマイザープロファイル",
+      "unresolved": "{{id}}（見つかりません。デフォルトのポリシーが適用されます）",
+      "noPolicies": "ポリシーなし"
     }
   },
   "connections": {
@@ -1882,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} のモデルを表示または非表示にする",
+      "modelCount": "{{count}} モデル",
+      "modelCount_other": "{{count}} モデル",
+      "noModels": "この接続にはまだモデルがありません。",
+      "price": "100万トークンあたり入力 ${{input}} / 出力 ${{output}}",
+      "addModel": "モデルを追加",
+      "discover": "モデルを検出",
+      "orphans": "接続のないモデル ({{count}})"
     }
   },
   "models": {
@@ -2013,7 +1990,11 @@
         "embeddingModel": "埋め込みモデル",
         "embeddingModelHint": "このモデルはベクトル埋め込みを生成します(チャット補完ではなく)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "未宣言",
+        "yes": "はい",
+        "no": "いいえ",
+        "declaredHint": "未宣言＝不明：モデルは引き続き候補になります。モデルが対応できない場合のみ「いいえ」を選択してください。必要とするリクエストはこのモデルをスキップします。"
       },
       "pricing": {
         "title": "価格とコンテキスト",
@@ -2543,7 +2524,8 @@
           "latency": "遅延",
           "ttft": "TTFT",
           "tokensPerSec": "トークン/秒",
-          "status": "ステータス"
+          "status": "ステータス",
+          "callConfig": "呼び出し設定"
         }
       },
       "pagination": {
@@ -2565,7 +2547,8 @@
         "identity": "ID",
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
-        "traceLog": "トレースログ"
+        "traceLog": "トレースログ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "レコードID",
@@ -2596,7 +2579,19 @@
       "eventCount": "{{count}}イベント",
       "eventCount_other": "{{count}}イベント",
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外"
+      "routedByException": "Passthrough 例外",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -3070,54 +3065,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "呼び出し設定",
+    "hint": "推定された複雑さに基づいて、ルーターがリクエストごとに強度、最大出力トークン数、冗長度を設定します。デフォルトはオフで、オフの場合はアップストリーム呼び出しは変更されません。",
+    "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルのページで編集してください。",
+    "enable": "呼び出し設定を有効にする",
+    "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメーターのまま転送されます。",
+    "fromProfile": "プロファイルから",
+    "tierColumn": "複雑さ",
+    "unset": "未設定",
+    "clientPolicy": "クライアントの値を置き換える対象",
+    "mediumFromTokens": "中になる下限(入力トークン)",
+    "highFromTokens": "高になる下限(入力トークン)",
+    "thresholdsHint": "推定入力トークン数が中のしきい値未満なら低、高のしきい値以上なら高の複雑さになります。デフォルト(2000 と 16000)を使う場合は空のままにしてください。",
+    "hardCapWarning": "最大出力トークン数は厳密な上限です。上限を超える応答は途中で切られます(finish_reason length / stop_reason max_tokens)。Anthropic では思考にも上限が適用されます。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "強度",
+      "maxOutputTokens": "最大出力トークン数",
+      "verbosity": "冗長度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "クライアントの値を維持",
+      "unsupported": "モデルが非対応",
+      "invalid": "無効な値"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "呼び出し設定",
+      "tier": "ティア",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "ルーター",
+        "profile": "プロファイル"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "入力トークン(推定)",
+      "tools": "ツール",
+      "messages": "メッセージ",
+      "thresholds": "しきい値",
+      "desired": "設定値",
+      "skipped": "スキップ",
+      "none": "設定なし",
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "editProfile": "プロファイルを編集",
+    "clientPolicyHint": "オフ:クライアントがすでに送信している値を維持します。オン:ルーターの値で置き換えます。",
+    "error": {
+      "invalid_max_output_tokens": "最大出力トークン数は {{min}} から {{max}} の整数にしてください。",
+      "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。"
     }
   }
 }
