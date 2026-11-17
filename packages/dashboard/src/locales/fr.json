@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Afficher ou masquer les modèles de {{label}}",
+      "modelCount": "{{count}} modèle",
+      "modelCount_other": "{{count}} modèles",
+      "noModels": "Aucun modèle sur cette connexion pour l'instant.",
+      "price": "${{input}} en entrée / ${{output}} en sortie par 1M",
+      "addModel": "Ajouter un modèle",
+      "discover": "Découvrir les modèles",
+      "orphans": "Modèles sans connexion ({{count}})"
     }
   },
   "models": {

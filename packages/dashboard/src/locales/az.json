@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modellərini göstər və ya gizlət",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Bu bağlantıda hələ model yoxdur.",
+      "price": "1M üçün ${{input}} giriş / ${{output}} çıxış",
+      "addModel": "Model əlavə et",
+      "discover": "Modelləri kəşf et",
+      "orphans": "Bağlantısı olmayan modellər ({{count}})"
     }
   },
   "models": {

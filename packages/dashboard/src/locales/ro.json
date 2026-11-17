@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Arată sau ascunde modelele pentru {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modele",
+      "noModels": "Niciun model pe această conexiune încă.",
+      "price": "${{input}} intrare / ${{output}} ieșire per 1M",
+      "addModel": "Adaugă model",
+      "discover": "Descoperă modele",
+      "orphans": "Modele fără conexiune ({{count}})"
     }
   },
   "models": {

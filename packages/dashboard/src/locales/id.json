@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Tampilkan atau sembunyikan model dari {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Belum ada model pada koneksi ini.",
+      "price": "${{input}} masuk / ${{output}} keluar per 1M",
+      "addModel": "Tambah model",
+      "discover": "Temukan model",
+      "orphans": "Model tanpa koneksi ({{count}})"
     }
   },
   "models": {

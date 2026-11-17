@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}}-এর মডেলগুলো দেখান বা লুকান",
+      "modelCount": "{{count}}টি মডেল",
+      "modelCount_other": "{{count}}টি মডেল",
+      "noModels": "এই সংযোগে এখনো কোনো মডেল নেই।",
+      "price": "প্রতি 1M-এ ${{input}} ইন / ${{output}} আউট",
+      "addModel": "মডেল যোগ করুন",
+      "discover": "মডেল খুঁজুন",
+      "orphans": "সংযোগহীন মডেল ({{count}})"
     }
   },
   "models": {

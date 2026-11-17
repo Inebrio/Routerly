@@ -1848,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} యొక్క మోడల్‌లను చూపించు లేదా దాచు",
+      "modelCount": "{{count}} మోడల్",
+      "modelCount_other": "{{count}} మోడల్‌లు",
+      "noModels": "ఈ కనెక్షన్‌పై ఇంకా మోడల్‌లు లేవు.",
+      "price": "1M కి ${{input}} ఇన్ / ${{output}} అవుట్",
+      "addModel": "మోడల్ జోడించు",
+      "discover": "మోడల్‌లను కనుగొను",
+      "orphans": "కనెక్షన్ లేని మోడల్‌లు ({{count}})"
     }
   },
   "models": {
