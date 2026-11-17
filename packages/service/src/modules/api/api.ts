@@ -19,7 +19,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
@@ -2944,9 +2944,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       (req.body as Partial<Settings>).publicUrl = normalized;
     }
+    let clearDefaultLanguage = false;
     const defaultLanguagePatch = (req.body as Partial<Settings>).defaultLanguage;
-    if (defaultLanguagePatch !== undefined && !z.string().min(1).max(10).safeParse(defaultLanguagePatch).success) {
-      return reply.status(400).send({ error: 'defaultLanguage must be a non-empty string of at most 10 characters' });
+    // null or '' clears the instance default (users fall back to the browser language, then English).
+    if (defaultLanguagePatch === null || (defaultLanguagePatch as unknown) === '') {
+      (req.body as Partial<Settings>).defaultLanguage = undefined;
+      clearDefaultLanguage = true;
+    } else if (defaultLanguagePatch !== undefined && !(SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(defaultLanguagePatch)) {
+      return reply.status(400).send({ error: 'validation_failed', message: `defaultLanguage must be one of the supported languages: ${SUPPORTED_LANGUAGE_CODES.join(', ')}`, fields: [{ path: 'defaultLanguage', message: 'Unsupported language' }] });
     }
     // Validate/normalise channel before persisting — what gets written and what
     // updateChecker.updateChannel() receives below.
@@ -2998,6 +3003,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         (updated as any)[key] = (req.body as Partial<Settings>)[key];
       }
     }
+    if (clearDefaultLanguage) delete updated.defaultLanguage;
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
     if (notifPatch?.channels && updated.notifications) {
       updated.notifications = {

@@ -3878,7 +3878,28 @@ describe('PUT /api/settings', () => {
     expect(written['defaultLanguage']).toBe('it')
   })
 
-  it.each([['empty', ''], ['too long', 'x'.repeat(11)], ['not a string', 42]])('rejects defaultLanguage that is %s', async (_n, value) => {
+  it.each([['empty string', ''], ['null', null]])('clears defaultLanguage when it is %s', async (_n, value) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'settings') return { logLevel: 'info', defaultLanguage: 'it' }
+      return []
+    })
+    let written: Record<string, unknown> = { defaultLanguage: 'unset' }
+    mockWriteConfig.mockImplementation(async (_t: string, v: unknown) => { written = v as Record<string, unknown> })
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/settings',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ defaultLanguage: value }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(written['defaultLanguage']).toBeUndefined()
+  })
+
+  it.each([['unsupported', 'xx'], ['too long', 'x'.repeat(11)], ['not a string', 42]])('rejects defaultLanguage that is %s', async (_n, value) => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [adminUser]

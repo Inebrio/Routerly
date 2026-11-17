@@ -196,3 +196,4 @@ export type {
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
+export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
