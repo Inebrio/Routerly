@@ -163,7 +163,8 @@ describe('VertexAdapter — authentication', () => {
     const err = await new VertexAdapter().chatCompletion(
       { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
       { ...baseModel, vertexServiceAccountKey: saKey },
-    ).catch((e: unknown) => e as { status: number; error: unknown });
+    ).then(() => undefined, (e: unknown) => e as { status: number; error: unknown });
+    if (!err) throw new Error('expected token exchange failure');
     expect(err).toMatchObject({ status: 401, error: { error: 'invalid_grant' } });
     // The Google text reaches the client instead of the "no error body" fallback.
     const { upstreamErrorBody } = await import('../../lib/protocol-errors.js');
