@@ -18,6 +18,7 @@ describe('CLIENT_REGISTRY', () => {
       'claude-code',
       'claude-desktop',
       'codex',
+      'chatgpt-desktop',
       'opencode',
       'openclaw',
       'continue',
@@ -47,6 +48,14 @@ describe('CLIENT_REGISTRY', () => {
   it('anthropic wire format only for the Anthropic-SDK clients', () => {
     const anthropic = CLIENT_REGISTRY.filter((c) => c.wireFormat === 'anthropic').map((c) => c.id);
     expect(anthropic).toEqual(['claude-code', 'claude-desktop', 'generic-anthropic']);
+  });
+
+  it('chatgpt-desktop is MCP only and says chat cannot be routed', () => {
+    expect(meta('chatgpt-desktop').modes).toEqual(['mcp']);
+    expect(buildSnippet(meta('chatgpt-desktop'), BASE_URL, TOKEN)).toMatch(/Codex/);
+    const mcp = buildMcpSnippet(meta('chatgpt-desktop'), BASE_URL, MCP_TOKEN);
+    expect(mcp).toContain(`${BASE_URL}/mcp`);
+    expect(mcp).toContain(`Bearer ${MCP_TOKEN}`);
   });
 
   it('claude-desktop is MCP only: it has no base URL override to configure', () => {

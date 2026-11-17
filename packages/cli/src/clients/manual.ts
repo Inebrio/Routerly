@@ -1,7 +1,7 @@
 /**
  * Documented-only client integrations.
  *
- * Six registry entries have no writer and never will:
+ * Seven registry entries have no writer and never will:
  *
  * - `cursor`, `generic-openai`, `generic-anthropic`: nothing on disk to edit.
  *   Cursor's base URL override lives in its own settings UI, the two generic
@@ -10,7 +10,7 @@
  *   re-serializing them would silently drop every comment the user wrote, so
  *   this CLI refuses to touch them rather than damaging a file it cannot
  *   round-trip.
- * - `claude-desktop`: it has no base URL override at all, its only Routerly
+ * - `claude-desktop`, `chatgpt-desktop`: it has no base URL override at all, its only Routerly
  *   surface is MCP, which is wired with an MCP token (`routerly token
  *   create`) rather than a router token.
  *
@@ -39,6 +39,7 @@ import { getCurrentAccount, requireAccount } from '../store.js';
 /** Registry ids configured by hand, in registry order. */
 export const MANUAL_CLIENT_IDS = [
   'claude-desktop',
+  'chatgpt-desktop',
   'openclaw',
   'cursor',
   'zed',

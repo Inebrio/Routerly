@@ -50,6 +50,23 @@ with your Routerly instance's URL and `sk-rt-YOUR_ROUTER_TOKEN` with a
 router token (create one on the [Routers](../../dashboard/routers.md)
 page, or let `clients configure` mint one for you).
 
+## Codex desktop app
+
+The Codex app for macOS and Windows is meant to read the same config
+layers as the CLI: `~/.codex/config.toml` on macOS,
+`%USERPROFILE%\.codex\config.toml` on Windows. If so, the block above (or
+`routerly clients configure codex` run on that machine) also routes the app
+through Routerly, with streaming and tool calling on `/v1/responses`.
+
+:::caution Not yet verified on a real app
+This was not tested on the desktop apps. Before relying on it, check on the
+machine: restart the app, send a multi-turn prompt with a tool call, and
+confirm the requests in **Usage** (router, model, token). If the app ignores
+the file, it cannot be routed and the only desktop path is the CLI.
+:::
+
+To go back, run `routerly clients undo <backupId>` and restart the app.
+
 ## Undo
 
 Every `configure` run prints a `Backup ID`. Restore the file to its exact

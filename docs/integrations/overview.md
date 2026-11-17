@@ -50,6 +50,7 @@ The dashboard shows the same steps, read-only, under
 |--------|-------|-------|
 | [Claude Code](./clients/claude-code) | CLI writes the config | llm + mcp |
 | [Codex](./clients/codex) | CLI writes the config | llm + mcp |
+| [ChatGPT Desktop](./clients/chatgpt-desktop) | Manual, MCP only (chat not routable) | mcp |
 | [OpenCode](./clients/opencode) | CLI writes the config | llm + mcp |
 | [Continue.dev](./clients/continue) | CLI writes the config | llm |
 | [Claude Desktop](./clients/claude-desktop) | Manual, MCP only | mcp |

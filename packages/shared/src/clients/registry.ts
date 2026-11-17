@@ -58,6 +58,18 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
     modes: ['llm', 'mcp'],
   },
   {
+    id: 'chatgpt-desktop',
+    label: 'ChatGPT Desktop',
+    supportState: 'documented',
+    wireFormat: 'openai',
+    docSlug: 'integrations/clients/chatgpt-desktop',
+    configKind: 'ui',
+    configPathHint: 'ChatGPT Settings > Connectors, no file',
+    // Chat talks to OpenAI's own backend with no base-URL override: MCP
+    // connectors are the only surface. The Codex app is the `codex` entry.
+    modes: ['mcp'],
+  },
+  {
     id: 'opencode',
     label: 'OpenCode',
     supportState: 'auto-configurable',
@@ -180,6 +192,14 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
         'Claude Desktop always talks to Anthropic and has no base URL override,',
         'so it cannot send its chat traffic through Routerly.',
         'Connect it over MCP instead: see the MCP tab.',
+      ].join('\n');
+    }
+    case 'chatgpt-desktop': {
+      return [
+        'ChatGPT Desktop chat always talks to OpenAI and has no base URL override,',
+        'so it cannot send its chat traffic through Routerly.',
+        'For inference from the desktop use the Codex app (the Codex entry, same',
+        'config.toml as the CLI). ChatGPT itself can only use Routerly tools over MCP.',
       ].join('\n');
     }
     case 'codex': {
@@ -327,6 +347,15 @@ export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: str
         null,
         2
       );
+    }
+    case 'chatgpt-desktop': {
+      // Connectors are added in the UI (Settings > Connectors, developer mode),
+      // not from a file, and the server must be reachable from OpenAI's cloud.
+      return [
+        `Server URL: ${endpoint}`,
+        `Authorization header: Bearer ${mcpToken}`,
+        'Needs a public HTTPS URL; ChatGPT gets Routerly tools, not inference.',
+      ].join('\n');
     }
     case 'codex': {
       return [

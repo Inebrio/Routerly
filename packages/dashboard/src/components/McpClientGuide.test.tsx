@@ -38,7 +38,7 @@ describe('McpClientGuide', () => {
       o => o.value
     );
     expect(options).toEqual([
-      'claude-code', 'claude-desktop', 'codex', 'opencode', 'openclaw', 'cursor', 'cline', 'zed',
+      'claude-code', 'claude-desktop', 'codex', 'chatgpt-desktop', 'opencode', 'openclaw', 'cursor', 'cline', 'zed',
     ]);
   });
 

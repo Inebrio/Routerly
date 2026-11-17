@@ -64,6 +64,7 @@ const ICON_BOX = '0 0 24 24';
 const MARKS: Record<string, Mark> = {
   'claude-code': { color: '#d97757', glyph: { box: ICON_BOX, shapes: <path d={CLAUDE} /> } },
   'claude-desktop': { color: '#d97757', glyph: { box: ICON_BOX, shapes: <path d={CLAUDE} /> } },
+  'chatgpt-desktop': { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d={OPENAI} /> } },
   codex: { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d={OPENAI} /> } },
   opencode: { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d="M22 24H2V0h20zM17 4.8H7v14.4h10z" /> } },
   cursor: {

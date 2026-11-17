@@ -2630,6 +2630,8 @@ routerly clients list
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ codex             │ Codex                 │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
+│ chatgpt-desktop   │ ChatGPT Desktop       │ documented        │ mcp      │
+├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ opencode          │ OpenCode              │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ openclaw          │ OpenClaw              │ documented        │ llm, mcp │
