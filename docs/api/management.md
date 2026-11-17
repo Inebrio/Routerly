@@ -3338,7 +3338,7 @@ POST /api/system/update
 **Admin only.** Downloads and installs the latest version on the active channel and restarts the service. The response is returned immediately (202); the update runs in the background.
 
 **Constraints:**
-- Returns `403` if the caller is not an admin.
+- Returns `403` if the caller is not an admin, or calls with an access token whose scope lacks `settings:write`.
 - Returns `403` if the service is running inside Docker (`ROUTERLY_DOCKER=1`). Pull the new image instead.
 - Returns `400` if the service is running on Windows. Run the installer manually.
 
@@ -3396,10 +3396,25 @@ the caller's permissions. A tool the caller cannot call is never listed.
 backing module is bootstrapped on this instance; a module that is not running
 removes its tools from the list entirely.
 
-### List My Tokens
+### Personal Access Tokens
+
+One kind of token for both uses: `audience: "api"` (`sk-rt-api-…`, accepted by the
+management API and the CLI) and `audience: "mcp"` (`sk-rt-mcp-…`, accepted only by
+[`/mcp`](#personal-mcp-surface)). A token acts as its owner; the effective
+permissions are the token's scope (when it has one) intersected with the
+owner's **current** role, so a demotion narrows the token at once. Only the
+SHA-256 hash is stored; the raw value is returned once, at creation, and never
+appears in logs or in the audit.
+
+Errors use the management contract `{ "error": "<code>", "message": "…", "fields"?: [{ "path", "message" }] }`.
+Codes: `validation_error`, `token_expiry_required`, `token_expiry_past`,
+`token_expiry_too_far`, `token_scope_exceeds_owner`, `token_name_taken`,
+`token_not_found`, `user_not_found`, `token_forbidden_for_api_token`.
+
+#### List My Tokens
 
 ```
-GET /api/me/mcp-tokens
+GET /api/me/access-tokens
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
@@ -3409,64 +3424,75 @@ GET /api/me/mcp-tokens
 [
   {
     "id": "2f1c0b8a-6d4e-4a2f-9f10-0b3f1c8e77aa",
-    "name": "laptop",
-    "tokenSnippet": "sk-rt-mcp-8f3c",
+    "name": "ci",
+    "audience": "api",
+    "tokenSnippet": "sk-rt-api-8f3c",
     "createdAt": "2026-07-01T09:12:00.000Z",
     "lastUsedAt": "2026-07-31T18:40:12.000Z",
-    "expiresAt": "2027-01-01T00:00:00.000Z"
+    "expiresAt": "2026-10-01T00:00:00.000Z",
+    "permissions": ["model:read", "router:read"]
   }
 ]
 ```
 
-The stored SHA-256 hash never leaves the service: `tokenSnippet` is the
-display identity. `lastUsedAt` and `expiresAt` are absent when unset.
+The hash never leaves the service: `tokenSnippet` is the display identity.
+`lastUsedAt`, `expiresAt` and `permissions` are absent when unset (no scope
+means every permission the owner holds).
 
-### Create My Token
+#### Create My Token
 
 ```
-POST /api/me/mcp-tokens
+POST /api/me/access-tokens
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
 
 ```json
 {
-  "name": "laptop",
-  "expiresAt": "2027-01-01T00:00:00.000Z"
+  "name": "ci",
+  "audience": "api",
+  "expiresAt": "2026-10-01T00:00:00.000Z",
+  "permissions": ["model:read", "router:read"]
 }
 ```
 
 **Fields:**
 - `name` - 1 to 60 characters, unique among the caller's tokens (required)
-- `expiresAt` - ISO 8601 instant (optional). Omit for a token that never expires
+- `audience` - `"api"` or `"mcp"` (required)
+- `expiresAt` - ISO 8601 instant. **Required for `api`**: in the future and at most 365 days away. Optional for `mcp` (omitted = never expires)
+- `permissions` - non-empty subset of the permissions the caller holds. **Required for `api`**, optional for `mcp`
 
 **Response `201`:** the token record plus `token`, the raw value. **This is
-the only time it is returned**; only its hash is stored.
+the only time it is returned.**
 
-```json
-{
-  "id": "2f1c0b8a-6d4e-4a2f-9f10-0b3f1c8e77aa",
-  "name": "laptop",
-  "tokenSnippet": "sk-rt-mcp-8f3c",
-  "createdAt": "2026-07-01T09:12:00.000Z",
-  "expiresAt": "2027-01-01T00:00:00.000Z",
-  "token": "sk-rt-mcp-8f3c1d…"
-}
-```
+**Errors**: `400 validation_error` (bad body, empty or unknown permission, `api` without scope) · `403 token_scope_exceeds_owner` (`fields` lists the permissions not held) · `409 token_name_taken` · `422 token_expiry_required | token_expiry_past | token_expiry_too_far`
 
-**Errors**: `400` invalid body · `409` `An MCP token named "<name>" already exists`
+An `api` token may not reach `/api/auth/*` or any `/api/me*` route except
+`GET /api/me` (which also returns `tokenExpiresAt`): it cannot mint tokens,
+change credentials or touch two-factor authentication (`403 token_forbidden_for_api_token`).
+Every request made with a token writes an audit entry (`access_token:use`)
+with the token's name; creation and revocation are audited as
+`access_token:create` and `access_token:revoke`. The service logs a warning
+at startup and every 24 hours for tokens expiring within 7 days.
 
-### Revoke My Token
+#### Revoke My Token
 
 ```
-DELETE /api/me/mcp-tokens/:id
+DELETE /api/me/access-tokens/:id
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
 
-**Response `204`**, no body. Revocation is immediate: a client using that
-token fails its next call. Only the caller's own tokens are visible here, so
-another user's id is reported as not found.
+**Response `204`**, no body. Revocation is immediate: anything using that
+token gets `401` on its next call. Only the caller's own tokens are visible
+here, so another user's id is reported as not found.
 
-**Errors**: `404` `{ "error": "Token not found" }`
+**Errors**: `404 token_not_found`
+
+#### Deprecated: `/api/me/mcp-tokens`
+
+`GET`, `POST` and `DELETE /api/me/mcp-tokens[/:id]` still work, as aliases of the
+routes above fixed to `audience: "mcp"` (a `POST` ignores any `audience` or
+`permissions` it does not need). They are deprecated and will be removed in a
+later release; use `/api/me/access-tokens`.
 

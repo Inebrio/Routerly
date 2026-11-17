@@ -51,7 +51,8 @@ import { connectionsRoutes, buildConnectionCredentials, limitSchema } from './co
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
-import { apiTokenRoutes, authenticateApiToken, recordApiTokenUse, API_TOKEN_PREFIX } from './api-tokens.js';
+import { accessTokenRoutes } from '../tokens/routes.js';
+import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
@@ -392,7 +393,7 @@ declare module 'fastify' {
   interface FastifyRequest {
     dashUser: { id: string; email: string; roleId: string; permissions: Permission[]; routerIds: Set<string> | null } | null;
     /** Set only when the request authenticated with a management-API token. */
-    apiTokenExpiresAt?: string;
+    tokenExpiresAt?: string;
   }
 }
 
@@ -598,7 +599,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(mcpApiRoutes);
-  await fastify.register(apiTokenRoutes);
+  await fastify.register(accessTokenRoutes);
 
   // Mount routes contributed via the API_ROUTES registry (e.g. resilience/routes.ts).
   // tryResolve, not resolve: the registry is only present once apiModule has registered
@@ -852,21 +853,21 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const jwtToken = authHeader.slice(7);
 
-    if (jwtToken.startsWith(API_TOKEN_PREFIX)) {
+    if (audienceOf(jwtToken) === 'api') {
       // Automation token: scope ∩ owner's role. It may not mint tokens, change credentials or touch 2FA.
-      const auth = await authenticateApiToken(jwtToken);
+      const auth = await authenticateToken(jwtToken, 'api');
       if (!auth.ok) return unauth();
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
-        return reply.status(403).send({ error: 'Forbidden', message: 'API tokens cannot manage tokens, credentials or 2FA' });
+        return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
       req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
       const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
       if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
         return notAssigned(reply);
       }
-      req.apiTokenExpiresAt = auth.token.expiresAt;
-      void recordApiTokenUse(req, auth.user, auth.token);
+      if (auth.token.expiresAt) req.tokenExpiresAt = auth.token.expiresAt;
+      void recordTokenUse(`${req.method} ${req.url}`, auth.user, auth.token);
       return;
     }
 
@@ -1514,6 +1515,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   })).optional();
 
   fastify.get('/api/routers', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
     const routers = await readConfig('routers');
     // Token metadata is listed only for callers who can read or manage tokens.
     const showTokens = ['token:read', 'token:write', 'router:write'].some(p => req.dashUser?.permissions.includes(p as Permission));
@@ -2289,7 +2291,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const users = await readConfig('users');
     const user = users.find(u => u.id === userId);
     if (!user) return reply.status(404).send({ error: 'User not found' });
-    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.apiTokenExpiresAt ? { tokenExpiresAt: req.apiTokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}) });
+    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.tokenExpiresAt ? { tokenExpiresAt: req.tokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}) });
   });
 
   // Dashboard-owned language list — server only checks length, never the ~40-language catalog.
@@ -2339,7 +2341,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   // Strip credential-derived fields; totpEnabled stays (UsersPage needs it).
-  const publicUser = ({ passwordHash: _p, refreshTokenHash: _r, totpSecret: _s, backupCodes: _b, mcpTokens: _m, apiTokens: _a, ...rest }: UserConfig) => rest;
+  const publicUser = ({ passwordHash: _p, refreshTokenHash: _r, totpSecret: _s, backupCodes: _b, accessTokens: _t, ...rest }: UserConfig) => rest;
 
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;
@@ -2812,6 +2814,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!req.dashUser || req.dashUser.roleId !== 'admin') {
       return reply.status(403).send({ error: 'Admin only' });
     }
+    // An admin's access token carries only its scope: updating needs settings:write in it.
+    if (!requirePerm(req, 'settings:write', reply)) return;
     if (process.env['ROUTERLY_DOCKER'] === '1') {
       return reply.status(403).send({ error: 'In-app update is not available in Docker. Pull the latest image instead.' });
     }

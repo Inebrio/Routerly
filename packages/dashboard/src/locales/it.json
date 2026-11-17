@@ -477,9 +477,8 @@
     "tabs": {
       "profile": "Profilo",
       "notifications": "Notifiche",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "Preferenze"
+      "preferences": "Preferenze",
+      "tokens": "Token di accesso"
     },
     "notifications": {
       "close": "Chiudi",
@@ -592,22 +591,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Impossibile caricare l'interfaccia MCP",
-        "revokeFailed": "Impossibile revocare il token"
-      },
-      "revokeConfirm": "Revocare il token MCP \"{{name}}\"? I client che lo usano non funzioneranno più immediatamente.",
-      "tokens": {
-        "heading": "Token MCP",
-        "newToken": "Nuovo token",
-        "description": "Ogni token agisce come te: espone esattamente gli strumenti che il tuo ruolo consente. Il valore completo viene mostrato una sola volta, nella pagina che lo crea.",
-        "empty": "Nessun token MCP ancora. Creane uno per connettere un client MCP.",
-        "created": "Creato",
-        "lastUsed": "Ultimo utilizzo",
-        "expires": "Scade",
-        "never": "Mai",
-        "revokeTitle": "Revoca token"
-      },
       "tools": {
         "heading": "Strumenti esposti dai tuoi token",
         "empty": "Il tuo ruolo non concede alcun strumento MCP. Chiedi a un amministratore i permessi necessari.",
@@ -629,88 +612,6 @@
         "stdioInstructionsPre": "Via stdio, la CLI fa da ponte e passa il tuo token. Esegui il servizio direttamente invece? Imposta",
         "stdioInstructionsAnd": "e",
         "stdioInstructionsPost": "tu stesso."
-      },
-      "newToken": {
-        "backToMcp": "Torna a MCP",
-        "title": "Nuovo token MCP",
-        "subtitle": "Il token agisce come te: espone esattamente gli strumenti che il tuo ruolo consente.",
-        "nameLabel": "Nome",
-        "namePlaceholder": "Laptop",
-        "nameHint": "Dove viene usato questo token, ad esempio \"Laptop\" o \"claude-desktop\".",
-        "expiryLabel": "Scade il",
-        "expiryHint": "Opzionale. Lascia vuoto per far scadere il token solo quando lo revochi.",
-        "createButton": "Crea token",
-        "creatingButton": "Creazione in corso…",
-        "cancelButton": "Annulla",
-        "tokenSection": {
-          "title": "Il tuo token",
-          "hint": "Copialo ora. Non verrà mostrato di nuovo, e un token perso può solo essere sostituito.",
-          "copyButton": "Copia",
-          "copiedButton": "Copiato!",
-          "copyTitle": "Copia token",
-          "copiedTitle": "Copiato!"
-        },
-        "connectSection": {
-          "title": "Connetti client",
-          "hint": "Scegli il client che stai configurando. Lo snippet include già questo token."
-        },
-        "bridgeSection": {
-          "title": "Oppure usa il bridge locale",
-          "hint": "Per un client che parla solo stdio, la CLI fa da ponte e passa il tuo token."
-        },
-        "doneButton": "Fatto",
-        "errors": {
-          "createFailed": "Impossibile creare il token",
-          "copyFailed": "Copia non riuscita, seleziona e copia manualmente il token."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -719,6 +620,95 @@
       "languageLabel": "Lingua",
       "saved": "Preferenza di lingua salvata.",
       "saveError": "Impossibile salvare le tue preferenze di lingua. Ritorno alla precedente."
+    },
+    "tokens": {
+      "heading": "Token di accesso",
+      "newToken": "Nuovo token",
+      "description": "Un token permette a un'automazione, alla CLI o a un client MCP di agire come te senza la tua password. È limitato ai permessi che scegli, scade alla data che indichi e si può revocare in ogni momento. Ogni uso è registrato nell'audit con il nome del token.",
+      "empty": "Nessun token ancora. Creane uno per far chiamare l'API di gestione a un'automazione o per collegare un client MCP.",
+      "attention": "{{count}} token scaduti o in scadenza entro una settimana: {{names}}. Crea un sostituto e revoca quello vecchio.",
+      "table": {
+        "name": "Nome",
+        "use": "Uso",
+        "scope": "Ambito",
+        "created": "Creato",
+        "lastUsed": "Ultimo utilizzo",
+        "expires": "Scade",
+        "actions": "Azioni"
+      },
+      "use": {
+        "api": "API di gestione e CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permesso",
+      "scopeCount_other": "{{count}} permessi",
+      "scopeAll": "Tutti i tuoi permessi",
+      "neverUsed": "Mai usato",
+      "noExpiry": "Senza scadenza",
+      "expired": "Scaduto",
+      "expiringSoon": "In scadenza",
+      "revokeTitle": "Revoca token",
+      "revokeLabel": "Revoca il token {{name}}",
+      "revokeConfirm": "Revocare il token \"{{name}}\"? Ciò che lo usa smette di funzionare subito.",
+      "errors": {
+        "loadFailed": "Impossibile caricare i tuoi token",
+        "revokeFailed": "Impossibile revocare il token",
+        "createFailed": "Impossibile creare il token",
+        "validation_error": "Controlla nome, data di scadenza e permessi.",
+        "token_expiry_required": "Un token API richiede una data di scadenza.",
+        "token_expiry_past": "La data di scadenza deve essere nel futuro.",
+        "token_expiry_too_far": "La scadenza può essere al massimo tra {{days}} giorni da oggi.",
+        "token_scope_exceeds_owner": "Puoi concedere solo permessi che hai anche tu.",
+        "token_scope_not_allowed": "Questo permesso non può essere dato a un token.",
+        "token_name_taken": "Hai già un token con questo nome.",
+        "token_not_found": "Token non trovato: potrebbe essere già stato revocato.",
+        "user_not_found": "Utente non trovato. Accedi di nuovo.",
+        "token_forbidden_for_api_token": "Un token non può gestire token, credenziali o l'autenticazione a due fattori."
+      },
+      "new": {
+        "back": "Torna ai token",
+        "title": "Nuovo token di accesso",
+        "subtitle": "Dai accesso a un'automazione, alla CLI o a un client MCP senza la tua password.",
+        "useLabel": "Uso",
+        "useHint": {
+          "api": "Chiama l'API di gestione e fa accedere la CLI. Richiede una scadenza e un ambito di permessi.",
+          "mcp": "Collega un client MCP all'endpoint /mcp. Scadenza e ambito sono facoltativi."
+        },
+        "nameLabel": "Nome",
+        "namePlaceholder": "es. ci-notturna",
+        "nameHint": "Compare nell'audit per ogni richiesta fatta con questo token.",
+        "expiryLabel": "Scade il",
+        "clearExpiry": "Senza scadenza",
+        "expiryHint": {
+          "api": "Obbligatoria. Al massimo {{days}} giorni da oggi.",
+          "mcp": "Facoltativa. Senza data il token non scade, finché non lo revochi."
+        },
+        "scopeLabel": "Permessi",
+        "limitScope": "Limita ad alcuni dei miei permessi",
+        "scopeHint": "Sceglierne almeno uno. Il token non può mai fare più di te e perde un permesso appena lo perdi tu.",
+        "scopeAllHint": "Il token ha tutti i permessi del tuo ruolo e li segue se cambiano.",
+        "noPermissions": "Il tuo ruolo non ha permessi da dare a un token. Chiedi a un amministratore.",
+        "creatingButton": "Creazione…",
+        "createButton": "Crea token",
+        "cancelButton": "Annulla",
+        "doneButton": "Fatto",
+        "tokenSection": {
+          "title": "Il tuo token",
+          "hint": "Copialo ora. Viene mostrato una sola volta e non si recupera: un token perso si può solo sostituire."
+        },
+        "usageSection": {
+          "title": "Usalo con la CLI",
+          "hint": "Fai accedere la CLI con il token, oppure inviarlo come Bearer all'API di gestione."
+        },
+        "connectSection": {
+          "title": "Collega un client",
+          "hint": "Scegli il client che stai configurando. Lo snippet contiene già questo token."
+        },
+        "bridgeSection": {
+          "title": "Ponte via stdio",
+          "hint": "Per i client che parlano solo stdio, la CLI fa da ponte verso il servizio e inoltra il token."
+        }
+      }
     }
   },
   "settings": {
@@ -3265,6 +3255,11 @@
       "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Sola lettura",
+    "all": "Tutti i miei permessi",
+    "clear": "Deseleziona"
   },
   "traceContent": {
     "noPermission": "Serve il permesso trace:capture per modificarlo.",
