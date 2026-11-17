@@ -12,7 +12,7 @@ const byTime = (a: TimelineEvent, b: TimelineEvent) => a.timestamp.localeCompare
 
 function usageKind(r: UsageRecord): TimelineEventKind {
   // Records written before callType existed were all completions.
-  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge');
+  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge' | 'compaction');
 }
 
 function usageEvent(r: UsageRecord): TimelineEvent {

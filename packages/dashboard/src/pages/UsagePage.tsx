@@ -1,9 +1,10 @@
+import { CallSettingsText } from '../components/CallConfigEditor';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
-import { CALL_TYPES, REQUEST_TYPES, requestTypeLabel, type RequestType } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
@@ -37,13 +38,13 @@ function fmtCost(n: number): string {
   return `$${n.toFixed(n < 1 ? 3 : 2)}`;
 }
 
-/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge). */
-function callerFilterLabel(t: TFunction, key: 'all' | 'completion' | 'routing' | 'guardrail' | 'judge'): string {
+/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction). */
+function callerFilterLabel(t: TFunction, key: 'all' | CallType): string {
   return t(`usage.page.caller.${key}`);
 }
 /** Only the calls Routerly makes on its own behalf are colour-coded: most rows
  *  are completions, so badging those too would just tint the whole table. */
-const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)' };
+const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)' };
 
 /** Numbers read as a column only when they are right-aligned and same-width. */
 const numTh: React.CSSProperties = { textAlign: 'right' };
@@ -70,7 +71,7 @@ export function UsagePage() {
   const [routerIds, setRouterIds]     = useFilterState<string[]>({ key: 'usage-filters-routerIds', defaultValue: [] });
   const [modelIds, setModelIds]         = useFilterState<string[]>({ key: 'usage-filters-modelIds', defaultValue: [] });
   const [tokenIds, setTokenIds]         = useFilterState<string[]>({ key: 'usage-filters-tokenIds', defaultValue: [] });
-  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'completion' | 'routing' | 'guardrail' | 'judge'>({ key: 'usage-filters-callType', defaultValue: 'all' });
+  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | CallType>({ key: 'usage-filters-callType', defaultValue: 'all' });
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
@@ -744,6 +745,7 @@ export function UsagePage() {
                         <th>{t('usage.page.recentCalls.columns.time')}</th><th>{t('usage.page.recentCalls.columns.router')}</th><th>{t('usage.page.recentCalls.columns.model')}</th><th>{t('usage.page.recentCalls.columns.type')}</th><th>{t('usage.page.recentCalls.columns.caller')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.in')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.out')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.cost')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.latency')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.ttft')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.tokensPerSec')}</th>
+                        <th>{t('usage.page.recentCalls.columns.callConfig')}</th>
                         <th>{t('usage.page.recentCalls.columns.status')}</th>
                       </tr>
                     </thead>
@@ -774,7 +776,10 @@ export function UsagePage() {
                                 </div>
                               )}
                             </td>
-                            <td><span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span></td>
+                            <td>
+                              <span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span>
+                              {r.routedBy === 'exception' && <div className="field-hint">{t('usage.record.routedByException')}</div>}
+                            </td>
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                               {/* Records written before requestType existed were all chat calls. */}
                               {requestTypeLabel(r.requestType ?? 'chat')}
@@ -802,6 +807,11 @@ export function UsagePage() {
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs}ms</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>
+                            <td style={{ fontSize: '0.78rem' }}>
+                              {r.callConfig
+                                ? <><span className="badge badge-neutral">{t(`callConfig.tier.${r.callConfig.tier}`)}</span> <CallSettingsText settings={r.callConfig.applied} /></>
+                                : <span className="text-muted">—</span>}
+                            </td>
                             <td>
                               <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>
                                 {r.outcome}

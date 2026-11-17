@@ -96,6 +96,19 @@ export function RouterTokenTab() {
                     )}
                   </div>
 
+                  {token.models?.some(m => m.limitsMode && m.limitsMode !== 'replace') && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
+                      {token.models.filter(m => m.limitsMode && m.limitsMode !== 'replace').map(m => (
+                        <span key={`mode-${m.modelId}`} style={{
+                          background: 'var(--surface-active)', border: '1px solid var(--border)',
+                          padding: '2px 10px', borderRadius: 12, fontSize: '0.75rem', color: 'var(--text-secondary)'
+                        }}>
+                          {m.modelId}: {t(`routers.token.edit.limitsMode${m.limitsMode![0]!.toUpperCase()}${m.limitsMode!.slice(1)}`)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {(token.labels?.length || token.scopes?.length || (token.tags && Object.keys(token.tags).length > 0)) && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {token.labels?.map(l => (

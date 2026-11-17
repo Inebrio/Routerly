@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} вхід · {{out}} вихід · {{cached}} в кеші",
       "tokenSub": "{{in}} вхід · {{out}} вихід",
       "cutByOptimizers": "{{value}} зменшено оптимізаторами",
-      "fewerThanAlways": "{{value}} менше, ніж завжди {{model}}, орієнтовно"
+      "fewerThanAlways": "{{value}} менше, ніж завжди {{model}}, орієнтовно",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Завантажено",
@@ -218,7 +219,31 @@
         "semantic-intent": "Класифікує запит за семантичним наміром, використовуючи вбудовування, потім обмежує кандидатський пул моделями, відображеними до того наміру. Впевнені матчі жорстко фільтрують пул; неоднозначні матчі об'єднують топ-2 пули; невідомі запити пропускають всіх кандидатів.",
         "model-preference": "Коли клієнт запитує конкретну модель (не routerly/ada), надає настроювальну бонусну оцінку цій моделі. Коли переважу не виражено, політика утримується. Позиція в списку контролює, наскільки переважу важить проти інших політик."
       },
-      "selectModel": "Вибрати модель"
+      "selectModel": "Вибрати модель",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервні моделі",
+        "embeddingProvider": "Постачальник вбудовувань",
+        "memory": "Пам’ять",
+        "thinking": "Міркування",
+        "includeReason": "Включати причину",
+        "windowMinutes": "Вікно (хвилини)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматичний вимикач",
+        "halfLifeMinutes": "Період напіврозпаду (хвилини)",
+        "minSamples": "Мінімум вибірок",
+        "pseudoCounts": "Псевдолічильники",
+        "yes": "так",
+        "no": "ні"
+      }
     },
     "securityRules": {
       "applyTo": "Застосувати до",
@@ -348,7 +373,8 @@
         "guardrails": "Охоронні системи",
         "pii": "ПІД",
         "optimizers": "Оптимізатори",
-        "routerOverhead": "Накладні витрати маршрутизатора"
+        "routerOverhead": "Накладні витрати маршрутизатора",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Маршрутизація ШІ",
@@ -423,12 +449,25 @@
       "bytes": "байти",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Очистити",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -446,8 +491,6 @@
     "tabs": {
       "profile": "Профіль",
       "notifications": "Сповіщення",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Переваги"
     },
     "notifications": {
@@ -561,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Не вдалося завантажити поверхню MCP",
-        "revokeFailed": "Не вдалося відкликати токен"
-      },
-      "revokeConfirm": "Відкликати токен MCP \"{{name}}\"? Клієнти, які його використовують, перестануть працювати негайно.",
-      "tokens": {
-        "heading": "Токени MCP",
-        "newToken": "Новий токен",
-        "description": "Кожен токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль. Повне значення показується один раз, на сторінці, яка його створює.",
-        "empty": "Немає токенів MCP. Створіть один, щоб підключити клієнт MCP.",
-        "created": "Створено",
-        "lastUsed": "Останній раз використано",
-        "expires": "Закінчується",
-        "never": "Ніколи",
-        "revokeTitle": "Відкликати токен"
-      },
       "tools": {
         "heading": "Інструменти, які викривають ваші токени",
         "empty": "Ваша роль не надає інструменти MCP. Запитайте адміністратора про необхідні вам дозволи.",
@@ -598,88 +625,6 @@
         "stdioInstructionsPre": "По stdio, CLI з'єднує це і передає ваш токен. Запускаєте сервіс безпосередньо? Встановіть",
         "stdioInstructionsAnd": "та",
         "stdioInstructionsPost": "самі."
-      },
-      "newToken": {
-        "backToMcp": "Назад до MCP",
-        "title": "Новий токен MCP",
-        "subtitle": "Токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль.",
-        "nameLabel": "Назва",
-        "namePlaceholder": "ноутбук",
-        "nameHint": "Де цей токен використовується, наприклад \"ноутбук\" або \"claude-desktop\".",
-        "expiryLabel": "Закінчується",
-        "expiryHint": "Опціонально. Залиште порожнім, і токен ніколи не закінчиться, поки ви його не відкличете.",
-        "createButton": "Створити токен",
-        "creatingButton": "Створення…",
-        "cancelButton": "Скасувати",
-        "tokenSection": {
-          "title": "Ваш токен",
-          "hint": "Скопіюйте його зараз. Він більше не буде показаний, і втрачений токен можна лише замінити.",
-          "copyButton": "Копіювати",
-          "copiedButton": "Скопійовано!",
-          "copyTitle": "Копіювати токен",
-          "copiedTitle": "Скопійовано!"
-        },
-        "connectSection": {
-          "title": "Підключити клієнт",
-          "hint": "Виберіть клієнт, який ви підключаєте. Фрагмент вже несе цей токен."
-        },
-        "bridgeSection": {
-          "title": "Або використовуйте локальний міст",
-          "hint": "Для клієнта, який говорить тільки stdio, CLI з'єднує це і передає ваш токен."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Не вдалося створити токен",
-          "copyFailed": "Копіювання не вдалося, виберіть та скопіюйте токен вручну."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1267,7 +1212,9 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "logs": "Використання"
+        "logs": "Використання",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Назад до маршрутизаторів",
       "backToRoutersTitle": "Назад до маршрутизаторів",
@@ -1334,6 +1281,16 @@
           "p95Latency": "p95 затримка",
           "errors": "Помилки"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,8 +1349,11 @@
         "ttftTimeout": "Тайм-аут TTFT (мс)",
         "ttftTimeoutHint": "Якщо модель не надсилає перший байт відповіді протягом цього часу, Routerly перериває це та пробує наступного кандидата. Не обмежує загальну тривалість відповіді. Встановіть це на 0, щоб чекати, скільки постачальник приймає.",
         "traceContent": "Вміст трасування",
-        "traceContentHint": "Трасування завжди записує метадані (моделі, оцінки, токени, вартість, затримка). Вмикайте це, щоб також записати надіслані підказки та отримані відповіді. Вони зберігаються з записом використання та видимі для всіх, хто може читати звіти.",
+        "traceContentHint": "Трасування завжди записує метадані (моделі, оцінки, токени, вартість, затримка). Вмикайте це, щоб також записати надіслані підказки та отримані відповіді. Вони зберігаються з записом використання та видимі лише користувачам із дозволом trace:read.",
         "capturePromptsAndAnswers": "Захопіть підказки та відповіді",
+        "moderationFallback": "Резервна модель при модерації",
+        "moderationFallbackHint": "Коли провайдер відхиляє запит через політику щодо вмісту (помилкою або позначкою відмови у відповіді), пробується інша модель цього роутера в іншого провайдера (не більше двох). Вимкнено: клієнт отримує початкову відмову. Відхилений промпт надсилається замінній моделі.",
+        "moderationFallbackToggle": "Перемикати модель при відмові модерації",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Зберегти зміни",
@@ -1455,7 +1415,9 @@
         "empty": "Немає налаштованих цільових моделей.",
         "addTarget": "Додати цільову модель",
         "passthroughLabel": "Наскрізна передача (необроблена переадресація)",
-        "passthroughNotRemovable": "Запис наскрізної передачі не можна видалити"
+        "passthroughNotRemovable": "Запис наскрізної передачі не можна видалити",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Винятки",
@@ -1470,8 +1432,16 @@
         "errors": {
           "matchRequired": "Кожен виняток потребує шаблону.",
           "duplicateMatch": "Дубльований збіг \"{{match}}\".",
-          "targetMissing": "Ціль винятку \"{{match}}\" не є моделлю цього роутера."
-        }
+          "targetMissing": "Ціль винятку \"{{match}}\" не є моделлю цього роутера.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1530,8 +1500,7 @@
       "errors": {
         "assignFailed": "Не вдалося призначити профіль оптимізатора",
         "saveFailed": "Помилка збереження оптимізаторів",
-        "previewFailed": "Помилка запуску попереднього перегляду",
-        "noProfileAvailable": "Профіль оптимізатора недоступний. Створіть один на сторінці Profiles."
+        "previewFailed": "Помилка запуску попереднього перегляду"
       }
     },
     "token": {
@@ -1587,9 +1556,10 @@
         "noTargetModels": "Спочатку додайте цільові моделі на вкладці Routing.",
         "noOverride": "немає переозиру",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Без обмежень",
         "noLimitsSet": "Обмеження не встановлені спадає від батька. Додайте обмеження нижче, щоб переозиру.",
         "metric": "Метрика",
@@ -1637,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Помилка збереження токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1663,8 @@
         "success": "Успішна",
         "blocked": "Заблоковано",
         "error": "Помилка",
-        "resetButton": "Скидання фільтрів"
+        "resetButton": "Скидання фільтрів",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Загальна вартість",
@@ -1744,8 +1716,7 @@
       "saved": "Збережено!",
       "errors": {
         "assignFailed": "Не вдалося призначити профіль безпеки",
-        "saveFailed": "Помилка збереження параметрів безпеки",
-        "noProfileAvailable": "Профіль безпеки недоступний. Створіть один на сторінці Profiles."
+        "saveFailed": "Помилка збереження параметрів безпеки"
       }
     },
     "test": {
@@ -1786,6 +1757,62 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "Профіль маршрутизації",
+      "optimizerProfile": "Профіль оптимізатора",
+      "unresolved": "{{id}} (не знайдено, діють політики за замовчуванням)",
+      "noPolicies": "Немає політик"
     }
   },
   "connections": {
@@ -1806,7 +1833,8 @@
         "label": "Ярлик",
         "provider": "Постачальник",
         "endpoint": "Кінцева точка",
-        "status": "Статус"
+        "status": "Статус",
+        "models": "Models"
       },
       "status": {
         "enabled": "Ввімкнено",
@@ -1815,7 +1843,20 @@
       "actions": {
         "models": "Моделі",
         "edit": "Редагувати",
-        "remove": "Видалити"
+        "remove": "Видалити",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1900,10 @@
         "loadFailed": "Не вдалося завантажити підключення",
         "updateFailed": "Не вдалося оновити підключення",
         "createFailed": "Не вдалося створити підключення"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2036,11 @@
         "embeddingModel": "Модель вбудовування",
         "embeddingModelHint": "Ця модель генерує вектор вбудовування (не завершення чату)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Не заявлено",
+        "yes": "Так",
+        "no": "Ні",
+        "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."
       },
       "pricing": {
         "title": "Ціна й контекст",
@@ -2002,7 +2051,9 @@
         "cacheWritePerMillion": "Запис кешу $/1M",
         "optional": "(опц.)",
         "contextWindow": "Вікно контексту",
-        "contextWindowHint": "(токени, опціонально)"
+        "contextWindowHint": "(токени, опціонально)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Просунуто цінові рівні",
@@ -2046,7 +2097,8 @@
       "filters": {
         "allProviders": "Усі постачальники",
         "allConnections": "Усі підключення",
-        "searchPlaceholder": "Фільтрувати моделі…"
+        "searchPlaceholder": "Фільтрувати моделі…",
+        "allStatuses": "All statuses"
       },
       "discover": "Відкрити",
       "addModel": "Додати модель",
@@ -2063,7 +2115,8 @@
         "output": "Вихід $/1M",
         "cache": "Кеш $/1M",
         "context": "Розмір контексту",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Тестування",
@@ -2135,6 +2188,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2384,8 @@
       "models": "Моделі",
       "registered": "зареєстровано",
       "routers": "Маршрутизатори",
-      "active": "активна"
+      "active": "активна",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Підключити клієнт",
@@ -2488,7 +2570,8 @@
           "latency": "Затримка",
           "ttft": "TTFT",
           "tokensPerSec": "Токени/с",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфіг. виклику"
         }
       },
       "pagination": {
@@ -2510,7 +2593,8 @@
         "identity": "Тотожність",
         "tokensAndCost": "Токени й вартість",
         "performanceAndOutcome": "Продуктивність та результат",
-        "traceLog": "Журнал трасування"
+        "traceLog": "Журнал трасування",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID запису",
@@ -2541,7 +2625,19 @@
       "eventCount": "{{count}} подія",
       "eventCount_other": "{{count}} подій",
       "noTrace": "Жоден трасування недоступна. Дані трасування записуються тільки для нових викликів.",
-      "routedByException": "Виняток Passthrough"
+      "routedByException": "Виняток Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +3013,25 @@
         "weightedRandom": "Зважений випадковий",
         "argmaxHint": "Завжди вибирає модель із найвищим балом.",
         "weightedRandomHint": "Вибирає випадково з вагою за балом: моделі з вищим балом обираються частіше."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2996,54 +3111,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфігурація виклику",
+    "hint": "Дозвольте маршрутизатору встановлювати зусилля, максимум вихідних токенів і багатослівність для кожного запиту залежно від його оціненої складності. За замовчуванням вимкнено: коли вимкнено, виклик до провайдера не змінюється.",
+    "fromProfileHint": "Показано конфігурацію призначеного профілю маршрутизації. Редагуйте її на сторінці профілю.",
+    "enable": "Увімкнути конфігурацію виклику",
+    "disabled": "Конфігурацію виклику вимкнено. Запити пересилаються з параметрами, надісланими клієнтом.",
+    "fromProfile": "З профілю",
+    "tierColumn": "Складність",
+    "unset": "Не задано",
+    "clientPolicy": "Замінювати значення клієнта для",
+    "mediumFromTokens": "Середня від (вхідні токени)",
+    "highFromTokens": "Висока від (вхідні токени)",
+    "thresholdsHint": "Оцінена кількість вхідних токенів нижче середнього порога означає низьку складність; від високого порога — високу. Залиште порожнім для значень за замовчуванням (2000 і 16000).",
+    "hardCapWarning": "Максимум вихідних токенів — жорстке обмеження: довші відповіді обрізаються (finish_reason length / stop_reason max_tokens). В Anthropic воно також обмежує міркування.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Низька",
+      "medium": "Середня",
+      "high": "Висока"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Зусилля",
+      "maxOutputTokens": "Макс. вихідних токенів",
+      "verbosity": "Багатослівність"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "значення клієнта збережено",
+      "unsupported": "не підтримується моделлю",
+      "invalid": "недійсне значення"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФІГУРАЦІЯ ВИКЛИКУ",
+      "tier": "рівень",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "маршрутизатор",
+        "profile": "профіль"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Вхідні токени (оцінка)",
+      "tools": "Інструменти",
+      "messages": "Повідомлення",
+      "thresholds": "Пороги",
+      "desired": "Налаштовано",
+      "skipped": "пропущено",
+      "none": "немає налаштувань",
+      "yes": "так",
+      "no": "ні"
+    },
+    "editProfile": "Редагувати профіль",
+    "clientPolicyHint": "Вимк.: значення, яке клієнт уже надсилає, зберігається. Увімк.: його замінює значення маршрутизатора.",
+    "error": {
+      "invalid_max_output_tokens": "Максимум вихідних токенів має бути цілим числом від {{min}} до {{max}}.",
+      "invalid_thresholds": "Середній поріг має бути нижчим за високий."
     }
   }
 }

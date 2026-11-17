@@ -107,6 +107,29 @@ describe('AnthropicAdapter.chatCompletion', () => {
     expect(callParams.max_tokens).toBeGreaterThanOrEqual(16000)
   })
 
+  it('translates the OpenAI client reasoning_effort to output_config.effort only on models that accept it (ROUT-306)', async () => {
+    mockCreate.mockResolvedValue({
+      id: 'm', model: 'x', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 1, output_tokens: 1 },
+    })
+    const ask = (model: ModelConfig, reasoning_effort: string, opts?: Parameters<typeof adapter.chatCompletion>[2]) =>
+      adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }], reasoning_effort }, model, opts)
+
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high')
+    expect(mockCreate.mock.calls[0]![0].output_config).toEqual({ effort: 'high' })
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'minimal')
+    expect(mockCreate.mock.calls[1]![0].output_config).toEqual({ effort: 'low' })
+    // router-chosen effort wins over the client value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high', { callSettings: { effort: 'low' } })
+    expect(mockCreate.mock.calls[2]![0].output_config).toEqual({ effort: 'low' })
+    // model without effort support never receives it
+    await ask(makeModel(), 'high')
+    expect(mockCreate.mock.calls[3]![0]).not.toHaveProperty('output_config')
+    // no equivalent value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'none')
+    expect(mockCreate.mock.calls[4]![0]).not.toHaveProperty('output_config')
+  })
+
   it('converts tool result messages to Anthropic format', async () => {
     mockCreate.mockResolvedValue({
       id: 'msg-tool',
@@ -1305,7 +1328,7 @@ describe('AnthropicAdapter callSettings (ROUT-306)', () => {
     },
   )
 
-  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1'])(
+  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1', 'claude-3-5-sonnet-20241022', 'anthropic.claude-sonnet-4-5-20250929-v1:0'])(
     '%s keeps enabled thinking with budget_tokens',
     async (id) => {
       const p = await call({ max_tokens: 2000 }, makeModel({ id, capabilities: { thinking: true } }))
@@ -1332,5 +1355,70 @@ describe('AnthropicAdapter callSettings (ROUT-306)', () => {
     mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
     for await (const _ of adapter.streamCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }] }, makeModel(), { callSettings: { effort: 'medium' } } as never)) { void _ }
     expect((mockCreate.mock.calls[0]![0] as Record<string, unknown>).output_config).toEqual({ effort: 'medium' })
+  })
+})
+
+describe('AnthropicAdapter json_object response_format', () => {
+  const ok = { id: 'm', model: 'claude-haiku-4-5', content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn',
+    usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }
+  const rf = { type: 'json_object' } as const
+
+  it('adds a JSON instruction to a string system prompt and sends no response_format', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const p = mockCreate.mock.calls.at(-1)![0]
+    expect(p.system).toMatch(/^Be brief\.\n\nRespond with a single valid JSON object/)
+    expect(p).not.toHaveProperty('response_format')
+  })
+
+  it('creates the system prompt when absent and appends a block to an array system prompt', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const a = new AnthropicAdapter()
+    await a.chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system).toMatch(/JSON object/)
+    await a.chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: [{ type: 'text', text: 'S' }] }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const sys = mockCreate.mock.calls.at(-1)![0].system
+    expect(sys).toHaveLength(2)
+    expect(sys[1].text).toMatch(/JSON object/)
+  })
+
+  it('leaves the request untouched without json_object', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: { type: 'text' },
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system).toBeUndefined()
+  })
+
+  it('strips a wrapping markdown fence from the reply', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('{"a": 1}')
+  })
+
+  it('keeps the fence when json_object was not requested', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto',
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('```json\n{"a": 1}\n```')
+  })
+
+  it('strips the fence from a streamed reply', async () => {
+    const parts = ['``', '`json\n{"a"', ': 1}\n``', '`']
+    const events = [
+      { type: 'message_start', message: { id: 'msg-j', usage: { input_tokens: 5 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text' } },
+      ...parts.map((text) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1 } },
+    ]
+    mockCreate.mockReturnValue({ [Symbol.asyncIterator]: async function* () { for (const e of events) yield e } })
+    let out = ''
+    for await (const c of new AnthropicAdapter().streamCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())) {
+      out += (c as { choices: { delta: { content?: string } }[] }).choices[0]!.delta.content ?? ''
+    }
+    expect(out).toBe('{"a": 1}')
   })
 })

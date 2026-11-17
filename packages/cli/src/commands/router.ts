@@ -2,9 +2,12 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
-import type { PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import { ask } from '../prompt.js';
+import { instancesById, modelStatus } from '../lib/model-status.js';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -152,39 +155,30 @@ function parseLimitSpec(spec: string, idLabel: string = 'model'): { id: string; 
   return { id: id!, limit };
 }
 
-// ─── Helper: effective ranking algorithm ─────────────────────────────────────
+// ─── Helper: effective routing (computed by the service, ROUT-685) ───────────
 
-/**
- * Mirrors the service's resolution (routing/profiles/store.ts): a bound routing profile that
- * resolves wins over the router's own `rankingAlgorithm`, as it does for `policies`.
- */
-async function resolveRanking(router: RouterConfig) {
-  const profileId = router.routingProfileId ?? router.profileId;
-  const profile = await findBoundProfile('routing', profileId);
-  if (profile?.kind === 'routing') {
-    return { profileId: profileId ?? null, profileLabel: profile.label, profile, algorithm: profile.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM, source: 'profile' as const, policies: profile.policies };
-  }
-  return { profileId: profileId ?? null, profileLabel: undefined, profile: undefined, algorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM, source: 'router' as const, policies: router.policies ?? [] };
+/** What the routing really applies: the service's `effectiveRouting`, never recomputed here. */
+function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
+  return router.effectiveRouting ?? {
+    routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
+    policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+  };
 }
 
-/** The bound profile of a kind, or undefined when unbound or unreadable (e.g. no `profiles:read`). */
-async function findBoundProfile(kind: Profile['kind'], id: string | undefined): Promise<Profile | undefined> {
-  if (!id) return undefined;
-  try {
-    return (await api<Profile[]>('GET', `/api/profiles?kind=${kind}`)).find(p => p.id === id && p.kind === kind);
-  } catch {
-    return undefined;
-  }
-}
-
-function profileSummary(id: string, profile: Profile | undefined): string {
-  return profile ? `${profile.label} (${id}, v${profile.version})` : `${id} ${chalk.yellow('(details not readable)')}`;
+/** Routing / optimizer profile lines, `unresolved` when the router points at a profile that no longer exists. */
+function printProfileLines(eff: RouterEffectiveRouting, indent: string): void {
+  const line = (label: string, ref: RouterProfileRef | null, unresolved?: string) => {
+    if (ref) console.log(chalk.gray(`${indent}${label}`) + formatProfileRef(ref));
+    else if (unresolved) console.log(chalk.gray(`${indent}${label}`) + `${unresolved} ` + chalk.yellow('(not found: the default applies)'));
+  };
+  line('Routing profile:   ', eff.routingProfile, eff.unresolvedProfileId);
+  line('Optimizer profile: ', eff.optimizerProfile, eff.unresolvedOptimizerProfileId);
 }
 
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
-    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), p.config ? JSON.stringify(p.config) : chalk.gray('—')]);
+    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config)]);
   });
   console.log(table.toString());
 }
@@ -206,15 +200,16 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const ranking = await resolveRanking(router);
+        const eff = effectiveOf(router);
         if (opts.json) {
           console.log(JSON.stringify({
             routerId: router.id,
-            routingProfileId: ranking.profileId,
-            ...(ranking.profile ? { routingProfile: { id: ranking.profile.id, label: ranking.profile.label, version: ranking.profile.version } } : {}),
-            rankingAlgorithm: ranking.algorithm,
-            rankingSource: ranking.source,
-            policies: ranking.policies,
+            routingProfileId: router.routingProfileId ?? router.profileId ?? null,
+            ...(eff.routingProfile ? { routingProfile: { id: eff.routingProfile.id, label: eff.routingProfile.label, version: eff.routingProfile.version } } : {}),
+            rankingAlgorithm: eff.rankingAlgorithm,
+            rankingSource: eff.policiesSource,
+            policies: eff.policies,
+            effectiveRouting: eff,
           }, null, 2));
           return;
         }
@@ -223,17 +218,13 @@ Examples:
         console.log(chalk.gray(`  Routing model:   `) + (router.routingModelId ?? chalk.gray('(not set)')));
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
-        console.log(chalk.gray(`  Ranking algorithm: `) + ranking.algorithm + chalk.gray(ranking.source === 'profile' ? ` (profile ${ranking.profileLabel})` : ' (router)'));
-
-        const policies = ranking.policies;
-        if (ranking.profileId) {
-          console.log(chalk.gray(`  Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        }
-        if (policies.length === 0) {
+        console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
+        printProfileLines(eff, '  ');
+        if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
         } else {
-          console.log('');
-          printPolicyTable(policies);
+          console.log(chalk.gray(`\n  Policies from ${eff.policiesSource === 'profile' ? 'the routing profile (edit them with `routerly profiles`)' : 'the router'}:`));
+          printPolicyTable(eff.policies);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -279,9 +270,9 @@ Examples:
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
         };
         if (opts.rankingAlgorithm !== undefined) {
-          const { source, profileLabel } = await resolveRanking(router);
-          if (source === 'profile') {
-            console.error(chalk.yellow(`warning: router uses profile "${profileLabel}"; its ranking algorithm applies`));
+          const profile = effectiveOf(router).routingProfile;
+          if (profile) {
+            console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
           }
         }
         await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
@@ -337,6 +328,7 @@ Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
     .option('--config <json>', 'Policy-specific configuration as JSON')
@@ -444,16 +436,46 @@ function exceptionsBody(router: RouterConfig, exceptions: PassthroughException[]
   return { name: router.name, models: router.models, exceptions };
 }
 
+/** Error of the exception commands: `code` is the machine-readable part printed by `--json`. */
+class ExceptionCliError extends Error {
+  constructor(public readonly code: string, message: string) { super(message); }
+}
+const bail = (code: string, message: string): never => { throw new ExceptionCliError(code, message); };
+
 function requirePassthrough(router: RouterConfig): void {
-  if (router.kind !== 'passthrough') cliFail(`Router "${router.name}" is not a passthrough router: exceptions are only supported on passthrough routers.`);
+  if (router.kind !== 'passthrough') bail('not_passthrough', `Router "${router.name}" is not a passthrough router: exceptions are only supported on passthrough routers.`);
+}
+
+/** A rule by its id, or by an unambiguous id prefix (ids are `exc_` + hex). */
+function findRule(rules: PassthroughException[], idOrPrefix: string): number {
+  const exact = rules.findIndex(r => r.id === idOrPrefix);
+  if (exact !== -1) return exact;
+  const hits = rules.flatMap((r, i) => (idOrPrefix && r.id.startsWith(idOrPrefix) ? [i] : []));
+  if (hits.length === 1) return hits[0]!;
+  return hits.length > 1
+    ? bail('ambiguous_id', `Id "${idOrPrefix}" matches ${hits.length} exceptions: use more characters.`)
+    : bail('exception_not_found', `No exception with id "${idOrPrefix}". Use \`exception list\` to see the ids${rules.length ? '' : ' (there are no exceptions)'}.`);
+}
+
+async function saveExceptions(router: RouterConfig, exceptions: PassthroughException[]): Promise<PassthroughException[]> {
+  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+  return saved.exceptions ?? [];
 }
 
 function makePassthroughCommand(): Command {
   const cmd = new Command('passthrough').description('Passthrough router settings');
-  const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only)');
+  const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only). Rules are checked in order: the first match wins.');
+
+  // With --json the error is a parseable { error, code } object on stdout (like the success output); exit code 1 either way.
+  const fail = (err: unknown, json?: boolean): never => {
+    const { message, code } = err as Error & { code?: string };
+    if (json) console.log(JSON.stringify({ error: message, code: code ?? 'error' }, null, 2));
+    else console.error(chalk.red(`Error: ${message}`));
+    return process.exit(1);
+  };
 
   exc.command('list <router>')
-    .description('List the exception rules of a passthrough router (first match wins)')
+    .description('List the exception rules of a passthrough router in matching order (first match wins)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -472,73 +494,106 @@ Examples:
           console.log(chalk.dim("No exceptions: every request follows the router's model list."));
           return;
         }
-        const table = new Table({ head: ['#', 'Match', 'Target'].map(h => chalk.cyan(h)) });
-        exceptions.forEach((e, i) => table.push([i, e.match, e.targetModelId]));
+        const table = new Table({ head: ['#', 'Id', 'Match', 'Target'].map(h => chalk.cyan(h)) });
+        exceptions.forEach((e, i) => table.push([i + 1, e.id, e.match, e.targetModelId]));
         console.log(table.toString());
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+      } catch (err) { fail(err, opts.json); }
     });
 
   exc.command('add <router>')
-    .description('Add an exception rule: requests whose model matches go to a model of this router')
+    .description('Add an exception rule at the end (or at --position): requests whose model matches go to a model of this router')
     .requiredOption('--match <pattern>', 'Requested model to match: exact, case-sensitive; * matches any sequence (e.g. gpt-4o, claude-*)')
     .requiredOption('--target <model-id>', "One of the router's own models (see `router model list`)")
+    .option('--position <n>', 'Place the rule at this 1-based position (default: last)')
     .option('--json', 'Output the saved exceptions as JSON')
     .addHelpText('after', `
 Examples:
   routerly router passthrough exception add my-passthrough --match gpt-4o --target openai/gpt-4o
-  routerly router passthrough exception add my-passthrough --match 'claude-*' --target anthropic/claude-sonnet-4-5 --json
+  routerly router passthrough exception add my-passthrough --match 'claude-*' --target anthropic/claude-sonnet-4-5 --position 1 --json
 `)
-    .action(async (nameOrId: string, opts: { match: string; target: string; json?: boolean }) => {
+    .action(async (nameOrId: string, opts: { match: string; target: string; position?: string; json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         requirePassthrough(router);
         const match = opts.match.trim();
-        if (!match) cliFail('--match cannot be empty.');
+        if (!match) bail('invalid_match', '--match cannot be empty.');
         if (opts.target === PASSTHROUGH_MODEL_ID || !router.models.some(m => m.modelId === opts.target)) {
-          cliFail(`Target "${opts.target}" is not a model of router "${router.name}". Run \`routerly router model list ${router.name}\`.`);
+          bail('invalid_target', `Target "${opts.target}" is not a model of router "${router.name}". Run \`routerly router model list ${router.name}\`.`);
         }
-        const exceptions = [...(router.exceptions ?? []), { match, targetModelId: opts.target }];
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+        const before = router.exceptions ?? [];
+        const position = opts.position === undefined ? before.length + 1 : Number(opts.position);
+        if (!Number.isInteger(position) || position < 1 || position > before.length + 1) {
+          bail('invalid_position', `Invalid --position "${opts.position}": use a number from 1 to ${before.length + 1}.`);
+        }
+        // The service assigns the id of the new rule (the one without an id in the body).
+        const draft = [...before];
+        draft.splice(position - 1, 0, { match, targetModelId: opts.target } as PassthroughException);
+        const saved = await saveExceptions(router, draft);
         if (opts.json) {
-          console.log(JSON.stringify(saved.exceptions ?? [], null, 2));
+          console.log(JSON.stringify(saved, null, 2));
           return;
         }
-        console.log(chalk.green(`✓ Exception #${exceptions.length - 1} added to "${router.name}": ${match} → ${opts.target}`));
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+        const created = saved[position - 1];
+        console.log(chalk.green(`✓ Exception ${created?.id ?? ''} added to "${router.name}" at position ${position}: ${match} → ${opts.target}`));
+      } catch (err) { fail(err, opts.json); }
     });
 
-  exc.command('remove <router> <index>')
-    .description('Remove an exception rule by its index (see `exception list`)')
+  exc.command('remove <router> <id>')
+    .description('Remove an exception rule by its id (see `exception list`)')
     .option('--json', 'Output the remaining exceptions as JSON')
     .addHelpText('after', `
 Examples:
-  routerly router passthrough exception remove my-passthrough 0
+  routerly router passthrough exception remove my-passthrough exc_3fa9c2d1e0
 `)
-    .action(async (nameOrId: string, indexStr: string, opts: { json?: boolean }) => {
+    .action(async (nameOrId: string, id: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         const before = router.exceptions ?? [];
-        const index = Number(indexStr);
-        if (!Number.isInteger(index) || index < 0 || index >= before.length) {
-          cliFail(`Invalid index "${indexStr}". Use \`exception list\` to see valid indices${before.length ? ` (0 to ${before.length - 1})` : ' (there are no exceptions)'}.`);
-        }
-        const exceptions = before.filter((_, i) => i !== index);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+        const index = findRule(before, id);
+        const saved = await saveExceptions(router, before.filter((_, i) => i !== index));
         if (opts.json) {
-          console.log(JSON.stringify(saved.exceptions ?? [], null, 2));
+          console.log(JSON.stringify(saved, null, 2));
           return;
         }
-        console.log(chalk.green(`✓ Exception #${index} removed from "${router.name}".`));
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+        console.log(chalk.green(`✓ Exception ${before[index]!.id} removed from "${router.name}".`));
+      } catch (err) { fail(err, opts.json); }
+    });
+
+  exc.command('move <router> <id>')
+    .description('Change the matching order: move a rule to a position or before another rule')
+    .option('--to <n>', 'New 1-based position')
+    .option('--before <id>', 'Place the rule right before this other rule')
+    .option('--json', 'Output the saved exceptions as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --to 1
+  routerly router passthrough exception move my-passthrough exc_3fa9c2d1e0 --before exc_77b1aa0c42
+`)
+    .action(async (nameOrId: string, id: string, opts: { to?: string; before?: string; json?: boolean }) => {
+      try {
+        if ((opts.to === undefined) === (opts.before === undefined)) bail('invalid_arguments', 'Give exactly one of --to <n> or --before <id>.');
+        const router = await resolveRouter(nameOrId);
+        const rules = router.exceptions ?? [];
+        const from = findRule(rules, id);
+        const moving = rules[from]!;
+        const rest = rules.filter((_, i) => i !== from);
+        let to: number;
+        if (opts.before !== undefined) {
+          const beforeIdx = findRule(rest, opts.before);
+          to = beforeIdx;
+        } else {
+          const n = Number(opts.to);
+          if (!Number.isInteger(n) || n < 1 || n > rules.length) bail('invalid_position', `Invalid --to "${opts.to}": use a number from 1 to ${rules.length}.`);
+          to = n - 1;
+        }
+        rest.splice(to, 0, moving);
+        const saved = await saveExceptions(router, rest);
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Exception ${moving.id} moved to position ${to + 1} of ${rest.length}.`));
+      } catch (err) { fail(err, opts.json); }
     });
 
   cmd.addCommand(exc);
@@ -563,12 +618,15 @@ Examples:
           console.log(chalk.yellow('No models configured for this router.'));
           return;
         }
+        const instances = await instancesById();
         const table = new Table({
-          head: ['Model ID', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['Model ID', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
-          table.push([formatModelId(m.modelId), prompt]);
+          const inst = instances.get(m.modelId);
+          const status = inst ? modelStatus(inst) : chalk.gray('—');
+          table.push([formatModelId(m.modelId), inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -1074,10 +1132,8 @@ function rulesSummary(rule: GuardrailRule): string {
 }
 
 async function runAddRuleWizard(): Promise<GuardrailRule> {
-  const { default: inquirer } = await import('inquirer');
-
   // ponytail: Inquirer 13 prompt() has no generic overload — cast after
-  const typeAns = await inquirer.prompt([{
+  const typeAns = await ask([{
     type: 'select',
     name: 'type',
     message: 'Rule type:',
@@ -1096,7 +1152,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   let target: 'request' | 'response' | 'both' | undefined;
   let inject = false;
   if (type === 'topic' || type === 'moderation') {
-    const scopeAns = await inquirer.prompt([{
+    const scopeAns = await ask([{
       type: 'checkbox',
       name: 'scope',
       message: 'Apply to:',
@@ -1112,7 +1168,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     inject = scopeAns.scope.includes('inject');
     target = req && res ? 'both' : req ? 'request' : res ? 'response' : undefined;
   } else {
-    const targetAns = await inquirer.prompt([{
+    const targetAns = await ask([{
       type: 'select',
       name: 'target',
       message: 'Apply to:',
@@ -1130,7 +1186,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   let config: GuardrailRule['config'];
 
   if (type === 'regex') {
-    const ans = await inquirer.prompt([{
+    const ans = await ask([{
       type: 'input',
       name: 'patterns',
       message: 'Patterns (comma-separated regex):',
@@ -1140,7 +1196,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     config = rc;
 
   } else if (type === 'semantic') {
-    const ans = await inquirer.prompt([
+    const ans = await ask([
       { type: 'input', name: 'embeddingModelId', message: 'Embedding model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
       { type: 'input', name: 'examples', message: 'Example texts to block (comma-separated):', validate: (v: string) => v.trim().length > 0 || 'At least one example required' },
       { type: 'input', name: 'threshold', message: 'Similarity threshold (0-1, default 0.82):', default: '0.82' },
@@ -1150,7 +1206,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
       examples: ans.examples.split(',').map((s: string) => s.trim()).filter(Boolean),
       threshold: parseFloat(ans.threshold),
     };
-    const fbSemantic = await inquirer.prompt([{
+    const fbSemantic = await ask([{
       type: 'input',
       name: 'fallbackModelIds',
       message: 'Fallback embedding model IDs (comma-separated, leave empty for none):',
@@ -1161,12 +1217,12 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     config = sc;
 
   } else if (type === 'topic') {
-    const topicAns = await inquirer.prompt([
+    const topicAns = await ask([
       { type: 'input', name: 'allowedTopics', message: 'Allowed topics (describe in natural language):', validate: (v: string) => v.trim().length > 0 || 'Required' },
     ]) as { allowedTopics: string };
     const tc: TopicGuardConfig = { allowedTopics: topicAns.allowedTopics.trim() };
     if (!injectOnly) {
-      const jAns = await inquirer.prompt([
+      const jAns = await ask([
         { type: 'input', name: 'modelId', message: 'Judge model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
         { type: 'input', name: 'threshold', message: 'On-topic score threshold (0-1, default 0.5):', default: '0.5' },
         { type: 'input', name: 'fallbackModelIds', message: 'Fallback judge model IDs (comma-separated, leave empty for none):', default: '' },
@@ -1181,7 +1237,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   } else {
     // moderation — instructions/policy required (inject-only injects it; judged uses it as
     // the classifier prompt). Mirrors the dashboard's mandatory Custom instructions field.
-    const spAns = await inquirer.prompt([{
+    const spAns = await ask([{
       type: 'input',
       name: 'systemPrompt',
       message: 'Moderation policy (plain words; the judge scores how much content violates it):',
@@ -1189,7 +1245,7 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
     }]) as { systemPrompt: string };
     const mc: ModerationGuardConfig = { systemPrompt: spAns.systemPrompt.trim() };
     if (!injectOnly) {
-      const jAns = await inquirer.prompt([
+      const jAns = await ask([
         { type: 'input', name: 'modelId', message: 'Judge model ID:', validate: (v: string) => v.trim().length > 0 || 'Required' },
         { type: 'input', name: 'threshold', message: 'Harm score threshold (0-1, default 0.5):', default: '0.5' },
         { type: 'input', name: 'fallbackModelIds', message: 'Fallback judge model IDs (comma-separated, leave empty for none):', default: '' },
@@ -1394,6 +1450,185 @@ Examples:
   return cmd;
 }
 
+// ─── compactor ───────────────────────────────────────────────────────────────
+
+const COMPACTOR_MODES: readonly CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
+const COMPACTOR_CLASSES: readonly OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
+
+function collect(value: string, previous: string[] = []): string[] {
+  return [...previous, value];
+}
+
+function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
+  if ((COMPACTOR_POLICY_IDS as readonly string[]).includes(raw)) return raw as CompactorPolicyId;
+  return cliFail(`Error: ${flag} must name a compactor policy, one of: ${COMPACTOR_POLICY_IDS.join(', ')}. Got "${raw}".`);
+}
+
+interface CompactorSetOpts {
+  mode?: string; target?: string; classes?: string; summaryModel?: string; contextCheck?: string;
+  enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
+}
+
+/** Merges the `set` options onto the stored compactor (or an empty one) and validates the local part. */
+function applyCompactorOptions(stored: CompactorConfig | undefined, opts: CompactorSetOpts): CompactorConfig {
+  const cfg: CompactorConfig = structuredClone(stored ?? { mode: 'never', policies: [] });
+  if (opts.mode !== undefined) {
+    if (!(COMPACTOR_MODES as readonly string[]).includes(opts.mode)) cliFail(`Error: --mode must be one of: ${COMPACTOR_MODES.join(', ')}.`);
+    cfg.mode = opts.mode as CompactorMode;
+  }
+  if (opts.target !== undefined) {
+    const n = Number(opts.target);
+    if (!Number.isInteger(n) || n < 10 || n > 100) cliFail('Error: --target must be an integer from 10 to 100 (percent of the context window).');
+    cfg.targetPercent = n;
+  }
+  if (opts.classes !== undefined) {
+    const classes = opts.classes.split(',').map(c => c.trim()).filter(Boolean);
+    const bad = classes.find(c => !(COMPACTOR_CLASSES as readonly string[]).includes(c));
+    if (!classes.length || bad) cliFail(`Error: --classes must be a comma-separated list of: ${COMPACTOR_CLASSES.join(', ')}${bad ? `. Got "${bad}"` : ''}.`);
+    cfg.allowedClasses = [...new Set(classes)] as OptimizerClass[];
+  }
+  if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
+  if (opts.contextCheck !== undefined) {
+    if (opts.contextCheck !== 'on' && opts.contextCheck !== 'off') cliFail('Error: --context-check must be on or off.');
+    cfg.contextCheck = opts.contextCheck === 'on';
+  }
+  const setEnabled = (flag: string, raw: string, enabled: boolean) => {
+    const id = pickPolicyId(flag, raw);
+    const step = cfg.policies.find(p => p.id === id);
+    if (step) step.enabled = enabled; else cfg.policies.push({ id, enabled });
+  };
+  for (const id of opts.enable ?? []) setEnabled('--enable', id, true);
+  for (const id of opts.disable ?? []) setEnabled('--disable', id, false);
+  for (const pair of opts.keep ?? []) {
+    const [rawId, rawN, ...rest] = pair.split('=');
+    const n = Number(rawN);
+    if (rawId === undefined || rawN === undefined || rest.length || rawN.trim() === '' || !Number.isInteger(n) || n < 0) {
+      cliFail(`Error: --keep entries must look like <policy>=<n> with n an integer >= 0. Got "${pair}".`);
+    }
+    const id = pickPolicyId('--keep', rawId);
+    const step = cfg.policies.find(p => p.id === id);
+    if (!step) cliFail(`Error: --keep ${id}: the policy is not in the list. Add it first with --enable ${id} (or --disable ${id}).`);
+    step.keep = n;
+  }
+  if (opts.order !== undefined) {
+    const ids = opts.order.split(',').map(s => s.trim()).filter(Boolean).map(id => pickPolicyId('--order', id));
+    if (new Set(ids).size !== ids.length) cliFail('Error: --order lists a policy twice.');
+    const missing = ids.find(id => !cfg.policies.some(p => p.id === id));
+    if (missing) cliFail(`Error: --order ${missing}: the policy is not in the list. Add it first with --enable ${missing} (or --disable ${missing}).`);
+    cfg.policies = [...ids.map(id => cfg.policies.find(p => p.id === id)!), ...cfg.policies.filter(p => !ids.includes(p.id))];
+  }
+  return cfg;
+}
+
+function printCompactor(cfg: CompactorConfig | undefined): void {
+  if (!cfg) {
+    console.log('Compactor not configured (mode never, context check on)');
+    return;
+  }
+  const label = (s: string) => chalk.gray(s.padEnd(15));
+  console.log(`  ${label('Mode:')}${cfg.mode}`);
+  console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
+  console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
+  console.log(`  ${label('Classes:')}${(cfg.allowedClasses ?? ['lossless', 'recoverable']).join(', ')}`);
+  if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
+  console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
+  cfg.policies.forEach((p, i) => {
+    const state = p.enabled ? chalk.green('on ') : chalk.yellow('off');
+    const keep = p.keep !== undefined ? ` keep=${p.keep}` : '';
+    console.log(`    ${i + 1}. ${state} ${p.id} ${chalk.gray(`(${COMPACTOR_CATALOG[p.id].klass})`)}${keep}`);
+  });
+}
+
+/** Router PUT needs the identity fields; mirrors `callConfigBody`. */
+function compactorBody(router: RouterConfig, compactor: CompactorConfig | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, compactor };
+}
+
+function makeCompactorCommand(): Command {
+  const cmd = new Command('compactor').description('Manage context compaction: shrink the request to fit the chosen model before each attempt');
+
+  cmd.command('show <router>')
+    .description('Show the compactor configuration of a router')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor show my-api
+  routerly router compactor show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: router.compactor ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.bold(`\nCompactor — ${router.name}`));
+        printCompactor(router.compactor);
+        console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description('Create or modify the router compactor (only the options you pass change)')
+    .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
+    .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
+    .option('--classes <list>', `Policy classes allowed to run, comma-separated: ${COMPACTOR_CLASSES.join(', ')}`)
+    .option('--summary-model <id>', 'Model used by the llm-summary policy')
+    .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
+    .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
+    .option('--disable <policy>', 'Disable a policy, kept in the list (repeatable)', collect)
+    .option('--order <ids>', 'Run the listed policies first, in this order (comma-separated)')
+    .option('--keep <policy=n>', 'Recent turns/results a policy leaves untouched (repeatable)', collect)
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
+  routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
+  routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+  routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
+`)
+    .action(async (nameOrId: string, opts: CompactorSetOpts) => {
+      try {
+        if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const router = await resolveRouter(nameOrId);
+        const cfg = applyCompactorOptions(router.compactor, opts);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Compactor saved for "${router.name}" (mode ${cfg.mode}).`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description('Remove the compactor configuration of a router')
+    .option('--json', 'Output the result as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify({ compactor: null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Compactor cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -1465,6 +1700,7 @@ Examples:
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
+        console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -1473,23 +1709,25 @@ Examples:
         console.log(chalk.gray(`    Routing model:   `) + (router.routingModelId ?? chalk.gray('(not set)')));
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`    Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
-        const ranking = await resolveRanking(router);
-        const enabledPolicies = ranking.policies.filter(p => p.enabled).map(p => p.type);
-        if (ranking.profileId) console.log(chalk.gray(`    Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        if (router.optimizerProfileId) {
-          console.log(chalk.gray(`    Optimizer profile: `) + profileSummary(router.optimizerProfileId, await findBoundProfile('optimizer', router.optimizerProfileId)));
-        }
-        console.log(chalk.gray(`    Policies:        `) + (enabledPolicies.length ? enabledPolicies.join(', ') : chalk.gray('(none enabled)')) + (ranking.source === 'profile' ? chalk.gray(' (from profile)') : ''));
-        console.log(chalk.gray(`    Ranking:         `) + ranking.algorithm);
+        const eff = effectiveOf(router);
+        printProfileLines(eff, '    ');
+        if (router.securityProfileId !== undefined) console.log(chalk.gray('    Security profile: ') + (router.securityProfileId ?? chalk.gray('none (no profile)')));
+        console.log(chalk.gray(`    Policies${eff.policiesSource === 'profile' ? ' (from the routing profile)' : ' (from the router)'}:`));
+        if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
+        for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
+        console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
 
         // Models
         console.log(chalk.bold('\n  Target Models'));
         if (router.models.length === 0) {
           console.log(chalk.gray('    (none)'));
         } else {
+          const instances = await instancesById();
           for (const m of router.models) {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
-            console.log(`    • ${m.modelId}${prompt}`);
+            const inst = instances.get(m.modelId);
+            const flag = inst && (inst.enabled === false || inst.unavailable) ? chalk.yellow(` [${modelStatus(inst)}]`) : '';
+            console.log(`    • ${m.modelId}${flag}${prompt}`);
           }
         }
 
@@ -1636,7 +1874,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout or trace content capture')
+    .description('Edit router name, timeout, trace content capture or moderation fallback')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -1644,6 +1882,8 @@ Examples:
   routerly router edit my-api --timeout 0
   routerly router edit my-api --trace-content
   routerly router edit my-api --no-trace-content
+  routerly router edit my-api --moderation-fallback
+  routerly router edit my-api --no-moderation-fallback
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -1665,17 +1905,20 @@ Units:    second | minute | hour | day | week | month
     .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds (0 disables it)')
     .option('--trace-content', 'Record prompts and answers in traces (off by default: metadata only)')
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
+    .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
+    .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
       const traceContent = opts.traceContent;
+      const moderationFallback = opts.moderationFallback;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -1712,6 +1955,7 @@ Units:    second | minute | hour | day | week | month
           policies: router.policies,
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
+          ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
@@ -1750,6 +1994,7 @@ Examples:
   // ── subgroups ────────────────────────────────────────────────────────────────
   cmd.addCommand(makeRoutingCommand());
   cmd.addCommand(makeCallConfigCommand());
+  cmd.addCommand(makeCompactorCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makePassthroughCommand());
   cmd.addCommand(makeTokenSubCommand());
@@ -1883,12 +2128,11 @@ Examples:
 `)
     .action(async (nameOrId: string) => {
       try {
-        const { default: inquirer } = await import('inquirer');
         const router = await resolveRouter(nameOrId);
         const pii = (router as RouterConfig & { pii?: PiiConfig }).pii ?? { policies: [] };
         const policies = [...(pii.policies ?? [])];
 
-        const ans = await inquirer.prompt([
+        const ans = await ask([
           { type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] },
           { type: 'input', name: 'entities', message: 'Entity types to detect (comma-separated, e.g. EMAIL,PHONE,SSN — leave empty for none):', default: '' },
           { type: 'input', name: 'customPatterns', message: 'Custom regex patterns (comma-separated — leave empty for none):', default: '' },
@@ -1896,7 +2140,7 @@ Examples:
 
         let outputBufferSize: number | undefined;
         if (ans.target === 'response' || ans.target === 'both') {
-          const bufAns = await inquirer.prompt([{
+          const bufAns = await ask([{
             type: 'input',
             name: 'outputBufferSize',
             message: 'Streaming output buffer size in chars (default 30):',
