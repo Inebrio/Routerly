@@ -149,10 +149,10 @@ function printSavingsRange(savings: SavingsSummary): void {
   const anchor = paid[paid.length - 1]!;
   const cheapest = paid[0]!;
 
-  console.log(chalk.gray('Cost saved:   ') + `$${anchor.costDelta.toFixed(6)}`
+  console.log(chalk.gray('Cost saved:   ') + fmtUsd(anchor.costDelta, 6)
     + chalk.gray(` (vs always ${anchor.modelId})`));
   if (cheapest !== anchor) {
-    console.log(chalk.gray('              ') + `$${cheapest.costDelta.toFixed(6)}`
+    console.log(chalk.gray('              ') + fmtUsd(cheapest.costDelta, 6)
       + chalk.gray(` (vs always ${cheapest.modelId})`));
   }
   console.log(chalk.gray('Tokens saved: ')
@@ -185,9 +185,9 @@ function printSavingsTrend(series: UsageSeries | undefined): void {
       p.bucket,
       String(p.calls),
       fmtUsd(p.cost, 6),
-      p.baselineCost > 0 ? `$${p.baselineCost.toFixed(6)}` : chalk.gray('-'),
+      p.baselineCost > 0 ? fmtUsd(p.baselineCost, 6) : chalk.gray('-'),
       p.baselineCost === 0 ? chalk.gray('-')
-        : saved >= 0 ? chalk.green(`$${saved.toFixed(6)}`) : chalk.red(`-$${Math.abs(saved).toFixed(6)}`),
+        : saved >= 0 ? chalk.green(fmtUsd(saved, 6)) : chalk.red(`-${fmtUsd(Math.abs(saved), 6)}`),
       `${p.inputTokens.toLocaleString()} / ${p.outputTokens.toLocaleString()}`,
       perCall(p.latencyMs),
     ]);
@@ -620,9 +620,9 @@ Examples:
             head: ['Model', 'Would cost', 'Saved', 'Saved %', 'Tokens saved'].map(h => chalk.cyan(h)),
           });
           for (const b of savings.baselines) {
-            const saved = b.costDelta >= 0 ? chalk.green(`$${b.costDelta.toFixed(6)}`) : chalk.red(`-$${Math.abs(b.costDelta).toFixed(6)}`);
+            const saved = b.costDelta >= 0 ? chalk.green(fmtUsd(b.costDelta, 6)) : chalk.red(`-${fmtUsd(Math.abs(b.costDelta), 6)}`);
             table.push([
-              b.modelId, `$${b.cost.toFixed(6)}`, saved, `${b.costDeltaPercent.toFixed(1)}%`,
+              b.modelId, fmtUsd(b.cost, 6), saved, `${b.costDeltaPercent.toFixed(1)}%`,
               b.tokenDelta.toLocaleString(),
             ]);
           }
@@ -641,7 +641,7 @@ Examples:
               optimizerLabel(o.id),
               String(o.calls),
               o.tokensSaved.toLocaleString(),
-              `$${o.costSaved.toFixed(6)}`,
+              fmtUsd(o.costSaved, 6),
               o.rolledBack > 0 ? chalk.yellow(String(o.rolledBack)) : '0',
             ]);
           }
