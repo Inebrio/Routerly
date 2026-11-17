@@ -369,6 +369,15 @@ describe('optimizers preview', () => {
     expect(out).toContain('60');
   });
 
+  it('names profile mode without a profile as none, not custom (ROUT-697)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...previewResult, perStep: [], pipeline: { kind: 'none', label: 'None' } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi']);
+    expect(lines.join('\n')).toContain('none (no profile)');
+    expect(lines.join('\n')).not.toMatch(/Pipeline:\s+custom/);
+  });
+
   it('outputs valid JSON with --json', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(previewResult);
     const lines: string[] = [];

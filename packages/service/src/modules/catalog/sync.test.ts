@@ -256,12 +256,34 @@ describe('syncModelsFromCatalog', () => {
       expect(written().capabilities).toEqual({ vision: true });
     });
 
+    it('does not mark changed when pricingTiers and capabilities already match catalog', async () => {
+      const tiers = [{ metric: 'output', above: 1000000, inputPerMillion: 3, outputPerMillion: 9 }];
+      const caps = { vision: true };
+      const catalogDefaults = { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers, capabilities: caps };
+      const m = makeModel({ cost: { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers } as never, capabilities: caps, catalogDefaults } as never);
+      mockGet.mockResolvedValue(openaiCatalog([{
+        id: 'gpt-4', input: 5, output: 20, capabilities: caps,
+        pricingTiers: [{ metric: 'output', above: 1000000, input: 3, output: 9 }],
+      }]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
+    });
+
     it('imports a legacy functionCalling catalog flag as tools', async () => {
       const m = makeModel();
       mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { functionCalling: true, streaming: true } as any }]));
       mockModels([m]);
       await syncModelsFromCatalog('0.3.0');
       expect(written().capabilities).toEqual({ tools: true, streaming: true });
+    });
+
+    it('imports every capability the catalog declares (tools, streaming, audio) with the current names', async () => {
+      const m = makeModel();
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false } as any }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.6.1');
+      expect(written().capabilities).toEqual({ tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false });
     });
 
     it('maps pricingTiers fields correctly', async () => {

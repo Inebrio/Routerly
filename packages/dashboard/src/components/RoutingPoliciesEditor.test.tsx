@@ -9,7 +9,7 @@ let latest: PolicyItem[] = [];
 function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
   const [policies, setPolicies] = useState(initial);
   latest = policies;
-  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { rankingAlgorithmContext: context })} />;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { kind: context })} />;
 }
 
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });

@@ -15,7 +15,7 @@ interface PreviewResult {
   estimatedTokensBefore: number;
   estimatedTokensAfter: number;
   perStep: { id: string; before: number; after: number; messages?: Message[]; rolledBack?: boolean; skipReason?: string }[];
-  pipeline?: { kind: 'profile' | 'custom'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   messages?: Message[];
 }
 
@@ -365,7 +365,7 @@ it has no context window to size against instead of trimming.
           console.log(JSON.stringify(result, null, 2));
           return;
         }
-        if (result.pipeline) console.log(chalk.gray('Pipeline:      ') + (result.pipeline.kind === 'profile' ? `profile ${result.pipeline.label}` : 'custom'));
+        if (result.pipeline) console.log(chalk.gray('Pipeline:      ') + (result.pipeline.kind === 'profile' ? `profile ${result.pipeline.label}` : result.pipeline.kind === 'none' ? 'none (no profile)' : 'custom'));
         console.log(chalk.gray('Tokens before: ') + result.estimatedTokensBefore);
         console.log(chalk.gray('Tokens after:  ') + result.estimatedTokensAfter);
         console.log(chalk.gray('Saved:         ') + (result.estimatedTokensBefore - result.estimatedTokensAfter));

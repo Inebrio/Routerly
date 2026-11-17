@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Mga fallback model",
+        "embeddingProvider": "Provider ng embedding",
+        "memory": "Memorya",
+        "thinking": "Pag-iisip",
+        "includeReason": "Isama ang dahilan",
+        "windowMinutes": "Window (minuto)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Circuit breaker",
+        "halfLifeMinutes": "Half-life (minuto)",
+        "minSamples": "Pinakamababang sample",
+        "pseudoCounts": "Mga pseudo-count",
+        "yes": "oo",
+        "no": "hindi"
       }
     },
     "securityRules": {
@@ -452,6 +467,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "I-clear",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +491,6 @@
     "tabs": {
       "profile": "Profile",
       "notifications": "Mga Notipikasyon",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Mga Kagustuhan"
     },
     "notifications": {
@@ -584,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nabigong i-load ang MCP surface",
-        "revokeFailed": "Nabigong bawiin ang token"
-      },
-      "revokeConfirm": "Bawiin ang MCP token \"{{name}}\"? Agad na titigil sa paggana ang mga client na gumagamit nito.",
-      "tokens": {
-        "heading": "Mga MCP Token",
-        "newToken": "Bagong Token",
-        "description": "Ang bawat token ay kumikilos bilang ikaw: nagpapakita ito ng eksaktong mga tool na pinapayagan ng iyong role. Ipapakita ang buong halaga nang isang beses lamang, sa pahinang gumawa nito.",
-        "empty": "Walang MCP token pa. Gumawa ng isa upang ikonekta ang MCP client.",
-        "created": "Ginawa",
-        "lastUsed": "Huling ginamit",
-        "expires": "Mawawalan ng bisa",
-        "never": "Kailanman",
-        "revokeTitle": "Bawiin ang token"
-      },
       "tools": {
         "heading": "Mga Tool na Ipinapakita ng Iyong Mga Token",
         "empty": "Walang MCP tool na binibigay ng iyong role. Humingi ng permiso na kailangan mo mula sa administrator.",
@@ -621,88 +625,6 @@
         "stdioInstructionsPre": "Sa stdio, ang CLI ang nagkokonekta at nagpapasa ng iyong token. Direktang pinapatakbo ang service sa halip? Itakda ang",
         "stdioInstructionsAnd": "at",
         "stdioInstructionsPost": "mismo."
-      },
-      "newToken": {
-        "backToMcp": "Bumalik sa MCP",
-        "title": "Bagong MCP Token",
-        "subtitle": "Kikilos ang token bilang ikaw: eksaktong ipapakita ang mga tool na pinapayagan ng iyong role.",
-        "nameLabel": "Pangalan",
-        "namePlaceholder": "laptop",
-        "nameHint": "Kung saan ginagamit ang token na ito, halimbawa \"laptop\" o \"claude-desktop\".",
-        "expiryLabel": "Mawawalan ng bisa sa",
-        "expiryHint": "Opsyonal. Iwanang blangko at hindi mawawalan ng bisa ang token, hanggang sa bawiin mo ito.",
-        "createButton": "Gumawa ng token",
-        "creatingButton": "Ginagawa…",
-        "cancelButton": "Kanselahin",
-        "tokenSection": {
-          "title": "Ang iyong token",
-          "hint": "Kopyahin na ito ngayon. Hindi na ito ipapakita ulit, at ang nawalang token ay mapapalitan lamang.",
-          "copyButton": "Kopyahin",
-          "copiedButton": "Nakopya!",
-          "copyTitle": "Kopyahin ang token",
-          "copiedTitle": "Nakopya!"
-        },
-        "connectSection": {
-          "title": "Ikonekta ang isang client",
-          "hint": "Piliin ang client na iyong ikonekonekta. Ang snippet ay dala na ang token na ito."
-        },
-        "bridgeSection": {
-          "title": "O gamitin ang local bridge",
-          "hint": "Para sa client na sumusuporta lamang sa stdio, ang CLI ang nagkokonekta at nagpapasa ng iyong token."
-        },
-        "doneButton": "Tapos",
-        "errors": {
-          "createFailed": "Nabigong gumawa ng token",
-          "copyFailed": "Nabigo ang kopya, piliin at kopyahin ang token nang manwal."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1290,7 +1212,7 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Paggamit",
+        "usage": "Paggamit",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,8 +1349,11 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
         "traceContent": "Trace content",
-        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita ng sinumang makakabasa ng mga report.",
+        "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
+        "moderationFallback": "Fallback sa moderation",
+        "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
+        "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "I-save ang mga Pagbabago",
@@ -1507,8 +1432,16 @@
         "errors": {
           "matchRequired": "Kailangan ng pattern ang bawat exception.",
           "duplicateMatch": "Duplicate na tugma \"{{match}}\".",
-          "targetMissing": "Ang target ng exception na \"{{match}}\" ay hindi model ng router na ito."
-        }
+          "targetMissing": "Ang target ng exception na \"{{match}}\" ay hindi model ng router na ito.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1567,8 +1500,7 @@
       "errors": {
         "assignFailed": "Nabigong itakda ang optimizer profile",
         "saveFailed": "Error sa pagsave ng mga optimizer",
-        "previewFailed": "Error sa pagpatakbo ng preview",
-        "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa Profiles page."
+        "previewFailed": "Error sa pagpatakbo ng preview"
       }
     },
     "token": {
@@ -1624,9 +1556,10 @@
         "noTargetModels": "Magdagdag muna ng target model sa Routing tab.",
         "noOverride": "walang override",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Walang limitasyon",
         "noLimitsSet": "Walang itinakdang limitasyon — nagmana mula sa parent. Magdagdag ng limitasyon sa ibaba upang i-override.",
         "metric": "Metric",
@@ -1674,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Error sa pagsave ng token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1707,62 +1641,6 @@
         "removeFailed": "Error sa pag-alis ng miyembro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Naka-disable ang auto-refresh",
-      "autoRefreshEvery": "Auto-refresh kada {{interval}}",
-      "lastUpdated": "huling na-update: {{time}}",
-      "refresh": "I-refresh",
-      "refreshNowTitle": "I-refresh ngayon",
-      "refreshNowButton": "↻ Ngayon",
-      "filters": {
-        "period": "Panahon",
-        "model": "Model",
-        "allModels": "Lahat ng Model",
-        "type": "Uri",
-        "all": "Lahat",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Tagumpay",
-        "blocked": "Nahadlangan",
-        "error": "Error",
-        "resetButton": "I-reset ang mga filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kabuuang Gastos",
-        "totalCalls": "Kabuuang Tawag",
-        "completionCalls": "Mga Completion Call",
-        "routerCalls": "Mga Router Call",
-        "errors": "Mga Error"
-      },
-      "requestLogs": "Mga Log ng Request",
-      "emptyNoRequests": "Walang request para sa router na ito sa napiling panahon.",
-      "emptyNoMatches": "Walang record na tumutugma sa aktibong filter.",
-      "columns": {
-        "time": "Oras",
-        "model": "Model",
-        "type": "Uri",
-        "in": "In",
-        "out": "Out",
-        "cost": "Gastos",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Nauna",
-        "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "totalRecords": "({{count}} kabuuang record)"
-      }
-    },
     "security": {
       "title": "Seguridad",
       "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito.",
@@ -1782,8 +1660,7 @@
       "saved": "Na-save!",
       "errors": {
         "assignFailed": "Nabigong itakda ang security profile",
-        "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
-        "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
+        "saveFailed": "Error sa pagsave ng mga setting ng seguridad"
       }
     },
     "test": {
@@ -1874,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routing Profile",
+      "optimizerProfile": "Optimizer Profile",
+      "unresolved": "{{id}} (hindi nahanap, ang mga default na patakaran ang umiiral)",
+      "noPolicies": "Walang patakaran"
     }
   },
   "connections": {
@@ -2631,7 +2514,8 @@
           "latency": "Latency",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Call config"
         }
       },
       "pagination": {
@@ -3171,23 +3055,19 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "Configuration ng call",
+    "hint": "Hayaang itakda ng router ang effort, max output tokens at verbosity para sa bawat request, batay sa tinatayang complexity nito. Naka-off bilang default: kapag naka-off, hindi binabago ang upstream call.",
+    "fromProfileHint": "Ipinapakita ang configuration ng nakatalagang routing profile. I-edit ito sa pahina ng profile.",
+    "enable": "I-enable ang call configuration",
+    "disabled": "Naka-off ang call configuration. Ipinapasa ang mga request kasama ang mga parameter na ipinadala ng client.",
+    "fromProfile": "Mula sa profile",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "unset": "Hindi nakatakda",
+    "clientPolicy": "Palitan ang value ng client para sa",
+    "mediumFromTokens": "Medium mula sa (input tokens)",
+    "highFromTokens": "High mula sa (input tokens)",
+    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa medium threshold ay low complexity; mula sa high threshold ay high ang mga ito. Iwanang walang laman para sa mga default (2000 at 16000).",
+    "hardCapWarning": "Ang max output tokens ay hard cap: pinuputol ang mga sagot na mas mahaba sa cap (finish_reason length / stop_reason max_tokens). Sa Anthropic, nililimitahan din nito ang thinking.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3199,9 +3079,9 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "pinanatili ang value ng client",
+      "unsupported": "hindi suportado ng model",
+      "invalid": "di-wastong value"
     },
     "trace": {
       "title": "CALL CONFIGURATION",
@@ -3210,15 +3090,21 @@
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Input tokens (tantiya)",
+      "tools": "Mga tool",
+      "messages": "Mga mensahe",
+      "thresholds": "Mga threshold",
+      "desired": "Naka-configure",
+      "skipped": "nilaktawan",
+      "none": "walang setting",
+      "yes": "oo",
+      "no": "hindi"
+    },
+    "editProfile": "I-edit ang profile",
+    "clientPolicyHint": "Off: pinananatili ang value na ipinapadala na ng client. On: papalitan ito ng value ng router.",
+    "error": {
+      "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
+      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
     }
   }
 }

@@ -12,7 +12,7 @@
  */
 import type { UsageRecord } from '@routerly/shared'
 import { appendUsageRecords } from '../config/loader.js'
-import { getTrace } from '../trace/store.js'
+import { getPersistableTrace } from '../trace/store.js'
 
 /** Backstop for a trace that never closes (a lane that dies before finalize). */
 const MAX_WAIT_MS = 30_000
@@ -50,7 +50,7 @@ export async function flushTrace(traceId: string): Promise<void> {
     timers.delete(traceId)
   }
   if (!records || records.length === 0) return
-  const trace = getTrace(traceId)
+  const trace = getPersistableTrace(traceId)
   if (trace) for (const record of records) record.trace = [...trace]
   for (const r of records) writing.add(r)
   try {

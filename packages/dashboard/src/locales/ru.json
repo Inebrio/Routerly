@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервные модели",
+        "embeddingProvider": "Поставщик эмбеддингов",
+        "memory": "Память",
+        "thinking": "Рассуждение",
+        "includeReason": "Включать причину",
+        "windowMinutes": "Окно (минуты)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматический выключатель",
+        "halfLifeMinutes": "Период полураспада (минуты)",
+        "minSamples": "Минимум выборок",
+        "pseudoCounts": "Псевдосчётчики",
+        "yes": "да",
+        "no": "нет"
       }
     },
     "securityRules": {
@@ -452,6 +467,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Очистить",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +491,6 @@
     "tabs": {
       "profile": "Профиль",
       "notifications": "Уведомления",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Предпочтения"
     },
     "notifications": {
@@ -584,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Не удалось загрузить поверхность MCP",
-        "revokeFailed": "Не удалось отозвать токен"
-      },
-      "revokeConfirm": "Отозвать токен MCP \"{{name}}\"? Клиенты, использующие его, перестанут работать немедленно.",
-      "tokens": {
-        "heading": "Токены MCP",
-        "newToken": "Новый токен",
-        "description": "Каждый токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль. Полное значение показано один раз на странице, которая его создаёт.",
-        "empty": "Ещё нет токенов MCP. Создайте один, чтобы подключить MCP клиента.",
-        "created": "Создано",
-        "lastUsed": "Последний раз использовано",
-        "expires": "Истекает",
-        "never": "Никогда",
-        "revokeTitle": "Отозвать токен"
-      },
       "tools": {
         "heading": "Инструменты, которые открывают ваши токены",
         "empty": "Ваша роль не предоставляет инструмент MCP. Попросите администратора разрешения, которые вам нужны.",
@@ -621,88 +625,6 @@
         "stdioInstructionsPre": "По stdio, CLI его соединяет и передаёт ваш токен. Запускаете сервис напрямую вместо этого? Установите",
         "stdioInstructionsAnd": "и",
         "stdioInstructionsPost": "сами."
-      },
-      "newToken": {
-        "backToMcp": "Вернуться к MCP",
-        "title": "Новый токен MCP",
-        "subtitle": "Токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль.",
-        "nameLabel": "Имя",
-        "namePlaceholder": "ноутбук",
-        "nameHint": "Где используется этот токен, например \"ноутбук\" или \"claude-desktop\".",
-        "expiryLabel": "Истекает",
-        "expiryHint": "Опционально. Оставьте пустым, и токен никогда не истечёт, пока вы его не отозовёте.",
-        "createButton": "Создать токен",
-        "creatingButton": "Создание…",
-        "cancelButton": "Отмена",
-        "tokenSection": {
-          "title": "Ваш токен",
-          "hint": "Скопируйте его сейчас. Он больше не будет показан, и потерянный токен можно только заменить.",
-          "copyButton": "Копировать",
-          "copiedButton": "Скопировано!",
-          "copyTitle": "Копировать токен",
-          "copiedTitle": "Скопировано!"
-        },
-        "connectSection": {
-          "title": "Подключить клиента",
-          "hint": "Выберите клиента, который вы подключаете. Фрагмент уже содержит этот токен."
-        },
-        "bridgeSection": {
-          "title": "Или используйте локальный мост",
-          "hint": "Для клиента, который говорит только stdio, CLI его соединяет и передаёт ваш токен."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Не удалось создать токен",
-          "copyFailed": "Копирование не удалось, выберите и скопируйте токен вручную."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1290,7 +1212,7 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "logs": "Использование",
+        "usage": "Использование",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,8 +1349,11 @@
         "ttftTimeout": "Тайм-аут TTFT (мс)",
         "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. Не ограничивает общую длительность ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
         "traceContent": "Содержание трассировки",
-        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны всем, кто может читать отчёты.",
+        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны только пользователям с разрешением trace:read.",
         "capturePromptsAndAnswers": "Захватить подсказки и ответы",
+        "moderationFallback": "Резервная модель при модерации",
+        "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
+        "moderationFallbackToggle": "Переключать модель при отказе модерации",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Сохранить изменения",
@@ -1507,8 +1432,16 @@
         "errors": {
           "matchRequired": "Каждому исключению нужен шаблон.",
           "duplicateMatch": "Повторяющееся совпадение \"{{match}}\".",
-          "targetMissing": "Цель исключения \"{{match}}\" не является моделью этого роутера."
-        }
+          "targetMissing": "Цель исключения \"{{match}}\" не является моделью этого роутера.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1567,8 +1500,7 @@
       "errors": {
         "assignFailed": "Не удалось присвоить профиль оптимайзера",
         "saveFailed": "Ошибка сохранения оптимайзеров",
-        "previewFailed": "Ошибка запуска просмотра",
-        "noProfileAvailable": "Нет доступного профиля оптимайзера. Создайте один на странице профилей."
+        "previewFailed": "Ошибка запуска просмотра"
       }
     },
     "token": {
@@ -1624,9 +1556,10 @@
         "noTargetModels": "Сначала добавьте целевые модели на вкладку маршрутизации.",
         "noOverride": "нет переопределения",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Нет лимитов",
         "noLimitsSet": "Лимиты не установлены — наследуются от родителя. Добавьте лимит ниже для переопределения.",
         "metric": "Метрика",
@@ -1674,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Ошибка сохранения токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1707,62 +1641,6 @@
         "removeFailed": "Ошибка удаления члена"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Выкл"
-      },
-      "autoRefreshOff": "Автоматическое обновление отключено",
-      "autoRefreshEvery": "Автоматическое обновление каждый {{interval}}",
-      "lastUpdated": "последний раз обновлено: {{time}}",
-      "refresh": "Обновить",
-      "refreshNowTitle": "Обновить сейчас",
-      "refreshNowButton": "↻ Сейчас",
-      "filters": {
-        "period": "Период",
-        "model": "Модель",
-        "allModels": "Все модели",
-        "type": "Тип",
-        "all": "Все",
-        "completion": "Завершение",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Заблокировано",
-        "error": "Ошибка",
-        "resetButton": "Сбросить фильтры",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общая стоимость",
-        "totalCalls": "Всего вызовов",
-        "completionCalls": "Вызовы завершения",
-        "routerCalls": "Вызовы маршрутизатора",
-        "errors": "Ошибки"
-      },
-      "requestLogs": "Логи запросов",
-      "emptyNoRequests": "Нет запросов для этого маршрутизатора в выбранном периоде.",
-      "emptyNoMatches": "Ни одна запись не соответствует активным фильтрам.",
-      "columns": {
-        "time": "Время",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Выход",
-        "cost": "Стоимость",
-        "latency": "Задержка",
-        "ttft": "TTFT",
-        "tokPerSec": "Тек/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершение",
-      "pagination": {
-        "previous": "← Предыдущая",
-        "next": "Следующая →",
-        "pageOf": "Страница {{page}} из {{totalPages}}",
-        "totalRecords": "({{count}} всего записей)"
-      }
-    },
     "security": {
       "title": "Безопасность",
       "description": "Используйте общий профиль безопасности или определите собственные защиты и политики PII этого маршрутизатора.",
@@ -1782,8 +1660,7 @@
       "saved": "Сохранено!",
       "errors": {
         "assignFailed": "Не удалось присвоить профиль безопасности",
-        "saveFailed": "Ошибка сохранения параметров безопасности",
-        "noProfileAvailable": "Нет доступного профиля безопасности. Создайте один на странице профилей."
+        "saveFailed": "Ошибка сохранения параметров безопасности"
       }
     },
     "test": {
@@ -1874,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профиль маршрутизации",
+      "optimizerProfile": "Профиль оптимайзера",
+      "unresolved": "{{id}} (не найден, действуют политики по умолчанию)",
+      "noPolicies": "Нет политик"
     }
   },
   "connections": {
@@ -2631,7 +2514,8 @@
           "latency": "Задержка",
           "ttft": "TTFT",
           "tokensPerSec": "Тек/с",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфигурация вызова"
         }
       },
       "pagination": {
@@ -3171,54 +3055,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфигурация вызова",
+    "hint": "Позвольте маршрутизатору задавать усилие, максимум выходных токенов и многословность для каждого запроса исходя из его оценённой сложности. По умолчанию выключено: в этом случае вызов к провайдеру не изменяется.",
+    "fromProfileHint": "Показана конфигурация назначенного профиля маршрутизации. Измените её на странице профиля.",
+    "enable": "Включить конфигурацию вызова",
+    "disabled": "Конфигурация вызова выключена. Запросы пересылаются с параметрами, отправленными клиентом.",
+    "fromProfile": "Из профиля",
+    "tierColumn": "Сложность",
+    "unset": "Не задано",
+    "clientPolicy": "Заменять значение клиента для",
+    "mediumFromTokens": "Средняя от (входные токены)",
+    "highFromTokens": "Высокая от (входные токены)",
+    "thresholdsHint": "Оценённое число входных токенов ниже порога средней сложности означает низкую сложность; начиная с порога высокой — высокую. Оставьте пустым для значений по умолчанию (2000 и 16000).",
+    "hardCapWarning": "Максимум выходных токенов — жёсткий лимит: более длинные ответы обрезаются (finish_reason length / stop_reason max_tokens). В Anthropic он также ограничивает thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Низкая",
+      "medium": "Средняя",
+      "high": "Высокая"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Усилие",
+      "maxOutputTokens": "Максимум выходных токенов",
+      "verbosity": "Многословность"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "значение клиента сохранено",
+      "unsupported": "не поддерживается моделью",
+      "invalid": "недопустимое значение"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФИГУРАЦИЯ ВЫЗОВА",
+      "tier": "уровень",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "маршрутизатор",
+        "profile": "профиль"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входные токены (оценка)",
+      "tools": "Инструменты",
+      "messages": "Сообщения",
+      "thresholds": "Пороги",
+      "desired": "Настроено",
+      "skipped": "пропущено",
+      "none": "нет настроек",
+      "yes": "да",
+      "no": "нет"
+    },
+    "editProfile": "Изменить профиль",
+    "clientPolicyHint": "Выкл.: значение, которое клиент уже отправляет, сохраняется. Вкл.: его заменяет значение маршрутизатора.",
+    "error": {
+      "invalid_max_output_tokens": "Максимум выходных токенов должен быть целым числом от {{min}} до {{max}}.",
+      "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой."
     }
   }
 }
