@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Tartalék modellek",
+        "embeddingProvider": "Beágyazási szolgáltató",
+        "memory": "Memória",
+        "thinking": "Gondolkodás",
+        "includeReason": "Indoklás belefoglalása",
+        "windowMinutes": "Ablak (perc)",
+        "bonus": "Bónusz",
+        "circuitBreaker": "Áramkör-megszakító",
+        "halfLifeMinutes": "Felezési idő (perc)",
+        "minSamples": "Minimális mintaszám",
+        "pseudoCounts": "Pszeudo-számlálók",
+        "yes": "igen",
+        "no": "nem"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Útválasztási Profil",
+      "optimizerProfile": "Optimalizáló Profil",
+      "unresolved": "{{id}} (nem található, az alapértelmezett szabályzatok érvényesek)",
+      "noPolicies": "Nincs szabályzat"
     }
   },
   "connections": {

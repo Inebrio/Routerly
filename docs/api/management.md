@@ -1330,6 +1330,17 @@ Membership (`/api/routers/:id/members`) records who administers a router and
 scopes MCP access; it does not hide routers. To keep a router out of someone's
 view, do not grant them `router:read`.
 
+Each router of kind `router` carries a read-only `effectiveRouting` object, computed
+by the service with the same resolvers the routing uses and never stored (so a `PUT`
+cannot set it; the `PUT` response includes it): `routingProfile` and `optimizerProfile`
+(`{ id, label, version, builtin }` or `null`), `policies` (the policies in force, enabled
+and disabled, with their settings), `policiesSource` (`profile` when a bound routing profile
+supplies them, `router` for the router's own or the default), `rankingAlgorithm`, and
+`unresolvedProfileId` / `unresolvedOptimizerProfileId` when the router points at a profile
+that no longer exists (the default policies then apply). It needs only `router:read`, not
+`profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
+have no `effectiveRouting`.
+
 There is no single-router route: read a router from this list. Routers are
 addressed by `id`, never by name or slug.
 

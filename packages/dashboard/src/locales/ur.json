@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "متبادل ماڈلز",
+        "embeddingProvider": "ایمبیڈنگ فراہم کنندہ",
+        "memory": "میموری",
+        "thinking": "سوچ",
+        "includeReason": "وجہ شامل کریں",
+        "windowMinutes": "ونڈو (منٹ)",
+        "bonus": "بونس",
+        "circuitBreaker": "سرکٹ بریکر",
+        "halfLifeMinutes": "نصف عمر (منٹ)",
+        "minSamples": "کم از کم نمونے",
+        "pseudoCounts": "مصنوعی گنتی",
+        "yes": "ہاں",
+        "no": "نہیں"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "روٹنگ پروفائل",
+      "optimizerProfile": "Optimizer پروفائل",
+      "unresolved": "{{id}} (نہیں ملا، طے شدہ پالیسیاں لاگو ہیں)",
+      "noPolicies": "کوئی پالیسی نہیں"
     }
   },
   "connections": {

@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "النماذج الاحتياطية",
+        "embeddingProvider": "مزوّد التضمين",
+        "memory": "الذاكرة",
+        "thinking": "التفكير",
+        "includeReason": "تضمين السبب",
+        "windowMinutes": "النافذة (بالدقائق)",
+        "bonus": "المكافأة",
+        "circuitBreaker": "قاطع الدائرة",
+        "halfLifeMinutes": "نصف العمر (بالدقائق)",
+        "minSamples": "الحد الأدنى من العينات",
+        "pseudoCounts": "العدّ الزائف",
+        "yes": "نعم",
+        "no": "لا"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "ملف التوجيه التعريفي",
+      "optimizerProfile": "ملف المحسّن التعريفي",
+      "unresolved": "{{id}} (غير موجود، تُطبَّق السياسات الافتراضية)",
+      "noPolicies": "لا توجد سياسات"
     }
   },
   "connections": {

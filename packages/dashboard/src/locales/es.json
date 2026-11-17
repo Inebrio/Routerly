@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modelos de respaldo",
+        "embeddingProvider": "Proveedor de incrustaciones",
+        "memory": "Memoria",
+        "thinking": "Razonamiento",
+        "includeReason": "Incluir motivo",
+        "windowMinutes": "Ventana (minutos)",
+        "bonus": "Bonificación",
+        "circuitBreaker": "Disyuntor",
+        "halfLifeMinutes": "Vida media (minutos)",
+        "minSamples": "Muestras mínimas",
+        "pseudoCounts": "Pseudoconteos",
+        "yes": "sí",
+        "no": "no"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Perfil de enrutamiento",
+      "optimizerProfile": "Perfil de optimizador",
+      "unresolved": "{{id}} (no encontrado, se aplican las políticas predeterminadas)",
+      "noPolicies": "Sin políticas"
     }
   },
   "connections": {

@@ -373,3 +373,51 @@ describe('assertWritableProfile', () => {
     expect(() => assertWritableProfile(routingOverlay)).not.toThrow()
   })
 })
+
+describe('describeEffectiveRouting (ROUT-685)', () => {
+  it('bound user profile: names routing and optimizer profile, policy source is the profile', async () => {
+    profilesFixture = [routingOverlay, optimizerOverlay]
+    const { describeEffectiveRouting } = await import('./store.js')
+    const eff = await describeEffectiveRouting(router({ routingProfileId: 'custom-1', optimizerProfileId: 'opt-1', policies: [{ type: 'cheapest', enabled: true }] }))
+    expect(eff.routingProfile).toEqual({ id: 'custom-1', label: 'Custom', version: 2, builtin: false })
+    expect(eff.optimizerProfile).toEqual({ id: 'opt-1', label: 'My optimizers', version: 1, builtin: false })
+    expect(eff.policies).toEqual(routingOverlay.policies)
+    expect(eff.policiesSource).toBe('profile')
+    expect(eff.unresolvedProfileId).toBeUndefined()
+    profilesFixture = []
+  })
+
+  it('built-in profile is reported with builtin true', async () => {
+    const { describeEffectiveRouting } = await import('./store.js')
+    const eff = await describeEffectiveRouting(router({ routingProfileId: 'fast' }))
+    expect(eff.routingProfile).toMatchObject({ id: 'fast', builtin: true })
+    expect(eff.policiesSource).toBe('profile')
+  })
+
+  it('router with its own policies: no profile, source router, own policies kept', async () => {
+    const { describeEffectiveRouting } = await import('./store.js')
+    const eff = await describeEffectiveRouting(router({ policies: [{ type: 'cheapest', enabled: true }], optimizers: { steps: [] } as never }))
+    expect(eff.routingProfile).toBeNull()
+    expect(eff.optimizerProfile).toBeNull()
+    expect(eff.policies).toEqual([{ type: 'cheapest', enabled: true }])
+    expect(eff.policiesSource).toBe('router')
+  })
+
+  it('orphan profile id: default policies shown and the id reported as unresolved', async () => {
+    const { describeEffectiveRouting } = await import('./store.js')
+    const eff = await describeEffectiveRouting(router({ routingProfileId: 'ghost', optimizerProfileId: 'ghost-opt' }))
+    expect(eff.routingProfile).toBeNull()
+    expect(eff.unresolvedProfileId).toBe('ghost')
+    expect(eff.unresolvedOptimizerProfileId).toBe('ghost-opt')
+    expect(eff.policies.length).toBeGreaterThan(0)
+  })
+
+  it('no secret-looking key in any built-in profile description', async () => {
+    const { describeEffectiveRouting } = await import('./store.js')
+    const { BUILTIN_PROFILES } = await import('./presets.js')
+    for (const p of BUILTIN_PROFILES.filter(b => b.kind === 'routing')) {
+      const eff = await describeEffectiveRouting(router({ routingProfileId: p.id }))
+      expect(JSON.stringify(eff)).not.toMatch(/"[^"]*(apikey|token|secret|password)[^"]*"\s*:/i)
+    }
+  })
+})

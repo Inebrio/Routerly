@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервні моделі",
+        "embeddingProvider": "Постачальник вбудовувань",
+        "memory": "Пам’ять",
+        "thinking": "Міркування",
+        "includeReason": "Включати причину",
+        "windowMinutes": "Вікно (хвилини)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматичний вимикач",
+        "halfLifeMinutes": "Період напіврозпаду (хвилини)",
+        "minSamples": "Мінімум вибірок",
+        "pseudoCounts": "Псевдолічильники",
+        "yes": "так",
+        "no": "ні"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профіль маршрутизації",
+      "optimizerProfile": "Профіль оптимізатора",
+      "unresolved": "{{id}} (не знайдено, діють політики за замовчуванням)",
+      "noPolicies": "Немає політик"
     }
   },
   "connections": {

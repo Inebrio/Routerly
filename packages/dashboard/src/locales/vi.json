@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Mô hình dự phòng",
+        "embeddingProvider": "Nhà cung cấp nhúng",
+        "memory": "Bộ nhớ",
+        "thinking": "Suy luận",
+        "includeReason": "Bao gồm lý do",
+        "windowMinutes": "Cửa sổ (phút)",
+        "bonus": "Điểm thưởng",
+        "circuitBreaker": "Bộ ngắt mạch",
+        "halfLifeMinutes": "Chu kỳ bán rã (phút)",
+        "minSamples": "Số mẫu tối thiểu",
+        "pseudoCounts": "Số đếm giả",
+        "yes": "có",
+        "no": "không"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Hồ sơ định tuyến",
+      "optimizerProfile": "Hồ sơ trình tối ưu hóa",
+      "unresolved": "{{id}} (không tìm thấy, áp dụng chính sách mặc định)",
+      "noPolicies": "Không có chính sách"
     }
   },
   "connections": {

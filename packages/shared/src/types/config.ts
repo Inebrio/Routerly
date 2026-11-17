@@ -599,6 +599,31 @@ export interface SecurityProfile extends ProfileBase {
 
 export type Profile = RoutingProfile | OptimizerProfile | SecurityProfile;
 
+/** Reference to the profile a router actually uses: enough to name it, never its content. */
+export interface RouterProfileRef {
+  id: string;
+  label: string;
+  version: number;
+  builtin: boolean;
+}
+
+/**
+ * What the service really applies to a router (ROUT-685): derived at read time from the same
+ * resolvers the routing uses, never stored. Clients show it; they never recompute it.
+ * `policiesSource` is 'profile' when a bound routing profile supplies the policies and 'router'
+ * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
+ * at a routing profile that no longer exists: routing then uses the default policies.
+ */
+export interface RouterEffectiveRouting {
+  routingProfile: RouterProfileRef | null;
+  optimizerProfile: RouterProfileRef | null;
+  policies: RoutingPolicy[];
+  policiesSource: 'profile' | 'router';
+  rankingAlgorithm: RankingAlgorithmId;
+  unresolvedProfileId?: string;
+  unresolvedOptimizerProfileId?: string;
+}
+
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
 
@@ -859,6 +884,8 @@ export interface RouterConfig {
 
   /** Ordered list of routing policies applied to requests */
   policies?: RoutingPolicy[];
+  /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
+  effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   models: RouterModelRef[];
