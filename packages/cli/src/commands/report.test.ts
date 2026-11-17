@@ -851,3 +851,42 @@ describe('report timeline', () => {
     expect(err.join('\n')).toContain('Timeline entry not found');
   });
 });
+
+// ── report trace-content (ROUT-439) ──────────────────────────────────────────
+
+describe('report trace-content', () => {
+  const rec = { trace: [
+    { phase: 'ingress', message: 'content:received', content: { messages: ['hi a@b.c'] } },
+    { phase: 'request.preprocess', message: 'content:preprocessed', content: { messages: ['hi [EMAIL]'] } },
+    { phase: 'upstream.prepare', message: 'content:to-provider', content: { messages: ['hi [EMAIL]'] } },
+  ] };
+
+  it('prints each phase and flags what changed between snapshots', async () => {
+    mockApi.mockResolvedValue(rec);
+    const { out } = await run('trace-content', 'u-1');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/u-1');
+    expect(text).toContain('content:received');
+    expect(text).toContain('(changed since previous step)');
+    expect(text).toContain('(unchanged)');
+  });
+
+  it('says so when no text is available (capture off or no permission)', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
+    const { out } = await run('trace-content', 'u-1');
+    expect(stripAnsi(out.join('\n'))).toContain('No captured text');
+  });
+
+  it('trace-content-delete calls DELETE with the router filter', async () => {
+    mockApi.mockImplementation(async (m: string, url: string) => (url === '/api/routers' ? routersFixture : { removed: 3 }));
+    const { out } = await run('trace-content-delete', '--router', 'my-proj');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/traces/content?routerId=r-id-1');
+    expect(stripAnsi(out.join('\n'))).toContain('3 record(s)');
+  });
+
+  it('surfaces a 403 from the service as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: trace:capture'));
+    const { err } = await run('trace-content-delete');
+    expect(stripAnsi(err.join('\n'))).toContain('trace:capture');
+  });
+});

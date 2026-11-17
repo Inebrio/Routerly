@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
+import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
 
@@ -545,9 +546,9 @@ export function defaultCallSettingSupport(setting: CallSettingId, model: Support
   switch (setting) {
     case 'effort':
       if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name)
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && isReasoningModel(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
     case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && supportsVerbosity(name)
     case 'maxOutputTokens':
       return MAX_TOKENS_PROVIDERS.has(model.provider)
     default:
@@ -576,6 +577,8 @@ export interface RoutingProfile extends ProfileBase {
   callConfig?: CallConfig;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
+  traceContent?: boolean;
 }
 
 export interface OptimizerProfile extends ProfileBase {
@@ -595,6 +598,31 @@ export interface SecurityProfile extends ProfileBase {
 }
 
 export type Profile = RoutingProfile | OptimizerProfile | SecurityProfile;
+
+/** Reference to the profile a router actually uses: enough to name it, never its content. */
+export interface RouterProfileRef {
+  id: string;
+  label: string;
+  version: number;
+  builtin: boolean;
+}
+
+/**
+ * What the service really applies to a router (ROUT-685): derived at read time from the same
+ * resolvers the routing uses, never stored. Clients show it; they never recompute it.
+ * `policiesSource` is 'profile' when a bound routing profile supplies the policies and 'router'
+ * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
+ * at a routing profile that no longer exists: routing then uses the default policies.
+ */
+export interface RouterEffectiveRouting {
+  routingProfile: RouterProfileRef | null;
+  optimizerProfile: RouterProfileRef | null;
+  policies: RoutingPolicy[];
+  policiesSource: 'profile' | 'router';
+  rankingAlgorithm: RankingAlgorithmId;
+  unresolvedProfileId?: string;
+  unresolvedOptimizerProfileId?: string;
+}
 
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
@@ -856,6 +884,8 @@ export interface RouterConfig {
 
   /** Ordered list of routing policies applied to requests */
   policies?: RoutingPolicy[];
+  /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
+  effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   models: RouterModelRef[];
@@ -877,10 +907,17 @@ export interface RouterConfig {
    * `policies` are used. Same contract for the two ids below.
    */
   routingProfileId?: string;
-  /** Active optimizer profile id. Absent means custom: the router's own `optimizers` are used. */
-  optimizerProfileId?: string;
-  /** Active security profile id. Absent means custom: the router's own `guardrails`/`pii` are used. */
-  securityProfileId?: string;
+  /**
+   * Active optimizer profile id. Three states: absent = custom (the router's own
+   * `optimizers` are used), an id = that profile, `null` = profile mode with no
+   * profile (no optimizer step runs; saved custom steps are kept but unused).
+   */
+  optimizerProfileId?: string | null;
+  /**
+   * Active security profile id. Same three states as `optimizerProfileId`:
+   * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
+   */
+  securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
@@ -892,6 +929,11 @@ export interface RouterConfig {
    * a trace carries metadata only (models, scores, tokens, cost, latency).
    */
   traceContent?: boolean;
+  /**
+   * On a moderation refusal returned as an error, try another model of this router on a
+   * different provider (at most two). Off by default: the client gets the original error.
+   */
+  moderationFallback?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
@@ -905,45 +947,28 @@ export function routerUsesModel(router: RouterConfig, modelId: string): boolean 
 }
 
 /**
- * A named MCP token owned by a user. Unlike RouterToken (plaintext on disk,
- * because the proxy must compare it against an incoming Authorization header of
- * unknown router), an MCP token identifies a single user, so it is stored as a
- * SHA-256 hash and the raw value is shown once, at creation.
+ * A personal access token owned by a user: the one credential for automations
+ * and MCP clients. Only the SHA-256 hash is stored; the raw value is shown once,
+ * at creation. `audience` says which surface accepts it (`mcp` = the /mcp
+ * endpoint, `api` = the management API and CLI); the raw value's prefix
+ * (`sk-rt-mcp-` / `sk-rt-api-`) carries the same fact.
  */
-export interface McpToken {
+export interface AccessToken {
   id: string;
-  /** User-chosen label, unique per user. */
+  /** User-chosen label, unique per user. Shown in the audit for every use. */
   name: string;
+  audience: 'mcp' | 'api';
   /** SHA-256 hash of the raw token. */
   tokenHash: string;
   /** First 14 characters of the raw token, for display. */
   tokenSnippet: string;
   createdAt: string; // ISO 8601
-  /** ISO 8601 timestamp of last use on the MCP surface. */
+  /** ISO 8601 timestamp of last use. */
   lastUsedAt?: string;
-  /** ISO 8601 expiry timestamp; absent means never expires. */
+  /** ISO 8601 expiry; mandatory for `api`, absent on an `mcp` token means never expires. */
   expiresAt?: string;
-}
-
-/**
- * Personal management-API token (`sk-rt-api-…`) for automations. Only the
- * SHA-256 hash is stored; the raw value is shown once. Unlike MCP tokens the
- * expiry is mandatory and the token carries a permission scope, intersected at
- * use time with the owner's current role permissions.
- */
-export interface ApiToken {
-  id: string;
-  /** User-chosen label, unique per user. */
-  name: string;
-  tokenHash: string;
-  /** First 14 characters of the raw token, for display. */
-  tokenSnippet: string;
-  createdAt: string; // ISO 8601
-  lastUsedAt?: string;
-  /** ISO 8601 expiry; mandatory. */
-  expiresAt: string;
-  /** Permissions the token may exercise (subset of its creator's at creation). */
-  permissions: Permission[];
+  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds. */
+  permissions?: Permission[];
 }
 
 export interface UserConfig {
@@ -953,10 +978,8 @@ export interface UserConfig {
   passwordHash: string;
   roleId: string;
   routerIds: string[];
-  /** MCP tokens minted by this user. Each grants exactly this user's permissions. */
-  mcpTokens?: McpToken[];
-  /** Management-API tokens minted by this user, scoped to a subset of this user's permissions. */
-  apiTokens?: ApiToken[];
+  /** Personal access tokens minted by this user (MCP and management API). */
+  accessTokens?: AccessToken[];
   /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
   refreshTokenHash?: string;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */
@@ -1006,7 +1029,11 @@ export type Permission =
   | 'optimizers:read'
   | 'optimizers:manage'
   | 'experiments:read'
-  | 'experiments:manage';
+  | 'experiments:manage'
+  /** Enable/disable prompt+response capture per system and delete captured text. */
+  | 'trace:capture'
+  /** See captured prompt/response text. Without it the text is never returned. */
+  | 'trace:read';
 
 // ─── Integration types ────────────────────────────────────────────────────────
 
@@ -1174,6 +1201,8 @@ export interface Settings {
   providerRepos?: ProviderRepo[];
   /** Usage/billing history retention policy. Absent = no policy configured (unbounded). */
   usageRetention?: UsageRetentionConfig;
+  /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
+  traceContentRetentionHours?: number;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */
@@ -1528,6 +1557,12 @@ export interface UsageRecord {
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;
+  /**
+   * Set on an `error` record when the provider refused the request for content policy
+   * (classifier category `content-safety`). A refusal is an outcome of the request, not a
+   * model fault: health scoring and the health report do not count it as an error (ROUT-630).
+   */
+  moderationRefusal?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

@@ -12,7 +12,7 @@
  */
 import type { NotificationInboxItem, Permission } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
-import { accessibleRouters } from '../mcp/tokens.js';
+import { accessibleRouters } from '../tokens/tokens.js';
 
 export interface InboxScope {
   /** Every router id in the config, used to tell "not mine" from "gone". */

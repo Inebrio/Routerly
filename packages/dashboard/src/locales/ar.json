@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "النماذج الاحتياطية",
+        "embeddingProvider": "مزوّد التضمين",
+        "memory": "الذاكرة",
+        "thinking": "التفكير",
+        "includeReason": "تضمين السبب",
+        "windowMinutes": "النافذة (بالدقائق)",
+        "bonus": "المكافأة",
+        "circuitBreaker": "قاطع الدائرة",
+        "halfLifeMinutes": "نصف العمر (بالدقائق)",
+        "minSamples": "الحد الأدنى من العينات",
+        "pseudoCounts": "العدّ الزائف",
+        "yes": "نعم",
+        "no": "لا"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "الملف الشخصي",
       "notifications": "الإشعارات",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "التفضيلات"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "تعذّر تحميل واجهة MCP",
-        "revokeFailed": "تعذّر إبطال الرمز"
-      },
-      "revokeConfirm": "هل تريد إبطال رمز MCP \"{{name}}\"؟ ستتوقف التطبيقات التي تستخدمه عن العمل فورًا.",
-      "tokens": {
-        "heading": "رموز MCP",
-        "newToken": "رمز جديد",
-        "description": "يتصرف كل رمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك. تُعرض القيمة الكاملة مرة واحدة فقط، في الصفحة التي تنشئه.",
-        "empty": "لا توجد رموز MCP بعد. أنشئ واحدًا لربط عميل MCP.",
-        "created": "تاريخ الإنشاء",
-        "lastUsed": "آخر استخدام",
-        "expires": "تاريخ الانتهاء",
-        "never": "أبدًا",
-        "revokeTitle": "إبطال الرمز"
-      },
       "tools": {
         "heading": "الأدوات التي تكشفها رموزك",
         "empty": "لا يمنح دورك أي أداة MCP. اطلب من مسؤول النظام الصلاحيات التي تحتاجها.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "عبر stdio، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا. تشغّل الخدمة مباشرةً بدلًا من ذلك؟ اضبط",
         "stdioInstructionsAnd": "و",
         "stdioInstructionsPost": "بنفسك."
-      },
-      "newToken": {
-        "backToMcp": "العودة إلى MCP",
-        "title": "رمز MCP جديد",
-        "subtitle": "يتصرف الرمز نيابةً عنك: يكشف بالضبط الأدوات التي يسمح بها دورك.",
-        "nameLabel": "الاسم",
-        "namePlaceholder": "الحاسوب المحمول",
-        "nameHint": "أين يُستخدم هذا الرمز، مثل \"الحاسوب المحمول\" أو \"claude-desktop\".",
-        "expiryLabel": "تاريخ الانتهاء",
-        "expiryHint": "اختياري. اتركه فارغًا وسيبقى الرمز صالحًا إلى الأبد، حتى تقوم بإبطاله.",
-        "createButton": "إنشاء رمز",
-        "creatingButton": "جارٍ الإنشاء…",
-        "cancelButton": "إلغاء",
-        "tokenSection": {
-          "title": "رمزك",
-          "hint": "انسخه الآن. لن يُعرض مرة أخرى، ولا يمكن استبدال رمز مفقود إلا بإنشاء رمز جديد.",
-          "copyButton": "نسخ",
-          "copiedButton": "تم النسخ!",
-          "copyTitle": "نسخ الرمز",
-          "copiedTitle": "تم النسخ!"
-        },
-        "connectSection": {
-          "title": "ربط عميل",
-          "hint": "اختر العميل الذي تقوم بإعداده. المقتطف يتضمن هذا الرمز مسبقًا."
-        },
-        "bridgeSection": {
-          "title": "أو استخدم الجسر المحلي",
-          "hint": "لعميل يتحدث stdio فقط، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا."
-        },
-        "doneButton": "تم",
-        "errors": {
-          "createFailed": "تعذّر إنشاء الرمز",
-          "copyFailed": "فشل النسخ، حدد الرمز وانسخه يدويًا."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1212,7 @@
         "security": "الأمان",
         "token": "الرمز",
         "users": "المستخدمون",
-        "logs": "الاستخدام",
+        "usage": "الاستخدام",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "مهلة TTFT (مللي ثانية)",
         "ttftTimeoutHint": "إذا لم يرسل النموذج أول بايت من الاستجابة خلال هذا الوقت، يُلغي Routerly الطلب ويجرّب المرشح التالي. لا يحدّ من إجمالي مدة الاستجابة. اضبطه على 0 للانتظار طالما احتاج المزوّد.",
         "traceContent": "محتوى التتبّع",
-        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام وتكون مرئية لأي شخص يمكنه قراءة التقارير.",
+        "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام ولا يراها إلا من لديه صلاحية trace:read.",
         "capturePromptsAndAnswers": "التقاط المطالبات والإجابات",
+        "moderationFallback": "البديل عند رفض الإشراف",
+        "moderationFallbackHint": "عندما يرفض مزوّد طلبًا لأسباب تتعلق بسياسة المحتوى (بخطأ أو بعلامة رفض في إجابته)، تتم تجربة نموذج آخر من هذا الموجّه لدى مزوّد مختلف (اثنان على الأكثر). متوقف: يتلقى العميل الرفض الأصلي. تُرسَل المطالبة المرفوضة إلى النموذج البديل.",
+        "moderationFallbackToggle": "التبديل إلى نموذج آخر عند رفض الإشراف",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "حفظ التغييرات",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "تعذّر تعيين ملف المحسّن التعريفي",
         "saveFailed": "خطأ في حفظ المحسّنات",
-        "previewFailed": "خطأ في تشغيل المعاينة",
-        "noProfileAvailable": "لا يوجد ملف محسّن تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "previewFailed": "خطأ في تشغيل المعاينة"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "أضف نماذج مستهدفة في تبويب التوجيه أولًا.",
         "noOverride": "بدون تجاوز",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "بلا حدود",
         "noLimitsSet": "لا توجد حدود معيّنة — يرث من الأصل. أضف حدًا أدناه لتجاوزه.",
         "metric": "المقياس",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "خطأ في حفظ الرمز"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1722,62 +1641,6 @@
         "removeFailed": "خطأ في إزالة العضو"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "إيقاف"
-      },
-      "autoRefreshOff": "التحديث التلقائي معطّل",
-      "autoRefreshEvery": "تحديث تلقائي كل {{interval}}",
-      "lastUpdated": "آخر تحديث: {{time}}",
-      "refresh": "تحديث",
-      "refreshNowTitle": "تحديث الآن",
-      "refreshNowButton": "↻ الآن",
-      "filters": {
-        "period": "الفترة",
-        "model": "النموذج",
-        "allModels": "كل النماذج",
-        "type": "النوع",
-        "all": "الكل",
-        "completion": "إكمال",
-        "router": "الموجّه",
-        "status": "الحالة",
-        "success": "نجاح",
-        "blocked": "محظور",
-        "error": "خطأ",
-        "resetButton": "إعادة تعيين المرشحات",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "إجمالي التكلفة",
-        "totalCalls": "إجمالي الطلبات",
-        "completionCalls": "طلبات الإكمال",
-        "routerCalls": "طلبات الموجّه",
-        "errors": "الأخطاء"
-      },
-      "requestLogs": "سجلات الطلبات",
-      "emptyNoRequests": "لا توجد طلبات لهذا الموجّه في الفترة المحددة.",
-      "emptyNoMatches": "لا توجد سجلات مطابقة للمرشحات النشطة.",
-      "columns": {
-        "time": "الوقت",
-        "model": "النموذج",
-        "type": "النوع",
-        "in": "الإدخال",
-        "out": "الإخراج",
-        "cost": "التكلفة",
-        "latency": "زمن الاستجابة",
-        "ttft": "TTFT",
-        "tokPerSec": "رمز/ثانية",
-        "status": "الحالة"
-      },
-      "typeRouter": "موجّه",
-      "typeCompletion": "إكمال",
-      "pagination": {
-        "previous": "→ السابق",
-        "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
-        "totalRecords": "(الإجمالي {{count}} سجل)"
-      }
-    },
     "security": {
       "title": "الأمان",
       "description": "استخدم ملفًا أمنيًا تعريفيًا مشتركًا، أو حدّد الحواجز الأمنية وسياسات PII الخاصة بهذا الموجّه.",
@@ -1797,8 +1660,7 @@
       "saved": "تم الحفظ!",
       "errors": {
         "assignFailed": "تعذّر تعيين الملف الأمني التعريفي",
-        "saveFailed": "خطأ في حفظ إعدادات الأمان",
-        "noProfileAvailable": "لا يوجد ملف أمني تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "saveFailed": "خطأ في حفظ إعدادات الأمان"
       }
     },
     "test": {
@@ -1889,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "ملف التوجيه التعريفي",
+      "optimizerProfile": "ملف المحسّن التعريفي",
+      "unresolved": "{{id}} (غير موجود، تُطبَّق السياسات الافتراضية)",
+      "noPolicies": "لا توجد سياسات"
     }
   },
   "connections": {
@@ -1981,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "إظهار أو إخفاء نماذج {{label}}",
+      "modelCount": "{{count}} نموذج",
+      "modelCount_other": "{{count}} نماذج",
+      "noModels": "لا توجد نماذج على هذا الاتصال بعد.",
+      "price": "${{input}} إدخال / ${{output}} إخراج لكل 1M",
+      "addModel": "إضافة نموذج",
+      "discover": "اكتشاف النماذج",
+      "orphans": "نماذج بدون اتصال ({{count}})"
     }
   },
   "models": {

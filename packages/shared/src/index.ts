@@ -54,8 +54,7 @@ export type {
   SemanticIntentConfig,
   IntentClassification,
   UserConfig,
-  McpToken,
-  ApiToken,
+  AccessToken,
   RoleConfig,
   ModuleRecord,
   Permission,
@@ -147,6 +146,7 @@ export type {
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 
+export * from './types/access-tokens.js';
 export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
 
 export type {
@@ -219,7 +219,7 @@ export type {
   CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
   CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult } from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Update channel vocabulary: 'latest' | 'current' | 'next' | 'stable' | 'develop'
@@ -278,3 +278,5 @@ import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
 export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
+
+export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';

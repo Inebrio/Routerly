@@ -32,6 +32,14 @@ describe('callSettingSupport', () => {
     const custom = { id: 'ollama/x', provider: 'ollama', capabilities: { verbosity: true } } as ModelConfig;
     expect(callSettingSupport('verbosity', custom)).toEqual({ supported: true, source: 'declared' });
   });
+  it('gpt-6 and later get effort/verbosity from the shared family rule (ROUT-670)', () => {
+    for (const id of ['openai/gpt-6-luna', 'openai/gpt-6.1-sol']) {
+      const model = { id, provider: 'openai' } as ModelConfig;
+      expect(callSettingSupport('effort', model).supported).toBe(true);
+      expect(callSettingSupport('verbosity', model).supported).toBe(true);
+    }
+    expect(callSettingSupport('effort', { id: 'openai/gpt-4.1', provider: 'openai' } as ModelConfig).supported).toBe(false);
+  });
   it('maxOutputTokens is per provider, never declared per model', () => {
     expect(callSettingSupport('maxOutputTokens', m())).toEqual({ supported: true, source: 'default' });
   });

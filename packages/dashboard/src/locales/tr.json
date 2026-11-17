@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Yedek modeller",
+        "embeddingProvider": "Gömme sağlayıcısı",
+        "memory": "Bellek",
+        "thinking": "Düşünme",
+        "includeReason": "Gerekçeyi ekle",
+        "windowMinutes": "Pencere (dakika)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Devre kesici",
+        "halfLifeMinutes": "Yarı ömür (dakika)",
+        "minSamples": "Minimum örnek sayısı",
+        "pseudoCounts": "Sahte sayımlar",
+        "yes": "evet",
+        "no": "hayır"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Bildirimler",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Tercihler"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP yüzeyini yüklemek başarısız oldu",
-        "revokeFailed": "Jetonu iptal etmek başarısız oldu"
-      },
-      "revokeConfirm": "MCP jetonu \"{{name}}\" iptal et? Bunu kullanan istemciler hemen çalışmayı durdurur.",
-      "tokens": {
-        "heading": "MCP Jetonları",
-        "newToken": "Yeni Jeton",
-        "description": "Her jeton siz olarak hareket eder: rolünüzün izin verdiği araçları tam olarak ortaya koymaktadır. Tam değer, onu oluşturan sayfada bir kez gösterilir.",
-        "empty": "Henüz MCP jetonu yok. Bir MCP istemcisini bağlamak için bir tane oluşturun.",
-        "created": "Oluşturuldu",
-        "lastUsed": "Son kullanım",
-        "expires": "Süresi doluyor",
-        "never": "Asla",
-        "revokeTitle": "Jetonu iptal et"
-      },
       "tools": {
         "heading": "Jetonlarınızın Ortaya Koyduğu Araçlar",
         "empty": "Rolünüz MCP aracı vermez. Gereksinim duyduğunuz izinler için bir yöneticiye sorun.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "Stdio üzerinden, CLI onu köprüler ve jetonunuzu geçirir. Bunun yerine hizmeti doğrudan çalıştırıyor musunuz? Ayarla",
         "stdioInstructionsAnd": "ve",
         "stdioInstructionsPost": "kendiniz."
-      },
-      "newToken": {
-        "backToMcp": "MCP'ye geri dön",
-        "title": "Yeni MCP Jetonu",
-        "subtitle": "Jeton siz olarak hareket eder: rolünüzün izin verdiği araçları tam olarak ortaya koymaktadır.",
-        "nameLabel": "Ad",
-        "namePlaceholder": "dizüstü",
-        "nameHint": "Bu jetonun kullanıldığı yer, örneğin \"dizüstü\" veya \"claude-desktop\".",
-        "expiryLabel": "Süresi doluyor",
-        "expiryHint": "İsteğe bağlı. Boş bırakın ve jeton asla dolmaz, siz iptal edene kadar.",
-        "createButton": "Jeton oluştur",
-        "creatingButton": "Oluşturuluyor…",
-        "cancelButton": "İptal",
-        "tokenSection": {
-          "title": "Sizin jetonunuz",
-          "hint": "Şimdi kopyalayın. Bir daha gösterilmeyecek ve kayıp bir jeton yalnızca değiştirilebilir.",
-          "copyButton": "Kopyala",
-          "copiedButton": "Kopyalandı!",
-          "copyTitle": "Jetonu kopyala",
-          "copiedTitle": "Kopyalandı!"
-        },
-        "connectSection": {
-          "title": "İstemciyi bağla",
-          "hint": "Yüklemekte olduğunuz istemciyi seçin. Snippet zaten bu jetonu taşır."
-        },
-        "bridgeSection": {
-          "title": "Veya yerel köprüyü kullan",
-          "hint": "Yalnızca stdio konuşan bir istemci için, CLI onu köprüler ve jetonunuzu geçirir."
-        },
-        "doneButton": "Bitti",
-        "errors": {
-          "createFailed": "Jeton oluşturmak başarısız oldu",
-          "copyFailed": "Kopyalamak başarısız oldu, jetonu manuel olarak seçin ve kopyalayın."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1212,7 @@
         "security": "Güvenlik",
         "token": "Jeton",
         "users": "Kullanıcılar",
-        "logs": "Kullanım",
+        "usage": "Kullanım",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Toplam yanıt süresini sınırlamaz. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
         "traceContent": "Içeriği izle",
-        "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydı ile depolanır ve raporları okuyabilen herkes tarafından görülebilir.",
+        "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydıyla birlikte depolanır ve yalnızca trace:read iznine sahip kullanıcılar tarafından görülebilir.",
         "capturePromptsAndAnswers": "İstemi ve cevapları yakala",
+        "moderationFallback": "Moderasyonda yedek model",
+        "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
+        "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Değişiklikleri Kaydet",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "İyileştirici profilini atama başarısız oldu",
         "saveFailed": "İyileştiricileri kaydetme hatası",
-        "previewFailed": "Önizlemeyi çalıştırma hatası",
-        "noProfileAvailable": "Hiçbir iyileştirici profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
+        "previewFailed": "Önizlemeyi çalıştırma hatası"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "Önce Yönlendirme sekmesine hedef modelleri ekleyin.",
         "noOverride": "geçersiz kılma yok",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Sınırları Yok",
         "noLimitsSet": "Limitler ayarlanmadı - ebeveynden devralınıyor. Geçersiz kılmak için aşağıya bir limit ekleyin.",
         "metric": "Metrik",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Jetonu kaydetme hatası"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1722,62 +1641,6 @@
         "removeFailed": "Üyeyi kaldırma hatası"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Kapalı"
-      },
-      "autoRefreshOff": "Otomatik yenileme devre dışı",
-      "autoRefreshEvery": "Otomatik yenileme her {{interval}}",
-      "lastUpdated": "son güncelleme: {{time}}",
-      "refresh": "Yenile",
-      "refreshNowTitle": "Şimdi yenile",
-      "refreshNowButton": "↻ Şimdi",
-      "filters": {
-        "period": "Dönem",
-        "model": "Model",
-        "allModels": "Tüm Modeller",
-        "type": "Tip",
-        "all": "Tümü",
-        "completion": "Tamamlama",
-        "router": "Yönlendirici",
-        "status": "Durum",
-        "success": "Başarı",
-        "blocked": "Engellendi",
-        "error": "Hata",
-        "resetButton": "Filtreleri Sıfırla",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Toplam Maliyet",
-        "totalCalls": "Toplam Çağrılar",
-        "completionCalls": "Tamamlama Çağrıları",
-        "routerCalls": "Yönlendirici Çağrıları",
-        "errors": "Hatalar"
-      },
-      "requestLogs": "İstek Günlükleri",
-      "emptyNoRequests": "Seçilen dönem için bu yönlendirici için istekler yok.",
-      "emptyNoMatches": "Etkin filtreleri eşleşen kayıtlar yok.",
-      "columns": {
-        "time": "Zaman",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Giriş",
-        "out": "Çıkış",
-        "cost": "Maliyet",
-        "latency": "Gecikme",
-        "ttft": "TTFT",
-        "tokPerSec": "Jeton/sn",
-        "status": "Durum"
-      },
-      "typeRouter": "yönlendirici",
-      "typeCompletion": "tamamlama",
-      "pagination": {
-        "previous": "← Önceki",
-        "next": "Sonraki →",
-        "pageOf": "Sayfa {{page}} / {{totalPages}}",
-        "totalRecords": "({{count}} toplam kayıtlar)"
-      }
-    },
     "security": {
       "title": "Güvenlik",
       "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın.",
@@ -1797,8 +1660,7 @@
       "saved": "Kaydedildi!",
       "errors": {
         "assignFailed": "Güvenlik profilini atama başarısız oldu",
-        "saveFailed": "Güvenlik ayarlarını kaydetme hatası",
-        "noProfileAvailable": "Hiçbir güvenlik profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
+        "saveFailed": "Güvenlik ayarlarını kaydetme hatası"
       }
     },
     "test": {
@@ -1889,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Yönlendirme Profili",
+      "optimizerProfile": "İyileştirici Profili",
+      "unresolved": "{{id}} (bulunamadı, varsayılan ilkeler geçerli)",
+      "noPolicies": "İlke yok"
     }
   },
   "connections": {
@@ -1981,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modellerini göster veya gizle",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Bu bağlantıda henüz model yok.",
+      "price": "1M başına ${{input}} giriş / ${{output}} çıkış",
+      "addModel": "Model ekle",
+      "discover": "Modelleri keşfet",
+      "orphans": "Bağlantısı olmayan modeller ({{count}})"
     }
   },
   "models": {

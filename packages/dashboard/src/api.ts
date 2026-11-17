@@ -477,6 +477,7 @@ export const updateRouter = (id: string, data: {
   compactor?: CompactorConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
+  moderationFallback?: boolean;
   callConfig?: CallConfig;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
@@ -520,6 +521,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -692,6 +694,12 @@ export const getUsageRecord = (id: string) =>
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[] }>(`/traces/${id}`);
 
+/** Deletes captured prompt/response text from stored traces (needs trace:capture). */
+export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
+  const q = new URLSearchParams(filter as Record<string, string>).toString();
+  return request<{ removed: number }>(`/traces/content${q ? `?${q}` : ''}`, { method: 'DELETE' });
+};
+
 export interface TraceStreamEvent {
   traceId: string;
   routerId?: string;
@@ -832,6 +840,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Instance-wide default dashboard language for users who haven't picked their own yet. Absent means English. */
   defaultLanguage?: string;
+  /** Hours captured prompt/response text is kept in traces. Absent means 24. */
+  traceContentRetentionHours?: number;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1125,6 +1135,9 @@ export interface Connection {
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
+/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
+export const getConnectionModels = (id: string) =>
+  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
@@ -1138,9 +1151,9 @@ export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-// ── Personal MCP surface (tools + tokens of the signed-in user) ──────────────
+// ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { McpToken } from '@routerly/shared';
+import type { AccessToken } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
@@ -1151,30 +1164,16 @@ export interface McpToolRow {
   permission: Permission;
 }
 
-/** A stored MCP token as the API returns it: everything but the hash. */
-export type McpTokenRow = Omit<McpToken, 'tokenHash'>;
+/** A stored token as the API returns it: everything but the hash. */
+export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
 export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
-export const getMyMcpTokens = () => request<McpTokenRow[]>('/me/mcp-tokens');
+export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
-export const createMyMcpToken = (body: { name: string; expiresAt?: string }) =>
-  request<McpTokenRow & { token: string }>('/me/mcp-tokens', { method: 'POST', body: JSON.stringify(body) });
-export const deleteMyMcpToken = (id: string) =>
-  request<void>(`/me/mcp-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
-
-// ── Management API tokens (long-lived, scoped, for automations) ──────────────
-
-import type { ApiToken } from '@routerly/shared';
-
-/** A stored API token as the API returns it: everything but the hash. */
-export type ApiTokenRow = Omit<ApiToken, 'tokenHash'>;
-
-export const getMyApiTokens = () => request<ApiTokenRow[]>('/me/api-tokens');
-/** The raw `token` is returned once, here, and never again. */
-export const createMyApiToken = (body: { name: string; expiresAt: string; permissions: string[] }) =>
-  request<ApiTokenRow & { token: string }>('/me/api-tokens', { method: 'POST', body: JSON.stringify(body) });
-export const deleteMyApiToken = (id: string) =>
-  request<void>(`/me/api-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>
+  request<AccessTokenRow & { token: string }>('/me/access-tokens', { method: 'POST', body: JSON.stringify(body) });
+export const deleteMyAccessToken = (id: string) =>
+  request<void>(`/me/access-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export interface Instance {
   id: string;
@@ -1222,7 +1221,7 @@ export type CreateProfileBody =
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig' | 'traceContent'> &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;
@@ -1236,10 +1235,14 @@ export const cloneProfile = (baseId: string, label: string) =>
 export const updateProfile = (id: string, data: UpdateProfileBody) =>
   request<Profile>(`/profiles/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteProfile = (id: string) => request<void>(`/profiles/${encodeURIComponent(id)}`, { method: 'DELETE' });
-/** Assigns or clears (null) one or more kinds at once. Omitted kinds are left as they are. */
+/**
+ * Binds one or more kinds at once. Omitted kinds are left as they are. A string
+ * assigns that profile, `{ mode: 'custom' }` goes back to the router's own
+ * settings, `null` is profile mode with no profile (optimizer and security only).
+ */
 export const assignRouterProfiles = (
   routerId: string,
-  body: Partial<Record<ProfileKind, string | null>>,
+  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>>,
 ) => request<Router>(`/routers/${encodeURIComponent(routerId)}/profiles`, { method: 'PUT', body: JSON.stringify(body) });
 
 // ── Experiments (T73) ─────────────────────────────────────────────────────────
@@ -1324,7 +1327,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }
@@ -1337,6 +1340,17 @@ export const previewOptimizers = (body: {
   /** Omit to run the router's own pipeline (assigned profile, else saved custom steps). */
   steps?: OptimizerStep[];
 }) => request<OptimizerPreviewResult>('/optimizers/preview', { method: 'POST', body: JSON.stringify(body) });
+
+/** Guardrails and PII policies a request on the router would run, as the service resolves them. */
+export interface SecurityPreviewResult {
+  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  guardrails: GuardrailConfig;
+  pii: PiiConfig;
+}
+
+/** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */
+export const previewSecurity = (body: { routerId: string; security?: string | null | { mode: 'custom' } }) =>
+  request<SecurityPreviewResult>('/security/preview', { method: 'POST', body: JSON.stringify(body) });
 
 /** One installable LLMLingua-2 checkpoint, as the service host reports it. */
 export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
@@ -1352,9 +1366,13 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
+  /** The package is present on the service host. */
   runtimeInstalled: boolean;
-  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
-  runtimeError?: string;
+  /** Present AND loadable here; false with runtimeInstalled true means a native library fails to load (e.g. glibc-only on Alpine). */
+  runtimeUsable: boolean;
+  runtimeReason?: 'not_installed' | 'load_failed';
+  /** Raw technical error, diagnosis only. */
+  runtimeDetail?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 
