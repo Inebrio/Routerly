@@ -60,6 +60,7 @@ vi.mock('../optimizers/llmlingua2/model.js', () => ({
   ]),
   isRuntimeInstalled: vi.fn(() => true),
   runtimeProblem: vi.fn(() => null),
+  describeRuntimeFailure: vi.fn((f: { reason: string; detail: string }) => `${f.reason}: ${f.detail}`),
   startDownload: vi.fn(() => ({ ok: true })),
 }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
@@ -15110,7 +15111,7 @@ describe('Optimizers API', () => {
 
   it('refuses a download when the optional runtime is missing (409)', async () => {
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(false)
-    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue('onnxruntime-node cannot be loaded on this host (ERR_DLOPEN_FAILED)')
+    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue({ reason: 'load_failed', detail: 'ERR_DLOPEN_FAILED: ld-linux' })
     authAs(adminUser)
     const app = await buildApp()
     const res = await app.inject({
@@ -15121,8 +15122,8 @@ describe('Optimizers API', () => {
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(true)
     vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue(null)
     expect(res.statusCode).toBe(409)
-    expect(res.json().error).toContain('ERR_DLOPEN_FAILED')
-    expect(info.json()).toMatchObject({ runtimeInstalled: false, runtimeError: expect.stringContaining('ERR_DLOPEN_FAILED') })
+    expect(res.json()).toMatchObject({ error: 'optimizer_runtime_unavailable', message: expect.stringContaining('ERR_DLOPEN_FAILED') })
+    expect(info.json()).toMatchObject({ runtimeInstalled: true, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: ld-linux' })
   })
 
   it('refuses a download request without optimizers:manage (403)', async () => {

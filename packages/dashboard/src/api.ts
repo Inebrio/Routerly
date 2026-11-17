@@ -1366,9 +1366,13 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
+  /** The package is present on the service host. */
   runtimeInstalled: boolean;
-  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
-  runtimeError?: string;
+  /** Present AND loadable here; false with runtimeInstalled true means a native library fails to load (e.g. glibc-only on Alpine). */
+  runtimeUsable: boolean;
+  runtimeReason?: 'not_installed' | 'load_failed';
+  /** Raw technical error, diagnosis only. */
+  runtimeDetail?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 

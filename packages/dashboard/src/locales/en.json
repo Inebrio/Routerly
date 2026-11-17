@@ -167,7 +167,11 @@
     "optimizerSteps": {
       "downloaded": "Downloaded",
       "thisStepRunsOn": "This step runs on",
-      "defaultCheckpoint": "Default checkpoint"
+      "defaultCheckpoint": "Default checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routing Policies",

@@ -28,7 +28,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Service, API, CLI, data
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
 - Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
-- API errors — mixed shapes — the contract in `ARCHITECTURE.md`. `PUT /api/routers/:id/tokens/:tokenId` now uses it (`validationFailedBody` in `modules/api/schemas.ts`, ROUT-624); `POST /api/routers/:id/tokens` still returns zod `flatten()`.
+- API errors — mixed shapes — the contract in `ARCHITECTURE.md`. `PUT /api/routers/:id/tokens/:tokenId` now uses it (`validationFailedBody` in `modules/api/schemas.ts`, ROUT-624); `POST /api/routers/:id/tokens` still returns zod `flatten()`. Optimizers routes other than `POST /api/optimizers/llmlingua2/model` (ROUT-715) still answer `{ error: <phrase> }`.
+- Optional native dependencies — import catch-alls that rename the cause as "not installed" (ROUT-715 fixed llmlingua-2 only): audit other `catch` around dynamic imports and keep the real cause. llmlingua-2 real compression on the Alpine image: ROUT-727.
+- i18n — `common.optimizerSteps.runtime.*` exists only in en and it (others fall back to English).
 - Migrations — no backup before modifying (done for the profile/router migration, ROUT-681: `<file>.pre-migrate.bak`; other migrations still open).
 - Profiles list summary — policy/step counts are plain English (no i18n plurals); only the selector is translated. Status: open.
 - i18n — some languages miss keys; constants in `shared` untranslated.
