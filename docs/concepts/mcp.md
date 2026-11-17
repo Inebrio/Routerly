@@ -37,8 +37,8 @@ you, and it can do exactly what your role lets you do, no more.
 | **Revocation** | Immediate: revoking a token stops every client using it on the next call. |
 
 Create and revoke tokens from the dashboard's
-[Profile: MCP tab](../dashboard/profile.md#mcp-tab) or with
-[`routerly mcp token`](../cli/commands.md#routerly-mcp-token).
+[Profile: Access tokens tab](../dashboard/profile.md#tokens-tab) or with
+[`routerly token`](../cli/commands.md#routerly-token).
 
 :::note Upgrading from an earlier version
 Before 0.4.0, `/mcp` was authenticated by a **router token** carrying the
@@ -148,7 +148,7 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 ## Related
 
 - [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
-- [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab): create, list, and revoke your tokens
+- [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
 - [Service: MCP Server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
 - [API: Management: Personal MCP Surface](../api/management.md#personal-mcp-surface): `/api/me/mcp-tools` and `/api/me/mcp-tokens`
