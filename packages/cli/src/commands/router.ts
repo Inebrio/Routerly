@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
@@ -374,6 +374,10 @@ Examples:
     .option('--config <json>', 'Policy-specific configuration as JSON')
     .action(async (nameOrId: string, type: string, opts: { config?: string }) => {
       try {
+        if (!(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+          console.error(chalk.red(`Unknown policy type "${type}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}`));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);

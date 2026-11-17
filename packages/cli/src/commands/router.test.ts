@@ -1631,6 +1631,15 @@ describe('routing policy enable', () => {
     expect(lines.join('\n')).toContain('enabled');
   });
 
+  it('rejects an unknown policy type before calling the API (ROUT-553)', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'nonexistent']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('enables existing disabled policy', async () => {
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: false }] };
     mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);

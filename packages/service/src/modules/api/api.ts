@@ -19,7 +19,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
@@ -97,6 +97,19 @@ async function unknownModelWarnings(models: { modelId: string }[]): Promise<stri
     ...ids.filter(id => decision.has(id)).map(id => `Model "${id}" is a decision model and cannot serve chat requests`),
   ];
   return warnings.length ? warnings : undefined;
+}
+
+/** ROUT-553: a policy with an unknown `type` is a 400. */
+function unknownPolicyTypeError(policies: { type: string }[] | undefined): string | undefined {
+  const bad = (policies ?? []).filter(p => !(ROUTING_POLICY_TYPES as readonly string[]).includes(p.type)).map(p => p.type);
+  return bad.length ? `Unknown routing policy type: ${bad.join(', ')} (valid: ${ROUTING_POLICY_TYPES.join(', ')})` : undefined;
+}
+
+/** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
+async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {
+  const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
+  const bad = [...new Set(models.map(m => m.modelId))].filter(id => id !== PASSTHROUGH_MODEL_ID && !known.has(id) && !alreadyStored.includes(id));
+  return bad.length ? `Unknown model id: ${bad.join(', ')}` : undefined;
 }
 
 /** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
@@ -1619,6 +1632,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const userId = req.dashUser!.id;
+    {
+      const err = unknownPolicyTypeError(req.body.policies) ?? await unknownModelError(req.body.models ?? []);
+      if (err) return reply.status(400).send({ error: err });
+    }
 
     // Normalize `models` for the resolved kind before it's used for both storage
     // and validation below. Passthrough: auto-insert the pass-through entry when
@@ -1791,12 +1808,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Unknown routing model ids are checked outside the lock (async registry read): only ids
     // the stored router does not already hold count, so a concurrent write cannot change the verdict.
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+    const policyErr = unknownPolicyTypeError(req.body.policies);
+    if (policyErr) return reply.status(400).send({ error: policyErr });
     if (stored) {
       const routingModelsError = await validateRoutingModels(
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
       if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      if (req.body.models !== undefined) {
+        const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
+        if (err) return reply.status(400).send({ error: err });
+      }
     }
 
     // Everything that reads or validates against the stored router list — the
@@ -2982,7 +3005,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const usageRetentionSchema = z.object({
         maxAgeDays: z.number().int({ message: 'usageRetention.maxAgeDays must be a positive integer' }).positive({ message: 'usageRetention.maxAgeDays must be a positive integer' }).optional(),
         maxSizeMb: z.number().int({ message: 'usageRetention.maxSizeMb must be a positive integer' }).positive({ message: 'usageRetention.maxSizeMb must be a positive integer' }).optional(),
-      });
+      }).strict();
       const parsed = usageRetentionSchema.safeParse(usageRetentionPatch);
       if (!parsed.success) {
         return reply.status(400).send({ error: parsed.error.issues[0]!.message });
@@ -3754,7 +3777,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (filtered.length === integrations.length) {
       return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
     }
-    await writeConfig('settings', { ...settings, integrations: filtered } as Settings);
+    // ROUT-553: removing the last Prometheus integration turns /metrics off (the legacy flat flag would otherwise keep it open).
+    const isProm = (list: unknown[]) => list.some(i => (i as { type: string }).type === 'prometheus');
+    const metricsOff = isProm(integrations) && !isProm(filtered) ? { metricsEnabled: false } : {};
+    await writeConfig('settings', { ...settings, ...metricsOff, integrations: filtered } as Settings);
     resetTraceExportCache();
     return reply.status(204).send();
   });

@@ -78,6 +78,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 423) {
     const detail = await res.clone().json().catch(() => null);
     window.dispatchEvent(new CustomEvent('lr-permission-blocked', { detail }));
+    // ROUT-553: if this ends in a bounce to the login page, say why instead of failing silently.
+    try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
   if (res.status === 401 && path !== '/auth/login') {
