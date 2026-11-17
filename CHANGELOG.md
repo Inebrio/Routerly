@@ -50,6 +50,7 @@ the change itself — never reconstructed after the fact. See
 - **Quick proof check script.** `scripts/first-result.mjs` runs the README «Quick proof» commands: `--check-help` (every CLI command exists), `--check-ui` (the dashboard path named in the README exists), `--time <file>` (per-step timings of the whole path, including the call and the router token). It fails when the section or its commands are missing. README now names the dashboard section «Trace Log» (ROUT-733).
 
 ### Fixed
+- Anthropic lane (`/v1/messages`): the `context`, `capability`, `semantic-intent` and `llm` routing policies now read the raw Anthropic body through one shared reader (`routing/request-content.ts`): the context estimate counts `system`, `tools`, `tool_use` and `tool_result`, `image` blocks exclude models without vision, intent and llm routing use the real user text and the `system` field (ROUT-672).
 
 - **Catalog: unpinning a field the catalog no longer carries removes it.** Resetting a pinned price, cache price, pricing tiers, context window or capabilities to the catalog now removes the value when the catalog entry has none (context window back to 0 = unknown), the same rule as the catalog sync, instead of keeping the old value (ROUT-645).
 
