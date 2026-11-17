@@ -899,7 +899,7 @@ export function UsagePage() {
                             </td>
                             <td style={numTd}>{r.inputTokens ?? 0}</td>
                             <td style={numTd}>{r.outputTokens ?? 0}</td>
-                            <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{r.cost == null ? 'Unknown' : fmtCallCost(r.cost)}</td>
+                            <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{r.cost == null ? '—' : fmtCallCost(r.cost)}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs != null ? `${r.latencyMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>
