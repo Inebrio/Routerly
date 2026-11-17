@@ -1511,6 +1511,17 @@ describe('ModelsPage — catalog status', () => {
     await waitFor(() => expect(badge.getAttribute('title')).toBe('Used by: Prod'));
   });
 
+  it('shows an orphan model with an Orphan badge and a remove button only (ROUT-675)', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'ghost', enabled: false, orphan: true })]);
+    renderPage();
+    await screen.findAllByText('Orphan');
+    const badge = within(document.querySelector('tbody')!).getByText('Orphan');
+    expect(badge.getAttribute('title')).toMatch(/no longer exists/);
+    const row = document.querySelector('tbody tr')!;
+    expect(within(row as HTMLElement).queryByTitle('Edit')).toBeNull();
+    expect(within(row as HTMLElement).getByTitle('Remove')).toBeTruthy();
+  });
+
   it('operator selects rows, uses the bulk bar and Enable all new', async () => {
     mockGetModels.mockResolvedValue(fleet());
     mockSetModelsEnabled.mockResolvedValue({ models: [makeModel({ id: 'off', enabled: true })] });

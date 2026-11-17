@@ -2272,6 +2272,8 @@
           "removed": "rimosso",
           "deprecated": "deprecato"
         },
+        "orphan": "Orfano",
+        "orphanHint": "La connessione di questo modello non esiste più. Non può instradare: rimuovilo.",
         "usedBy": "Usato da: {{routers}}"
       },
       "state": {

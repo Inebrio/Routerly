@@ -3,7 +3,8 @@ import type { ModelInstance, RouterConfig } from '@routerly/shared';
 import { api } from '../api.js';
 
 /** Availability state of a model as shown by the CLI (same rule as the MCP `status` field). */
-export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: 'removed' | 'deprecated' }): string {
+export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: 'removed' | 'deprecated'; orphan?: boolean }): string {
+  if (m.orphan) return 'orphan (connection missing)';
   if (m.unavailable) return `unavailable (${m.unavailable})`;
   if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
   return 'enabled';

@@ -2274,6 +2274,8 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
+        "orphan": "Orphan",
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}"
       },
       "state": {

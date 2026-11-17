@@ -14,14 +14,15 @@ type SortKey = 'id' | 'provider' | 'endpoint' | 'input' | 'output' | 'cache' | '
 type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
-type ModelStatus = 'enabled' | 'disabled' | 'new' | 'unavailable';
-const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable'];
+type ModelStatus = 'enabled' | 'disabled' | 'new' | 'unavailable' | 'orphan';
+const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'];
 const STATUS_BADGE: Record<ModelStatus, string> = {
-  enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error',
+  enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error', orphan: 'badge-error',
 };
 
 // Display status (contract C2): unavailable > new > disabled > enabled.
 function modelStatus(m: Model): ModelStatus {
+  if (m.orphan) return 'orphan';
   if (m.unavailable) return 'unavailable';
   if (m.isNew && m.enabled === false) return 'new';
   return m.enabled === false ? 'disabled' : 'enabled';
@@ -33,7 +34,8 @@ function matchesStatus(m: Model, f: ModelStatus): boolean {
   switch (f) {
     case 'new': return m.isNew === true;
     case 'unavailable': return !!m.unavailable;
-    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable;
+    case 'orphan': return m.orphan === true;
+    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable && !m.orphan;
     case 'enabled': return isModelRoutable(m);
   }
 }
@@ -666,7 +668,7 @@ export function ModelsPage() {
                                 const st = modelStatus(m);
                                 const reason = st === 'unavailable' && m.unavailable ? ` (${t(`models.page.status.reason.${m.unavailable}`)})` : '';
                                 return (
-                                  <span className={`badge ${STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedByTitle(m) : undefined}>
+                                  <span className={`badge ${STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedByTitle(m) : st === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
                                     {t(`models.page.status.${st}`)}{reason}
                                   </span>
                                 );
@@ -710,7 +712,12 @@ export function ModelsPage() {
                               <button className="btn-icon" onClick={() => handleTest(m.id)} title={t('models.page.actions.test')}>
                                 <FlaskConical size={15} />
                               </button>
-                              {canWriteModels && (
+                              {canWriteModels && m.orphan && (
+                                <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')}>
+                                  <Trash2 size={15} />
+                                </button>
+                              )}
+                              {canWriteModels && !m.orphan && (
                                 <>
                                   <button
                                     className="btn-icon" disabled={stateBusy}

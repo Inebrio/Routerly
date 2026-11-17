@@ -261,6 +261,8 @@ export interface Model {
   isNew?: boolean;
   /** Set by sync when the catalog dropped or deprecated the model. */
   unavailable?: 'removed' | 'deprecated';
+  /** Connection no longer exists: cannot route, can only be removed. */
+  orphan?: true;
 }
 
 export const getModels = () => request<Model[]>('/models');
