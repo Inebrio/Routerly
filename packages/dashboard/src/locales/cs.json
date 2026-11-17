@@ -173,6 +173,7 @@
       "title": "Směrovací politiky",
       "subtitle": "Politiky určují, jak se požadavky směrují. Vykonávají se v pořadí shora dolů.",
       "removePolicy": "Odstranit politiku",
+      "disabledBadge": "Disabled",
       "removeIntent": "Odstranit záměr",
       "removeExample": "Odstranit příklad",
       "routingModels": "Směrovací modely",
@@ -220,7 +221,6 @@
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
       },
       "selectModel": "Vybrat model",
-      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -372,6 +372,7 @@
       "technicalDetails": "technické podrobnosti",
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
+      "capturedText": "Captured text",
       "responseJson": "JSON odpovědi",
       "cacheEmbeddingCall": "VOLÁNÍ EMBEDDING MEZIPAMĚTI",
       "fallbackAttempt": "záložní pokus #{{attempt}}",
@@ -476,7 +477,8 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Oznámení",
-      "preferences": "Předvolby"
+      "preferences": "Předvolby",
+      "tokens": "Access tokens"
     },
     "notifications": {
       "close": "Zavřít",
@@ -618,6 +620,95 @@
       "languageLabel": "Jazyk",
       "saved": "Předvolba jazyka byla uložena.",
       "saveError": "Nepodařilo se uložit vaši jazykovou preferenci. Vráceno na předchozí."
+    },
+    "tokens": {
+      "heading": "Access tokens",
+      "newToken": "New token",
+      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
+      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
+      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "table": {
+        "name": "Name",
+        "use": "Use",
+        "scope": "Scope",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "use": {
+        "api": "Management API and CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permission",
+      "scopeCount_other": "{{count}} permissions",
+      "scopeAll": "All your permissions",
+      "neverUsed": "Never used",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "revokeTitle": "Revoke token",
+      "revokeLabel": "Revoke token {{name}}",
+      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "errors": {
+        "loadFailed": "Failed to load your tokens",
+        "revokeFailed": "Failed to revoke the token",
+        "createFailed": "Failed to create the token",
+        "validation_error": "Check the name, the expiry date and the permissions.",
+        "token_expiry_required": "An API token needs an expiry date.",
+        "token_expiry_past": "The expiry date must be in the future.",
+        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
+        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
+        "token_scope_not_allowed": "This permission cannot be given to a token.",
+        "token_name_taken": "You already have a token with this name.",
+        "token_not_found": "Token not found: it may already be revoked.",
+        "user_not_found": "Your user was not found. Sign in again.",
+        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+      },
+      "new": {
+        "back": "Back to tokens",
+        "title": "New access token",
+        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
+        "useLabel": "Use",
+        "useHint": {
+          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
+          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "clearExpiry": "No expiry",
+        "expiryHint": {
+          "api": "Mandatory. At most {{days}} days from today.",
+          "mcp": "Optional. With no date the token never expires, until you revoke it."
+        },
+        "scopeLabel": "Permissions",
+        "limitScope": "Limit to some of my permissions",
+        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
+        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+        },
+        "connectSection": {
+          "title": "Connect a client",
+          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+        },
+        "bridgeSection": {
+          "title": "Bridge over stdio",
+          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+        }
+      }
     }
   },
   "settings": {
@@ -655,6 +746,8 @@
         "noLimit": "Bez omezení",
         "maxAgeDays": "Max. stáří (dny)",
         "maxSizeMb": "Max. velikost (MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání."
       },
       "internationalization": {
@@ -775,7 +868,9 @@
         "optimizersRead": "Optimalizátory – Čtení",
         "optimizersManage": "Optimalizátory – Správa",
         "experimentsRead": "Experimenty – Čtení",
-        "experimentsManage": "Experimenty – Správa"
+        "experimentsManage": "Experimenty – Správa",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "U tohoto typu kanálu cíle neovlivňují doručení (koncový bod je pevný). Filtrují, které události se zaznamenávají v auditní stopě pro jednotlivé příjemce.",
@@ -1999,7 +2094,14 @@
         "upstreamModelDesc": "Identifikátor modelu odesílaný na upstream API koncový bod.",
         "modelPreset": "Přednastavení modelu",
         "customModelOption": "— vlastní název modelu —",
-        "customModelPlaceholder": "např. my-fine-tuned-model"
+        "customModelPlaceholder": "např. my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "Podrobnosti připojení",
@@ -2034,7 +2136,9 @@
         "contextWindow": "Kontextové okno",
         "contextWindowHint": "(tokeny, volitelné)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",
@@ -2096,8 +2200,8 @@
         "output": "Výstup $/1M",
         "cache": "Mezipaměť $/1M",
         "context": "Velikost kontextu",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
@@ -2161,15 +2265,6 @@
           "lockout": "uzamčení {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2197,6 +2292,15 @@
         "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
         "dismiss": "Dismiss",
         "failed": "Failed to update models"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2497,13 +2601,15 @@
         "completion": "Dokončení",
         "routing": "Router",
         "guardrail": "Ochranný mechanismus",
-        "judge": "Hodnotitel"
+        "judge": "Hodnotitel",
+        "compaction": "Compaction"
       },
       "callerBadge": {
         "completion": "dokončení",
         "routing": "router",
         "guardrail": "ochranný mechanismus",
-        "judge": "hodnotitel"
+        "judge": "hodnotitel",
+        "compaction": "compaction"
       },
       "errors": {
         "loadFailedPrefix": "Nepodařilo se načíst data o využití:",
@@ -2647,6 +2753,7 @@
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2924,7 +3031,9 @@
       "optimizersRead": "Optimalizátory – Čtení",
       "optimizersManage": "Optimalizátory – Správa",
       "experimentsRead": "Experimenty – Čtení",
-      "experimentsManage": "Experimenty – Správa"
+      "experimentsManage": "Experimenty – Správa",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "Nepodařilo se načíst role",
@@ -2994,6 +3103,11 @@
         "weightedRandom": "Vážený náhodný výběr",
         "argmaxHint": "Vždy vybere model s nejvyšším skóre.",
         "weightedRandomHint": "Vybírá náhodně podle skóre: modely s vyšším skóre jsou vybírány častěji."
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3143,5 +3257,20 @@
       "invalid_max_output_tokens": "Maximum výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
       "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti."
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Read only",
+    "all": "All my permissions",
+    "clear": "Clear"
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }

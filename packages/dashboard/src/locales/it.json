@@ -2136,7 +2136,9 @@
         "contextWindow": "Finestra di contesto",
         "contextWindowHint": "(token, opzionale)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, opzionale — default 60000)"
+        "timeoutHint": "(ms, opzionale — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Avanzato — fasce di prezzo",
@@ -3267,5 +3269,8 @@
     "deleted": "Testo catturato eliminato da {{count}} record.",
     "deleteRouter": "Elimina il testo catturato di questo router",
     "deleteAll": "Elimina tutto il testo catturato"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }
