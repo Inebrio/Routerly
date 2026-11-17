@@ -79,6 +79,7 @@ Examples:
               listeningAddr: settings ? `${settings.host ?? '0.0.0.0'}:${effectivePortOf(settings)}` : null,
               dashboardEnabled: settings?.dashboardEnabled ?? null,
               dashboardUrl: settings?.dashboardEnabled ? `${account.serverUrl}/dashboard/` : null,
+              publicUrl: settings?.publicUrl ?? null,
               logLevel: settings?.logLevel ?? null,
               modelCount: models?.length ?? null,
               routerCount: routers?.length ?? null,
@@ -145,6 +146,7 @@ Examples:
             console.log(`  ${chalk.cyan('Dashboard:')}     ${chalk.gray('disabled')}`);
           }
 
+          if (settings.publicUrl) console.log(`  ${chalk.cyan('Public URL:')}    ${settings.publicUrl}`);
           console.log(`  ${chalk.cyan('Log level:')}     ${settings.logLevel}`);
         }
 

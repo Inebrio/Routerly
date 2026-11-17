@@ -768,7 +768,7 @@
         "enable": "Attiva",
         "disable": "Disattiva"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Non hai il permesso di visualizzare le impostazioni."
     },
     "notifications": {
       "providers": {

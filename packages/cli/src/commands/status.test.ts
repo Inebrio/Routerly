@@ -177,6 +177,23 @@ describe('status --json', () => {
     expect(out.service.dashboardUrl).toBeNull();
   });
 
+  it('ROUT-633 reports publicUrl in JSON and text only when set', async () => {
+    for (const [publicUrl, json] of [['https://r.example.com', true], [undefined, true], ['https://r.example.com', false]] as const) {
+      mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
+      mockApi
+        .mockResolvedValueOnce({ version: '1.0.0', uptimeSeconds: 10 })
+        .mockResolvedValueOnce({ dashboardEnabled: false, logLevel: 'info', publicUrl })
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([]);
+      const lines: string[] = [];
+      vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+      await makeCmd().parseAsync(['node', 'status', ...(json ? ['--json'] : [])]);
+      const out = lines.join('\n');
+      if (json) expect(JSON.parse(out).service.publicUrl).toBe(publicUrl ?? null);
+      else expect(out).toContain('Public URL:');
+    }
+  });
+
   it('account.role is null when no role in account', async () => {
     const { role: _, ...noRoleAccount } = baseAccount;
     mockGetCurrentAccount.mockResolvedValueOnce(noRoleAccount);

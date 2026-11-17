@@ -585,8 +585,16 @@ describe('SettingsSecurityTab', () => {
     mockGetSettings.mockRejectedValue(new Error('Network failure'));
     renderSecurity();
     await waitFor(() => expect(screen.queryByText('Network failure')).not.toBeNull());
-    // ROUT-442: a failed load must not allow saving the default over the real value.
-    expect((screen.getByText(/Save Settings/).closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // ROUT-442 / ROUT-633: a failed load shows neither the switch (it would look "off") nor Save.
+    expect(screen.queryByText(/Require Two-Factor Authentication/)).toBeNull();
+    expect(screen.queryByText(/Save Settings/)).toBeNull();
+  });
+
+  it('ROUT-633 without settings:read shows the no-permission state and does not load', async () => {
+    mockCan = p => p !== 'settings:read';
+    renderSecurity();
+    await screen.findByText("You don't have permission to view settings.");
+    expect(mockGetSettings).not.toHaveBeenCalled();
   });
 
   it('shows a fallback error when loading rejects with a non-Error', async () => {
@@ -616,7 +624,7 @@ describe('SettingsSecurityTab', () => {
     it('is hidden entirely without settings:read', async () => {
       mockCan = (p) => p !== 'settings:read';
       renderSecurity();
-      await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+      await screen.findByText("You don't have permission to view settings.");
       expect(screen.queryByText('File Permissions')).toBeNull();
       expect(mockGetPermissionStatus).not.toHaveBeenCalled();
     });
@@ -1693,6 +1701,14 @@ describe('SettingsCatalogTab', () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [{ url: 'https://custom.example.com/', enabled: true }] } as never);
     renderCatalog();
     await waitFor(() => expect(screen.queryByText('https://custom.example.com/')).not.toBeNull());
+  });
+
+  it('ROUT-633 without settings:read shows no-permission, not "No repositories configured"', async () => {
+    mockCan = p => p !== 'settings:read';
+    renderCatalog();
+    await screen.findByText("You don't have permission to view settings.");
+    expect(mockGetSettings).not.toHaveBeenCalled();
+    expect(screen.queryByText(/No repositories configured/)).toBeNull();
   });
 
   it('shows empty repos message when providerRepos is []', async () => {

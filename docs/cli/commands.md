@@ -3832,5 +3832,5 @@ routerly notification cooldowns delete provider.degraded
 routerly status [--json]
 ```
 
-Check whether the active Routerly service is reachable. Prints URL, version, and uptime. Exit code `0` if the service is up, `1` otherwise.
+Check whether the active Routerly service is reachable. Prints URL, version, uptime, the listening address, the Public URL (only when set) and the dashboard address. Exit code `0` if the service is up, `1` otherwise.
 

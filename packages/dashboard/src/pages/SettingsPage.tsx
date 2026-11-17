@@ -1692,6 +1692,7 @@ export function SettingsCatalogTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
+  const canRead = can('settings:read');
   const noWriteTitle = canWrite ? undefined : 'Required permission: settings:write';
   const [repos, setRepos] = useState<ProviderRepo[]>([]);
   const [status, setStatus] = useState<RepoStatus[]>([]);
@@ -1709,6 +1710,7 @@ export function SettingsCatalogTab() {
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     Promise.all([
       getSettings(),
       getCatalogStatus().catch(() => [] as RepoStatus[]),
@@ -1841,6 +1843,7 @@ export function SettingsCatalogTab() {
 
   const COL = '40px 1fr 130px 130px 72px 90px';
 
+  if (!canRead) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.general.noPermission')}</p></div>;
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
 
   return (
@@ -2408,6 +2411,7 @@ export function SettingsSecurityTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
+  const canRead = can('settings:read');
   const [requireMfa, setRequireMfa] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -2416,6 +2420,7 @@ export function SettingsSecurityTab() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     getSettings()
       .then(s => setRequireMfa(!!s.requireMfa))
       .catch(e => { setLoadFailed(true); setError(e instanceof Error ? e.message : t('settings.security.errors.loadFailed')); })
@@ -2445,7 +2450,10 @@ export function SettingsSecurityTab() {
     }
   }
 
+  if (!canRead) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.general.noPermission')}</p></div>;
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
+  // Never show the switch as "off" when the real value could not be loaded.
+  if (loadFailed) return <div className="form-error" style={{ maxWidth: 560 }}>{error}</div>;
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
