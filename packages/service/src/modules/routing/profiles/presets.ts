@@ -4,7 +4,6 @@ import type {
   ProfileKind,
   RoutingPolicy,
   RoutingProfile,
-  SecurityProfile,
 } from '@routerly/shared';
 
 /**
@@ -117,42 +116,16 @@ const OPTIMIZER_PRESETS = Object.freeze([
     },
     builtin: true,
   }),
-  // Explicit "run no optimizer". Last, so the dashboard default stays optimizer-safe.
-  Object.freeze({
-    id: 'optimizer-none',
-    kind: 'optimizer',
-    version: 1,
-    label: 'None',
-    optimizers: { steps: [] },
-    builtin: true,
-  }),
 ]) as readonly OptimizerProfile[];
 
 /**
- * The only security preset is "None": it applies no guardrail and no PII policy,
- * so it never rewrites a request. Guardrails and PII policies do rewrite the
- * request, and what a request may be rewritten into is never a default someone
- * inherits without asking for it: every other security profile is written by
- * the user. "None" exists so Profile mode can mean "nothing" without falling
- * back to the router's stored Custom rules.
+ * Routing and optimizer presets only. There are no security presets: guardrails
+ * and PII policies rewrite requests, and what a request may be rewritten into is
+ * never a default someone inherits without asking for it. Every security profile
+ * is written by the user. "No security" is `securityProfileId: null` on the
+ * router, not a preset.
  */
-const SECURITY_PRESETS = Object.freeze([
-  Object.freeze({
-    id: 'security-none',
-    kind: 'security',
-    version: 1,
-    label: 'None',
-    guardrails: { rules: [] },
-    pii: { policies: [] },
-    builtin: true,
-  }),
-]) as readonly SecurityProfile[];
-
-export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
-  ...ROUTING_PRESETS,
-  ...OPTIMIZER_PRESETS,
-  ...SECURITY_PRESETS,
-]);
+export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([...ROUTING_PRESETS, ...OPTIMIZER_PRESETS]);
 
 /**
  * Presets that shipped in earlier versions and are no longer offered. They stay

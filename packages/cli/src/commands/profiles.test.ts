@@ -532,19 +532,31 @@ describe('profiles set', () => {
     expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { optimizer: 'optimizer-balanced' });
   });
 
-  it('clears one kind with --none', async () => {
+  it('--none sets profile mode with no profile', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'security', '--none']);
     expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { security: null });
-    expect(lines.join('\n')).toContain('security profile cleared');
+    expect(lines.join('\n')).toContain('security profile set to none');
   });
 
-  it('--none wins when both profileId and --none are given', async () => {
+  it('--custom goes back to the inline config', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
-    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', 'auto', '--none']);
-    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: null });
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'optimizer', '--custom']);
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { optimizer: { mode: 'custom' } });
+  });
+
+  it.each([
+    [['routing', 'auto', '--none'], 'exactly one'],
+    [['optimizer', '--none', '--custom'], 'exactly one'],
+    [['routing', '--none'], 'routing profile always applies'],
+  ])('rejects %j', async (args, msg) => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', ...args])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(msg));
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('outputs valid JSON with --json', async () => {
@@ -568,7 +580,7 @@ describe('profiles set', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide a profileId or --none'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('exactly one of a profileId'));
   });
 
   it('exits 1 when router not found', async () => {
@@ -595,6 +607,14 @@ describe('profiles get', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('shows none (profile mode, no profile) apart from custom and an id', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, optimizerProfileId: null, securityProfileId: 's1' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'get', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toEqual({ routing: null, optimizer: 'none', security: 's1' });
   });
 
   it('prints one row per kind, custom when unbound', async () => {

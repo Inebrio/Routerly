@@ -212,7 +212,8 @@ export class AnthropicAdapter implements ProviderAdapter {
   }
 
   /** Anthropic stop_reason → OpenAI finish_reason. */
-  private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' {
+  private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' | 'content_filter' {
+    if (stopReason === 'refusal') return 'content_filter';
     if (stopReason === 'tool_use') return 'tool_calls';
     if (stopReason === 'max_tokens') return 'length';
     return 'stop';

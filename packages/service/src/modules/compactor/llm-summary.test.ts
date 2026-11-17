@@ -17,7 +17,7 @@ import { isAllowedForRoutingModel } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
 import { listEffectiveModels } from '../provider/list-effective.js'
 import { calculateCost } from '../../lib/cost.js'
-import { estimateInputTokens } from '../routing/policies/context.js'
+import { estimateInputTokens } from '../routing/request-content.js'
 import { compactorApply } from './index.js'
 import { clearSummaryCache, getSummary, putSummary } from './cache.js'
 

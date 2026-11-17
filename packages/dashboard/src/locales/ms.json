@@ -25,7 +25,6 @@
       "routers": "Router",
       "experiments": "Eksperimen",
       "usage": "Penggunaan",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Pengaturan",
       "connectApp": "Hubungkan aplikasi",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Model sandaran",
+        "embeddingProvider": "Penyedia embedding",
+        "memory": "Memori",
+        "thinking": "Penaakulan",
+        "includeReason": "Sertakan sebab",
+        "windowMinutes": "Tetingkap (minit)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Pemutus litar",
+        "halfLifeMinutes": "Separuh hayat (minit)",
+        "minSamples": "Sampel minimum",
+        "pseudoCounts": "Pseudo-kiraan",
+        "yes": "ya",
+        "no": "tidak"
       }
     },
     "securityRules": {
@@ -476,8 +490,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifikasi",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferensi"
     },
     "notifications": {
@@ -591,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Gagal memuat permukaan MCP",
-        "revokeFailed": "Gagal mencabut token"
-      },
-      "revokeConfirm": "Cabut token MCP \"{{name}}\"? Klien yang menggunakannya berhenti bekerja segera.",
-      "tokens": {
-        "heading": "Token MCP",
-        "newToken": "Token Baru",
-        "description": "Setiap token bertindak sebagai Anda: mengekspos persis alat yang peran Anda izinkan. Nilai lengkap ditampilkan sekali, di halaman yang membuatnya.",
-        "empty": "Tidak ada token MCP. Buat satu untuk menghubungkan klien MCP.",
-        "created": "Dibuat",
-        "lastUsed": "Terakhir digunakan",
-        "expires": "Berakhir",
-        "never": "Tidak pernah",
-        "revokeTitle": "Cabut token"
-      },
       "tools": {
         "heading": "Alat yang Token Anda Ekspos",
         "empty": "Peran Anda tidak memberikan alat MCP. Minta administrator untuk izin yang Anda butuhkan.",
@@ -628,88 +624,6 @@
         "stdioInstructionsPre": "Melalui stdio, CLI menjembatani dan melewatkan token Anda. Menjalankan layanan secara langsung? Atur",
         "stdioInstructionsAnd": "dan",
         "stdioInstructionsPost": "sendiri."
-      },
-      "newToken": {
-        "backToMcp": "Kembali ke MCP",
-        "title": "Token MCP Baru",
-        "subtitle": "Token bertindak sebagai Anda: mengekspos persis alat yang peran Anda izinkan.",
-        "nameLabel": "Nama",
-        "namePlaceholder": "laptop",
-        "nameHint": "Di mana token ini digunakan, misalnya \"laptop\" atau \"claude-desktop\".",
-        "expiryLabel": "Berakhir pada",
-        "expiryHint": "Opsional. Biarkan kosong dan token tidak pernah berakhir, sampai Anda mencabutnya.",
-        "createButton": "Buat token",
-        "creatingButton": "Membuat…",
-        "cancelButton": "Batal",
-        "tokenSection": {
-          "title": "Token Anda",
-          "hint": "Salin sekarang. Ini tidak ditampilkan lagi, dan token yang hilang hanya dapat diganti.",
-          "copyButton": "Salin",
-          "copiedButton": "Disalin!",
-          "copyTitle": "Salin token",
-          "copiedTitle": "Disalin!"
-        },
-        "connectSection": {
-          "title": "Hubungkan klien",
-          "hint": "Pilih klien yang Anda sambungkan. Snippet sudah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Atau gunakan jembatan lokal",
-          "hint": "Untuk klien yang hanya berbicara stdio, CLI menjembatani dan melewatkan token Anda."
-        },
-        "doneButton": "Selesai",
-        "errors": {
-          "createFailed": "Gagal membuat token",
-          "copyFailed": "Gagal menyalin, pilih dan salin token secara manual."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1211,7 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "logs": "Penggunaan",
+        "usage": "Penggunaan",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1350,9 @@
         "traceContent": "Konten jejak",
         "traceContentHint": "Jejak selalu mencatat metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Ia disimpan bersama rekod penggunaan dan hanya boleh dilihat oleh pengguna yang mempunyai kebenaran trace:read.",
         "capturePromptsAndAnswers": "Tangkap prompt dan jawaban",
+        "moderationFallback": "Sandaran semasa moderasi",
+        "moderationFallbackHint": "Apabila penyedia menolak permintaan atas sebab dasar kandungan (dengan ralat atau penanda penolakan dalam jawapannya), model lain bagi router ini pada penyedia berbeza akan dicuba (paling banyak dua). Mati: klien menerima penolakan asal. Prompt yang ditolak dihantar kepada model pengganti.",
+        "moderationFallbackToggle": "Tukar model apabila ditolak moderasi",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Simpan Perubahan",
@@ -1582,8 +1499,7 @@
       "errors": {
         "assignFailed": "Gagal menugaskan profil pengoptimal",
         "saveFailed": "Kesalahan menyimpan pengoptimal",
-        "previewFailed": "Kesalahan menjalankan pratinjau",
-        "noProfileAvailable": "Tidak ada profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
+        "previewFailed": "Kesalahan menjalankan pratinjau"
       }
     },
     "token": {
@@ -1639,9 +1555,10 @@
         "noTargetModels": "Tambahkan model target di tab Routing terlebih dahulu.",
         "noOverride": "tidak ada penggantian",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Tidak ada batas",
         "noLimitsSet": "Tidak ada batas yang ditetapkan — mewarisi dari induk. Tambahkan batas di bawah untuk mengganti.",
         "metric": "Metrik",
@@ -1689,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "Kesalahan menyimpan token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1722,62 +1640,6 @@
         "removeFailed": "Kesalahan menghapus anggota"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Mati"
-      },
-      "autoRefreshOff": "Penyegaran otomatis dinonaktifkan",
-      "autoRefreshEvery": "Segarkan otomatis setiap {{interval}}",
-      "lastUpdated": "terakhir diperbarui: {{time}}",
-      "refresh": "Segarkan",
-      "refreshNowTitle": "Segarkan sekarang",
-      "refreshNowButton": "↻ Sekarang",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Semua Model",
-        "type": "Jenis",
-        "all": "Semua",
-        "completion": "Penyelesaian",
-        "router": "Router",
-        "status": "Status",
-        "success": "Berhasil",
-        "blocked": "Diblokir",
-        "error": "Kesalahan",
-        "resetButton": "Setel ulang filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Biaya Total",
-        "totalCalls": "Total Panggilan",
-        "completionCalls": "Panggilan Penyelesaian",
-        "routerCalls": "Panggilan Router",
-        "errors": "Kesalahan"
-      },
-      "requestLogs": "Log Permintaan",
-      "emptyNoRequests": "Tidak ada permintaan untuk router ini dalam periode yang dipilih.",
-      "emptyNoMatches": "Tidak ada catatan yang cocok dengan filter aktif.",
-      "columns": {
-        "time": "Waktu",
-        "model": "Model",
-        "type": "Jenis",
-        "in": "Masuk",
-        "out": "Keluar",
-        "cost": "Biaya",
-        "latency": "Latensi",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/d",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "penyelesaian",
-      "pagination": {
-        "previous": "← Sebelumnya",
-        "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
-        "totalRecords": "({{count}} total catatan)"
-      }
-    },
     "security": {
       "title": "Keamanan",
       "description": "Gunakan profil keamanan bersama, atau tentukan penjaga dan kebijakan PII router ini sendiri.",
@@ -1797,8 +1659,7 @@
       "saved": "Tersimpan!",
       "errors": {
         "assignFailed": "Gagal menugaskan profil keamanan",
-        "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
-        "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
+        "saveFailed": "Kesalahan menyimpan pengaturan keamanan"
       }
     },
     "test": {
@@ -1870,13 +1731,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1748,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil Routing",
+      "optimizerProfile": "Profil Pengoptimal",
+      "unresolved": "{{id}} (tidak ditemui, dasar lalai digunakan)",
+      "noPolicies": "Tiada dasar"
     }
   },
   "connections": {
@@ -1981,6 +1846,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Tunjuk atau sembunyikan model bagi {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Belum ada model pada sambungan ini.",
+      "price": "${{input}} masuk / ${{output}} keluar setiap 1J",
+      "addModel": "Tambah model",
+      "discover": "Cari model",
+      "orphans": "Model tanpa sambungan ({{count}})"
     }
   },
   "models": {
@@ -2655,6 +2530,10 @@
         "next": "Berikutnya",
         "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "totalRecords": "({{count}} total catatan)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2717,25 +2596,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
