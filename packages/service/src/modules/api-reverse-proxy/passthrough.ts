@@ -107,6 +107,9 @@ export function buildUpstreamHeaders(
   return out;
 }
 
+/** Upstream response headers anthropic-web forwards (everything else is claude.ai/Cloudflare noise). Shared with the oauthForward lane. */
+export const WEB_RESPONSE_HEADERS = new Set(['content-type', 'cache-control', 'retry-after', 'request-id']);
+
 const HOP_BY_HOP_RESPONSE = new Set([
   'content-encoding',
   'content-length',
@@ -256,8 +259,8 @@ export async function passthroughHandler(
   upstream.headers.forEach((value, key) => {
     const k = key.toLowerCase();
     if (HOP_BY_HOP_RESPONSE.has(k)) return;
-    // claude.ai cookies are not the gateway's: never relay them (ROUT-454).
-    if (k === 'set-cookie' && model.provider === 'anthropic-web') return;
+    // claude.ai cookies and Cloudflare headers are not the gateway's (ROUT-454).
+    if (model.provider === 'anthropic-web' && !WEB_RESPONSE_HEADERS.has(k)) return;
     reply.header(key, value);
   });
 

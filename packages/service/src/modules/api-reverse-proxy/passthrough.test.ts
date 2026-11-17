@@ -268,9 +268,9 @@ describe('passthroughHandler', () => {
     expect(JSON.parse(init.body as string)).toEqual({ model: 'nomic-embed-text', input: 'ciao' })
   })
 
-  it.each([['anthropic-web', undefined], ['anthropic', 'a=b']] as const)('set-cookie of %s upstream relayed: %s (ROUT-454)', async (provider, expected) => {
+  it.each([['anthropic-web', undefined], ['anthropic', 'a=b']] as const)('set-cookie and Cloudflare headers of %s upstream relayed: %s (ROUT-454)', async (provider, expected) => {
     const mockFetch = vi.fn().mockResolvedValue(
-      new Response('{}', { status: 404, headers: { 'content-type': 'application/json', 'set-cookie': 'a=b; Domain=claude.ai' } }),
+      new Response('{}', { status: 404, headers: { 'content-type': 'application/json', 'request-id': 'req_1', 'set-cookie': 'a=b; Domain=claude.ai', 'cf-ray': 'x-FCO', server: 'cloudflare' } }),
     )
     vi.stubGlobal('fetch', mockFetch)
     mockModels([{ ...anthropicModel, provider }])
@@ -279,7 +279,11 @@ describe('passthroughHandler', () => {
     await app.close()
     vi.unstubAllGlobals()
     expect(res.statusCode).toBe(404)
+    expect(res.headers['content-type']).toContain('application/json')
+    expect(res.headers['request-id']).toBe('req_1')
     expect(res.headers['set-cookie'] === undefined ? undefined : 'a=b').toBe(expected)
+    expect(res.headers['cf-ray'] === undefined ? undefined : 'x-FCO').toBe(provider === 'anthropic-web' ? undefined : 'x-FCO')
+    expect(res.headers.server).toBe(provider === 'anthropic-web' ? undefined : 'cloudflare')
   })
 
   it('proxies unhandled /v1/embeddings to upstream and returns response', async () => {
