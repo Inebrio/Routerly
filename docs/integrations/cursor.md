@@ -48,7 +48,7 @@ or in `.cursor/mcp.json` to scope it to one router:
 ```
 
 The token is a personal MCP token (`sk-rt-mcp-…`), not a router token:
-create one with `routerly mcp token create cursor` or from **Profile → MCP**
+create one with `routerly token create cursor --for mcp` or from **Profile → Access tokens**
 in the dashboard. See [Connect an MCP client](../guides/mcp-clients.md#cursor).
 
 ---

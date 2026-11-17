@@ -179,4 +179,6 @@ export interface SavingsSummary {
    * stats: records written before 0.4.0 never do (T63).
    */
   optimizers: SavingsOptimizerEntry[];
+  /** Compactor totals over the compared window. Separate from `optimizers`. Absent when no record carries compactor stats. */
+  compactor?: { calls: number; tokensSaved: number; summaryCostUsd: number };
 }

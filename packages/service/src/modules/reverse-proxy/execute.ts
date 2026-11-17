@@ -24,6 +24,7 @@ import type {
   CallType,
   MessagesRequest,
   MessagesResponse,
+  CompactorCallStat,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
@@ -81,6 +82,8 @@ export interface LLMCallContext {
   piiRedacted?: string[];
   /** What each optimizer step removed from this prompt (T63) */
   optimizerStats?: OptimizerCallStat[];
+  /** What the compactor did to this attempt's request */
+  compactor?: CompactorCallStat;
   /** Experiment that routed this call, and the variant it drew (T71) */
   experiment?: { id: string; variantId: string };
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
@@ -179,11 +182,22 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
     if (!m) return undefined;
     const msg = e.message as string;
     let body: unknown;
-    try { body = JSON.parse(msg.slice(msg.indexOf('{', m.index))); } catch { body = { error: { message: msg } }; }
+    try { body = wireErrorBody(JSON.parse(msg.slice(msg.indexOf('{', m.index)))); } catch { body = { error: { message: msg } }; }
     return { status: Number(m[1]), body };
   }
   const headers = e.headers && typeof e.headers === 'object' ? (e.headers as Record<string, string>) : undefined;
-  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: e.error } : {}) };
+  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: wireErrorBody(e.error) } : {}) };
+}
+
+/**
+ * The OpenAI/Azure SDK exposes only the inner error object (`{message,type,code}`) and Bedrock's
+ * JSON carries `{message}` at top level: restore the `{error: {...}}` envelope every consumer
+ * (classifier, moderation fallback, upstreamErrorBody) reads. Anthropic bodies already have it.
+ */
+function wireErrorBody(body: unknown): unknown {
+  if (!body || typeof body !== 'object' || 'error' in body) return body;
+  const b = body as Record<string, unknown>;
+  return typeof b['message'] === 'string' || typeof b['code'] === 'string' ? { error: b } : body;
 }
 
 // ponytail: providerFailCounts/providerDegraded are now a thin event-dedup shim over the
@@ -191,7 +205,7 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
 // pair only prevents re-emitting provider.degraded/provider.recovered every single call while the
 // store stays in the same state. Delete them once every provider.degraded/.recovered consumer
 // reads the resilience snapshot directly instead of these notification events.
-function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
+export function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
   const modelId = model.id;
   const provider = model.provider;
   const store = getResilienceStore();
@@ -275,7 +289,7 @@ export async function loadEffectiveModel(id: string): Promise<EffectiveModel | u
 /** Mappa callType → panel SSE per le trace entry */
 function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
   // guardrail judge calls share the router panels (internal, not the user completion).
-  return callType === 'routing' || callType === 'guardrail'
+  return callType === 'routing' || callType === 'guardrail' || callType === 'compaction'
     ? { req: 'router-request', res: 'router-response' }
     : { req: 'request', res: 'response' };
 }
@@ -380,6 +394,7 @@ export async function llmChat(
   const t0 = Date.now();
 
   const isRouting = callType === 'routing';
+  const isExtraCall = callType !== 'completion';
   const systemMsg = isRouting
     ? request.messages?.find((m: { role: string }) => m.role === 'system')
     : undefined;
@@ -389,6 +404,7 @@ export async function llmChat(
     message: 'model:request',
     details: {
       modelId: model.id,
+      ...(isExtraCall ? { callType } : {}),
       provider: model.provider,
       stream: false,
       messageCount: request.messages?.length ?? 0,
@@ -397,16 +413,23 @@ export async function llmChat(
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
     },
-    // Prompt text: dropped by publishTrace unless the router opted in.
-    ...(systemMsg != null
-      ? { content: { systemPrompt: (systemMsg as { role: string; content: string }).content } }
+    // Prompt text: dropped by publishTrace unless the router opted in. Extra calls
+    // (routing, guardrail, judge) carry their whole prompt; the main completion is
+    // covered by the content:* phase snapshots.
+    ...(systemMsg != null || isExtraCall
+      ? {
+          content: {
+            ...(systemMsg != null ? { systemPrompt: (systemMsg as { role: string; content: string }).content } : {}),
+            ...(isExtraCall && request.messages !== undefined ? { messages: request.messages } : {}),
+          },
+        }
       : {}),
   });
 
   try {
     const response = await adapter.chatCompletion(request, model, callOptions(ctx));
     const latencyMs = Date.now() - t0;
-    const responseText = isRouting
+    const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
       : undefined;
     const responseJSON = isRouting ? response : undefined;
@@ -431,6 +454,7 @@ export async function llmChat(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...(isExtraCall ? { callType } : {}),
         inputTokens,
         cachedInputTokens: cachedTokens,
         outputTokens,
@@ -477,6 +501,7 @@ export async function llmChat(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -494,7 +519,8 @@ export async function llmChat(
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
     // A scoring (routing) failure says nothing about the model as a completion target: keep it out of the health store.
-    if (callType !== 'routing') handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
       routerId,
@@ -504,6 +530,7 @@ export async function llmChat(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
@@ -514,6 +541,7 @@ export async function llmChat(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -616,11 +644,13 @@ export async function llmStream(
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
@@ -645,6 +675,7 @@ export async function llmStream(
     let usageSeen = false;
     let outcome: 'success' | 'error' = 'success';
     let errorMessage: string | undefined;
+    let moderationRefusal = false;
 
     function processChunk(chunk: StreamChunk): void {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -709,7 +740,9 @@ export async function llmStream(
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-      handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+      const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      if (fault.category === 'content-safety') moderationRefusal = true;
+      handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
       const latencyMs = Date.now() - t0;
@@ -745,12 +778,16 @@ export async function llmStream(
             inputPerMillion: model.cost.inputPerMillion,
             outputPerMillion: model.cost.outputPerMillion,
           },
+          // Streamed answer text: the only place a stream's answer is captured
+          // (nothing is buffered on the client path). Dropped by publishTrace unless opted in.
+          content: { responseText: contentAccum },
         });
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
+        ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         callType,
         ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),
@@ -759,6 +796,7 @@ export async function llmStream(
         ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
         ...(ctx.tags ? { tags: ctx.tags } : {}),
         ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+        ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
         ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
@@ -861,6 +899,7 @@ export async function llmMessages(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -896,6 +935,7 @@ export async function llmMessages(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),

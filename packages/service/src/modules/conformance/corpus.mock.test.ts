@@ -60,18 +60,18 @@ describe('conformance corpus on a mock provider', () => {
 
   it('a compliant provider passes every declared case and proves its capabilities', async () => {
     rejectTools = false; bodies.length = 0;
-    const r = await runConformance(invokerFor(model(), log), { functionCalling: true, json: true, vision: true, thinking: true });
+    const r = await runConformance(invokerFor(model(), log), { tools: true, json: true, vision: true, thinking: true });
     expect(r.cases.map(c => [c.id, c.status])).toEqual(FIXED_CASE_IDS.map(id => [id, 'pass']));
     expect(r.status).toBe('conformant');
-    expect(r.verified).toMatchObject({ functionCalling: true, json: true, vision: true, thinking: true, streaming: true });
+    expect(r.verified).toMatchObject({ tools: true, json: true, vision: true, thinking: true, streaming: true });
     expect(bodies.length).toBeGreaterThanOrEqual(FIXED_CASE_IDS.length);
   });
 
   it('a provider that rejects tools is marked limited, not conformant', async () => {
     rejectTools = true;
-    const r = await runConformance(invokerFor(model(), log), { functionCalling: true });
+    const r = await runConformance(invokerFor(model(), log), { tools: true });
     expect(r.status).toBe('limited');
-    expect(r.verified.functionCalling).toBe(false);
+    expect(r.verified.tools).toBe(false);
     expect(r.cases.find(c => c.id === 'tool-call')).toMatchObject({ status: 'fail', detail: expect.stringContaining('400') });
   });
 });

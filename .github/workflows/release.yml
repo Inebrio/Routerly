@@ -65,6 +65,15 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: node scripts/ci-release-output.mjs "$VERSION" "$BRANCH"
 
+      # Promoting an existing tag rewrites a published release (and, through the
+      # docker job, its image tags): same gate as stable-pointer/docker-rebuild.
+      - name: Require a recorded real-test proof to promote an existing release
+        if: steps.decide.outputs.action == 'addChannel'
+        env:
+          VERSION: ${{ steps.decide.outputs.version }}
+          GIT_TAG: ${{ steps.decide.outputs.git_tag }}
+        run: node scripts/release-proof.mjs check "$VERSION" --commit "$(git rev-list -n1 "$GIT_TAG")"
+
       # Stamp every manifest, then archive the stamped index. The tag points at
       # the unstamped branch commit; the stamped tree only exists in the tarball.
       - name: Publish tag and GitHub Release
