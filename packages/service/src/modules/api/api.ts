@@ -2948,7 +2948,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const defaultLanguagePatch = (req.body as Partial<Settings>).defaultLanguage;
     // null or '' clears the instance default (users fall back to the browser language, then English).
     if (defaultLanguagePatch === null || (defaultLanguagePatch as unknown) === '') {
-      (req.body as Partial<Settings>).defaultLanguage = undefined;
       clearDefaultLanguage = true;
     } else if (defaultLanguagePatch !== undefined && !(SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(defaultLanguagePatch)) {
       return reply.status(400).send({ error: 'validation_failed', message: `defaultLanguage must be one of the supported languages: ${SUPPORTED_LANGUAGE_CODES.join(', ')}`, fields: [{ path: 'defaultLanguage', message: 'Unsupported language' }] });
