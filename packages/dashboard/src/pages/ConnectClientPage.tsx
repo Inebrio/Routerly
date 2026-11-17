@@ -146,8 +146,8 @@ export function ConnectClientPage() {
             <div style={SECTION_TITLE}>{t('connectClient.mcp.title')}</div>
             <p style={SECTION_TEXT}>
               {t('connectClient.mcp.description', { client: client.label })}{' '}
-              <code>routerly mcp token create {client.id}</code> {t('connectClient.mcp.orFromYour')}{' '}
-              <Link to="/dashboard/profile/mcp">{t('connectClient.mcp.profileLink')}</Link>.
+              <code>routerly token create {client.id} --for mcp</code> {t('connectClient.mcp.orFromYour')}{' '}
+              <Link to="/dashboard/profile/tokens">{t('connectClient.mcp.profileLink')}</Link>.
             </p>
             <CopyBlock text={mcpSnippet} />
           </section>

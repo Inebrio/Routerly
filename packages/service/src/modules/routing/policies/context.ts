@@ -1,3 +1,4 @@
+import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/shared';
 import type { PolicyFn } from './types.js';
 
 /**
@@ -13,6 +14,11 @@ import type { PolicyFn } from './types.js';
  *    (> WARN_THRESHOLD del contesto occupato), per segnalare che la
  *    richiesta è vicina al limite.
  *  - Se si supera il contesto disponibile il punteggio è 0 (hard block).
+ *
+ *  - Con `allowCompaction` e un compactor del router attivo, la zona
+ *    (WARN_THRESHOLD, feasibilityRatio] non esclude: il modello resta
+ *    candidato con punto min(punto corrente, compactScore) (compactScore oltre la finestra). Oltre
+ *    feasibilityRatio si esclude come sempre.
  *
  * Stima grossolana: 1 token ≈ 4 caratteri (approx. GPT tokenizer).
  * Se il modello non ha contextWindow configurata si assume capacità illimitata.
@@ -46,8 +52,12 @@ export function estimateInputTokens(
   return Math.ceil((messages + contentChars(request.system) + tools) / 4);
 }
 
-export const contextPolicy: PolicyFn = async ({ request, candidates }) => {
+export const contextPolicy: PolicyFn = async ({ request, candidates, config, compactorActive }) => {
   const estimatedTokens = estimateInputTokens(request);
+  const cfg = (config ?? {}) as ContextPolicyConfig;
+  const soft = cfg.allowCompaction === true && compactorActive === true;
+  const feasibilityRatio = cfg.feasibilityRatio ?? CONTEXT_POLICY_DEFAULTS.feasibilityRatio;
+  const compactScore = cfg.compactScore ?? CONTEXT_POLICY_DEFAULTS.compactScore;
 
   const routing = candidates.map(c => {
     const ctx = c.model.contextWindow;
@@ -56,12 +66,15 @@ export const contextPolicy: PolicyFn = async ({ request, candidates }) => {
     if (!ctx) {
       // nessun limite noto → punto pieno
       point = 1.0;
-    } else if (estimatedTokens >= ctx) {
+    } else if (estimatedTokens >= ctx && !(soft && estimatedTokens / ctx <= feasibilityRatio)) {
       // richiesta sicuramente troppo lunga → hard block
       point = 0.0;
     } else {
       const usage = estimatedTokens / ctx;
-      if (usage <= WARN_THRESHOLD) {
+      if (usage >= 1) {
+        // oltre la finestra ma compattabile: punto fisso compactScore
+        point = compactScore;
+      } else if (usage <= WARN_THRESHOLD) {
         // richiesta ampiamente nella finestra → punto pieno
         point = 1.0;
       } else {
@@ -69,6 +82,7 @@ export const contextPolicy: PolicyFn = async ({ request, candidates }) => {
         // nell'intervallo [WARN_THRESHOLD, 1.0)
         const t = (usage - WARN_THRESHOLD) / (1 - WARN_THRESHOLD);
         point = 1.0 - t * (1.0 - MIN_SCORE);
+        if (soft) point = Math.min(point, compactScore);
       }
     }
 

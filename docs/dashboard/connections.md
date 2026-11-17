@@ -103,6 +103,12 @@ instance bound to it. There is no per-model override of connection-level
 settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection).
 :::
 
+### Catalog Sync
+
+The **Catalog sync** switch makes the connection load its provider's models from the Routerly catalog and keep their availability up to date. It is on by default for new connections, except `ollama`, `custom` and `azure-openai`; connections that existed before stay off until you turn it on. Loaded models arrive disabled and marked **New** (see [Models](models.md)). **Sync now** re-checks the catalog on demand (needs `connections:manage`); the catalog is also checked every 6 hours and with `routerly catalog refresh`. When a model disappears from the catalog, the `config.model_unavailable` notification names the routers that use it; `config.model_restored` follows when it returns.
+
+Removing a connection also removes its unused catalog models; if a router still uses one, the removal is refused with `409`.
+
 ### Removing a Connection
 
 Click the **Remove** (trash) icon. You will be asked to confirm; the dialog
@@ -133,3 +139,5 @@ From that filtered list, **+ Add Model** carries the filter into the form
 (`/dashboard/models/new?connection=<id>`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
+
+For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.

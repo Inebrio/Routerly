@@ -8,7 +8,13 @@ vi.mock('../../api', () => ({
   getRouters: vi.fn(),
 }));
 
+vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
+
 import { getRouters } from '../../api';
+import { useAuth } from '../../AuthContext';
+const mockUseAuth = vi.mocked(useAuth);
+const setPerms = (perms: string[]) =>
+  mockUseAuth.mockReturnValue({ can: (p: string) => perms.includes(p) } as unknown as ReturnType<typeof useAuth>);
 const mockGetRouters = vi.mocked(getRouters);
 
 const mockRouter = {
@@ -43,6 +49,7 @@ function renderLayout(path: string, routerId: string | undefined = 'proj-1') {
 }
 
 beforeEach(() => {
+  setPerms(['optimizers:read']);
   mockGetRouters.mockResolvedValue([mockRouter] as never);
 });
 
@@ -242,5 +249,31 @@ describe('useRouter hook', () => {
       </MemoryRouter>
     );
     await waitFor(() => expect(screen.getByTestId('proj-name').textContent).toBe('My Router'));
+  });
+});
+
+describe('RouterLayout — compactor tab (ROUT-755)', () => {
+  it('shows the Compactor tab for a router with optimizers:read', async () => {
+    mockGetRouters.mockResolvedValue([{ ...mockRouter, kind: 'router' }] as never);
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('Compactor')).toBeTruthy());
+  });
+
+  it('hides it without optimizers:read', async () => {
+    setPerms([]);
+    mockGetRouters.mockResolvedValue([{ ...mockRouter, kind: 'router' }] as never);
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    expect(screen.queryByText('Compactor')).toBeNull();
+  });
+
+  it('hides it for passthrough and orchestrator routers', async () => {
+    for (const kind of ['passthrough', 'orchestrator']) {
+      mockGetRouters.mockResolvedValue([{ ...mockRouter, kind }] as never);
+      const { unmount } = renderLayout('/dashboard/routers/proj-1/general');
+      await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+      expect(screen.queryByText('Compactor')).toBeNull();
+      unmount();
+    }
   });
 });

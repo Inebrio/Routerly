@@ -11,6 +11,15 @@ import type { UsageRecord } from '@routerly/shared';
  */
 
 /**
+ * An error or timeout that says something about the model. A moderation refusal
+ * (`moderationRefusal`) is an outcome of the request, not a fault: counting it would
+ * exclude the refusing model from every router (ROUT-630).
+ */
+export function isModelFault(r: UsageRecord): boolean {
+  return (r.outcome === 'error' && !r.moderationRefusal) || r.outcome === 'timeout';
+}
+
+/**
  * Exponential-decay-weighted error rate with a circuit-breaker cutoff and
  * Bayesian smoothing. `records` must already be window-filtered and scoped
  * to the candidate; `isError` classifies each record as an error/timeout.
@@ -21,7 +30,7 @@ export function decayWeightedErrorScore(
   halfLifeMs: number,
   pseudoCounts: number,
   circuitBreaker: number,
-  isError: (r: UsageRecord) => boolean = r => r.outcome === 'error' || r.outcome === 'timeout',
+  isError: (r: UsageRecord) => boolean = isModelFault,
 ): { point: number; weightedErrorRate: number; errorScore: number } {
   if (records.length === 0) {
     return { point: 1.0, weightedErrorRate: 0, errorScore: 1.0 };

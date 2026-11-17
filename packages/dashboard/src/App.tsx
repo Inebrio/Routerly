@@ -25,6 +25,7 @@ import { RouterFormOrchestrator } from './pages/router/RouterFormOrchestrator';
 import { RouterFormPassthrough } from './pages/router/RouterFormPassthrough';
 import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
+import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterLogsTab } from './pages/router/RouterLogsTab';
@@ -44,8 +45,7 @@ import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage
 import { NotificationChannelCreatePage } from './pages/NotificationChannelCreatePage';
 import { RolesPage } from './pages/RolesPage';
 import { ProfilePage } from './pages/ProfilePage';
-import { McpTokenNewPage } from './pages/McpTokenNewPage';
-import { ApiTokenNewPage } from './pages/ApiTokenNewPage';
+import { TokenNewPage } from './pages/TokenNewPage';
 import { UserEditPage } from './pages/UserEditPage';
 import { HelpPage } from './pages/HelpPage';
 import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
@@ -634,6 +634,7 @@ const router = createBrowserRouter([
               { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
+              { path: 'compactor', element: <RouterCompactorTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <RouterLogsTab /> },
@@ -688,10 +689,13 @@ const router = createBrowserRouter([
           { path: 'help', element: <HelpPage /> },
           { path: 'profile', element: <ProfilePage /> },
           { path: 'profile/notifications', element: <ProfilePage initialTab="notifications" /> },
-          { path: 'profile/mcp', element: <ProfilePage initialTab="mcp" /> },
-          { path: 'profile/mcp/new', element: <McpTokenNewPage /> },
-          { path: 'profile/api-tokens', element: <ProfilePage initialTab="api-tokens" /> },
-          { path: 'profile/api-tokens/new', element: <ApiTokenNewPage /> },
+          { path: 'profile/tokens', element: <ProfilePage initialTab="tokens" /> },
+          { path: 'profile/tokens/new', element: <TokenNewPage /> },
+          // Pre-0.6.1 addresses of the two token tabs, kept as redirects (bookmarks, docs).
+          { path: 'profile/mcp', element: <Navigate to="/dashboard/profile/tokens" replace /> },
+          { path: 'profile/mcp/new', element: <Navigate to="/dashboard/profile/tokens/new" replace /> },
+          { path: 'profile/api-tokens', element: <Navigate to="/dashboard/profile/tokens" replace /> },
+          { path: 'profile/api-tokens/new', element: <Navigate to="/dashboard/profile/tokens/new" replace /> },
           { path: 'profile/preferences', element: <ProfilePage initialTab="preferences" /> },
           { path: 'usage/:id', element: <UsageRecordPage /> },
           { path: '*', element: <Navigate to="overview" replace /> },

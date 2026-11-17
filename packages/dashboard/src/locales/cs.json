@@ -161,7 +161,8 @@
       "tokenSubWithCache": "{{in}} vstup · {{out}} výstup · {{cached}} z mezipaměti",
       "tokenSub": "{{in}} vstup · {{out}} výstup",
       "cutByOptimizers": "{{value}} zredukováno optimalizátory",
-      "fewerThanAlways": "{{value}} méně než při stálém {{model}}, odhad"
+      "fewerThanAlways": "{{value}} méně než při stálém {{model}}, odhad",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Staženo",
@@ -218,7 +219,16 @@
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
       },
-      "selectModel": "Vybrat model"
+      "selectModel": "Vybrat model",
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      }
     },
     "securityRules": {
       "applyTo": "Použít na",
@@ -348,7 +358,8 @@
         "guardrails": "Ochranné mechanismy",
         "pii": "Osobní údaje",
         "optimizers": "Optimalizátory",
-        "routerOverhead": "Režie routeru"
+        "routerOverhead": "Režie routeru",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI směrování",
@@ -423,12 +434,25 @@
       "bytes": "bajty",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Vymazat",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -446,8 +476,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Oznámení",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Předvolby"
     },
     "notifications": {
@@ -561,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nepodařilo se načíst rozhraní MCP",
-        "revokeFailed": "Nepodařilo se zneplatnit token"
-      },
-      "revokeConfirm": "Zneplatnit MCP token „{{name}}“? Klienti, kteří jej používají, okamžitě přestanou fungovat.",
-      "tokens": {
-        "heading": "MCP tokeny",
-        "newToken": "Nový token",
-        "description": "Každý token jedná jako vy: vystavuje přesně ty nástroje, které vaše role povoluje. Celá hodnota se zobrazí jen jednou, na stránce, kde je vytvořena.",
-        "empty": "Zatím žádné MCP tokeny. Vytvořte jeden pro připojení MCP klienta.",
-        "created": "Vytvořeno",
-        "lastUsed": "Poslední použití",
-        "expires": "Vyprší",
-        "never": "Nikdy",
-        "revokeTitle": "Zneplatnit token"
-      },
       "tools": {
         "heading": "Nástroje, které vaše tokeny vystavují",
         "empty": "Vaše role neuděluje žádný MCP nástroj. Požádejte administrátora o potřebná oprávnění.",
@@ -598,88 +610,6 @@
         "stdioInstructionsPre": "Přes stdio jej propojuje CLI a přeposílá váš token dál. Spouštíte službu přímo? Nastavte",
         "stdioInstructionsAnd": "a",
         "stdioInstructionsPost": "sami."
-      },
-      "newToken": {
-        "backToMcp": "Zpět na MCP",
-        "title": "Nový MCP token",
-        "subtitle": "Token jedná jako vy: vystavuje přesně ty nástroje, které vaše role povoluje.",
-        "nameLabel": "Název",
-        "namePlaceholder": "laptop",
-        "nameHint": "Kde se tento token používá, například „laptop“ nebo „claude-desktop“.",
-        "expiryLabel": "Vyprší",
-        "expiryHint": "Volitelné. Nechte prázdné a token nikdy nevyprší, dokud jej nezneplatníte.",
-        "createButton": "Vytvořit token",
-        "creatingButton": "Vytváří se…",
-        "cancelButton": "Zrušit",
-        "tokenSection": {
-          "title": "Váš token",
-          "hint": "Zkopírujte si jej nyní. Znovu se nezobrazí, ztracený token lze pouze nahradit.",
-          "copyButton": "Kopírovat",
-          "copiedButton": "Zkopírováno!",
-          "copyTitle": "Kopírovat token",
-          "copiedTitle": "Zkopírováno!"
-        },
-        "connectSection": {
-          "title": "Připojit klienta",
-          "hint": "Vyberte klienta, který zapojujete. Úryvek už tento token obsahuje."
-        },
-        "bridgeSection": {
-          "title": "Nebo použijte lokální propojku",
-          "hint": "Pro klienta, který podporuje pouze stdio, jej propojuje CLI a přeposílá váš token dál."
-        },
-        "doneButton": "Hotovo",
-        "errors": {
-          "createFailed": "Nepodařilo se vytvořit token",
-          "copyFailed": "Kopírování se nezdařilo, vyberte a zkopírujte token manuálně."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1267,7 +1197,9 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Využití"
+        "logs": "Využití",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -1334,6 +1266,16 @@
           "p95Latency": "p95 latence",
           "errors": "Chyby"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1392,8 +1334,11 @@
         "ttftTimeout": "Časový limit TTFT (ms)",
         "ttftTimeoutHint": "Pokud model neodešle první bajt odpovědi v tomto čase, Routerly jej přeruší a zkusí dalšího kandidáta. Nemá vliv na celkovou dobu odpovědi. Nastavte na 0, pokud chcete čekat, jak dlouho poskytovatel potřebuje.",
         "traceContent": "Obsah trasování",
-        "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a jsou viditelné pro každého, kdo si může přečíst reporty.",
+        "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a vidí je pouze uživatelé s oprávněním trace:read.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
+        "moderationFallback": "Náhrada při moderaci",
+        "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
+        "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Uložit změny",
@@ -1455,7 +1400,9 @@
         "empty": "Nejsou nastaveny žádné cílové modely.",
         "addTarget": "Přidat cílový model",
         "passthroughLabel": "Průchod (nezpracované předání)",
-        "passthroughNotRemovable": "Položku průchodu nelze odstranit"
+        "passthroughNotRemovable": "Položku průchodu nelze odstranit",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "Výjimky",
@@ -1470,8 +1417,16 @@
         "errors": {
           "matchRequired": "Každá výjimka potřebuje vzor.",
           "duplicateMatch": "Duplicitní shoda \"{{match}}\".",
-          "targetMissing": "Cíl výjimky \"{{match}}\" není modelem tohoto routeru."
-        }
+          "targetMissing": "Cíl výjimky \"{{match}}\" není modelem tohoto routeru.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1587,9 +1542,10 @@
         "noTargetModels": "Nejprve přidejte cílové modely na kartě Směrování.",
         "noOverride": "bez přepsání",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Žádné limity",
         "noLimitsSet": "Žádné limity nejsou nastaveny — dědí se od rodiče. Přidejte limit níže pro jeho přepsání.",
         "metric": "Metrika",
@@ -1637,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "Chyba při ukládání tokenu"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1692,7 +1649,8 @@
         "success": "Úspěch",
         "blocked": "Blokováno",
         "error": "Chyba",
-        "resetButton": "Reset filtrů"
+        "resetButton": "Reset filtrů",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Celkové náklady",
@@ -1786,6 +1744,56 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
     }
   },
   "connections": {
@@ -1806,7 +1814,8 @@
         "label": "Popisek",
         "provider": "Poskytovatel",
         "endpoint": "Koncový bod",
-        "status": "Stav"
+        "status": "Stav",
+        "models": "Models"
       },
       "status": {
         "enabled": "Povoleno",
@@ -1815,7 +1824,20 @@
       "actions": {
         "models": "Modely",
         "edit": "Upravit",
-        "remove": "Odstranit"
+        "remove": "Odstranit",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,6 +1881,10 @@
         "loadFailed": "Nepodařilo se načíst připojení",
         "updateFailed": "Nepodařilo se aktualizovat připojení",
         "createFailed": "Nepodařilo se vytvořit připojení"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1991,7 +2017,11 @@
         "embeddingModel": "Embedding model",
         "embeddingModelHint": "Tento model generuje vektorové embeddingy (nikoli chatové odpovědi)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Neuvedeno",
+        "yes": "Ano",
+        "no": "Ne",
+        "declaredHint": "Neuvedeno = neznámé: model zůstává způsobilý. Ne zvolte jen tehdy, když to model neumí: požadavky, které to vyžadují, tento model přeskočí."
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -2002,7 +2032,9 @@
         "cacheWritePerMillion": "Zápis do mezipaměti $/1M",
         "optional": "(volit.)",
         "contextWindow": "Kontextové okno",
-        "contextWindowHint": "(tokeny, volitelné)"
+        "contextWindowHint": "(tokeny, volitelné)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)"
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",
@@ -2046,7 +2078,8 @@
       "filters": {
         "allProviders": "Všichni poskytovatelé",
         "allConnections": "Všechna připojení",
-        "searchPlaceholder": "Filtrovat modely…"
+        "searchPlaceholder": "Filtrovat modely…",
+        "allStatuses": "All statuses"
       },
       "discover": "Objevit",
       "addModel": "Přidat model",
@@ -2063,7 +2096,8 @@
         "output": "Výstup $/1M",
         "cache": "Mezipaměť $/1M",
         "context": "Velikost kontextu",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Test",
@@ -2135,6 +2169,34 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2303,7 +2365,8 @@
       "models": "Modely",
       "registered": "registrováno",
       "routers": "Routery",
-      "active": "aktivní"
+      "active": "aktivní",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Připojit klienta",
@@ -2488,7 +2551,8 @@
           "latency": "Latence",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stav"
+          "status": "Stav",
+          "callConfig": "Konfigurace volání"
         }
       },
       "pagination": {
@@ -2510,7 +2574,8 @@
         "identity": "Identita",
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledek",
-        "traceLog": "Log trasování"
+        "traceLog": "Log trasování",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -2541,7 +2606,19 @@
       "eventCount": "{{count}} událost",
       "eventCount_other": "{{count}} událostí",
       "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání.",
-      "routedByException": "Výjimka Passthrough"
+      "routedByException": "Výjimka Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
@@ -2917,6 +2994,25 @@
         "weightedRandom": "Vážený náhodný výběr",
         "argmaxHint": "Vždy vybere model s nejvyšším skóre.",
         "weightedRandomHint": "Vybírá náhodně podle skóre: modely s vyšším skóre jsou vybírány častěji."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2996,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurace volání",
+    "hint": "Nechte router nastavit úsilí, maximum výstupních tokenů a podrobnost pro každý požadavek podle jeho odhadované složitosti. Ve výchozím stavu vypnuto: když je vypnuto, volání poskytovateli se nemění.",
+    "fromProfileHint": "Zobrazuje se konfigurace přiřazeného profilu směrování. Upravte ji na stránce profilu.",
+    "enable": "Povolit konfiguraci volání",
+    "disabled": "Konfigurace volání je vypnutá. Požadavky se předávají s parametry, které odeslal klient.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Složitost",
+    "unset": "Nenastaveno",
+    "clientPolicy": "Přepsat hodnotu klienta pro",
+    "mediumFromTokens": "Střední od (vstupní tokeny)",
+    "highFromTokens": "Vysoká od (vstupní tokeny)",
+    "thresholdsHint": "Odhadovaný počet vstupních tokenů pod prahem střední složitosti znamená nízkou složitost; od prahu vysoké složitosti je složitost vysoká. Nechte prázdné pro výchozí hodnoty (2000 a 16000).",
+    "hardCapWarning": "Maximum výstupních tokenů je pevný limit: delší odpovědi jsou oříznuty (finish_reason length / stop_reason max_tokens). U Anthropic omezuje i uvažování.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Nízká",
+      "medium": "Střední",
+      "high": "Vysoká"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Úsilí",
+      "maxOutputTokens": "Maximum výstupních tokenů",
+      "verbosity": "Podrobnost odpovědi"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "hodnota klienta ponechána",
+      "unsupported": "model nepodporuje",
+      "invalid": "neplatná hodnota"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURACE VOLÁNÍ",
+      "tier": "úroveň",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Vstupní tokeny (odhad)",
+      "tools": "Nástroje",
+      "messages": "Zprávy",
+      "thresholds": "Prahy",
+      "desired": "Nakonfigurováno",
+      "skipped": "přeskočeno",
+      "none": "žádná nastavení",
+      "yes": "ano",
+      "no": "ne"
+    },
+    "editProfile": "Upravit profil",
+    "clientPolicyHint": "Vypnuto: hodnota, kterou klient již posílá, se ponechá. Zapnuto: nahradí ji hodnota routeru.",
+    "error": {
+      "invalid_max_output_tokens": "Maximum výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
+      "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti."
     }
   }
 }

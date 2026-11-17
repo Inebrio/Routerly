@@ -1,4 +1,4 @@
-import type { McpAuthContext, McpToken, Permission, RouterConfig } from '@routerly/shared'
+import type { McpAuthContext, AccessToken, Permission, RouterConfig } from '@routerly/shared'
 
 export const TEST_MCP_ROUTER = {
   id: 'proj-1',
@@ -6,9 +6,10 @@ export const TEST_MCP_ROUTER = {
   models: [{ modelId: 'openai/gpt-4o' }],
 } as RouterConfig
 
-export const TEST_MCP_TOKEN: McpToken = {
+export const TEST_MCP_TOKEN: AccessToken = {
   id: 'mcp-tok-1',
   name: 'laptop',
+  audience: 'mcp',
   tokenHash: 'a'.repeat(64),
   tokenSnippet: 'sk-rt-mcp-abc',
   createdAt: '2026-01-01T00:00:00.000Z',

@@ -24,9 +24,9 @@ function invoker(over: Partial<Invoker> = {}): Invoker {
 
 describe('runConformance', () => {
   it('marks a fully working model conformant and proves capabilities', async () => {
-    const r = await runConformance(invoker(), { functionCalling: true, json: true });
+    const r = await runConformance(invoker(), { tools: true, json: true });
     expect(r.status).toBe('conformant');
-    expect(r.verified).toMatchObject({ functionCalling: true, json: true, streaming: true });
+    expect(r.verified).toMatchObject({ tools: true, json: true, streaming: true });
     expect(r.cases.find(c => c.id === 'vision')?.status).toBe('skip');
     expect(r.cases.find(c => c.id === 'thinking')?.status).toBe('skip');
   });
@@ -34,9 +34,9 @@ describe('runConformance', () => {
   it('marks the model limited and the capability false when a case fails', async () => {
     const r = await runConformance(invoker({
       chat: async req => { if (req.tools) throw new Error('400 invalid tool schema'); return reply('ok'); },
-    }), { functionCalling: true });
+    }), { tools: true });
     expect(r.status).toBe('limited');
-    expect(r.verified.functionCalling).toBe(false);
+    expect(r.verified.tools).toBe(false);
     const f = r.cases.find(c => c.id === 'tool-call');
     expect(f).toMatchObject({ status: 'fail', detail: '400 invalid tool schema' });
   });
@@ -47,7 +47,7 @@ describe('runConformance', () => {
         if (req.messages.some(m => m.role === 'tool')) throw new Error('reasoning_content must be passed back');
         return invoker().chat(req);
       },
-    }), { functionCalling: true });
+    }), { tools: true });
     expect(r.cases.find(c => c.id === 'tool-result-continuation-client-stripped')?.status).toBe('fail');
     expect(r.status).toBe('limited');
   });
