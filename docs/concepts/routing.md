@@ -82,7 +82,7 @@ Scores models by their recent p95 latency. Faster models receive higher scores.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `functionCalling`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 
@@ -348,6 +348,39 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
+
+### Moderation fallback
+
+Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
+
+**What counts as a refusal.** Only refusals the provider signals in a structured way:
+
+- an error response from the policy filter: Azure OpenAI `content_filter`, Gemini `safety`/`blockReason`, Mistral «Content blocked by guardrail», OpenRouter moderation errors, and a `400`/`403` whose code says the content was blocked;
+- a normal `200` answer carrying a refusal marker: Anthropic `stop_reason: refusal`, OpenAI `finish_reason: content_filter` or `message.refusal`, Gemini through its OpenAI-compatible endpoint (`content_filter`), Bedrock guardrail stops.
+
+A refusal written only in words inside the answer text («I can't help with that») is **not** detected: there is no reliable marker and guessing would move legitimate answers to another model.
+
+**What happens.**
+
+| Setting | Behaviour |
+|---|---|
+| Off (default) | The client receives the provider's original refusal in the provider's format. No other model is tried. |
+| On | The router tries the next candidate on a **different provider**, at most **two substitutes** per request, and never a model that refused in this router in the last 10 minutes. The client receives the substitute's answer with no visible difference. If no substitute answers, the client receives the **first** refusal. |
+
+In both cases a refusal does not count against the model's health: it is not a fault of the provider, so the model is not put on cooldown, the [`health`](#health) policy does not exclude it, the health report does not count it as an error, and every router keeps using the model. The usage record of the refused attempt keeps `outcome: error` and carries `moderationRefusal: true`.
+
+**Streaming.** The switch happens only while nothing has reached the client. Routerly reads the stream up to its first content (text, tool call or reasoning): a refusal that arrives before it triggers the switch; a refusal after content has been sent is returned as is, because the client has already received part of the answer.
+
+**Limits and privacy.**
+
+- The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
+- Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
+- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- The memory of recent refusals lives in the service process and is lost on restart.
+
+**Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.
+
+**Configure.** Dashboard: router › **General** › Advanced settings › *Switch model on moderation refusal*. CLI: `routerly router edit <router> --moderation-fallback` (`--no-moderation-fallback` to turn it off). API: `moderationFallback` on `PUT /api/routers/:id` ([reference](../api/management.md)).
 
 ---
 

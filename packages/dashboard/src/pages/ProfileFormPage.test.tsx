@@ -24,13 +24,16 @@ vi.mock('../AuthContext', () => ({
 // The three config editors are covered by their own tests; here they only need
 // to prove the right one is mounted for the selected kind.
 vi.mock('../components/RoutingPoliciesEditor', () => ({
-  RoutingPoliciesEditor: ({ rankingAlgorithm, onRankingAlgorithmChange }: { rankingAlgorithm?: string; onRankingAlgorithmChange?: (v: string) => void }) => (
-    <div data-testid="routing-editor">
-      <span data-testid="ranking">{rankingAlgorithm}</span>
-      <button type="button" onClick={() => onRankingAlgorithmChange?.('alt')}>pick-alt</button>
+  RoutingPoliciesEditor: () => <div data-testid="routing-editor" />,
+  mkPolicyId: () => 'pid',
+}));
+vi.mock('../components/RankingAlgorithmField', () => ({
+  RankingAlgorithmField: ({ value, onChange }: { value?: string; onChange?: (v: string) => void }) => (
+    <div>
+      <span data-testid="ranking">{value}</span>
+      <button type="button" onClick={() => onChange?.('alt')}>pick-alt</button>
     </div>
   ),
-  mkPolicyId: () => 'pid',
 }));
 vi.mock('../components/OptimizerStepsEditor', () => ({
   OptimizerStepsEditor: () => <div data-testid="optimizer-editor" />,

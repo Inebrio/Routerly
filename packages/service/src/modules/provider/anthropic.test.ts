@@ -107,6 +107,29 @@ describe('AnthropicAdapter.chatCompletion', () => {
     expect(callParams.max_tokens).toBeGreaterThanOrEqual(16000)
   })
 
+  it('translates the OpenAI client reasoning_effort to output_config.effort only on models that accept it (ROUT-306)', async () => {
+    mockCreate.mockResolvedValue({
+      id: 'm', model: 'x', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 1, output_tokens: 1 },
+    })
+    const ask = (model: ModelConfig, reasoning_effort: string, opts?: Parameters<typeof adapter.chatCompletion>[2]) =>
+      adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }], reasoning_effort }, model, opts)
+
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high')
+    expect(mockCreate.mock.calls[0]![0].output_config).toEqual({ effort: 'high' })
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'minimal')
+    expect(mockCreate.mock.calls[1]![0].output_config).toEqual({ effort: 'low' })
+    // router-chosen effort wins over the client value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high', { callSettings: { effort: 'low' } })
+    expect(mockCreate.mock.calls[2]![0].output_config).toEqual({ effort: 'low' })
+    // model without effort support never receives it
+    await ask(makeModel(), 'high')
+    expect(mockCreate.mock.calls[3]![0]).not.toHaveProperty('output_config')
+    // no equivalent value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'none')
+    expect(mockCreate.mock.calls[4]![0]).not.toHaveProperty('output_config')
+  })
+
   it('converts tool result messages to Anthropic format', async () => {
     mockCreate.mockResolvedValue({
       id: 'msg-tool',
@@ -1305,7 +1328,7 @@ describe('AnthropicAdapter callSettings (ROUT-306)', () => {
     },
   )
 
-  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1'])(
+  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1', 'claude-3-5-sonnet-20241022', 'anthropic.claude-sonnet-4-5-20250929-v1:0'])(
     '%s keeps enabled thinking with budget_tokens',
     async (id) => {
       const p = await call({ max_tokens: 2000 }, makeModel({ id, capabilities: { thinking: true } }))

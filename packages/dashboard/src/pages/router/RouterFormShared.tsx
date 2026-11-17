@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Copy, Check, ChevronDown, ArrowRight } from 'lucide-react';
 import { createRouter, type RouterKind } from '../../api';
+import { useAuth } from '../../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { writeToClipboard } from '../../utils/clipboard';
 import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
@@ -40,6 +41,7 @@ interface RouterCreateFormProps {
 
 export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, submitLabel, children }: RouterCreateFormProps) {
   const { t } = useTranslation();
+  const { can } = useAuth();
   const navigate = useNavigate();
   const [common, setCommon] = useCommonRouterForm();
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -174,11 +176,13 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                   <input
                     type="checkbox"
                     checked={common.traceContent}
+                    disabled={!can('trace:capture')}
                     onChange={e => setCommon(f => ({ ...f, traceContent: e.target.checked }))}
                     style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                   />
                   {t('routers.general.form.capturePromptsAndAnswers')}
                 </label>
+                {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
             </div>
           )}
