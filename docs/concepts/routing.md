@@ -66,7 +66,7 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
-**Models without a price are free.** A model whose price is not configured (zero, missing or not a number, for example a local Ollama model) counts as cost 0: it scores 1.0 and is never excluded. Paid models score at most 0.5 when such a model is a candidate. If you do not want a local model to win on cost, give it a price or leave `cheapest` off the router.
+**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. Limit: a model registered with price 0 only because its provider publishes no price (for example virtual upstream aliases such as OmniRoute `auto`) is stored as 0 and counts as free until the schema can keep an unset price.
 
 **Use when:** cost control is the primary concern.
 
