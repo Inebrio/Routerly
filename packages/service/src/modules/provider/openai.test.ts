@@ -148,7 +148,7 @@ describe('OpenAIAdapter.chatCompletion', () => {
       create.mockResolvedValue(makeResponse());
       await adapter.chatCompletion(
         { model: id, messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'high' } as ChatCompletionRequest,
-        makeModel({ id, endpoint: 'https://compat.example/v1', capabilities: declared === undefined ? undefined : { reasoningEffort: declared } }),
+        makeModel({ id, endpoint: 'https://compat.example/v1', ...(declared === undefined ? {} : { capabilities: { reasoningEffort: declared } }) }),
       );
       const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
       expect('reasoning_effort' in calledWith, `${id}/${declared}`).toBe(kept);
