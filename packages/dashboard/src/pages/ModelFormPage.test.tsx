@@ -847,6 +847,8 @@ describe('ModelFormPage — model preset select', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
+    // the catalog loads asynchronously: wait for the model options before picking one
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
     await user.selectOptions(modelSelect, '__custom__');
@@ -866,6 +868,8 @@ describe('ModelFormPage — model preset select', () => {
     });
 
     // Start at gpt-4o, switch to gpt-5.2
+    // the catalog loads asynchronously: wait for the model options before picking one
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
     await user.selectOptions(modelSelect, 'gpt-5.2');
@@ -2168,6 +2172,8 @@ describe('ModelFormPage — applyPreset edge cases', () => {
     });
 
     // Switch to custom model (which will call applyPreset with a model not in the list)
+    // the catalog loads asynchronously: wait for the model options before picking one
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy());
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
     await user.selectOptions(modelSelect, '__custom__');
@@ -3090,6 +3096,7 @@ describe('ModelFormPage — handleProviderChange', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const providerSelect = selects[0]!;
+    await waitFor(() => expect(screen.getByRole('option', { name: /ollama/i })).toBeTruthy());
     await user.selectOptions(providerSelect, 'ollama');
 
     await waitFor(() => {
@@ -3112,6 +3119,7 @@ describe('ModelFormPage — custom model id input onChange', () => {
 
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     const providerSelect = selects[0]!;
+    await waitFor(() => expect(screen.getByRole('option', { name: /ollama/i })).toBeTruthy());
     await user.selectOptions(providerSelect, 'ollama');
 
     await waitFor(() => expect(screen.getByPlaceholderText('e.g. my-fine-tuned-model')).toBeTruthy());
