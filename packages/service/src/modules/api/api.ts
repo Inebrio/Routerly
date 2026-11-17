@@ -2508,7 +2508,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { since, until } = periodWindow(period, from, to);
 
-    let filtered = records.filter(r => {
+    // Legacy/malformed records may carry `model` instead of `modelId` (ROUT-461): never key on undefined.
+    const withModelId = records.map(r => (r.modelId ? r : { ...r, modelId: (r as { model?: string }).model ?? 'unknown' }));
+    let filtered = withModelId.filter(r => {
       const ts = new Date(r.timestamp);
       return ts >= since && ts <= until;
     });

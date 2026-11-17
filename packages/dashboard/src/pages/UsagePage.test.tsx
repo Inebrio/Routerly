@@ -132,6 +132,18 @@ describe('UsagePage — per-model table enriched columns', () => {
     });
   });
 
+  it('malformed records never render "undefined"/"NaN" (ROUT-461)', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats(),
+      byModel: { 'm/x': { calls: 1, cost: 0, errors: 0, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 } },
+      records: [{ id: 'mal', timestamp: '2026-10-28T19:10:56.000Z', routerId: 'r', success: true }],
+    } as never);
+    const { container } = renderPage();
+    await waitFor(() => expect(screen.getAllByText('m/x').length).toBeGreaterThan(0));
+    const txt = container.textContent ?? '';
+    expect(txt).not.toMatch(/undefined|NaN/);
+  });
+
   it('tags a deleted model in the per-model table (ROUT-292)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
