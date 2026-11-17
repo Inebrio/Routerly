@@ -1811,6 +1811,12 @@
         "disabledSuffix": ", disabled",
         "piiRedaction": "PII redaction ({{target}})"
       },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
+      },
       "saveButton": "Save Security Settings",
       "saved": "Saved!",
       "errors": {

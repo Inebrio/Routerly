@@ -813,6 +813,45 @@ describe('router show', () => {
     expect(out).not.toContain('Candidates');
   });
 
+  it('prints the effective security pipeline from the service (ROUT-697)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, securityProfileId: null }])
+           .mockResolvedValueOnce([])
+           .mockResolvedValueOnce({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/security/preview', { routerId: baseRouter.id });
+    expect(out).toMatch(/Profile:\s+none \(no profile\)/);
+    expect(out).toMatch(/Guardrails:\s+\(none\)/);
+    expect(out).toMatch(/PII:\s+\(none\)/);
+  });
+
+  it('lists the rules of the profile the router runs (ROUT-697)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, securityProfileId: 'sec-1' }])
+           .mockResolvedValueOnce([])
+           .mockResolvedValueOnce({
+             pipeline: { kind: 'profile', profileId: 'sec-1', label: 'Strict' },
+             guardrails: { rules: [{ type: 'regex', target: 'input', block: true }, { type: 'topic', target: 'both', enabled: false }] },
+             pii: { policies: [{ target: 'input' }] },
+           });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Strict (sec-1)');
+    expect(out).toContain('regex (input, blocking), topic (both, disabled)');
+    expect(out).toContain('redaction (input)');
+  });
+
+  it('security section says not readable when the preview fails', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('forbidden'));
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).toContain('(not readable)');
+  });
+
   it('--json round-trips kind and candidates', async () => {
     const orchestrator = { ...baseRouter, kind: 'orchestrator' as const, candidates: [{ routerId: 'r-1', name: 'r-1-name' }] };
     mockApi.mockResolvedValueOnce([orchestrator]);

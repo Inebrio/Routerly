@@ -1341,6 +1341,17 @@ export const previewOptimizers = (body: {
   steps?: OptimizerStep[];
 }) => request<OptimizerPreviewResult>('/optimizers/preview', { method: 'POST', body: JSON.stringify(body) });
 
+/** Guardrails and PII policies a request on the router would run, as the service resolves them. */
+export interface SecurityPreviewResult {
+  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  guardrails: GuardrailConfig;
+  pii: PiiConfig;
+}
+
+/** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */
+export const previewSecurity = (body: { routerId: string; security?: string | null | { mode: 'custom' } }) =>
+  request<SecurityPreviewResult>('/security/preview', { method: 'POST', body: JSON.stringify(body) });
+
 /** One installable LLMLingua-2 checkpoint, as the service host reports it. */
 export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
   state: 'absent' | 'downloading' | 'ready';

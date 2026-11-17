@@ -15622,6 +15622,74 @@ describe('POST /api/models/:id/conformance', () => {
   })
 })
 
+describe('POST /api/security/preview (ROUT-697)', () => {
+  const customRule = { type: 'regex', target: 'input', block: true, config: { pattern: 'CUSTOM-WORD' } }
+  const profileRule = { type: 'regex', target: 'input', block: true, config: { pattern: 'PROFILE-WORD' } }
+  const secProfile = { id: 'sec-1', kind: 'security', version: 1, label: 'Strict', builtin: false, guardrails: { rules: [profileRule] }, pii: { policies: [] } }
+
+  async function preview(router: any, body: object = {}, user: any = adminUser, roles: any[] = []) {
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) =>
+      t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? [router] : t === 'profiles' ? [secProfile] : [])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/security/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ routerId: router.id, ...body }),
+    })
+    await app.close()
+    return res
+  }
+  const withCustom = (extra: object = {}) => ({ id: 'r1', name: 'r1', models: [], guardrails: { rules: [customRule] }, pii: { policies: [{ target: 'input' }] }, ...extra })
+
+  it('securityProfileId null: zero steps, saved custom rules not applied', async () => {
+    const res = await preview(withCustom({ securityProfileId: null }))
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } })
+  })
+
+  it('no assignment: the saved custom rules', async () => {
+    const res = await preview(withCustom())
+    expect(res.json().pipeline.kind).toBe('custom')
+    expect(res.json().guardrails.rules).toEqual([customRule])
+    expect(res.json().pii.policies).toHaveLength(1)
+  })
+
+  it('assigned profile: the profile rules, not the custom ones', async () => {
+    const res = await preview(withCustom({ securityProfileId: 'sec-1' }))
+    expect(res.json().pipeline).toEqual({ kind: 'profile', profileId: 'sec-1', label: 'Strict' })
+    expect(res.json().guardrails.rules).toEqual([profileRule])
+    expect(res.json().pii.policies).toEqual([])
+  })
+
+  it('previews an unsaved assignment: null, profile, custom', async () => {
+    expect((await preview(withCustom({ securityProfileId: 'sec-1' }), { security: null })).json().guardrails.rules).toEqual([])
+    expect((await preview(withCustom(), { security: 'sec-1' })).json().pipeline.kind).toBe('profile')
+    const back = await preview(withCustom({ securityProfileId: null }), { security: { mode: 'custom' } })
+    expect(back.json().pipeline.kind).toBe('custom')
+    expect(back.json().guardrails.rules).toEqual([customRule])
+  })
+
+  it('unknown profile 404, unknown router 404, bad body 400', async () => {
+    const unknown = await preview(withCustom(), { security: 'nope' })
+    expect(unknown.statusCode).toBe(404)
+    expect(unknown.json().error).toBe('profile_not_found')
+    expect((await preview(withCustom(), { routerId: 'missing' })).statusCode).toBe(404)
+    expect((await preview(withCustom(), { security: 42 })).statusCode).toBe(400)
+  })
+
+  it('needs router:read and the router in scope', async () => {
+    const noRead = { id: 'u2', email: 'u2@x', passwordHash: 'h', roleId: 'none', routerIds: [] }
+    expect((await preview(withCustom(), {}, noRead, [{ id: 'none', name: 'none', permissions: ['model:read'] }])).statusCode).toBe(403)
+    const reader = { id: 'u3', email: 'u3@x', passwordHash: 'h', roleId: 'ro', routerIds: [] }
+    expect((await preview(withCustom(), {}, reader, [{ id: 'ro', name: 'ro', permissions: ['router:read'] }])).statusCode).toBe(200)
+    const other = { ...reader, routerIds: ['someone-else'] }
+    const scoped = await preview(withCustom(), {}, other, [{ id: 'ro', name: 'ro', permissions: ['router:read'] }])
+    expect(scoped.statusCode).toBe(403)
+    expect(scoped.json().error).toBe('router_not_assigned')
+  })
+})
+
 describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
   const put = async (payload: unknown, user: Record<string, unknown> = adminUser) => {
     setupAdminAuth()

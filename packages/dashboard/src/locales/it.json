@@ -1811,6 +1811,12 @@
         "disabledSuffix": ", disattivato",
         "piiRedaction": "Oscuramento PII ({{target}})"
       },
+      "effective": {
+        "title": "Si applica su questo router",
+        "empty": "Niente: nessun guardrail e nessuna redazione PII.",
+        "loading": "Caricamento di ciò che si applica",
+        "failed": "Impossibile caricare ciò che si applica su questo router"
+      },
       "saveButton": "Salva impostazioni di sicurezza",
       "saved": "Salvato!",
       "errors": {
