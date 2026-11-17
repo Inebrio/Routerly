@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).
+
 ### Changed
 ### Fixed
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
