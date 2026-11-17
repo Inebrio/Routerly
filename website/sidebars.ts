@@ -86,6 +86,7 @@ const sidebars: SidebarsConfig = {
         'guides/claude-subscription',
         'guides/mcp-clients',
         'guides/compare-model-prices',
+        'guides/pii-protection',
       ],
     },
     {

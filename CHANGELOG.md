@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Docs (ROUT-566): PII scrubbing documented as it is in 0.6.0. `docs/concepts/security.md` now has the entity table, before/after examples, a request/response/streaming coverage matrix, detection limits and the state of each capability; new guide `docs/guides/pii-protection.md` (English, examples executed on synthetic data); README claims aligned. Redaction is one-way: reversible masking is not in the code and is not promised.
 ### Fixed
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.

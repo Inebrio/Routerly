@@ -94,7 +94,7 @@ Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex,
 
 - **Developers.** One local endpoint for every provider, a trace for every decision, no database to run.
 - **Small teams.** A router per app or tenant, each with its own token and spend limit. Roles and permissions decide who changes what.
-- **Organizations.** Audit log, guardrails, PII scrubbing and notifications on every request. Organization-wide budgets and SSO are not available yet (see [Known limits](#known-limits)).
+- **Organizations.** Audit log, guardrails, PII scrubbing (one-way redaction of e-mail, phone, card, SSN, IBAN and custom patterns, streaming included; [what is covered](docs/guides/pii-protection.md)) and notifications on every request. Organization-wide budgets and SSO are not available yet (see [Known limits](#known-limits)).
 
 ---
 
@@ -154,7 +154,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 - No SSO: dashboard users are local accounts.
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
-- PII scrubbing is one-way: scrubbed values are not restored in the response.
+- PII scrubbing is one-way redaction, not reversible masking: scrubbed values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned ([coverage matrix](docs/concepts/security.md#coverage)).
 - No published measure of the latency Routerly adds.
 - The JSON audit log keeps 10,000 entries or 90 days.
 - No proof of high-availability deployments: one instance, JSON files.

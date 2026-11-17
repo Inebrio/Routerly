@@ -34,6 +34,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - i18n — some languages miss keys; constants in `shared` untranslated.
 - Router profile assignment — `PUT /api/routers/:id/profiles` checks `router:write` but not the router scope (`inRouterScope`), unlike the routes in `api.ts` and the new `POST /api/security/preview` — check scope and answer `403 router_not_assigned`. Where: `service/src/modules/api/profiles.ts`. Status: open (seen by ROUT-697, to verify with a restricted user).
 - Security preview — `POST /api/security/preview` (ROUT-697) lists what applies but does not dry-run the rules over a sample prompt as the optimizer preview does (regex and PII could run locally; semantic, topic and moderation would call models). Status: open, follow-up if a dry-run is wanted.
+- PII detection (ROUT-566) — e-mail pattern stops at the first `.tld` (`bob@mail.example.co.uk` → `[EMAIL].co.uk`); a spaced IBAN is partly taken by the card pattern (`DE89 [CREDIT_CARD] 00`) and the IBAN pattern swallows the following space; no Luhn/mod-97 check. Pinned by `modules/pii/piiCoverage.test.ts`. Status: open.
+- PII coverage (ROUT-566) — array/multimodal message content, Anthropic top-level `system`, tool call arguments, extra choices and thinking blocks are not scanned (documented in the security coverage matrix). Status: open, decide per field.
+- Docs build — `docs/analysis/provider-limits.md` fails MDX compilation (line 27, col 140: a `<` followed by a digit), so `npm run build` in `website/` stops; found during ROUT-566 (built with the folder moved aside). Status: open.
 
 ## Added after review (13/11/2026)
 - Accessibility — the multi-select has no accessible name; meaning carried only by fixed colors (Compactor class colors, auto/override badge in the model form); the best current drag implementation has no keyboard alternative — shared sortable list with keyboard support; text or shape in addition to color. Status: open.
