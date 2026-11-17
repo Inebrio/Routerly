@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервні моделі",
+        "embeddingProvider": "Постачальник вбудовувань",
+        "memory": "Пам’ять",
+        "thinking": "Міркування",
+        "includeReason": "Включати причину",
+        "windowMinutes": "Вікно (хвилини)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматичний вимикач",
+        "halfLifeMinutes": "Період напіврозпаду (хвилини)",
+        "minSamples": "Мінімум вибірок",
+        "pseudoCounts": "Псевдолічильники",
+        "yes": "так",
+        "no": "ні"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Профіль",
       "notifications": "Сповіщення",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Переваги"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Не вдалося завантажити поверхню MCP",
-        "revokeFailed": "Не вдалося відкликати токен"
-      },
-      "revokeConfirm": "Відкликати токен MCP \"{{name}}\"? Клієнти, які його використовують, перестануть працювати негайно.",
-      "tokens": {
-        "heading": "Токени MCP",
-        "newToken": "Новий токен",
-        "description": "Кожен токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль. Повне значення показується один раз, на сторінці, яка його створює.",
-        "empty": "Немає токенів MCP. Створіть один, щоб підключити клієнт MCP.",
-        "created": "Створено",
-        "lastUsed": "Останній раз використано",
-        "expires": "Закінчується",
-        "never": "Ніколи",
-        "revokeTitle": "Відкликати токен"
-      },
       "tools": {
         "heading": "Інструменти, які викривають ваші токени",
         "empty": "Ваша роль не надає інструменти MCP. Запитайте адміністратора про необхідні вам дозволи.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "По stdio, CLI з'єднує це і передає ваш токен. Запускаєте сервіс безпосередньо? Встановіть",
         "stdioInstructionsAnd": "та",
         "stdioInstructionsPost": "самі."
-      },
-      "newToken": {
-        "backToMcp": "Назад до MCP",
-        "title": "Новий токен MCP",
-        "subtitle": "Токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль.",
-        "nameLabel": "Назва",
-        "namePlaceholder": "ноутбук",
-        "nameHint": "Де цей токен використовується, наприклад \"ноутбук\" або \"claude-desktop\".",
-        "expiryLabel": "Закінчується",
-        "expiryHint": "Опціонально. Залиште порожнім, і токен ніколи не закінчиться, поки ви його не відкличете.",
-        "createButton": "Створити токен",
-        "creatingButton": "Створення…",
-        "cancelButton": "Скасувати",
-        "tokenSection": {
-          "title": "Ваш токен",
-          "hint": "Скопіюйте його зараз. Він більше не буде показаний, і втрачений токен можна лише замінити.",
-          "copyButton": "Копіювати",
-          "copiedButton": "Скопійовано!",
-          "copyTitle": "Копіювати токен",
-          "copiedTitle": "Скопійовано!"
-        },
-        "connectSection": {
-          "title": "Підключити клієнт",
-          "hint": "Виберіть клієнт, який ви підключаєте. Фрагмент вже несе цей токен."
-        },
-        "bridgeSection": {
-          "title": "Або використовуйте локальний міст",
-          "hint": "Для клієнта, який говорить тільки stdio, CLI з'єднує це і передає ваш токен."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Не вдалося створити токен",
-          "copyFailed": "Копіювання не вдалося, виберіть та скопіюйте токен вручну."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1212,7 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "logs": "Використання",
+        "usage": "Використання",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1351,9 @@
         "traceContent": "Вміст трасування",
         "traceContentHint": "Трасування завжди записує метадані (моделі, оцінки, токени, вартість, затримка). Вмикайте це, щоб також записати надіслані підказки та отримані відповіді. Вони зберігаються з записом використання та видимі лише користувачам із дозволом trace:read.",
         "capturePromptsAndAnswers": "Захопіть підказки та відповіді",
+        "moderationFallback": "Резервна модель при модерації",
+        "moderationFallbackHint": "Коли провайдер відхиляє запит через політику щодо вмісту (помилкою або позначкою відмови у відповіді), пробується інша модель цього роутера в іншого провайдера (не більше двох). Вимкнено: клієнт отримує початкову відмову. Відхилений промпт надсилається замінній моделі.",
+        "moderationFallbackToggle": "Перемикати модель при відмові модерації",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Зберегти зміни",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Не вдалося призначити профіль оптимізатора",
         "saveFailed": "Помилка збереження оптимізаторів",
-        "previewFailed": "Помилка запуску попереднього перегляду",
-        "noProfileAvailable": "Профіль оптимізатора недоступний. Створіть один на сторінці Profiles."
+        "previewFailed": "Помилка запуску попереднього перегляду"
       }
     },
     "token": {
@@ -1724,62 +1641,6 @@
         "removeFailed": "Помилка видалення члена"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Вимк."
-      },
-      "autoRefreshOff": "Автоматичне оновлення відключено",
-      "autoRefreshEvery": "Автоматичне оновлення кожні {{interval}}",
-      "lastUpdated": "останнє оновлення: {{time}}",
-      "refresh": "Оновити",
-      "refreshNowTitle": "Оновити зараз",
-      "refreshNowButton": "↻ Зараз",
-      "filters": {
-        "period": "Період",
-        "model": "Модель",
-        "allModels": "Усі моделі",
-        "type": "Тип",
-        "all": "Усе",
-        "completion": "Завершення",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успішна",
-        "blocked": "Заблоковано",
-        "error": "Помилка",
-        "resetButton": "Скидання фільтрів",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Загальна вартість",
-        "totalCalls": "Загальні виклики",
-        "completionCalls": "Виклики завершення",
-        "routerCalls": "Виклики маршрутизатора",
-        "errors": "Помилки"
-      },
-      "requestLogs": "Журнали запитів",
-      "emptyNoRequests": "Немає запитів для цього маршрутизатора у вибраному періоді.",
-      "emptyNoMatches": "Жоден запис не відповідає активним фільтрам.",
-      "columns": {
-        "time": "Час",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вхід",
-        "out": "Вихід",
-        "cost": "Вартість",
-        "latency": "Затримка",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершення",
-      "pagination": {
-        "previous": "← Попередня",
-        "next": "Наступна →",
-        "pageOf": "Сторінка {{page}} з {{totalPages}}",
-        "totalRecords": "({{count}} всього записів)"
-      }
-    },
     "security": {
       "title": "Безпека",
       "description": "Використовуйте спільний профіль безпеки або визначте власні охоронні системи цього маршрутизатора та політики ПІД.",
@@ -1799,8 +1660,7 @@
       "saved": "Збережено!",
       "errors": {
         "assignFailed": "Не вдалося призначити профіль безпеки",
-        "saveFailed": "Помилка збереження параметрів безпеки",
-        "noProfileAvailable": "Профіль безпеки недоступний. Створіть один на сторінці Profiles."
+        "saveFailed": "Помилка збереження параметрів безпеки"
       }
     },
     "test": {
@@ -1891,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профіль маршрутизації",
+      "optimizerProfile": "Профіль оптимізатора",
+      "unresolved": "{{id}} (не знайдено, діють політики за замовчуванням)",
+      "noPolicies": "Немає політик"
     }
   },
   "connections": {

@@ -2,7 +2,7 @@ import { CallSettingsText } from '../components/CallConfigEditor';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { CALL_TYPES, REQUEST_TYPES, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
@@ -117,6 +117,15 @@ export function UsagePage() {
   const [showAllModels, setShowAllModels] = useState(false);
   const latestTimestampRef              = useRef<string | null>(null);
   const navigate = useNavigate();
+  // Deep link from a router (?router=<id>): applied once, then dropped from the URL
+  // so the filter lives in the usual stored state.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedRouter = searchParams.get('router');
+  useEffect(() => {
+    if (!linkedRouter) return;
+    setRouterIds([linkedRouter]);
+    setSearchParams(prev => { prev.delete('router'); return prev; }, { replace: true });
+  }, [linkedRouter]);
 
   const POLL_OPTIONS: { label: string; value: number }[] = [
     { label: t('usage.page.poll.off'), value: 0 },
@@ -778,10 +787,18 @@ export function UsagePage() {
                               cursor: 'pointer',
                               borderLeft: `3px solid ${callerColor ?? 'transparent'}`,
                             }}
-                            onClick={() => navigate(`/dashboard/usage/${r.id}`, { state: { record: r } })}
+                            onClick={e => {
+                              const href = `/dashboard/usage/${r.id}`;
+                              if (e.ctrlKey || e.metaKey) window.open(href, '_blank');
+                              else navigate(href, { state: { record: r } });
+                            }}
+                            onAuxClick={e => { if (e.button === 1 && !(e.target as HTMLElement).closest('a')) window.open(`/dashboard/usage/${r.id}`, '_blank'); }}
                           >
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                              {new Date(r.timestamp).toLocaleString()}
+                              {/* A real link: middle click, Ctrl+click and "open in new tab" work on the time cell */}
+                              <Link to={`/dashboard/usage/${r.id}`} state={{ record: r }} style={{ color: 'inherit', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>
+                                {new Date(r.timestamp).toLocaleString()}
+                              </Link>
                             </td>
                             <td style={{ fontSize: '0.78rem' }}>
                               {routers.find(p => p.id === r.routerId)?.name ?? <span className="mono" style={{ fontSize: '0.72rem' }}>{r.routerId}</span>}

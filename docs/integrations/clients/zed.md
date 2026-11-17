@@ -100,6 +100,6 @@ Zed calls MCP servers **context servers**, configured in the same
 The `headers` entry is not optional: without it Zed starts an OAuth flow
 against the server, and Routerly's MCP surface only authenticates bearer
 tokens. That token is a personal MCP token (`sk-rt-mcp-…`), not a router
-token: create one with `routerly mcp token create zed` or from
-**Profile → MCP** in the dashboard. See
+token: create one with `routerly token create zed --for mcp` or from
+**Profile → Access tokens** in the dashboard. See
 [Connect an MCP client](../../guides/mcp-clients.md#zed).

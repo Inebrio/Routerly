@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Záložní modely",
+        "embeddingProvider": "Poskytovatel embeddingů",
+        "memory": "Paměť",
+        "thinking": "Uvažování",
+        "includeReason": "Zahrnout důvod",
+        "windowMinutes": "Okno (minuty)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Jistič",
+        "halfLifeMinutes": "Poločas (minuty)",
+        "minSamples": "Minimální počet vzorků",
+        "pseudoCounts": "Pseudopočty",
+        "yes": "ano",
+        "no": "ne"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Oznámení",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Předvolby"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nepodařilo se načíst rozhraní MCP",
-        "revokeFailed": "Nepodařilo se zneplatnit token"
-      },
-      "revokeConfirm": "Zneplatnit MCP token „{{name}}“? Klienti, kteří jej používají, okamžitě přestanou fungovat.",
-      "tokens": {
-        "heading": "MCP tokeny",
-        "newToken": "Nový token",
-        "description": "Každý token jedná jako vy: vystavuje přesně ty nástroje, které vaše role povoluje. Celá hodnota se zobrazí jen jednou, na stránce, kde je vytvořena.",
-        "empty": "Zatím žádné MCP tokeny. Vytvořte jeden pro připojení MCP klienta.",
-        "created": "Vytvořeno",
-        "lastUsed": "Poslední použití",
-        "expires": "Vyprší",
-        "never": "Nikdy",
-        "revokeTitle": "Zneplatnit token"
-      },
       "tools": {
         "heading": "Nástroje, které vaše tokeny vystavují",
         "empty": "Vaše role neuděluje žádný MCP nástroj. Požádejte administrátora o potřebná oprávnění.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "Přes stdio jej propojuje CLI a přeposílá váš token dál. Spouštíte službu přímo? Nastavte",
         "stdioInstructionsAnd": "a",
         "stdioInstructionsPost": "sami."
-      },
-      "newToken": {
-        "backToMcp": "Zpět na MCP",
-        "title": "Nový MCP token",
-        "subtitle": "Token jedná jako vy: vystavuje přesně ty nástroje, které vaše role povoluje.",
-        "nameLabel": "Název",
-        "namePlaceholder": "laptop",
-        "nameHint": "Kde se tento token používá, například „laptop“ nebo „claude-desktop“.",
-        "expiryLabel": "Vyprší",
-        "expiryHint": "Volitelné. Nechte prázdné a token nikdy nevyprší, dokud jej nezneplatníte.",
-        "createButton": "Vytvořit token",
-        "creatingButton": "Vytváří se…",
-        "cancelButton": "Zrušit",
-        "tokenSection": {
-          "title": "Váš token",
-          "hint": "Zkopírujte si jej nyní. Znovu se nezobrazí, ztracený token lze pouze nahradit.",
-          "copyButton": "Kopírovat",
-          "copiedButton": "Zkopírováno!",
-          "copyTitle": "Kopírovat token",
-          "copiedTitle": "Zkopírováno!"
-        },
-        "connectSection": {
-          "title": "Připojit klienta",
-          "hint": "Vyberte klienta, který zapojujete. Úryvek už tento token obsahuje."
-        },
-        "bridgeSection": {
-          "title": "Nebo použijte lokální propojku",
-          "hint": "Pro klienta, který podporuje pouze stdio, jej propojuje CLI a přeposílá váš token dál."
-        },
-        "doneButton": "Hotovo",
-        "errors": {
-          "createFailed": "Nepodařilo se vytvořit token",
-          "copyFailed": "Kopírování se nezdařilo, vyberte a zkopírujte token manuálně."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1212,7 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Využití",
+        "usage": "Využití",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1351,9 @@
         "traceContent": "Obsah trasování",
         "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a vidí je pouze uživatelé s oprávněním trace:read.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
+        "moderationFallback": "Náhrada při moderaci",
+        "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
+        "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Uložit změny",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit optimalizační profil",
         "saveFailed": "Chyba při ukládání optimalizátorů",
-        "previewFailed": "Chyba při spouštění náhledu",
-        "noProfileAvailable": "Není k dispozici žádný optimalizační profil. Vytvořte jeden na stránce Profily."
+        "previewFailed": "Chyba při spouštění náhledu"
       }
     },
     "token": {
@@ -1724,62 +1641,6 @@
         "removeFailed": "Chyba při odstraňování člena"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Vypnuto"
-      },
-      "autoRefreshOff": "Automatické obnovení zakázáno",
-      "autoRefreshEvery": "Automatické obnovení každých {{interval}}",
-      "lastUpdated": "poslední aktualizace: {{time}}",
-      "refresh": "Obnovit",
-      "refreshNowTitle": "Obnovit nyní",
-      "refreshNowButton": "↻ Nyní",
-      "filters": {
-        "period": "Období",
-        "model": "Model",
-        "allModels": "Všechny modely",
-        "type": "Typ",
-        "all": "Vše",
-        "completion": "Dokončení",
-        "router": "Router",
-        "status": "Stav",
-        "success": "Úspěch",
-        "blocked": "Blokováno",
-        "error": "Chyba",
-        "resetButton": "Reset filtrů",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Celkové náklady",
-        "totalCalls": "Celkem volání",
-        "completionCalls": "Volání dokončení",
-        "routerCalls": "Volání routeru",
-        "errors": "Chyby"
-      },
-      "requestLogs": "Logy požadavků",
-      "emptyNoRequests": "Pro tento router nejsou za vybrané období žádné požadavky.",
-      "emptyNoMatches": "Žádné záznamy neodpovídají aktivním filtrům.",
-      "columns": {
-        "time": "Čas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "Vstup",
-        "out": "Výstup",
-        "cost": "Náklady",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stav"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "dokončení",
-      "pagination": {
-        "previous": "← Předchozí",
-        "next": "Další →",
-        "pageOf": "Stránka {{page}} z {{totalPages}}",
-        "totalRecords": "(celkem {{count}} záznamů)"
-      }
-    },
     "security": {
       "title": "Zabezpečení",
       "description": "Použijte společný bezpečnostní profil, nebo definujte vlastní ochranné mechanismy a politiky osobních údajů tohoto routeru.",
@@ -1799,8 +1660,7 @@
       "saved": "Uloženo!",
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit bezpečnostní profil",
-        "saveFailed": "Chyba při ukládání nastavení zabezpečení",
-        "noProfileAvailable": "Není k dispozici žádný bezpečnostní profil. Vytvořte jeden na stránce Profily."
+        "saveFailed": "Chyba při ukládání nastavení zabezpečení"
       }
     },
     "test": {
@@ -1891,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Směrovací profil",
+      "optimizerProfile": "Optimalizační profil",
+      "unresolved": "{{id}} (nenalezeno, platí výchozí politiky)",
+      "noPolicies": "Žádné politiky"
     }
   },
   "connections": {

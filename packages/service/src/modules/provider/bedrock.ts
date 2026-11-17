@@ -28,6 +28,12 @@ function getSignatureKey(secret: string, date: string, region: string, service: 
   return hmacSha256(kService, 'aws4_request');
 }
 
+/** Bedrock stopReason -> chat finish_reason; guardrail stops are refusals. */
+function bedrockFinish(r: unknown): 'stop' | 'length' | 'content_filter' {
+  if (r === 'guardrail_intervened' || r === 'content_filtered') return 'content_filter'
+  return r === 'end_turn' ? 'stop' : 'length'
+}
+
 export function signRequest(opts: {
   method: string;
   url: string;
@@ -159,7 +165,7 @@ export class BedrockAdapter implements ProviderAdapter {
       choices: [{
         index:         0,
         message:       { role: 'assistant', content: text },
-        finish_reason: data.stopReason === 'end_turn' ? 'stop' : 'length',
+        finish_reason: bedrockFinish(data.stopReason),
       }],
       usage: {
         prompt_tokens:     usage.inputTokens  ?? 0,
@@ -237,7 +243,7 @@ export class BedrockAdapter implements ProviderAdapter {
             choices: [{ index: 0, delta: { content: text }, finish_reason: null }],
           } as unknown as StreamChunk;
         } else if (eventType === 'messageStop') {
-          const reason = payload['stopReason'] === 'end_turn' ? 'stop' : 'length';
+          const reason = bedrockFinish(payload['stopReason']);
           yield {
             id, object: 'chat.completion.chunk', created, model: modelId,
             choices: [{ index: 0, delta: {}, finish_reason: reason }],

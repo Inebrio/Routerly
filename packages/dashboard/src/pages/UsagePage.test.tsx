@@ -66,9 +66,9 @@ function makeStats(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(entry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <UsagePage />
     </MemoryRouter>
   );
@@ -89,6 +89,16 @@ describe('UsagePage — without permissions (ROUT-384)', () => {
     await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
     expect(getUsage).not.toHaveBeenCalled();
     expect(getModels).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsagePage — router deep link (ROUT-712)', () => {
+  it('?router=<id> filters the calls on that router', async () => {
+    localStorage.clear();
+    vi.mocked(getUsage).mockClear();
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage('/dashboard/usage?router=r-9');
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => JSON.stringify(c).includes('r-9'))).toBe(true));
   });
 });
 
@@ -683,6 +693,19 @@ describe('UsagePage — records table', () => {
     expect(row).toBeTruthy();
     fireEvent.click(row);
     // navigation attempted (no error thrown means navigate was called)
+  });
+
+  it('row time cell is a real link; Ctrl+click and middle click open a new tab (ROUT-712)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ id: 'rec-link' })]));
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    renderPage();
+    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
+    const row = document.querySelector('tbody tr') as HTMLElement;
+    expect(row.querySelector('a')!.getAttribute('href')).toBe('/dashboard/usage/rec-link');
+    fireEvent.click(row, { ctrlKey: true });
+    fireEvent(row, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(open).toHaveBeenCalledTimes(2);
+    open.mockRestore();
   });
 
   it('shows "X / total" count in Recent Calls when pagination present', async () => {

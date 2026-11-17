@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modelos de recurso",
+        "embeddingProvider": "Fornecedor de incorporação",
+        "memory": "Memória",
+        "thinking": "Raciocínio",
+        "includeReason": "Incluir motivo",
+        "windowMinutes": "Janela (minutos)",
+        "bonus": "Bónus",
+        "circuitBreaker": "Disjuntor",
+        "halfLifeMinutes": "Meia-vida (minutos)",
+        "minSamples": "Amostras mínimas",
+        "pseudoCounts": "Pseudocontagens",
+        "yes": "sim",
+        "no": "não"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Perfil",
       "notifications": "Notificações",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferências"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Falha ao carregar a superfície MCP",
-        "revokeFailed": "Falha ao revogar o token"
-      },
-      "revokeConfirm": "Revogar o token MCP \"{{name}}\"? Os clientes que o utilizam deixam de funcionar imediatamente.",
-      "tokens": {
-        "heading": "Tokens MCP",
-        "newToken": "Novo Token",
-        "description": "Cada token atua como você: expõe exatamente as ferramentas que a sua função permite. O valor completo é mostrado uma única vez, na página que o cria.",
-        "empty": "Nenhum token MCP ainda. Crie um para conectar um cliente MCP.",
-        "created": "Criado",
-        "lastUsed": "Última utilização",
-        "expires": "Expira",
-        "never": "Nunca",
-        "revokeTitle": "Revogar token"
-      },
       "tools": {
         "heading": "Ferramentas Que Os Seus Tokens Expõem",
         "empty": "A sua função não concede nenhuma ferramenta MCP. Peça a um administrador as permissões de que precisa.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "Por stdio, o CLI faz ponte e passa o seu token. Executar o serviço diretamente? Configure",
         "stdioInstructionsAnd": "e",
         "stdioInstructionsPost": "você mesmo."
-      },
-      "newToken": {
-        "backToMcp": "Voltar ao MCP",
-        "title": "Novo Token MCP",
-        "subtitle": "O token atua como você: expõe exatamente as ferramentas que a sua função permite.",
-        "nameLabel": "Nome",
-        "namePlaceholder": "portátil",
-        "nameHint": "Onde este token é utilizado, por exemplo \"portátil\" ou \"claude-desktop\".",
-        "expiryLabel": "Expira em",
-        "expiryHint": "Opcional. Deixe vazio e o token nunca expira, até revogar.",
-        "createButton": "Criar token",
-        "creatingButton": "A criar…",
-        "cancelButton": "Cancelar",
-        "tokenSection": {
-          "title": "Seu token",
-          "hint": "Copie agora. Não é mostrado novamente, e um token perdido apenas pode ser substituído.",
-          "copyButton": "Copiar",
-          "copiedButton": "Copiado!",
-          "copyTitle": "Copiar token",
-          "copiedTitle": "Copiado!"
-        },
-        "connectSection": {
-          "title": "Conectar um cliente",
-          "hint": "Escolha o cliente que está a ligar. O trecho já transporta este token."
-        },
-        "bridgeSection": {
-          "title": "Ou use a ponte local",
-          "hint": "Para um cliente que apenas fala stdio, o CLI faz ponte e passa o seu token."
-        },
-        "doneButton": "Concluído",
-        "errors": {
-          "createFailed": "Falha ao criar o token",
-          "copyFailed": "Falha na cópia, selecione e copie o token manualmente."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1212,7 @@
         "security": "Segurança",
         "token": "Token",
         "users": "Utilizadores",
-        "logs": "Utilização",
+        "usage": "Utilização",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1351,9 @@
         "traceContent": "Conteúdo do rastreamento",
         "traceContentHint": "Os rastreamentos sempre registam metadados (modelos, pontuações, tokens, custo, latência). Ative isto também para registar os prompts enviados e as respostas recebidas. São armazenados com o registo de utilização e visíveis apenas para utilizadores com a permissão trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts e respostas",
+        "moderationFallback": "Alternativa por moderação",
+        "moderationFallbackHint": "Quando um fornecedor recusa um pedido por motivos de política de conteúdo (com um erro ou uma marca de recusa na resposta), é tentado outro modelo deste router num fornecedor diferente (no máximo dois). Desligado: o cliente recebe a recusa original. O prompt recusado é enviado ao modelo substituto.",
+        "moderationFallbackToggle": "Mudar de modelo perante uma recusa de moderação",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Guardar Alterações",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",
         "saveFailed": "Erro ao guardar otimizadores",
-        "previewFailed": "Erro ao executar pré-visualização",
-        "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página Perfis."
+        "previewFailed": "Erro ao executar pré-visualização"
       }
     },
     "token": {
@@ -1724,62 +1641,6 @@
         "removeFailed": "Erro ao remover membro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Desligado"
-      },
-      "autoRefreshOff": "Atualização automática desativada",
-      "autoRefreshEvery": "Atualização automática a cada {{interval}}",
-      "lastUpdated": "última atualização: {{time}}",
-      "refresh": "Atualizar",
-      "refreshNowTitle": "Atualizar agora",
-      "refreshNowButton": "↻ Agora",
-      "filters": {
-        "period": "Período",
-        "model": "Modelo",
-        "allModels": "Todos os Modelos",
-        "type": "Tipo",
-        "all": "Todos",
-        "completion": "Conclusão",
-        "router": "Router",
-        "status": "Estado",
-        "success": "Sucesso",
-        "blocked": "Bloqueado",
-        "error": "Erro",
-        "resetButton": "Reiniciar filtros",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Custo Total",
-        "totalCalls": "Total de Chamadas",
-        "completionCalls": "Chamadas de Conclusão",
-        "routerCalls": "Chamadas de Router",
-        "errors": "Erros"
-      },
-      "requestLogs": "Registos de Pedidos",
-      "emptyNoRequests": "Nenhum pedido para este router no período selecionado.",
-      "emptyNoMatches": "Nenhum registo corresponde aos filtros ativos.",
-      "columns": {
-        "time": "Hora",
-        "model": "Modelo",
-        "type": "Tipo",
-        "in": "Entrada",
-        "out": "Saída",
-        "cost": "Custo",
-        "latency": "Latência",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Estado"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "conclusão",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Seguinte →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "totalRecords": "({{count}} registos totais)"
-      }
-    },
     "security": {
       "title": "Segurança",
       "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII.",
@@ -1799,8 +1660,7 @@
       "saved": "Guardado!",
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de segurança",
-        "saveFailed": "Erro ao guardar definições de segurança",
-        "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
+        "saveFailed": "Erro ao guardar definições de segurança"
       }
     },
     "test": {
@@ -1891,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Perfil de Encaminhamento",
+      "optimizerProfile": "Perfil de Otimizador",
+      "unresolved": "{{id}} (não encontrado, aplicam-se as políticas predefinidas)",
+      "noPolicies": "Nenhuma política"
     }
   },
   "connections": {

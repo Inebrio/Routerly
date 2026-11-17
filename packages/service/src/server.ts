@@ -18,7 +18,7 @@ import { initConfigDirs, readConfig, writeConfig, effectivePort } from './module
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
 import { pingTelemetry } from './modules/telemetry/telemetry.js';
-import { warnExpiringApiTokens } from './modules/api/api-tokens.js';
+import { warnExpiringTokens } from './modules/tokens/tokens.js';
 import { startCatalogSync } from './modules/catalog/sync.js';
 import { updateChecker } from './modules/update-checker/update-checker.js';
 import { protocolError, protocolForUrl } from './lib/protocol-errors.js';
@@ -227,7 +227,7 @@ export async function startServer() {
 
   try {
     await server.listen({ port: effectivePort(settings), host: settings.host });
-    const warnTokens = () => void warnExpiringApiTokens(server.log).catch(() => { /* non-fatal */ });
+    const warnTokens = () => void warnExpiringTokens(server.log).catch(() => { /* non-fatal */ });
     warnTokens();
     setInterval(warnTokens, 86_400_000).unref();
     // The 60s integration push is started by the observability module (kernel start).
