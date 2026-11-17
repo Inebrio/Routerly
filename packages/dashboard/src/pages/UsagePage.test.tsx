@@ -1433,7 +1433,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
 // ── record cost null fallback ─────────────────────────────────────────────────
 
 describe('UsagePage — record cost null fallback', () => {
-  it('null cost in record renders "Unknown", never $0', async () => {
+  it('null cost in record renders "—" like every other unknown cost, never $0 (ROUT-778)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       summary: { totalCost: 0, totalCalls: 1, successCalls: 1, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 0 },
       byModel: {},
@@ -1446,7 +1446,9 @@ describe('UsagePage — record cost null fallback', () => {
     } as never);
     renderPage();
     await waitFor(() => screen.getAllByText('openai/gpt-4o').length > 0);
-    expect(screen.getAllByText('Unknown').length).toBeGreaterThan(0);
+    const row = screen.getAllByText('openai/gpt-4o').map(e => e.closest('tr')).find(Boolean) as HTMLElement;
+    expect(row.textContent).toContain('—');
+    expect(screen.queryByText('Unknown')).toBeNull();
     expect(screen.queryByText('$0')).toBeNull();
   });
 
@@ -1951,6 +1953,7 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     expect(screen.queryByText('$0.0000', { exact: false })).not.toBeNull(); // the routing card: a known zero
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText('$1.0000')).toBeNull();
+    expect(screen.getByText('No price known for these calls')).toBeTruthy();
   });
 
   it('a partial total says how many unpriced calls it leaves out', async () => {
@@ -1962,6 +1965,6 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
   it('says what the Router Calls card counts', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText(/routing policy makes to pick the model/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Routing-policy decision calls/)).toBeTruthy());
   });
 });

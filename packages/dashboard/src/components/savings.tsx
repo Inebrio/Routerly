@@ -220,7 +220,8 @@ export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentCo
           { value: saved.costDelta, color: 'transparent', label: t('common.savings.saved', { value: formatCost(saved.costDelta) }) },
         ]} />
       )}
-      sub={totalCost != null && unpricedCalls > 0 ? t('common.savings.unpriced', { count: unpricedCalls }) : t('common.savings.usdThisPeriod')}
+      sub={totalCost == null ? t('common.savings.unknownCost')
+        : unpricedCalls > 0 ? t('common.savings.unpriced', { count: unpricedCalls }) : t('common.savings.usdThisPeriod')}
       {...(saved ? { sub2: t('common.savings.savedVsAlways', { value: formatCost(saved.costDelta), percent, model: shortModel(saved.modelId) }) } : {})}
     />
   );

@@ -144,7 +144,7 @@ many records the active filters kept out of the period's total.
 | Type | What the call asked for: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | Caller | Who made the call: `completion` (the client), `router`, `guardrail`, `judge`, or `compaction` |
 | In / Out | Input and output token counts |
-| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001` |
+| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001`, and **—** when the cost is unknown |
 | Latency | Total response time |
 | TTFT | Time to first token, for streamed responses |
 | Tok/s | Output tokens per second |
