@@ -4,10 +4,11 @@ import Table from 'cli-table3';
 import { createRequire } from 'node:module';
 import { api, ApiError } from '../api.js';
 import { requireAccount } from '../store.js';
-import type { McpToken } from '@routerly/shared';
+import type { AccessToken } from '@routerly/shared';
+import { makeTokenCommand } from './token.js';
 
 /** A stored MCP token as the API returns it: everything but the hash. */
-type McpTokenRow = Omit<McpToken, 'tokenHash'>;
+type McpTokenRow = Omit<AccessToken, 'tokenHash'>;
 
 // Row shape returned by GET /api/me/mcp-tools: the tools the caller's own
 // permissions expose, which is exactly what the caller's MCP tokens expose.
@@ -48,10 +49,10 @@ async function acquireMcpToken(explicit?: string): Promise<string> {
   const fromEnv = process.env['ROUTERLY_MCP_TOKEN'];
   if (fromEnv) return fromEnv;
 
-  const existing = await api<McpTokenRow[]>('GET', '/api/me/mcp-tokens');
+  const existing = await api<McpTokenRow[]>('GET', '/api/me/access-tokens');
   const prior = existing.find(t => t.name === CLI_TOKEN_NAME);
-  if (prior) await api<void>('DELETE', `/api/me/mcp-tokens/${encodeURIComponent(prior.id)}`);
-  const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/mcp-tokens', { name: CLI_TOKEN_NAME });
+  if (prior) await api<void>('DELETE', `/api/me/access-tokens/${encodeURIComponent(prior.id)}`);
+  const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/access-tokens', { name: CLI_TOKEN_NAME, audience: 'mcp' });
   return created.token;
 }
 
@@ -60,10 +61,6 @@ function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
   else console.error(chalk.red(String(err)));
   process.exit(1);
-}
-
-function fmtDate(iso?: string): string {
-  return iso ? new Date(iso).toLocaleString('it-IT') : chalk.gray('—');
 }
 
 export function makeMcpCommand(): Command {
@@ -212,112 +209,7 @@ Examples:
       }
     });
 
-  cmd.addCommand(makeMcpTokenCommand());
-
-  return cmd;
-}
-
-// ─── Token subcommand group ───────────────────────────────────────────────────
-
-function makeMcpTokenCommand(): Command {
-  const cmd = new Command('token').description('Manage your personal MCP tokens');
-
-  cmd.command('list')
-    .description('List your MCP tokens')
-    .option('--json', 'Output raw JSON')
-    .addHelpText('after', `
-Examples:
-  routerly mcp token list
-  routerly mcp token list --json
-`)
-    .action(async (opts: { json?: boolean }) => {
-      try {
-        const tokens = await api<McpTokenRow[]>('GET', '/api/me/mcp-tokens');
-        if (opts.json) {
-          console.log(JSON.stringify(tokens, null, 2));
-          return;
-        }
-        if (tokens.length === 0) {
-          console.log(chalk.yellow('No MCP tokens yet. Create one: routerly mcp token create <name>'));
-          return;
-        }
-        const table = new Table({
-          head: ['ID', 'Name', 'Snippet', 'Created', 'Last used', 'Expires'].map(h => chalk.cyan(h)),
-        });
-        for (const t of tokens) {
-          table.push([t.id, t.name, t.tokenSnippet + '…', fmtDate(t.createdAt), fmtDate(t.lastUsedAt), fmtDate(t.expiresAt)]);
-        }
-        console.log(table.toString());
-      } catch (err) {
-        fail(err);
-      }
-    });
-
-  cmd.command('create <name>')
-    .description('Create an MCP token (shown only once)')
-    .option('--expires <date>', 'Expiry date, e.g. 2027-01-01')
-    .option('--json', 'Output raw JSON')
-    .addHelpText('after', `
-An MCP token acts as you: it exposes exactly the tools your role permits.
-
-Examples:
-  routerly mcp token create laptop
-  routerly mcp token create ci --expires 2027-01-01
-  routerly mcp token create ci --json
-`)
-    .action(async (name: string, opts: { expires?: string; json?: boolean }) => {
-      try {
-        let expiresAt: string | undefined;
-        if (opts.expires) {
-          const parsed = new Date(opts.expires);
-          if (Number.isNaN(parsed.getTime())) {
-            console.error(chalk.red('Error: --expires must be a valid date, e.g. 2027-01-01.'));
-            process.exit(1);
-          }
-          if (parsed.getTime() <= Date.now()) {
-            console.error(chalk.red('Error: --expires must be in the future.'));
-            process.exit(1);
-          }
-          expiresAt = parsed.toISOString();
-        }
-
-        const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/mcp-tokens', {
-          name,
-          ...(expiresAt ? { expiresAt } : {}),
-        });
-
-        if (opts.json) {
-          console.log(JSON.stringify(created, null, 2));
-          return;
-        }
-        console.log(chalk.green(`✓ MCP token "${created.name}" created.`));
-        console.log(chalk.bold('\nToken (save it now, it is shown only once):'));
-        console.log(chalk.yellow(created.token));
-        console.log(chalk.gray(`  ID:      ${created.id}`));
-        if (created.expiresAt) console.log(chalk.gray(`  Expires: ${fmtDate(created.expiresAt)}`));
-      } catch (err) {
-        fail(err);
-      }
-    });
-
-  cmd.command('remove <token-id>')
-    .description('Revoke one of your MCP tokens')
-    .addHelpText('after', `
-Examples:
-  routerly mcp token remove <token-id>
-`)
-    .action(async (tokenId: string) => {
-      try {
-        await api<void>('DELETE', `/api/me/mcp-tokens/${encodeURIComponent(tokenId)}`);
-        console.log(chalk.green(`✓ MCP token revoked. Clients using it stop working immediately.`));
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`MCP token "${tokenId}" not found.`));
-          process.exit(1);
-        }
-        fail(err);
-      }
-    });
+  cmd.addCommand(makeTokenCommand(true));
 
   return cmd;
 }

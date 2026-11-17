@@ -39,6 +39,8 @@ These variables are only used during the install/update process (`install.sh`, `
 | `ROUTERLY_SCOPE` | `user` (default), `system` | Install scope. `user` keeps all service config in `~/.routerly/`; `system` moves service config and data to the platform system directory (`/var/lib/routerly/` on Linux, `/Library/Application Support/Routerly/` on macOS, `C:\ProgramData\Routerly\` on Windows) and requires root/sudo. CLI auth tokens remain per-user in both cases. |
 | `ROUTERLY_DAEMON` | `true`, `false` | Register as a background service after installation. Defaults to `true` |
 | `ROUTERLY_INSTALL_DIR` | _(path)_ | Override the installation directory |
+| `ROUTERLY_INSTALL_SANDBOX` | _(absolute path)_ | Same as `--sandbox <dir>`: run install and uninstall entirely under this folder (user scope only, no daemon, no sudo). See [installer testing](../contributing/installer-testing.md) |
+| `ROUTERLY_INSTALL_TEST` | `1` | Marks an install test: the installer exits with an error unless a sandbox is given. `VITEST` and `NODE_ENV=test` have the same effect |
 
 ## Docker / Container Usage
 

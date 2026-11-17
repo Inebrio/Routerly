@@ -38,6 +38,8 @@ interface TraceRecord {
   ts: number
   correlationId?: string
   routerId?: string
+  /** Content captured only for a live viewer (Playground): never written to the durable copy. */
+  liveOnly?: boolean
   /** Set at finalize: nothing more will be appended, so readers can snapshot. */
   closed?: boolean
 }
@@ -52,13 +54,14 @@ function cleanup(): void {
 }
 
 /** Start a trace. Nothing is recorded for an id that was never opened. */
-export function openTrace(traceId: string, meta?: { correlationId?: string; routerId?: string }): void {
+export function openTrace(traceId: string, meta?: { correlationId?: string; routerId?: string; liveOnly?: boolean }): void {
   cleanup()
   store.set(traceId, {
     entries: [],
     ts: Date.now(),
     ...(meta?.correlationId ? { correlationId: meta.correlationId } : {}),
     ...(meta?.routerId ? { routerId: meta.routerId } : {}),
+    ...(meta?.liveOnly ? { liveOnly: true } : {}),
   })
 }
 
@@ -70,6 +73,13 @@ export function recordTrace(event: TraceEvent): void {
 
 export function getTrace(traceId: string): TraceEntry[] | null {
   return store.get(traceId)?.entries ?? null
+}
+
+/** The trace as it goes into the usage record: live-only content (Playground) is left out. */
+export function getPersistableTrace(traceId: string): TraceEntry[] | null {
+  const rec = store.get(traceId)
+  if (!rec) return null
+  return rec.liveOnly ? rec.entries.map(({ content: _content, ...e }) => e) : rec.entries
 }
 
 /** Marks a trace finished. Buffered entries stay readable until they age out. */
@@ -101,4 +111,9 @@ export function getTraceCorrelationId(traceId: string): string | undefined {
 /** Test seam: drops every buffered trace. */
 export function resetTraceStore(): void {
   store.clear()
+}
+
+/** The router a trace belongs to, if known (used to scope trace reads to the caller's routers). */
+export function getTraceRouterId(traceId: string): string | undefined {
+  return store.get(traceId)?.routerId
 }

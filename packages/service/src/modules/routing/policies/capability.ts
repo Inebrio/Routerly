@@ -1,5 +1,6 @@
 import { normalizeCapabilities } from '@routerly/shared';
 import type { PolicyFn } from './types.js';
+import { hasImage } from '../request-content.js';
 
 /**
  * Policy: capability
@@ -20,10 +21,7 @@ import type { PolicyFn } from './types.js';
  */
 export const capabilityPolicy: PolicyFn = async ({ request, candidates }) => {
   // ── Rileva feature richieste ─────────────────────────────────────────────
-  const needsVision = (request.messages ?? []).some((m: { content: unknown }) => {
-    if (!Array.isArray(m.content)) return false;
-    return (m.content as Array<{ type: string }>).some(p => p.type === 'image_url' || p.type === 'image');
-  });
+  const needsVision = hasImage(request);
 
   const needsAudio = (request.messages ?? []).some((m: { content: unknown }) =>
     Array.isArray(m.content) && (m.content as Array<{ type: string }>).some(p => p.type === 'input_audio'));

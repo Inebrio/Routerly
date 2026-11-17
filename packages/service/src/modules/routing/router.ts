@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -64,7 +64,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   excludeReasons: Map<string, string[]>;
@@ -114,7 +114,7 @@ export async function scoreCandidates(
         return null;
       }
       // A decision model answers predefined questions and cannot serve chat.
-      if (model.capabilities?.decision === true) {
+      if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
         return null;
       }
@@ -288,7 +288,7 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
@@ -297,7 +297,7 @@ export async function scoreCandidates(
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -323,6 +323,7 @@ export async function scoreCandidates(
           model: e.model,
           point: typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5,
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
+          ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
         })),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
       }));
@@ -376,6 +377,7 @@ export async function scoreCandidates(
             model: e.model,
             point: e.point,
             contribution: +(e.point * r.weight).toFixed(4),
+            ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           })),
       })
     ),
