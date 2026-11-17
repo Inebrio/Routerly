@@ -2297,7 +2297,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: { mode: 'custom' } }));
   });
 
   it('clicking the already active mode does nothing', async () => {
@@ -2408,7 +2408,7 @@ describe('RouterRoutingTab — call configuration', () => {
     renderTab(withCfg);
     await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
     screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
-    expect(screen.getAllByRole('checkbox').pop()).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
   });
 
   it('save sends callConfig only after the editor was touched', async () => {
@@ -2454,7 +2454,13 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
     const list = await screen.findByTestId('profile-policies');
-    expect(list).toHaveTextContent('cheapest');
+    expect(list).toHaveTextContent('Cheapest Policy');
+  });
+
+  it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
+    mockGetProfiles.mockRejectedValue(new Error('forbidden'));
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health Policy');
   });
 
   it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {

@@ -4,6 +4,7 @@ import { useNavigate, useParams, Outlet, NavLink, useLocation } from 'react-rout
 import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
 import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
+import { EffectiveProfiles } from '../../components/EffectivePolicies';
 
 export function RouterLayout() {
   const { t } = useTranslation();
@@ -86,6 +87,7 @@ export function RouterLayout() {
                 {t('routers.layout.routerId')} <span className="mono">{router.id}</span>
               </p>
             )}
+            {!isNew && router?.effectiveRouting && <EffectiveProfiles eff={router.effectiveRouting} className="text-secondary" />}
           </div>
         </div>
 

@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Záložné modely",
+        "embeddingProvider": "Poskytovateľ vkladania",
+        "memory": "Pamäť",
+        "thinking": "Uvažovanie",
+        "includeReason": "Zahrnúť dôvod",
+        "windowMinutes": "Okno (minúty)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Istič",
+        "halfLifeMinutes": "Polčas (minúty)",
+        "minSamples": "Minimálny počet vzoriek",
+        "pseudoCounts": "Pseudopočty",
+        "yes": "áno",
+        "no": "nie"
       }
     },
     "securityRules": {
@@ -461,6 +476,7 @@
         }
       }
     },
+    "clear": "Vymazať",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -475,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifikácie",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferencie"
     },
     "notifications": {
@@ -590,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nepodarilo sa načítať MCP povrch",
-        "revokeFailed": "Nepodarilo sa odvolať token"
-      },
-      "revokeConfirm": "Odvolať MCP token \"{{name}}\"? Klienti, ktorí ho používajú, prestanú pracovať okamžite.",
-      "tokens": {
-        "heading": "MCP tokeny",
-        "newToken": "Nový token",
-        "description": "Každý token pôsobí ako vy: vystavuje presne nástroje, ktoré vaša rola dovoľuje. Úplná hodnota sa zobrazí raz, na stránke, ktorá ju vytvorí.",
-        "empty": "Žiadne MCP tokeny. Vytvorte jeden na pripojenie MCP klienta.",
-        "created": "Vytvorené",
-        "lastUsed": "Naposledy použité",
-        "expires": "Vyprší",
-        "never": "Nikdy",
-        "revokeTitle": "Odvolať token"
-      },
       "tools": {
         "heading": "Nástroje, ktoré vaše tokeny vystavujú",
         "empty": "Vaša rola nepovoľuje žiadny MCP nástroj. Požiadajte správcu o oprávnenia, ktoré potrebujete.",
@@ -627,88 +625,6 @@
         "stdioInstructionsPre": "Cez stdio, CLI ho premostí a provedie váš token cez. Spúšťate službu priamo? Nastavte",
         "stdioInstructionsAnd": "a",
         "stdioInstructionsPost": "sami."
-      },
-      "newToken": {
-        "backToMcp": "Späť na MCP",
-        "title": "Nový MCP token",
-        "subtitle": "Token pôsobí ako vy: vystavuje presne nástroje, ktoré vaša rola dovoľuje.",
-        "nameLabel": "Názov",
-        "namePlaceholder": "laptop",
-        "nameHint": "Kde sa tento token používa, napríklad \"laptop\" alebo \"claude-desktop\".",
-        "expiryLabel": "Vyprší",
-        "expiryHint": "Voliteľne. Nechajte prázdne a token nikdy nevyprší, kým ho neodvoláte.",
-        "createButton": "Vytvoriť token",
-        "creatingButton": "Vytvára sa…",
-        "cancelButton": "Zrušiť",
-        "tokenSection": {
-          "title": "Váš token",
-          "hint": "Skopírujte ho teraz. Neobjevuje sa znova a stratený token je možné len nahradiť.",
-          "copyButton": "Kopírovať",
-          "copiedButton": "Skopírované!",
-          "copyTitle": "Kopírovať token",
-          "copiedTitle": "Skopírované!"
-        },
-        "connectSection": {
-          "title": "Pripojit klienta",
-          "hint": "Vyberte klienta, ktorého drôtujete. Fragment už má tento token."
-        },
-        "bridgeSection": {
-          "title": "Alebo použite lokálny most",
-          "hint": "Pre klienta, ktorý hovorí len stdio, CLI ho premostí a provedie váš token."
-        },
-        "doneButton": "Hotovo",
-        "errors": {
-          "createFailed": "Nepodarilo sa vytvoriť token",
-          "copyFailed": "Kopírovanie zlyhalo, skopírujte token manuálne."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1433,8 +1349,11 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Neobmedzuje trvanie celkovej odpovede. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
         "traceContent": "Obsah stopy",
-        "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a viditeľné pre kohokoľvek, kto môže čítať správy.",
+        "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a vidia ich iba používatelia s oprávnením trace:read.",
         "capturePromptsAndAnswers": "Zachytávať výzvy a odpovede",
+        "moderationFallback": "Náhrada pri moderovaní",
+        "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
+        "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Uložiť zmeny",
@@ -1581,8 +1500,7 @@
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
         "saveFailed": "Chyba pri ukladaní optimalizátorov",
-        "previewFailed": "Chyba pri spúšťaní náhľadu",
-        "noProfileAvailable": "Žiadny profil optimalizátora k dispozícií. Vytvorte jeden zo stránky Profily."
+        "previewFailed": "Chyba pri spúšťaní náhľadu"
       }
     },
     "token": {
@@ -1638,9 +1556,10 @@
         "noTargetModels": "Najskôr pridajte cieľové modely do karty Smerovanie.",
         "noOverride": "žiadne preťažovanie",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Žiadne limity",
         "noLimitsSet": "Žiadne limity nenastavené — dedením od rodiča. Pridajte limit nižšie na preťažovanie.",
         "metric": "Metrika",
@@ -1688,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Chyba pri ukladaní tokenu"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1740,8 +1660,7 @@
       "saved": "Uložené!",
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil bezpečnosti",
-        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
-        "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
+        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti"
       }
     },
     "test": {
@@ -1832,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil smerovania",
+      "optimizerProfile": "Profil optimalizátora",
+      "unresolved": "{{id}} (nenájdené, platia predvolené politiky)",
+      "noPolicies": "Žiadne politiky"
     }
   },
   "connections": {
@@ -2589,7 +2514,8 @@
           "latency": "Latencie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Stav"
+          "status": "Stav",
+          "callConfig": "Konfig. volania"
         }
       },
       "pagination": {
@@ -3129,54 +3055,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurácia volania",
+    "hint": "Nechajte smerovač nastaviť úsilie, maximum výstupných tokenov a podrobnosť pre každú požiadavku podľa jej odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie upstream sa nemení.",
+    "fromProfileHint": "Zobrazuje sa konfigurácia priradeného smerovacieho profilu. Upravte ju na stránke profilu.",
+    "enable": "Zapnúť konfiguráciu volania",
+    "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa preposielajú s parametrami, ktoré poslal klient.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Zložitosť",
+    "unset": "Nenastavené",
+    "clientPolicy": "Nahradiť hodnotu klienta pre",
+    "mediumFromTokens": "Stredná od (vstupné tokeny)",
+    "highFromTokens": "Vysoká od (vstupné tokeny)",
+    "thresholdsHint": "Odhadované vstupné tokeny pod strednou hranicou majú nízku zložitosť; od vysokej hranice majú vysokú. Ak chcete predvolené hodnoty (2000 a 16000), nechajte prázdne.",
+    "hardCapWarning": "Maximum výstupných tokenov je pevný limit: dlhšie odpovede sa orežú (finish_reason length / stop_reason max_tokens). Pri Anthropic obmedzuje aj thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Nízka",
+      "medium": "Stredná",
+      "high": "Vysoká"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Úsilie",
+      "maxOutputTokens": "Maximum výstupných tokenov",
+      "verbosity": "Podrobnosť odpovede"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "hodnota klienta zachovaná",
+      "unsupported": "model nepodporuje",
+      "invalid": "neplatná hodnota"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURÁCIA VOLANIA",
+      "tier": "úroveň",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "smerovač",
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Vstupné tokeny (odhad)",
+      "tools": "Nástroje",
+      "messages": "Správy",
+      "thresholds": "Hranice",
+      "desired": "Nakonfigurované",
+      "skipped": "preskočené",
+      "none": "žiadne nastavenia",
+      "yes": "áno",
+      "no": "nie"
+    },
+    "editProfile": "Upraviť profil",
+    "clientPolicyHint": "Vypnuté: hodnota, ktorú klient už posiela, sa zachová. Zapnuté: nahradí ju hodnota smerovača.",
+    "error": {
+      "invalid_max_output_tokens": "Maximum výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
+      "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica."
     }
   }
 }
