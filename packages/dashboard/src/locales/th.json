@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "โมเดลสำรอง",
+        "embeddingProvider": "ผู้ให้บริการการฝังตัว",
+        "memory": "หน่วยความจำ",
+        "thinking": "การคิด",
+        "includeReason": "รวมเหตุผล",
+        "windowMinutes": "ช่วงเวลา (นาที)",
+        "bonus": "โบนัส",
+        "circuitBreaker": "เซอร์กิตเบรกเกอร์",
+        "halfLifeMinutes": "ครึ่งชีวิต (นาที)",
+        "minSamples": "จำนวนตัวอย่างขั้นต่ำ",
+        "pseudoCounts": "การนับเทียม",
+        "yes": "ใช่",
+        "no": "ไม่"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "โปรไฟล์การกำหนดเส้นทาง",
+      "optimizerProfile": "โปรไฟล์ตัวปรับปรุง",
+      "unresolved": "{{id}} (ไม่พบ ใช้นโยบายเริ่มต้น)",
+      "noPolicies": "ไม่มีนโยบาย"
     }
   },
   "connections": {

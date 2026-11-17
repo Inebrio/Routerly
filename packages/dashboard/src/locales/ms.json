@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Model sandaran",
+        "embeddingProvider": "Penyedia embedding",
+        "memory": "Memori",
+        "thinking": "Penaakulan",
+        "includeReason": "Sertakan sebab",
+        "windowMinutes": "Tetingkap (minit)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Pemutus litar",
+        "halfLifeMinutes": "Separuh hayat (minit)",
+        "minSamples": "Sampel minimum",
+        "pseudoCounts": "Pseudo-kiraan",
+        "yes": "ya",
+        "no": "tidak"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil Routing",
+      "optimizerProfile": "Profil Pengoptimal",
+      "unresolved": "{{id}} (tidak ditemui, dasar lalai digunakan)",
+      "noPolicies": "Tiada dasar"
     }
   },
   "connections": {

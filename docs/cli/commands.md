@@ -597,9 +597,13 @@ routerly router remove <router>
 routerly router routing show <router> [--json]
 ```
 
-Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). The ranking algorithm is the effective one: when the router is bound to a routing profile, the profile's value is shown with `(profile <label>)`, otherwise `(router)`. A router bound to a routing profile prints a `Routing profile:` line (label, id, version) and the profile's policies, which are the ones actually applied; the routing model and fallback models always come from the router. Without `profiles:read` the profile id is shown with `(details not readable)`.
+Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). Everything about the policies and profiles comes from the service (`effectiveRouting` in `GET /api/routers`), so it is the same for every role and never needs `profiles:read`.
 
-`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies }` instead (`routingProfile` is `{ id, label, version }`, present when the profile is readable), where `rankingSource` is `router` or `profile`.
+- `Routing profile:` and `Optimizer profile:` (label, id, version) appear when the router is bound to one; a bound profile that no longer exists is shown with `(not found: the default applies)`.
+- The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
+- The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
+
+`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
 #### `routerly router routing update <router>`
 
@@ -618,7 +622,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration.
+List the router's **own** routing policies (the ones this command group edits) with their priority order, enabled status, and configuration. For a router bound to a routing profile, the policies in force are those of the profile: see `routerly router routing show` and `routerly profiles show`.
 
 #### `routerly router routing policy enable <router> <type>`
 

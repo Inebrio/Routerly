@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Reservmodeller",
+        "embeddingProvider": "Inbäddningsleverantör",
+        "memory": "Minne",
+        "thinking": "Tänkande",
+        "includeReason": "Inkludera motivering",
+        "windowMinutes": "Fönster (minuter)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Kretsbrytare",
+        "halfLifeMinutes": "Halveringstid (minuter)",
+        "minSamples": "Minsta antal prover",
+        "pseudoCounts": "Pseudoräkningar",
+        "yes": "ja",
+        "no": "nej"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routningsprofil",
+      "optimizerProfile": "Optimerarprofil",
+      "unresolved": "{{id}} (hittades inte, standardprinciper gäller)",
+      "noPolicies": "Inga principer"
     }
   },
   "connections": {

@@ -2454,7 +2454,13 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
     const list = await screen.findByTestId('profile-policies');
-    expect(list).toHaveTextContent('cheapest');
+    expect(list).toHaveTextContent('Cheapest Policy');
+  });
+
+  it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
+    mockGetProfiles.mockRejectedValue(new Error('forbidden'));
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health Policy');
   });
 
   it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {

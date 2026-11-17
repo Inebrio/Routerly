@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "ఫాల్‌బ్యాక్ మోడల్‌లు",
+        "embeddingProvider": "ఎంబెడింగ్ ప్రొవైడర్",
+        "memory": "మెమరీ",
+        "thinking": "ఆలోచన",
+        "includeReason": "కారణాన్ని చేర్చు",
+        "windowMinutes": "విండో (నిమిషాలు)",
+        "bonus": "బోనస్",
+        "circuitBreaker": "సర్క్యూట్ బ్రేకర్",
+        "halfLifeMinutes": "అర్ధ-జీవితం (నిమిషాలు)",
+        "minSamples": "కనీస నమూనాలు",
+        "pseudoCounts": "కృత్రిమ గణనలు",
+        "yes": "అవును",
+        "no": "కాదు"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "రూటింగ్ ప్రొఫైల్",
+      "optimizerProfile": "ఆప్టిమైజర్ ప్రొఫైల్",
+      "unresolved": "{{id}} (కనుగొనబడలేదు, డిఫాల్ట్ విధానాలు వర్తిస్తాయి)",
+      "noPolicies": "విధానాలు లేవు"
     }
   },
   "connections": {

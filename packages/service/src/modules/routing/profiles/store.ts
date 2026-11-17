@@ -4,6 +4,8 @@ import type {
   Profile,
   ProfileKind,
   RouterConfig,
+  RouterEffectiveRouting,
+  RouterProfileRef,
   RoutingProfile,
   SecurityProfile,
 } from '@routerly/shared';
@@ -87,6 +89,28 @@ export async function resolveOptimizerProfile(
     label: 'Custom',
     builtin: false,
     optimizers: structuredClone(router.optimizers),
+  };
+}
+
+const toRef = (p: Profile): RouterProfileRef => ({ id: p.id, label: p.label, version: p.version, builtin: p.builtin });
+
+/**
+ * Describes what the routing really applies to a router (ROUT-685), for the management API.
+ * Built on the same resolvers as the routing itself: a bound profile that does not resolve
+ * is reported as unresolved and the default policies are shown, as the router uses them.
+ */
+export async function describeEffectiveRouting(router: RouterConfig): Promise<RouterEffectiveRouting> {
+  const routingId = router.routingProfileId ?? router.profileId;
+  const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), resolveOptimizerProfile(router)]);
+  const bound = routing.id !== CUSTOM_PROFILE_ID;
+  return {
+    routingProfile: bound ? toRef(routing) : null,
+    optimizerProfile: optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
+    policies: routing.policies,
+    policiesSource: bound ? 'profile' : 'router',
+    rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
+    ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
+    ...(router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
   };
 }
 

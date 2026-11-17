@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "フォールバックモデル",
+        "embeddingProvider": "埋め込みプロバイダー",
+        "memory": "メモリ",
+        "thinking": "思考",
+        "includeReason": "理由を含める",
+        "windowMinutes": "ウィンドウ（分）",
+        "bonus": "ボーナス",
+        "circuitBreaker": "サーキットブレーカー",
+        "halfLifeMinutes": "半減期（分）",
+        "minSamples": "最小サンプル数",
+        "pseudoCounts": "擬似カウント",
+        "yes": "はい",
+        "no": "いいえ"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "ルーティングプロファイル",
+      "optimizerProfile": "オプティマイザープロファイル",
+      "unresolved": "{{id}}（見つかりません。デフォルトのポリシーが適用されます）",
+      "noPolicies": "ポリシーなし"
     }
   },
   "connections": {

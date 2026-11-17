@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервные модели",
+        "embeddingProvider": "Поставщик эмбеддингов",
+        "memory": "Память",
+        "thinking": "Рассуждение",
+        "includeReason": "Включать причину",
+        "windowMinutes": "Окно (минуты)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматический выключатель",
+        "halfLifeMinutes": "Период полураспада (минуты)",
+        "minSamples": "Минимум выборок",
+        "pseudoCounts": "Псевдосчётчики",
+        "yes": "да",
+        "no": "нет"
       }
     },
     "securityRules": {
@@ -1792,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профиль маршрутизации",
+      "optimizerProfile": "Профиль оптимайзера",
+      "unresolved": "{{id}} (не найден, действуют политики по умолчанию)",
+      "noPolicies": "Нет политик"
     }
   },
   "connections": {

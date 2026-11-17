@@ -228,6 +228,21 @@
         "compactScore": "Punteggio con compattazione",
         "ratioInvalid": "Il rapporto di fattibilità deve essere maggiore di 1.",
         "scoreInvalid": "Il punteggio di compattazione deve essere tra 0 e 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modelli di riserva",
+        "embeddingProvider": "Provider di embedding",
+        "memory": "Memoria",
+        "thinking": "Ragionamento",
+        "includeReason": "Includi motivazione",
+        "windowMinutes": "Finestra (minuti)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Interruttore di sicurezza",
+        "halfLifeMinutes": "Emivita (minuti)",
+        "minSamples": "Campioni minimi",
+        "pseudoCounts": "Pseudo-conteggi",
+        "yes": "sì",
+        "no": "no"
       }
     },
     "securityRules": {
@@ -1892,6 +1907,12 @@
         "targetRange": "Il target deve essere un intero da 10 a 100.",
         "summaryModelRequired": "Scegli un modello per il riassunto: la policy LLM summary è attiva."
       }
+    },
+    "effective": {
+      "routingProfile": "Profilo di routing",
+      "optimizerProfile": "Profilo optimizer",
+      "unresolved": "{{id}} (non trovato, valgono le policy predefinite)",
+      "noPolicies": "Nessuna policy"
     }
   },
   "connections": {
