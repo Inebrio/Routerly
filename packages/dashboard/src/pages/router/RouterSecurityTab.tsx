@@ -4,12 +4,14 @@ import { Check } from 'lucide-react';
 import {
   getProfiles,
   assignRouterProfiles,
+  previewSecurity,
   updateRouter,
   type GuardrailConfig,
   type GuardrailRule,
   type PiiConfig,
   type PiiPolicy,
   type SecurityProfile,
+  type SecurityPreviewResult,
 } from '../../api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
@@ -44,13 +46,30 @@ export function RouterSecurityTab() {
 
   // Profile/custom choice, local until saved. The custom editor below always
   // shows what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.securityProfileId ?? '');
+  const draft = useProfileDraft(router?.securityProfileId);
 
   useEffect(() => {
     getProfiles('security')
       .then(list => setProfiles(list.filter((p): p is SecurityProfile => p.kind === 'security')))
       .catch(() => setProfiles([]));
   }, []);
+
+  // What runs in profile mode, resolved by the service for the choice on screen
+  // (saved or not): the same resolution a real request goes through.
+  const [effective, setEffective] = useState<SecurityPreviewResult | null>(null);
+  const [effectiveErr, setEffectiveErr] = useState('');
+  const routerId = router?.id;
+  const selection = draft.selected;
+  useEffect(() => {
+    setEffective(null);
+    setEffectiveErr('');
+    if (!routerId || selection === undefined) return;
+    let current = true;
+    previewSecurity({ routerId, security: selection })
+      .then(r => { if (current) setEffective(r); })
+      .catch((e: unknown) => { if (current) setEffectiveErr(e instanceof Error ? e.message : t('routers.security.effective.failed')); });
+    return () => { current = false; };
+  }, [routerId, selection, t]);
 
   useEffect(() => {
     if (!router) return;
@@ -93,9 +112,9 @@ export function RouterSecurityTab() {
           guardrails: guardrailsPayload,
           pii: piiPayload,
         });
-        if (draft.isPending) updated = await assignRouterProfiles(router.id, { security: null });
+        if (draft.isPending) updated = await assignRouterProfiles(router.id, { security: { mode: 'custom' } });
       } else {
-        updated = await assignRouterProfiles(router.id, { security: draft.selected });
+        updated = await assignRouterProfiles(router.id, { security: draft.selected ?? null });
       }
       setRouter(updated);
       setSaved(true);
@@ -109,10 +128,10 @@ export function RouterSecurityTab() {
 
   if (!router) return null;
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
-  const defaultProfileId = profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
+  const defaultProfileId = profiles.find(p => p.builtin)?.id ?? '';
   const profileOptions = [
     ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.security.profileSelect.builtinLabel', { label: p.label }) })),
     ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
@@ -121,11 +140,9 @@ export function RouterSecurityTab() {
   function onSelectMode(next: 'profile' | 'custom') {
     if ((next === 'profile') === profileAssigned) return;
     if (next === 'custom') { draft.selectCustom(); return; }
-    if (!defaultProfileId) {
-      setErr(t('routers.security.errors.noProfileAvailable'));
-      return;
-    }
-    draft.selectProfile(defaultProfileId);
+    // Security has no built-in profile, so profile mode usually begins with no profile.
+    if (defaultProfileId) draft.selectProfile(defaultProfileId);
+    else draft.selectNone();
   }
 
   function copyProfile(id: string) {
@@ -139,7 +156,11 @@ export function RouterSecurityTab() {
     <form onSubmit={(e) => { void handleSave(e); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {draft.isPending && (
-        <PendingProfileNotice profileLabel={draft.isCustom ? null : (assignedProfile?.label ?? assignedProfileId)} onDiscard={draft.discard} />
+        <PendingProfileNotice
+          profileLabel={draft.isCustom || draft.isNone ? null : (assignedProfile?.label ?? assignedProfileId)}
+          none={draft.isNone}
+          onDiscard={draft.discard}
+        />
       )}
 
       <ReadOnlyFieldset readOnly={!canWrite}>
@@ -172,21 +193,31 @@ export function RouterSecurityTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.security.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
+              clearable
+              placeholder={t('routers.security.profileSelect.none')}
               options={profileOptions}
             />
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
-              {t('routers.security.profileSelect.hint')}
+              {draft.isNone ? t('routers.security.profileSelect.noneHint') : t('routers.security.profileSelect.hint')}
             </p>
-            {assignedProfile && (
-              <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {(assignedProfile.guardrails.rules ?? []).map((r, i) => (
+            <div className="form-label" style={{ marginTop: 16 }}>{t('routers.security.effective.title')}</div>
+            {effectiveErr ? (
+              <div className="form-error">{effectiveErr}</div>
+            ) : !effective ? (
+              <span className="spinner" aria-label={t('routers.security.effective.loading')} />
+            ) : effective.guardrails.rules.length === 0 && effective.pii.policies.length === 0 ? (
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>{t('routers.security.effective.empty')}</p>
+            ) : (
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                {effective.guardrails.rules.map((r, i) => (
                   <li key={`rule-${i}`}>
                     {RULE_TYPE_LABELS[r.type] ?? r.type} ({r.target})
                     {r.block === true ? t('routers.security.profileSelect.blockingSuffix') : ''}
+                    {r.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}
                   </li>
                 ))}
-                {(assignedProfile.pii.policies ?? []).map((p, i) => (
+                {effective.pii.policies.map((p, i) => (
                   <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: p.target })}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
                 ))}
               </ul>

@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Copy, Check, ChevronDown, ArrowRight } from 'lucide-react';
 import { createRouter, type RouterKind } from '../../api';
+import { useAuth } from '../../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { writeToClipboard } from '../../utils/clipboard';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -40,6 +41,7 @@ interface RouterCreateFormProps {
 
 export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, submitLabel, children }: RouterCreateFormProps) {
   const { t } = useTranslation();
+  const { can } = useAuth();
   const navigate = useNavigate();
   const [common, setCommon] = useCommonRouterForm();
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -163,6 +165,11 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                   min={0}
                   step={100}
                 />
+                {kind === 'router' && isLowTimeoutMs(parseInt(common.timeoutMs)) && (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">
@@ -174,11 +181,13 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                   <input
                     type="checkbox"
                     checked={common.traceContent}
+                    disabled={!can('trace:capture')}
                     onChange={e => setCommon(f => ({ ...f, traceContent: e.target.checked }))}
                     style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                   />
                   {t('routers.general.form.capturePromptsAndAnswers')}
                 </label>
+                {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
             </div>
           )}

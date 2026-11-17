@@ -16,7 +16,7 @@ import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
-import { argValue, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
+import { cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -80,7 +80,8 @@ const ENV_DAEMON       = process.env.ROUTERLY_DAEMON;
 const PLATFORM = process.platform; // 'linux' | 'darwin' | 'win32'
 const REAL_HOME = os.homedir();
 // Install and uninstall tests set ROUTERLY_INSTALL_TEST=1: they must run in a sandbox, never on the real machine.
-if (process.env.ROUTERLY_INSTALL_TEST === '1' && !SANDBOX) die('ROUTERLY_INSTALL_TEST=1 requires --sandbox <dir>: install tests never run on the real folders.');
+// Test runners are recognised automatically (no opt-in needed): vitest and NODE_ENV=test count as tests too.
+if (isTestRun(process.env) && !SANDBOX) die('install tests (ROUTERLY_INSTALL_TEST=1, VITEST or NODE_ENV=test) run only with --sandbox <dir> (requires --sandbox): they never run on the real folders.');
 if (SANDBOX) {
   const bad = sandboxProblem(SANDBOX, REAL_HOME);
   if (bad) die(bad);
@@ -400,9 +401,11 @@ if (isExistingInstall && YES) {
     // Remove system-scope service home (config/settings written here on system installs)
     // Always use sudo for system paths on POSIX, even if detectExistingScope said 'user'
     if (_systemServiceHome !== cliHome && fs.existsSync(_systemServiceHome)) {
-      const sysNeedsSudo = PLATFORM !== 'win32';
-      await removeDir(_systemServiceHome, sysNeedsSudo);
-      success(`Removed ${_systemServiceHome}`);
+      // Holds accounts and settings the installer did not write as files: never removed without its own answer.
+      if (await confirm(`  Also remove all service data at ${c.bold(_systemServiceHome)}? (accounts, settings, history)`, false)) {
+        await removeDir(_systemServiceHome, PLATFORM !== 'win32');
+        success(`Removed ${_systemServiceHome}`);
+      } else info(`Kept ${_systemServiceHome}`);
     }
 
     // Remove CLI wrapper
@@ -906,7 +909,7 @@ if (installCli) {
     // User scope: hardcode the current user's cliHome.
     const cliHomeExpr = scope === 'system' ? '%USERPROFILE%\\.routerly' : cliHome;
     const binPath = path.join(BIN_DIR, 'routerly.cmd');
-    const wrapper = `@echo off\nset ROUTERLY_HOME=${cliHomeExpr}\nnode "${cliEntry}" %*\n`;
+    const wrapper = cliWrapper(true, cliHomeExpr, cliEntry);
     await fsp.writeFile(binPath, wrapper);
     success(`CLI wrapper installed at ${c.dim(binPath)}`);
   } else {
@@ -915,7 +918,7 @@ if (installCli) {
     // User scope: hardcode the current user's cliHome.
     const cliHomeExpr = scope === 'system' ? '$HOME/.routerly' : cliHome;
     const binPath = path.join(BIN_DIR, 'routerly');
-    const wrapper = `#!/bin/sh\nexport ROUTERLY_HOME="${cliHomeExpr}"\nexec node "${cliEntry}" "$@"\n`;
+    const wrapper = cliWrapper(false, cliHomeExpr, cliEntry);
     await writeFileP(binPath, wrapper, needsSudo, 0o755);
     success(`CLI wrapper installed at ${c.dim(binPath)}`);
 

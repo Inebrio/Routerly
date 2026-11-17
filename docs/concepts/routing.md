@@ -7,8 +7,9 @@ sidebar_position: 5
 
 This page covers routing for a `router`-kind [Router](./routers.md): Routerly
 selects which model to use for each request by running a configurable stack
-of **routing policies**. Policies are applied in priority order; each policy
-can score, filter, or directly pick a model from the candidate set.
+of **routing policies**. Policies run in parallel and the position of a policy
+in the list only sets its weight; each policy can score, filter, or directly
+pick a model from the candidate set.
 
 A `passthrough`-kind Router does not use this policy layer at all. An
 `orchestrator`-kind Router uses a restricted subset of it, scored against its
@@ -24,19 +25,27 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 ## How Routing Works
 
 1. The Router's configured models are loaded as the candidate set.
-2. Policies run in the order they appear in the routing configuration.
-3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest combined score is selected.
+2. Policies run in parallel. The position of a policy in the list sets only its weight (see [Policy weights, abstention and ties](#policy-weights-abstention-and-ties)).
+3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest weighted mean score is selected; ties are broken at random.
 4. If no model passes all filters, Routerly returns a `503` error with a descriptive message.
 
-### Positional Scoring
+### Policy weights, abstention and ties
 
-Each model's position in the routing list contributes a base score:
+The order of the **policies** matters; the order of the **models** does not.
+
+Policies run in parallel, not one after another. Each enabled policy gives every candidate model a score. The position of the policy in the list only sets its weight:
 
 ```
-weight = total_models - index
+weight = total_policies - index
 ```
 
-So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order only when no other scoring policy is active. As soon as a policy produces scores, models with equal scores are **tied**, and the tie is broken at random (weighted-random inside the tolerance of the `argmax` selector), not by list position. A router with several equivalent models and no policy therefore spreads requests across them. Add a policy (for example `cheapest`) or a single model to get a deterministic choice.
+With three policies the weights are 3, 2, 1. The final score of a model is the weighted mean of the policy scores.
+
+- **Abstention:** a policy that gives every model the same score (difference below 0.0001) has no signal. It abstains and does not enter the mean.
+- **Ties:** models whose final scores differ by less than 0.0001 are tied, and the winner is picked at random (weighted by score). If every policy abstains, the pick is uniformly random.
+- **No "first in the list" preference:** the position of a model in the Router's model list gives no advantage. A primary model "at the top" gets a random share of traffic unless a policy prefers it.
+
+To get a deterministic primary model, add a policy that discriminates: [`model-preference`](#model-preference) (explicit primary), [`cheapest`](#cheapest) or [`performance`](#performance).
 
 ### Ranking algorithm
 
@@ -66,6 +75,8 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
+**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. Limit: a model registered with price 0 only because its provider publishes no price (for example virtual upstream aliases such as OmniRoute `auto`) is stored as 0 and counts as free until the schema can keep an unset price.
+
 **Use when:** cost control is the primary concern.
 
 ### `health`
@@ -82,7 +93,7 @@ Scores models by their recent p95 latency. Faster models receive higher scores.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `functionCalling`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 
@@ -319,7 +330,9 @@ is now `argmax` plus the matching policy:
 
 At startup Routerly migrates your profiles: the selector becomes `argmax` and the
 equivalent policy is appended, or enabled if it was already in the profile but
-disabled, so the profile keeps its criterion. The API rejects the removed values
+disabled, so the profile keeps its criterion. Before rewriting, the original
+`profiles.json` and `routers.json` are copied to `<file>.pre-migrate.bak` (the first
+copy is kept, never overwritten). The API rejects the removed values
 with a `400`.
 
 `fairness` is not a rotation. It scores each model by the share of successful
@@ -346,6 +359,39 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
+
+### Moderation fallback
+
+Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
+
+**What counts as a refusal.** Only refusals the provider signals in a structured way:
+
+- an error response from the policy filter: Azure OpenAI `content_filter`, Gemini `safety`/`blockReason`, Mistral «Content blocked by guardrail», OpenRouter moderation errors, and a `400`/`403` whose code says the content was blocked;
+- a normal `200` answer carrying a refusal marker: Anthropic `stop_reason: refusal`, OpenAI `finish_reason: content_filter` or `message.refusal`, Gemini through its OpenAI-compatible endpoint (`content_filter`), Bedrock guardrail stops.
+
+A refusal written only in words inside the answer text («I can't help with that») is **not** detected: there is no reliable marker and guessing would move legitimate answers to another model.
+
+**What happens.**
+
+| Setting | Behaviour |
+|---|---|
+| Off (default) | The client receives the provider's original refusal in the provider's format. No other model is tried. |
+| On | The router tries the next candidate on a **different provider**, at most **two substitutes** per request, and never a model that refused in this router in the last 10 minutes. The client receives the substitute's answer with no visible difference. If no substitute answers, the client receives the **first** refusal. |
+
+In both cases a refusal does not count against the model's health: it is not a fault of the provider, so the model is not put on cooldown, the [`health`](#health) policy does not exclude it, the health report does not count it as an error, and every router keeps using the model. The usage record of the refused attempt keeps `outcome: error` and carries `moderationRefusal: true`.
+
+**Streaming.** The switch happens only while nothing has reached the client. Routerly reads the stream up to its first content (text, tool call or reasoning): a refusal that arrives before it triggers the switch; a refusal after content has been sent is returned as is, because the client has already received part of the answer.
+
+**Limits and privacy.**
+
+- The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
+- Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
+- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- The memory of recent refusals lives in the service process and is lost on restart.
+
+**Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.
+
+**Configure.** Dashboard: router › **General** › Advanced settings › *Switch model on moderation refusal*. CLI: `routerly router edit <router> --moderation-fallback` (`--no-moderation-fallback` to turn it off). API: `moderationFallback` on `PUT /api/routers/:id` ([reference](../api/management.md)).
 
 ---
 
@@ -383,11 +429,11 @@ Budgets are not set here: they live on the model (`routerly model edit <id> --mo
 This configuration tries the cheapest available healthy model:
 
 ```
-Policies (in order):
+Policies (weight = position from the top, highest first):
   1. health     — remove unhealthy models
   2. cheapest   — prefer lowest cost
 
-Models (in priority order):
+Models (order gives no preference):
   1. gpt-5-nano
   2. gpt-5-mini
   3. gpt-5
@@ -410,4 +456,4 @@ Models:
   2. gpt-5-nano       (no vision)
 ```
 
-Text-only requests → both are candidates → positional scoring picks `gpt-4.1`. Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
+Text-only requests → both are candidates → both score the same, so the pick between them is random (add a `model-preference` policy to always get `gpt-4.1`). Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.

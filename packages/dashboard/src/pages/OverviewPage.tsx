@@ -15,7 +15,7 @@ import { ChartTooltip, axisProps, seriesColor, useChartTheme } from '../componen
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker.js';
 import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeriesData, type SavingsMetric } from '../components/savings.js';
 import { useFilterState } from '../hooks/useFilterState.js';
-import { formatCost } from '../utils/traceUtils.js';
+import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
 
 export function OverviewPage() {
   const { t } = useTranslation();
@@ -71,7 +71,7 @@ export function OverviewPage() {
   const barData = useMemo(() => {
     if (!stats) return [];
     return Object.entries(stats.byModel)
-      .filter(([, v]) => v.cost > 0)
+      .flatMap(([name, v]) => (v.cost ?? 0) > 0 ? [[name, { ...v, cost: v.cost as number }] as const] : [])
       .sort(([, a], [, b]) => b.cost - a.cost)
       .slice(0, 8)
       .map(([name, v]) => {
@@ -211,12 +211,15 @@ export function OverviewPage() {
                 <tbody>
                   {sortedModels.map(([model, v]) => (
                     <tr key={model}>
-                      <td><span className="mono">{model}</span></td>
+                      <td>
+                        <span className="mono">{model}</span>
+                        {stats?.deletedModelIds?.includes(model) && <span className="badge badge-neutral" style={{ marginLeft: 6 }}>{t('usage.page.table.deleted')}</span>}
+                      </td>
                       <td style={{ textAlign: 'right' }}>{v.calls}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}>${v.cost.toFixed(4)}</td>
+                      <td style={{ textAlign: 'right' }}>{formatUsd4(v.cost)}</td>
                     </tr>
                   ))}
                 </tbody>

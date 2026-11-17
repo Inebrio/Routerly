@@ -29,7 +29,7 @@ None of the budget or limit checks on this page apply to **Passthrough** routers
 |-------|--------|----------|---------------|----------|
 | Model | the model (`limits`) | Dashboard (Models), CLI (`model add\|edit`), API | none: it is the base | none |
 | Router | the router's entry for that model (`limits`, `limitsMode`) | `routers.json` only | model | `replace` (default), `extend`, `disable` |
-| Token | the token's entry for that model (`limits`, `limitsMode`) | Dashboard (router → Tokens), CLI (`router token edit --add-limit`), API; `limitsMode` only in `routers.json` | router, then model | `replace` (default), `extend`, `disable` |
+| Token | the token's entry for that model (`limits`, `limitsMode`) | Dashboard (router → Tokens), CLI (`router token edit --add-limit`), API (`limitsMode` too: `--limits-mode`, selector, field) | router, then model | `replace` (default), `extend`, `disable` |
 
 A level with no limits and no mode is transparent: the limits of the level above apply unchanged. Each level counts its own usage: a token limit counts that token's calls, a router limit counts the calls of the whole router.
 
