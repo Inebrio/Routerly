@@ -532,6 +532,7 @@ Enable PII scrubbing to automatically detect and replace sensitive data in reque
 PII configuration uses a list of policies. Click **+ Add policy** to create a new policy. Each policy is displayed as "Policy 1", "Policy 2", etc. (1-based numbering). Each policy has:
 
 - **Enabled** toggle: when off, this policy is skipped
+- **Mode**: *Redact* (default, fixed labels as below) or *Reversible*: numbered placeholders (`[EMAIL_1]`) go upstream and the original values are put back in the answer returned to the caller, streaming included. Reversible applies to request or both (not response-only). See [Reversible mode](../concepts/security.md#reversible-mode).
 - **Target**: request, response, or both (which side(s) to scrub)
 - **Entity types**: checkboxes for EMAIL, PHONE, CREDIT_CARD, SSN, IBAN. All types are selected by default. Uncheck any type to exclude it from scrubbing.
 - **Custom patterns**: optional regex patterns in addition to entity detection
@@ -551,7 +552,7 @@ Matched values are replaced with typed placeholders:
 
 #### Consumer impact
 
-PII scrubbing modifies message content before it reaches the model and/or before responses are returned to the caller. Original sensitive values are replaced with typed placeholders. The model receives and responds based on the modified version and cannot reference the original values.
+PII scrubbing modifies message content before it reaches the model and/or before responses are returned to the caller. Original sensitive values are replaced with typed placeholders. The model receives and responds based on the modified version and cannot reference the original values. With **Reversible** mode the caller gets the original values back where the model repeats a placeholder; the model itself still never sees them.
 
 API consumers calling this router's endpoint should be aware that their messages will be modified in-flight. If your application logic requires the model to see exact credit card numbers, email addresses, or phone numbers, disable scrubbing for those entity types. The usage record will include a `piiRedacted` field listing which entity types were detected and scrubbed.
 

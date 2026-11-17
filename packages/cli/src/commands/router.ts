@@ -178,7 +178,7 @@ function printProfileLines(eff: RouterEffectiveRouting, indent: string): void {
 interface SecurityPreview {
   pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: { rules: { type: string; target?: string; block?: boolean; enabled?: boolean }[] };
-  pii: { policies: { target?: string; enabled?: boolean }[] };
+  pii: { policies: { target?: string; mode?: string; enabled?: boolean }[] };
 }
 
 /** What the service resolves for a request on this router (same code as the request pipeline). */
@@ -200,7 +200,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
   const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
   const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
-  const pii = sec.pii.policies.map(p => 'redaction' + tags(p.target, p.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.target, p.enabled === false && 'disabled'));
   console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
   console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }

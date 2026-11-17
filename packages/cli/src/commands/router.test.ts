@@ -833,7 +833,7 @@ describe('router show', () => {
            .mockResolvedValueOnce({
              pipeline: { kind: 'profile', profileId: 'sec-1', label: 'Strict' },
              guardrails: { rules: [{ type: 'regex', target: 'input', block: true }, { type: 'topic', target: 'both', enabled: false }] },
-             pii: { policies: [{ target: 'input' }] },
+             pii: { policies: [{ target: 'input' }, { target: 'both', mode: 'reversible' }] },
            });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
@@ -841,7 +841,7 @@ describe('router show', () => {
     const out = lines.join('\n');
     expect(out).toContain('Strict (sec-1)');
     expect(out).toContain('regex (input, blocking), topic (both, disabled)');
-    expect(out).toContain('redaction (input)');
+    expect(out).toContain('redaction (input), reversible masking (both)');
   });
 
   it('security section says not readable when the preview fails', async () => {
