@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} in · {{out}} out",
       "cutByOptimizers": "{{value}} risparmiati dagli optimizer",
       "fewerThanAlways": "{{value}} in meno rispetto a usare sempre {{model}}, stimato",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} ridotto dal compattatore"
     },
     "optimizerSteps": {
       "downloaded": "Scarica",
@@ -452,15 +452,15 @@
       "orchestratorRecap": "CLASSIFICA ORCHESTRATORE",
       "capturedText": "Testo catturato",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "CONTROLLA COMPACTOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "pensiero rimosso",
+        "summaryModel": "modello di sintesi",
+        "summaryCost": "costo della sintesi",
         "cached": "cached"
       }
     },
@@ -475,7 +475,7 @@
           "orchestratorDescription": "La media pesata dei punteggi di qualità delle policy ordina i router candidati."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo."
     },
     "clear": "Cancella",
     "sortable": {
@@ -1429,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Cosa ha fatto il compattatore",
+        "empty": "Il compattatore non ha ridotto nessuna richiesta in questo periodo.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Chiamate compattate",
+          "tokensSaved": "Token risparmiati",
+          "summaryCost": "Costo della sintesi"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Token rimossi dalle richieste che non entravano nella finestra del modello. Il costo della sintesi è ciò che è stato fatturato dalle chiamate di sintesi del compattatore; una sintesi in cache non costa nulla."
       }
     },
     "general": {
@@ -2213,7 +2213,9 @@
         "contextWindow": "Finestra di contesto",
         "contextWindowHint": "(token, opzionale)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, opzionale — default 60000)"
+        "timeoutHint": "(ms, opzionale — default 60000)",
+        "notSet": "Non impostato",
+        "decisionHint": "Il prezzo di questo provider non è pubblicato, quindi i campi sono facoltativi. Se lasciati vuoti, non viene attribuito alcun costo alle sue chiamate (memorizzato come 0, non un prezzo reale)."
       },
       "tiers": {
         "title": "Avanzato — fasce di prezzo",
@@ -2791,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Finestra di contesto",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Token prima → dopo",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Nessun passaggio di compattazione eseguito.",
+        "summaryModel": "Modello riepilogativo",
+        "summaryCost": "Costo riepilogativo",
         "summaryCached": "cached"
       }
     }
@@ -3112,21 +3114,21 @@
         "toggle": "Cattura il testo di routing e judge"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Strategia di fallback",
+        "hint": "Cosa succede quando il modello scelto fallisce prima di rispondere.",
+        "abortWarning": "Abortisce la richiesta al primo errore del provider, senza provare altri modelli. Usalo solo quando rispondere con un modello diverso non è accettabile.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Modello migliore successivo",
+            "description": "Prova il modello successivo nella graduatoria. Predefinito."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Riprova dopo cooldown",
+            "description": "Attendi 2 secondi e riprova lo stesso modello, massimo due volte per richiesta, poi passa al modello successivo. I modelli messi in cooldown dalla policy di salute non vengono riprovati."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Interrompi al primo fallimento e restituisci l'errore del provider."
           }
         }
       }
@@ -3384,24 +3386,24 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "Ogni richiesta del client come sequenza: routing, guardrails, tentativi, chiamate allo strumento MCP e rotte proxy",
+    "noPermission": "Non hai il permesso per visualizzare la timeline.",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "Tutti i router",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "Tutti i token",
+      "sessionId": "ID sessione",
+      "sessionIdPlaceholder": "ID sessione esatto",
+      "endUser": "Utente finale",
+      "endUserPlaceholder": "ID utente finale esatto",
+      "kind": "Tipo di evento",
+      "allKinds": "Tutti i tipi",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "Tutti gli esiti",
+      "reset": "Reimposta filtri"
     },
     "kinds": {
       "attempt": "Attempt",
@@ -3417,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Budget superato"
     },
     "summary": {
       "requests": "Requests",
@@ -3426,18 +3428,18 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Nessuna richiesta corrisponde a questi filtri.",
+      "loadFailedPrefix": "Caricamento timeline fallito:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Mostra eventi",
+      "collapse": "Nascondi eventi",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Non correlato",
+      "uncorrelatedHint": "Questo evento non ha ID di traccia, quindi viene mostrato da solo e mai unito ad un’altra richiesta.",
+      "unknownCost": "Costo sconosciuto",
+      "noRouter": "Nessun router",
       "cost": "Cost"
     },
     "event": {
@@ -3445,13 +3447,13 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "blockedBy": "Bloccato da {{rule}}",
+      "openRecord": "Apri record di utilizzo"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Pagina {{page}} di {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3466,5 +3468,8 @@
     "deleted": "Testo catturato eliminato da {{count}} record.",
     "deleteRouter": "Elimina il testo catturato di questo router",
     "deleteAll": "Elimina tutto il testo catturato"
+  },
+  "decision": {
+    "egressNotice": "Questo provider risponde a domande sul contenuto, quindi il testo delle richieste e delle risposte che una funzione gli invia viene condiviso con tale terza parte. Usalo solo se la tua policy sui dati lo consente."
   }
 }

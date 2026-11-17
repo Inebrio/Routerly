@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} קלט · {{out}} פלט",
       "cutByOptimizers": "{{value}} נחסכו על ידי המאופטמים",
       "fewerThanAlways": "{{value}} פחות מאשר שליחה תמידית ל{{model}}, לפי הערכה",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} נחתך על ידי המכווץ"
     },
     "optimizerSteps": {
       "downloaded": "הורד",
@@ -222,12 +222,12 @@
       },
       "selectModel": "בחר מודל",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "אפשר דחיסה",
+        "allowCompactionHint": "במקום להוציא דגם שהחלון ההקשרי שלו קטן מדי, אפשר למכווץ לכווץ את הבקשה כך שתתאים. זה משפיע רק כאשר המכווץ של ה-Router פעיל.",
+        "feasibilityRatio": "יחס ישימות",
+        "compactScore": "ציון דחיסה",
+        "ratioInvalid": "יחס הישימות חייב להיות גדול מ-1.",
+        "scoreInvalid": "ציון הדחיסה חייב להיות בין 0 ל-1."
       },
       "settings": {
         "fallbackModelIds": "מודלי גיבוי",
@@ -450,16 +450,17 @@
       "policiesFailed": "מדיניות נכשלה ונשמטה מדירוג",
       "rankingAlgorithm": "אלגוריתם דירוג",
       "orchestratorRecap": "דירוג ORCHESTRATOR",
+      "capturedText": "טקסט שנתפס",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "בדיקת מכווץ",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "הסרת חשיבה",
+        "summaryModel": "דגם סיכום",
+        "summaryCost": "עלות סיכום",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "ממוצע משוקלל של ציוני איכות המדיניות מסדר את הנתבים המועמדים."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "מוצג מהפרופיל ההפניה שהוקצה. שנו אותו בדף הפרופיל."
     },
     "clear": "נקה",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "גרור לסדר מחדש",
+      "moveUp": "הזז פריט {{n}} מעלה",
+      "moveDown": "הזז פריט {{n}} מטה"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "פרופיל",
       "notifications": "התראות",
       "mcp": "MCP",
-      "preferences": "העדפות"
+      "preferences": "העדפות",
+      "tokens": "אסימוני גישה"
     },
     "notifications": {
       "close": "סגור",
@@ -684,6 +686,95 @@
       "languageLabel": "שפה",
       "saved": "העדפת השפה נשמרה.",
       "saveError": "לא ניתן לשמור את העדפת השפה שלך. חזרה להעדפה הקודמת."
+    },
+    "tokens": {
+      "heading": "אסימוני גישה",
+      "newToken": "אסימון חדש",
+      "description": "אסימון מאפשר לאוטומציה, ל-CLI או ללקוח MCP לפעול בשמך ללא סיסמה. הוא מוגבל להרשאות שאתה בוחר, פג תוקף בתאריך שבחרת וניתן לביטול בכל עת. כל שימוש מתועד ביומן הבקרה בשם האסימון.",
+      "empty": "עדיין אין אסימונים. צור אחד כדי לאפשר לאוטומציה לקרוא ל-API הניהול או להתחבר ללקוח MCP.",
+      "attention": "{{count}} אסימון(ים) פג או עומד לפוג תוך שבוע: {{names}}. צור תחליף ובטל את הישן.",
+      "table": {
+        "name": "שם",
+        "use": "שימוש",
+        "scope": "טווח",
+        "created": "נוצר",
+        "lastUsed": "שימוש אחרון",
+        "expires": "פג תוקף",
+        "actions": "פעולות"
+      },
+      "use": {
+        "api": "API ניהול ו-CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} הרשאה",
+      "scopeCount_other": "{{count}} הרשאות",
+      "scopeAll": "כל ההרשאות שלך",
+      "neverUsed": "מעולם לא נעשה שימוש",
+      "noExpiry": "ללא תוקף",
+      "expired": "פג תוקף",
+      "expiringSoon": "יפוג בקרוב",
+      "revokeTitle": "בטל אסימון",
+      "revokeLabel": "בטל את האסימון {{name}}",
+      "revokeConfirm": "לבטל את הטוקן \"{{name}}\"? כל דבר שמשתמש בו יפסיק לעבוד מיד.",
+      "errors": {
+        "loadFailed": "טעינת הטוקנים שלך נכשלה",
+        "revokeFailed": "הבטל הטוקן נכשל",
+        "createFailed": "יצירת הטוקן נכשלה",
+        "validation_error": "בדוק את השם, תאריך הפקיעה וההרשאות.",
+        "token_expiry_required": "טוקן API צריך תאריך פקיעה.",
+        "token_expiry_past": "תאריך הפקיעה חייב להיות בעתיד.",
+        "token_expiry_too_far": "תאריך הפקיעה יכול להיות עד {{days}} ימים מהיום.",
+        "token_scope_exceeds_owner": "אתה יכול להעניק רק הרשאות שאתה מחזיק בעצמך.",
+        "token_scope_not_allowed": "הרשאה זו לא ניתנת להענקה לטוקן.",
+        "token_name_taken": "כבר יש לך טוקן עם שם זה.",
+        "token_not_found": "טוקן לא נמצא: ייתכן שכבר בוטל.",
+        "user_not_found": "המשתמש שלך לא נמצא. אנא התחבר שוב.",
+        "token_forbidden_for_api_token": "טוקן לא יכול לנהל טוקנים, אישורים או אימות דו-שלבי."
+      },
+      "new": {
+        "back": "חזרה לטוקנים",
+        "title": "טוקן גישה חדש",
+        "subtitle": "תן לאוטומציה, ל-CLI או ללקוח MCP גישה בלי הסיסמה שלך.",
+        "useLabel": "שימוש",
+        "useHint": {
+          "api": "קורא ל-API ניהול ומתחבר ל-CLI. צריך תאריך פקיעה והיקף הרשאות.",
+          "mcp": "מחבר לקוח MCP לנקודת הקצה /mcp. תאריך פקיעה והיקף אופציונליים."
+        },
+        "nameLabel": "שם",
+        "namePlaceholder": "לדוגמה, nightly-ci",
+        "nameHint": "מופיע ביומן הבקרה עבור כל בקשה עם טוקן זה.",
+        "expiryLabel": "תפוגה ב",
+        "clearExpiry": "ללא תפוגה",
+        "expiryHint": {
+          "api": "חובה. עד {{days}} ימים מהיום.",
+          "mcp": "אופציונלי. בלי תאריך הטוקן לעולם לא יפוג, עד שתגביל אותו."
+        },
+        "scopeLabel": "הרשאות",
+        "limitScope": "הגבל לכמה מההרשאות שלי",
+        "scopeHint": "בחר לפחות אחת. הטוקן לעולם לא יכול לעשות יותר ממך, ומאבד הרשאה מיד כשאתה מאבד אותה.",
+        "scopeAllHint": "ללטוקן יש את כל ההרשאות של התפקיד שלך, והוא מתעדכן כשתפקידך משתנה.",
+        "noPermissions": "לתפקיד שלך אין הרשאות להעניק לטוקן. בקש ממנהל מערכת.",
+        "creatingButton": "יוצר...",
+        "createButton": "צור טוקן",
+        "cancelButton": "ביטול",
+        "doneButton": "סיום",
+        "tokenSection": {
+          "title": "הטוקן שלך",
+          "hint": "העתק עכשיו. הוא מוצג פעם אחת בלבד ולא ניתן לשחזור; טוקן אבוד ניתן להחלפה בלבד."
+        },
+        "usageSection": {
+          "title": "השתמש ב-CLI",
+          "hint": "התחבר ל-CLI עם הטוקן, או שלח אותו כ-Bearer token ל-API הניהול."
+        },
+        "connectSection": {
+          "title": "חבר לקוח",
+          "hint": "בחר את הלקוח שאתה מחבר. הקוד המוקלד כבר נושא את הטוקן הזה."
+        },
+        "bridgeSection": {
+          "title": "גשר דרך stdio",
+          "hint": "ללקוחות שמדברים רק stdio, ה-CLI מחבר לשירות ומעביר את הטוקן."
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "אין מגבלה",
         "maxAgeDays": "גיל מקסימלי (ימים)",
         "maxSizeMb": "גודל מקסימלי (MB)",
-        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה."
+        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה.",
+        "traceContentRetention": "שמירת טקסט מהודגם (בשעות)",
+        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה."
       },
       "internationalization": {
         "heading": "בינלאומיות",
@@ -841,7 +934,9 @@
         "optimizersRead": "מאופטמים – קריאה",
         "optimizersManage": "מאופטמים – ניהול",
         "experimentsRead": "ניסויים – קריאה",
-        "experimentsManage": "ניסויים – ניהול"
+        "experimentsManage": "ניסויים – ניהול",
+        "traceCapture": "תוכן מעקב – הפעלה ומחיקה",
+        "traceRead": "תוכן מעקב – צפייה"
       },
       "targetsHint": {
         "fixedEndpoint": "עבור סוג ערוץ זה, מטרות לא משנות את המסירה (נקודת הקצה קבועה). הן מסננות אילו אירועים נרשמים ביומן הביקורת לכל נמען.",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "מה שעשה המדחס",
+        "empty": "המדחס לא הקטין בקשות בתקופה הזו.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "שיחות מדחסות",
+          "tokensSaved": "טוקנים שנחסכו",
+          "summaryCost": "עלות סיכום"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "טוקנים הוסרו מבקשות שלא התאימו לחלון המודל. עלות הסיכום היא מה ששיחות הסיכום של המדחס עצמו חויבו; סיכום במטמון אינו עולה כלום."
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "כל חריג דורש תבנית.",
           "duplicateMatch": "התאמה כפולה \"{{match}}\".",
           "targetMissing": "היעד של החריג \"{{match}}\" אינו מודל של נתב זה.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "המודל הזה כבר לא ברוטר: בחר אחר.",
+          "targetRequired": "בחר את המודל שיענה.",
+          "fix": "תקן את החריגות המסומנות לפני שמירה."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "שם מדויק של מודל, או השתמש ב-* לכל תו (gpt-4o, claude-*).",
+        "kindExact": "שם מדויק",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "כלל {{n}} מתוך {{total}}",
+        "readOnly": "אפשר רק לצפות בכלליים אלה, לא לשנות: נדרש הרשאת router:write."
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}} (מובנה)",
         "hint": "השלבים מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
         "disabledSuffix": "(מכובה)",
-        "thresholdSuffix": ", סף {{threshold}}"
+        "thresholdSuffix": ", סף {{threshold}}",
+        "none": "אין פרופיל",
+        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש."
       },
       "customHint": "גרור לסידור מחדש, החלף להפעלה. חלק מהמאופטמים משתמשים בסף לשליטה על עוצמת הקיצוץ.",
       "saveButton": "שמור מאופטמים",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "שגיאה בשמירת הטוקן"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "מצב מגבלות",
+        "limitsModeHint": "החלפה: חלים רק מגבלות הטוקן הזה. הרחבה: חלים גם מגבלות הרוטר והחמורות ביותר מנצחות. השבתה: אין למודל מגבלות.",
+        "limitsModeReplace": "החל מגבלות רוטר",
+        "limitsModeExtend": "הרחב על מגבלות רוטר",
+        "limitsModeDisable": "ללא מגבלות כלל",
+        "readOnly": "ניתן לצפות בטוקן זה אך לא לשנותו: נדרשת הרשאת router:write או token:write."
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "המעקות ומדיניות המידע המזהה מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
         "blockingSuffix": ", חוסם",
         "disabledSuffix": ", מכובה",
-        "piiRedaction": "צנזור מידע מזהה ({{target}})"
+        "piiRedaction": "צנזור מידע מזהה ({{target}})",
+        "none": "אין פרופיל",
+        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש."
       },
       "saveButton": "שמור הגדרות אבטחה",
       "saved": "נשמר!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "התחל מפרופיל…",
       "startFromButton": "העתק להתאמה אישית",
       "replaceConfirm": "פעולה זו תח替 את ההגדרות המותאמות הנוכחיות בעורך בהעתק של הפרופיל. ההגדרות המאוחסנות משתנות רק כאשר תשמור.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה."
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "מתאים את הבקשה לחלון ההקשר של הדגם שנבחר לכל ניסיון. מופעל לאחר ניתוב, בנפרד מהמטבים.",
+      "noPermission": "אין לך הרשאה לצפות במכווץ.",
+      "off": "מכווץ כבוי",
+      "offHint": "הבקשות נשלחות כפי שהן. הפעל כדי לכווץ בקשות שאינן נכנסות לחלון ההקשר של הדגם הנבחר.",
+      "enable": "הפעל מכווץ",
+      "turnOff": "כבה",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "בדיקת הקשר",
+        "hint": "דלג על מועמד שהחלון שלו אינו יכול להכיל את הבקשה (ללא קריאת ספק)"
       },
-      "mode": "When to compact",
+      "mode": "מתי לכווץ",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "רק אם צריך",
+        "over-threshold": "מעבר למטרה",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "מטרה (% מחלון הדגם הנבחר)",
+      "summaryModel": "דגם סיכום",
+      "noSummaryModel": "אין דגם סיכום",
+      "classes": "סוגי אובדן מותרים",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(מהפחות להרסני ביותר, מפסיק כשמתחת למטרה)",
+        "empty": "אין מדיניות. הוסף אחת למטה.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "השאר אחרון",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "העבר למעלה",
+        "moveDown": "העבר למטה",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ הוסף מדיניות"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "טעינת הדגמים נכשלה",
+        "saveFailed": "שגיאה בשמירת המכווץ",
+        "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
+        "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "מודלים",
         "edit": "ערוך",
         "remove": "הסר",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "סנכרן דגמים מהקטלוג",
+        "syncOff": "סנכרון קטלוג כבוי לחיבור זה. הפעל בהגדרות החיבור."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} סונכרן: {{added}} נוסף, {{unavailable}} לא זמין, {{restored}} שוחזר, {{skipped}} דלג.",
+        "catalogUnavailable": "{{label}}: הקטלוג אינו זמין כרגע, לא שונה דבר.",
+        "failed": "סנכרון קטלוג נכשל"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "יצירת החיבור נכשלה"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "טען דגמים מהקטלוג",
+        "hint": "מוסיף את דגמי הקטלוג של הספק לחיבור זה, כבוי. הפעל את אלה שברצונך לנתב אליהם."
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "מזהה המודל הנשלח לנקודת הקצה של ה-API במעלה הזרם.",
         "modelPreset": "תבנית מודל",
         "customModelOption": "— שם מודל מותאם אישית —",
-        "customModelPlaceholder": "לדוגמה my-fine-tuned-model"
+        "customModelPlaceholder": "לדוגמה my-fine-tuned-model",
+        "upstreamLoading": "טוען את דגמי החיבור הזה…",
+        "upstreamSelectPlaceholder": "בחר דגם של החיבור",
+        "upstreamRegistered": "כבר רשום",
+        "upstreamEmpty": "לא מופיעים דגמים במעלה הזרם: הקלד את שם הדגם.",
+        "upstreamError": "לא ניתן לרשום את דגמי החיבור: {{message}}",
+        "upstreamRetry": "נסה שוב",
+        "upstreamPriceNote": "מודלים ללא מחיר פומבי (כגון כינויים) יכולים להירשם עם מחיר 0: העלות שלהם לא תתועד."
       },
       "connection": {
         "title": "פרטי חיבור",
@@ -2088,8 +2195,8 @@
         "description": "ציין את הסוג והיכולות של מודל זה.",
         "embeddingModel": "מודל הטמעה",
         "embeddingModelHint": "מודל זה מייצר הטמעות וקטוריות (לא השלמות צ׳אט)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "מודל החלטה",
+        "decisionModelHint": "מודל זה עונה על שאלות עם אפשרויות מוגדרות מראש (אינו מייצר טקסט). אינו יכול לשרת בקשות צ'אט ויוצא מרשימות מודלי צ'אט.",
         "notDeclared": "לא הוצהר",
         "yes": "כן",
         "no": "לא",
@@ -2106,7 +2213,9 @@
         "contextWindow": "חלון הקשר",
         "contextWindowHint": "(טוקנים, אופציונלי)",
         "timeout": "פסק זמן",
-        "timeoutHint": "(ms, אופציונלי — ברירת מחדל 60000)"
+        "timeoutHint": "(ms, אופציונלי — ברירת מחדל 60000)",
+        "notSet": "לא נקבע",
+        "decisionHint": "מחיר הספק אינו פומבי, לכן השדות אופציונליים. אם ישארו ריקים, לא ייחשב כל עלות לקריאותיו (מאוחסן כ-0, לא מחיר אמיתי)."
       },
       "tiers": {
         "title": "מתקדם — שכבות תמחור",
@@ -2151,7 +2260,7 @@
         "allProviders": "כל הספקים",
         "allConnections": "כל החיבורים",
         "searchPlaceholder": "סנן מודלים…",
-        "allStatuses": "All statuses"
+        "allStatuses": "כל הדברים"
       },
       "discover": "גילוי",
       "addModel": "הוסף מודל",
@@ -2168,15 +2277,15 @@
         "output": "פלט $/1M",
         "cache": "מטמון $/1M",
         "context": "גודל הקשר",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "בדיקה",
         "clone": "שכפל",
         "edit": "ערוך",
         "remove": "הסר",
-        "verify": "Run conformance check"
+        "verify": "הרץ בדיקת התאמה"
       },
       "pagination": {
         "previous": "← הקודם",
@@ -2233,15 +2342,6 @@
           "lockout": "נעילה {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "בשימוש על ידי: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "נקה בחירה",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "פעולות בכמות גדולה",
+        "enableAllNew": "הפעל את כל החדשים ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "בחר את כל המודלים בדף זה",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} מודל נטען מהקטלוג, כבוי. הפעל את אלו שברצונך לנתב אליהם.",
+        "loaded_other": "{{count}} מודלים נטענו מהקטלוג, כבויים. הפעל את אלו שברצונך לנתב אליהם.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "נכשל בעדכון המודלים"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "טרם אומת: הרץ את בדיקת ההתאמה להוכחת יכולות המודל הזה.",
+        "error": "בדיקת ההתאמה נכשלה: {{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "השלמה",
         "routing": "נתב",
         "guardrail": "מעקה",
-        "judge": "שופט"
+        "judge": "שופט",
+        "compaction": "דחיסה"
       },
       "callerBadge": {
         "completion": "השלמה",
         "routing": "נתב",
         "guardrail": "מעקה",
-        "judge": "שופט"
+        "judge": "שופט",
+        "compaction": "דחיסה"
       },
       "errors": {
         "loadFailedPrefix": "טעינת נתוני השימוש נכשלה:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "חלון הקשר",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "תוים לפני → אחרי",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "לא רצה שלב דחיסה.",
+        "summaryModel": "מודל סיכום",
+        "summaryCost": "עלות סיכום",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "מאופטמים – קריאה",
       "optimizersManage": "מאופטמים – ניהול",
       "experimentsRead": "ניסויים – קריאה",
-      "experimentsManage": "ניסויים – ניהול"
+      "experimentsManage": "ניסויים – ניהול",
+      "traceCapture": "תוכן עקבות – אפשר ומחק",
+      "traceRead": "תוכן עקבות – צפה"
     },
     "errors": {
       "loadFailed": "טעינת התפקידים נכשלה",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "בוחר תמיד את המודל עם הציון הגבוה ביותר.",
         "weightedRandomHint": "בוחר באקראי בהתאם לציון: מודלים עם ציון גבוה נבחרים לעיתים קרובות יותר."
       },
+      "traceContent": {
+        "label": "תוכן עקבות",
+        "hint": "לכידת הפרומפטים והתשובות של קריאות הנתיב והשיפוט שנעשו עם פרופיל זה. כבוי כברירת מחדל; אינו מפעיל לכידה עבור הראוטרים שמשתמשים בו.",
+        "toggle": "לכידת טקסט הנתיב והשיפוט"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "אסטרטגיית גיבוי",
+        "hint": "מה קורה כשמודל שנבחר נכשל לפני מענה.",
+        "abortWarning": "ביטול נכשל בבקשה במידה וחלה שגיאה אצל הספק הראשון, ללא ניסיון במודל אחר. השתמש רק כשאין קבלה למענה ממודל אחר.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "המודל הבא הטוב ביותר",
+            "description": "נסה את המודל הבא בדירוג. ברירת מחדל."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "נסה שנית לאחר cooldown",
+            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שהמדיניות הבריאותית שמה על cooldown לא ינסו שנית."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "עצור בשגיאה הראשונה והחזר את שגיאת הספק."
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "כל בקשת לקוח כרצף אחד: ניתוב, חוטי הגנה, ניסיונות, קריאות כלי MCP וניתובים מועתקים",
+    "noPermission": "אין לך הרשאה לצפות בקו הזמן.",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "כל הראוטרים",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "כל הטוקנים",
+      "sessionId": "מזהה סשן",
+      "sessionIdPlaceholder": "מזהה סשן מדויק",
+      "endUser": "משתמש קצה",
+      "endUserPlaceholder": "מזהה משתמש קצה מדויק",
+      "kind": "סוג אירוע",
+      "allKinds": "כל הסוגים",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "כל התוצאות",
+      "reset": "אפס מסננים"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "כיווץ",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "התקציב חרג"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "אין בקשות שתואמות למסננים האלה.",
+      "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "הצג אירועים",
+      "collapse": "הסתר אירועים",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "לא מקושר",
+      "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
+      "unknownCost": "עלות לא ידועה",
+      "noRouter": "אין Router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} פנימה / {{out}} החוצה",
+      "blockedBy": "חסום על ידי {{rule}}",
+      "openRecord": "פתח רשומת שימוש"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "קריאה בלבד",
+    "all": "כל ההרשאות שלי",
+    "clear": "נקה"
+  },
+  "traceContent": {
+    "noPermission": "צריך הרשאת trace:capture כדי לשנות זאת.",
+    "deleteConfirm": "למחוק את הטקסט של ההנחיה והתשובה שצולמו? פעולה זו אינה ניתנת לביטול.",
+    "deleted": "הטקסט שצולם נמחק מ-{{count}} רשומה/ות.",
+    "deleteRouter": "מחק טקסט שצולם של Router זה",
+    "deleteAll": "מחק את כל הטקסט שצולם"
+  },
+  "decision": {
+    "egressNotice": "הספק הזה עונה על שאלות בנושא תכנים, לכן הטקסט של הבקשות והתשובות שתכונה שולחת אליו משותף עם צד שלישי זה. השתמש בו רק אם מדיניות הנתונים שלך מאפשרת זאת."
   }
 }

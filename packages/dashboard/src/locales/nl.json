@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} in · {{out}} uit",
       "cutByOptimizers": "{{value}} ingekort door optimizers",
       "fewerThanAlways": "{{value}} minder dan altijd {{model}}, geschat",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} verminderd door de compactor"
     },
     "optimizerSteps": {
       "downloaded": "Gedownload",
@@ -222,12 +222,12 @@
       },
       "selectModel": "Model selecteren",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Compactie toestaan",
+        "allowCompactionHint": "In plaats van een model uit te sluiten waarvan het contextvenster te klein is, laat de Compactor het verzoek verkleinen om te passen. Heeft alleen effect wanneer de compactor van de router actief is.",
+        "feasibilityRatio": "Haalbaarheidsverhouding",
+        "compactScore": "Compactiescore",
+        "ratioInvalid": "Haalbaarheidsverhouding moet groter zijn dan 1.",
+        "scoreInvalid": "Compactiescore moet tussen 0 en 1 liggen."
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -303,7 +303,7 @@
       "awsSessionTokenLabel": "Sessietoken",
       "awsSessionTokenOptionalHint": "(optioneel, voor tijdelijke referenties)",
       "awsSessionTokenPlaceholder": "AQoDYXdz...",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP Project-ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Locatie",
       "gcpLocationDefaultHint": "(standaard: us-central1)",
@@ -450,6 +450,7 @@
       "policiesFailed": "Policies zijn mislukt en zijn overgeslagen in de rangschikking",
       "rankingAlgorithm": "Ranking-algoritme",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "capturedText": "Vastgelegde tekst",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -457,9 +458,9 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "denkt gestript",
+        "summaryModel": "samenvattingsmodel",
+        "summaryCost": "samenvattingskosten",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "Gewogen gemiddelde van de kwaliteitscores van het beleid bepaalt de volgorde van kandidaat-routers."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina."
     },
     "clear": "Wissen",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Sleep om te herschikken",
+      "moveUp": "Verplaats item {{n}} omhoog",
+      "moveDown": "Verplaats item {{n}} omlaag"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "Profiel",
       "notifications": "Meldingen",
       "mcp": "MCP",
-      "preferences": "Voorkeuren"
+      "preferences": "Voorkeuren",
+      "tokens": "Toegangstokens"
     },
     "notifications": {
       "close": "Sluiten",
@@ -684,6 +686,95 @@
       "languageLabel": "Taal",
       "saved": "Taalvoorkeur opgeslagen.",
       "saveError": "Kan uw taalvoorkeur niet opslaan. Teruggezet naar vorige."
+    },
+    "tokens": {
+      "heading": "Toegangstokens",
+      "newToken": "Nieuwe token",
+      "description": "Een token stelt een automatisering, de CLI of een MCP-client in staat om in jouw naam te handelen zonder je wachtwoord. Het is beperkt tot de rechten die jij kiest, verloopt op de door jou gekozen datum en kan op elk moment worden ingetrokken. Elk gebruik wordt geregistreerd in het auditlogboek onder de naam van het token.",
+      "empty": "Nog geen tokens. Maak er een aan om een automatisering de management-API te laten aanroepen of om een MCP-client te verbinden.",
+      "attention": "{{count}} token(s) zijn verlopen of verlopen binnen een week: {{names}}. Maak een vervanging aan en intrek de oude.",
+      "table": {
+        "name": "Naam",
+        "use": "Gebruik",
+        "scope": "Reikwijdte",
+        "created": "Gemaakt",
+        "lastUsed": "Laatst gebruikt",
+        "expires": "Verloopt",
+        "actions": "Acties"
+      },
+      "use": {
+        "api": "Management API en CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} toestemming",
+      "scopeCount_other": "{{count}} toestemmingen",
+      "scopeAll": "Al jouw toestemmingen",
+      "neverUsed": "Nooit gebruikt",
+      "noExpiry": "Geen vervaldatum",
+      "expired": "Verlopen",
+      "expiringSoon": "Verloopt binnenkort",
+      "revokeTitle": "Token intrekken",
+      "revokeLabel": "Token {{name}} intrekken",
+      "revokeConfirm": "Token \"{{name}}\" intrekken? Alles dat het gebruikt, stopt direct met werken.",
+      "errors": {
+        "loadFailed": "Kan je tokens niet laden",
+        "revokeFailed": "Kan token niet intrekken",
+        "createFailed": "Kan token niet aanmaken",
+        "validation_error": "Controleer de naam, de vervaldatum en de toestemmingen.",
+        "token_expiry_required": "Een API token heeft een vervaldatum nodig.",
+        "token_expiry_past": "De vervaldatum moet in de toekomst liggen.",
+        "token_expiry_too_far": "De vervaldatum kan maximaal {{days}} dagen vanaf vandaag zijn.",
+        "token_scope_exceeds_owner": "Je kunt alleen toestemmingen geven die je zelf ook hebt.",
+        "token_scope_not_allowed": "Deze toestemming kan niet aan een token worden gegeven.",
+        "token_name_taken": "Je hebt al een token met deze naam.",
+        "token_not_found": "Token niet gevonden: het kan al ingetrokken zijn.",
+        "user_not_found": "Je gebruiker is niet gevonden. Log opnieuw in.",
+        "token_forbidden_for_api_token": "Een token kan geen tokens, inloggegevens of tweefactorauthenticatie beheren."
+      },
+      "new": {
+        "back": "Terug naar tokens",
+        "title": "Nieuwe toegangstoken",
+        "subtitle": "Geef een automatisering, de CLI of een MCP client toegang zonder wachtwoord.",
+        "useLabel": "Gebruik",
+        "useHint": {
+          "api": "Maakt calls naar de management API en logt de CLI in. Heeft een vervaldatum en permissiescope nodig.",
+          "mcp": "Verbindt een MCP client met het /mcp endpoint. Vervaldatum en scope zijn optioneel."
+        },
+        "nameLabel": "Naam",
+        "namePlaceholder": "bijv. nightly-ci",
+        "nameHint": "Wordt getoond in het auditlog voor elk verzoek met deze token.",
+        "expiryLabel": "Verloopt op",
+        "clearExpiry": "Geen vervaldatum",
+        "expiryHint": {
+          "api": "Verplicht. Maximaal {{days}} dagen vanaf vandaag.",
+          "mcp": "Optioneel. Zonder datum verloopt de token nooit, tenzij je deze intrekt."
+        },
+        "scopeLabel": "Toestemmingen",
+        "limitScope": "Beperk tot enkele van mijn toestemmingen",
+        "scopeHint": "Kies minstens één. De token kan nooit meer dan jij, en verliest een toestemming zodra jij die ook verliest.",
+        "scopeAllHint": "De token heeft alle toestemmingen van jouw rol, en volgt die wanneer deze verandert.",
+        "noPermissions": "Je rol heeft geen toestemming om een token toe te kennen. Vraag een beheerder.",
+        "creatingButton": "Bezig met aanmaken…",
+        "createButton": "Token aanmaken",
+        "cancelButton": "Annuleren",
+        "doneButton": "Gereed",
+        "tokenSection": {
+          "title": "Je token",
+          "hint": "Kopieer het nu. Het wordt slechts één keer weergegeven en kan niet worden hersteld; een verloren token kan alleen worden vervangen."
+        },
+        "usageSection": {
+          "title": "Gebruik het met de CLI",
+          "hint": "Log in bij de CLI met het token, of stuur het als een Bearer token naar de beheers-API."
+        },
+        "connectSection": {
+          "title": "Verbind een client",
+          "hint": "Kies de client die je aansluit. De snippet bevat dit token al."
+        },
+        "bridgeSection": {
+          "title": "Bridge via stdio",
+          "hint": "Voor clients die alleen stdio spreken, verbind de CLI met de service en geeft het token door."
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "Geen limiet",
         "maxAgeDays": "Max leeftijd (dagen)",
         "maxSizeMb": "Max grootte (MB)",
-        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet."
+        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
+        "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
+        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -841,7 +934,9 @@
         "optimizersRead": "Optimizers - Lezen",
         "optimizersManage": "Optimizers - Beheren",
         "experimentsRead": "Experimenten - Lezen",
-        "experimentsManage": "Experimenten - Beheren"
+        "experimentsManage": "Experimenten - Beheren",
+        "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
+        "traceRead": "Trace-inhoud – Bekijken"
       },
       "targetsHint": {
         "fixedEndpoint": "Voor dit kanaaltype veranderen doelen niet de bezorging (het eindpunt is vast). Ze filteren welke gebeurtenissen in het audit-logboek per ontvanger worden geregistreerd.",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Wat de compactor heeft gedaan",
+        "empty": "De compactor heeft in deze periode geen verzoeken verkleind.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Ingekrompen oproepen",
+          "tokensSaved": "Tokens bespaard",
+          "summaryCost": "Samenvattingskosten"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Tokens verwijderd uit verzoeken die niet in het modelvenster pasten. De samenvattingskosten zijn de kosten van de samenvattingsoproepen van de compactor zelf; een gecachte samenvatting kost niets."
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "Elke uitzondering heeft een patroon nodig.",
           "duplicateMatch": "Dubbele overeenkomst \"{{match}}\".",
           "targetMissing": "Het doel van uitzondering \"{{match}}\" is geen model van deze router.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Dit model staat niet langer in de router: kies een ander.",
+          "targetRequired": "Kies het model dat zal antwoorden.",
+          "fix": "Los de gemarkeerde uitzonderingen op voordat u opslaat."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Exacte modelnaam, of gebruik * voor willekeurige tekens (gpt-4o, claude-*).",
+        "kindExact": "Exacte naam",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Regel {{n}} van {{total}}",
+        "readOnly": "U kunt deze regels bekijken maar niet wijzigen: dit vereist de router:write permissie."
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
         "disabledSuffix": "(uitgeschakeld)",
-        "thresholdSuffix": ", drempel {{threshold}}"
+        "thresholdSuffix": ", drempel {{threshold}}",
+        "none": "Geen profiel",
+        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt."
       },
       "customHint": "Sleep om opnieuw in te delen, wissel om in te schakelen. Sommige optimizers gebruiken een drempel om te bepalen hoe agressief ze trimmen.",
       "saveButton": "Optimizers opslaan",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "Fout bij het opslaan van token"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Limietenmodus",
+        "limitsModeHint": "Vervangen: alleen de limieten van deze token gelden. Uitbreiden: de routerlimieten gelden ook en de strengste wint. Uitschakelen: dit model heeft geen limieten.",
+        "limitsModeReplace": "Routerlimieten vervangen",
+        "limitsModeExtend": "Optellen bij routerlimieten",
+        "limitsModeDisable": "Geen limieten",
+        "readOnly": "U kunt deze token bekijken maar niet wijzigen: dit vereist de router:write of token:write permissie."
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
-        "piiRedaction": "PII-redactie ({{target}})"
+        "piiRedaction": "PII-redactie ({{target}})",
+        "none": "Geen profiel",
+        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt."
       },
       "saveButton": "Veiligheidsinstellingen opslaan",
       "saved": "Opgeslagen!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "Begin vanaf een profiel…",
       "startFromButton": "Kopieer naar aangepast",
       "replaceConfirm": "Dit vervangt de aangepaste instellingen in de editor met een kopie van het profiel. De opgeslagen instellingen veranderen alleen als je opslaat.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Niet-opgeslagen wijziging: deze router gebruikt geen profiel. Er wordt niets toegepast totdat u opslaat."
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Past het verzoek aan zodat het binnen het contextvenster van het gekozen model voor elke poging past. Loopt na het routeren, apart van optimalisaties.",
+      "noPermission": "U hebt geen toestemming om de compactor te bekijken.",
+      "off": "Compactor uitgeschakeld",
+      "offHint": "Verzoeken worden verzonden zoals ze zijn. Schakel in om verzoeken samen te vatten die niet in het contextvenster van het gekozen model passen.",
+      "enable": "Compactor inschakelen",
+      "turnOff": "Uitschakelen",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Contextcontrole",
+        "hint": "Sla een kandidaat over wiens venster het verzoek niet kan bevatten (geen provider-aanroep)"
       },
-      "mode": "When to compact",
+      "mode": "Wanneer samen te vatten",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Alleen indien nodig",
+        "over-threshold": "Boven de drempel",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Doel (% van het venster van het gekozen model)",
+      "summaryModel": "Samenvattingsmodel",
+      "noSummaryModel": "Geen samenvattingsmodel",
+      "classes": "Toegestane verliesklassen",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(van minst tot meest destructief, stopt zodra onder doel)",
+        "empty": "Geen beleid. Voeg er hieronder een toe.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Behoud laatste",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "Naar boven verplaatsen",
+        "moveDown": "Naar beneden verplaatsen",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Beleid toevoegen"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Modellen laden mislukt",
+        "saveFailed": "Fout bij opslaan compactor",
+        "targetRange": "Doel moet een heel getal zijn tussen 10 en 100.",
+        "summaryModelRequired": "Kies een samenvattingsmodel: het LLM-samenvattingsbeleid is ingeschakeld."
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "Modellen",
         "edit": "Bewerken",
         "remove": "Verwijderen",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Modellen synchroniseren vanuit de catalogus",
+        "syncOff": "Catalogussynchronisatie is uitgeschakeld voor deze verbinding. Schakel dit in de verbindingsinstellingen in."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} gesynchroniseerd: {{added}} toegevoegd, {{unavailable}} niet beschikbaar, {{restored}} hersteld, {{skipped}} overgeslagen.",
+        "catalogUnavailable": "{{label}}: de catalogus is momenteel niet beschikbaar, er is niets veranderd.",
+        "failed": "Catalogussynchronisatie mislukt"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "Kan verbinding niet aanmaken"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Modellen laden vanuit de catalogus",
+        "hint": "Voegt de catalogusmodellen van de provider toe aan deze verbinding, uitgeschakeld. Schakel de modellen in die je wilt routeren."
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "De modelidentificatie die naar het upstream API-eindpunt wordt verzonden.",
         "modelPreset": "Modelvoorinstelling",
         "customModelOption": "- aangepaste modelnaam -",
-        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model"
+        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model",
+        "upstreamLoading": "Bezig met laden van de modellen van deze verbinding…",
+        "upstreamSelectPlaceholder": "Kies een model van de verbinding",
+        "upstreamRegistered": "reeds geregistreerd",
+        "upstreamEmpty": "De upstream geeft geen modellen op: typ de modelnaam.",
+        "upstreamError": "Kan de modellen van deze verbinding niet opsommen: {{message}}",
+        "upstreamRetry": "Opnieuw proberen",
+        "upstreamPriceNote": "Modellen zonder gepubliceerde prijs (zoals aliassen) kunnen worden geregistreerd met prijs 0: de kosten worden dan niet bijgehouden."
       },
       "connection": {
         "title": "Verbindingsgegevens",
@@ -2088,8 +2195,8 @@
         "description": "Geef het type en de mogelijkheden van dit model op.",
         "embeddingModel": "Insluitingsmodel",
         "embeddingModelHint": "Dit model genereert vectorinsluitingen (geen chat-voltooiingen)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Beslissingsmodel",
+        "decisionModelHint": "Dit model beantwoordt vragen met vooraf gedefinieerde opties (het genereert geen tekst). Het kan geen chatverzoeken afhandelen en wordt uitgesloten van chatmodellenlijsten.",
         "notDeclared": "Niet opgegeven",
         "yes": "Ja",
         "no": "Nee",
@@ -2106,7 +2213,9 @@
         "contextWindow": "Contextvenster",
         "contextWindowHint": "(tokens, optioneel)",
         "timeout": "Time-out",
-        "timeoutHint": "(ms, optioneel — standaard 60000)"
+        "timeoutHint": "(ms, optioneel — standaard 60000)",
+        "notSet": "Niet ingesteld",
+        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus zijn de velden optioneel. Laat leeg, er worden geen kosten aan de oproepen toegerekend (opgeslagen als 0, geen echte prijs)."
       },
       "tiers": {
         "title": "Geavanceerd - Prijstrappen",
@@ -2151,7 +2260,7 @@
         "allProviders": "Alle providers",
         "allConnections": "Alle verbindingen",
         "searchPlaceholder": "Modellen filteren...",
-        "allStatuses": "All statuses"
+        "allStatuses": "Alle statussen"
       },
       "discover": "Ontdekken",
       "addModel": "Model toevoegen",
@@ -2168,15 +2277,15 @@
         "output": "Uitvoer $/1M",
         "cache": "Cache $/1M",
         "context": "Contextgrootte",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonen",
         "edit": "Bewerken",
         "remove": "Verwijderen",
-        "verify": "Run conformance check"
+        "verify": "Conformiteitscontrole uitvoeren"
       },
       "pagination": {
         "previous": "← Vorige",
@@ -2233,15 +2342,6 @@
           "lockout": "vergrendeling {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Gebruikt door: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Selectie wissen",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Bulkacties",
+        "enableAllNew": "Schakel alle nieuwe in ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Selecteer alle modellen op deze pagina",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} model geladen uit de catalogus, uitgeschakeld. Schakel de modellen in die je wilt routeren.",
+        "loaded_other": "{{count}} modellen geladen uit de catalogus, uitgeschakeld. Schakel de modellen in die je wilt routeren.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Modellen bijwerken mislukt"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Nog niet geverifieerd: voer de conformiteitscontrole uit om de mogelijkheden van dit model te bewijzen.",
+        "error": "Conformiteitscontrole mislukt: {{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "Voltooiing",
         "routing": "Router",
         "guardrail": "Garantie",
-        "judge": "Rechter"
+        "judge": "Rechter",
+        "compaction": "Compactie"
       },
       "callerBadge": {
         "completion": "voltooiing",
         "routing": "router",
         "guardrail": "garantie",
-        "judge": "rechter"
+        "judge": "rechter",
+        "compaction": "compactie"
       },
       "errors": {
         "loadFailedPrefix": "Kan gebruiksgegevens niet laden:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Contextvenster",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Tokens voor → na",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Er is geen compactiestap uitgevoerd.",
+        "summaryModel": "Samenvattingsmodel",
+        "summaryCost": "Samenvattingskosten",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "Optimizers - Lezen",
       "optimizersManage": "Optimizers - Beheren",
       "experimentsRead": "Experimenten - Lezen",
-      "experimentsManage": "Experimenten - Beheren"
+      "experimentsManage": "Experimenten - Beheren",
+      "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
+      "traceRead": "Trace-inhoud – Bekijken"
     },
     "errors": {
       "loadFailed": "Kan rollen niet laden",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "Kiest altijd het model met de hoogste score.",
         "weightedRandomHint": "Kiest willekeurig, gewogen op score: modellen met een hogere score worden vaker gekozen."
       },
+      "traceContent": {
+        "label": "Trace-inhoud",
+        "hint": "Leg de prompts en antwoorden vast van de routerings- en beoordelingsoproepen die met dit profiel zijn gemaakt. Standaard uit; dit zet geen vastlegging aan voor de routers die het gebruiken.",
+        "toggle": "Leg routerings- en beoordelingstekst vast"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Terugvalstrategie",
+        "hint": "Wat er gebeurt als het gekozen model faalt voordat het antwoord geeft.",
+        "abortWarning": "Abort faalt het verzoek bij de eerste fout van een provider, zonder een ander model te proberen. Gebruik dit alleen als antwoorden van een ander model niet acceptabel zijn.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Volgende beste model",
+            "description": "Probeer het volgende model in de rangorde. Standaard."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Opnieuw proberen na afkoelperiode",
+            "description": "Wacht 2 seconden en probeer hetzelfde model opnieuw, maximaal twee keer per verzoek, daarna naar het volgende model. Modellen die door het gezondheidsbeleid op cooldown zijn geplaatst, worden niet opnieuw geprobeerd."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Stop bij de eerste fout en retourneer de fout van de provider."
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "Elke clientaanvraag als één sequentie: routering, veiligheidsmaatregelen, pogingen, MCP-toolaanroepen en doorgestuurde routes",
+    "noPermission": "Je hebt geen toestemming om de tijdlijn te bekijken.",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "Alle routers",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "Alle tokens",
+      "sessionId": "Sessie-ID",
+      "sessionIdPlaceholder": "Exacte sessie-id",
+      "endUser": "Eindgebruiker",
+      "endUserPlaceholder": "Exacte eindgebruiker-id",
+      "kind": "Soort gebeurtenis",
+      "allKinds": "Alle soorten",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "Alle uitkomsten",
+      "reset": "Filters resetten"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compactie",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Budget overschreden"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Geen aanvragen die aan deze filters voldoen.",
+      "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Toon gebeurtenissen",
+      "collapse": "Verberg gebeurtenissen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Niet gecorreleerd",
+      "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
+      "unknownCost": "Kosten onbekend",
+      "noRouter": "Geen router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} in / {{out}} uit",
+      "blockedBy": "Geblokkeerd door {{rule}}",
+      "openRecord": "Open gebruiksrecord"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Pagina {{page}} van {{totalPages}}",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Alleen lezen",
+    "all": "Al mijn permissies",
+    "clear": "Wissen"
+  },
+  "traceContent": {
+    "noPermission": "Je hebt de trace:capture permissie nodig om dit te wijzigen.",
+    "deleteConfirm": "Gecapte prompt en antwoordtekst verwijderen? Dit kan niet ongedaan gemaakt worden.",
+    "deleted": "Gecapte tekst verwijderd uit {{count}} record(s).",
+    "deleteRouter": "Verwijder gecapte tekst van deze router",
+    "deleteAll": "Verwijder alle gecapte tekst"
+  },
+  "decision": {
+    "egressNotice": "Deze provider beantwoordt vragen over content, dus de tekst van verzoeken en antwoorden die een functie naar deze provider stuurt, wordt gedeeld met die derde partij. Gebruik het alleen als je databeleid dit toestaat."
   }
 }

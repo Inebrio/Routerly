@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} 입력 · {{out}} 출력",
       "cutByOptimizers": "{{value}} 최적화기에서 제거됨",
       "fewerThanAlways": "{{value}} {{model}}보다 더 적음, 추정",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} 컴팩터로 절감"
     },
     "optimizerSteps": {
       "downloaded": "다운로드됨",
@@ -222,12 +222,12 @@
       },
       "selectModel": "모델 선택",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "컴팩션 허용",
+        "allowCompactionHint": "컨텍스트 창이 너무 작은 모델을 제외하는 대신, 컴팩터가 요청을 축소하도록 허용합니다. 라우터의 컴팩터가 활성화된 경우에만 효과가 있습니다.",
+        "feasibilityRatio": "실현 가능 비율",
+        "compactScore": "컴팩션 점수",
+        "ratioInvalid": "실현 가능 비율은 1보다 커야 합니다.",
+        "scoreInvalid": "컴팩션 점수는 0과 1 사이여야 합니다."
       },
       "settings": {
         "fallbackModelIds": "대체 모델",
@@ -450,16 +450,17 @@
       "policiesFailed": "정책이 실패하여 순위에서 제외되었습니다",
       "rankingAlgorithm": "순위 알고리즘",
       "orchestratorRecap": "ORCHESTRATOR 순위",
+      "capturedText": "캡처된 텍스트",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "컴팩터 점검",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "생각 제거됨",
+        "summaryModel": "요약 모델",
+        "summaryCost": "요약 비용",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 Router의 순서를 결정합니다."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요."
     },
     "clear": "지우기",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "순서 변경을 위해 끌기",
+      "moveUp": "항목 {{n}} 위로 이동",
+      "moveDown": "항목 {{n}} 아래로 이동"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "프로필",
       "notifications": "알림",
       "mcp": "MCP",
-      "preferences": "기본 설정"
+      "preferences": "기본 설정",
+      "tokens": "접근 토큰"
     },
     "notifications": {
       "close": "닫기",
@@ -684,6 +686,95 @@
       "languageLabel": "언어",
       "saved": "언어 기본 설정이 저장되었습니다.",
       "saveError": "언어 설정을 저장할 수 없습니다. 이전 설정으로 되돌렸습니다."
+    },
+    "tokens": {
+      "heading": "접근 토큰",
+      "newToken": "새 토큰",
+      "description": "토큰은 자동화, CLI 또는 MCP 클라이언트가 비밀번호 없이 당신 대신 행동할 수 있게 합니다. 선택한 권한으로 제한되며, 지정한 날짜에 만료되고 언제든지 취소할 수 있습니다. 모든 사용 내역은 토큰 이름으로 감사 로그에 기록됩니다.",
+      "empty": "아직 토큰이 없습니다. 관리 API를 호출하거나 MCP 클라이언트를 연결하려면 토큰을 생성하세요.",
+      "attention": "{{count}}개의 토큰이 만료되었거나 일주일 내 만료 예정입니다: {{names}}. 교체를 생성하고 이전 토큰을 취소하세요.",
+      "table": {
+        "name": "이름",
+        "use": "용도",
+        "scope": "범위",
+        "created": "생성일",
+        "lastUsed": "최종 사용",
+        "expires": "만료일",
+        "actions": "동작"
+      },
+      "use": {
+        "api": "관리 API 및 CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} 권한",
+      "scopeCount_other": "{{count}} 권한",
+      "scopeAll": "모든 권한",
+      "neverUsed": "한 번도 사용 안 함",
+      "noExpiry": "만료 없음",
+      "expired": "만료됨",
+      "expiringSoon": "곧 만료됨",
+      "revokeTitle": "토큰 취소",
+      "revokeLabel": "토큰 {{name}} 취소",
+      "revokeConfirm": "토큰 \"{{name}}\"을(를) 취소하시겠습니까? 이를 사용하는 모든 기능이 즉시 중단됩니다.",
+      "errors": {
+        "loadFailed": "토큰을 불러오는 데 실패했습니다",
+        "revokeFailed": "토큰 취소에 실패했습니다",
+        "createFailed": "토큰 생성에 실패했습니다",
+        "validation_error": "이름, 만료일, 권한을 확인하세요.",
+        "token_expiry_required": "API 토큰에는 만료일이 필요합니다.",
+        "token_expiry_past": "만료일은 미래여야 합니다.",
+        "token_expiry_too_far": "만료일은 오늘로부터 최대 {{days}}일 이내여야 합니다.",
+        "token_scope_exceeds_owner": "본인이 가진 권한만 부여할 수 있습니다.",
+        "token_scope_not_allowed": "이 권한은 토큰에 부여할 수 없습니다.",
+        "token_name_taken": "같은 이름의 토큰이 이미 존재합니다.",
+        "token_not_found": "토큰을 찾을 수 없습니다: 이미 취소되었을 수 있습니다.",
+        "user_not_found": "사용자를 찾을 수 없습니다. 다시 로그인하세요.",
+        "token_forbidden_for_api_token": "토큰은 토큰, 자격 증명 또는 2단계 인증을 관리할 수 없습니다."
+      },
+      "new": {
+        "back": "토큰으로 돌아가기",
+        "title": "새 액세스 토큰",
+        "subtitle": "자동화, CLI 또는 MCP 클라이언트에 비밀번호 없이 접근 권한 부여",
+        "useLabel": "사용",
+        "useHint": {
+          "api": "관리 API를 호출하고 CLI에 로그인합니다. 만료일 및 권한 범위가 필요합니다.",
+          "mcp": "/mcp 엔드포인트에 MCP 클라이언트를 연결합니다. 만료일과 권한은 선택 사항입니다."
+        },
+        "nameLabel": "이름",
+        "namePlaceholder": "예: nightly-ci",
+        "nameHint": "이 토큰으로 만든 모든 요청의 감사 로그에 표시됩니다.",
+        "expiryLabel": "만료일",
+        "clearExpiry": "만료 없음",
+        "expiryHint": {
+          "api": "필수입니다. 오늘부터 최대 {{days}}일 이내.",
+          "mcp": "선택 사항입니다. 날짜가 없으면 취소할 때까지 토큰이 만료되지 않습니다."
+        },
+        "scopeLabel": "권한",
+        "limitScope": "내 권한 중 일부로 제한",
+        "scopeHint": "하나 이상 선택하세요. 토큰은 본인 권한을 초과할 수 없고, 본인이 권한을 잃으면 토큰도 즉시 잃습니다.",
+        "scopeAllHint": "토큰은 내 역할의 모든 권한을 가지고 역할 변경 시 함께 변경됩니다.",
+        "noPermissions": "역할에 토큰에 부여할 권한이 없습니다. 관리자에게 문의하세요.",
+        "creatingButton": "생성 중…",
+        "createButton": "토큰 생성",
+        "cancelButton": "취소",
+        "doneButton": "완료",
+        "tokenSection": {
+          "title": "당신의 토큰",
+          "hint": "지금 복사하세요. 한 번만 표시되며 복구할 수 없습니다; 분실한 토큰은 교체만 가능합니다."
+        },
+        "usageSection": {
+          "title": "CLI에서 사용하기",
+          "hint": "토큰으로 CLI에 로그인하거나 관리 API에 Bearer 토큰으로 전송하세요."
+        },
+        "connectSection": {
+          "title": "클라이언트 연결",
+          "hint": "연결할 클라이언트를 선택하세요. 스니펫에 이 토큰이 이미 포함되어 있습니다."
+        },
+        "bridgeSection": {
+          "title": "stdio를 통한 브리지",
+          "hint": "stdio만 사용하는 클라이언트의 경우 CLI가 서비스에 브리지 역할을 하며 토큰을 전달합니다."
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "제한 없음",
         "maxAgeDays": "최대 나이(일)",
         "maxSizeMb": "최대 크기(MB)",
-        "retentionHint": "이 며칠보다 오래되거나 이 크기를 초과하는 사용량/청구 기록은 활성 로그에서 삭제됩니다. 보존 제한이 없으려면 둘 다 비워두세요."
+        "retentionHint": "이 며칠보다 오래되거나 이 크기를 초과하는 사용량/청구 기록은 활성 로그에서 삭제됩니다. 보존 제한이 없으려면 둘 다 비워두세요.",
+        "traceContentRetention": "캡처된 텍스트 보관 기간(시간)",
+        "traceContentRetentionHint": "캡처된 프롬프트 및 응답 텍스트가 자동으로 삭제되기 전에 트레이스에 유지되는 시간입니다. 기본값 24. 0 = 저장하지 않음. 값을 줄일 경우 오래된 텍스트는 1분 이내 삭제됩니다."
       },
       "internationalization": {
         "heading": "국제화",
@@ -841,7 +934,9 @@
         "optimizersRead": "최적화기 - 읽기",
         "optimizersManage": "최적화기 - 관리",
         "experimentsRead": "실험 - 읽기",
-        "experimentsManage": "실험 - 관리"
+        "experimentsManage": "실험 - 관리",
+        "traceCapture": "트레이스 내용 – 활성화 및 삭제",
+        "traceRead": "트레이스 내용 – 보기"
       },
       "targetsHint": {
         "fixedEndpoint": "이 채널 유형의 경우 대상이 배달을 변경하지 않습니다(엔드포인트가 고정됨). 수신자당 감사 추적에서 기록되는 이벤트를 필터링합니다.",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "압축기 작업 내역",
+        "empty": "이 기간에 압축기가 압축한 요청이 없습니다.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "압축된 호출 수",
+          "tokensSaved": "절약된 토큰",
+          "summaryCost": "요약 비용"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "모델 최대 창에 맞지 않아 제거된 요청의 토큰 수입니다. 요약 비용은 압축기의 자체 요약 호출에 청구된 비용이며, 캐시된 요약은 비용이 들지 않습니다."
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "모든 예외에는 패턴이 필요합니다.",
           "duplicateMatch": "중복된 일치 패턴 \"{{match}}\".",
           "targetMissing": "예외 \"{{match}}\"의 대상이 이 라우터의 모델이 아닙니다.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "이 모델은 더 이상 라우터에 없습니다: 다른 모델을 선택하세요.",
+          "targetRequired": "응답할 모델을 선택하세요.",
+          "fix": "저장하기 전에 강조된 예외를 수정하세요."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "정확한 모델 이름 입력 또는 * 사용하여 모든 문자 대체 (예: gpt-4o, claude-*)",
+        "kindExact": "정확한 이름",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "규칙 {{n}} / {{total}}",
+        "readOnly": "이 규칙은 볼 수만 있고 변경할 수 없습니다: router:write 권한이 필요합니다."
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}}(기본 제공)",
         "hint": "단계는 프로필에서 나오며 변경 사항을 따릅니다. 프로필 페이지에서 편집하거나 사용자 정의로 전환하여 복사본에서 시작하세요.",
         "disabledSuffix": "(비활성화됨)",
-        "thresholdSuffix": ", 임계값 {{threshold}}"
+        "thresholdSuffix": ", 임계값 {{threshold}}",
+        "none": "프로필 없음",
+        "noneHint": "이 라우터에서는 옵티마이저가 실행되지 않습니다. Custom에 저장된 단계는 유지되지만 사용되지 않습니다."
       },
       "customHint": "끌어서 재정렬하고 토글하여 활성화합니다. 일부 최적화기는 임계값을 사용하여 트리밍 공격성을 제어합니다.",
       "saveButton": "최적화기 저장",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "토큰 저장 오류"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "제한 모드",
+        "limitsModeHint": "교체: 이 토큰의 제한만 적용됩니다. 확장: 라우터 제한도 적용되며 가장 엄격한 값이 우선합니다. 비활성화: 이 모델에는 제한이 없습니다.",
+        "limitsModeReplace": "라우터 제한 교체",
+        "limitsModeExtend": "라우터 제한에 추가",
+        "limitsModeDisable": "제한 없음",
+        "readOnly": "이 토큰은 볼 수만 있고 변경할 수 없습니다: router:write 또는 token:write 권한이 필요합니다."
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "가드레일 및 개인정보 정책은 프로필에서 나오며 변경 사항을 따릅니다. 프로필 페이지에서 편집하거나 사용자 정의로 전환하여 복사본에서 시작하세요.",
         "blockingSuffix": ", 차단 중",
         "disabledSuffix": ", 비활성화됨",
-        "piiRedaction": "개인정보 수정({{target}})"
+        "piiRedaction": "개인정보 수정({{target}})",
+        "none": "프로필 없음",
+        "noneHint": "이 라우터에는 Guardrail과 PII 정책이 적용되지 않습니다. 사용자 지정에 저장된 규칙은 유지되지만 사용되지 않습니다."
       },
       "saveButton": "보안 설정 저장",
       "saved": "저장됨!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "프로필에서 시작…",
       "startFromButton": "사용자 설정에 복사",
       "replaceConfirm": "이 작업은 편집기에 있는 사용자 설정을 프로필 복사본으로 대체합니다. 저장할 때만 저장된 설정이 변경됩니다.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "저장되지 않은 변경 사항: 이 라우터는 프로필 없이 사용됩니다. 저장할 때까지 아무 것도 적용되지 않습니다."
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "각 시도마다 선택된 모델의 컨텍스트 창에 요청을 맞춥니다. 라우팅 후 최적화 프로그램과 별도로 실행됩니다.",
+      "noPermission": "컴팩터를 볼 권한이 없습니다.",
+      "off": "컴팩터 끔",
+      "offHint": "요청이 있는 그대로 전송됩니다. 선택한 모델의 컨텍스트 창에 맞지 않는 요청을 압축하려면 활성화하세요.",
+      "enable": "컴팩터 활성화",
+      "turnOff": "끄기",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "컨텍스트 검사",
+        "hint": "요청을 수용할 수 없는 창 후보는 건너뜁니다(공급자 호출 없음)"
       },
-      "mode": "When to compact",
+      "mode": "언제 압축할지",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "필요할 때만",
+        "over-threshold": "목표 초과 시",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "목표(선택된 모델 창의 % 비율)",
+      "summaryModel": "요약 모델",
+      "noSummaryModel": "요약 모델 없음",
+      "classes": "허용된 손실 클래스",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(파괴가 적은 순서, 목표 달성 시 중지)",
+        "empty": "정책 없음. 아래에 추가하세요.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "마지막 유지",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "위로 이동",
+        "moveDown": "아래로 이동",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ 정책 추가"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "모델 불러오기 실패",
+        "saveFailed": "컴팩터 저장 오류",
+        "targetRange": "목표는 10에서 100까지의 정수여야 합니다.",
+        "summaryModelRequired": "요약 모델을 선택하세요: LLM 요약 정책이 활성화되어 있습니다."
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "모델",
         "edit": "편집",
         "remove": "제거",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "카탈로그에서 모델 동기화",
+        "syncOff": "이 연결에 카탈로그 동기화가 꺼져 있습니다. 연결 설정에서 활성화하세요."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} 동기화됨: {{added}} 추가, {{unavailable}} 사용 불가, {{restored}} 복구, {{skipped}} 건너뜀.",
+        "catalogUnavailable": "{{label}}: 카탈로그를 현재 사용할 수 없습니다. 변경 사항 없음.",
+        "failed": "카탈로그 동기화 실패"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "연결 생성 실패"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "카탈로그에서 모델 불러오기",
+        "hint": "공급자의 카탈로그 모델을 이 연결에 추가하나 비활성화 상태입니다. 라우팅할 모델을 활성화하세요."
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "업스트림 API 엔드포인트로 전송되는 모델 식별자.",
         "modelPreset": "모델 프리셋",
         "customModelOption": "— 사용자 정의 모델 이름 —",
-        "customModelPlaceholder": "예: my-fine-tuned-model"
+        "customModelPlaceholder": "예: my-fine-tuned-model",
+        "upstreamLoading": "이 연결의 모델 불러오는 중…",
+        "upstreamSelectPlaceholder": "연결의 모델 선택",
+        "upstreamRegistered": "이미 등록됨",
+        "upstreamEmpty": "상류에 모델이 없습니다: 모델 이름을 입력하세요.",
+        "upstreamError": "이 연결의 모델 목록을 가져올 수 없습니다: {{message}}",
+        "upstreamRetry": "재시도",
+        "upstreamPriceNote": "출시 가격이 없는 모델(예: 별칭)은 가격 0으로 등록할 수 있습니다. 이 경우 비용은 추적되지 않습니다."
       },
       "connection": {
         "title": "연결 세부 사항",
@@ -2088,8 +2195,8 @@
         "description": "이 모델의 유형 및 기능을 지정합니다.",
         "embeddingModel": "임베딩 모델",
         "embeddingModelHint": "이 모델은 벡터 임베딩을 생성합니다(채팅 완료 아님)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "결정 모델",
+        "decisionModelHint": "이 모델은 미리 정의된 옵션으로 질문에 답변합니다(텍스트를 생성하지 않음). 채팅 요청을 처리할 수 없으며 채팅 모델 목록에서 제외됩니다.",
         "notDeclared": "선언 안 함",
         "yes": "예",
         "no": "아니요",
@@ -2106,7 +2213,9 @@
         "contextWindow": "문맥 윈도우",
         "contextWindowHint": "(토큰, 선택 사항)",
         "timeout": "타임아웃",
-        "timeoutHint": "(ms, 선택 사항 — 기본값 60000)"
+        "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
+        "notSet": "설정 안 함",
+        "decisionHint": "이 공급자의 가격이 공개되지 않아 필드는 선택 사항입니다. 비워두면 호출 비용이 할당되지 않습니다(0으로 저장하며 실제 가격이 아님)."
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",
@@ -2151,7 +2260,7 @@
         "allProviders": "모든 제공업체",
         "allConnections": "모든 연결",
         "searchPlaceholder": "모델 필터링…",
-        "allStatuses": "All statuses"
+        "allStatuses": "모든 상태"
       },
       "discover": "검색",
       "addModel": "모델 추가",
@@ -2168,15 +2277,15 @@
         "output": "출력 $/1M",
         "cache": "캐시 $/1M",
         "context": "문맥 크기",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "테스트",
         "clone": "복제",
         "edit": "편집",
         "remove": "제거",
-        "verify": "Run conformance check"
+        "verify": "적합성 검사 실행"
       },
       "pagination": {
         "previous": "← 이전",
@@ -2233,15 +2342,6 @@
           "lockout": "lockout {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "사용처: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "선택 해제",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "대량 작업",
+        "enableAllNew": "새 항목 모두 활성화 ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "이 페이지의 모든 모델 선택",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "카탈로그에서 {{count}}개 모델이 로드되었으며 비활성화 상태입니다. 라우팅할 모델을 활성화하세요.",
+        "loaded_other": "카탈로그에서 {{count}}개 모델이 로드되었으며 비활성화 상태입니다. 라우팅할 모델을 활성화하세요.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "모델 업데이트 실패"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "아직 검증되지 않았습니다: 이 모델의 기능을 증명하려면 적합성 검사를 실행하세요.",
+        "error": "적합성 검사 실패: {{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "완료",
         "routing": "라우터",
         "guardrail": "가드레일",
-        "judge": "판사"
+        "judge": "판사",
+        "compaction": "압축"
       },
       "callerBadge": {
         "completion": "completion",
         "routing": "router",
         "guardrail": "guardrail",
-        "judge": "judge"
+        "judge": "judge",
+        "compaction": "압축"
       },
       "errors": {
         "loadFailedPrefix": "사용량 데이터 로드 실패:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "컨텍스트 창",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "토큰 변경 전 → 후",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "압축 단계가 실행되지 않았습니다.",
+        "summaryModel": "요약 모델",
+        "summaryCost": "요약 비용",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "최적화기 - 읽기",
       "optimizersManage": "최적화기 - 관리",
       "experimentsRead": "실험 - 읽기",
-      "experimentsManage": "실험 - 관리"
+      "experimentsManage": "실험 - 관리",
+      "traceCapture": "추적 내용 – 활성화 및 삭제",
+      "traceRead": "추적 내용 – 보기"
     },
     "errors": {
       "loadFailed": "역할 로드 실패",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "항상 점수가 가장 높은 모델을 선택합니다.",
         "weightedRandomHint": "점수로 가중치를 두어 무작위로 선택합니다. 점수가 높은 모델이 더 자주 선택됩니다."
       },
+      "traceContent": {
+        "label": "추적 내용",
+        "hint": "이 프로필로 수행된 라우팅 및 판단 호출의 프롬프트와 답변을 캡처합니다. 기본적으로 비활성화되어 있으며, 이를 사용하는 Router에 자동으로 캡처를 켜지 않습니다.",
+        "toggle": "라우팅 및 판단 텍스트 캡처"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "대체 전략",
+        "hint": "선택한 모델이 답변 전에 실패할 경우의 처리 방법입니다.",
+        "abortWarning": "중단은 첫 공급자 오류 시 요청을 실패 처리하며 다른 모델을 시도하지 않습니다. 다른 모델의 답변을 허용할 수 없을 때만 사용하세요.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "다음 최적 모델",
+            "description": "순위에서 다음 모델을 시도합니다. 기본값입니다."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "재사용 간 대기 후 재시도",
+            "description": "2초 대기 후 동일 모델을 최대 두 번 재시도하고, 이후 다음 모델로 넘어갑니다. 헬스 정책에 의해 냉각 상태인 모델은 재시도하지 않습니다."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "첫 실패 시 중단하고 공급자 오류를 반환합니다."
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "모든 클라이언트 요청은 하나의 순서로 기록됩니다: 라우팅, 가드레일, 시도, MCP 도구 호출 및 프록시된 경로",
+    "noPermission": "타임라인을 볼 권한이 없습니다.",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "모든 라우터",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "모든 토큰",
+      "sessionId": "세션 ID",
+      "sessionIdPlaceholder": "정확한 세션 ID",
+      "endUser": "최종 사용자",
+      "endUserPlaceholder": "정확한 최종 사용자 ID",
+      "kind": "이벤트 종류",
+      "allKinds": "모든 종류",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "모든 결과",
+      "reset": "필터 초기화"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "압축",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "예산 초과"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "이 필터에 맞는 요청이 없습니다.",
+      "loadFailedPrefix": "타임라인 로드 실패:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "이벤트 보기",
+      "collapse": "이벤트 숨기기",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "상관 없음",
+      "uncorrelatedHint": "이 이벤트에는 추적 ID가 없으므로 단독으로 표시되며 다른 요청과 병합되지 않습니다.",
+      "unknownCost": "비용 미상",
+      "noRouter": "라우터 없음",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} 입력 / {{out}} 출력",
+      "blockedBy": "{{rule}}에 의해 차단됨",
+      "openRecord": "사용 기록 열기"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "읽기 전용",
+    "all": "내 모든 권한",
+    "clear": "지우기"
+  },
+  "traceContent": {
+    "noPermission": "변경하려면 trace:capture 권한이 필요합니다.",
+    "deleteConfirm": "캡처된 프롬프트와 응답 텍스트를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+    "deleted": "{{count}}개 기록에서 캡처된 텍스트가 삭제되었습니다.",
+    "deleteRouter": "이 라우터의 캡처된 텍스트 삭제",
+    "deleteAll": "모든 캡처된 텍스트 삭제"
+  },
+  "decision": {
+    "egressNotice": "이 공급자는 콘텐츠 관련 질문에 답변하므로, 기능이 이 공급자에 보내는 요청 및 응답 텍스트가 제3자와 공유됩니다. 데이터 정책이 허용하는 경우에만 사용하세요."
   }
 }

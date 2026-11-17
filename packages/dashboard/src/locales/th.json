@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} ใน · {{out}} ออก",
       "cutByOptimizers": "{{value}} ตัดโดยตัวปรับปรุง",
       "fewerThanAlways": "{{value}} น้อยกว่าการใช้ {{model}} เสมอ โดยประมาณ",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "ลดลง {{value}} โดย compactor"
     },
     "optimizerSteps": {
       "downloaded": "ดาวน์โหลดแล้ว",
@@ -222,12 +222,12 @@
       },
       "selectModel": "เลือกรุ่น",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "อนุญาตการย่อขนาด",
+        "allowCompactionHint": "แทนที่จะยกเว้นโมเดลที่หน้าต่างบริบทเล็กเกินไป ให้ Compactor ย่อคำขอให้พอดี มีผลเมื่อ Routerly's Compactor ทำงานเท่านั้น",
+        "feasibilityRatio": "สัดส่วนความเป็นไปได้",
+        "compactScore": "คะแนนการย่อขนาด",
+        "ratioInvalid": "สัดส่วนความเป็นไปได้ต้องมากกว่า 1",
+        "scoreInvalid": "คะแนนการย่อขนาดต้องอยู่ระหว่าง 0 ถึง 1"
       },
       "settings": {
         "fallbackModelIds": "โมเดลสำรอง",
@@ -450,16 +450,17 @@
       "policiesFailed": "นโยบายล้มเหลวและถูกละเว้นจากการจัดอันดับ",
       "rankingAlgorithm": "อัลกอริทึมการจัดอันดับ",
       "orchestratorRecap": "การจัดอันดับ ORCHESTRATOR",
+      "capturedText": "ข้อความที่จับได้",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "ตรวจสอบ COMPACTOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "คิดถูกตัดออก",
+        "summaryModel": "สรุปโมเดล",
+        "summaryCost": "สรุประยะเวลา",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนคุณภาพนโยบายเพื่อจัดลำดับ Router ที่เป็นผู้สมัคร"
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "แสดงจากโปรไฟล์การกำหนดเส้นทางที่กำหนด เปลี่ยนได้ในหน้าของโปรไฟล์"
     },
     "clear": "ล้าง",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "ลากเพื่อจัดลำดับใหม่",
+      "moveUp": "เลื่อนรายการที่ {{n}} ขึ้น",
+      "moveDown": "เลื่อนรายการที่ {{n}} ลง"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "โปรไฟล์",
       "notifications": "การแจ้งเตือน",
       "mcp": "MCP",
-      "preferences": "ตั้งค่า"
+      "preferences": "ตั้งค่า",
+      "tokens": "โทเค็นเข้าถึง"
     },
     "notifications": {
       "close": "ปิด",
@@ -684,6 +686,95 @@
       "languageLabel": "ภาษา",
       "saved": "ตั้งค่าภาษาที่บันทึก",
       "saveError": "ไม่สามารถบันทึกการตั้งค่าภาษาของคุณ กลับไปที่ภาษาก่อนหน้า"
+    },
+    "tokens": {
+      "heading": "โทเค็นเข้าถึง",
+      "newToken": "โทเค็นใหม่",
+      "description": "โทเค็นหนึ่งตัวจะช่วยให้อัตโนมัติ, CLI หรือ MCP client ทำงานแทนคุณโดยไม่ต้องใช้รหัสผ่าน จำกัดสิทธิ์ตามที่คุณเลือก หมดอายุในวันที่คุณกำหนด และสามารถเพิกถอนเมื่อไรก็ได้ การใช้งานทุกครั้งจะถูกบันทึกในบันทึกการตรวจสอบภายใต้ชื่อโทเค็นนั้น",
+      "empty": "ยังไม่มีโทเค็น สร้างเพื่อให้อัตโนมัติเรียก API การจัดการ หรือเชื่อมต่อ MCP client ได้",
+      "attention": "{{count}} โทเค็นหมดอายุหรือตกหมดอายุภายในสัปดาห์นี้: {{names}} สร้างใหม่และเพิกถอนของเก่า",
+      "table": {
+        "name": "ชื่อ",
+        "use": "ใช้งาน",
+        "scope": "ขอบเขต",
+        "created": "สร้าง",
+        "lastUsed": "ใช้ล่าสุด",
+        "expires": "หมดอายุ",
+        "actions": "การดำเนินการ"
+      },
+      "use": {
+        "api": "Management API และ CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} สิทธิ์",
+      "scopeCount_other": "{{count}} สิทธิ์",
+      "scopeAll": "สิทธิ์ทั้งหมดของคุณ",
+      "neverUsed": "ไม่เคยใช้",
+      "noExpiry": "ไม่หมดอายุ",
+      "expired": "หมดอายุแล้ว",
+      "expiringSoon": "จะหมดอายุเร็ว ๆ นี้",
+      "revokeTitle": "เพิกถอนโทเค็น",
+      "revokeLabel": "เพิกถอนโทเค็น {{name}}",
+      "revokeConfirm": "เพิกถอนโทเค็น \"{{name}}\" หรือไม่? สิ่งใดก็ตามที่ใช้โทเค็นนี้จะหยุดทำงานทันที",
+      "errors": {
+        "loadFailed": "ไม่สามารถโหลดโทเค็นของคุณได้",
+        "revokeFailed": "ไม่สามารถเพิกถอนโทเค็นได้",
+        "createFailed": "ไม่สามารถสร้างโทเค็นได้",
+        "validation_error": "ตรวจสอบชื่อ วันที่หมดอายุ และสิทธิ์การใช้งาน",
+        "token_expiry_required": "โทเค็น API ต้องมีวันหมดอายุ",
+        "token_expiry_past": "วันที่หมดอายุต้องเป็นอนาคต",
+        "token_expiry_too_far": "วันที่หมดอายุสามารถกำหนดได้สูงสุด {{days}} วันนับจากวันนี้",
+        "token_scope_exceeds_owner": "คุณสามารถให้สิทธิ์ได้เฉพาะสิทธิ์ที่คุณมีอยู่เท่านั้น",
+        "token_scope_not_allowed": "สิทธิ์นี้ไม่สามารถมอบให้กับโทเค็นได้",
+        "token_name_taken": "คุณมีโทเค็นชื่อเดียวกันนี้อยู่แล้ว",
+        "token_not_found": "ไม่พบโทเค็น อาจถูกเพิกถอนไปแล้ว",
+        "user_not_found": "ไม่พบผู้ใช้ของคุณ กรุณาเข้าสู่ระบบอีกครั้ง",
+        "token_forbidden_for_api_token": "โทเค็นไม่สามารถจัดการโทเค็นอื่น ข้อมูลรับรอง หรือการยืนยันสองขั้นตอน"
+      },
+      "new": {
+        "back": "กลับไปที่โทเค็น",
+        "title": "โทเค็นเข้าถึงใหม่",
+        "subtitle": "ให้การเข้าถึงแก่ระบบอัตโนมัติ CLI หรือไคลเอนต์ MCP โดยไม่ใช้รหัสผ่านของคุณ",
+        "useLabel": "ใช้",
+        "useHint": {
+          "api": "เรียกใช้ management API และเข้าสู่ระบบ CLI ต้องมีวันที่หมดอายุและช่วงสิทธิ์",
+          "mcp": "เชื่อมต่อไคลเอนต์ MCP ไปยัง /mcp endpoint วันที่หมดอายุและช่วงสิทธิ์เป็นทางเลือก"
+        },
+        "nameLabel": "ชื่อ",
+        "namePlaceholder": "เช่น nightly-ci",
+        "nameHint": "แสดงในบันทึกการตรวจสอบสำหรับคำขอแต่ละครั้งที่ทำด้วยโทเค็นนี้",
+        "expiryLabel": "หมดอายุวันที่",
+        "clearExpiry": "ไม่มีวันหมดอายุ",
+        "expiryHint": {
+          "api": "จำเป็น สูงสุด {{days}} วันนับจากวันนี้",
+          "mcp": "ไม่จำเป็น หากไม่ใส่วัน โทเค็นจะไม่หมดอายุจนกว่าจะเพิกถอน"
+        },
+        "scopeLabel": "สิทธิ์",
+        "limitScope": "จำกัดเฉพาะบางสิทธิ์ของฉัน",
+        "scopeHint": "เลือกอย่างน้อยหนึ่งสิทธิ์ โทเค็นไม่สามารถทำอะไรได้เกินกว่าที่คุณทำได้ และจะสูญเสียสิทธิ์ทันทีที่คุณสูญเสียสิทธิ์นั้น",
+        "scopeAllHint": "โทเค็นมีสิทธิ์ทั้งหมดของบทบาทคุณ และจะเปลี่ยนแปลงตามบทบาทเมื่อมีการเปลี่ยนแปลง",
+        "noPermissions": "บทบาทของคุณไม่มีสิทธิ์ให้โทเค็น ติดต่อผู้ดูแลระบบ",
+        "creatingButton": "กำลังสร้าง…",
+        "createButton": "สร้างโทเค็น",
+        "cancelButton": "ยกเลิก",
+        "doneButton": "เสร็จสิ้น",
+        "tokenSection": {
+          "title": "โทเค็นของคุณ",
+          "hint": "คัดลอกตอนนี้เลย แสดงเพียงครั้งเดียวและไม่สามารถกู้คืนได้; โทเค็นที่หายไปสามารถเปลี่ยนใหม่ได้เท่านั้น"
+        },
+        "usageSection": {
+          "title": "ใช้งานกับ CLI",
+          "hint": "เข้าสู่ระบบ CLI ด้วยโทเค็น หรือส่งเป็น Bearer token ไปยัง API การจัดการ"
+        },
+        "connectSection": {
+          "title": "เชื่อมต่อกับไคลเอนต์",
+          "hint": "เลือกไคลเอนต์ที่คุณกำลังเชื่อมต่อ ชิ้นส่วนโค้ดนี้ได้มีโทเค็นนี้แล้ว"
+        },
+        "bridgeSection": {
+          "title": "เชื่อมสะพานผ่าน stdio",
+          "hint": "สำหรับไคลเอนต์ที่สื่อสารได้แค่ stdio, CLI จะทำหน้าที่เป็นสะพานไปยังบริการและส่งโทเค็นผ่าน"
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "ไม่มีขีดจำกัด",
         "maxAgeDays": "อายุสูงสุด (วัน)",
         "maxSizeMb": "ขนาดสูงสุด (MB)",
-        "retentionHint": "ประวัติการใช้/การเรียกเก็บเงินที่เก่ากว่าจำนวนวันนี้หรือเกินขนาดนี้จะถูกลบออกจากบันทึกที่ใช้งาน ปล่อยให้ว่างเปล่าทั้งสองเพื่อไม่มีขีดจำกัดการเก็บรักษา"
+        "retentionHint": "ประวัติการใช้/การเรียกเก็บเงินที่เก่ากว่าจำนวนวันนี้หรือเกินขนาดนี้จะถูกลบออกจากบันทึกที่ใช้งาน ปล่อยให้ว่างเปล่าทั้งสองเพื่อไม่มีขีดจำกัดการเก็บรักษา",
+        "traceContentRetention": "เก็บข้อความที่จับภาพไว้ (ชั่วโมง)",
+        "traceContentRetentionHint": "ระยะเวลาที่ข้อความ prompt และตอบกลับที่จับภาพไว้ในแทรซจะถูกเก็บก่อนลบโดยอัตโนมัติ ค่าเริ่มต้น 24 ชั่วโมง 0 = ไม่เก็บ เมื่อคุณลดค่า ข้อความเก่าจะถูกลบภายในหนึ่งนาที"
       },
       "internationalization": {
         "heading": "การสากลภาษา",
@@ -841,7 +934,9 @@
         "optimizersRead": "ตัวปรับปรุง - อ่าน",
         "optimizersManage": "ตัวปรับปรุง - จัดการ",
         "experimentsRead": "การทดลอง - อ่าน",
-        "experimentsManage": "การทดลอง - จัดการ"
+        "experimentsManage": "การทดลอง - จัดการ",
+        "traceCapture": "เนื้อหาแทรซ – เปิดใช้งานและลบ",
+        "traceRead": "เนื้อหาแทรซ – ดู"
       },
       "targetsHint": {
         "fixedEndpoint": "สำหรับประเภทช่องนี้ เป้าหมายจะไม่เปลี่ยนการส่งมอบ (จุดสิ้นสุดได้รับการแก้ไข) พวกเขากรองเหตุการณ์ที่ถูกบันทึกในการติดตามสอบสวนต่อผู้รับ",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "สิ่งที่ compactor ทำ",
+        "empty": "compactor ยังไม่ย่อคำขอใดในช่วงเวลานี้",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "คำขอย่อแล้ว",
+          "tokensSaved": "โทเค็นที่ประหยัดได้",
+          "summaryCost": "ค่าใช้จ่ายสรุป"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "โทเค็นที่ถูกลบออกจากคำขอที่ไม่พอดีกับหน้าต่างโมเดล ค่าใช้จ่ายสรุปคือค่าใช้จ่ายจากการเรียกสรุปของ compactor เอง; สรุปที่แคชไว้ไม่มีค่าใช้จ่ายใดๆ"
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "ทุกข้อยกเว้นต้องมีรูปแบบ",
           "duplicateMatch": "การจับคู่ซ้ำ \"{{match}}\"",
           "targetMissing": "ปลายทางของข้อยกเว้น \"{{match}}\" ไม่ใช่โมเดลของเราเตอร์นี้",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "โมเดลนี้ไม่ได้อยู่ใน router แล้ว: โปรดเลือกโมเดลอื่น",
+          "targetRequired": "เลือกโมเดลที่จะตอบกลับ",
+          "fix": "แก้ไขข้อยกเว้นที่ไฮไลต์ก่อนบันทึก"
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "ชื่อโมเดลตรงทั้งหมด หรือใช้ * สำหรับตัวอักษรใดก็ได้ (gpt-4o, claude-*)",
+        "kindExact": "ชื่อที่ตรงกันเป๊ะ",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "กฎข้อที่ {{n}} จากทั้งหมด {{total}}",
+        "readOnly": "คุณสามารถดูข้อกฎเหล่านี้ได้แต่ไม่สามารถเปลี่ยนแปลงได้: ต้องมีสิทธิ์ router:write"
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}} (ในตัว)",
         "hint": "ขั้นตอนมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
         "disabledSuffix": "(ปิดใช้งาน)",
-        "thresholdSuffix": ", เกณฑ์ {{threshold}}"
+        "thresholdSuffix": ", เกณฑ์ {{threshold}}",
+        "none": "ไม่มีโปรไฟล์",
+        "noneHint": "ไม่มีการรัน optimizer บน router นี้ ขั้นตอนที่บันทึกไว้ภายใต้ Custom จะยังคงอยู่แต่ไม่ได้ถูกใช้งาน"
       },
       "customHint": "ลากเพื่อเรียงลำดับใหม่ สลับเพื่อเปิดใช้งาน ตัวปรับปรุงบางตัวใช้เกณฑ์ในการควบคุมว่าพวกเขาตัดแต่งหรือไม่",
       "saveButton": "บันทึกตัวปรับปรุง",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "ข้อผิดพลาดในการบันทึกโทเค็น"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "โหมดจำกัด",
+        "limitsModeHint": "แทนที่: ใช้เฉพาะขีดจำกัดของโทเคนนี้เท่านั้น ขยาย: ใช้ขีดจำกัดของ router ด้วยและเอาขีดจำกัดที่เข้มงวดที่สุด ใช้ไม่ได้: โมเดลนี้ไม่มีขีดจำกัด",
+        "limitsModeReplace": "แทนที่ขีดจำกัดของ router",
+        "limitsModeExtend": "ซ้อนทับกับขีดจำกัดของ router",
+        "limitsModeDisable": "ไม่มีขีดจำกัดเลย",
+        "readOnly": "คุณสามารถดูโทเคนนี้ได้แต่ไม่สามารถเปลี่ยนแปลง: ต้องมีสิทธิ์ router:write หรือ token:write"
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "ป้องกันและนโยบาย PII มาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
         "blockingSuffix": ", การปิดกั้น",
         "disabledSuffix": ", ปิดใช้งาน",
-        "piiRedaction": "การแก้ไข PII ({{target}})"
+        "piiRedaction": "การแก้ไข PII ({{target}})",
+        "none": "ไม่มีโปรไฟล์",
+        "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน Custom จะยังคงอยู่แต่ไม่ได้ใช้งาน"
       },
       "saveButton": "บันทึกการตั้งค่าความปลอดภัย",
       "saved": "บันทึกแล้ว!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "เริ่มจากโปรไฟล์…",
       "startFromButton": "คัดลอกเป็นกำหนดเอง",
       "replaceConfirm": "นี่จะแทนที่การตั้งค่ากำหนดเองในตัวแก้ไขด้วยสำเนาของโปรไฟล์ การตั้งค่าที่เก็บไว้จะเปลี่ยนแปลงเมื่อคุณบันทึกเท่านั้น",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: router นี้จะไม่ใช้โปรไฟล์ใด ๆ ไม่มีอะไรถูกใช้จนกว่าคุณจะบันทึก"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "ปรับคำขอให้พอดีกับหน้าต่างบริบทของโมเดลที่เลือกสำหรับแต่ละการลองทำงาน รันหลังจากการ routing แยกจาก optimizers",
+      "noPermission": "คุณไม่มีสิทธิ์ดู compactor",
+      "off": "ปิด Compactor",
+      "offHint": "คำขอจะถูกส่งตามที่เป็น เปิดใช้งานเพื่อบีบอัดคำขอที่ไม่พอดีกับหน้าต่างบริบทของโมเดลที่เลือก",
+      "enable": "เปิด Compactor",
+      "turnOff": "ปิดใช้งาน",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "ตรวจสอบบริบท",
+        "hint": "ข้ามผู้สมัครที่หน้าต่างไม่สามารถรองรับคำขอได้ (ไม่มีการเรียก provider)"
       },
-      "mode": "When to compact",
+      "mode": "เมื่อใดที่บีบอัด",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "เฉพาะเมื่อจำเป็น",
+        "over-threshold": "เกินเกณฑ์เป้าหมาย",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "เป้าหมาย (% ของหน้าต่างโมเดลที่เลือก)",
+      "summaryModel": "โมเดลสรุป",
+      "noSummaryModel": "ไม่มีโมเดลสรุป",
+      "classes": "ชนิดการสูญเสียที่อนุญาต",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(น้อยที่สุดจนถึงรุนแรงที่สุด หยุดเมื่อถึงเป้าหมาย)",
+        "empty": "ไม่มีนโยบาย เพิ่มลงด้านล่าง",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "เก็บอันสุดท้าย",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "เลื่อนขึ้น",
+        "moveDown": "เลื่อนลง",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ เพิ่มนโยบาย"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "โหลดโมเดลล้มเหลว",
+        "saveFailed": "เกิดข้อผิดพลาดในการบันทึก compactor",
+        "targetRange": "เป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 100",
+        "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย LLM summary ถูกเปิดใช้งาน"
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "รุ่น",
         "edit": "แก้ไข",
         "remove": "ลบ",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "ซิงค์โมเดลจากแคตตาล็อก",
+        "syncOff": "การซิงค์แค็ตตาล็อกถูกปิดสำหรับการเชื่อมต่อนี้ เปิดใช้งานได้ที่การตั้งค่าการเชื่อมต่อ"
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} ซิงค์แล้ว: เพิ่ม {{added}} รายการ, ไม่พร้อมใช้งาน {{unavailable}} รายการ, กู้คืน {{restored}} รายการ, ข้าม {{skipped}} รายการ",
+        "catalogUnavailable": "{{label}}: แค็ตตาล็อกไม่พร้อมใช้งานในขณะนี้ ไม่มีการเปลี่ยนแปลงใดๆ",
+        "failed": "การซิงค์แค็ตตาล็อกล้มเหลว"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "ไม่สามารถสร้างการเชื่อมต่อ"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "โหลดโมเดลจากแค็ตตาล็อก",
+        "hint": "เพิ่มโมเดลแค็ตตาล็อกจากผู้ให้บริการในช่องทางนี้ ปิดใช้งานไว้ เปิดใช้งานโมเดลที่คุณต้องการใช้งาน"
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "ตัวระบุรุ่นที่ส่งไปยังจุดสิ้นสุด API ต้นน้ำ",
         "modelPreset": "โปรไฟล์รุ่น",
         "customModelOption": "- ชื่อรุ่นที่กำหนดเอง -",
-        "customModelPlaceholder": "เช่น my-fine-tuned-model"
+        "customModelPlaceholder": "เช่น my-fine-tuned-model",
+        "upstreamLoading": "กำลังโหลดโมเดลของการเชื่อมต่อนี้…",
+        "upstreamSelectPlaceholder": "เลือกโมเดลของการเชื่อมต่อนี้",
+        "upstreamRegistered": "ลงทะเบียนแล้ว",
+        "upstreamEmpty": "แหล่งข้อมูลไม่มีโมเดล: กรุณาพิมพ์ชื่อโมเดล",
+        "upstreamError": "ไม่สามารถแสดงรายการโมเดลของการเชื่อมต่อนี้ได้: {{message}}",
+        "upstreamRetry": "ลองใหม่",
+        "upstreamPriceNote": "โมเดลที่ไม่มีราคาที่เผยแพร่ (เช่น อาลิอาส) สามารถลงทะเบียนด้วยราคา 0 ได้: ต้นทุนจะไม่ถูกติดตาม"
       },
       "connection": {
         "title": "รายละเอียดการเชื่อมต่อ",
@@ -2088,8 +2195,8 @@
         "description": "ระบุประเภทและความสามารถของรุ่มนี้",
         "embeddingModel": "รุ่นการฝังตัว",
         "embeddingModelHint": "รุ่นนี้สร้างการฝังเวกเตอร์ (ไม่ใช่การเติมเต็มแชท)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "โมเดลตัดสินใจ",
+        "decisionModelHint": "โมเดลนี้ตอบคำถามด้วยตัวเลือกที่กำหนดล่วงหน้า (ไม่สร้างข้อความ) ไม่รองรับคำขอแชทและจะถูกยกเว้นจากรายการโมเดลแชท",
         "notDeclared": "ไม่ได้ประกาศ",
         "yes": "ใช่",
         "no": "ไม่",
@@ -2106,7 +2213,9 @@
         "contextWindow": "หน้าต่างบริบท",
         "contextWindowHint": "(โทเค็น เลือกได้)",
         "timeout": "หมดเวลา",
-        "timeoutHint": "(มิลลิวินาที ตัวเลือก — ค่าเริ่มต้น 60000)"
+        "timeoutHint": "(มิลลิวินาที ตัวเลือก — ค่าเริ่มต้น 60000)",
+        "notSet": "ยังไม่ได้ตั้งค่า",
+        "decisionHint": "ราคาของผู้ให้บริการนี้ไม่ได้เผยแพร่ ดังนั้นช่องข้อมูลเป็นทางเลือก ถ้าว่าง จะไม่คิดค่าใช้จ่ายสำหรับการเรียก (จัดเก็บเป็น 0 ไม่ใช่ราคาจริง)"
       },
       "tiers": {
         "title": "ขั้นสูง - ราคาชั้น",
@@ -2151,7 +2260,7 @@
         "allProviders": "ผู้ให้บริการทั้งหมด",
         "allConnections": "การเชื่อมต่อทั้งหมด",
         "searchPlaceholder": "ตัวกรองรุ่น…",
-        "allStatuses": "All statuses"
+        "allStatuses": "สถานะทั้งหมด"
       },
       "discover": "ค้นหา",
       "addModel": "เพิ่มรุ่น",
@@ -2168,15 +2277,15 @@
         "output": "เอาต์พุต $/1M",
         "cache": "แคช $/1M",
         "context": "ขนาดบริบท",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "ทดสอบ",
         "clone": "โคลน",
         "edit": "แก้ไข",
         "remove": "ลบ",
-        "verify": "Run conformance check"
+        "verify": "รันทดสอบความถูกต้อง"
       },
       "pagination": {
         "previous": "← ก่อนหน้า",
@@ -2233,15 +2342,6 @@
           "lockout": "การล็อก {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "ใช้งานโดย: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "ล้างการเลือก",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "การดำเนินการจำนวนมาก",
+        "enableAllNew": "เปิดใช้งานรายการใหม่ทั้งหมด ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "เลือกโมเดลทั้งหมดในหน้านี้",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "โหลดโมเดล {{count}} รายการจากแค็ตตาล็อก ปิดใช้งานไว้ เปิดใช้งานโมเดลที่คุณต้องการใช้งาน",
+        "loaded_other": "โหลดโมเดล {{count}} รายการจากแค็ตตาล็อก ปิดใช้งานไว้ เปิดใช้งานโมเดลที่คุณต้องการใช้งาน",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "อัปเดตโมเดลล้มเหลว"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "ยังไม่ได้ตรวจสอบ: รันทดสอบความถูกต้องเพื่อพิสูจน์ความสามารถของโมเดลนี้",
+        "error": "การทดสอบความถูกต้องล้มเหลว: {{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "การเติมเต็ม",
         "routing": "เราเตอร์",
         "guardrail": "ป้องกัน",
-        "judge": "ผู้พิพากษา"
+        "judge": "ผู้พิพากษา",
+        "compaction": "การบีบอัด"
       },
       "callerBadge": {
         "completion": "การเติมเต็ม",
         "routing": "เราเตอร์",
         "guardrail": "ป้องกัน",
-        "judge": "ผู้พิพากษา"
+        "judge": "ผู้พิพากษา",
+        "compaction": "บีบอัด"
       },
       "errors": {
         "loadFailedPrefix": "ไม่สามารถโหลดข้อมูลการใช้งาน:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "หน้าต่างบริบท",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "โทเค็นก่อน → หลัง",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "ไม่พบขั้นตอนการบีบอัดใดๆ",
+        "summaryModel": "โมเดลสรุป",
+        "summaryCost": "ต้นทุนสรุป",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "ตัวปรับปรุง - อ่าน",
       "optimizersManage": "ตัวปรับปรุง - จัดการ",
       "experimentsRead": "การทดลอง - อ่าน",
-      "experimentsManage": "การทดลอง - จัดการ"
+      "experimentsManage": "การทดลอง - จัดการ",
+      "traceCapture": "เนื้อหา Trace – เปิดใช้งานและลบ",
+      "traceRead": "เนื้อหา Trace – ดู"
     },
     "errors": {
       "loadFailed": "ไม่สามารถโหลดบทบาท",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "เลือกโมเดลที่มีคะแนนสูงสุดเสมอ",
         "weightedRandomHint": "สุ่มเลือกโดยถ่วงน้ำหนักตามคะแนน: โมเดลที่คะแนนสูงกว่าจะถูกเลือกบ่อยกว่า"
       },
+      "traceContent": {
+        "label": "เนื้อหาการติดตาม",
+        "hint": "จับคู่คำถามและคำตอบของการเรียก routing และ judge ที่ทำด้วยโปรไฟล์นี้ ปิดโดยค่าเริ่มต้น; จะไม่เปิดการจับคู่สำหรับ routers ที่ใช้โปรไฟล์นี้",
+        "toggle": "จับภาพข้อความ routing และ judge"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "กลยุทธ์การสำรอง",
+        "hint": "สิ่งที่จะเกิดขึ้นเมื่อโมเดลที่เลือกล้มเหลวก่อนตอบคำถาม",
+        "abortWarning": "Abort จะยกเลิกคำขอเมื่อเกิดข้อผิดพลาดจากผู้ให้บริการรายแรก โดยไม่ลองใช้โมเดลอื่น ใช้ได้เฉพาะในกรณีที่ไม่สามารถตอบด้วยโมเดลอื่นได้เท่านั้น",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "โมเดลถัดไปที่ดีที่สุด",
+            "description": "ลองโมเดลถัดไปในลำดับค่าเริ่มต้น"
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "ลองใหม่หลังหมดเวลาคูลดาวน์",
+            "description": "รอ 2 วินาทีแล้วลองโมเดลเดิมอีกครั้ง ไม่เกินสองครั้งต่อคำขอ จากนั้นเปลี่ยนไปโมเดลถัดไป โมเดลที่นโยบายสุขภาพตั้งเป็นคูลดาวน์จะไม่ถูกลองใหม่"
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "หยุดเมื่อพบความล้มเหลวครั้งแรกและส่งคืนข้อผิดพลาดของผู้ให้บริการ"
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "คำขอแต่ละคำขอของไคลเอนต์เป็นลำดับ: routing, guardrails, ความพยายาม, การเรียกเครื่องมือ MCP และเส้นทางที่ถูก proxy",
+    "noPermission": "คุณไม่มีสิทธิ์ดูไทม์ไลน์นี้",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "Router ทั้งหมด",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "โทเค็นทั้งหมด",
+      "sessionId": "รหัสเซสชัน",
+      "sessionIdPlaceholder": "รหัสเซสชันที่ตรงกัน",
+      "endUser": "ผู้ใช้ปลายทาง",
+      "endUserPlaceholder": "รหัสผู้ใช้ปลายทางที่ตรงกัน",
+      "kind": "ประเภทเหตุการณ์",
+      "allKinds": "ประเภททั้งหมด",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "ผลลัพธ์ทั้งหมด",
+      "reset": "รีเซ็ตตัวกรอง"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "การบีบอัด",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "เกินงบประมาณ"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
+      "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "แสดงเหตุการณ์",
+      "collapse": "ซ่อนเหตุการณ์",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "ไม่มีการสัมพันธ์กัน",
+      "uncorrelatedHint": "เหตุการณ์นี้ไม่มี trace id ดังนั้นจะแสดงแยกเดี่ยวและจะไม่ถูกรวมกับคำขออื่น",
+      "unknownCost": "ค่าใช้จ่ายไม่ทราบ",
+      "noRouter": "ไม่มี router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} เข้า / {{out}} ออก",
+      "blockedBy": "ถูกบล็อกจาก {{rule}}",
+      "openRecord": "เปิดบันทึกการใช้งาน"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "หน้า {{page}} จาก {{totalPages}}",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "อ่านอย่างเดียว",
+    "all": "สิทธิ์ทั้งหมดของฉัน",
+    "clear": "ล้าง"
+  },
+  "traceContent": {
+    "noPermission": "คุณต้องมีสิทธิ์ trace:capture เพื่อเปลี่ยนแปลงนี้",
+    "deleteConfirm": "ลบข้อความ prompt และตอบกลับที่จับได้หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้",
+    "deleted": "ข้อความที่จับได้ถูกลบจาก {{count}} รายการ",
+    "deleteRouter": "ลบข้อความที่จับของ Router นี้",
+    "deleteAll": "ลบข้อความที่จับทั้งหมด"
+  },
+  "decision": {
+    "egressNotice": "ผู้ให้บริการนี้ตอบคำถามเกี่ยวกับเนื้อหา ดังนั้นข้อความของคำขอและการตอบกลับที่ฟีเจอร์ส่งไปจะถูกแชร์กับบุคคลที่สามนั้น ใช้เฉพาะเมื่อสัญญาณข้อมูลของคุณอนุญาตเท่านั้น"
   }
 }

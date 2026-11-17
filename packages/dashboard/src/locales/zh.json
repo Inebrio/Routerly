@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} 进 · {{out}} 出",
       "cutByOptimizers": "{{value}} 被优化器删除",
       "fewerThanAlways": "{{value}} 少于始终 {{model}}, 估计",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "由压缩器减少 {{value}}"
     },
     "optimizerSteps": {
       "downloaded": "已下载",
@@ -222,12 +222,12 @@
       },
       "selectModel": "选择模型",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "允许压缩",
+        "allowCompactionHint": "与其排除上下文窗口太小的模型，不如让压缩器缩小请求以适配。仅在路由器的压缩器启用时生效。",
+        "feasibilityRatio": "可行性比率",
+        "compactScore": "压缩得分",
+        "ratioInvalid": "可行性比率必须大于1。",
+        "scoreInvalid": "压缩得分必须介于0和1之间。"
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -450,16 +450,17 @@
       "policiesFailed": "策略失败，未计入排名",
       "rankingAlgorithm": "排名算法",
       "orchestratorRecap": "ORCHESTRATOR 排名",
+      "capturedText": "捕获的文本",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "压缩器检查",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "思考内容已剥离",
+        "summaryModel": "摘要模型",
+        "summaryCost": "摘要成本",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "策略质量分的加权平均对候选路由器进行排序。"
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。"
     },
     "clear": "清除",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "拖动以重新排序",
+      "moveUp": "将项目 {{n}} 上移",
+      "moveDown": "将项目 {{n}} 下移"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "配置文件",
       "notifications": "通知",
       "mcp": "MCP",
-      "preferences": "偏好"
+      "preferences": "偏好",
+      "tokens": "访问令牌"
     },
     "notifications": {
       "close": "关闭",
@@ -684,6 +686,95 @@
       "languageLabel": "语言",
       "saved": "语言偏好已保存。",
       "saveError": "无法保存您的语言偏好设置。已恢复到之前的偏好设置。"
+    },
+    "tokens": {
+      "heading": "访问令牌",
+      "newToken": "新令牌",
+      "description": "令牌允许自动化、CLI或MCP客户端在无须密码的情况下代表您操作。它仅限于您选择的权限，且在您指定的日期过期，可随时撤销。每次使用都会在审计日志中以令牌名记录。",
+      "empty": "尚无令牌。创建一个以允许自动化调用管理API或连接MCP客户端。",
+      "attention": "{{count}} 个令牌已过期或将于一周内过期：{{names}}。创建新令牌并撤销旧令牌。",
+      "table": {
+        "name": "名称",
+        "use": "用途",
+        "scope": "权限范围",
+        "created": "创建时间",
+        "lastUsed": "最近使用",
+        "expires": "过期时间",
+        "actions": "操作"
+      },
+      "use": {
+        "api": "管理API和CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} 个权限",
+      "scopeCount_other": "{{count}} 个权限",
+      "scopeAll": "您的所有权限",
+      "neverUsed": "从未使用",
+      "noExpiry": "无限期",
+      "expired": "已过期",
+      "expiringSoon": "即将过期",
+      "revokeTitle": "撤销令牌",
+      "revokeLabel": "撤销令牌 {{name}}",
+      "revokeConfirm": "撤销令牌 \"{{name}}\"？任何使用该令牌的操作将立即停止。",
+      "errors": {
+        "loadFailed": "加载令牌失败",
+        "revokeFailed": "撤销令牌失败",
+        "createFailed": "创建令牌失败",
+        "validation_error": "请检查名称、过期日期和权限。",
+        "token_expiry_required": "API 令牌需要一个过期日期。",
+        "token_expiry_past": "过期日期必须是将来的时间。",
+        "token_expiry_too_far": "过期日期最多只能是从今天起 {{days}} 天内。",
+        "token_scope_exceeds_owner": "您只能授予自己拥有的权限。",
+        "token_scope_not_allowed": "此权限不能授予令牌。",
+        "token_name_taken": "您已有同名令牌。",
+        "token_not_found": "未找到令牌：可能已被撤销。",
+        "user_not_found": "未找到您的用户。请重新登录。",
+        "token_forbidden_for_api_token": "令牌不能管理令牌、凭据或双因素身份验证。"
+      },
+      "new": {
+        "back": "返回令牌列表",
+        "title": "新访问令牌",
+        "subtitle": "为自动化、CLI 或 MCP 客户端提供无密码访问。",
+        "useLabel": "用途",
+        "useHint": {
+          "api": "调用管理 API 并登录 CLI。需要过期日期和权限范围。",
+          "mcp": "连接 MCP 客户端到 /mcp 端点。过期和权限可选。"
+        },
+        "nameLabel": "名称",
+        "namePlaceholder": "例如 nightly-ci",
+        "nameHint": "在每次使用此令牌的请求审计日志中显示。",
+        "expiryLabel": "过期时间",
+        "clearExpiry": "无过期",
+        "expiryHint": {
+          "api": "必填。最多为从今天起 {{days}} 天。",
+          "mcp": "可选。无日期则令牌永不过期，直到您撤销它。"
+        },
+        "scopeLabel": "权限",
+        "limitScope": "限制为部分权限",
+        "scopeHint": "至少选择一个。令牌权限永远不会超过您拥有的权限，且一旦您失去某权限，令牌立即失效。",
+        "scopeAllHint": "令牌拥有您角色的所有权限，并随着角色变更自动调整。",
+        "noPermissions": "您的角色没有权限授予令牌。请联系管理员。",
+        "creatingButton": "创建中…",
+        "createButton": "创建令牌",
+        "cancelButton": "取消",
+        "doneButton": "完成",
+        "tokenSection": {
+          "title": "您的令牌",
+          "hint": "请立即复制。仅显示一次，无法恢复；丢失的令牌只能替换。"
+        },
+        "usageSection": {
+          "title": "在 CLI 中使用",
+          "hint": "使用令牌登录 CLI，或将其作为 Bearer 令牌发送到管理 API。"
+        },
+        "connectSection": {
+          "title": "连接客户端",
+          "hint": "选择您正在连接的客户端。片段中已包含此令牌。"
+        },
+        "bridgeSection": {
+          "title": "通过 stdio 桥接",
+          "hint": "对于仅支持 stdio 的客户端，CLI 会桥接到服务并传递令牌。"
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "无限制",
         "maxAgeDays": "最大年龄(天)",
         "maxSizeMb": "最大大小(MB)",
-        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。"
+        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
+        "traceContentRetention": "捕获文本保留时间（小时）",
+        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。"
       },
       "internationalization": {
         "heading": "国际化",
@@ -775,7 +868,7 @@
         },
         "slack": {
           "label": "Slack",
-          "description": "Slack Bot API"
+          "description": "Slack 机器人 API"
         },
         "teams": {
           "label": "Microsoft Teams",
@@ -841,7 +934,9 @@
         "optimizersRead": "优化器 - 读",
         "optimizersManage": "优化器 - 管理",
         "experimentsRead": "实验 - 读",
-        "experimentsManage": "实验 - 管理"
+        "experimentsManage": "实验 - 管理",
+        "traceCapture": "跟踪内容 – 启用并删除",
+        "traceRead": "跟踪内容 – 查看"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "压缩器执行情况",
+        "empty": "此期间压缩器未压缩任何请求。",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "压缩调用次数",
+          "tokensSaved": "节省的 Tokens",
+          "summaryCost": "摘要成本"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "从不符合模型窗口的请求中删除的 Tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "每个例外都需要一个模式。",
           "duplicateMatch": "匹配项重复“{{match}}”。",
           "targetMissing": "例外“{{match}}”的目标不是此路由器的模型。",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "此模型已不在 Router 中：请选择其他模型。",
+          "targetRequired": "请选择将回答的模型。",
+          "fix": "保存前请修复高亮的异常。"
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "精确模型名称，或者用 * 匹配任意字符（gpt-4o, claude-*）。",
+        "kindExact": "精确名称",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "规则 {{n}} / 共 {{total}}",
+        "readOnly": "您可以查看这些规则，但无法更改：需要 router:write 权限。"
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}} (内置)",
         "hint": "步骤来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
         "disabledSuffix": "(已禁用)",
-        "thresholdSuffix": ", 阈值 {{threshold}}"
+        "thresholdSuffix": ", 阈值 {{threshold}}",
+        "none": "无配置文件",
+        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
       },
       "customHint": "拖动以重新排序，切换以启用。某些优化器使用阈值来控制它们修剪的激进程度。",
       "saveButton": "保存优化器",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "保存令牌出错"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "限制模式",
+        "limitsModeHint": "替换：仅应用此令牌限制。扩展：同时应用 Router 限制，以最严格为准。禁用：该模型没有限制。",
+        "limitsModeReplace": "替换 Router 限制",
+        "limitsModeExtend": "叠加 Router 限制",
+        "limitsModeDisable": "完全无限制",
+        "readOnly": "您可以查看此令牌，但无法更改：需要 router:write 或 token:write 权限。"
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "防护栏和个人身份信息策略来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
         "blockingSuffix": ", 阻止",
         "disabledSuffix": ", 已禁用",
-        "piiRedaction": "个人身份信息编辑({{target}})"
+        "piiRedaction": "个人身份信息编辑({{target}})",
+        "none": "无配置文件",
+        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
       },
       "saveButton": "保存安全设置",
       "saved": "已保存!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "从配置文件开始…",
       "startFromButton": "复制到自定义",
       "replaceConfirm": "这将用配置文件的副本替换编辑器中当前的自定义设置。仅在保存时更改存储的设置。",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "将请求调整为每次尝试所选模型的上下文窗口大小。在路由后运行，独立于优化器。",
+      "noPermission": "您无权查看压缩器。",
+      "off": "压缩器关闭",
+      "offHint": "请求将按原样发送。启用该功能以压缩不适合所选模型上下文窗口的请求。",
+      "enable": "启用压缩器",
+      "turnOff": "关闭",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "上下文检查",
+        "hint": "跳过窗口无法容纳请求的候选（不调用提供者）"
       },
-      "mode": "When to compact",
+      "mode": "压缩时间",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "仅在需要时",
+        "over-threshold": "超过目标时",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "目标（占所选模型窗口的百分比）",
+      "summaryModel": "摘要模型",
+      "noSummaryModel": "无摘要模型",
+      "classes": "允许的损失类别",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "（从最低破坏到最高破坏，达到目标即停止）",
+        "empty": "无策略。请在下方添加。",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "保留最后一个",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "上移",
+        "moveDown": "下移",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ 添加策略"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "加载模型失败",
+        "saveFailed": "保存压缩器时出错",
+        "targetRange": "目标必须是10到100之间的整数。",
+        "summaryModelRequired": "请选择摘要模型：已启用LLM摘要策略。"
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "模型",
         "edit": "编辑",
         "remove": "删除",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "从目录同步模型",
+        "syncOff": "此连接的目录同步已关闭。请在连接设置中启用。"
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} 已同步：新增 {{added}}，不可用 {{unavailable}}，恢复 {{restored}}，跳过 {{skipped}}。",
+        "catalogUnavailable": "{{label}}：目录当前不可用，未做任何更改。",
+        "failed": "目录同步失败"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "未能创建连接"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "从目录加载模型",
+        "hint": "将提供者目录模型添加到此连接，默认禁用。启用所需路由的模型。"
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "发送到上游API端点的模型标识符。",
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
-        "customModelPlaceholder": "例如my-fine-tuned-model"
+        "customModelPlaceholder": "例如my-fine-tuned-model",
+        "upstreamLoading": "正在加载此连接模型…",
+        "upstreamSelectPlaceholder": "选择连接模型",
+        "upstreamRegistered": "已注册",
+        "upstreamEmpty": "上游未列出任何模型：请输入模型名称。",
+        "upstreamError": "无法列出此连接的模型：{{message}}",
+        "upstreamRetry": "重试",
+        "upstreamPriceNote": "没有公布价格的模型（如别名）可以注册为价格0：则不会跟踪其成本。"
       },
       "connection": {
         "title": "连接详情",
@@ -2088,8 +2195,8 @@
         "description": "指定此模型的类型和能力。",
         "embeddingModel": "嵌入模型",
         "embeddingModelHint": "此模型生成向量嵌入(不是聊天完成)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "决策模型",
+        "decisionModelHint": "此模型通过预定义选项回答问题（不生成文本）。无法处理聊天请求，且不包含在聊天模型列表中。",
         "notDeclared": "未声明",
         "yes": "是",
         "no": "否",
@@ -2106,7 +2213,9 @@
         "contextWindow": "上下文窗口",
         "contextWindowHint": "(令牌，可选)",
         "timeout": "超时",
-        "timeoutHint": "（毫秒，选填 — 默认60000）"
+        "timeoutHint": "（毫秒，选填 — 默认60000）",
+        "notSet": "未设置",
+        "decisionHint": "该提供者的价格未公开，因此字段为可选。留空时，其调用不计费（存为0，不是真实价格）。"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -2151,7 +2260,7 @@
         "allProviders": "所有提供商",
         "allConnections": "所有连接",
         "searchPlaceholder": "过滤模型...",
-        "allStatuses": "All statuses"
+        "allStatuses": "所有状态"
       },
       "discover": "发现",
       "addModel": "添加模型",
@@ -2168,15 +2277,15 @@
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",
         "context": "上下文大小",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "测试",
         "clone": "克隆",
         "edit": "编辑",
         "remove": "删除",
-        "verify": "Run conformance check"
+        "verify": "运行一致性检查"
       },
       "pagination": {
         "previous": "← 前一个",
@@ -2233,15 +2342,6 @@
           "lockout": "锁定 {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "使用者：{{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "清除选择",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "批量操作",
+        "enableAllNew": "启用所有新增（{{count}}）",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "选择本页所有模型",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}}个模型已从目录加载，当前禁用。启用你想路由的模型。",
+        "loaded_other": "{{count}}个模型已从目录加载，当前禁用。启用你想路由的模型。",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "更新模型失败"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "尚未验证：运行一致性检查以证明该模型的能力。",
+        "error": "一致性检查失败：{{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "完成",
         "routing": "路由器",
         "guardrail": "防护栏",
-        "judge": "判断"
+        "judge": "判断",
+        "compaction": "压缩"
       },
       "callerBadge": {
         "completion": "完成",
         "routing": "路由器",
         "guardrail": "防护栏",
-        "judge": "判断"
+        "judge": "判断",
+        "compaction": "压缩"
       },
       "errors": {
         "loadFailedPrefix": "未能加载使用数据:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "上下文窗口",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Token 前 → 后",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "未运行任何压缩步骤。",
+        "summaryModel": "摘要模型",
+        "summaryCost": "摘要成本",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "优化器 - 读",
       "optimizersManage": "优化器 - 管理",
       "experimentsRead": "实验 - 读",
-      "experimentsManage": "实验 - 管理"
+      "experimentsManage": "实验 - 管理",
+      "traceCapture": "跟踪内容 – 启用和删除",
+      "traceRead": "跟踪内容 – 查看"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "始终选择得分最高的模型。",
         "weightedRandomHint": "按得分加权随机选择：得分越高的模型被选中的概率越大。"
       },
+      "traceContent": {
+        "label": "跟踪内容",
+        "hint": "捕获使用该配置文件进行路由和判定调用的提示和回答。默认关闭；不会为使用该配置的 Router 启用捕获。",
+        "toggle": "捕获路由和判定文本"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "回退策略",
+        "hint": "在所选模型答复失败时的处理方式。",
+        "abortWarning": "Abort 在第一个提供者错误时终止请求，不尝试其他模型。仅在不能接受采用其他模型回答时使用。",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "下一个最优模型",
+            "description": "尝试排名中的下一个模型。默认选项。"
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "冷却后重试",
+            "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被健康策略禁用的模型不重试。"
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "遇到第一次失败即停止并返回提供者错误。"
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "每个客户端请求作为一个序列：路由、守护规则、尝试、MCP 工具调用和代理路由",
+    "noPermission": "您无权查看时间线。",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "所有路由器",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "所有令牌",
+      "sessionId": "会话ID",
+      "sessionIdPlaceholder": "精确会话ID",
+      "endUser": "最终用户",
+      "endUserPlaceholder": "精确最终用户ID",
+      "kind": "事件类型",
+      "allKinds": "所有类型",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "所有结果",
+      "reset": "重置筛选器"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "压缩",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "预算超支"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "没有请求符合这些筛选条件。",
+      "loadFailedPrefix": "加载时间线失败：",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "显示事件",
+      "collapse": "隐藏事件",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "未关联",
+      "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
+      "unknownCost": "成本未知",
+      "noRouter": "无路由器",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} 输入 / {{out}} 输出",
+      "blockedBy": "被 {{rule}} 阻止",
+      "openRecord": "打开使用记录"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "只读",
+    "all": "我的所有权限",
+    "clear": "清除"
+  },
+  "traceContent": {
+    "noPermission": "您需要 trace:capture 权限才能进行更改。",
+    "deleteConfirm": "删除捕获的提示和响应文本？此操作不可撤销。",
+    "deleted": "{{count}} 条记录的捕获文本已删除。",
+    "deleteRouter": "删除此路由器的捕获文本",
+    "deleteAll": "删除所有捕获文本"
+  },
+  "decision": {
+    "egressNotice": "此提供商回答有关内容的问题，因此功能发送给它的请求和响应文本会与该第三方共享。仅在您的数据政策允许时使用。"
   }
 }

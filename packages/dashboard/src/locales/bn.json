@@ -162,7 +162,7 @@
       "tokenSub": "{{in}} ইনপুট · {{out}} আউটপুট",
       "cutByOptimizers": "অপ্টিমাইজার দ্বারা {{value}} কাটা",
       "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} কম্প্যাক্টরের দ্বারা কমানো হয়েছে"
     },
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
@@ -222,12 +222,12 @@
       },
       "selectModel": "মডেল নির্বাচন করুন",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "কম্প্যাকশন অনুমোদন করুন",
+        "allowCompactionHint": "যদি একটি মডেলের প্রসঙ্গ উইন্ডো খুব ছোট হয় সেটিকে বাদ না দিয়ে, অনুরোধটিকে ফিট করতে কম্প্যাক্টরকে সংকুচিত করতে দিন। এটি শুধুমাত্র তখনই প্রভাব ফেলে যখন রাউটারের কম্প্যাক্টর সক্রিয় থাকে।",
+        "feasibilityRatio": "কার্যকারিতার অনুপাত",
+        "compactScore": "সংকুচনের স্কোর",
+        "ratioInvalid": "কার্যকারিতার অনুপাত অবশ্যই 1 এর বেশি হতে হবে।",
+        "scoreInvalid": "সংকুচনের স্কোর 0 এবং 1 এর মধ্যে হতে হবে।"
       },
       "settings": {
         "fallbackModelIds": "ফলব্যাক মডেল",
@@ -450,16 +450,17 @@
       "policiesFailed": "নীতিগুলির ব্যর্থতা এবং তারা র্যাঙ্কিং থেকে বাদ পড়েছে",
       "rankingAlgorithm": "র্যাঙ্কিং অ্যালগরিদম",
       "orchestratorRecap": "ORCHESTRATOR র্যাঙ্কিং",
+      "capturedText": "গ্রহন করা পাঠ্য",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "কম্প্যাক্টর পরীক্ষা",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "ভাবনা ছেঁটে ফেলা হয়েছে",
+        "summaryModel": "সারসংক্ষেপ মডেল",
+        "summaryCost": "সারসংক্ষেপ খরচ",
         "cached": "cached"
       }
     },
@@ -474,13 +475,13 @@
           "orchestratorDescription": "নীতির গুণগত স্কোরের ওজনযুক্ত গড় প্রার্থী রাউটারদের ক্রম নির্ধারণ করে।"
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "নির্ধারিত রাউটিং প্রোফাইল থেকে দেখানো হয়েছে। প্রোফাইল পৃষ্ঠায় এটি পরিবর্তন করুন।"
     },
     "clear": "মুছুন",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
+      "moveUp": "আইটেম {{n}} উপরে নিন",
+      "moveDown": "আইটেম {{n}} নিচে নিন"
     }
   },
   "profile": {
@@ -492,7 +493,8 @@
       "profile": "প্রোফাইল",
       "notifications": "বিজ্ঞপ্তি",
       "mcp": "MCP",
-      "preferences": "পছন্দ"
+      "preferences": "পছন্দ",
+      "tokens": "অ্যাক্সেস টোকেন"
     },
     "notifications": {
       "close": "বন্ধ করুন",
@@ -684,6 +686,95 @@
       "languageLabel": "ভাষা",
       "saved": "ভাষা পছন্দ সংরক্ষিত।",
       "saveError": "আপনার ভাষা পছন্দ সংরক্ষণ করা যায়নি। আগের পছন্দে ফিরে গেছি।"
+    },
+    "tokens": {
+      "heading": "অ্যাক্সেস টোকেন",
+      "newToken": "নতুন টোকেন",
+      "description": "একটি টোকেন একটি অটোমেশন, CLI বা MCP ক্লায়েন্টকে আপনার পাসওয়ার্ড ছাড়া আপনার পক্ষে কাজ করতে দেয়। এটি আপনি বাছাই করা অনুমতিগুলির মধ্যে সীমাবদ্ধ, আপনি নির্ধারিত তারিখে মেয়াদোত্তীর্ণ হয় এবং যেকোনো সময় প্রত্যাহার করা যায়। প্রতিটি ব্যবহার টোকেনের নামের অধীনে অডিট লগে রেকর্ড করা হয়।",
+      "empty": "এখনো কোন টোকেন নেই। ব্যবস্থাপনা API কল করতে বা MCP ক্লায়েন্ট যুক্ত করতে একটি তৈরি করুন।",
+      "attention": "{{count}} টোকেন মেয়াদোত্তীর্ণ হয়েছে বা এক সপ্তাহের মধ্যে মেয়াদোত্তীর্ণ হবে: {{names}}। একটি নতুন তৈরি করুন এবং পুরাতন টোকেনটি প্রত্যাহার করুন।",
+      "table": {
+        "name": "নাম",
+        "use": "ব্যবহার",
+        "scope": "স্কোপ",
+        "created": "তৈরি করা হয়েছে",
+        "lastUsed": "সর্বশেষ ব্যবহৃত",
+        "expires": "মেয়াদ উত্তীর্ণ",
+        "actions": "কর্ম"
+      },
+      "use": {
+        "api": "ম্যানেজমেন্ট API এবং CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} অনুমতি",
+      "scopeCount_other": "{{count}} অনুমতিসমূহ",
+      "scopeAll": "আপনার সব অনুমতি",
+      "neverUsed": "কখনো ব্যবহৃত হয়নি",
+      "noExpiry": "মেয়াদ নেই",
+      "expired": "মেয়াদোত্তীর্ণ",
+      "expiringSoon": "শীঘ্রই মেয়াদোত্তীর্ণ হবে",
+      "revokeTitle": "টোকেন প্রত্যাহার করুন",
+      "revokeLabel": "টোকেন {{name}} প্রত্যাহার করুন",
+      "revokeConfirm": "\"{{name}}\" টোকেনটি বাতিল করবেন? এটি ব্যবহার করা যে কোনও কিছু অবিলম্বে কাজ করা বন্ধ করবে।",
+      "errors": {
+        "loadFailed": "আপনার টোকেনগুলি লোড করতে ব্যর্থ হলাম",
+        "revokeFailed": "টোকেন বাতিল করতে ব্যর্থ",
+        "createFailed": "টোকেন তৈরি করতে ব্যর্থ",
+        "validation_error": "নাম, মেয়াদ শেষে তারিখ এবং অনুমতিগুলি পরীক্ষা করুন।",
+        "token_expiry_required": "একটি API টোকেনের মেয়াদ শেষ হবার তারিখ লাগবেই।",
+        "token_expiry_past": "মেয়াদ শেষের তারিখ ভবিষ্যতে হতে হবে।",
+        "token_expiry_too_far": "মেয়াদ শেষের তারিখ সর্বোচ্চ {{days}} দিন আজ থেকে হতে পারে।",
+        "token_scope_exceeds_owner": "আপনি শুধুমাত্র নিজের কাছে থাকা অনুমতিগুলোই প্রদান করতে পারেন।",
+        "token_scope_not_allowed": "এই অনুমতিটি টোকেনকে প্রদান করা যায় না।",
+        "token_name_taken": "আপনার কাছে ইতিমধ্যেই এই নামে একটি টোকেন রয়েছে।",
+        "token_not_found": "টোকেন পাওয়া যায়নি: এটি হয়তো ইতিমধ্যেই বাতিল করা হয়েছে।",
+        "user_not_found": "আপনার ব্যবহারকারী পাওয়া যায়নি। আবার সাইন ইন করুন।",
+        "token_forbidden_for_api_token": "একটি টোকেন টোকেন, ক্রেডেনশিয়াল বা দুই-ফ্যাক্টর অথেনটিকেশন পরিচালনা করতে পারে না।"
+      },
+      "new": {
+        "back": "টোকেনগুলিতে ফিরে যান",
+        "title": "নতুন অ্যাক্সেস টোকেন",
+        "subtitle": "অটোমেশন, CLI অথবা MCP ক্লায়েন্টকে আপনার পাসওয়ার্ড ছাড়া অ্যাক্সেস দিন।",
+        "useLabel": "ব্যবহার করুন",
+        "useHint": {
+          "api": "ম্যানেজমেন্ট API ডাকে এবং CLI-কে লগ ইন করায়। মেয়াদ শেষের তারিখ ও অনুমতির সীমানা লাগে।",
+          "mcp": "MCP ক্লায়েন্টকে /mcp এন্ডপয়েন্টে সংযুক্ত করে। মেয়াদ ও সীমানা ঐচ্ছিক।"
+        },
+        "nameLabel": "নাম",
+        "namePlaceholder": "যেমন: nightly-ci",
+        "nameHint": "এই টোকেন দিয়ে করা প্রতিটি অনুরোধের জন্য এটি অডিট লগে প্রদর্শিত হবে।",
+        "expiryLabel": "মেয়াদ শেষ",
+        "clearExpiry": "মেয়াদ নেই",
+        "expiryHint": {
+          "api": "প্রয়োজনীয়। সর্বোচ্চ {{days}} দিন আজ থেকে।",
+          "mcp": "ঐচ্ছিক। কোনো তারিখ না দিলে টোকেন কখনো মেয়াদ শেষ হবে না যতক্ষণ না আপনি বাতিল করেন।"
+        },
+        "scopeLabel": "অনুমতিসমূহ",
+        "limitScope": "আমার কিছু অনুমতিতেই সীমাবদ্ধ করুন",
+        "scopeHint": "কমপক্ষে একটিকে বেছে নিন। টোকেন কখনো আপনার চেয়ে বেশি কিছু করতে পারবে না, এবং আপনি অনুমতি হারালে সেটিও হারাবে।",
+        "scopeAllHint": "এই টোকেনে আপনার ভূমিকার সব অনুমতি থাকবে এবং ভূমিকা পরিবর্তিত হলে তা অনুসরণ করবে।",
+        "noPermissions": "আপনার ভূমিকার কাছে একটি টোকেনকে প্রদানের জন্য কোনো অনুমতি নেই। প্রশাসকের কাছে বলেন।",
+        "creatingButton": "তৈরি করা হচ্ছে…",
+        "createButton": "টোকেন তৈরি করুন",
+        "cancelButton": "বাতিল করুন",
+        "doneButton": "সম্পন্ন",
+        "tokenSection": {
+          "title": "আপনার টোকেন",
+          "hint": "এখনই এটি কপি করুন। এটি একবারই দেখানো হয় এবং পুনরুদ্ধার করা যাবে না; হারানো টোকেন শুধু প্রতিস্থাপন করা যায়।"
+        },
+        "usageSection": {
+          "title": "CLI এর সাথে এটি ব্যবহার করুন",
+          "hint": "CLI-তে টোকেন দিয়ে লগ ইন করুন, অথবা ম্যানেজমেন্ট API-তে Bearer টোকেন হিসেবে পাঠান।"
+        },
+        "connectSection": {
+          "title": "একটি ক্লায়েন্ট সংযোগ করুন",
+          "hint": "আপনি যে ক্লায়েন্ট যুক্ত করছেন তা নির্বাচন করুন। স্নিপেট ইতিমধ্যেই এই টোকেন বহন করে।"
+        },
+        "bridgeSection": {
+          "title": "stdio এর মাধ্যমে ব্রিজ করুন",
+          "hint": "যেসব ক্লায়েন্ট কেবল stdio ব্যবহার করে, CLI সেবার সাথে ব্রিজ তৈরি করে এবং টোকেনটি পরিবহন করে।"
+        }
+      }
     }
   },
   "settings": {
@@ -721,7 +812,9 @@
         "noLimit": "কোন সীমা নেই",
         "maxAgeDays": "সর্বাধিক বয়স (দিন)",
         "maxSizeMb": "সর্বাধিক আকার (MB)",
-        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।"
+        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।",
+        "traceContentRetention": "ধরা পড়া টেক্সট সংরক্ষণ (ঘন্টা)",
+        "traceContentRetentionHint": "কতক্ষণ ধরে ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট ট্রেসে রাখা হয় তারপরে স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়। ডিফল্ট ২৪। ০ = কখনো সংরক্ষণ করা হয় না। যখন আপনি এটি কমাবেন, পুরাতন টেক্সট এক মিনিটের মধ্যে মুছে ফেলা হবে।"
       },
       "internationalization": {
         "heading": "আন্তর্জাতিকীকরণ",
@@ -841,7 +934,9 @@
         "optimizersRead": "অপ্টিমাইজার - পড়া",
         "optimizersManage": "অপ্টিমাইজার - পরিচালনা",
         "experimentsRead": "পরীক্ষা - পড়া",
-        "experimentsManage": "পরীক্ষা - পরিচালনা"
+        "experimentsManage": "পরীক্ষা - পরিচালনা",
+        "traceCapture": "ট্রেস বিষয়বস্তু – সক্রিয় করুন এবং মুছুন",
+        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন"
       },
       "targetsHint": {
         "fixedEndpoint": "এই চ্যানেল প্রকারের জন্য, লক্ষ্যগুলি সরবরাহ পরিবর্তন করে না (শেষ পয়েন্ট স্থির)। তারা প্রতিটি প্রাপকের অডিট ট্রেইল এ লগ করা হয় কোন ইভেন্ট ফিল্টার করে।",
@@ -1334,14 +1429,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "কমপ্যাক্টর যা করেছিল",
+        "empty": "এই সময়কালে কমপ্যাক্টর কোনও অনুরোধ সংকুচিত করেনি।",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "সঙ্কুচিত কলসমূহ",
+          "tokensSaved": "সংরক্ষিত টোকেন",
+          "summaryCost": "সারসংক্ষেপ খরচ"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "মডেল উইন্ডোতে ফিট না হওয়া অনুরোধ থেকে টোকেন অপসারণ করা হয়েছে। সারসংক্ষেপ খরচ হল কমপ্যাক্টরের নিজস্ব সারসংক্ষেপ কলের বিল; একটি ক্যাশ করা সারসংক্ষেপের কোনও খরচ নেই।"
       }
     },
     "general": {
@@ -1484,15 +1579,15 @@
           "matchRequired": "প্রতিটি ব্যতিক্রমের জন্য একটি প্যাটার্ন দরকার।",
           "duplicateMatch": "পুনরাবৃত্ত মিল \"{{match}}\"।",
           "targetMissing": "ব্যতিক্রম \"{{match}}\" এর লক্ষ্য এই রাউটারের মডেল নয়।",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "এই মডেলটি আর Routerly-তে নেই: অন্য একটি মডেল নির্বাচন করুন।",
+          "targetRequired": "যে মডেলটি উত্তর দেবে তা নির্বাচন করুন।",
+          "fix": "সংরক্ষণ করার আগে হাইলাইট করা ব্যতিক্রমগুলি ঠিক করুন।"
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "সঠিক মডেল নাম, অথবা যে কোন অক্ষরের জন্য * ব্যবহার করুন (gpt-4o, claude-*).",
+        "kindExact": "সঠিক নাম",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "নিয়ম {{n}} এর মধ্যে {{total}}",
+        "readOnly": "আপনি এই নিয়মগুলি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অনুমতি লাগে।"
       }
     },
     "optimizer": {
@@ -1508,7 +1603,9 @@
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "ধাপগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
         "disabledSuffix": "(অক্ষম)",
-        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}"
+        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}",
+        "none": "কোনো প্রোফাইল নেই",
+        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। Custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
       },
       "customHint": "পুনরায় অর্ডার করতে টেনে আনুন, সক্ষম করতে টগল করুন। কিছু অপ্টিমাইজার আক্রমণাত্মকভাবে তারা ট্রিম নিয়ন্ত্রণ করার জন্য একটি থ্রেশহোল্ড ব্যবহার করে।",
       "saveButton": "অপ্টিমাইজার সংরক্ষণ করুন",
@@ -1655,12 +1752,12 @@
         "errors": {
           "saveFailed": "টোকেন সংরক্ষণ করতে ত্রুটি"
         },
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "সীমা মোড",
+        "limitsModeHint": "প্রতিস্থাপন করুন: শুধুমাত্র এই টোকেনের সীমা প্রযোজ্য। বাড়ান: Routerly সীমাও প্রযোজ্য এবং সবচেয়ে কঠোরটি গ্রহণ হয়। নিষ্ক্রিয় করুন: এই মডেলের কোনও সীমা নেই।",
+        "limitsModeReplace": "Routerly সীমা প্রতিস্থাপন করুন",
+        "limitsModeExtend": "Routerly সীমার সাথে সঙ্গতিপূর্ণ করুন",
+        "limitsModeDisable": "কোনও সীমা নেই",
+        "readOnly": "আপনি এই টোকেনটি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অথবা token:write অনুমতি লাগে।"
       }
     },
     "users": {
@@ -1762,7 +1859,9 @@
         "hint": "গার্ডরেইল এবং PII নীতিগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
         "blockingSuffix": ", ব্লকিং",
         "disabledSuffix": ", অক্ষম",
-        "piiRedaction": "PII সম্পাদনা ({{target}})"
+        "piiRedaction": "PII সম্পাদনা ({{target}})",
+        "none": "কোনো প্রোফাইল নেই",
+        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। Custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
       },
       "saveButton": "নিরাপত্তা সেটিংস সংরক্ষণ করুন",
       "saved": "সংরক্ষিত!",
@@ -1809,31 +1908,32 @@
       "startFromPlaceholder": "একটি প্রোফাইল থেকে শুরু করুন…",
       "startFromButton": "কাস্টমে কপি করুন",
       "replaceConfirm": "এটি বর্তমানে সম্পাদক মধ্যে থাকা কাস্টম সেটিংস প্রতিস্থাপন করবে একটি প্রোফাইল কপি দিয়ে। সংরক্ষণের সময় হিস্টোরিক সেটিংস পরিবর্তিত হবে।",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "সংরক্ষিত নয় এমন পরিবর্তন: এই Routerly কোনো প্রোফাইল ব্যবহার করবে না। আপনি সংরক্ষণ না করা পর্যন্ত কিছুই প্রয়োগ হয় না।"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "প্রত্যেক চেষ্টা জন্য নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে অনুরোধকে মানানসই করে। routing এর পরে চলে, optimizer থেকে আলাদা।",
+      "noPermission": "আপনার কাছে কমপ্যাক্টর দেখার অনুমতি নেই।",
+      "off": "কমপ্যাক্টর বন্ধ",
+      "offHint": "অনুরোধগুলি যেভাবে আছে সেভাবেই পাঠানো হয়। নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে ফিট না হওয়া অনুরোধগুলি কমপ্যাক্ট করতে এটি সক্রিয় করুন।",
+      "enable": "কোম্প্যাক্টর সক্রিয় করুন",
+      "turnOff": "বন্ধ করুন",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "প্রেক্ষাপট পরীক্ষা",
+        "hint": "যাঁর উইন্ডো অনুরোধ ধারণ করতে পারে না এমন প্রার্থী বাদ দিন (কোনও প্রদানকারী কল নয়)"
       },
-      "mode": "When to compact",
+      "mode": "কখন কোম্প্যাক্ট করবেন",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "প্রয়োজন হলে শুধুমাত্র",
+        "over-threshold": "লক্ষ্যমাত্রার উপরে",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "লক্ষ্য (নির্বাচিত মডেলের উইন্ডোর % হিসেবে)",
+      "summaryModel": "সারাংশ মডেল",
+      "noSummaryModel": "কোনো সারাংশ মডেল নেই",
+      "classes": "অনুমোদিত ক্ষতি শ্রেণীসমূহ",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1841,24 +1941,24 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(কম থেকে বেশি ধ্বংসাত্মক, লক্ষ্য এর নিচে গেলে থামুন)",
+        "empty": "কোন নীতি নেই। নিচে একটি যোগ করুন।",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "শেষটি রাখুন",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
+        "moveUp": "উপর উঠান",
+        "moveDown": "নিচে নামান",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ নীতি যোগ করুন"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "মডেল লোড করতে ব্যর্থ",
+        "saveFailed": "কোম্প্যাক্টর সংরক্ষণে ত্রুটি",
+        "targetRange": "লক্ষ্য হতে হবে ১০ থেকে ১০০ এর মধ্যে একটি পূর্ণসংখ্যা।",
+        "summaryModelRequired": "একটি সারাংশ মডেল নির্বাচন করুন: LLM সারাংশ নীতি সক্রিয় হয়েছে।"
       }
     },
     "effective": {
@@ -1897,8 +1997,8 @@
         "models": "মডেল",
         "edit": "সম্পাদনা করুন",
         "remove": "সরান",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "ক্যাটালগ থেকে মডেল সিঙ্ক করুন",
+        "syncOff": "এই সংযোগের জন্য ক্যাটালগ সিঙ্ক বন্ধ। সংযোগ সেটিংসে এটি চালু করুন।"
       },
       "counts": {
         "new": "{{count}} new",
@@ -1907,9 +2007,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} সিঙ্ক হয়েছে: {{added}} যোগ করা হয়েছে, {{unavailable}} অনুপলব্ধ, {{restored}} পুনরুদ্ধার, {{skipped}} বাদ দেওয়া হয়েছে।",
+        "catalogUnavailable": "{{label}}: ক্যাটালগ বর্তমানে উপলব্ধ নেই, কিছু পরিবর্তন হয়নি।",
+        "failed": "ক্যাটালগ সিঙ্ক ব্যর্থ হয়েছে"
       }
     },
     "form": {
@@ -1955,8 +2055,8 @@
         "createFailed": "সংযোগ তৈরি করতে ব্যর্থ"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "ক্যাটালগ থেকে মডেল লোড করুন",
+        "hint": "প্রদানকারীর ক্যাটালগ মডেলগুলো এই সংযোগে যোগ করে, নিষ্ক্রিয়। যেগুলো আপনি রাউট করতে চান সেগুলো চালু করুন।"
       }
     }
   },
@@ -2071,7 +2171,14 @@
         "upstreamModelDesc": "আপস্ট্রিম API শেষ পয়েন্টে পাঠানো মডেল শনাক্তকারী।",
         "modelPreset": "মডেল প্রিসেট",
         "customModelOption": "— কাস্টম মডেল নাম —",
-        "customModelPlaceholder": "যেমন my-fine-tuned-model"
+        "customModelPlaceholder": "যেমন my-fine-tuned-model",
+        "upstreamLoading": "এই সংযোগের মডেলগুলো লোড হচ্ছে…",
+        "upstreamSelectPlaceholder": "সংযোগের একটি মডেল নির্বাচন করুন",
+        "upstreamRegistered": "ইতিমধ্যে নিবন্ধিত",
+        "upstreamEmpty": "আপস্ট্রিমে কোন মডেল তালিকা নেই: মডেলের নাম টাইপ করুন।",
+        "upstreamError": "এই সংযোগের মডেল তালিকা করতে পারেনি: {{message}}",
+        "upstreamRetry": "আবার চেষ্টা করুন",
+        "upstreamPriceNote": "প্রকাশিত মূল্যবিহীন মডেল (যেমন আলিয়াস) মূল্য ০ দিয়ে নিবন্ধিত হতে পারে: তাদের খরচ তখন ট্র্যাক হয় না।"
       },
       "connection": {
         "title": "সংযোগ বিবরণ",
@@ -2088,8 +2195,8 @@
         "description": "এই মডেলের প্রকার এবং ক্ষমতা নির্দিষ্ট করুন।",
         "embeddingModel": "এম্বেডিং মডেল",
         "embeddingModelHint": "এই মডেল ভেক্টর এম্বেডিং তৈরি করে (চ্যাট সমাপ্তি নয়)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "সিদ্ধান্তমূলক মডেল",
+        "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
         "notDeclared": "ঘোষিত নয়",
         "yes": "হ্যাঁ",
         "no": "না",
@@ -2106,7 +2213,9 @@
         "contextWindow": "প্রসঙ্গ উইন্ডো",
         "contextWindowHint": "(টোকেন, ঐচ্ছিক)",
         "timeout": "টাইমআউট",
-        "timeoutHint": "(মিলিসেকেন্ড, ঐচ্ছিক — ডিফল্ট ৬০০০০)"
+        "timeoutHint": "(মিলিসেকেন্ড, ঐচ্ছিক — ডিফল্ট ৬০০০০)",
+        "notSet": "সেট করা হয়নি",
+        "decisionHint": "এই প্রদানকারীর মূল্য প্রকাশিত নয়, তাই ক্ষেত্রগুলো ঐচ্ছিক। খালি রাখলে, এর কলগুলোর জন্য কোনও খরচ ধার্য করা হয় না (হিসাবে ০ সঞ্চিত, আসল মূল্য নয়)।"
       },
       "tiers": {
         "title": "উন্নত — মূল্য নির্ধারণ স্তর",
@@ -2151,7 +2260,7 @@
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
         "searchPlaceholder": "মডেল ফিল্টার...",
-        "allStatuses": "All statuses"
+        "allStatuses": "সমস্ত অবস্থা"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",
@@ -2168,15 +2277,15 @@
         "output": "আউটপুট $/1M",
         "cache": "ক্যাশ $/1M",
         "context": "প্রসঙ্গ আকার",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "পরীক্ষা",
         "clone": "ক্লোন",
         "edit": "সম্পাদনা করুন",
         "remove": "সরান",
-        "verify": "Run conformance check"
+        "verify": "মেলায়নের পরীক্ষা চালান"
       },
       "pagination": {
         "previous": "← আগেরটি",
@@ -2233,15 +2342,6 @@
           "lockout": "লকআউট {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2251,24 +2351,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "ব্যবহারকারী: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "বাছাই মুছুন",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "ব্যাপক ক্রিয়াকলাপ",
+        "enableAllNew": "সব নতুন সক্ষম করুন ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "এই পৃষ্ঠার সব মডেল নির্বাচন করুন",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "ক্যাটালগ থেকে {{count}} মডেল লোড হয়েছে, নিষ্ক্রিয়। আপনি যেগুলো রুট করতে চান সেগুলো সক্ষম করুন।",
+        "loaded_other": "ক্যাটালগ থেকে {{count}} মডেল লোড হয়েছে, নিষ্ক্রিয়। আপনি যেগুলো রুট করতে চান সেগুলো সক্ষম করুন।",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "মডেল আপডেট করতে ব্যর্থ"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "এখনো যাচাই করা হয়নি: এই মডেলের ক্ষমতা প্রমাণ করতে মেলায়নের পরীক্ষা চালান।",
+        "error": "মেলায়নের পরীক্ষা ব্যর্থ: {{error}}"
       }
     }
   },
@@ -2569,13 +2678,15 @@
         "completion": "সমাপ্তি",
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
-        "judge": "বিচারক"
+        "judge": "বিচারক",
+        "compaction": "সংকোচন"
       },
       "callerBadge": {
         "completion": "সমাপ্তি",
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
-        "judge": "বিচারক"
+        "judge": "বিচারক",
+        "compaction": "সংকোচন"
       },
       "errors": {
         "loadFailedPrefix": "ব্যবহার ডেটা লোড করতে ব্যর্থ:",
@@ -2682,13 +2793,13 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "প্রসঙ্গ জানালা",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "টোকেন পূর্ব → পরবর্তী",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "কোন সংকোচন ধাপ চালায়নি।",
+        "summaryModel": "সারাংশ মডেল",
+        "summaryCost": "সারাংশ খরচ",
         "summaryCached": "cached"
       }
     }
@@ -2924,7 +3035,9 @@
       "optimizersRead": "অপ্টিমাইজার - পড়া",
       "optimizersManage": "অপ্টিমাইজার - পরিচালনা",
       "experimentsRead": "পরীক্ষা - পড়া",
-      "experimentsManage": "পরীক্ষা - পরিচালনা"
+      "experimentsManage": "পরীক্ষা - পরিচালনা",
+      "traceCapture": "ট্রেস সামগ্রী – সক্ষম করুন এবং মুছুন",
+      "traceRead": "ট্রেস সামগ্রী – দেখুন"
     },
     "errors": {
       "loadFailed": "ভূমিকা লোড করতে ব্যর্থ",
@@ -2995,22 +3108,27 @@
         "argmaxHint": "সবসময় সর্বোচ্চ স্কোরের মডেল বেছে নেয়।",
         "weightedRandomHint": "স্কোর অনুযায়ী ওজনযুক্ত র‍্যান্ডম বাছাই: বেশি স্কোরের মডেল বেশি বার নির্বাচিত হয়।"
       },
+      "traceContent": {
+        "label": "ট্রেস সামগ্রী",
+        "hint": "এই প্রোফাইল দিয়ে করা রাউটিং এবং বিচার কলের প্রম্পট এবং উত্তর ক্যাপচার করুন। ডিফল্ট ভাবে বন্ধ; এটি ব্যবহারকারী রাউটারগুলোর ক্যাপচার চালু করে না।",
+        "toggle": "রাউটিং এবং বিচার টেক্সট ক্যাপচার করুন"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "ব্যাকআপ পদ্ধতি",
+        "hint": "পছন্দ করা মডেল ব্যর্থ হলে কি হবে।",
+        "abortWarning": "প্রথম প্রদানকারীর ত্রুটিতে অনুরোধ বাতিল করে, অন্য মডেল চেষ্টা না করে। শুধুমাত্র তখনই ব্যবহার করুন যখন ভিন্ন মডেল থেকে উত্তর গ্রহণযোগ্য নয়।",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "পরবর্তী সেরা মডেল",
+            "description": "র‌্যাঙ্কিং অনুযায়ী পরবর্তী মডেল চেষ্টা করুন। ডিফল্ট।"
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "কুলডাউন পর পুনরায় চেষ্টা করুন",
+            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। স্বাস্থ্য নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "প্রথম ব্যর্থতায় থামুন এবং প্রদানকারীর ত্রুটি ফেরত দিন।"
           }
         }
       }
@@ -3268,30 +3386,31 @@
   },
   "timeline": {
     "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
+    "subtitle": "প্রতি ক্লায়েন্ট অনুরোধ একটি ধারাবাহিক: রাউটিং, গার্ডরেইলস, চেষ্টা, MCP টুল কল এবং প্রক্সি রুট",
+    "noPermission": "আপনার টাইমলাইনের অভিগম্যতা নেই।",
     "refresh": "Refresh",
     "filters": {
       "period": "Period",
       "router": "Router",
-      "allRouters": "All routers",
+      "allRouters": "সব রাউটার",
       "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
+      "allTokens": "সব টোকেন",
+      "sessionId": "সেশন আইডি",
+      "sessionIdPlaceholder": "সঠিক সেশন আইডি",
+      "endUser": "শেষ ব্যবহারকারী",
+      "endUserPlaceholder": "সঠিক শেষ ব্যবহারকারী আইডি",
+      "kind": "ইভেন্টের ধরন",
+      "allKinds": "সব ধরনের",
       "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allOutcomes": "সব ফলাফল",
+      "reset": "ফিল্টার রিসেট করুন"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "সংকোচন",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -3300,7 +3419,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "বাজেট অতিক্রম করেছে"
     },
     "summary": {
       "requests": "Requests",
@@ -3309,33 +3428,48 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
+      "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "ইভেন্ট দেখাও",
+      "collapse": "ইভেন্ট লুকাও",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "সম্পর্কহীন",
+      "uncorrelatedHint": "এই ইভেন্টে কোনো ট্রেইস আইডি নেই, তাই এটি একলা দেখানো হয় এবং অন্য কোনো অনুরোধের সাথে একত্রিত হয় না।",
+      "unknownCost": "ব্যয় অজানা",
+      "noRouter": "রাউটার নেই",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} ইন / {{out}} আউট",
+      "blockedBy": "বাঁধা দিয়েছে {{rule}}",
+      "openRecord": "ব্যবহারের রেকর্ড খুলুন"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
       "total": "{{count}} requests"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "শুধু পড়ুন",
+    "all": "আমার সব অনুমতি",
+    "clear": "মুছে ফেলুন"
+  },
+  "traceContent": {
+    "noPermission": "এটি পরিবর্তন করতে আপনার trace:capture অনুমতি প্রয়োজন।",
+    "deleteConfirm": "ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট মুছে ফেলবেন? এটি পূর্বাবস্থায় ফিরানো যাবে না।",
+    "deleted": "{{count}}টি রেকর্ড থেকে ধরা পড়া টেক্সট মুছে ফেলা হয়েছে।",
+    "deleteRouter": "এই রাউটারের ধরা পড়া টেক্সট মুছে ফেলুন",
+    "deleteAll": "সব ধরা পড়া টেক্সট মুছে ফেলুন"
+  },
+  "decision": {
+    "egressNotice": "এই প্রদানকারী বিষয়বস্তু সম্পর্কিত প্রশ্নের উত্তর দেয়, তাই এটি যে অনুরোধ এবং প্রতিক্রিয়া পাঠায় তার টেক্সট তৃতীয় পক্ষের সাথে শেয়ার করা হয়। আপনার ডেটা নীতি অনুমোদন করলে এটি ব্যবহার করুন।"
   }
 }
