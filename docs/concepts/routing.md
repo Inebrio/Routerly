@@ -313,7 +313,9 @@ is now `argmax` plus the matching policy:
 
 At startup Routerly migrates your profiles: the selector becomes `argmax` and the
 equivalent policy is appended, or enabled if it was already in the profile but
-disabled, so the profile keeps its criterion. The API rejects the removed values
+disabled, so the profile keeps its criterion. Before rewriting, the original
+`profiles.json` and `routers.json` are copied to `<file>.pre-migrate.bak` (the first
+copy is kept, never overwritten). The API rejects the removed values
 with a `400`.
 
 `fairness` is not a rotation. It scores each model by the share of successful
