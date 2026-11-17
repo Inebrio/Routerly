@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 ### Fixed
+- Passthrough per slug (ROUT-667): `/passthrough/<slug>/...` now emits a trace (`passthrough:request`, `passthrough:upstream`/`passthrough:blocked`/`passthrough:error`, recap) and links it to the usage record, like the catch-all lane. Metadata only: no query string, headers or prompt text.
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.
