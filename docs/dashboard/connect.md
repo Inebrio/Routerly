@@ -87,8 +87,8 @@ embed. Replace the placeholder before saving the file.
 
 - **Router tokens**, for LLM traffic, are created on the
   [Routers](./routers.md) page.
-- **MCP tokens** are personal: create them under **Profile → MCP** or with
-  `routerly mcp token create --label <name>`.
+- **MCP tokens** are personal: create them under **Profile → Access tokens** or with
+  `routerly token create <name> --for mcp`.
 
 The CLI does this for you: `routerly clients configure <id> --router my-api`
 mints a token when you do not pass `--token`, and writes the file with the

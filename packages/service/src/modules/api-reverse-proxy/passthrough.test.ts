@@ -268,21 +268,42 @@ describe('passthroughHandler', () => {
     expect(JSON.parse(init.body as string)).toEqual({ model: 'nomic-embed-text', input: 'ciao' })
   })
 
-  it('strips the vendor prefix when the registered id has no upstreamModelId', async () => {
+  it.each([['anthropic-web', undefined], ['anthropic', 'a=b']] as const)('set-cookie and Cloudflare headers of %s upstream relayed: %s (ROUT-454)', async (provider, expected) => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response('{}', { status: 404, headers: { 'content-type': 'application/json', 'request-id': 'req_1', 'set-cookie': 'a=b; Domain=claude.ai', 'cf-ray': 'x-FCO', server: 'cloudflare' } }),
+    )
+    vi.stubGlobal('fetch', mockFetch)
+    mockModels([{ ...anthropicModel, provider }])
+    const app = await buildApp({ ...testRouter, models: [{ modelId: anthropicModel.id }] })
+    const res = await app.inject({ method: 'POST', url: '/v1/embeddings', headers: { 'content-type': 'application/json' }, payload: '{"model":"claude-3-5-sonnet","input":"x"}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(res.statusCode).toBe(404)
+    expect(res.headers['content-type']).toContain('application/json')
+    expect(res.headers['request-id']).toBe('req_1')
+    expect(res.headers['set-cookie'] === undefined ? undefined : 'a=b').toBe(expected)
+    expect(res.headers['cf-ray'] === undefined ? undefined : 'x-FCO').toBe(provider === 'anthropic-web' ? undefined : 'x-FCO')
+    expect(res.headers.server).toBe(provider === 'anthropic-web' ? undefined : 'cloudflare')
+  })
+
+  it('derives the upstream name from the id when upstreamModelId is not set', async () => {
     const mockFetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
     vi.stubGlobal('fetch', mockFetch)
-    mockModels([{ ...openaiModel, id: 'em/nomic-embed-text' }])
-    const app = await buildApp({ ...testRouter, models: [{ modelId: 'em/nomic-embed-text' }] })
-    await app.inject({
+    const { upstreamModelId: _omit, ...noUpstream } = openaiModel
+    mockModels([{ ...noUpstream, id: 'openai/text-embedding-3-small' }])
+    const app = await buildApp({ ...testRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] })
+    const res = await app.inject({
       method: 'POST',
       url: '/v1/embeddings',
       headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ model: 'em/nomic-embed-text', input: 'ciao' }),
+      payload: JSON.stringify({ model: 'openai/text-embedding-3-small', input: 'hello' }),
     })
     await app.close()
     vi.unstubAllGlobals()
+
+    expect(res.statusCode).toBe(200)
     const [, init] = mockFetch.mock.calls[0] as [string, RequestInit]
-    expect(JSON.parse(init.body as string).model).toBe('nomic-embed-text')
+    expect(JSON.parse(init.body as string)).toEqual({ model: 'text-embedding-3-small', input: 'hello' })
   })
 
   it('proxies unhandled /v1/embeddings to upstream and returns response', async () => {

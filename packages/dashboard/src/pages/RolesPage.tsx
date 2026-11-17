@@ -1,44 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { Plus, Trash2, Lock, Save, X, ShieldOff } from 'lucide-react';
 import { getRoles, createRole, updateRole, deleteRole, ALL_PERMISSIONS } from '../api';
 import type { Role, Permission } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
-
-function permLabels(t: TFunction): Record<Permission, string> {
-  return {
-    'router:read':       t('roles.permissions.routerRead'),
-    'router:write':      t('roles.permissions.routerWrite'),
-    'model:read':         t('roles.permissions.modelRead'),
-    'model:write':        t('roles.permissions.modelWrite'),
-    'user:read':          t('roles.permissions.userRead'),
-    'user:write':         t('roles.permissions.userWrite'),
-    'report:read':        t('roles.permissions.reportRead'),
-    'settings:read':      t('roles.permissions.settingsRead'),
-    'settings:write':     t('roles.permissions.settingsWrite'),
-    'notification:write': t('roles.permissions.notificationWrite'),
-    'token:read':         t('roles.permissions.tokenRead'),
-    'token:write':        t('roles.permissions.tokenWrite'),
-    'role:write':         t('roles.permissions.roleWrite'),
-    'audit:read':         t('roles.permissions.auditRead'),
-    'modules:read':       t('roles.permissions.modulesRead'),
-    'modules:manage':     t('roles.permissions.modulesManage'),
-    'connections:read':   t('roles.permissions.connectionsRead'),
-    'connections:manage': t('roles.permissions.connectionsManage'),
-    'resilience:read':    t('roles.permissions.resilienceRead'),
-    'resilience:manage':  t('roles.permissions.resilienceManage'),
-    'profiles:read':      t('roles.permissions.profilesRead'),
-    'profiles:manage':    t('roles.permissions.profilesManage'),
-    'optimizers:read':    t('roles.permissions.optimizersRead'),
-    'optimizers:manage':  t('roles.permissions.optimizersManage'),
-    'experiments:read':   t('roles.permissions.experimentsRead'),
-    'experiments:manage': t('roles.permissions.experimentsManage'),
-    'trace:capture': t('roles.permissions.traceCapture'),
-    'trace:read': t('roles.permissions.traceRead'),
-  };
-}
+import { PermissionPicker } from '../components/PermissionPicker';
+import { permissionLabels } from '../utils/permissionLabels';
 
 interface RoleFormState {
   id: string;
@@ -53,7 +21,7 @@ export function RolesPage() {
   const { can } = useAuth();
   const canRead = can('user:read');
   const canWrite = can('user:write') || can('role:write');
-  const PERM_LABELS = permLabels(t);
+  const PERM_LABELS = permissionLabels(t);
   const [roles, setRoles]           = useState<Role[]>([]);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState('');
@@ -172,7 +140,6 @@ export function RolesPage() {
           onSave={submitCreate}
           onCancel={() => { setShowCreate(false); setCreateForm(EMPTY_FORM); }}
           saving={saving}
-          permLabels={PERM_LABELS}
           isNew
         />
       )}
@@ -188,8 +155,7 @@ export function RolesPage() {
                 onSave={submitEdit}
                 onCancel={cancelEdit}
                 saving={saving}
-                permLabels={PERM_LABELS}
-              />
+                    />
             ) : (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
                 <div style={{ flex: 1 }}>
@@ -256,21 +222,11 @@ interface RoleFormProps {
   onSave: () => void;
   onCancel: () => void;
   saving: boolean;
-  permLabels: Record<Permission, string>;
   isNew?: boolean;
 }
 
-function RoleForm({ form, onChange, onSave, onCancel, saving, permLabels, isNew }: RoleFormProps) {
+function RoleForm({ form, onChange, onSave, onCancel, saving, isNew }: RoleFormProps) {
   const { t } = useTranslation();
-
-  function togglePerm(perm: Permission) {
-    onChange(f => {
-      const perms = f.permissions.includes(perm)
-        ? f.permissions.filter(p => p !== perm)
-        : [...f.permissions, perm];
-      return { ...f, permissions: perms };
-    });
-  }
 
   return (
     <div className="card" style={{ padding: 20, marginBottom: 12, border: '1px solid var(--primary)', borderRadius: 8 }}>
@@ -291,20 +247,7 @@ function RoleForm({ form, onChange, onSave, onCancel, saving, permLabels, isNew 
 
       <div style={{ marginBottom: 16 }}>
         <label className="form-label" style={{ marginBottom: 8 }}>{t('roles.form.permissions')}</label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {ALL_PERMISSIONS.map(perm => (
-            <label key={perm}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: '0.85rem',
-                       padding: '4px 10px', borderRadius: 6,
-                       background: form.permissions.includes(perm) ? 'var(--primary-light, rgba(99,102,241,0.15))' : 'var(--bg-secondary)',
-                       border: form.permissions.includes(perm) ? '1px solid var(--primary)' : '1px solid var(--border)',
-                     }}>
-              <input type="checkbox" checked={form.permissions.includes(perm)}
-                onChange={() => togglePerm(perm)} style={{ accentColor: 'var(--primary)' }} />
-              {permLabels[perm]}
-            </label>
-          ))}
-        </div>
+        <PermissionPicker available={ALL_PERMISSIONS} value={form.permissions} onChange={perms => onChange(f => ({ ...f, permissions: perms as Permission[] }))} />
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>

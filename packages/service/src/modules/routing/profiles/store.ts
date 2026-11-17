@@ -4,6 +4,8 @@ import type {
   Profile,
   ProfileKind,
   RouterConfig,
+  RouterEffectiveRouting,
+  RouterProfileRef,
   RoutingProfile,
   SecurityProfile,
 } from '@routerly/shared';
@@ -75,6 +77,8 @@ export async function resolveRoutingProfile(router: RouterConfig): Promise<Routi
 export async function resolveOptimizerProfile(
   router: RouterConfig,
 ): Promise<OptimizerProfile | undefined> {
+  // null = profile mode with no profile: nothing runs, saved custom steps are ignored.
+  if (router.optimizerProfileId === null) return undefined;
   const bound = await resolveOfKind<OptimizerProfile>(router.optimizerProfileId, 'optimizer');
   if (bound) return bound;
   if (!router.optimizers) return undefined;
@@ -88,10 +92,33 @@ export async function resolveOptimizerProfile(
   };
 }
 
+const toRef = (p: Profile): RouterProfileRef => ({ id: p.id, label: p.label, version: p.version, builtin: p.builtin });
+
+/**
+ * Describes what the routing really applies to a router (ROUT-685), for the management API.
+ * Built on the same resolvers as the routing itself: a bound profile that does not resolve
+ * is reported as unresolved and the default policies are shown, as the router uses them.
+ */
+export async function describeEffectiveRouting(router: RouterConfig): Promise<RouterEffectiveRouting> {
+  const routingId = router.routingProfileId ?? router.profileId;
+  const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), resolveOptimizerProfile(router)]);
+  const bound = routing.id !== CUSTOM_PROFILE_ID;
+  return {
+    routingProfile: bound ? toRef(routing) : null,
+    optimizerProfile: optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
+    policies: routing.policies,
+    policiesSource: bound ? 'profile' : 'router',
+    rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
+    ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
+    ...(router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
+  };
+}
+
 /** Resolves the security profile, or undefined when the router has no guardrails and no PII config. */
 export async function resolveSecurityProfile(
   router: RouterConfig,
 ): Promise<SecurityProfile | undefined> {
+  if (router.securityProfileId === null) return undefined;
   const bound = await resolveOfKind<SecurityProfile>(router.securityProfileId, 'security');
   if (bound) return bound;
   if (!router.guardrails && !router.pii) return undefined;
@@ -116,15 +143,23 @@ export async function resolveSecurityProfile(
  * needs the selector and fallback strategy too, not just the policies.
  */
 export async function applyProfiles(router: RouterConfig): Promise<RouterConfig> {
-  if (!router.optimizerProfileId && !router.securityProfileId) return router;
+  const noOptimizer = router.optimizerProfileId === null;
+  const noSecurity = router.securityProfileId === null;
+  if (!router.optimizerProfileId && !router.securityProfileId && !noOptimizer && !noSecurity) return router;
   const [optimizer, security] = await Promise.all([
     resolveOptimizerProfile(router),
     resolveSecurityProfile(router),
   ]);
+  // "No profile" must not fall back to the saved custom config: drop it from the effective router.
+  const { optimizers: customOptimizers, guardrails: customGuardrails, pii: customPii, ...rest } = router;
   return {
-    ...router,
-    ...(optimizer ? { optimizers: optimizer.optimizers } : {}),
-    ...(security ? { guardrails: security.guardrails, pii: security.pii } : {}),
+    ...rest,
+    ...(noOptimizer ? {} : optimizer ? { optimizers: optimizer.optimizers } : customOptimizers ? { optimizers: customOptimizers } : {}),
+    ...(noSecurity
+      ? {}
+      : security
+        ? { guardrails: security.guardrails, pii: security.pii }
+        : { ...(customGuardrails ? { guardrails: customGuardrails } : {}), ...(customPii ? { pii: customPii } : {}) }),
   };
 }
 

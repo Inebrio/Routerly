@@ -12,7 +12,6 @@ import {
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
-import { makeApiTokenCommand } from './api-token.js';
 import { ask } from '../prompt.js';
 
 interface LoginResponse {
@@ -58,7 +57,7 @@ Examples:
     .option('--email <email>', 'Account email')
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
-    .option('--token <token>', 'Log in with a management API token (routerly auth api-token create) instead of email and password')
+    .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
     .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string }) => {
       let { email, password } = opts;
       const defaultUrl = opts.url ?? (await getDefaultServiceUrl()) ?? 'http://localhost:3000';
@@ -70,7 +69,7 @@ Examples:
           const alias = opts.alias ?? `${me.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-')}-token`;
           const expiresAt = me.tokenExpiresAt ? new Date(me.tokenExpiresAt).getTime() : Date.now() + 365 * 86_400_000;
           await saveAccount({ alias, serverUrl, email: me.email, token: opts.token, expiresAt, role: me.roleId });
-          console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString('it-IT')})`));
+          console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString()})`));
           console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
         } catch (err) {
           console.error(chalk.red(`Login failed: ${err instanceof ApiError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
@@ -227,7 +226,7 @@ Examples:
         } catch { /* keep default */ }
         await saveAccount({ ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) });
         console.log(chalk.green(`✓ Token refreshed for "${account.alias}".`));
-        console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString('it-IT')}`));
+        console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           console.error(chalk.red('Refresh token revoked. Run: routerly auth login'));
@@ -289,7 +288,7 @@ Examples:
         const expired = acc.expiresAt < Date.now();
         const expStr = expired
           ? chalk.red('expired')
-          : new Date(acc.expiresAt).toLocaleString('it-IT');
+          : new Date(acc.expiresAt).toLocaleString();
 
         table.push([
           isCurrent ? chalk.green('*') : '',
@@ -389,7 +388,7 @@ Examples:
         console.log(chalk.bold(`${me.email}`) + chalk.gray(` (role: ${me.roleId})`));
         console.log(chalk.gray(`  Server:  ${current.serverUrl}`));
         console.log(chalk.gray(`  Account: ${current.alias}`));
-        console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString('it-IT')}`));
+        console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           console.error(chalk.red('Session expired. Run: routerly auth login'));
@@ -399,8 +398,6 @@ Examples:
         process.exit(1);
       }
     });
-
-  cmd.addCommand(makeApiTokenCommand());
 
   return cmd;
 }

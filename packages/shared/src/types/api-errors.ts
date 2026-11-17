@@ -9,6 +9,7 @@ export const API_ERROR_CODES = [
   'exception_target_not_in_router',
   'exception_duplicate_match',
   'exception_not_found',
+  'optimizer_runtime_unavailable',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
