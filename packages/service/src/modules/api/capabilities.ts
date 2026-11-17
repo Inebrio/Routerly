@@ -14,6 +14,8 @@ export const capabilitiesSchema = z.object({
   embedding: z.boolean().optional(),
   streaming: z.boolean().optional(),
   audio: z.boolean().optional(),
+  reasoningEffort: z.boolean().optional(),
+  verbosity: z.boolean().optional(),
   decision: z.boolean().optional(),
 }).strict();
 

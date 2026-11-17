@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
-import { decide, decideSafe } from './dispatch.js';
+import { decide, decideSafe, decisionTraceEntry } from './dispatch.js';
 
 const model = { id: 'typesafe/jev-latest', provider: 'typesafe', apiKey: 'k-secret', upstreamModelId: 'jev-latest', cost: { inputPerMillion: 0, outputPerMillion: 0 } } as unknown as ModelConfig;
 const q = { q1: { type: 'noul' as const, instructions: 'Yes?' } };
@@ -54,5 +54,19 @@ describe('decision dispatch', () => {
   it('decideSafe: timeout is reported', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('t', 'TimeoutError')));
     expect(await decideSafe(model, 's', q, { timeoutMs: 5 })).toMatchObject({ ok: false, timedOut: true });
+  });
+});
+
+describe('decisionTraceEntry', () => {
+  it('reports a failed call as an error entry without the key, success with usage', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(401, { error: { type: 'authentication_error', message: 'bad key' } })));
+    const bad = await decideSafe(model, 'x', q);
+    const e = decisionTraceEntry(model, bad);
+    expect(e.message).toBe('decision:error');
+    expect(e.details['model']).toBe('typesafe/jev-latest');
+    expect(String(e.details['error'])).toContain('401');
+    expect(JSON.stringify(e)).not.toContain('k-secret');
+    const ok = decisionTraceEntry(model, { ok: true, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } });
+    expect(ok).toMatchObject({ message: 'decision:ok', details: { latencyMs: 90, inputTokens: 5 } });
   });
 });
