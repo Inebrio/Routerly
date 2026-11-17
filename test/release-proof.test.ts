@@ -49,3 +49,16 @@ describe('release gate', () => {
     expect(r.stderr).toContain('expired')
   })
 })
+
+describe('every overwrite path is gated', () => {
+  const wf = (n: string) => fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', n), 'utf8')
+  it.each(['stable-pointer.yml', 'docker-rebuild.yml', 'release.yml'])('%s runs release-proof check', (n) => {
+    expect(wf(n)).toContain('scripts/release-proof.mjs check')
+  })
+  it('release.yml gates only the addChannel action, before promotion', () => {
+    const s = wf('release.yml')
+    const i = s.indexOf('release-proof.mjs check')
+    expect(s.lastIndexOf("action == 'addChannel'", i)).toBeGreaterThan(s.lastIndexOf('- name:', i) - 1)
+    expect(i).toBeLessThan(s.indexOf('Promote existing release'))
+  })
+})

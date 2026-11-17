@@ -15,7 +15,7 @@ import {
   type OptimizerProfile,
   type OptimizerPreviewResult,
 } from '../../api';
-import { isChatModel } from '../../utils/models';
+import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -80,7 +80,7 @@ export function RouterOptimizerTab() {
 
   useEffect(() => {
     if (!canRead) return;
-    getModels().then(ms => setModels(ms.filter(isChatModel))).catch(() => setModels([]));
+    getModels().then(ms => setModels(modelsOfKind(ms, 'chat'))).catch(() => setModels([]));
   }, [canRead]);
 
   // Merge the router's configured steps (in order) with any installed
@@ -255,9 +255,8 @@ export function RouterOptimizerTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.optimizer.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
               clearable
-              onClear={draft.selectNone}
               placeholder={t('routers.optimizer.profileSelect.none')}
               disabled={!canManage}
               options={profileOptions}

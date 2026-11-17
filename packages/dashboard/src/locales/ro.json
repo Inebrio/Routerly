@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Șterge",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +476,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notificări",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferințe"
     },
     "notifications": {
@@ -584,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nu s-a putut încărca suprafața MCP",
-        "revokeFailed": "Revocare token MCP eșuată"
-      },
-      "revokeConfirm": "Revocare token MCP \"{{name}}\"? Clienții care îl folosesc încetează să funcționeze imediat.",
-      "tokens": {
-        "heading": "Tokenuri MCP",
-        "newToken": "Token nou",
-        "description": "Fiecare token funcționează ca tine: expune exact instrumentele pe care rolul tău le permite. Valoarea completă este afișată o dată, pe pagina care o creează.",
-        "empty": "Niciun token MCP încă. Creează-l pentru a conecta un client MCP.",
-        "created": "Creat",
-        "lastUsed": "Utilizat ultima dată",
-        "expires": "Expiră",
-        "never": "Niciodată",
-        "revokeTitle": "Revocare token"
-      },
       "tools": {
         "heading": "Instrumente pe care le expun tokenurile tale",
         "empty": "Rolul tău nu acordă niciun instrument MCP. Cere unui administrator permisiunile de care ai nevoie.",
@@ -621,88 +610,6 @@
         "stdioInstructionsPre": "Pe stdio, CLI-ul îl conectează și trece tokenul tău prin. Rulezi serviciul direct? Setează",
         "stdioInstructionsAnd": "și",
         "stdioInstructionsPost": "singur."
-      },
-      "newToken": {
-        "backToMcp": "Înapoi la MCP",
-        "title": "Token MCP nou",
-        "subtitle": "Tokenul funcționează ca tine: expune exact instrumentele pe care rolul tău le permite.",
-        "nameLabel": "Nume",
-        "namePlaceholder": "laptop",
-        "nameHint": "Unde se utilizează acest token, de exemplu \"laptop\" sau \"claude-desktop\".",
-        "expiryLabel": "Expiră pe",
-        "expiryHint": "Opțional. Lăsați gol și tokenul nu expiră niciodată, până când îl revoci.",
-        "createButton": "Creează token",
-        "creatingButton": "Se crează…",
-        "cancelButton": "Anulează",
-        "tokenSection": {
-          "title": "Tokenul tău",
-          "hint": "Copiază acum. Nu va fi afișat din nou, iar un token pierdut poate fi doar înlocuit.",
-          "copyButton": "Copiază",
-          "copiedButton": "Copiat!",
-          "copyTitle": "Copiază token",
-          "copiedTitle": "Copiat!"
-        },
-        "connectSection": {
-          "title": "Conectează un client",
-          "hint": "Alege clientul pe care-l firezi. Fragmentul deja poartă acest token."
-        },
-        "bridgeSection": {
-          "title": "Sau folosește puntea locală",
-          "hint": "Pentru un client care vorbește doar stdio, CLI-ul îl conectează și trece tokenul tău prin."
-        },
-        "doneButton": "Gata",
-        "errors": {
-          "createFailed": "Nu s-a putut crea tokenul",
-          "copyFailed": "Copierea a eșuat, selectează și copiază tokenul manual."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1427,8 +1334,11 @@
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Nu limitează durata răspunsului total. Setează la 0 pentru a aștepta cât ia furnizorul.",
         "traceContent": "Trasare conținut",
-        "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și vizibile oricui poate citi rapoarte.",
+        "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și sunt vizibile doar utilizatorilor cu permisiunea trace:read.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",
+        "moderationFallback": "Rezervă la moderare",
+        "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
+        "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Salvează modificări",
@@ -1507,8 +1417,16 @@
         "errors": {
           "matchRequired": "Fiecare excepție necesită un tipar.",
           "duplicateMatch": "Potrivire duplicată \"{{match}}\".",
-          "targetMissing": "Ținta excepției \"{{match}}\" nu este un model al acestui router."
-        }
+          "targetMissing": "Ținta excepției \"{{match}}\" nu este un model al acestui router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1623,9 +1541,10 @@
         "noTargetModels": "Adaugă mai întâi modele țintă în fila Rutare.",
         "noOverride": "fără override",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Nicio limită",
         "noLimitsSet": "Nicio limită setată — moștenind din părinte. Adaugă o limită mai jos pentru a invalida.",
         "metric": "Metrică",
@@ -1673,7 +1592,8 @@
         },
         "errors": {
           "saveFailed": "Eroare la salvarea token-ului"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2629,7 +2549,8 @@
           "latency": "Latență",
           "ttft": "TTFT",
           "tokensPerSec": "Jet/s",
-          "status": "Stare"
+          "status": "Stare",
+          "callConfig": "Config. apel"
         }
       },
       "pagination": {
@@ -3169,54 +3090,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Configurarea apelului",
+    "hint": "Lasă routerul să stabilească nivelul de raționament, numărul maxim de tokeni de ieșire și verbozitatea pentru fiecare cerere, în funcție de complexitatea estimată. Dezactivat implicit: când este dezactivat, apelul upstream nu este modificat.",
+    "fromProfileHint": "Se afișează configurația profilului de rutare atribuit. Editeaz-o în pagina profilului.",
+    "enable": "Activează configurarea apelului",
+    "disabled": "Configurarea apelului este dezactivată. Cererile sunt transmise cu parametrii trimiși de client.",
+    "fromProfile": "Din profil",
+    "tierColumn": "Complexitate",
+    "unset": "Nesetat",
+    "clientPolicy": "Înlocuiește valoarea clientului pentru",
+    "mediumFromTokens": "Mediu de la (tokeni de intrare)",
+    "highFromTokens": "Ridicat de la (tokeni de intrare)",
+    "thresholdsHint": "Tokenii de intrare estimați sub pragul mediu înseamnă complexitate scăzută; de la pragul ridicat în sus, complexitate ridicată. Lasă gol pentru valorile implicite (2000 și 16000).",
+    "hardCapWarning": "Numărul maxim de tokeni de ieșire este o limită strictă: răspunsurile mai lungi sunt tăiate (finish_reason length / stop_reason max_tokens). La Anthropic limitează și raționamentul.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Scăzută",
+      "medium": "Medie",
+      "high": "Ridicată"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nivel",
+      "maxOutputTokens": "Tokeni maximi de ieșire",
+      "verbosity": "Verbozitate"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "valoarea clientului păstrată",
+      "unsupported": "nu este acceptat de model",
+      "invalid": "valoare nevalidă"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "CONFIGURAREA APELULUI",
+      "tier": "nivel",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeni de intrare (est.)",
+      "tools": "Instrumente",
+      "messages": "Mesaje",
+      "thresholds": "Praguri",
+      "desired": "Configurat",
+      "skipped": "omis",
+      "none": "fără setări",
+      "yes": "da",
+      "no": "nu"
+    },
+    "editProfile": "Editează profilul",
+    "clientPolicyHint": "Dezactivat: o valoare trimisă deja de client este păstrată. Activat: valoarea routerului o înlocuiește.",
+    "error": {
+      "invalid_max_output_tokens": "Numărul maxim de tokeni de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
+      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat."
     }
   }
 }

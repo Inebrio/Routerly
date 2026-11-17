@@ -54,6 +54,10 @@ export interface ProxyContext {
   emit?: (entry: TraceEntry) => void
   /** Mirror of `router.traceContent`, read once by trace.ingress. */
   captureContent?: boolean
+  /** Mirror of the bound routing profile's `traceContent`: routing/judge text only. */
+  captureRoutingContent?: boolean
+  /** Playground: content is emitted on the live side channel only, never stored. */
+  captureLive?: boolean
   /** Phase currently being walked, stamped by runProxy so emitters need not repeat it. */
   phase?: string
   conversationId?: string

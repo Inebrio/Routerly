@@ -17,9 +17,8 @@ interface SearchableSelectProps {
   style?: React.CSSProperties;
   /** Accessible name for the combobox (item-6 replaced native <select>, which lost the <label> association). */
   ariaLabel?: string;
-  /** Optional value: shows a clear button while a value is set; `onClear` receives the click. Absence is expressed by clearing, never by a fake option. */
+  /** Optional value: shows a clear button while a value is set; clearing calls onChange(''). */
   clearable?: boolean;
-  onClear?: () => void;
 }
 
 export function SearchableSelect({
@@ -31,7 +30,6 @@ export function SearchableSelect({
   style,
   ariaLabel,
   clearable,
-  onClear,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -97,16 +95,16 @@ export function SearchableSelect({
         <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {selected ? selected.label : (placeholder ?? t('common.select'))}
         </span>
-        {clearable && onClear && selected && !disabled && (
+        {clearable && selected && !disabled && (
           <button
             type="button"
-            className="btn-icon"
-            aria-label={t('common.clearSelection')}
-            title={t('common.clearSelection')}
-            onClick={e => { e.stopPropagation(); onClear(); }}
-            style={{ display: 'inline-flex', flexShrink: 0, padding: 2 }}
+            className="select-clear"
+            aria-label={t('common.clear')}
+            title={t('common.clear')}
+            onClick={e => { e.stopPropagation(); onChange(''); setOpen(false); }}
+            onKeyDown={e => e.stopPropagation()}
           >
-            <X size={14} />
+            <X size={12} />
           </button>
         )}
         <ChevronDown size={14} style={{ flexShrink: 0, marginInlineStart: 6, color: 'var(--text-muted)', transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }} />

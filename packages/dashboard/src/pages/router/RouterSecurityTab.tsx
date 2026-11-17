@@ -174,9 +174,8 @@ export function RouterSecurityTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.security.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
               clearable
-              onClear={draft.selectNone}
               placeholder={t('routers.security.profileSelect.none')}
               options={profileOptions}
             />

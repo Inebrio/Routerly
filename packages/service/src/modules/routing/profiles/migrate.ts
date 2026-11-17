@@ -1,6 +1,20 @@
 import type { Profile, RouterConfig, RoutingPolicyType } from '@routerly/shared';
+import { copyFile, constants } from 'node:fs/promises';
 import { readConfig, writeConfig } from '../../config/loader.js';
-import { backupConfigFile } from '../../../lib/backup.js';
+import { CONFIG_PATHS } from '../../../lib/paths.js';
+
+/**
+ * Copies the file to `<file>.pre-migrate.bak` before it is rewritten. The first
+ * copy is kept (COPYFILE_EXCL): it is the data as the user had it, and a later
+ * run must not overwrite it with an already migrated file. A missing source or an
+ * existing backup is not an error.
+ */
+async function backupConfig(key: 'routers' | 'profiles'): Promise<void> {
+  const file = CONFIG_PATHS[key];
+  await copyFile(file, `${file}.pre-migrate.bak`, constants.COPYFILE_EXCL).catch((err: NodeJS.ErrnoException) => {
+    if (err.code !== 'ENOENT' && err.code !== 'EEXIST') throw err;
+  });
+}
 
 /**
  * Brings profile data up to the multi-kind shape.
@@ -51,12 +65,6 @@ export async function migrateProfiles(): Promise<number> {
   let changed = 0;
 
   const routers = await readConfig('routers');
-  const needsRouterRewrite = routers.some(r =>
-    r.profileId !== undefined
-    || (r.securityProfileId != null && DELETED_SECURITY_PRESETS.has(r.securityProfileId))
-    || r.optimizerProfileId === NONE_PRESETS.optimizerProfileId
-    || r.securityProfileId === NONE_PRESETS.securityProfileId);
-  if (needsRouterRewrite) await backupConfigFile('routers');
   const migratedRouters = routers.map((router: RouterConfig) => {
     let next = router;
 
@@ -82,7 +90,10 @@ export async function migrateProfiles(): Promise<number> {
     // write, which is by definition the intended one.
     return { ...rest, routingProfileId: rest.routingProfileId ?? target };
   });
-  if (changed > 0) await writeConfig('routers', migratedRouters);
+  if (changed > 0) {
+    await backupConfig('routers');
+    await writeConfig('routers', migratedRouters);
+  }
 
   // Read as the pre-kind shape: on disk an overlay written by an older version
   // has no `kind` at all, which the current Profile type cannot express.
@@ -112,6 +123,7 @@ export async function migrateProfiles(): Promise<number> {
   });
   if (profilesChanged > 0) {
     changed += profilesChanged;
+    await backupConfig('profiles');
     await writeConfig('profiles', migratedProfiles);
   }
 
