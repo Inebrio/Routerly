@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "备用模型",
+        "embeddingProvider": "嵌入提供商",
+        "memory": "记忆",
+        "thinking": "思考",
+        "includeReason": "包含原因",
+        "windowMinutes": "时间窗口（分钟）",
+        "bonus": "奖励",
+        "circuitBreaker": "熔断器",
+        "halfLifeMinutes": "半衰期（分钟）",
+        "minSamples": "最少样本数",
+        "pseudoCounts": "伪计数",
+        "yes": "是",
+        "no": "否"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "路由配置文件",
+      "optimizerProfile": "优化器配置文件",
+      "unresolved": "{{id}}（未找到，使用默认策略）",
+      "noPolicies": "无策略"
     }
   },
   "connections": {

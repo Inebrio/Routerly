@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Terugvalmodellen",
+        "embeddingProvider": "Embeddingprovider",
+        "memory": "Geheugen",
+        "thinking": "Denken",
+        "includeReason": "Reden opnemen",
+        "windowMinutes": "Venster (minuten)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Stroomonderbreker",
+        "halfLifeMinutes": "Halfwaardetijd (minuten)",
+        "minSamples": "Minimum aantal steekproeven",
+        "pseudoCounts": "Pseudotellingen",
+        "yes": "ja",
+        "no": "nee"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routeringsprofiel",
+      "optimizerProfile": "Optimizerprofiel",
+      "unresolved": "{{id}} (niet gevonden, standaardbeleid geldt)",
+      "noPolicies": "Geen beleid"
     }
   },
   "connections": {

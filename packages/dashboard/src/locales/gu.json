@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "ફૉલબેક મોડલ્સ",
+        "embeddingProvider": "એમ્બેડિંગ પ્રદાતા",
+        "memory": "મેમરી",
+        "thinking": "વિચારણા",
+        "includeReason": "કારણ શામેલ કરો",
+        "windowMinutes": "વિન્ડો (મિનિટ)",
+        "bonus": "બોનસ",
+        "circuitBreaker": "સર્કિટ બ્રેકર",
+        "halfLifeMinutes": "અર્ધ-જીવન (મિનિટ)",
+        "minSamples": "ન્યૂનતમ નમૂના",
+        "pseudoCounts": "કૃત્રિમ ગણતરી",
+        "yes": "હા",
+        "no": "ના"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "રૂટિંગ પ્રોફાઇલ",
+      "optimizerProfile": "ઑપ્ટિમાઇઝર પ્રોફાઇલ",
+      "unresolved": "{{id}} (મળ્યું નથી, ડિફૉલ્ટ નીતિઓ લાગુ થાય છે)",
+      "noPolicies": "કોઈ નીતિ નથી"
     }
   },
   "connections": {

@@ -15,7 +15,7 @@ The Routers page gives you an overview of all routers and provides access to eac
 
 The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
 
-On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile.
+On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile. Each policy shows its settings with the same labels as the policies editor (for example «Circuit breaker: 0.5», «Thinking: yes»); a setting the product does not recognise is shown with its stored name, so nothing saved is hidden.
 
 Click any router to open its detail view, which has eight tabs.
 

@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "대체 모델",
+        "embeddingProvider": "임베딩 제공자",
+        "memory": "메모리",
+        "thinking": "사고",
+        "includeReason": "이유 포함",
+        "windowMinutes": "기간(분)",
+        "bonus": "보너스",
+        "circuitBreaker": "서킷 브레이커",
+        "halfLifeMinutes": "반감기(분)",
+        "minSamples": "최소 샘플 수",
+        "pseudoCounts": "의사 카운트",
+        "yes": "예",
+        "no": "아니요"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "라우팅 프로필",
+      "optimizerProfile": "최적화기 프로필",
+      "unresolved": "{{id}} (찾을 수 없음, 기본 정책 적용)",
+      "noPolicies": "정책 없음"
     }
   },
   "connections": {

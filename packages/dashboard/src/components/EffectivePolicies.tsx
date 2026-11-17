@@ -1,12 +1,57 @@
 import { useTranslation } from 'react-i18next';
 import type { RouterEffectiveRouting, RoutingPolicy } from '@routerly/shared';
 
-/** Settings of a policy as `key: value` pairs; objects are shown compact. Free-form on purpose: the shape depends on the policy type. */
-function settings(config: unknown): string {
+/**
+ * Label of each policy setting the service reads (`modules/routing/policies`), in the words of the
+ * policies editor: the same i18n key where the editor already has one, `settings.*` otherwise.
+ */
+const SETTING_LABELS: Record<string, string> = {
+  routingModelId: 'routingModels',
+  fallbackModelIds: 'settings.fallbackModelIds',
+  embedding_model: 'embeddingModels',
+  embedding_provider: 'settings.embeddingProvider',
+  autoRouting: 'autoRoutingLabel',
+  additionalPromptInfo: 'additionalPromptInfoLabel',
+  memory: 'settings.memory',
+  memoryCount: 'previousMessages',
+  thinking: 'settings.thinking',
+  includeReason: 'settings.includeReason',
+  maxCompletionTokens: 'maxCompletionTokens',
+  maxUserMessageChars: 'maxPromptChars',
+  intents: 'intents',
+  absolute_threshold: 'confidenceThreshold',
+  ambiguity_threshold: 'ambiguityMargin',
+  allowCompaction: 'context.allowCompaction',
+  feasibilityRatio: 'context.feasibilityRatio',
+  compactScore: 'context.compactScore',
+  maxCallsPerWindow: 'maxCallsPerWindow',
+  windowMinutes: 'settings.windowMinutes',
+  bonus: 'settings.bonus',
+  circuitBreaker: 'settings.circuitBreaker',
+  halfLifeMinutes: 'settings.halfLifeMinutes',
+  minSamples: 'settings.minSamples',
+  pseudoCounts: 'settings.pseudoCounts',
+};
+
+const MAX_TEXT = 80;
+
+/**
+ * Settings of a policy as `Label: value`. Booleans read yes/no, lists are joined, intents show their
+ * names, long text is cut. A key the product does not know is shown as stored: hiding it would hide
+ * configuration that exists (DESIGN 5).
+ */
+function settings(config: unknown, t: (k: string, o?: Record<string, unknown>) => string): string {
   if (!config || typeof config !== 'object') return '';
+  const value = (v: unknown): string => {
+    if (typeof v === 'boolean') return t(`common.routingPolicies.settings.${v ? 'yes' : 'no'}`);
+    if (Array.isArray(v)) return v.map(String).join(', ');
+    if (typeof v === 'object') return Object.keys(v as object).join(', ');
+    const s = String(v);
+    return s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s;
+  };
   return Object.entries(config as Record<string, unknown>)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
-    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+    .map(([k, v]) => `${SETTING_LABELS[k] ? t(`common.routingPolicies.${SETTING_LABELS[k]}`) : k}: ${value(v)}`)
     .join(' · ');
 }
 
@@ -32,12 +77,15 @@ export function EffectivePolicies({ policies, compact = false, testId }: { polic
   }
   return (
     <ul className="effective-policies" data-testid={testId}>
-      {policies.map((p, i) => (
-        <li key={`${p.type}-${i}`} className={p.enabled ? undefined : 'effective-policy--off'}>
-          <strong>{name(p)}</strong>{p.enabled ? '' : ` · ${t('common.routingPolicies.disabledBadge')}`}
-          {settings(p.config) && <span className="effective-policy__settings">{settings(p.config)}</span>}
-        </li>
-      ))}
+      {policies.map((p, i) => {
+        const set = settings(p.config, t);
+        return (
+          <li key={`${p.type}-${i}`} className={p.enabled ? undefined : 'effective-policy--off'}>
+            <strong>{name(p)}</strong>{p.enabled ? '' : ` · ${t('common.routingPolicies.disabledBadge')}`}
+            {set && <span className="effective-policy__settings">{set}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

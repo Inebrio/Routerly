@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Ehtiyat modellər",
+        "embeddingProvider": "Embedding provayderi",
+        "memory": "Yaddaş",
+        "thinking": "Düşünmə",
+        "includeReason": "Səbəbi daxil et",
+        "windowMinutes": "Pəncərə (dəqiqə)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Dövrə kəsici",
+        "halfLifeMinutes": "Yarımparçalanma müddəti (dəqiqə)",
+        "minSamples": "Minimum nümunə sayı",
+        "pseudoCounts": "Psevdo-saylar",
+        "yes": "bəli",
+        "no": "xeyr"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Yönləndirmə Profili",
+      "optimizerProfile": "Optimizator Profili",
+      "unresolved": "{{id}} (tapılmadı, standart siyasətlər tətbiq olunur)",
+      "noPolicies": "Siyasət yoxdur"
     }
   },
   "connections": {

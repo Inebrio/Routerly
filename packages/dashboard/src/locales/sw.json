@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modeli mbadala",
+        "embeddingProvider": "Mtoa huduma wa kuingiza",
+        "memory": "Kumbukumbu",
+        "thinking": "Kufikiri",
+        "includeReason": "Jumuisha sababu",
+        "windowMinutes": "Dirisha (dakika)",
+        "bonus": "Bonasi",
+        "circuitBreaker": "Kivunja mzunguko",
+        "halfLifeMinutes": "Nusu-maisha (dakika)",
+        "minSamples": "Sampuli za chini",
+        "pseudoCounts": "Hesabu bandia",
+        "yes": "ndiyo",
+        "no": "hapana"
       }
     },
     "securityRules": {
@@ -1794,6 +1809,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Wasifu wa Njia",
+      "optimizerProfile": "Wasifu wa Mboreshaji",
+      "unresolved": "{{id}} (haikupatikana, sera za chaguo-msingi zinatumika)",
+      "noPolicies": "Hakuna sera"
     }
   },
   "connections": {

@@ -9,6 +9,19 @@ describe('EffectivePolicies (ROUT-685)', () => {
     expect(screen.getByText('model: a/b · n: 2')).toBeInTheDocument();
     expect(screen.getByText(/Health Policy/).closest('li')!.textContent).toContain('Disabled');
   });
+  it('labels known settings in the editor words and keeps unknown keys as stored', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'health', enabled: true, config: { circuitBreaker: 0.5, minSuccessRate: 0.9 } },
+      { type: 'llm', enabled: true, config: { thinking: true, memory: false, fallbackModelIds: ['a', 'b'], additionalPromptInfo: 'x'.repeat(200) } },
+      { type: 'semantic-intent', enabled: true, config: { intents: { code: {}, chat: {} }, absolute_threshold: 0.6 } },
+    ]} />);
+    expect(screen.getByText('Circuit breaker: 0.5 · minSuccessRate: 0.9')).toBeInTheDocument();
+    const llm = screen.getByText(/^Thinking: yes/).textContent!;
+    expect(llm).toContain('Memory: no · Fallback models: a, b · Additional Prompt Info: ');
+    expect(llm.endsWith('…')).toBe(true);
+    expect(llm.length).toBeLessThan(200);
+    expect(screen.getByText('Intents: code, chat · Confidence threshold: 0.6')).toBeInTheDocument();
+  });
   it('says there are no policies', () => {
     render(<EffectivePolicies policies={[]} />);
     expect(screen.getByText('No policies')).toBeInTheDocument();
