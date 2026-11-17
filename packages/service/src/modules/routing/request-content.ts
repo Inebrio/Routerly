@@ -1,0 +1,62 @@
+/**
+ * Unica lettura del contenuto di una richiesta per policy di routing e stime token.
+ *
+ * Sulla lane Anthropic `ctx.request` è il body grezzo (`system` a parte, content
+ * ad array con blocchi text/image/tool_use/tool_result); sulle lane chat è il
+ * formato OpenAI. Tutte le policy leggono da qui, così la stessa richiesta
+ * vale lo stesso su ogni lane.
+ */
+
+type Block = { type?: string; text?: unknown; content?: unknown; input?: unknown };
+
+/** Caratteri di un valore content: stringa, blocchi text, tool_use.input, tool_result. */
+function contentChars(v: unknown): number {
+  if (typeof v === 'string') return v.length;
+  if (Array.isArray(v)) return v.reduce((s: number, p) => s + contentChars(p), 0);
+  if (v && typeof v === 'object') {
+    const b = v as Block;
+    if (typeof b.text === 'string') return b.text.length;
+    if (b.type === 'tool_result') return contentChars(b.content);
+    if (b.type === 'tool_use') return JSON.stringify(b.input ?? {}).length;
+  }
+  return 0;
+}
+
+/** Stima grossolana dei token in ingresso (1 token ≈ 4 caratteri): messaggi, system, tools. */
+export function estimateInputTokens(
+  request: { messages?: { content?: unknown }[]; system?: unknown; tools?: unknown },
+): number {
+  const messages = (request.messages ?? []).reduce((sum, m) => sum + contentChars(m.content), 0);
+  const tools = Array.isArray(request.tools) && request.tools.length > 0 ? JSON.stringify(request.tools).length : 0;
+  return Math.ceil((messages + contentChars(request.system) + tools) / 4);
+}
+
+/** Testo dei soli blocchi text (o della stringa) di un content. */
+export function textOfContent(c: unknown): string {
+  if (typeof c === 'string') return c;
+  if (!Array.isArray(c)) return '';
+  return c.flatMap(p => (p?.type === 'text' && typeof p.text === 'string' ? [p.text] : [])).join(' ');
+}
+
+/** Testo dell'ultimo messaggio utente che ne ha; senza, concatenazione del testo di tutti i messaggi. */
+export function lastUserText(request: { messages?: { role?: string; content?: unknown }[] }): string {
+  const msgs = request.messages ?? [];
+  const last = [...msgs].reverse()
+    .map(m => (m.role === 'user' ? textOfContent(m.content) : ''))
+    .find(t => t.trim());
+  return last ?? msgs.map(m => textOfContent(m.content)).filter(Boolean).join(' ');
+}
+
+/** Testo del system prompt: messaggio `system` (chat) o campo `system` (Anthropic, stringa o blocchi). */
+export function systemText(request: { messages?: { role?: string; content?: unknown }[]; system?: unknown }): string {
+  const fromField = textOfContent(request.system);
+  if (fromField) return fromField;
+  const msg = (request.messages ?? []).find(m => m.role === 'system');
+  return msg ? textOfContent(msg.content) : '';
+}
+
+/** True se un messaggio porta un'immagine (`image_url` chat, `image` Anthropic). */
+export function hasImage(request: { messages?: { content?: unknown }[] }): boolean {
+  return (request.messages ?? []).some(m =>
+    Array.isArray(m.content) && (m.content as Block[]).some(p => p?.type === 'image_url' || p?.type === 'image'));
+}

@@ -72,7 +72,7 @@ beforeEach(() => {
   mockGetSettings.mockResolvedValue({ publicUrl: 'https://api.example.com', port: 3000 });
   mockUpdateRouter.mockResolvedValue({ ...mockRouter });
   mockGetChannels.mockRejectedValue(new Error('403'));
-  allow('notification:write', 'settings:read', 'router:write');
+  allow('notification:write', 'settings:read', 'router:write', 'trace:capture');
   mockCreateRouter.mockResolvedValue({ id: 'proj-new', name: 'New', models: [], token: 'sk-rt-abc123' });
   mockUseUnsavedChanges.mockReturnValue({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() });
 });
@@ -240,6 +240,21 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
   });
 
+  it('shows the local-provider timeout warning only for ollama models with low timeout', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('30000'));
+  });
+
+  it('no timeout warning for cloud models', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000 });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => screen.getByText('TTFT Timeout (ms)'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('clicking Advanced settings again hides the section', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
@@ -258,6 +273,37 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await userEvent.click(checkbox);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ traceContent: true })));
+  });
+
+  it('saves the moderation fallback toggle and pre-fills it from the router', async () => {
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByRole('switch', { name: /Switch model on moderation refusal/i }); // shared Toggle
+    expect((checkbox as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(checkbox);
+    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
+  });
+
+  it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'trace:capture' } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByLabelText(/Capture prompts and answers/i);
+    expect((checkbox as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/trace:capture permission/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Delete captured text/i })).toBeNull();
+  });
+
+  it('with trace:capture the switch is enabled and captured text can be deleted (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: () => true } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    expect(((await screen.findByLabelText(/Capture prompts and answers/i)) as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /Delete captured text of this router/i })).toBeTruthy();
   });
 
   it('pre-fills the trace content opt-in from the router', async () => {

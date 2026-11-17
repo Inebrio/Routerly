@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
@@ -257,7 +257,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(m.cost?.inputPerMillion), fmtUsd(m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -308,6 +308,7 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
       if (m.conformance) {
@@ -316,8 +317,8 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      console.log(line('Input $/1M', fmtUsd(m.cost?.inputPerMillion)));
-      console.log(line('Output $/1M', fmtUsd(m.cost?.outputPerMillion)));
+      console.log(line('Input $/1M', fmtUsd(listedPrice(m, m.cost?.inputPerMillion))));
+      console.log(line('Output $/1M', fmtUsd(listedPrice(m, m.cost?.outputPerMillion))));
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
@@ -375,9 +376,33 @@ Examples:
       }
     });
 
+  cmd.command('test <id>')
+    .description('Probe a model with a minimal request and report whether it answers')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Chat models get a one-token ping, embedding models an embeddings call, decision models one yes/no question.
+Calls are billed by the provider. Exit code 1 when the probe fails.
+
+Examples:
+  routerly model test typesafe/jev-latest
+  routerly model test gpt-4o --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ ok: boolean; latencyMs: number; error?: string }>('POST', `/api/models/${encodeURIComponent(id)}/test`);
+        if (opts.json) console.log(JSON.stringify(r, null, 2));
+        else if (r.ok) console.log(chalk.green(`${id}: ok (${r.latencyMs} ms)`));
+        else console.log(chalk.red(`${id}: failed after ${r.latencyMs} ms — ${r.error ?? 'unknown error'}`));
+        if (!r.ok) process.exitCode = 1;
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model')
+    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -390,7 +415,7 @@ Examples:
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
-  routerly model add --id jev-latest --provider typesafe --api-key <key> --input-price 0 --output-price 0
+  routerly model add --id jev-latest --provider typesafe --api-key <key>
 
   # Custom endpoint with monthly budget cap
   routerly model add --id my-model --provider custom \\
@@ -433,7 +458,7 @@ Examples:
     .option('--vertex-sa-key <path>', 'Path to service account JSON key file (vertex provider)')
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio; key=false excludes the model from requests needing it)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
@@ -619,7 +644,7 @@ Examples:
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache cost per 1M tokens in USD')
     .option('--context-window <tokens>', 'Context window size in tokens')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio; key=false excludes the model from requests needing it); empty string clears them)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
@@ -764,7 +789,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing')
+    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `

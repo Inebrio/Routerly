@@ -1,4 +1,4 @@
-import type { ModelConfig } from '@routerly/shared';
+import type { ModelConfig, TraceEntry } from '@routerly/shared';
 import { typesafeDecide } from './typesafe.js';
 import type { DecisionOptions, DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
@@ -24,4 +24,16 @@ export async function decideSafe(model: ModelConfig, state: string, questions: R
     const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
     return { ok: false, error: err instanceof Error ? err.message : String(err), latencyMs: Date.now() - t0, timedOut };
   }
+}
+
+/**
+ * The one trace entry every feature emits for a decision call, so cost, latency and failure look the same
+ * wherever a decision model is used. A failure is a normal entry (the request was served anyway).
+ */
+export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision): TraceEntry {
+  if (outcome.ok) {
+    const { inputTokens, outputTokens, latencyMs } = outcome.result;
+    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens } };
+  }
+  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, error: outcome.error } };
 }

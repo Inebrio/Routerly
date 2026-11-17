@@ -8,7 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { developerAsSystem } from './passthrough.js';
+import { developerAsSystem, upstreamError } from './passthrough.js';
 import { openAIToAnthropicResponse } from './messages-compat.js';
 
 // ── AWS Signature V4 ──────────────────────────────────────────────────────────
@@ -26,6 +26,12 @@ function getSignatureKey(secret: string, date: string, region: string, service: 
   const kRegion  = hmacSha256(kDate, region);
   const kService = hmacSha256(kRegion, service);
   return hmacSha256(kService, 'aws4_request');
+}
+
+/** Bedrock stopReason -> chat finish_reason; guardrail stops are refusals. */
+function bedrockFinish(r: unknown): 'stop' | 'length' | 'content_filter' {
+  if (r === 'guardrail_intervened' || r === 'content_filtered') return 'content_filter'
+  return r === 'end_turn' ? 'stop' : 'length'
 }
 
 export function signRequest(opts: {
@@ -135,8 +141,7 @@ export class BedrockAdapter implements ProviderAdapter {
 
     const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: AbortSignal.timeout(model.timeout ?? 60000) });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const data = await resp.json() as any;
@@ -159,7 +164,7 @@ export class BedrockAdapter implements ProviderAdapter {
       choices: [{
         index:         0,
         message:       { role: 'assistant', content: text },
-        finish_reason: data.stopReason === 'end_turn' ? 'stop' : 'length',
+        finish_reason: bedrockFinish(data.stopReason),
       }],
       usage: {
         prompt_tokens:     usage.inputTokens  ?? 0,
@@ -182,8 +187,7 @@ export class BedrockAdapter implements ProviderAdapter {
 
     const resp = await fetch(url, { method: 'POST', headers, body: bodyStr });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     if (!resp.body) throw new Error('Bedrock stream: response body is null');
 
@@ -237,7 +241,7 @@ export class BedrockAdapter implements ProviderAdapter {
             choices: [{ index: 0, delta: { content: text }, finish_reason: null }],
           } as unknown as StreamChunk;
         } else if (eventType === 'messageStop') {
-          const reason = payload['stopReason'] === 'end_turn' ? 'stop' : 'length';
+          const reason = bedrockFinish(payload['stopReason']);
           yield {
             id, object: 'chat.completion.chunk', created, model: modelId,
             choices: [{ index: 0, delta: {}, finish_reason: reason }],
