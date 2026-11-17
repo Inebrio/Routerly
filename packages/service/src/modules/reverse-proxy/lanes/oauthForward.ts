@@ -14,9 +14,10 @@ import { classifyUpstreamError } from '../../resilience/classifier.js';
 import type { FastifyBaseLogger } from 'fastify';
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
-function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): void {
+function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
   const fault = ok ? undefined : classifyUpstreamError(err ?? new Error(`Upstream returned ${status}`), status !== undefined ? { status, body } : undefined);
   handleProviderResult(model, ok, fault, routerId, log);
+  return fault?.category === 'content-safety' ? { moderationRefusal: true } : {};
 }
 
 /** Output-PII scrub applied to the pass-through response (set when the router has an output policy). */
@@ -257,11 +258,11 @@ export async function forwardAnthropicOAuth(
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
-    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
+    const refusal = reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
-      routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens,
+      routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
@@ -376,11 +377,11 @@ export async function forwardAnthropicApiKey(
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
-    reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
+    const refusal = reportHealth(model, routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
     release();
     if (!routerId) return;
     void trackUsage({
-      routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens,
+      routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',

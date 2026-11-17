@@ -402,7 +402,7 @@ Examples:
 
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model')
+    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -458,7 +458,7 @@ Examples:
     .option('--vertex-sa-key <path>', 'Path to service account JSON key file (vertex provider)')
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio; key=false excludes the model from requests needing it)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
@@ -644,7 +644,7 @@ Examples:
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache cost per 1M tokens in USD')
     .option('--context-window <tokens>', 'Context window size in tokens')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio; key=false excludes the model from requests needing it); empty string clears them)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
@@ -787,7 +787,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing')
+    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `

@@ -115,6 +115,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     fallbackStrategy: fallbackStrategyTypeSchema.optional(),
     callConfig: callConfigSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
     ...labelField,
@@ -233,6 +234,9 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.
     // `callConfig: null` clears the stored config (the key is removed, not set to null).
+    const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
+    const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
+    if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
     const { callConfig: patchCallConfig, ...patchRest } = parsed.data as Record<string, unknown>;
     const { callConfig: currentCallConfig, ...currentRest } = current as Profile & { callConfig?: unknown };
     const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
@@ -241,6 +245,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);
     audit(req, 'profile:update', 'success', { id: req.params.id, kind: current.kind });
+    if (traceChanged) audit(req, patchTrace ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: 'routing-profile' });
     return reply.send(updated);
   });
 

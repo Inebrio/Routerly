@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "સાફ કરો",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -475,8 +476,6 @@
     "tabs": {
       "profile": "પ્રોફાઈલ",
       "notifications": "સૂચનાઓ",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "પસંદો"
     },
     "notifications": {
@@ -590,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP સપાટી લોડ નિષ્ફળ",
-        "revokeFailed": "ટોકન રદ કરવું નિષ્ફળ"
-      },
-      "revokeConfirm": "MCP ટોકન \"{{name}}\" રદ કરો? તેને વાપર કરતા ક્લાયંટ્સ તરત બંધ થાય છે.",
-      "tokens": {
-        "heading": "MCP ટોકન્સ",
-        "newToken": "નવો ટોકન",
-        "description": "દરેક ટોકન તમારા તરીકે કાર્ય કરે છે: તે તમારી ભૂમિકા આમતણ કરે તે બરાબર સાધનો આધિપત્ય કરે છે. સંપૂર્ણ મૂલ્ય તે પૃષ્ઠમાં એક્સ બતાવવામાં આવે છે જે તેને બનાવે છે.",
-        "empty": "હજુ કોઈ MCP ટોકન્સ નથી. MCP ક્લાયંટ કનેક્ટ કરવા માટે એક બનાવો.",
-        "created": "બનાવાયું",
-        "lastUsed": "છેલ્લે વાપર્યું",
-        "expires": "સમાપ્ત થાય છે",
-        "never": "કોઈ પણ સમય નથી",
-        "revokeTitle": "ટોકન રદ કરો"
-      },
       "tools": {
         "heading": "તમારા ટોકન્સ સરળ માટે",
         "empty": "તમારી ભૂમિકા કોઈ પણ MCP સાધન આપતી નથી. તમને જરૂર હોય તે પરવાનગીઓ માટે વ્યવસ્થાપકને પૂછો.",
@@ -627,88 +610,6 @@
         "stdioInstructionsPre": "stdio ઉપર, CLI તેને પુલ કરે છે અને તમારો ટોકન પાસ કરે છે. બદલે સેવા સીધા ચલાવી રહ્યા છો? સમૃદ્ધ",
         "stdioInstructionsAnd": "અને",
         "stdioInstructionsPost": "તમે પોતે."
-      },
-      "newToken": {
-        "backToMcp": "MCP પર પાછલું",
-        "title": "નવો MCP ટોકન",
-        "subtitle": "ટોકન તમારા તરીકે કાર્ય કરે છે: તે તમારી ભૂમિકા આમતણ કરે તે બરાબર સાધનો આધિપત્ય કરે છે.",
-        "nameLabel": "નામ",
-        "namePlaceholder": "લેપટૉપ",
-        "nameHint": "જ્યાં આ ટોકન વાપરાય છે, દાખલા તરીકે \"લેપટૉપ\" અથવા \"claude-desktop\".",
-        "expiryLabel": "ના પર સમાપ્ત થાય છે",
-        "expiryHint": "વૈકલ્પિક. તેને ખાલી અને ટોકન કોઈ પણ સમયે સમાપ્ત થતું નથી, જ્યાં તમે તેને રદ નહોતા.",
-        "createButton": "ટોકન બનાવો",
-        "creatingButton": "બનાવી રહ્યા છીએ…",
-        "cancelButton": "રદ કરો",
-        "tokenSection": {
-          "title": "તમારો ટોકન",
-          "hint": "હવે તેને કોપી કરો. તે ફરીથી બતાવવામાં આવશે નહીં, અને એક ગુમાવેલ ટોકન ફક્ત બદલી શકાય.",
-          "copyButton": "કોપી કરો",
-          "copiedButton": "કોપી કરાયું!",
-          "copyTitle": "ટોકન કોપી કરો",
-          "copiedTitle": "કોપી કરાયું!"
-        },
-        "connectSection": {
-          "title": "ક્લાયંટ કનેક્ટ કરો",
-          "hint": "તમે વાયર કર્યું તે ક્લાયંટ પસંદ કરો. અધિક તે પહેલાથી આ ટોકન હોય."
-        },
-        "bridgeSection": {
-          "title": "અથવા સ્થાનીય પુલ વાપરો",
-          "hint": "ક્લાયંટ માટે જે ફક્ત stdio બોલે, CLI તેને પુલ કરે છે અને તમારો ટોકન પાસ કરે છે."
-        },
-        "doneButton": "સંપન્ન",
-        "errors": {
-          "createFailed": "ટોકન બનાવવું નિષ્ફળ",
-          "copyFailed": "કોપી નિષ્ફળ, ટોકન હાથથી પસંદ અને કોપી કરો."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1433,8 +1334,11 @@
         "ttftTimeout": "TTFT ટાઈમઆઉટ (ms)",
         "ttftTimeoutHint": "જો મોડલ આ સમયમાં પ્રથમ પ્રતિક્રિયા બાઈટ મોકલતું નથી, Routerly તેને રોક અને આગલા ઉમેદવાર પ્રયાસ કરે છે. કુલ પ્રતિક્રિયા સમયગાળો સીમિત નથી. તે 0 સુધી રાહ માટે સમૃદ્ધ કરો જ્યાં સુધી પ્રદાતા લે છે.",
         "traceContent": "ટ્રેસ સામગ્રી",
-        "traceContentHint": "ટ્રેસ્ સેધમાં મેટાડેટા (મોડલ્સ, સ્કોર્સ, ટોકન્સ, ખર્ચ, વિલંબ) મહત્ત્વપૂર્ણ છે. આ તમે પણ મોકલેલ પ્રોમ્પ્ટ્સ અને પ્રાપ્ત જવાબો રેકોર્ડ કરવા માટે સક્ષમ કરો. તે ઉપયોગ રેકોર્ડ સાથે સંગ્રહિત અને કોઈ પણ વાંચી શકે છે અહેવાલો રીપોર્ટ.",
+        "traceContentHint": "ટ્રેસ્ સેધમાં મેટાડેટા (મોડલ્સ, સ્કોર્સ, ટોકન્સ, ખર્ચ, વિલંબ) મહત્ત્વપૂર્ણ છે. આ તમે પણ મોકલેલ પ્રોમ્પ્ટ્સ અને પ્રાપ્ત જવાબો રેકોર્ડ કરવા માટે સક્ષમ કરો. તે ઉપયોગ રેકોર્ડ સાથે સંગ્રહિત થાય છે અને ફક્ત trace:read પરવાનગી ધરાવતા વપરાશકર્તાઓ જ જોઈ શકે છે.",
         "capturePromptsAndAnswers": "પ્રોમ્પ્ટ્સ અને જવાબો કેપ્ચર કરો",
+        "moderationFallback": "મોડરેશન પર વૈકલ્પિક મૉડલ",
+        "moderationFallbackHint": "જ્યારે કોઈ પ્રદાતા સામગ્રી નીતિના કારણે વિનંતી નકારે છે (ભૂલ સાથે અથવા જવાબમાં નકાર ચિહ્ન સાથે), ત્યારે આ રાઉટરનું બીજું મૉડલ અલગ પ્રદાતા પર અજમાવવામાં આવે છે (વધુમાં વધુ બે). બંધ: ક્લાયંટને મૂળ નકાર મળે છે. નકારાયેલો પ્રોમ્પ્ટ વૈકલ્પિક મૉડલને મોકલવામાં આવે છે.",
+        "moderationFallbackToggle": "મોડરેશન નકાર પર મૉડલ બદલો",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "પરિવર્તનો સાચવો",
@@ -1637,9 +1541,10 @@
         "noTargetModels": "રૂટિંગ ટેબમાં પ્રથમ લક્ષ્ય મોડલ્સ ઉમેરો.",
         "noOverride": "કોઈ ઓવરર્રાઇડ નથી",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "કોઈ મર્યાદાઓ નથી",
         "noLimitsSet": "કોઈ મર્યાદાઓ સમૃદ્ધ નથી — અભિભાવક થી વારસો. નીચે મર્યાદા ઉમેરો ઓવરર્રાઇડ માટે.",
         "metric": "મેટ્રિક",
@@ -1687,7 +1592,8 @@
         },
         "errors": {
           "saveFailed": "ટોકન સાચવવું નિષ્ફળ"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2643,7 +2549,8 @@
           "latency": "વિલંબ",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "સ્થિતિ"
+          "status": "સ્થિતિ",
+          "callConfig": "કૉલ કોન્ફિગ"
         }
       },
       "pagination": {
@@ -3183,54 +3090,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "કૉલ કોન્ફિગરેશન",
+    "hint": "દરેક રિક્વેસ્ટની અંદાજિત જટિલતા અનુસાર રાઉટર પ્રયાસ, મહત્તમ આઉટપુટ ટોકન્સ અને વર્બોસિટી નક્કી કરે. ડિફોલ્ટ રૂપે બંધ: બંધ હોય ત્યારે અપસ્ટ્રીમ કૉલ બદલાતો નથી.",
+    "fromProfileHint": "સોંપેલ રાઉટિંગ પ્રોફાઇલનું કોન્ફિગરેશન બતાવાય છે. તેને પ્રોફાઇલ પેજ પર સંપાદિત કરો.",
+    "enable": "કૉલ કોન્ફિગરેશન ચાલુ કરો",
+    "disabled": "કૉલ કોન્ફિગરેશન બંધ છે. રિક્વેસ્ટ ક્લાયન્ટે મોકલેલા પેરામીટર્સ સાથે જ આગળ મોકલાય છે.",
+    "fromProfile": "પ્રોફાઇલમાંથી",
+    "tierColumn": "જટિલતા",
+    "unset": "સેટ નથી",
+    "clientPolicy": "ક્લાયન્ટની કિંમત બદલો:",
+    "mediumFromTokens": "મધ્યમ અહીંથી (ઇનપુટ ટોકન્સ)",
+    "highFromTokens": "ઉચ્ચ અહીંથી (ઇનપુટ ટોકન્સ)",
+    "thresholdsHint": "મધ્યમ થ્રેશોલ્ડથી નીચેના અંદાજિત ઇનપુટ ટોકન્સ ઓછી જટિલતા ગણાય છે; ઉચ્ચ થ્રેશોલ્ડથી તે ઉચ્ચ ગણાય છે. ડિફોલ્ટ (2000 અને 16000) માટે ખાલી રાખો.",
+    "hardCapWarning": "મહત્તમ આઉટપુટ ટોકન્સ કડક મર્યાદા છે: મર્યાદાથી લાંબા જવાબો કાપી નખાય છે (finish_reason length / stop_reason max_tokens). Anthropic પર તે થિંકિંગને પણ મર્યાદિત કરે છે.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "ઓછી",
+      "medium": "મધ્યમ",
+      "high": "ઉચ્ચ"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "પ્રયાસ",
+      "maxOutputTokens": "મહત્તમ આઉટપુટ ટોકન્સ",
+      "verbosity": "વર્બોસિટી"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "ક્લાયન્ટની કિંમત રાખી",
+      "unsupported": "મોડેલ દ્વારા સપોર્ટેડ નથી",
+      "invalid": "અમાન્ય કિંમત"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "કૉલ કોન્ફિગરેશન",
+      "tier": "સ્તર",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "રાઉટર",
+        "profile": "પ્રોફાઇલ"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "ઇનપુટ ટોકન્સ (અંદાજ)",
+      "tools": "ટૂલ્સ",
+      "messages": "સંદેશાઓ",
+      "thresholds": "થ્રેશોલ્ડ",
+      "desired": "કોન્ફિગર કરેલ",
+      "skipped": "છોડી દીધું",
+      "none": "કોઈ સેટિંગ નથી",
+      "yes": "હા",
+      "no": "ના"
+    },
+    "editProfile": "પ્રોફાઇલ સંપાદિત કરો",
+    "clientPolicyHint": "બંધ: ક્લાયન્ટ પહેલેથી મોકલે છે તે કિંમત રહેશે. ચાલુ: રાઉટરની કિંમત તેને બદલશે.",
+    "error": {
+      "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન્સ {{min}} અને {{max}} વચ્ચેની પૂર્ણાંક સંખ્યા હોવી જોઈએ.",
+      "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ."
     }
   }
 }

@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Xóa",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -475,8 +476,6 @@
     "tabs": {
       "profile": "Hồ sơ",
       "notifications": "Thông báo",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Tùy chỉnh"
     },
     "notifications": {
@@ -590,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Không thể tải bề mặt MCP",
-        "revokeFailed": "Không thể thu hồi token"
-      },
-      "revokeConfirm": "Thu hồi token MCP \"{{name}}\"? Các khách hàng sử dụng nó sẽ ngừng hoạt động ngay lập tức.",
-      "tokens": {
-        "heading": "Token MCP",
-        "newToken": "Token mới",
-        "description": "Mỗi token hoạt động như bạn: nó tiếp xúc chính xác với các công cụ mà vai trò của bạn cho phép. Giá trị đầy đủ được hiển thị một lần, trên trang tạo nó.",
-        "empty": "Chưa có token MCP nào. Tạo một token để kết nối khách hàng MCP.",
-        "created": "Được tạo",
-        "lastUsed": "Sử dụng lần cuối",
-        "expires": "Hết hạn",
-        "never": "Không bao giờ",
-        "revokeTitle": "Thu hồi token"
-      },
       "tools": {
         "heading": "Công cụ mà token của bạn tiếp xúc",
         "empty": "Vai trò của bạn không cấp công cụ MCP nào. Hỏi quản trị viên về các quyền bạn cần.",
@@ -627,88 +610,6 @@
         "stdioInstructionsPre": "Qua stdio, CLI cầu nối nó và chuyển token của bạn. Chạy dịch vụ trực tiếp thay thế? Đặt",
         "stdioInstructionsAnd": "và",
         "stdioInstructionsPost": "tự mình."
-      },
-      "newToken": {
-        "backToMcp": "Quay lại MCP",
-        "title": "Token MCP mới",
-        "subtitle": "Token hoạt động như bạn: nó tiếp xúc chính xác với các công cụ mà vai trò của bạn cho phép.",
-        "nameLabel": "Tên",
-        "namePlaceholder": "laptop",
-        "nameHint": "Nơi token này được sử dụng, ví dụ như \"laptop\" hoặc \"claude-desktop\".",
-        "expiryLabel": "Hết hạn vào",
-        "expiryHint": "Tùy chọn. Để nó trống và token không bao giờ hết hạn, cho đến khi bạn thu hồi nó.",
-        "createButton": "Tạo token",
-        "creatingButton": "Đang tạo…",
-        "cancelButton": "Hủy",
-        "tokenSection": {
-          "title": "Token của bạn",
-          "hint": "Sao chép nó ngay bây giờ. Nó không được hiển thị lại, và token bị mất chỉ có thể bị thay thế.",
-          "copyButton": "Sao chép",
-          "copiedButton": "Đã sao chép!",
-          "copyTitle": "Sao chép token",
-          "copiedTitle": "Đã sao chép!"
-        },
-        "connectSection": {
-          "title": "Kết nối khách hàng",
-          "hint": "Chọn khách hàng bạn đang kết nối. Đoạn mã đã mang theo token này."
-        },
-        "bridgeSection": {
-          "title": "Hoặc sử dụng cầu nối cục bộ",
-          "hint": "Đối với khách hàng chỉ nói stdio, CLI cầu nối nó và chuyển token của bạn."
-        },
-        "doneButton": "Hoàn tất",
-        "errors": {
-          "createFailed": "Không thể tạo token",
-          "copyFailed": "Sao chép không thành công, chọn và sao chép token thủ công."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1433,8 +1334,11 @@
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Không giới hạn tổng thời lượng phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
         "traceContent": "Vết nội dung",
-        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và hiển thị cho bất kỳ ai có thể đọc báo cáo.",
+        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và chỉ hiển thị cho người dùng có quyền trace:read.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",
+        "moderationFallback": "Dự phòng khi bị kiểm duyệt",
+        "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
+        "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Lưu các thay đổi",
@@ -1637,9 +1541,10 @@
         "noTargetModels": "Thêm mô hình mục tiêu trong tab Định tuyến trước tiên.",
         "noOverride": "không ghi đè",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Không có giới hạn",
         "noLimitsSet": "Không có giới hạn được đặt - kế thừa từ cha mẹ. Thêm giới hạn bên dưới để ghi đè.",
         "metric": "Số liệu",
@@ -1687,7 +1592,8 @@
         },
         "errors": {
           "saveFailed": "Lỗi khi lưu token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2643,7 +2549,8 @@
           "latency": "Độ trễ",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Trạng thái"
+          "status": "Trạng thái",
+          "callConfig": "Cấu hình lệnh gọi"
         }
       },
       "pagination": {
@@ -3183,54 +3090,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Cấu hình lệnh gọi",
+    "hint": "Để bộ định tuyến đặt mức nỗ lực, số token đầu ra tối đa và độ chi tiết cho từng yêu cầu dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, lệnh gọi upstream không bị thay đổi.",
+    "fromProfileHint": "Đang hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa trên trang hồ sơ.",
+    "enable": "Bật cấu hình lệnh gọi",
+    "disabled": "Cấu hình lệnh gọi đang tắt. Yêu cầu được chuyển tiếp với các tham số do client gửi.",
+    "fromProfile": "Từ hồ sơ",
+    "tierColumn": "Độ phức tạp",
+    "unset": "Chưa đặt",
+    "clientPolicy": "Thay giá trị của client cho",
+    "mediumFromTokens": "Trung bình từ (token đầu vào)",
+    "highFromTokens": "Cao từ (token đầu vào)",
+    "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình có độ phức tạp thấp; từ ngưỡng cao trở lên là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nỗ lực",
+      "maxOutputTokens": "Token đầu ra tối đa",
+      "verbosity": "Độ chi tiết"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "giữ giá trị của client",
+      "unsupported": "mô hình không hỗ trợ",
+      "invalid": "giá trị không hợp lệ"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "CẤU HÌNH LỆNH GỌI",
+      "tier": "mức",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "bộ định tuyến",
+        "profile": "hồ sơ"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token đầu vào (ước tính)",
+      "tools": "Công cụ",
+      "messages": "Tin nhắn",
+      "thresholds": "Ngưỡng",
+      "desired": "Đã cấu hình",
+      "skipped": "bỏ qua",
+      "none": "không có cài đặt",
+      "yes": "có",
+      "no": "không"
+    },
+    "editProfile": "Sửa hồ sơ",
+    "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
+    "error": {
+      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao."
     }
   }
 }

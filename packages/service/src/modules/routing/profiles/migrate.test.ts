@@ -10,8 +10,6 @@ vi.mock('../../config/loader.js', () => ({
   }),
 }))
 
-vi.mock('../../config/backup.js', () => ({ backupConfigFile: vi.fn(async () => '/tmp/routers.json.bak') }))
-
 const router = (overrides: Partial<RouterConfig> = {}): RouterConfig =>
   ({ id: 'p1', name: 'Test', tokens: [], members: [], models: [], ...overrides }) as RouterConfig
 
@@ -95,9 +93,8 @@ describe('migrateProfiles', () => {
     expect(writeConfig).not.toHaveBeenCalled()
   })
 
-  it('rewrites the pre-release "None" presets to null, with a backup, keeping custom config', async () => {
+  it('rewrites the pre-release "None" presets to null, keeping custom config', async () => {
     const { migrateProfiles } = await import('./migrate.js')
-    const { backupConfigFile } = await import('../../config/backup.js')
     const optimizers = { steps: [{ id: 'rtk' as const, enabled: true }] }
     store.routers = [
       router({ id: 'a', optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none', optimizers }),
@@ -106,23 +103,12 @@ describe('migrateProfiles', () => {
     ]
 
     expect(await migrateProfiles()).toBe(2)
-    expect(backupConfigFile).toHaveBeenCalledWith('routers', 'pre-profile-none')
     expect(store.routers[0]).toMatchObject({ optimizerProfileId: null, securityProfileId: null, optimizers })
     expect(store.routers[1]).toMatchObject({ optimizerProfileId: 'optimizer-safe' })
     expect(store.routers[2]).not.toHaveProperty('optimizerProfileId')
 
-    // idempotent: second run changes and backs up nothing
-    vi.mocked(backupConfigFile).mockClear()
+    // idempotent: second run changes nothing
     expect(await migrateProfiles()).toBe(0)
-    expect(backupConfigFile).not.toHaveBeenCalled()
-  })
-
-  it('makes no backup when nothing needs migrating', async () => {
-    const { migrateProfiles } = await import('./migrate.js')
-    const { backupConfigFile } = await import('../../config/backup.js')
-    store.routers = [router({ optimizerProfileId: null })]
-    await migrateProfiles()
-    expect(backupConfigFile).not.toHaveBeenCalled()
   })
 
   it('writes nothing when there is nothing to migrate', async () => {
@@ -219,5 +205,27 @@ describe('migrateProfiles', () => {
       expect(writeConfig).not.toHaveBeenCalled()
       expect(store.profiles).toEqual(after)
     })
+  })
+})
+
+describe('migrateProfiles backup', () => {
+  it('keeps the first pre-migration copy of profiles and never overwrites it', async () => {
+    const { mkdtemp, writeFile, readFile } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { CONFIG_PATHS } = await import('../../../lib/paths.js')
+    const dir = await mkdtemp(join(tmpdir(), 'mig-'))
+    const file = join(dir, 'profiles.json')
+    const orig = CONFIG_PATHS.profiles
+    ;(CONFIG_PATHS as { profiles: string }).profiles = file
+    await writeFile(file, '{"original":true}')
+    const { migrateProfiles } = await import('./migrate.js')
+    store.profiles = [{ id: 'x', kind: 'routing', selector: 'cheapest', policies: [] }]
+    await migrateProfiles()
+    await writeFile(file, '{"second":true}')
+    store.profiles = [{ id: 'x', kind: 'routing', selector: 'round-robin', policies: [] }]
+    await migrateProfiles()
+    expect(await readFile(`${file}.pre-migrate.bak`, 'utf-8')).toBe('{"original":true}')
+    ;(CONFIG_PATHS as { profiles: string }).profiles = orig
   })
 })

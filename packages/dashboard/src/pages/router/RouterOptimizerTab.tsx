@@ -255,9 +255,8 @@ export function RouterOptimizerTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.optimizer.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
               clearable
-              onClear={draft.selectNone}
               placeholder={t('routers.optimizer.profileSelect.none')}
               disabled={!canManage}
               options={profileOptions}

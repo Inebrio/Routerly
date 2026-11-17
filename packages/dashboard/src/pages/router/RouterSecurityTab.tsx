@@ -140,8 +140,7 @@ export function RouterSecurityTab() {
   function onSelectMode(next: 'profile' | 'custom') {
     if ((next === 'profile') === profileAssigned) return;
     if (next === 'custom') { draft.selectCustom(); return; }
-    // Start from a built-in when there is one. Security ships none, so profile mode
-    // begins with no profile: the user picks one, nothing is chosen for them.
+    // Security has no built-in profile, so profile mode usually begins with no profile.
     if (defaultProfileId) draft.selectProfile(defaultProfileId);
     else draft.selectNone();
   }
@@ -194,9 +193,8 @@ export function RouterSecurityTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.security.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
               clearable
-              onClear={draft.selectNone}
               placeholder={t('routers.security.profileSelect.none')}
               options={profileOptions}
             />

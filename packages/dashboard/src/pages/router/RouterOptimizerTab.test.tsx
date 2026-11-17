@@ -29,7 +29,6 @@ vi.mock('../../components/SearchableSelect', () => ({
     ariaLabel,
     disabled,
     clearable,
-    onClear,
   }: {
     options: { value: string; label: string }[];
     value: string;
@@ -37,15 +36,14 @@ vi.mock('../../components/SearchableSelect', () => ({
     ariaLabel?: string;
     disabled?: boolean;
     clearable?: boolean;
-    onClear?: () => void;
   }) => (
     <>
       <select aria-label={ariaLabel ?? 'select'} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
         <option value="">—</option>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      {clearable && onClear && value !== '' && !disabled && (
-        <button type="button" aria-label={`clear ${ariaLabel}`} onClick={onClear} />
+      {clearable && value !== '' && !disabled && (
+        <button type="button" aria-label={`clear ${ariaLabel}`} onClick={() => onChange("")} />
       )}
     </>
   ),

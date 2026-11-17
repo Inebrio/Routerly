@@ -54,8 +54,7 @@ export type {
   SemanticIntentConfig,
   IntentClassification,
   UserConfig,
-  McpToken,
-  ApiToken,
+  AccessToken,
   RoleConfig,
   ModuleRecord,
   Permission,
@@ -147,6 +146,7 @@ export type {
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 
+export * from './types/access-tokens.js';
 export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
 
 export type {
@@ -213,10 +213,11 @@ export type { CatalogSyncSummary } from './types/config.js';
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
+  validateCallConfig, effectiveCallThresholds, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
   CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSettingSkip, AppliedCallConfig,
+  CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode,
 } from './types/config.js';
 export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
@@ -277,3 +278,5 @@ import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
 export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
+
+export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';

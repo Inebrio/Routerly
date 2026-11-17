@@ -461,6 +461,7 @@
         }
       }
     },
+    "clear": "Ryd",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -475,8 +476,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifikationer",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Præferencer"
     },
     "notifications": {
@@ -590,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Kunne ikke indlæse MCP-overfladen",
-        "revokeFailed": "Kunne ikke tilbagekalde tokenet"
-      },
-      "revokeConfirm": "Tilbagekald MCP-token \"{{name}}\"? Klienter, der bruger det, stopper med at fungere med det samme.",
-      "tokens": {
-        "heading": "MCP-tokens",
-        "newToken": "Nyt token",
-        "description": "Hvert token fungerer som dig: det eksponerer præcis de værktøjer, din rolle tillader. Den fulde værdi vises kun én gang, på den side, der opretter det.",
-        "empty": "Ingen MCP-tokens endnu. Opret et for at tilslutte en MCP-klient.",
-        "created": "Oprettet",
-        "lastUsed": "Sidst brugt",
-        "expires": "Udløber",
-        "never": "Aldrig",
-        "revokeTitle": "Tilbagekald token"
-      },
       "tools": {
         "heading": "Værktøjer dine tokens eksponerer",
         "empty": "Din rolle giver ikke adgang til noget MCP-værktøj. Bed en administrator om de tilladelser, du har brug for.",
@@ -627,88 +610,6 @@
         "stdioInstructionsPre": "Over stdio bygger CLI'en bro og videresender dit token. Kører du selv servicen direkte? Angiv",
         "stdioInstructionsAnd": "og",
         "stdioInstructionsPost": "selv."
-      },
-      "newToken": {
-        "backToMcp": "Tilbage til MCP",
-        "title": "Nyt MCP-token",
-        "subtitle": "Tokenet fungerer som dig: det eksponerer præcis de værktøjer, din rolle tillader.",
-        "nameLabel": "Navn",
-        "namePlaceholder": "bærbar",
-        "nameHint": "Hvor dette token bruges, for eksempel \"bærbar\" eller \"claude-desktop\".",
-        "expiryLabel": "Udløber den",
-        "expiryHint": "Valgfrit. Lad det stå tomt, og tokenet udløber aldrig, før du tilbagekalder det.",
-        "createButton": "Opret token",
-        "creatingButton": "Opretter…",
-        "cancelButton": "Annuller",
-        "tokenSection": {
-          "title": "Dit token",
-          "hint": "Kopiér det nu. Det vises ikke igen, og et tabt token kan kun erstattes.",
-          "copyButton": "Kopiér",
-          "copiedButton": "Kopieret!",
-          "copyTitle": "Kopiér token",
-          "copiedTitle": "Kopieret!"
-        },
-        "connectSection": {
-          "title": "Tilslut en klient",
-          "hint": "Vælg den klient, du sætter op. Udsnittet indeholder allerede dette token."
-        },
-        "bridgeSection": {
-          "title": "Eller brug den lokale bro",
-          "hint": "For en klient, der kun taler stdio, bygger CLI'en bro og videresender dit token."
-        },
-        "doneButton": "Færdig",
-        "errors": {
-          "createFailed": "Kunne ikke oprette tokenet",
-          "copyFailed": "Kopiering mislykkedes, marker og kopiér tokenet manuelt."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1433,8 +1334,11 @@
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Begrænser ikke den samlede svartid. Sæt den til 0 for at vente så længe, udbyderen tager.",
         "traceContent": "Trace-indhold",
-        "traceContentHint": "Traces registrerer altid metadata (modeller, scorer, tokens, omkostning, svartid). Slå dette til for også at registrere de sendte prompts og de modtagne svar. De gemmes med forbrugsposten og er synlige for alle, der kan læse rapporter.",
+        "traceContentHint": "Traces registrerer altid metadata (modeller, scorer, tokens, omkostning, svartid). Slå dette til for også at registrere de sendte prompts og de modtagne svar. De gemmes med forbrugsposten og er kun synlige for brugere med tilladelsen trace:read.",
         "capturePromptsAndAnswers": "Registrer prompts og svar",
+        "moderationFallback": "Fallback ved moderation",
+        "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
+        "moderationFallbackToggle": "Skift model ved moderationsafvisning",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Gem ændringer",
@@ -1637,9 +1541,10 @@
         "noTargetModels": "Tilføj målmodeller på fanen Routing først.",
         "noOverride": "ingen overstyring",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Ingen grænser",
         "noLimitsSet": "Ingen grænser angivet — nedarver fra parent. Tilføj en grænse nedenfor for at overstyre.",
         "metric": "Måleenhed",
@@ -1687,7 +1592,8 @@
         },
         "errors": {
           "saveFailed": "Fejl ved lagring af token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2643,7 +2549,8 @@
           "latency": "Svartid",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Kaldskonfig."
         }
       },
       "pagination": {
@@ -3183,54 +3090,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Kaldskonfiguration",
+    "hint": "Lad routeren indstille indsats, maks. outputtokens og udførlighed for hver anmodning ud fra den estimerede kompleksitet. Slået fra som standard: når den er slået fra, ændres kaldet til upstream ikke.",
+    "fromProfileHint": "Viser konfigurationen for den tildelte routingprofil. Rediger den på profilsiden.",
+    "enable": "Aktivér kaldskonfiguration",
+    "disabled": "Kaldskonfiguration er slået fra. Anmodninger videresendes med de parametre, klienten har sendt.",
+    "fromProfile": "Fra profil",
+    "tierColumn": "Kompleksitet",
+    "unset": "Ikke angivet",
+    "clientPolicy": "Erstat klientens værdi for",
+    "mediumFromTokens": "Mellem fra (inputtokens)",
+    "highFromTokens": "Høj fra (inputtokens)",
+    "thresholdsHint": "Estimerede inputtokens under mellemgrænsen har lav kompleksitet; fra højgrænsen har de høj kompleksitet. Lad feltet stå tomt for standardværdierne (2000 og 16000).",
+    "hardCapWarning": "Maks. outputtokens er en hård grænse: svar, der er længere end grænsen, afkortes (finish_reason length / stop_reason max_tokens). Hos Anthropic begrænser den også thinking.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Lav",
+      "medium": "Mellem",
+      "high": "Høj"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Indsats",
+      "maxOutputTokens": "Maks. outputtokens",
+      "verbosity": "Udførlighed"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "klientens værdi beholdt",
+      "unsupported": "understøttes ikke af modellen",
+      "invalid": "ugyldig værdi"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KALDSKONFIGURATION",
+      "tier": "niveau",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Inputtokens (est.)",
+      "tools": "Værktøjer",
+      "messages": "Beskeder",
+      "thresholds": "Grænser",
+      "desired": "Konfigureret",
+      "skipped": "sprunget over",
+      "none": "ingen indstillinger",
+      "yes": "ja",
+      "no": "nej"
+    },
+    "editProfile": "Rediger profil",
+    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, beholdes. Til: routerens værdi erstatter den.",
+    "error": {
+      "invalid_max_output_tokens": "Maks. outputtokens skal være et heltal mellem {{min}} og {{max}}.",
+      "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen."
     }
   }
 }
