@@ -373,7 +373,7 @@ describe('llmPolicy', () => {
   it('includes limit snapshots in system prompt when model has limits', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValueOnce([
-      { metric: 'cost', window: 'daily', value: 100, current: 20, remaining: 80 },
+      { metric: 'cost', window: 'daily', value: 100, current: 20, remaining: 80, source: 'estimated' as const },
     ])
     mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([

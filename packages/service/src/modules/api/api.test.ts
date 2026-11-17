@@ -15641,6 +15641,47 @@ describe('POST /api/models/:id/conformance', () => {
   })
 })
 
+describe('model session/period limits (ROUT-683)', () => {
+  const inst = {
+    id: 'inst-lim-1', connectionId: 'conn-lim', upstreamModelId: 'm', contextWindow: 1000,
+    cost: { inputPerMillion: 1, outputPerMillion: 2 },
+    limits: [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10 }],
+  }
+  const cfg = async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [inst]
+    : t === 'connections' ? [{ id: 'conn-lim', providerId: 'custom', endpoint: 'http://x/v1', credentials: {} }] : [])
+
+  it('GET /api/models/:id/limits returns remaining quota with source', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(cfg)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models/inst-lim-1/limits', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual([expect.objectContaining({ metric: 'calls', window: 'session 5h', value: 10, source: 'estimated' })])
+  })
+
+  it.each([
+    [{ metric: 'calls', windowType: 'session', value: 10 }, /sessionHours is required/],
+    [{ metric: 'calls', windowType: 'days', periodDays: 7, value: 10 }, /anchorDate is required/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 0 }, /greater than 0/],
+    [{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 0, value: 300 }, /unitsPerCall must be greater than 0/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'Bad Key!' }, /providerWindow must be/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, scope: 'everywhere' }, /limits\[0\]\[scope\]/],
+  ])('POST /api/models rejects invalid limit %j with a clear message', async (limit, msg) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'x', provider: 'custom', endpoint: 'http://x/v1', cost: { inputPerMillion: 1, outputPerMillion: 1 }, limits: [limit] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toMatch(msg)
+  })
+})
+
 describe('POST /api/security/preview (ROUT-697)', () => {
   const customRule = { type: 'regex', target: 'input', block: true, config: { pattern: 'CUSTOM-WORD' } }
   const profileRule = { type: 'regex', target: 'input', block: true, config: { pattern: 'PROFILE-WORD' } }

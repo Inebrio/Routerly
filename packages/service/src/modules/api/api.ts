@@ -47,7 +47,8 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, limitSchema } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
+import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -61,6 +62,7 @@ import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listPro
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
+import { getModelLimitStatus } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
@@ -1004,6 +1006,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
     }
 
+    const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
+    if (limitsError) return reply.status(400).send({ error: limitsError });
+
     // Resolve limits: prefer new limits array, fall back to legacy budget fields
     const resolvedLimits: Limit[] | undefined = req.body.limits?.length
       ? req.body.limits
@@ -1146,6 +1151,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (newId !== req.params.id && instances.find(i => i.id === newId)) {
       return reply.status(409).send({ error: `Model "${newId}" already exists` });
     }
+
+    const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
+    if (limitsError) return reply.status(400).send({ error: limitsError });
 
     // Resolve limits: prefer new limits array, fall back to legacy budget fields
     // Partial body (PUT merges): omitted limits and budgets keep the stored limits.
@@ -1382,6 +1390,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       req.log.warn({ modelId: req.params.id, err: err instanceof Error ? err.message : String(err) }, 'model test failed');
       return reply.send({ ok: false, latencyMs: Date.now() - t0, error: err instanceof Error ? err.message : String(err) });
     }
+  });
+
+  // Remaining quota and reset time of each limit of the model (ROUT-683). Counters only, no request content.
+  fastify.get<{ Params: { id: string } }>('/api/models/:id/limits', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const model = await loadEffectiveModel(req.params.id);
+    if (!model) return reply.status(404).send({ error: 'Not found' });
+    return reply.send(await getModelLimitStatus(model));
   });
 
   // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).

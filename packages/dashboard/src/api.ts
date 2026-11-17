@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PassthroughException, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 
 const BASE = '/api';
@@ -191,14 +191,26 @@ export const setupFirstAdmin = (email: string, password: string) =>
 
 // ── Models ────────────────────────────────────────────────────────────────
 // ── Limits ───────────────────────────────────────────────────────────────────
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 export type LimitPeriod = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month';
 export type LimitsMode = 'replace' | 'extend' | 'disable';
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed (resets at midnight/Monday/1st…), 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': hours from the first use; 'days': N-day periods counted from anchorDate */
+  sessionHours?: number;
+  periodDays?: number;
+  anchorDate?: string;
+  /** 'provider_units': units one call consumes (e.g. premium-request multiplier) */
+  unitsPerCall?: number;
+  /** 'global': counted across every router (provider quota) */
+  scope?: 'router' | 'global';
+  /** Provider-reported window to read real data from (e.g. unified-5h) */
+  providerWindow?: string;
+  /** Source of the value (limits declared by the provider catalog) */
+  reference?: string;
   period?: LimitPeriod;
   rollingAmount?: number;
   rollingUnit?: RollingUnit;
@@ -280,6 +292,9 @@ export interface CatalogEntry {
   isConfigured: boolean;
 }
 
+/** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
+export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 
 export type ProviderCatalog = Record<string, {
