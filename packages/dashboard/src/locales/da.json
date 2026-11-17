@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Vis eller skjul modeller for {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modeller",
+      "noModels": "Ingen modeller på denne forbindelse endnu.",
+      "price": "${{input}} ind / ${{output}} ud pr. 1M",
+      "addModel": "Tilføj model",
+      "discover": "Find modeller",
+      "orphans": "Modeller uden forbindelse ({{count}})"
     }
   },
   "models": {

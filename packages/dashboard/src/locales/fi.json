@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Näytä tai piilota {{label}}-mallit",
+      "modelCount": "{{count}} malli",
+      "modelCount_other": "{{count}} mallia",
+      "noModels": "Tässä yhteydessä ei ole vielä malleja.",
+      "price": "${{input}} sisään / ${{output}} ulos per 1M",
+      "addModel": "Lisää malli",
+      "discover": "Etsi malleja",
+      "orphans": "Mallit ilman yhteyttä ({{count}})"
     }
   },
   "models": {

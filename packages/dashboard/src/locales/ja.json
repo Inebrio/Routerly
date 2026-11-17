@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} のモデルを表示または非表示にする",
+      "modelCount": "{{count}} モデル",
+      "modelCount_other": "{{count}} モデル",
+      "noModels": "この接続にはまだモデルがありません。",
+      "price": "100万トークンあたり入力 ${{input}} / 出力 ${{output}}",
+      "addModel": "モデルを追加",
+      "discover": "モデルを検出",
+      "orphans": "接続のないモデル ({{count}})"
     }
   },
   "models": {

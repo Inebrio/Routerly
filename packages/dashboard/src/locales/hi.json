@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} के मॉडल दिखाएँ या छिपाएँ",
+      "modelCount": "{{count}} मॉडल",
+      "modelCount_other": "{{count}} मॉडल",
+      "noModels": "इस कनेक्शन पर अभी कोई मॉडल नहीं है।",
+      "price": "${{input}} इन / ${{output}} आउट प्रति 1M",
+      "addModel": "मॉडल जोड़ें",
+      "discover": "मॉडल खोजें",
+      "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})"
     }
   },
   "models": {

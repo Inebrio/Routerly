@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Zobraziť alebo skryť modely {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modelov",
+      "noModels": "Na tomto pripojení zatiaľ nie sú žiadne modely.",
+      "price": "${{input}} vstup / ${{output}} výstup za 1M",
+      "addModel": "Pridať model",
+      "discover": "Objaviť modely",
+      "orphans": "Modely bez pripojenia ({{count}})"
     }
   },
   "models": {

@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} இன் மாடல்களைக் காட்டு அல்லது மறை",
+      "modelCount": "{{count}} மாடல்",
+      "modelCount_other": "{{count}} மாடல்கள்",
+      "noModels": "இந்த இணைப்பில் இன்னும் மாடல்கள் இல்லை.",
+      "price": "ஒரு 1M க்கு ${{input}} உள்ளீடு / ${{output}} வெளியீடு",
+      "addModel": "மாடலைச் சேர்",
+      "discover": "மாடல்களைக் கண்டறி",
+      "orphans": "இணைப்பு இல்லாத மாடல்கள் ({{count}})"
     }
   },
   "models": {

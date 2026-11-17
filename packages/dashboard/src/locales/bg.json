@@ -1849,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Показване или скриване на моделите на {{label}}",
+      "modelCount": "{{count}} модел",
+      "modelCount_other": "{{count}} модела",
+      "noModels": "Все още няма модели за тази връзка.",
+      "price": "${{input}} вход. / ${{output}} изход. за 1M",
+      "addModel": "Добавяне на модел",
+      "discover": "Откриване на модели",
+      "orphans": "Модели без връзка ({{count}})"
     }
   },
   "models": {
