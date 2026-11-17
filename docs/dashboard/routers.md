@@ -107,7 +107,7 @@ persists it. A routing profile does not apply to an Orchestrator. Without
 
 ### Adding Models
 
-Use the **+ Add Model** button to pick from registered models. Models appear in a numbered list — their order determines the default routing priority (position 0 is highest).
+Use the **+ Add Model** button to pick from registered models. Models appear in a numbered list. The order is only a display order: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)).
 
 Drag and drop to reorder.
 

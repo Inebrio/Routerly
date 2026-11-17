@@ -21,15 +21,11 @@ For each incoming request the engine performs the following steps:
    - A **score** for each model (`0.0` – `1.0`)
    - Optionally an **excludes** set (hard filters: excluded models are dropped from the candidate set entirely)
 
-4. **Positional scoring** — A base weight is derived from the model's position in the router model list:
-   ```
-   weight = totalPolicies - policyIndex
-   ```
-   With 3 enabled policies: position 0 → weight 3, position 1 → weight 2, position 2 → weight 1. This creates a natural preference ordering even when policies produce equal scores.
+4. **Policy weights** — Each enabled policy gets a weight from its position in the router's policy list (not from the position of the model): `weight = enabledPolicies − policyIndex`. With 3 enabled policies the weights are 3, 2, 1. See [Policy Ordering and Weights](#policy-ordering-and-weights).
 
-5. **Aggregate scores** — For each model: `totalScore = sum(policy.score × policy.weight)`.
+5. **Aggregate scores** — For each model: `score = Σ(policy.score × policy.weight) / Σ(policy.weight)`, a weighted mean over the policies that tell the models apart. A policy that gives every candidate the same score (within `0.0001`) abstains: it is left out of both sums.
 
-6. **Select winner** — The model with the highest `totalScore` among non-excluded candidates is chosen. On a tie the first in the router list wins.
+6. **Select winner** — The profile's selector orders the candidates by score. `argmax` (the default) takes the highest score; candidates within `0.0001` of the top are picked at random, weighted by score. When every policy abstains (or none is enabled) all candidates are equivalent and one is picked uniformly at random: the order of the model list never decides.
 
 7. **Fallback** — If the winning model returns a provider error or timeout, the engine applies the routing profile's [fallback strategy](#fallback-strategies): by default (`next-best`) it retries with the next-highest scoring candidate. This continues until a model succeeds or the candidate set is exhausted (→ `503`).
 
@@ -375,12 +371,26 @@ The strategies are declared in `packages/service/src/modules/routing/fallback/in
 
 ## Policy Ordering and Weights
 
-Policies are applied in the order configured in the router. Their positional weight (`total − index`) means policies near the top of the list have more influence on the final score. Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
+This is the single place that defines the weights; other pages link here.
 
-**Example** — 3 policies enabled (health, cheapest, performance):
+Policies run in the order configured in the router. The weight of a policy is `enabledPolicies − index`, so policies near the top of the list have more influence on the final score. The order of the **models** in the router has no weight: it never raises or lowers a score. Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
 
-| Policy | Position | Weight | Score for model A | Weighted score |
-|--------|----------|--------|-------------------|----------------|
+The score of a model is the weighted mean `Σ(point × weight) / Σ(weight)` of the policies that discriminate. A policy that scores every candidate the same abstains and its weight leaves the denominator.
+
+**Example** — policies health (weight 3), cheapest (weight 2), performance (weight 1), models A and B:
+
+| Policy | Weight | Point A | Point B | Note |
+|--------|--------|---------|---------|------|
+| health | 3 | 1.0 | 1.0 | abstains (same score) |
+| cheapest | 2 | 0.6 | 1.0 | |
+| performance | 1 | 0.8 | 0.4 | |
+
+- A = (0.6 × 2 + 0.8 × 1) / (2 + 1) = 2.0 / 3 = **0.6667**
+- B = (1.0 × 2 + 0.4 × 1) / (2 + 1) = 2.4 / 3 = **0.8000**
+
+B ranks first. If `cheapest` and `performance` also abstained, A and B would be equivalent and the selector would pick one at random.
+
+--------|----------|--------|-------------------|----------------|
 | health | 0 | 3 | 0.9 | 2.70 |
 | cheapest | 1 | 2 | 0.6 | 1.20 |
 | performance | 2 | 1 | 0.8 | 0.80 |

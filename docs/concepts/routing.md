@@ -28,15 +28,9 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest combined score is selected.
 4. If no model passes all filters, Routerly returns a `503` error with a descriptive message.
 
-### Positional Scoring
+### Policy weights and scoring
 
-Each model's position in the routing list contributes a base score:
-
-```
-weight = total_models - index
-```
-
-So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order even when no other scoring policies are active.
+The weight comes from the position of the **policy** in the policy list, not from the position of the model: `weight = enabledPolicies − policyIndex` (3 policies → 3, 2, 1). A model's score is the weighted mean of the policy scores; a policy that gives every model the same score abstains. If all policies abstain, the models are equivalent and one is picked at random. The order of the models in the list never changes a score. Rules and a worked example: [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights).
 
 ### Ranking algorithm
 
@@ -76,13 +70,13 @@ Filters out models that have had a high error rate in the recent window, or that
 
 ### `performance`
 
-Scores models by their recent p95 latency. Faster models receive higher scores.
+Scores models by their recent average latency, with an exponential decay that favours newer calls. The fastest model gets `1.0`, the others get `fastest / their latency`. With fewer than two models that have data, all get `1.0`.
 
 **Use when:** response time matters more than cost.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Detects the features the request uses (`vision`, `tools`, `json`, `streaming`, `audio`; `thinking` is not checked) and drops models that explicitly declare they do not support one of them. A model that does not declare the capability stays a candidate.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 
@@ -391,7 +385,7 @@ To keep routing inside one provider, attach only that provider's models: see [Ro
 1. Open the Router → **Routing** tab
 2. Drag a policy from the left panel into the active list
 3. Configure the policy's parameters in the settings panel on the right
-4. Drag to reorder — policies at the top have higher priority
+4. Drag to reorder — policies at the top get a higher weight
 5. Add target models below the policies
 
 ### CLI
@@ -420,7 +414,7 @@ Policies (in order):
   1. health     — remove unhealthy models
   2. cheapest   — prefer lowest cost
 
-Models (in priority order):
+Models:
   1. gpt-5-nano
   2. gpt-5-mini
   3. gpt-5
@@ -443,4 +437,4 @@ Models:
   2. gpt-5-nano       (no vision)
 ```
 
-Text-only requests → both are candidates → positional scoring picks `gpt-4.1`. Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
+Text-only requests → both are candidates → both score the same, `capability` abstains and Routerly picks one at random. Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
