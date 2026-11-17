@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
+import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
 
@@ -545,9 +546,9 @@ export function defaultCallSettingSupport(setting: CallSettingId, model: Support
   switch (setting) {
     case 'effort':
       if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name)
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && isReasoningModel(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
     case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && supportsVerbosity(name)
     case 'maxOutputTokens':
       return MAX_TOKENS_PROVIDERS.has(model.provider)
     default:
