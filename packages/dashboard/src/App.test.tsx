@@ -21,7 +21,6 @@ vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div
 vi.mock('./pages/router/RouterRoutingTab', () => ({ RouterRoutingTab: () => <div>RouterRoutingTab</div> }));
 vi.mock('./pages/router/RouterTokenTab', () => ({ RouterTokenTab: () => <div>RouterTokenTab</div> }));
 vi.mock('./pages/router/RouterUsersTab', () => ({ RouterUsersTab: () => <div>RouterUsersTab</div> }));
-vi.mock('./pages/router/RouterLogsTab', () => ({ RouterLogsTab: () => <div>RouterLogsTab</div> }));
 vi.mock('./pages/router/RouterSecurityTab', () => ({ RouterSecurityTab: () => <div>RouterSecurityTab</div> }));
 vi.mock('./pages/router/RouterTokenCreatePage', () => ({ RouterTokenCreatePage: () => <div>RouterTokenCreatePage</div> }));
 vi.mock('./pages/router/RouterTokenEditPage', () => ({ RouterTokenEditPage: () => <div>RouterTokenEditPage</div> }));
@@ -481,7 +480,7 @@ describe('Sidebar', () => {
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
       'Overview', 'Providers', 'Models', 'Profiles', 'Routers',
-      'Experiments', 'Usage', 'Timeline', 'Playground',
+      'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
     const footer = Array.from(document.querySelectorAll('.sidebar-footer .nav-label')).map(el => el.textContent);

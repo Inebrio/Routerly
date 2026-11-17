@@ -10,7 +10,14 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 0
 fi
 case "$1" in
-  staged) exec gitleaks protect --staged --redact --no-banner --exit-code 1 ;;
-  range)  exec gitleaks git --redact --no-banner --exit-code 1 --log-opts="$2" . ;;
+  staged) exec gitleaks git --staged --redact --no-banner --exit-code 1 ;;
+  range)
+    # After a force-push the old tip is gone from the clone: scan the last commit and say so.
+    base="${2%%..*}"
+    if [ "$base" != "$2" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+      echo "secret-scan: base commit not found (force-push?), scanning only the last commit" >&2
+      exec gitleaks git --redact --no-banner --exit-code 1 --log-opts="-1 HEAD" .
+    fi
+    exec gitleaks git --redact --no-banner --exit-code 1 --log-opts="$2" . ;;
   *) echo "usage: secret-scan.sh staged | range <git-range>" >&2; exit 2 ;;
 esac

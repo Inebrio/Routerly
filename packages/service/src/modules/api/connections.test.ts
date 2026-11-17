@@ -442,6 +442,61 @@ describe('GET /api/connections', () => {
   })
 })
 
+describe('GET /api/connections/:id/models', () => {
+  const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://up.test/v1/', credentials: { apiKey: 'sk-secret' }, enabled: true }
+  function setup(perm = 'connections:read', connections: any[] = [conn]) {
+    const headers = auth(perm)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm] }]
+      if (type === 'connections') return connections
+      if (type === 'instances') return [{ id: 'omniroute/auto', connectionId: 'c1', upstreamModelId: 'auto' }, { id: 'x/y', connectionId: 'other', upstreamModelId: 'auto/best-coding' }]
+      return []
+    })
+    return headers
+  }
+  async function get(headers: any, id = 'c1') {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: `/api/connections/${id}/models`, headers })
+    await app.close()
+    return res
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('lists upstream models with the key as Bearer, flags registered ones, never returns the key', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto', owned_by: 'omniroute' }, { id: 'auto/best-coding' }, { nope: 1 }] }), { status: 200 }))
+    vi.stubGlobal('fetch', f)
+    const res = await get(setup())
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body)).toEqual({ source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] })
+    expect(f).toHaveBeenCalledWith('http://up.test/v1/models', expect.objectContaining({ headers: { Authorization: 'Bearer sk-secret' } }))
+    expect(res.body).not.toContain('sk-secret')
+  })
+
+  it('maps upstream failures to 502 with a stable code', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
+    let res = await get(setup())
+    expect(res.statusCode).toBe(502)
+    expect(JSON.parse(res.body).error).toBe('upstream_unauthorized')
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 200 })))
+    res = await get(setup())
+    expect(JSON.parse(res.body).error).toBe('upstream_invalid_response')
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('ECONNREFUSED') }))
+    res = await get(setup())
+    expect(res.statusCode).toBe(502)
+    expect(JSON.parse(res.body).error).toBe('upstream_unreachable')
+    expect(res.body).not.toContain('sk-secret')
+  })
+
+  it('404 for an unknown connection, 422 without endpoint, 403 without connections:read', async () => {
+    expect((await get(setup(), 'nope')).statusCode).toBe(404)
+    const res = await get(setup('connections:read', [{ ...conn, endpoint: undefined }]))
+    expect(res.statusCode).toBe(422)
+    expect(JSON.parse(res.body).error).toBe('connection_has_no_endpoint')
+    expect((await get(setup('model:read'))).statusCode).toBe(403)
+  })
+})
+
 // ─── PATCH /api/connections/:id ──────────────────────────────────────────────
 
 describe('PATCH /api/connections/:id', () => {

@@ -20,7 +20,7 @@ vi.mock('node:fs/promises', async () => {
   return { ...actual, readFile: vi.fn(actual.readFile), appendFile: vi.fn(actual.appendFile) };
 });
 
-const { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince } = await import('./usageNdjson.js');
+const { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
 
 function makeRecord(id: string, at: number = Date.now()): UsageRecord {
   return {
@@ -307,5 +307,27 @@ describe('concurrent appends', () => {
     setTimeout(() => void release(), 300);
     await Promise.all(ids.map((id) => appendUsageRecordsNdjson([makeRecord(id)])));
     expect((await readUsageNdjson()).map((r) => r.id).sort()).toEqual([...ids].sort());
+  });
+});
+
+describe('stripStoredTraceContent (ROUT-439)', () => {
+  const withContent = (id: string, routerId: string): UsageRecord => ({
+    ...makeRecord(id), routerId,
+    trace: [{ panel: 'request', message: 'content:received', details: { n: 1 }, content: { messages: ['secret'] } }],
+  });
+
+  it('removes only the text of the selected records and keeps the rest of the trace', async () => {
+    await appendUsageRecordsNdjson([withContent('a', 'r1'), withContent('b', 'r2'), makeRecord('c')]);
+    expect(await stripStoredTraceContent((r) => r.routerId === 'r1')).toBe(1);
+    const [a, b, c] = await readUsageNdjson();
+    expect(a!.trace![0]!.content).toBeUndefined();
+    expect(a!.trace![0]!.details).toEqual({ n: 1 });
+    expect(b!.trace![0]!.content).toEqual({ messages: ['secret'] });
+    expect(c!.id).toBe('c');
+  });
+
+  it('does not rewrite the file when there is nothing to strip', async () => {
+    await appendUsageRecordsNdjson([makeRecord('x')]);
+    expect(await stripStoredTraceContent(() => true)).toBe(0);
   });
 });

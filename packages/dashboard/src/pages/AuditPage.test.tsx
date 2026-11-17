@@ -143,7 +143,7 @@ describe('AuditPage — loaded entries', () => {
       pagination: makePagination(),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('success'));
+    await screen.findByText('success');
     // details cell is empty string — just check the row renders
     expect(screen.queryByText('model:create')).not.toBeNull();
   });
@@ -169,7 +169,7 @@ describe('AuditPage — loaded entries', () => {
       pagination: makePagination({ totalRecords: 2 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('alice@x.com'));
+    await screen.findAllByText('alice@x.com');
     const rows = document.querySelectorAll('tbody tr');
     expect(rows.length).toBe(2);
   });
@@ -180,7 +180,7 @@ describe('AuditPage — loaded entries', () => {
 describe('AuditPage — filters', () => {
   it('user filter input is editable', async () => {
     renderPage();
-    await waitFor(() => screen.queryByPlaceholderText('Email or user ID'));
+    await screen.findByPlaceholderText('Email or user ID');
     const input = screen.getByPlaceholderText('Email or user ID') as HTMLInputElement;
     await userEvent.type(input, 'alice');
     expect(input.value).toBe('alice');
@@ -188,7 +188,7 @@ describe('AuditPage — filters', () => {
 
   it('action filter input is editable', async () => {
     renderPage();
-    await waitFor(() => screen.queryByPlaceholderText('e.g. model:create'));
+    await screen.findByPlaceholderText('e.g. model:create');
     const input = screen.getByPlaceholderText('e.g. model:create') as HTMLInputElement;
     await userEvent.type(input, 'model:delete');
     expect(input.value).toBe('model:delete');
@@ -196,7 +196,7 @@ describe('AuditPage — filters', () => {
 
   it('pressing Enter in user filter triggers reload', async () => {
     renderPage();
-    await waitFor(() => screen.queryByPlaceholderText('Email or user ID'));
+    await screen.findByPlaceholderText('Email or user ID');
     const input = screen.getByPlaceholderText('Email or user ID');
     await userEvent.type(input, 'alice{Enter}');
     // each typed char triggers a filter-state change → load; Enter also calls handleSearch.
@@ -208,7 +208,7 @@ describe('AuditPage — filters', () => {
 
   it('pressing Enter in action filter triggers reload', async () => {
     renderPage();
-    await waitFor(() => screen.queryByPlaceholderText('e.g. model:create'));
+    await screen.findByPlaceholderText('e.g. model:create');
     const input = screen.getByPlaceholderText('e.g. model:create');
     await userEvent.type(input, 'model:read{Enter}');
     await waitFor(() => expect(mockGetAuditLog).toHaveBeenCalledWith(
@@ -218,21 +218,21 @@ describe('AuditPage — filters', () => {
 
   it('result filter buttons toggle active state', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Success'));
+    await screen.findByText('Success');
     await userEvent.click(screen.getByText('Success'));
     await waitFor(() => expect(screen.getByText('Success').closest('button')?.classList.contains('btn-primary')).toBe(true));
   });
 
   it('passes result filter to getAuditLog when non-all selected', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Forbidden'));
+    await screen.findByText('Forbidden');
     await userEvent.click(screen.getByText('Forbidden'));
     await waitFor(() => expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ result: 'forbidden' })));
   });
 
   it('does not pass result to getAuditLog when "All" selected', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('All'));
+    await screen.findByText('All');
     // "All" is default; check the initial call
     await waitFor(() => expect(mockGetAuditLog).toHaveBeenCalledWith(
       expect.not.objectContaining({ result: expect.anything() })
@@ -285,7 +285,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ totalPages: 1 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('success'));
+    await screen.findByText('success');
     // pagination bar IS rendered (it always renders when entries exist)
     expect(screen.queryByText('← Previous')).not.toBeNull();
   });
@@ -296,7 +296,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 2 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('← Previous'));
+    await screen.findByText('← Previous');
     const prev = screen.getByText('← Previous').closest('button') as HTMLButtonElement;
     expect(prev.disabled).toBe(true);
   });
@@ -309,7 +309,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 1 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('Next →'));
+    await screen.findByText('Next →');
     const next = screen.getByText('Next →').closest('button') as HTMLButtonElement;
     expect(next.disabled).toBe(true);
   });
@@ -320,7 +320,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 2 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('Next →'));
+    await screen.findByText('Next →');
     await userEvent.click(screen.getByText('Next →'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
@@ -334,7 +334,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 3 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('Next →'));
+    await screen.findByText('Next →');
     await userEvent.click(screen.getByText('Next →'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
@@ -362,7 +362,7 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 3 }),
     });
     renderPage();
-    await waitFor(() => screen.queryByText('Next →'));
+    await screen.findByText('Next →');
     await userEvent.click(screen.getByText('Next →'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))

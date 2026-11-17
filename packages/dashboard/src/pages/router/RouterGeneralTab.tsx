@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Route, Shuffle, Plug, ChevronDown } from 'lucide-react';
-import { updateRouter, getSettings, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
+import { updateRouter, deleteTraceContent, getSettings, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { CopyBlock } from '../../components/CopyBlock';
+import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { AUTO_MODEL, PLACEHOLDER_TOKEN } from '../connectShared';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
@@ -71,6 +72,7 @@ export function RouterGeneralTab() {
     name: '',
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
+    moderationFallback: false,
     notifyChannels: [] as string[],
   });
 
@@ -89,6 +91,7 @@ export function RouterGeneralTab() {
         name: router.name,
         timeoutMs: String(router.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS),
         traceContent: router.traceContent === true,
+        moderationFallback: router.moderationFallback === true,
         notifyChannels: router.notifications?.channels ?? [],
       });
     }
@@ -98,6 +101,7 @@ export function RouterGeneralTab() {
     form.name !== (/* v8 ignore next */ router?.name ?? '') ||
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
+    form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
     form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
 
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty);
@@ -114,14 +118,15 @@ export function RouterGeneralTab() {
         models: router.models.map(m => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
         timeoutMs: parseInt(form.timeoutMs),
         traceContent: form.traceContent,
+        moderationFallback: form.moderationFallback,
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -373,16 +378,48 @@ message = client.messages.create(
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
                   {t('routers.general.form.traceContentHint')}
                 </p>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={form.traceContent}
-                    onChange={e => setForm(f => ({ ...f, traceContent: e.target.checked }))}
-                    style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                  />
-                  {t('routers.general.form.capturePromptsAndAnswers')}
-                </label>
+                <Toggle
+                  checked={form.traceContent}
+                  disabled={!can('trace:capture')}
+                  onChange={traceContent => setForm(f => ({ ...f, traceContent }))}
+                  label={t('routers.general.form.capturePromptsAndAnswers')}
+                />
+                {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
+                {can('trace:capture') && router && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ marginTop: 8 }}
+                    onClick={async () => {
+                      if (!window.confirm(t('traceContent.deleteConfirm'))) return;
+                      try {
+                        const { removed } = await deleteTraceContent({ routerId: router.id });
+                        setErr('');
+                        window.alert(t('traceContent.deleted', { count: removed }));
+                      } catch (e) {
+                        setErr(e instanceof Error ? e.message : t('routers.general.errors.saveFailed'));
+                      }
+                    }}
+                  >
+                    {t('traceContent.deleteRouter')}
+                  </button>
+                )}
               </div>
+
+              {/* Orchestrators delegate to their candidate routers; passthrough has one upstream. */}
+              {(router.kind ?? 'router') === 'router' && (
+                <div className="form-group">
+                  <label className="form-label">{t('routers.general.form.moderationFallback')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.moderationFallbackHint')}
+                  </p>
+                  <Toggle
+                    checked={form.moderationFallback}
+                    onChange={moderationFallback => setForm(f => ({ ...f, moderationFallback }))}
+                    label={t('routers.general.form.moderationFallbackToggle')}
+                  />
+                </div>
+              )}
 
               {channels.length > 0 && (
                 <div className="form-group">

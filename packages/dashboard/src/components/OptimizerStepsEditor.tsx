@@ -168,11 +168,13 @@ function LlmLinguaPanel({ state, value, onPick, onState, editable }: {
     }
   }
 
-  if (!state.runtimeInstalled) {
+  if (!state.runtimeUsable) {
+    // Same notice for both causes; the reason picks the sentence, the raw error is secondary detail.
+    const reason = state.runtimeReason === 'load_failed' ? 'loadFailed' : 'notInstalled';
     return (
-      <div style={{ fontSize: '0.7rem', color: 'var(--warning)', marginTop: 8, lineHeight: 1.45 }}>
-        {state.runtimeError ?? 'The optional @huggingface/transformers dependency is not installed on the service host.'}{' '}
-        This step is unavailable on this host until the runtime problem is fixed and the service restarted.
+      <div className="notice-info" role="status" style={{ marginTop: 8, marginBottom: 0 }}>
+        <div>{t(`common.optimizerSteps.runtime.${reason}`)}</div>
+        {state.runtimeDetail && <code className="notice-detail" dir="ltr">{state.runtimeDetail}</code>}
       </div>
     );
   }
@@ -300,7 +302,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
         const meta = OPTIMIZER_CATALOG[row.id];
         const spec = meta?.threshold;
         const needsCheckpoint = row.id === 'llmlingua-2';
-        const toggleable = editable && (!needsCheckpoint || llmLinguaReady || row.enabled);
+        const toggleable = editable && (!needsCheckpoint || (llmLingua?.runtimeUsable && llmLinguaReady) || row.enabled);
         return (
         <div
           key={row.id}
