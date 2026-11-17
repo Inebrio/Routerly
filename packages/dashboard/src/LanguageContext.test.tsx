@@ -144,8 +144,10 @@ describe('AC10 direction', () => {
       await act(async () => { await setter(c); });
       expect(document.documentElement.dir).toBe('rtl');
     }
+    expect(document.documentElement.lang).toBe('ur');
     await act(async () => { await setter('en'); });
     expect(document.documentElement.dir).toBe('ltr');
+    expect(document.documentElement.lang).toBe('en');
     expect(auth.updateUser).toHaveBeenCalledWith({ language: 'en' });
   });
 });

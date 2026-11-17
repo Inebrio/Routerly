@@ -81,6 +81,14 @@ describe('processResponse — 204', () => {
   });
 });
 
+describe('network failure', () => {
+  it('names the host and the cause instead of "Failed to fetch"', async () => {
+    const { getModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(getModels()).rejects.toThrow(`Cannot reach the service at ${window.location.host} (Failed to fetch)`);
+  });
+});
+
 describe('processResponse — empty body', () => {
   it('returns undefined when body is empty and ok', async () => {
     const { checkSetupStatus } = await api();

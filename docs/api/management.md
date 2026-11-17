@@ -2331,7 +2331,7 @@ GET /api/settings
 PUT /api/settings
 ```
 
-`defaultLanguage` (1-10 characters) sets the instance default dashboard language; other values return `400`. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
+`defaultLanguage` sets the instance default dashboard language and must be one of the supported language codes (otherwise `400` with `fields[]`); send `null` or `""` to clear it. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
 
 ```json
 {

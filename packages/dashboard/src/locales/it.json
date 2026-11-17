@@ -1159,6 +1159,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
       "errors": {
         "loadFailed": "Impossibile caricare le impostazioni",
         "duplicateUrl": "Questo URL è già presente nell'elenco.",

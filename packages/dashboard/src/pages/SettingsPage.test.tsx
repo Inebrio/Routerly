@@ -319,12 +319,12 @@ describe('SettingsGeneralTab', () => {
     expect(input.value).toBe('http://localhost:3000');
   });
 
-  it('publicUrl falls back to http://localhost:PORT when settings.publicUrl is empty', async () => {
+  it('publicUrl stays empty (placeholder only) when settings.publicUrl is empty', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
     renderGeneral();
     await waitFor(() => screen.getByLabelText('Public URL'));
     const input = screen.getByLabelText('Public URL') as HTMLInputElement;
-    expect(input.value).toBe('http://localhost:3000');
+    expect(input.value).toBe('');
   });
 
   it('Save does not persist the pre-filled publicUrl default when none is stored (ROUT-459)', async () => {
@@ -4157,15 +4157,15 @@ describe('SettingsGeneralTab — null field fallback branches', () => {
     // host is undefined → settings?.host ?? 'localhost' → 'localhost' (L164 ?? fallback)
     expect(urlInput.placeholder).toContain('localhost');
   });
+  it('empty publicUrl stays empty and the placeholder shows the default address', async () => {
 
-  it('form.publicUrl falsy falls back to localhost:port default (L105 || fallback)', async () => {
     // publicUrl is '' (falsy) → s.publicUrl || `http://localhost:${s.port}` → uses localhost:port
     mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
     render(<MemoryRouter><SettingsGeneralTab /></MemoryRouter>);
     await waitFor(() => screen.getByLabelText('Public URL'));
     const urlInput = screen.getByLabelText('Public URL') as HTMLInputElement;
-    // form.publicUrl is set to 'http://localhost:3000' because '' is falsy
-    expect(urlInput.value).toContain('localhost');
+    // empty publicUrl stays empty: the placeholder shows the default address
+    expect(urlInput.value).toBe('');
   });
 
   it('settings null (resolve null) shows error (L135 guard)', async () => {

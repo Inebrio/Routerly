@@ -1159,6 +1159,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
       "errors": {
         "loadFailed": "Failed to load settings",
         "duplicateUrl": "This URL is already in the list.",

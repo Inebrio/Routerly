@@ -56,6 +56,17 @@ function trySilentRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
+/** fetch() that names the host and the cause instead of the browser's bare "Failed to fetch" / "fetch failed". */
+async function fetchService(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    const cause = (err as { cause?: { message?: string } }).cause?.message ?? (err instanceof Error ? err.message : String(err));
+    throw new Error(`Cannot reach the service at ${window.location.host} (${cause})`);
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   // Proactive refresh: if token expires within 5 minutes, refresh before the call
   const FIVE_MIN = 5 * 60 * 1000;
@@ -66,7 +77,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetchService(`${BASE}${path}`, {
     ...init,
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),

@@ -130,7 +130,7 @@ export function SettingsGeneralTab() {
     try {
       const s = await getSettings();
       setSettings(s);
-      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl || `http://localhost:${s.port}`, usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
+      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl ?? '', usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
       // Version and uptime live on /api/system/info; a failure there must not hide the settings form.
       getSystemInfo().then(setInfo).catch(() => setInfo(null));
     } catch (e) {
@@ -154,9 +154,7 @@ export function SettingsGeneralTab() {
     setSaving(true);
     setSaved(false);
     try {
-      // Do not persist the pre-filled default as if the user had typed it.
-      const sendForm = !settings?.publicUrl && form.publicUrl === `http://localhost:${settings?.port}` ? { ...form, publicUrl: '' } : form;
-      const updated = await updateSettings(sendForm);
+      const updated = await updateSettings(form);
       setSettings(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -1916,12 +1914,12 @@ export function SettingsCatalogTab() {
                 <div style={{ display: 'grid', gridTemplateColumns: COL, alignItems: 'center', padding: '8px 14px', gap: 0 }}>
                   {/* Priority + arrows */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0 }}>
-                    <button type="button" onClick={() => void move(idx, -1)} disabled={idx === 0 || !canWrite} title={noWriteTitle}
+                    <button type="button" onClick={() => void move(idx, -1)} disabled={idx === 0 || !canWrite} title={noWriteTitle} aria-label={t('settings.catalog.moveUp')}
                       style={{ background: 'none', border: 'none', cursor: idx === 0 ? 'default' : 'pointer', color: idx === 0 ? 'var(--border)' : 'var(--text-muted)', padding: '1px 4px', display: 'flex' }}>
                       <ChevronUp size={12} />
                     </button>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1 }}>{idx + 1}</span>
-                    <button type="button" onClick={() => void move(idx, 1)} disabled={idx === repos.length - 1 || !canWrite} title={noWriteTitle}
+                    <button type="button" onClick={() => void move(idx, 1)} disabled={idx === repos.length - 1 || !canWrite} title={noWriteTitle} aria-label={t('settings.catalog.moveDown')}
                       style={{ background: 'none', border: 'none', cursor: idx === repos.length - 1 ? 'default' : 'pointer', color: idx === repos.length - 1 ? 'var(--border)' : 'var(--text-muted)', padding: '1px 4px', display: 'flex' }}>
                       <ChevronDown size={12} />
                     </button>
