@@ -1307,7 +1307,7 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage",
+        "usage": "Usage",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1736,62 +1736,6 @@
         "addFailed": "Error adding member",
         "updateFailed": "Error updating member",
         "removeFailed": "Error removing member"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Auto-refresh disabled",
-      "autoRefreshEvery": "Auto-refresh every {{interval}}",
-      "lastUpdated": "last updated: {{time}}",
-      "refresh": "Refresh",
-      "refreshNowTitle": "Refresh now",
-      "refreshNowButton": "↻ Now",
-      "filters": {
-        "period": "Period",
-        "model": "Model",
-        "allModels": "All Models",
-        "type": "Type",
-        "all": "All",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Success",
-        "blocked": "Blocked",
-        "error": "Error",
-        "resetButton": "Reset filters",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total Cost",
-        "totalCalls": "Total Calls",
-        "completionCalls": "Completion Calls",
-        "routerCalls": "Router Calls",
-        "errors": "Errors"
-      },
-      "requestLogs": "Request Logs",
-      "emptyNoRequests": "No requests for this router in the selected period.",
-      "emptyNoMatches": "No records match the active filters.",
-      "columns": {
-        "time": "Time",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Out",
-        "cost": "Cost",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Previous",
-        "next": "Next →",
-        "pageOf": "Page {{page}} of {{totalPages}}",
-        "totalRecords": "({{count}} total records)"
       }
     },
     "security": {

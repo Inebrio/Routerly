@@ -1212,7 +1212,7 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "logs": "Gebruik",
+        "usage": "Gebruik",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Fout bij het toevoegen van lid",
         "updateFailed": "Fout bij het bijwerken van lid",
         "removeFailed": "Fout bij het verwijderen van lid"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Uit"
-      },
-      "autoRefreshOff": "Automatisch vernieuwen uitgeschakeld",
-      "autoRefreshEvery": "Automatisch vernieuwen elke {{interval}}",
-      "lastUpdated": "laatst bijgewerkt: {{time}}",
-      "refresh": "Vernieuwen",
-      "refreshNowTitle": "Nu vernieuwen",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Alle modellen",
-        "type": "Type",
-        "all": "Alles",
-        "completion": "Voltooiing",
-        "router": "Router",
-        "status": "Status",
-        "success": "Succes",
-        "blocked": "Geblokkeerd",
-        "error": "Fout",
-        "resetButton": "Filters opnieuw instellen",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Totale kosten",
-        "totalCalls": "Totale oproepen",
-        "completionCalls": "Voltooiingsoproepen",
-        "routerCalls": "Routeroproepen",
-        "errors": "Fouten"
-      },
-      "requestLogs": "Verzoeklogboeken",
-      "emptyNoRequests": "Geen verzoeken voor deze router in de geselecteerde periode.",
-      "emptyNoMatches": "Geen records passen bij de actieve filters.",
-      "columns": {
-        "time": "Tijd",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Uit",
-        "cost": "Kosten",
-        "latency": "Latentie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "voltooiing",
-      "pagination": {
-        "previous": "← Vorige",
-        "next": "Volgende →",
-        "pageOf": "Pagina {{page}} van {{totalPages}}",
-        "totalRecords": "({{count}} totale records)"
       }
     },
     "security": {

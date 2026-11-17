@@ -45,7 +45,8 @@ export function RouterLayout() {
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },
-    { id: 'logs', label: t('routers.layout.tabs.logs'), icon: <FileText size={16} />, disabled: isNew },
+    // Not a tab of its own: the calls of this router are the Usage page filtered on it.
+    ...(can('report:read') ? [{ id: 'usage', label: t('routers.layout.tabs.usage'), icon: <FileText size={16} />, disabled: isNew, to: `/dashboard/usage?router=${id}` }] : []),
     { id: 'test', label: t('routers.layout.tabs.test'), icon: <FlaskConical size={16} />, disabled: isNew },
   ];
 
@@ -120,7 +121,7 @@ export function RouterLayout() {
             return (
               <NavLink
                 key={tab.id}
-                to={isNew ? '#' : `/dashboard/routers/${id}/${tab.id}`}
+                to={isNew ? '#' : ('to' in tab ? tab.to : `/dashboard/routers/${id}/${tab.id}`)}
                 style={{
                   padding: '0 4px 12px',
                   display: 'flex',

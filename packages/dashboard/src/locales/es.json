@@ -1212,7 +1212,7 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Usuarios",
-        "logs": "Uso",
+        "usage": "Uso",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Error al añadir miembro",
         "updateFailed": "Error al actualizar miembro",
         "removeFailed": "Error al eliminar miembro"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Apagado"
-      },
-      "autoRefreshOff": "Actualización automática desactivada",
-      "autoRefreshEvery": "Actualización automática cada {{interval}}",
-      "lastUpdated": "última actualización: {{time}}",
-      "refresh": "Actualizar",
-      "refreshNowTitle": "Actualizar ahora",
-      "refreshNowButton": "↻ Ahora",
-      "filters": {
-        "period": "Periodo",
-        "model": "Modelo",
-        "allModels": "Todos los modelos",
-        "type": "Tipo",
-        "all": "Todos",
-        "completion": "Completion",
-        "router": "Enrutador",
-        "status": "Estado",
-        "success": "Éxito",
-        "blocked": "Bloqueada",
-        "error": "Error",
-        "resetButton": "Restablecer filtros",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Coste total",
-        "totalCalls": "Llamadas totales",
-        "completionCalls": "Llamadas de completion",
-        "routerCalls": "Llamadas de enrutador",
-        "errors": "Errores"
-      },
-      "requestLogs": "Registros de solicitudes",
-      "emptyNoRequests": "No hay solicitudes para este enrutador en el periodo seleccionado.",
-      "emptyNoMatches": "Ningún registro coincide con los filtros activos.",
-      "columns": {
-        "time": "Hora",
-        "model": "Modelo",
-        "type": "Tipo",
-        "in": "Entrada",
-        "out": "Salida",
-        "cost": "Coste",
-        "latency": "Latencia",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Estado"
-      },
-      "typeRouter": "enrutador",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Siguiente →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "totalRecords": "({{count}} registros en total)"
       }
     },
     "security": {

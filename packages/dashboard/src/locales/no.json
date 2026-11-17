@@ -1212,7 +1212,7 @@
         "security": "Sikkerhet",
         "token": "Token",
         "users": "Brukere",
-        "logs": "Bruk",
+        "usage": "Bruk",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Feil ved tillegg av medlem",
         "updateFailed": "Feil ved oppdatering av medlem",
         "removeFailed": "Feil ved fjerning av medlem"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Av"
-      },
-      "autoRefreshOff": "Automatisk oppfrisking deaktivert",
-      "autoRefreshEvery": "Oppfrisk automatisk hver {{interval}}",
-      "lastUpdated": "sist oppdatert: {{time}}",
-      "refresh": "Oppfrisk",
-      "refreshNowTitle": "Oppfrisk nå",
-      "refreshNowButton": "↻ Nå",
-      "filters": {
-        "period": "Periode",
-        "model": "Modell",
-        "allModels": "Alle modeller",
-        "type": "Type",
-        "all": "Alle",
-        "completion": "Ferdigstillelse",
-        "router": "Ruter",
-        "status": "Status",
-        "success": "Suksess",
-        "blocked": "Blokkert",
-        "error": "Feil",
-        "resetButton": "Tilbakestill filtrer",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Samlet kostnad",
-        "totalCalls": "Totalt anrop",
-        "completionCalls": "Ferdigstillelsesanrop",
-        "routerCalls": "Ruter-anrop",
-        "errors": "Feil"
-      },
-      "requestLogs": "Forespørselslogger",
-      "emptyNoRequests": "Ingen forespørsler for denne ruteren i den valgte perioden.",
-      "emptyNoMatches": "Ingen poster samsvarer med de aktive filtrene.",
-      "columns": {
-        "time": "Tid",
-        "model": "Modell",
-        "type": "Type",
-        "in": "Inn",
-        "out": "Ut",
-        "cost": "Kostnad",
-        "latency": "Latens",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/sek",
-        "status": "Status"
-      },
-      "typeRouter": "ruter",
-      "typeCompletion": "ferdigstillelse",
-      "pagination": {
-        "previous": "← Forrige",
-        "next": "Neste →",
-        "pageOf": "Side {{page}} av {{totalPages}}",
-        "totalRecords": "({{count}} total poster)"
       }
     },
     "security": {

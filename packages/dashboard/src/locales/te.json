@@ -1212,7 +1212,7 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "logs": "ఉపయోగం",
+        "usage": "ఉపయోగం",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "సభ్యుని జోడించటంలో ఉద్దాటన",
         "updateFailed": "సభ్యుని నవీకరించటంలో ఉద్దాటన",
         "removeFailed": "సభ్యుని తీసివేయటంలో ఉద్దాటన"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "బయటకు"
-      },
-      "autoRefreshOff": "స్వయం-రిఫ్రెష్ నిష్క్రియం చేయబడింది",
-      "autoRefreshEvery": "స్వయం-రిఫ్రెష్ ప్రతి {{interval}}",
-      "lastUpdated": "చివరిసారి నవీకరించారు: {{time}}",
-      "refresh": "రిఫ్రెష్ చేయండి",
-      "refreshNowTitle": "ఈ సమయంలో రిఫ్రెష్ చేయండి",
-      "refreshNowButton": "↻ ఇప్పుడు",
-      "filters": {
-        "period": "కాలం",
-        "model": "మోడల్",
-        "allModels": "అన్ని మోడల్‌లు",
-        "type": "రకం",
-        "all": "అంతటా",
-        "completion": "సంపూర్ణం",
-        "router": "రౌటర్",
-        "status": "స్థితి",
-        "success": "విజయం",
-        "blocked": "బ్లాక్ చేసారు",
-        "error": "ఉద్దాటన",
-        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "మొత్తం ధర",
-        "totalCalls": "మొత్తం కాల్‌లు",
-        "completionCalls": "సంపూర్ణం కాల్‌లు",
-        "routerCalls": "రౌటర్ కాల్‌లు",
-        "errors": "ఉద్దాటనలు"
-      },
-      "requestLogs": "అభ్యర్థన లాగ్‌లు",
-      "emptyNoRequests": "ఎంచుకున్న కాలంలో ఈ రౌటర్‌కు అభ్యర్థనలు లేవు.",
-      "emptyNoMatches": "కనిపించిన ఫిల్టర్‌లకు రికార్డ్‌లు సరిపోవు.",
-      "columns": {
-        "time": "సమయం",
-        "model": "మోడల్",
-        "type": "రకం",
-        "in": "ఇన్",
-        "out": "బయటకు",
-        "cost": "ధర",
-        "latency": "లేటెన్సీ",
-        "ttft": "TTFT",
-        "tokPerSec": "టోక్/సె",
-        "status": "స్థితి"
-      },
-      "typeRouter": "రౌటర్",
-      "typeCompletion": "సంపూర్ణం",
-      "pagination": {
-        "previous": "← మునుపటి",
-        "next": "తదుపరి →",
-        "pageOf": "{{totalPages}} నుండి {{page}} పేజీ",
-        "totalRecords": "({{count}} మొత్తం రికార్డ్‌లు)"
       }
     },
     "security": {

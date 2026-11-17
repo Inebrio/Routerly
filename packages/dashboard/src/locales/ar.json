@@ -1212,7 +1212,7 @@
         "security": "الأمان",
         "token": "الرمز",
         "users": "المستخدمون",
-        "logs": "الاستخدام",
+        "usage": "الاستخدام",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "خطأ في إضافة العضو",
         "updateFailed": "خطأ في تحديث العضو",
         "removeFailed": "خطأ في إزالة العضو"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "إيقاف"
-      },
-      "autoRefreshOff": "التحديث التلقائي معطّل",
-      "autoRefreshEvery": "تحديث تلقائي كل {{interval}}",
-      "lastUpdated": "آخر تحديث: {{time}}",
-      "refresh": "تحديث",
-      "refreshNowTitle": "تحديث الآن",
-      "refreshNowButton": "↻ الآن",
-      "filters": {
-        "period": "الفترة",
-        "model": "النموذج",
-        "allModels": "كل النماذج",
-        "type": "النوع",
-        "all": "الكل",
-        "completion": "إكمال",
-        "router": "الموجّه",
-        "status": "الحالة",
-        "success": "نجاح",
-        "blocked": "محظور",
-        "error": "خطأ",
-        "resetButton": "إعادة تعيين المرشحات",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "إجمالي التكلفة",
-        "totalCalls": "إجمالي الطلبات",
-        "completionCalls": "طلبات الإكمال",
-        "routerCalls": "طلبات الموجّه",
-        "errors": "الأخطاء"
-      },
-      "requestLogs": "سجلات الطلبات",
-      "emptyNoRequests": "لا توجد طلبات لهذا الموجّه في الفترة المحددة.",
-      "emptyNoMatches": "لا توجد سجلات مطابقة للمرشحات النشطة.",
-      "columns": {
-        "time": "الوقت",
-        "model": "النموذج",
-        "type": "النوع",
-        "in": "الإدخال",
-        "out": "الإخراج",
-        "cost": "التكلفة",
-        "latency": "زمن الاستجابة",
-        "ttft": "TTFT",
-        "tokPerSec": "رمز/ثانية",
-        "status": "الحالة"
-      },
-      "typeRouter": "موجّه",
-      "typeCompletion": "إكمال",
-      "pagination": {
-        "previous": "→ السابق",
-        "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
-        "totalRecords": "(الإجمالي {{count}} سجل)"
       }
     },
     "security": {

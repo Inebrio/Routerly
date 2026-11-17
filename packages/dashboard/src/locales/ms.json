@@ -1212,7 +1212,7 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "logs": "Penggunaan",
+        "usage": "Penggunaan",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Kesalahan menambahkan anggota",
         "updateFailed": "Kesalahan memperbarui anggota",
         "removeFailed": "Kesalahan menghapus anggota"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Mati"
-      },
-      "autoRefreshOff": "Penyegaran otomatis dinonaktifkan",
-      "autoRefreshEvery": "Segarkan otomatis setiap {{interval}}",
-      "lastUpdated": "terakhir diperbarui: {{time}}",
-      "refresh": "Segarkan",
-      "refreshNowTitle": "Segarkan sekarang",
-      "refreshNowButton": "↻ Sekarang",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Semua Model",
-        "type": "Jenis",
-        "all": "Semua",
-        "completion": "Penyelesaian",
-        "router": "Router",
-        "status": "Status",
-        "success": "Berhasil",
-        "blocked": "Diblokir",
-        "error": "Kesalahan",
-        "resetButton": "Setel ulang filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Biaya Total",
-        "totalCalls": "Total Panggilan",
-        "completionCalls": "Panggilan Penyelesaian",
-        "routerCalls": "Panggilan Router",
-        "errors": "Kesalahan"
-      },
-      "requestLogs": "Log Permintaan",
-      "emptyNoRequests": "Tidak ada permintaan untuk router ini dalam periode yang dipilih.",
-      "emptyNoMatches": "Tidak ada catatan yang cocok dengan filter aktif.",
-      "columns": {
-        "time": "Waktu",
-        "model": "Model",
-        "type": "Jenis",
-        "in": "Masuk",
-        "out": "Keluar",
-        "cost": "Biaya",
-        "latency": "Latensi",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/d",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "penyelesaian",
-      "pagination": {
-        "previous": "← Sebelumnya",
-        "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
-        "totalRecords": "({{count}} total catatan)"
       }
     },
     "security": {

@@ -1212,7 +1212,7 @@
         "security": "Säkerhet",
         "token": "Token",
         "users": "Användare",
-        "logs": "Användning",
+        "usage": "Användning",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Fel vid tilläggning av medlem",
         "updateFailed": "Fel vid uppdatering av medlem",
         "removeFailed": "Fel vid borttagning av medlem"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Av"
-      },
-      "autoRefreshOff": "Automatisk uppdatering inaktiverad",
-      "autoRefreshEvery": "Automatisk uppdatering varje {{interval}}",
-      "lastUpdated": "senast uppdaterad: {{time}}",
-      "refresh": "Uppdatera",
-      "refreshNowTitle": "Uppdatera nu",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Period",
-        "model": "Modell",
-        "allModels": "Alla modeller",
-        "type": "Typ",
-        "all": "Alla",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Framgång",
-        "blocked": "Blockerad",
-        "error": "Fel",
-        "resetButton": "Återställ filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total kostnad",
-        "totalCalls": "Totalt samtal",
-        "completionCalls": "Completion-samtal",
-        "routerCalls": "Routersamtal",
-        "errors": "Fel"
-      },
-      "requestLogs": "Begärandeloggar",
-      "emptyNoRequests": "Inga förfrågningar för denna router i den valda perioden.",
-      "emptyNoMatches": "Inga poster matchar de aktiva filtren.",
-      "columns": {
-        "time": "Tid",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "In",
-        "out": "Ut",
-        "cost": "Kostnad",
-        "latency": "Latens",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Föregående",
-        "next": "Nästa →",
-        "pageOf": "Sida {{page}} av {{totalPages}}",
-        "totalRecords": "({{count}} totalt records)"
       }
     },
     "security": {

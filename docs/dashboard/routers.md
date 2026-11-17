@@ -175,7 +175,7 @@ The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier,
 
 ---
 
-**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Logs tab type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 
@@ -411,24 +411,17 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ---
 
-## Logs Tab
+## Usage
 
-A live log of recent requests routed through this router.
+The **Usage** entry in the router's tab bar is a link, not a tab of its own: it opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The entry appears only to users with the `report:read` permission and is disabled while a router is still being created.
 
-| Column | Description |
-|--------|-------------|
-| Timestamp | When the request arrived |
-| Model | Provider model that handled the request |
-| Status | `success` (green), `blocked` (amber), `error` / `budget_exceeded` etc. (red) |
-| Input Tokens | Number of input tokens |
-| Output Tokens | Number of output tokens generated |
-| Cost | Estimated USD cost |
+The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 
-A `blocked` status means a guardrail rule rejected the request before it reached any model. Zero tokens and zero cost are recorded.
+On the Usage page:
 
-Click any row to open the **Trace view** which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen.
-
-The table auto-refreshes at a configurable interval. Use the interval selector (5 s / 15 s / 30 s / 1 min / 5 min / Off) to control polling.
+- The [Usage Table](./usage.md#usage-table) lists each call: time, router and token, model, type, caller, tokens, cost, latency and status. A `blocked` status means a guardrail rule rejected the request before it reached any model: zero tokens and zero cost are recorded.
+- Each row is a link to the call's [Trace view](./usage.md#trace-view), which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen. Middle-click or Ctrl/Cmd+click opens it in a new browser tab.
+- The list refreshes on its own, see [Live Polling](./usage.md#live-polling); a refresh keeps the filters, including the router filter.
 
 ---
 

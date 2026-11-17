@@ -1212,7 +1212,7 @@
         "security": "Сигурност",
         "token": "Токен",
         "users": "Потребители",
-        "logs": "Използване",
+        "usage": "Използване",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Грешка при добавяне на член",
         "updateFailed": "Грешка при актуализиране на член",
         "removeFailed": "Грешка при премахване на член"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Изкл."
-      },
-      "autoRefreshOff": "Автоматичното обновяване е деактивирано",
-      "autoRefreshEvery": "Автоматично обновяване на всеки {{interval}}",
-      "lastUpdated": "последно обновено: {{time}}",
-      "refresh": "Обновяване",
-      "refreshNowTitle": "Обновяване сега",
-      "refreshNowButton": "↻ Сега",
-      "filters": {
-        "period": "Период",
-        "model": "Модел",
-        "allModels": "Всички модели",
-        "type": "Тип",
-        "all": "Всички",
-        "completion": "Завършване",
-        "router": "Рутер",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Блокирано",
-        "error": "Грешка",
-        "resetButton": "Нулиране на филтрите",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общ разход",
-        "totalCalls": "Общо заявки",
-        "completionCalls": "Заявки за завършване",
-        "routerCalls": "Заявки на рутера",
-        "errors": "Грешки"
-      },
-      "requestLogs": "Логове на заявките",
-      "emptyNoRequests": "Няма заявки за този рутер в избрания период.",
-      "emptyNoMatches": "Няма записи, отговарящи на активните филтри.",
-      "columns": {
-        "time": "Час",
-        "model": "Модел",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Изход",
-        "cost": "Разход",
-        "latency": "Латентност",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/сек",
-        "status": "Статус"
-      },
-      "typeRouter": "рутер",
-      "typeCompletion": "завършване",
-      "pagination": {
-        "previous": "← Предишна",
-        "next": "Следваща →",
-        "pageOf": "Страница {{page}} от {{totalPages}}",
-        "totalRecords": "({{count}} общо записа)"
       }
     },
     "security": {

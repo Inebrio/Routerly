@@ -1212,7 +1212,7 @@
         "security": "Bezpečnosť",
         "token": "Token",
         "users": "Používatelia",
-        "logs": "Používanie",
+        "usage": "Používanie",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Chyba pri pridávaní člena",
         "updateFailed": "Chyba pri aktualizácií člena",
         "removeFailed": "Chyba pri odstraňovaní člena"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Vypnuté"
-      },
-      "autoRefreshOff": "Automatické osviežovanie zakázané",
-      "autoRefreshEvery": "Automatické osviežovanie každých {{interval}}",
-      "lastUpdated": "naposledy aktualizované: {{time}}",
-      "refresh": "Osviežiť",
-      "refreshNowTitle": "Osviežiť teraz",
-      "refreshNowButton": "↻ Teraz",
-      "filters": {
-        "period": "Perioda",
-        "model": "Model",
-        "allModels": "Všetky modely",
-        "type": "Typ",
-        "all": "Všetky",
-        "completion": "Doplnenie",
-        "router": "Smerovací modul",
-        "status": "Stav",
-        "success": "Úspech",
-        "blocked": "Zablokované",
-        "error": "Chyba",
-        "resetButton": "Resetovať filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Celkové náklady",
-        "totalCalls": "Celkovo volaní",
-        "completionCalls": "Volania na doplnenie",
-        "routerCalls": "Volania smerovaciho modulu",
-        "errors": "Chyby"
-      },
-      "requestLogs": "Záznamy požiadaviek",
-      "emptyNoRequests": "Žiadne požiadavky pre tento smerovací modul v zvolenom období.",
-      "emptyNoMatches": "Žiadne záznamy sa nezhodujú s aktívnymi filtrami.",
-      "columns": {
-        "time": "Čas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "Vstup",
-        "out": "Výstup",
-        "cost": "Náklady",
-        "latency": "Latencie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stav"
-      },
-      "typeRouter": "smerovací modul",
-      "typeCompletion": "doplnenie",
-      "pagination": {
-        "previous": "← Predchádzajúce",
-        "next": "Ďalší →",
-        "pageOf": "Strana {{page}} z {{totalPages}}",
-        "totalRecords": "({{count}} celkovo záznamov)"
       }
     },
     "security": {

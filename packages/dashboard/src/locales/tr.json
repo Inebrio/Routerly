@@ -1212,7 +1212,7 @@
         "security": "Güvenlik",
         "token": "Jeton",
         "users": "Kullanıcılar",
-        "logs": "Kullanım",
+        "usage": "Kullanım",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Üyeyi ekleme hatası",
         "updateFailed": "Üyeyi güncelleme hatası",
         "removeFailed": "Üyeyi kaldırma hatası"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Kapalı"
-      },
-      "autoRefreshOff": "Otomatik yenileme devre dışı",
-      "autoRefreshEvery": "Otomatik yenileme her {{interval}}",
-      "lastUpdated": "son güncelleme: {{time}}",
-      "refresh": "Yenile",
-      "refreshNowTitle": "Şimdi yenile",
-      "refreshNowButton": "↻ Şimdi",
-      "filters": {
-        "period": "Dönem",
-        "model": "Model",
-        "allModels": "Tüm Modeller",
-        "type": "Tip",
-        "all": "Tümü",
-        "completion": "Tamamlama",
-        "router": "Yönlendirici",
-        "status": "Durum",
-        "success": "Başarı",
-        "blocked": "Engellendi",
-        "error": "Hata",
-        "resetButton": "Filtreleri Sıfırla",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Toplam Maliyet",
-        "totalCalls": "Toplam Çağrılar",
-        "completionCalls": "Tamamlama Çağrıları",
-        "routerCalls": "Yönlendirici Çağrıları",
-        "errors": "Hatalar"
-      },
-      "requestLogs": "İstek Günlükleri",
-      "emptyNoRequests": "Seçilen dönem için bu yönlendirici için istekler yok.",
-      "emptyNoMatches": "Etkin filtreleri eşleşen kayıtlar yok.",
-      "columns": {
-        "time": "Zaman",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Giriş",
-        "out": "Çıkış",
-        "cost": "Maliyet",
-        "latency": "Gecikme",
-        "ttft": "TTFT",
-        "tokPerSec": "Jeton/sn",
-        "status": "Durum"
-      },
-      "typeRouter": "yönlendirici",
-      "typeCompletion": "tamamlama",
-      "pagination": {
-        "previous": "← Önceki",
-        "next": "Sonraki →",
-        "pageOf": "Sayfa {{page}} / {{totalPages}}",
-        "totalRecords": "({{count}} toplam kayıtlar)"
       }
     },
     "security": {

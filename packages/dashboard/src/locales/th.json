@@ -1212,7 +1212,7 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "logs": "การใช้งาน",
+        "usage": "การใช้งาน",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "ข้อผิดพลาดในการเพิ่มสมาชิก",
         "updateFailed": "ข้อผิดพลาดในการอัปเดตสมาชิก",
         "removeFailed": "ข้อผิดพลาดในการลบสมาชิก"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "ปิด"
-      },
-      "autoRefreshOff": "ปิดใช้งานการรีเฟรชอัตโนมัติ",
-      "autoRefreshEvery": "รีเฟรชอัตโนมัติทุก {{interval}}",
-      "lastUpdated": "อัปเดตล่าสุด: {{time}}",
-      "refresh": "รีเฟรช",
-      "refreshNowTitle": "รีเฟรชตอนนี้",
-      "refreshNowButton": "↻ ตอนนี้",
-      "filters": {
-        "period": "ช่วงเวลา",
-        "model": "รุ่น",
-        "allModels": "รุ่นทั้งหมด",
-        "type": "ประเภท",
-        "all": "ทั้งหมด",
-        "completion": "การเติมเต็ม",
-        "router": "เราเตอร์",
-        "status": "สถานะ",
-        "success": "สำเร็จ",
-        "blocked": "ถูกบล็อก",
-        "error": "ข้อผิดพลาด",
-        "resetButton": "รีเซ็ตตัวกรอง",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "ต้นทุนรวม",
-        "totalCalls": "รวมการโทร",
-        "completionCalls": "การโทรเติมเต็ม",
-        "routerCalls": "การโทรเราเตอร์",
-        "errors": "ข้อผิดพลาด"
-      },
-      "requestLogs": "บันทึกคำขอ",
-      "emptyNoRequests": "ไม่มีคำขอสำหรับเราเตอร์นี้ในช่วงเวลาที่เลือก",
-      "emptyNoMatches": "ไม่มีเรกคอร์ดตรงกับตัวกรองที่ใช้งาน",
-      "columns": {
-        "time": "เวลา",
-        "model": "รุ่น",
-        "type": "ประเภท",
-        "in": "ใน",
-        "out": "ออก",
-        "cost": "ต้นทุน",
-        "latency": "ความล่าช้า",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "สถานะ"
-      },
-      "typeRouter": "เราเตอร์",
-      "typeCompletion": "การเติมเต็ม",
-      "pagination": {
-        "previous": "← ก่อนหน้า",
-        "next": "ถัดไป →",
-        "pageOf": "หน้า {{page}} ของ {{totalPages}}",
-        "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
       }
     },
     "security": {

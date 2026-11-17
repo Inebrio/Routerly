@@ -1212,7 +1212,7 @@
         "security": "Bezpieczeństwo",
         "token": "Token",
         "users": "Użytkownicy",
-        "logs": "Użycie",
+        "usage": "Użycie",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Błąd podczas dodawania członka",
         "updateFailed": "Błąd podczas aktualizacji członka",
         "removeFailed": "Błąd podczas usuwania członka"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Wyłączone"
-      },
-      "autoRefreshOff": "Automatyczne odświeżanie wyłączone",
-      "autoRefreshEvery": "Automatyczne odświeżanie każdy {{interval}}",
-      "lastUpdated": "ostatnio zaktualizowane: {{time}}",
-      "refresh": "Odśwież",
-      "refreshNowTitle": "Odśwież teraz",
-      "refreshNowButton": "↻ Teraz",
-      "filters": {
-        "period": "Okres",
-        "model": "Model",
-        "allModels": "Wszystkie modele",
-        "type": "Typ",
-        "all": "Wszystkie",
-        "completion": "Uzupełnienie",
-        "router": "Router",
-        "status": "Status",
-        "success": "Powodzenie",
-        "blocked": "Zablokowane",
-        "error": "Błąd",
-        "resetButton": "Resetuj filtry",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Koszt razem",
-        "totalCalls": "Wywołań razem",
-        "completionCalls": "Wywołania uzupełnienia",
-        "routerCalls": "Wywołania routera",
-        "errors": "Błędy"
-      },
-      "requestLogs": "Dzienniki żądań",
-      "emptyNoRequests": "Brak żądań dla tego routera w wybranym okresie.",
-      "emptyNoMatches": "Żaden rekord nie pasuje do aktywnych filtrów.",
-      "columns": {
-        "time": "Czas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "We",
-        "out": "Wy",
-        "cost": "Koszt",
-        "latency": "Opóźnienie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "uzupełnienie",
-      "pagination": {
-        "previous": "← Poprzednia",
-        "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
-        "totalRecords": "({{count}} rekordy razem)"
       }
     },
     "security": {

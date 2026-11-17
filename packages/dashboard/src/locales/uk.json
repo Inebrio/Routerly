@@ -1212,7 +1212,7 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "logs": "Використання",
+        "usage": "Використання",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Помилка додавання члена",
         "updateFailed": "Помилка оновлення члена",
         "removeFailed": "Помилка видалення члена"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Вимк."
-      },
-      "autoRefreshOff": "Автоматичне оновлення відключено",
-      "autoRefreshEvery": "Автоматичне оновлення кожні {{interval}}",
-      "lastUpdated": "останнє оновлення: {{time}}",
-      "refresh": "Оновити",
-      "refreshNowTitle": "Оновити зараз",
-      "refreshNowButton": "↻ Зараз",
-      "filters": {
-        "period": "Період",
-        "model": "Модель",
-        "allModels": "Усі моделі",
-        "type": "Тип",
-        "all": "Усе",
-        "completion": "Завершення",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успішна",
-        "blocked": "Заблоковано",
-        "error": "Помилка",
-        "resetButton": "Скидання фільтрів",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Загальна вартість",
-        "totalCalls": "Загальні виклики",
-        "completionCalls": "Виклики завершення",
-        "routerCalls": "Виклики маршрутизатора",
-        "errors": "Помилки"
-      },
-      "requestLogs": "Журнали запитів",
-      "emptyNoRequests": "Немає запитів для цього маршрутизатора у вибраному періоді.",
-      "emptyNoMatches": "Жоден запис не відповідає активним фільтрам.",
-      "columns": {
-        "time": "Час",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вхід",
-        "out": "Вихід",
-        "cost": "Вартість",
-        "latency": "Затримка",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершення",
-      "pagination": {
-        "previous": "← Попередня",
-        "next": "Наступна →",
-        "pageOf": "Сторінка {{page}} з {{totalPages}}",
-        "totalRecords": "({{count}} всього записів)"
       }
     },
     "security": {

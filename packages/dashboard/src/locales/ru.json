@@ -1212,7 +1212,7 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "logs": "Использование",
+        "usage": "Использование",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1639,62 +1639,6 @@
         "addFailed": "Ошибка добавления члена",
         "updateFailed": "Ошибка обновления члена",
         "removeFailed": "Ошибка удаления члена"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Выкл"
-      },
-      "autoRefreshOff": "Автоматическое обновление отключено",
-      "autoRefreshEvery": "Автоматическое обновление каждый {{interval}}",
-      "lastUpdated": "последний раз обновлено: {{time}}",
-      "refresh": "Обновить",
-      "refreshNowTitle": "Обновить сейчас",
-      "refreshNowButton": "↻ Сейчас",
-      "filters": {
-        "period": "Период",
-        "model": "Модель",
-        "allModels": "Все модели",
-        "type": "Тип",
-        "all": "Все",
-        "completion": "Завершение",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Заблокировано",
-        "error": "Ошибка",
-        "resetButton": "Сбросить фильтры",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общая стоимость",
-        "totalCalls": "Всего вызовов",
-        "completionCalls": "Вызовы завершения",
-        "routerCalls": "Вызовы маршрутизатора",
-        "errors": "Ошибки"
-      },
-      "requestLogs": "Логи запросов",
-      "emptyNoRequests": "Нет запросов для этого маршрутизатора в выбранном периоде.",
-      "emptyNoMatches": "Ни одна запись не соответствует активным фильтрам.",
-      "columns": {
-        "time": "Время",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Выход",
-        "cost": "Стоимость",
-        "latency": "Задержка",
-        "ttft": "TTFT",
-        "tokPerSec": "Тек/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершение",
-      "pagination": {
-        "previous": "← Предыдущая",
-        "next": "Следующая →",
-        "pageOf": "Страница {{page}} из {{totalPages}}",
-        "totalRecords": "({{count}} всего записей)"
       }
     },
     "security": {

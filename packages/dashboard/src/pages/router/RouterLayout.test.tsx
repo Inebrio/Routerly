@@ -40,7 +40,6 @@ function renderLayout(path: string, routerId: string | undefined = 'proj-1') {
           <Route path="security" element={<div>Security Tab</div>} />
           <Route path="token" element={<div>Token Tab</div>} />
           <Route path="users" element={<div>Users Tab</div>} />
-          <Route path="logs" element={<div>Logs Tab</div>} />
         </Route>
         <Route path="/dashboard/routers" element={<div>Routers list</div>} />
       </Routes>
@@ -49,7 +48,7 @@ function renderLayout(path: string, routerId: string | undefined = 'proj-1') {
 }
 
 beforeEach(() => {
-  setPerms(['optimizers:read']);
+  setPerms(['optimizers:read', 'report:read']);
   mockGetRouters.mockResolvedValue([mockRouter] as never);
 });
 
@@ -89,6 +88,18 @@ describe('RouterLayout — loaded state', () => {
         .map(el => el.textContent?.trim());
       expect(labels[0]).toBe('Dashboard');
     });
+  });
+
+  it('Usage tab links to the Usage page filtered on the router', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('Usage').closest('a')!.getAttribute('href')).toBe('/dashboard/usage?router=proj-1'));
+  });
+
+  it('hides the Usage tab without report:read', async () => {
+    setPerms(['optimizers:read']);
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    expect(screen.queryByText('Usage')).toBeNull();
   });
 
   it('marks Dashboard active on the bare router URL', async () => {
