@@ -4,7 +4,9 @@ import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
 
-export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
+/** Providers the service can talk to; single source for the type and the CLI help. */
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
+export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
 

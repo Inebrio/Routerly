@@ -939,6 +939,15 @@ describe('GET /api/system/info', () => {
     for (const k of ['version', 'channel', 'nodeVersion', 'platform', 'configDir', 'dataDir', 'uptimeSeconds', 'rawChannel', 'isDocker', 'updateInfo']) expect(body).toHaveProperty(k)
   })
 
+  it('valid session: effective host and port, for `routerly status` (ROUT-421)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
+    await app.close()
+    expect(JSON.parse(res.body)).toMatchObject({ host: '0.0.0.0', port: 3099 })
+  })
+
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)

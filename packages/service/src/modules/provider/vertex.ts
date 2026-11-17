@@ -38,7 +38,7 @@ async function getGoogleAccessToken(serviceAccountKeyJson: string): Promise<stri
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:    `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
-  });
+  }).catch((err: Error) => { throw new Error(explainTlsError(err)); });
   if (!resp.ok) {
     const text = await resp.text().catch(() => resp.statusText);
     throw new Error(`Vertex token exchange failed ${resp.status}: ${text}`);
@@ -47,6 +47,17 @@ async function getGoogleAccessToken(serviceAccountKeyJson: string): Promise<stri
   // Cache for 55 min to avoid last-second expiry races
   tokenCache.set(serviceAccountKeyJson, { token: data.access_token, expiresAt: Date.now() + 55 * 60 * 1000 });
   return data.access_token;
+}
+
+const TLS_CODES = /CERT|SELF_SIGNED|UNABLE_TO_(GET|VERIFY)|ERR_TLS/;
+
+/** Node's fetch hides the TLS cause behind "fetch failed"; name it and point to the fix (corporate/custom CA). */
+export function explainTlsError(err: Error): string {
+  const code = (err.cause as { code?: string } | undefined)?.code;
+  if (code && TLS_CODES.test(code)) {
+    return `Vertex token exchange failed: TLS certificate not trusted (${code}). If a proxy or custom CA intercepts traffic, start the service with NODE_EXTRA_CA_CERTS=/path/to/ca.pem.`;
+  }
+  return `Vertex token exchange failed: ${err.message}${code ? ` (${code})` : ''}`;
 }
 
 // ── Adapter ───────────────────────────────────────────────────────────────────

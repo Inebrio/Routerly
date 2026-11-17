@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 ### Fixed
+- CLI (ROUT-634): `status` shows the port the service really listens on (`/api/system/info` now returns `host` and `port`) and renews an expired session with the refresh token; `connections edit/show/remove` accept the label as well as the id; `model discover/show` print prices without float noise and `model show` lists the limits; the `model add --provider` help lists every provider; a Vertex TLS failure now names the cause and `NODE_EXTRA_CA_CERTS`.
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.

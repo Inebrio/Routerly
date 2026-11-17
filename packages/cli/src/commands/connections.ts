@@ -181,7 +181,7 @@ Examples:
 
   // ── connections edit ──
   addCredentialOptions(
-    cmd.command('edit <id>')
+    cmd.command('edit <idOrLabel>')
       .description('Edit a provider connection (only the fields you pass are changed)')
       .option('--label <label>', 'Display label for this connection')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek)')
@@ -199,7 +199,7 @@ Examples:
   routerly connections edit c1 --catalog-sync
   routerly connections edit c1 --aws-region us-west-2 --aws-access-key-id AKIA...
 `)
-    .action(async (id: string, opts: CredentialOpts & {
+    .action(async (idOrLabel: string, opts: CredentialOpts & {
       label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
@@ -225,12 +225,13 @@ Examples:
       }
 
       try {
+        const { id } = await resolveConnection(idOrLabel);
         const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
-        console.log(chalk.green(`✓ Connection "${id}" updated.`));
-        printLoadedHint(updated?.label ?? id, updated?.sync);
+        console.log(chalk.green(`✓ Connection "${idOrLabel}" updated.`));
+        printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Connection "${idOrLabel}" not found.`));
         } else if (err instanceof ApiError) {
           console.error(chalk.red(`API error ${err.status}: ${err.message}`));
         } else {
@@ -241,7 +242,7 @@ Examples:
     });
 
   // ── connections show ──
-  cmd.command('show <id>')
+  cmd.command('show <idOrLabel>')
     .description('Show a provider connection (credentials never printed)')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
@@ -249,12 +250,12 @@ Examples:
   routerly connections show c1
   routerly connections show c1 --json
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const connections = await api<ProviderConnection[]>('GET', '/api/connections');
-        const found = connections.find(c => c.id === id);
+        const found = connections.find(c => c.id === idOrLabel) ?? connections.find(c => c.label === idOrLabel);
         if (!found) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Connection "${idOrLabel}" not found, see \`routerly connections list\`.`));
           process.exit(1);
           return;
         }
@@ -354,19 +355,21 @@ Then register one: routerly model add --id <name>/<model> --provider custom --co
     });
 
   // ── connections remove ──
-  cmd.command('remove <id>')
+  cmd.command('remove <idOrLabel>')
     .description('Remove a provider connection')
     .addHelpText('after', `
 Examples:
   routerly connections remove c1
+  routerly connections remove "My OpenAI"   # by label
 `)
-    .action(async (id: string) => {
+    .action(async (idOrLabel: string) => {
       try {
+        const { id } = await resolveConnection(idOrLabel);
         await api<void>('DELETE', `/api/connections/${encodeURIComponent(id)}`);
-        console.log(chalk.green(`✓ Connection "${id}" removed.`));
+        console.log(chalk.green(`✓ Connection "${idOrLabel}" removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Connection "${idOrLabel}" not found.`));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }

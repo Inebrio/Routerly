@@ -394,3 +394,15 @@ describe('VertexAdapter — error unwrapping (ROUT-489)', () => {
     expect(mockConstructorArgs[0]?.fetch).toBe(unwrapGeminiError);
   });
 });
+
+describe('explainTlsError (ROUT-634)', () => {
+  it('names a TLS cause and the CA fix', async () => {
+    const { explainTlsError } = await import('./vertex.js');
+    const e = Object.assign(new Error('fetch failed'), { cause: { code: 'SELF_SIGNED_CERT_IN_CHAIN' } });
+    expect(explainTlsError(e)).toMatch(/SELF_SIGNED_CERT_IN_CHAIN.*NODE_EXTRA_CA_CERTS/);
+  });
+  it('keeps other errors readable', async () => {
+    const { explainTlsError } = await import('./vertex.js');
+    expect(explainTlsError(new Error('fetch failed'))).toBe('Vertex token exchange failed: fetch failed');
+  });
+});

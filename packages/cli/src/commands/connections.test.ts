@@ -17,7 +17,13 @@ import { api, ApiError } from '../api.js';
 
 const mockApi = vi.mocked(api);
 
-afterEach(() => vi.clearAllMocks());
+/** Path-aware mock: GET /api/connections (id/label resolution) returns `list`; any other call runs `rest`. */
+function mockWithList(list: unknown, rest: (method: string) => unknown) {
+  mockApi.mockImplementation((async (method: string, path: string) =>
+    method === 'GET' && path === '/api/connections' ? list : rest(method)) as never);
+}
+
+afterEach(() => { vi.clearAllMocks(); mockApi.mockReset(); });
 
 // ── list ──────────────────────────────────────────────────────────────────────
 
@@ -277,8 +283,14 @@ describe('connections edit', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('accepts the label and patches by id (ROUT-475)', async () => {
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ id: 'c1', label: 'New' }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'Main', '--label', 'New']);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { label: 'New' });
+  });
+
   it('handles 404 like remove', async () => {
-    mockApi.mockRejectedValueOnce(new ApiError(404, 'Not found'));
+    mockWithList([{ id: 'missing', label: 'Gone' }], () => { throw new ApiError(404, 'Not found'); });
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'edit', 'missing', '--label', 'X'])).rejects.toThrow('exit');
@@ -371,8 +383,14 @@ describe('connections remove', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c1'));
   });
 
+  it('accepts the label and deletes by id (ROUT-475/490)', async () => {
+    mockWithList([{ id: 'c1', label: 'Main' }], () => undefined);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'remove', 'Main']);
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/connections/c1');
+  });
+
   it('exits 1 on 404', async () => {
-    mockApi.mockRejectedValueOnce(new ApiError(404, 'Not found'));
+    mockWithList([{ id: 'c1', label: 'Main' }], () => undefined);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'remove', 'missing-id'])).rejects.toThrow('exit');
@@ -381,7 +399,7 @@ describe('connections remove', () => {
   });
 
   it('exits 1 with generic error on non-404 failure', async () => {
-    mockApi.mockRejectedValueOnce(new Error('internal error'));
+    mockWithList([{ id: 'c1', label: 'Main' }], () => { throw new Error('internal error'); });
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'remove', 'c1'])).rejects.toThrow('exit');
