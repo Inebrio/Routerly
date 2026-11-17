@@ -1500,8 +1500,7 @@
       "errors": {
         "assignFailed": "Misslyckades att tilldela optimerarprofil",
         "saveFailed": "Fel vid sparande av optimerare",
-        "previewFailed": "Fel vid körning av förhandsvisning",
-        "noProfileAvailable": "Ingen optimerarprofil tillgänglig. Skapa en från profilsidan."
+        "previewFailed": "Fel vid körning av förhandsvisning"
       }
     },
     "token": {
@@ -1717,8 +1716,7 @@
       "saved": "Sparad!",
       "errors": {
         "assignFailed": "Misslyckades att tilldela säkerhetsprofil",
-        "saveFailed": "Fel vid sparande av säkerhetsinställningar",
-        "noProfileAvailable": "Ingen säkerhetsprofil tillgänglig. Skapa en från profilsidan."
+        "saveFailed": "Fel vid sparande av säkerhetsinställningar"
       }
     },
     "test": {

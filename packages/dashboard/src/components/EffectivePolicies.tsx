@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { RouterEffectiveRouting, RoutingPolicy } from '@routerly/shared';
 
 /**
@@ -40,7 +41,7 @@ const MAX_TEXT = 80;
  * names, long text is cut. A key the product does not know is shown as stored: hiding it would hide
  * configuration that exists (DESIGN 5).
  */
-function settings(config: unknown, t: (k: string, o?: Record<string, unknown>) => string): string {
+function settings(config: unknown, t: TFunction): string {
   if (!config || typeof config !== 'object') return '';
   const value = (v: unknown): string => {
     if (typeof v === 'boolean') return t(`common.routingPolicies.settings.${v ? 'yes' : 'no'}`);

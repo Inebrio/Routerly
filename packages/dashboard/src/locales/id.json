@@ -1500,8 +1500,7 @@
       "errors": {
         "assignFailed": "Gagal menetapkan profil optimizer",
         "saveFailed": "Kesalahan menyimpan optimizer",
-        "previewFailed": "Kesalahan menjalankan pratinjau",
-        "noProfileAvailable": "Tidak ada profil optimizer yang tersedia. Buat satu dari halaman Profil."
+        "previewFailed": "Kesalahan menjalankan pratinjau"
       }
     },
     "token": {
@@ -1717,8 +1716,7 @@
       "saved": "Disimpan!",
       "errors": {
         "assignFailed": "Gagal menetapkan profil keamanan",
-        "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
-        "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
+        "saveFailed": "Kesalahan menyimpan pengaturan keamanan"
       }
     },
     "test": {

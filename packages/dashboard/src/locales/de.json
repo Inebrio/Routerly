@@ -1500,8 +1500,7 @@
       "errors": {
         "assignFailed": "Zuweisen des Optimizer-Profils fehlgeschlagen",
         "saveFailed": "Fehler beim Speichern der Optimizer",
-        "previewFailed": "Fehler beim Ausführen der Vorschau",
-        "noProfileAvailable": "Kein Optimizer-Profil verfügbar. Erstelle eines auf der Profile-Seite."
+        "previewFailed": "Fehler beim Ausführen der Vorschau"
       }
     },
     "token": {
@@ -1717,8 +1716,7 @@
       "saved": "Gespeichert!",
       "errors": {
         "assignFailed": "Zuweisen des Sicherheitsprofils fehlgeschlagen",
-        "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen",
-        "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
+        "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen"
       }
     },
     "test": {

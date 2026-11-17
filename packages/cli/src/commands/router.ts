@@ -1711,6 +1711,7 @@ Examples:
         console.log(chalk.gray(`    Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
         const eff = effectiveOf(router);
         printProfileLines(eff, '    ');
+        if (router.securityProfileId !== undefined) console.log(chalk.gray('    Security profile: ') + (router.securityProfileId ?? chalk.gray('none (no profile)')));
         console.log(chalk.gray(`    Policies${eff.policiesSource === 'profile' ? ' (from the routing profile)' : ' (from the router)'}:`));
         if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);

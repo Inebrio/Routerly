@@ -68,7 +68,7 @@ export function RouterRoutingTab() {
     ? ''
     : ` (${m.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')})`;
 
-  const draft = useProfileDraft(router?.routingProfileId ?? '');
+  const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
     getModels()
@@ -295,7 +295,7 @@ export function RouterRoutingTab() {
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected === '' ? null : draft.selected });
+      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
@@ -313,7 +313,7 @@ export function RouterRoutingTab() {
     void doSave();
   }
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = assignedProfileId !== '';
 
   // Policies actually in force: the assigned profile's, or this router's own.

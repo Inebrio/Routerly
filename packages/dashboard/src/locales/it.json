@@ -1551,6 +1551,8 @@
         "ariaLabel": "Profilo optimizer",
         "builtinLabel": "{{label}} (integrato)",
         "hint": "I passaggi provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "none": "Nessun profilo",
+        "noneHint": "Su questo router non gira nessun optimizer. Gli step salvati in Custom restano memorizzati ma non vengono usati.",
         "disabledSuffix": "(disattivato)",
         "thresholdSuffix": ", soglia {{threshold}}"
       },
@@ -1595,8 +1597,7 @@
       "errors": {
         "assignFailed": "Assegnazione del profilo optimizer non riuscita",
         "saveFailed": "Errore durante il salvataggio degli optimizer",
-        "previewFailed": "Errore durante l'esecuzione dell'anteprima",
-        "noProfileAvailable": "Nessun profilo optimizer disponibile. Creane uno nella pagina Profili."
+        "previewFailed": "Errore durante l'esecuzione dell'anteprima"
       }
     },
     "token": {
@@ -1804,6 +1805,8 @@
         "ariaLabel": "Profilo di sicurezza",
         "builtinLabel": "{{label}} (integrato)",
         "hint": "Guardrail e politiche PII provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "none": "Nessun profilo",
+        "noneHint": "Su questo router non si applica nessun guardrail né politica PII. Le regole salvate in Custom restano memorizzate ma non vengono usate.",
         "blockingSuffix": ", bloccante",
         "disabledSuffix": ", disattivato",
         "piiRedaction": "Oscuramento PII ({{target}})"
@@ -1812,8 +1815,7 @@
       "saved": "Salvato!",
       "errors": {
         "assignFailed": "Assegnazione del profilo di sicurezza non riuscita",
-        "saveFailed": "Errore durante il salvataggio delle impostazioni di sicurezza",
-        "noProfileAvailable": "Nessun profilo di sicurezza disponibile. Creane uno nella pagina Profili."
+        "saveFailed": "Errore durante il salvataggio delle impostazioni di sicurezza"
       }
     },
     "test": {
@@ -1847,6 +1849,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Modifica non salvata: questo router non userà alcun profilo. Nulla viene applicato finché non salvi.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
