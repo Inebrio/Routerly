@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервные модели",
+        "embeddingProvider": "Поставщик эмбеддингов",
+        "memory": "Память",
+        "thinking": "Рассуждение",
+        "includeReason": "Включать причину",
+        "windowMinutes": "Окно (минуты)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматический выключатель",
+        "halfLifeMinutes": "Период полураспада (минуты)",
+        "minSamples": "Минимум выборок",
+        "pseudoCounts": "Псевдосчётчики",
+        "yes": "да",
+        "no": "нет"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Профиль",
       "notifications": "Уведомления",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Предпочтения"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Не удалось загрузить поверхность MCP",
-        "revokeFailed": "Не удалось отозвать токен"
-      },
-      "revokeConfirm": "Отозвать токен MCP \"{{name}}\"? Клиенты, использующие его, перестанут работать немедленно.",
-      "tokens": {
-        "heading": "Токены MCP",
-        "newToken": "Новый токен",
-        "description": "Каждый токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль. Полное значение показано один раз на странице, которая его создаёт.",
-        "empty": "Ещё нет токенов MCP. Создайте один, чтобы подключить MCP клиента.",
-        "created": "Создано",
-        "lastUsed": "Последний раз использовано",
-        "expires": "Истекает",
-        "never": "Никогда",
-        "revokeTitle": "Отозвать токен"
-      },
       "tools": {
         "heading": "Инструменты, которые открывают ваши токены",
         "empty": "Ваша роль не предоставляет инструмент MCP. Попросите администратора разрешения, которые вам нужны.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "По stdio, CLI его соединяет и передаёт ваш токен. Запускаете сервис напрямую вместо этого? Установите",
         "stdioInstructionsAnd": "и",
         "stdioInstructionsPost": "сами."
-      },
-      "newToken": {
-        "backToMcp": "Вернуться к MCP",
-        "title": "Новый токен MCP",
-        "subtitle": "Токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль.",
-        "nameLabel": "Имя",
-        "namePlaceholder": "ноутбук",
-        "nameHint": "Где используется этот токен, например \"ноутбук\" или \"claude-desktop\".",
-        "expiryLabel": "Истекает",
-        "expiryHint": "Опционально. Оставьте пустым, и токен никогда не истечёт, пока вы его не отозовёте.",
-        "createButton": "Создать токен",
-        "creatingButton": "Создание…",
-        "cancelButton": "Отмена",
-        "tokenSection": {
-          "title": "Ваш токен",
-          "hint": "Скопируйте его сейчас. Он больше не будет показан, и потерянный токен можно только заменить.",
-          "copyButton": "Копировать",
-          "copiedButton": "Скопировано!",
-          "copyTitle": "Копировать токен",
-          "copiedTitle": "Скопировано!"
-        },
-        "connectSection": {
-          "title": "Подключить клиента",
-          "hint": "Выберите клиента, который вы подключаете. Фрагмент уже содержит этот токен."
-        },
-        "bridgeSection": {
-          "title": "Или используйте локальный мост",
-          "hint": "Для клиента, который говорит только stdio, CLI его соединяет и передаёт ваш токен."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Не удалось создать токен",
-          "copyFailed": "Копирование не удалось, выберите и скопируйте токен вручную."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "Тайм-аут TTFT (мс)",
         "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. Не ограничивает общую длительность ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
         "traceContent": "Содержание трассировки",
-        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны всем, кто может читать отчёты.",
+        "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны только пользователям с разрешением trace:read.",
         "capturePromptsAndAnswers": "Захватить подсказки и ответы",
+        "moderationFallback": "Резервная модель при модерации",
+        "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
+        "moderationFallbackToggle": "Переключать модель при отказе модерации",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Сохранить изменения",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Не удалось присвоить профиль оптимайзера",
         "saveFailed": "Ошибка сохранения оптимайзеров",
-        "previewFailed": "Ошибка запуска просмотра",
-        "noProfileAvailable": "Нет доступного профиля оптимайзера. Создайте один на странице профилей."
+        "previewFailed": "Ошибка запуска просмотра"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "Сначала добавьте целевые модели на вкладку маршрутизации.",
         "noOverride": "нет переопределения",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Нет лимитов",
         "noLimitsSet": "Лимиты не установлены — наследуются от родителя. Добавьте лимит ниже для переопределения.",
         "metric": "Метрика",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Ошибка сохранения токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1797,8 +1716,7 @@
       "saved": "Сохранено!",
       "errors": {
         "assignFailed": "Не удалось присвоить профиль безопасности",
-        "saveFailed": "Ошибка сохранения параметров безопасности",
-        "noProfileAvailable": "Нет доступного профиля безопасности. Создайте один на странице профилей."
+        "saveFailed": "Ошибка сохранения параметров безопасности"
       }
     },
     "test": {
@@ -1889,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профиль маршрутизации",
+      "optimizerProfile": "Профиль оптимайзера",
+      "unresolved": "{{id}} (не найден, действуют политики по умолчанию)",
+      "noPolicies": "Нет политик"
     }
   },
   "connections": {

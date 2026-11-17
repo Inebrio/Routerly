@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modèles de secours",
+        "embeddingProvider": "Fournisseur d’incorporation",
+        "memory": "Mémoire",
+        "thinking": "Réflexion",
+        "includeReason": "Inclure la raison",
+        "windowMinutes": "Fenêtre (minutes)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Disjoncteur",
+        "halfLifeMinutes": "Demi-vie (minutes)",
+        "minSamples": "Échantillons minimum",
+        "pseudoCounts": "Pseudo-comptes",
+        "yes": "oui",
+        "no": "non"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifications",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Préférences"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Impossible de charger la surface MCP",
-        "revokeFailed": "Impossible de révoquer le jeton"
-      },
-      "revokeConfirm": "Révoquer le jeton MCP \"{{name}}\" ? Les clients l'utilisant cesseront de fonctionner immédiatement.",
-      "tokens": {
-        "heading": "Jetons MCP",
-        "newToken": "Nouveau jeton",
-        "description": "Chaque jeton agit comme vous : il expose exactement les outils que votre rôle permet. La valeur complète est affichée une fois, sur la page qui le crée.",
-        "empty": "Aucun jeton MCP pour l'instant. Créez-en un pour connecter un client MCP.",
-        "created": "Créé",
-        "lastUsed": "Dernier utilisation",
-        "expires": "Expire",
-        "never": "Jamais",
-        "revokeTitle": "Révoquer le jeton"
-      },
       "tools": {
         "heading": "Outils que vos jetons exposent",
         "empty": "Votre rôle n'accorde aucun outil MCP. Demandez à un administrateur les autorisations dont vous avez besoin.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "Via stdio, l'interface CLI la pont et transmet votre jeton. Exécutant le service directement ? Définissez",
         "stdioInstructionsAnd": "et",
         "stdioInstructionsPost": "vous-même."
-      },
-      "newToken": {
-        "backToMcp": "Retour à MCP",
-        "title": "Nouveau jeton MCP",
-        "subtitle": "Le jeton agit comme vous : il expose exactement les outils que votre rôle permet.",
-        "nameLabel": "Nom",
-        "namePlaceholder": "ordinateur portable",
-        "nameHint": "Où ce jeton est utilisé, par exemple \"ordinateur portable\" ou \"claude-desktop\".",
-        "expiryLabel": "Expire le",
-        "expiryHint": "Optionnel. Laissez-le vide et le jeton n'expire jamais, jusqu'à ce que vous le révoquiez.",
-        "createButton": "Créer un jeton",
-        "creatingButton": "Création en cours...",
-        "cancelButton": "Annuler",
-        "tokenSection": {
-          "title": "Votre jeton",
-          "hint": "Copiez-le maintenant. Il n'est pas affiché à nouveau, et un jeton perdu ne peut être remplacé.",
-          "copyButton": "Copier",
-          "copiedButton": "Copié !",
-          "copyTitle": "Copier le jeton",
-          "copiedTitle": "Copié !"
-        },
-        "connectSection": {
-          "title": "Connecter un client",
-          "hint": "Choisissez le client que vous configurez. L'extrait porte déjà ce jeton."
-        },
-        "bridgeSection": {
-          "title": "Ou utilisez le pont local",
-          "hint": "Pour un client qui ne parle que stdio, l'interface CLI le pont et transmet votre jeton."
-        },
-        "doneButton": "Terminé",
-        "errors": {
-          "createFailed": "Impossible de créer le jeton",
-          "copyFailed": "La copie a échoué, sélectionnez et copiez le jeton manuellement."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "Délai d'attente TTFT (ms)",
         "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. Ne limite pas la durée totale de la réponse. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
         "traceContent": "Contenu de la trace",
-        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles à tous ceux qui peuvent lire les rapports.",
+        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles uniquement par les utilisateurs disposant de la permission trace:read.",
         "capturePromptsAndAnswers": "Capturer les prompts et les réponses",
+        "moderationFallback": "Repli en cas de modération",
+        "moderationFallbackHint": "Lorsqu'un fournisseur refuse une requête pour des raisons de politique de contenu (par une erreur ou un marqueur de refus dans sa réponse), un autre modèle de ce routeur chez un fournisseur différent est essayé (deux au maximum). Désactivé : le client reçoit le refus d'origine. Le prompt refusé est envoyé au modèle de remplacement.",
+        "moderationFallbackToggle": "Changer de modèle en cas de refus de modération",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Enregistrer les modifications",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Impossible d'assigner le profil d'optimiseur",
         "saveFailed": "Erreur lors de l'enregistrement des optimiseurs",
-        "previewFailed": "Erreur lors de l'exécution de l'aperçu",
-        "noProfileAvailable": "Aucun profil d'optimiseur disponible. Créez-en un à partir de la page Profils."
+        "previewFailed": "Erreur lors de l'exécution de l'aperçu"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "Ajoutez d'abord des modèles cibles dans l'onglet Routage.",
         "noOverride": "pas de substitution",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Aucune limite",
         "noLimitsSet": "Aucune limite définie - héritage du parent. Ajoutez une limite ci-dessous pour remplacer.",
         "metric": "Métrique",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Erreur lors de l'enregistrement du jeton"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1797,8 +1716,7 @@
       "saved": "Enregistré !",
       "errors": {
         "assignFailed": "Impossible d'assigner le profil de sécurité",
-        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité",
-        "noProfileAvailable": "Aucun profil de sécurité disponible. Créez-en un à partir de la page Profils."
+        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité"
       }
     },
     "test": {
@@ -1889,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil de routage",
+      "optimizerProfile": "Profil d'optimiseur",
+      "unresolved": "{{id}} (introuvable, les politiques par défaut s’appliquent)",
+      "noPolicies": "Aucune politique"
     }
   },
   "connections": {

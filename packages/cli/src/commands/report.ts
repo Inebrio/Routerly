@@ -480,6 +480,62 @@ Examples:
       }
     });
 
+  // ── report trace-content ── (ROUT-439)
+  cmd.command('trace-content <id>')
+    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content 3f2b1c4d-...
+  routerly report trace-content 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const steps = (rec.trace ?? []).filter(e => e.content);
+        if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
+        if (steps.length === 0) {
+          console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
+          return;
+        }
+        let previous: string | undefined;
+        for (const e of steps) {
+          const body = JSON.stringify(e.content, null, 2);
+          const isSnapshot = e.message.startsWith('content:');
+          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          console.log(body);
+          if (isSnapshot) previous = body;
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report trace-content-delete ── (ROUT-439)
+  cmd.command('trace-content-delete')
+    .description('Delete captured prompt/response text from stored traces (needs trace:capture)')
+    .option('--router <name|id>', 'Only the traces of this router')
+    .option('--trace <id>', 'Only this trace id')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content-delete
+  routerly report trace-content-delete --router my-api
+`)
+    .action(async (opts: { router?: string; trace?: string }) => {
+      try {
+        const params = new URLSearchParams();
+        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.trace) params.set('traceId', opts.trace);
+        const res = await api<{ removed: number }>('DELETE', `/api/traces/content${params.size ? `?${params.toString()}` : ''}`);
+        console.log(chalk.green(`✓ Captured text deleted from ${res.removed} record(s).`));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── report timeline ──
   cmd.command('timeline [id]')
     .description('Show each client request as one ordered sequence of events (routing, guardrail, attempts, MCP calls, proxy routes)')

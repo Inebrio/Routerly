@@ -297,3 +297,31 @@ async function applyUsageRetentionLocked(policy: UsageRetentionConfig): Promise<
     if (release) await release();
   }
 }
+
+/**
+ * Removes captured prompt/response text (`trace[].content`) from the stored
+ * records `shouldStrip` selects, under the same lock as the retention sweep. The
+ * rest of the record (metadata, cost, trace entries) is kept. Returns the number of
+ * records that lost content.
+ */
+export function stripStoredTraceContent(shouldStrip: (r: UsageRecord) => boolean): Promise<number> {
+  return serialized(async () => {
+    const filePath = CONFIG_PATHS.usage;
+    await ensureFileExists(filePath);
+    let release: (() => Promise<void>) | undefined;
+    try {
+      release = await lockfile.lock(filePath, { retries: LOCK_RETRIES });
+      const records = await readUsageNdjson();
+      let changed = 0;
+      const next = records.map((r) => {
+        if (!r.trace?.some((e) => e.content) || !shouldStrip(r)) return r;
+        changed++;
+        return { ...r, trace: r.trace.map(({ content: _content, ...e }) => e) };
+      });
+      if (changed > 0) await publishUsageNdjson(filePath, next);
+      return changed;
+    } finally {
+      if (release) await release();
+    }
+  });
+}

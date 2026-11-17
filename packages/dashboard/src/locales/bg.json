@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервни модели",
+        "embeddingProvider": "Доставчик на вграждания",
+        "memory": "Памет",
+        "thinking": "Разсъждение",
+        "includeReason": "Включи причината",
+        "windowMinutes": "Прозорец (минути)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Прекъсвач",
+        "halfLifeMinutes": "Период на полуразпад (минути)",
+        "minSamples": "Минимален брой проби",
+        "pseudoCounts": "Псевдоброения",
+        "yes": "да",
+        "no": "не"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Профил",
       "notifications": "Известия",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Предпочитания"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Зареждането на MCP интерфейса е неуспешно",
-        "revokeFailed": "Отнемането на токена е неуспешно"
-      },
-      "revokeConfirm": "Отнемане на MCP токен „{{name}}“? Клиентите, които го използват, спират да работят веднага.",
-      "tokens": {
-        "heading": "MCP токени",
-        "newToken": "Нов токен",
-        "description": "Всеки токен действа като вас: излага точно инструментите, разрешени от вашата роля. Пълната стойност се показва еднократно, на страницата, която го създава.",
-        "empty": "Все още няма MCP токени. Създайте един, за да свържете MCP клиент.",
-        "created": "Създаден",
-        "lastUsed": "Последно използван",
-        "expires": "Изтича",
-        "never": "Никога",
-        "revokeTitle": "Отнемане на токен"
-      },
       "tools": {
         "heading": "Инструменти, изложени от вашите токени",
         "empty": "Вашата роля не предоставя достъп до MCP инструменти. Поискайте от администратор нужните права.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "През stdio, CLI-то го свързва и предава токена ви. Стартирате услугата директно вместо това? Задайте",
         "stdioInstructionsAnd": "и",
         "stdioInstructionsPost": "сами."
-      },
-      "newToken": {
-        "backToMcp": "Назад към MCP",
-        "title": "Нов MCP токен",
-        "subtitle": "Токенът действа като вас: излага точно инструментите, разрешени от вашата роля.",
-        "nameLabel": "Име",
-        "namePlaceholder": "лаптоп",
-        "nameHint": "Къде се използва този токен, например „лаптоп“ или „claude-desktop“.",
-        "expiryLabel": "Изтича на",
-        "expiryHint": "По избор. Оставете празно и токенът никога не изтича, докато не го отнемете.",
-        "createButton": "Създаване на токен",
-        "creatingButton": "Създаване…",
-        "cancelButton": "Отказ",
-        "tokenSection": {
-          "title": "Вашият токен",
-          "hint": "Копирайте го сега. Не се показва отново, а загубен токен може само да бъде заменен.",
-          "copyButton": "Копиране",
-          "copiedButton": "Копирано!",
-          "copyTitle": "Копиране на токена",
-          "copiedTitle": "Копирано!"
-        },
-        "connectSection": {
-          "title": "Свързване на клиент",
-          "hint": "Изберете клиента, който настройвате. Фрагментът вече съдържа този токен."
-        },
-        "bridgeSection": {
-          "title": "Или използвайте локалния мост",
-          "hint": "За клиент, който говори само stdio, CLI-то го свързва и предава токена ви."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Създаването на токена е неуспешно",
-          "copyFailed": "Копирането е неуспешно, изберете и копирайте токена ръчно."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "TTFT изчакване (ms)",
         "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. Не ограничава общата продължителност на отговора. Задайте 0, за да изчакате, колкото е нужно доставчику.",
         "traceContent": "Съдържание на трасето",
-        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими за всеки, който може да прочете отчетите.",
+        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими само за потребители с разрешение trace:read.",
         "capturePromptsAndAnswers": "Записване на промптове и отговори",
+        "moderationFallback": "Резервен модел при модерация",
+        "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
+        "moderationFallbackToggle": "Смяна на модела при отказ от модерация",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Запазване на промените",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Присвояването на профила на оптимизатора е неуспешно",
         "saveFailed": "Грешка при запазване на оптимизаторите",
-        "previewFailed": "Грешка при изпълнение на прегледа",
-        "noProfileAvailable": "Няма наличен профил на оптимизатор. Създайте един от страницата Профили."
+        "previewFailed": "Грешка при изпълнение на прегледа"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "Добавете целеви модели в раздела Маршрутизиране първо.",
         "noOverride": "без заместване",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Без лимити",
         "noLimitsSet": "Няма зададени лимити — наследява от родителя. Добавете лимит по-долу, за да заместите.",
         "metric": "Метрика",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Грешка при запазване на токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1797,8 +1716,7 @@
       "saved": "Запазено!",
       "errors": {
         "assignFailed": "Присвояването на профила за сигурност е неуспешно",
-        "saveFailed": "Грешка при запазване на настройките за сигурност",
-        "noProfileAvailable": "Няма наличен профил за сигурност. Създайте един от страницата Профили."
+        "saveFailed": "Грешка при запазване на настройките за сигурност"
       }
     },
     "test": {
@@ -1889,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профил за маршрутизиране",
+      "optimizerProfile": "Профил на оптимизатора",
+      "unresolved": "{{id}} (не е намерен, прилагат се политиките по подразбиране)",
+      "noPolicies": "Няма политики"
     }
   },
   "connections": {

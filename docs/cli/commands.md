@@ -203,6 +203,14 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
+### `routerly connections models`
+
+```
+routerly connections models <idOrLabel> [--json]
+```
+
+List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
+
 ### `routerly connections show`
 
 ```
@@ -253,46 +261,11 @@ routerly auth login [options]
 | `--email <email>` | Your dashboard email address |
 | `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
-| `--token <token>` | Log in with a management API token (`sk-rt-api-…`) instead of email and password. The account expires with the token and has no refresh token |
+| `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
 If the email is already saved, you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
-
-### `routerly auth api-token`
-
-Long-lived, scoped tokens for automations. They are yours only; no permission beyond being logged in is needed to manage them. Same tokens as the dashboard's [Profile: API tokens tab](../dashboard/profile.md#api-tokens-tab).
-
-```
-routerly auth api-token list [--json]
-routerly auth api-token create <name> --permissions <list> [--days <n>] [--json]
-routerly auth api-token revoke <token-id>
-```
-
-| Option (`create`) | Description |
-|--------|-------------|
-| `--permissions <list>` | Required. Comma-separated permissions, a subset of yours (e.g. `model:read,router:read`) |
-| `--days <n>` | Validity in days, 1-365 (default 90) |
-| `--json` | Output the created token as raw JSON |
-
-```bash
-routerly auth api-token create ci --permissions model:read,router:read --days 30
-```
-```
-✓ API token "ci" created.
-
-Token (save it now, it is shown only once):
-sk-rt-api-8f3c1d...
-  ID:      2f1c0b8a-...
-  Expires: 09/12/2026, 11:00:00
-```
-
-The raw value is returned once; Routerly stores only its SHA-256 hash. Use it on another machine with `routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer token to the management API. The token cannot create tokens or change credentials.
-
-**Error cases:**
-- `--days` outside 1-365: `Error: --days must be an integer between 1 and 365.` (checked before the API call)
-- A permission you do not hold: `Error: …` from the service (403)
-- `revoke` with an unknown id: `API token "<id>" not found.`
 
 ### `routerly auth refresh [alias]`
 
@@ -578,6 +551,8 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it) |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
+| `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
+| `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
 | `--no-notification-channels` | Remove the router's notification channel override |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
@@ -593,6 +568,9 @@ as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section 
 ```bash
 routerly router edit my-api --trace-content
 routerly router edit my-api --no-trace-content
+
+# Switch to another provider when one refuses a prompt for content-policy reasons
+routerly router edit my-api --moderation-fallback
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -619,9 +597,13 @@ routerly router remove <router>
 routerly router routing show <router> [--json]
 ```
 
-Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). The ranking algorithm is the effective one: when the router is bound to a routing profile, the profile's value is shown with `(profile <label>)`, otherwise `(router)`. A router bound to a routing profile prints a `Routing profile:` line (label, id, version) and the profile's policies, which are the ones actually applied; the routing model and fallback models always come from the router. Without `profiles:read` the profile id is shown with `(details not readable)`.
+Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). Everything about the policies and profiles comes from the service (`effectiveRouting` in `GET /api/routers`), so it is the same for every role and never needs `profiles:read`.
 
-`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies }` instead (`routingProfile` is `{ id, label, version }`, present when the profile is readable), where `rankingSource` is `router` or `profile`.
+- `Routing profile:` and `Optimizer profile:` (label, id, version) appear when the router is bound to one; a bound profile that no longer exists is shown with `(not found: the default applies)`.
+- The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
+- The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
+
+`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
 #### `routerly router routing update <router>`
 
@@ -640,7 +622,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration.
+List the router's **own** routing policies (the ones this command group edits) with their priority order, enabled status, and configuration. For a router bound to a routing profile, the policies in force are those of the profile: see `routerly router routing show` and `routerly profiles show`.
 
 #### `routerly router routing policy enable <router> <type>`
 
@@ -1776,30 +1758,35 @@ Requires `profiles:manage` permission.
 ### `routerly profiles set`
 
 ```
-routerly profiles set <router> <kind> [profileId] [--none] [--json]
+routerly profiles set <router> <kind> [profileId | --none | --custom] [--json]
 ```
 
-Assign or clear the profile of one kind for a router. Provide `profileId` to assign it, or `--none` to clear the assignment and fall back to the router's own inline configuration for that kind. The other two kinds are left untouched.
+Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`.
 
 | Option | Description |
 |--------|-------------|
-| `--none` | Clear the assignment for this kind |
+| `--none` | No profile (optimizer and security only) |
+| `--custom` | Back to the router's own custom settings |
 | `--json` | Output the updated (sanitized) router as raw JSON |
 
 ```bash
 routerly profiles set my-api routing auto
 routerly profiles set my-api optimizer optimizer-aggressive
 routerly profiles set my-api security --none
+routerly profiles set my-api optimizer --custom
 ```
 
 **Output on success:**
 ```
 ✓ routing profile set to "auto" on router "my-api"
 ```
-(or `✓ security profile cleared on router "my-api"` with `--none`)
+(or `✓ security profile set to none on router "my-api"` with `--none`, `set to custom` with `--custom`)
+
+**Behaviour change:** before 0.6.1 `--none` meant "back to custom"; that is now `--custom`.
 
 **Error cases:**
-- Neither `profileId` nor `--none` given: `Error: provide a profileId or --none.`
+- Not exactly one of `profileId`, `--none`, `--custom`: `Error: provide exactly one of a profileId, --none or --custom.`
+- `--none` on `routing`: `Error: a routing profile always applies: use --custom or a profileId.`
 - Unknown kind: `Unknown kind "<value>". Expected one of: routing, optimizer, security.`
 - Router not found: `Router "<name>" not found. Run \`routerly router list\` to see available routers.`
 
@@ -2867,7 +2854,7 @@ Claude Desktop: connects over MCP only
 }
 
 Docs: https://doc.routerly.ai/next/integrations/clients/claude-desktop
-Create the token with `routerly mcp token create claude-desktop`.
+Create the token with `routerly token create claude-desktop --for mcp`.
 ```
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
@@ -2947,6 +2934,56 @@ Exit code `1`. Cline has no standalone CLI binary. Clients without a
 Exit code: `0` on success, `1` on error (all subcommands).
 
 ---
+
+## `routerly token`
+
+Your personal access tokens: the credential for automations, the CLI and MCP
+clients, so nobody keeps a password on a machine. A token acts as you, limited
+to a scope, and every use is recorded in the audit log under its name. They are
+yours only; no permission beyond being logged in is needed. Same tokens as the
+dashboard's [Profile: Access tokens tab](../dashboard/profile.md#tokens-tab).
+
+```
+routerly token list [--for <api|mcp>] [--all] [--json]
+routerly token create <name> [--for <api|mcp>] [--scope <list|read-only|full>] [--days <n> | --expires <date>] [--json]
+routerly token revoke <token-id>
+```
+
+| Option | Description |
+|--------|-------------|
+| `--for <audience>` | `api` (management API and CLI, default) or `mcp` (the `/mcp` endpoint) |
+| `--all` | `list`: show tokens of both uses |
+| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions) |
+| `--days <n>` | `create`: validity in days. `api`: 1-365, default 90; `mcp`: optional |
+| `--expires <date>` | `create`: expiry date instead of `--days`, e.g. `2027-01-01` |
+| `--json` | Output raw JSON |
+
+```bash
+routerly token create ci --scope read-only --days 30
+```
+```
+✓ API token "ci" created.
+
+Token (save it now, it is shown only once):
+sk-rt-api-8f3c1d...
+  ID:      2f1c0b8a-...
+  Expires: 12/9/2026, 11:00:00 AM
+```
+
+`list` shows ID, name, use, scope, created, last used and expiry; a token
+expiring within 7 days is marked `(expires in Nd)` and an expired one
+`(expired)`. The raw value is returned once; Routerly stores only its SHA-256
+hash. Use an `api` token on another machine with
+`routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer
+token to the management API; it cannot create tokens or change credentials.
+
+**Error cases (checked before the API call):**
+- `--days` out of range: `Error: --days must be an integer between 1 and 365.`
+- `--days` together with `--expires`: `Error: Use either --days or --expires, not both.`
+- `--expires` not a date: `Error: --expires must be a valid date, e.g. 2027-01-01.`
+- `api` without `--scope`: `Error: --scope is required for an api token: a permission list, or read-only | full.`
+- A permission you do not hold, or a duplicate name: `Error: …` from the service (403, 409)
+- `revoke` with an unknown id: `Token "<id>" not found.`
 
 ## `routerly mcp`
 
@@ -3072,75 +3109,11 @@ Diagnostics print to stderr only; stdout is reserved for the MCP protocol
 stream. The process stays attached until the client disconnects; the CLI
 propagates the child process's exit code.
 
-### `routerly mcp token`
+### `routerly mcp token` (deprecated)
 
-Manage your personal MCP tokens. Same tokens as the dashboard's
-[Profile: MCP tab](../dashboard/profile.md#mcp-tab); they are yours only, no
-permission beyond being logged in is required.
-
-#### `routerly mcp token list`
-
-```
-routerly mcp token list [--json]
-```
-
-```bash
-routerly mcp token list
-```
-```
-┌──────────────────────────────────────┬─────────────┬─────────────────┬──────────────────┬──────────────────┬────────────┐
-│ ID                                   │ Name        │ Snippet         │ Created          │ Last used        │ Expires    │
-├──────────────────────────────────────┼─────────────┼─────────────────┼──────────────────┼──────────────────┼────────────┤
-│ 2f1c0b8a-...                         │ laptop      │ sk-rt-mcp-8f3c…  │ 01/07/2026 09:12 │ 31/07/2026 18:40 │ —          │
-└──────────────────────────────────────┴─────────────┴─────────────────┴──────────────────┴──────────────────┴────────────┘
-```
-
-Only the snippet is stored in clear, so this command can never print a usable
-token. With no tokens yet: `No MCP tokens yet. Create one: routerly mcp token create <name>`.
-
-#### `routerly mcp token create`
-
-```
-routerly mcp token create <name> [--expires <date>] [--json]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--expires <date>` | Expiry date, e.g. `2027-01-01`. Omit for a token that never expires |
-| `--json` | Output the created token as raw JSON |
-
-```bash
-routerly mcp token create laptop
-```
-```
-✓ MCP token "laptop" created.
-
-Token (save it now, it is shown only once):
-sk-rt-mcp-8f3c1d...
-  ID:      2f1c0b8a-...
-```
-
-The raw value is returned exactly once, here. Routerly stores only its
-SHA-256 hash.
-
-**Error cases:**
-- `--expires` is not a parseable date: `Error: --expires must be a valid date, e.g. 2027-01-01.` (checked before the API call)
-- The name is already used by one of your tokens: `Error: An MCP token named "<name>" already exists`
-
-#### `routerly mcp token remove`
-
-```
-routerly mcp token remove <token-id>
-```
-
-```bash
-routerly mcp token remove 2f1c0b8a-...
-```
-```
-✓ MCP token revoked. Clients using it stop working immediately.
-```
-
-Unknown id: `MCP token "<id>" not found.`
+Alias of [`routerly token`](#routerly-token) fixed to `--for mcp`, with
+`remove` as another name for `revoke`. It prints `Deprecated: use "routerly token"
+(add --for mcp).` on stderr and will be removed in a later release.
 
 Exit code: `0` on success, `1` on error (all subcommands).
 
@@ -3329,6 +3302,18 @@ With `--trend`, the series is added next to the savings fields rather than repla
 ```bash
 routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: (.baselineCost - .cost)}'
 ```
+
+### `routerly report trace-content`
+
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+
+```
+routerly report trace-content <id> [--json]
+```
+
+### `routerly report trace-content-delete`
+
+Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).
 
 ### `routerly report timeline`
 

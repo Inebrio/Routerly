@@ -3490,15 +3490,15 @@ describe('GET /api/users', () => {
     expect(users[0].passwordHash).toBeUndefined()
   })
 
-  it('strips refreshTokenHash, totpSecret, backupCodes and mcpTokens', async () => {
+  it('strips refreshTokenHash, totpSecret, backupCodes and accessTokens', async () => {
     setupAdminAuth()
-    const full = { ...adminUser, refreshTokenHash: 'rh', totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], mcpTokens: [{ id: 't', name: 'n', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
+    const full = { ...adminUser, refreshTokenHash: 'rh', totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], accessTokens: [{ id: 't', name: 'n', audience: 'mcp', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [full] : []))
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/users', headers: adminAuthHeaders() })
     await app.close()
     const u = JSON.parse(res.body)[0]
-    for (const k of ['passwordHash', 'refreshTokenHash', 'totpSecret', 'backupCodes', 'mcpTokens']) expect(u[k]).toBeUndefined()
+    for (const k of ['passwordHash', 'refreshTokenHash', 'totpSecret', 'backupCodes', 'accessTokens']) expect(u[k]).toBeUndefined()
     expect(u.totpEnabled).toBe(true)
   })
 })
@@ -5308,6 +5308,32 @@ describe('PUT /api/routers/:id/tokens/:tokenId', () => {
     expect(ok.statusCode).toBe(200)
     expect(JSON.parse(ok.body).models[0].limitsMode).toBe('disable')
     expect(bad.statusCode).toBe(400)
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'validation_failed', message: 'Invalid token', fields: [{ path: 'models[0].limitsMode' }] })
+  })
+
+  it('rejects a malformed limit and stores replace implicitly', async () => {
+    setupAdminAuth()
+    const token = { id: 'tok-1', token: 'sk-rt-xxx', tokenSnippet: 'sk-rt-xx', createdAt: new Date().toISOString(), models: [] }
+    const router = { id: 'p1', name: 'Test', tokens: [token], members: [], models: [] }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [router]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (m: object) => app.inject({
+      method: 'PUT', url: '/api/routers/p1/tokens/tok-1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ models: [m] }),
+    })
+    const bad = await put({ modelId: 'm1', limits: [{ metric: 'bogus', windowType: 'period', value: 'x' }] })
+    const ok = await put({ modelId: 'm1', limitsMode: 'replace', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(ok.statusCode).toBe(200)
+    expect(JSON.parse(ok.body).models[0].limitsMode).toBeUndefined()
   })
 
   it('returns 404 for unknown token', async () => {
@@ -14945,6 +14971,25 @@ describe('Optimizers API', () => {
     expect(body.pipeline).toMatchObject({ kind: 'profile', profileId: 'optimizer-safe' })
   })
 
+  it('POST /api/optimizers/preview with optimizerProfileId null runs zero steps, not the saved custom steps (ROUT-696)', async () => {
+    installFakeRegistry()
+    authAs(adminUser)
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (t: string) =>
+      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/optimizers/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ routerId: 'pn', sampleMessages: [{ role: 'user', content: 'hello there' }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as { perStep: unknown[]; pipeline: { kind: string } }
+    expect(body.perStep).toEqual([])
+    expect(body.pipeline.kind).toBe('none')
+  })
+
   it('POST /api/optimizers/preview without steps and without a profile runs the saved custom steps; explicit steps win', async () => {
     installFakeRegistry()
     authAs(adminUser)
@@ -15175,6 +15220,9 @@ describe('role:write, token:write, token:read are enforced', { timeout: 30000 },
     const app = await buildApp()
     setup(['token:read'])
     let res = await app.inject({ method: 'GET', url: '/api/routers', headers: adminAuthHeaders() })
+    expect(res.statusCode).toBe(403)
+    setup(['router:read', 'token:read'])
+    res = await app.inject({ method: 'GET', url: '/api/routers', headers: adminAuthHeaders() })
     expect(res.json()[0].tokens).toHaveLength(1)
     expect(res.json()[0].tokens[0].token).toBeUndefined()
     setup(['router:read'])
@@ -15455,6 +15503,27 @@ describe('model availability state (ROUT-437)', () => {
       await put('openai/a', { fieldOverrides: {} })
       expect(writtenInstances()![0]).toMatchObject({ contextWindow: 128000, capabilities: { vision: true } })
     })
+
+    it('refuses the unpin with 403 without model:write and keeps the stored values (ROUT-645)', async () => {
+      seed([{ ...pinned, cost: { inputPerMillion: 9, outputPerMillion: 15, cachePerMillion: 1 }, fieldOverrides: { cachePerMillion: true }, catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15 } }], { viewer: true })
+      const res = await put('openai/a', { fieldOverrides: {} })
+      expect(res.statusCode).toBe(403)
+      expect(writtenInstances()).toBeUndefined()
+    })
+
+    it('removes a field the catalog does not carry when it is unpinned (ROUT-645)', async () => {
+      seed([{ ...pinned, contextWindow: 1, capabilities: { vision: false },
+        cost: { inputPerMillion: 9, outputPerMillion: 15, cachePerMillion: 1, cacheWritePerMillion: 2, pricingTiers: [{ metric: 'input_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }] },
+        fieldOverrides: { cachePerMillion: true, cacheWritePerMillion: true, pricingTiers: true, contextWindow: true, capabilities: true },
+        catalogDefaults: { inputPerMillion: 2, outputPerMillion: 15 } }])
+      await put('openai/a', { fieldOverrides: {} })
+      const saved = writtenInstances()![0]
+      expect(saved.cost.cachePerMillion).toBeUndefined()
+      expect(saved.cost.cacheWritePerMillion).toBeUndefined()
+      expect(saved.cost.pricingTiers).toBeUndefined()
+      expect(saved.capabilities).toBeUndefined()
+      expect(saved.contextWindow).toBe(0)
+    })
   })
 
   describe('DELETE /api/models/:id', () => {
@@ -15551,5 +15620,161 @@ describe('POST /api/models/:id/conformance', () => {
     const res = await app.inject({ method: 'POST', url: '/api/models/inst-conf-1/conformance', headers: { authorization: 'Bearer tok' } })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+})
+
+describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
+  const put = async (payload: unknown, user: Record<string, unknown> = adminUser) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('persists a boolean and leaves it untouched when omitted', async () => {
+    const on = await put({ moderationFallback: true })
+    expect(on.statusCode).toBe(200)
+    expect(on.json().moderationFallback).toBe(true)
+    const untouched = await put({ name: 'R2' })
+    expect(untouched.json().moderationFallback).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400', async () => {
+    const res = await put({ moderationFallback: 'yes' })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid moderationFallback', fields: [{ path: 'moderationFallback', message: 'expected a boolean' }] })
+  })
+
+  it('returns 403 without router:write', async () => {
+    const res = await put({ moderationFallback: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
+    expect(res.statusCode).toBe(403)
+  })
+})
+
+// ─── ROUT-439: captured prompt/response text ──────────────────────────────────
+
+describe('trace content capture (ROUT-439)', () => {
+  const asRole = (perms: string[], extra: Record<string, unknown[]> = {}) => {
+    mockVerifyToken.mockReturnValue({ sub: 'u1' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'r', name: 'R', permissions: perms }]
+      return extra[t] ?? []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+  }
+  const hdr = () => ({ ...adminAuthHeaders(), 'content-type': 'application/json' })
+  const withText = [{ panel: 'request', message: 'content:received', details: {}, content: { messages: [{ role: 'user', content: 'secret' }] } }]
+  const audited = (action: string) => vi.mocked(logAudit).mock.calls.some(([e]) => e.action === action)
+
+  it('GET /api/traces/:id hides the text without trace:read', async () => {
+    asRole(['report:read'])
+    mockGetTrace.mockReturnValue(withText as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/t1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.body).not.toContain('secret')
+    expect(audited('trace:content-view')).toBe(false)
+  })
+
+  it('GET /api/traces/:id returns the text with trace:read and audits the view', async () => {
+    asRole(['report:read', 'trace:read'])
+    mockGetTrace.mockReturnValue(withText as any)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/t1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.body).toContain('secret')
+    expect(audited('trace:content-view')).toBe(true)
+  })
+
+  it('GET /api/usage/:id hides the stored text without trace:read, shows it with', async () => {
+    const rec = { id: 'u-1', traceId: 't1', timestamp: new Date().toISOString(), trace: withText }
+    asRole(['report:read'], { usage: [rec] })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.body).not.toContain('secret')
+    asRole(['report:read', 'trace:read'], { usage: [rec] })
+    app = await buildApp()
+    res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.body).toContain('secret')
+  })
+
+  it('PUT router: changing traceContent needs trace:capture (403 without), audited with', async () => {
+    const stored = { id: 'r1', name: 'R', tokens: [], members: [], models: [] }
+    asRole(['router:write', 'router:read'], { routers: [stored] })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+
+    // Unchanged value (the dashboard form always sends it): no permission needed.
+    res = await (async () => { app = await buildApp(); const r = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: false }) }); await app.close(); return r })()
+    expect(res.statusCode).toBe(200)
+
+    asRole(['router:write', 'router:read', 'trace:capture'], { routers: [stored] })
+    app = await buildApp()
+    res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: hdr(), payload: JSON.stringify({ name: 'R', traceContent: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json().traceContent).toBe(true)
+    expect(audited('trace:capture-enable')).toBe(true)
+  })
+
+  it('PUT router: enabling on one router leaves the others off (AC3)', async () => {
+    const a = { id: 'a', name: 'A', tokens: [], members: [], models: [] }
+    const b = { id: 'b', name: 'B', kind: 'orchestrator', tokens: [], members: [], models: [], candidates: [] }
+    asRole(['router:write', 'trace:capture'], { routers: [a, b] })
+    const app = await buildApp()
+    await app.inject({ method: 'PUT', url: '/api/routers/a', headers: hdr(), payload: JSON.stringify({ name: 'A', traceContent: true }) })
+    await app.close()
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'routers')![1] as any[]
+    expect(written.find(r => r.id === 'a').traceContent).toBe(true)
+    expect(written.find(r => r.id === 'b').traceContent).toBeUndefined()
+  })
+
+  it('DELETE /api/traces/content needs trace:capture and is audited', async () => {
+    asRole(['report:read'])
+    let app = await buildApp()
+    let res = await app.inject({ method: 'DELETE', url: '/api/traces/content', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    asRole(['trace:capture'])
+    app = await buildApp()
+    res = await app.inject({ method: 'DELETE', url: '/api/traces/content?routerId=r1', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ removed: 0 })
+    expect(audited('trace:content-delete')).toBe(true)
+  })
+
+  it('PUT settings: retention is validated and needs trace:capture', async () => {
+    asRole(['settings:write'], { settings: [] })
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'r', name: 'R', permissions: ['settings:write'] }]
+      return {} as any
+    })
+    let app = await buildApp()
+    let res = await app.inject({ method: 'PUT', url: '/api/settings', headers: hdr(), payload: JSON.stringify({ traceContentRetentionHours: 6 }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    app = await buildApp()
+    res = await app.inject({ method: 'PUT', url: '/api/settings', headers: hdr(), payload: JSON.stringify({ traceContentRetentionHours: -1 }) })
+    await app.close()
+    expect(res.statusCode).toBe(400)
   })
 })

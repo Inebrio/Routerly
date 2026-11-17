@@ -28,17 +28,24 @@ vi.mock('../../components/SearchableSelect', () => ({
     onChange,
     ariaLabel,
     disabled,
+    clearable,
   }: {
     options: { value: string; label: string }[];
     value: string;
     onChange: (v: string) => void;
     ariaLabel?: string;
     disabled?: boolean;
+    clearable?: boolean;
   }) => (
-    <select aria-label={ariaLabel ?? 'select'} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
-      <option value="">—</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    <>
+      <select aria-label={ariaLabel ?? 'select'} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
+        <option value="">—</option>
+        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      {clearable && value !== '' && !disabled && (
+        <button type="button" aria-label={`clear ${ariaLabel}`} onClick={() => onChange("")} />
+      )}
+    </>
   ),
 }));
 
@@ -348,17 +355,46 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     expect(await screen.findByText(/Pipeline run: (?!Custom$)/)).toBeInTheDocument();
   });
 
-  it('the built-in None profile (zero steps) can be assigned and saved (ROUT-696)', async () => {
+  it('clearing the last profile saves profile mode with no profile (null), then shows it after reload (ROUT-696)', async () => {
     const user = userEvent.setup();
-    mockGetProfiles.mockResolvedValue([
-      ...sampleProfiles,
-      { id: 'optimizer-none', kind: 'optimizer', version: 1, label: 'None', builtin: true, optimizers: { steps: [] } },
-    ]);
+    mockAssignProfile.mockResolvedValue({ ...mockRouter, optimizerProfileId: null });
+    renderStatefulTab({ ...mockRouter, optimizerProfileId: 'optimizer-safe' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'clear Optimizer Profile' }));
+    expect(screen.getByLabelText('Optimizer Profile')).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: null }));
+    // Stored null: Profile mode stays selected with an empty choice, no pending notice, nothing to clear.
+    await waitFor(() => expect(screen.queryByText(/Unsaved change/)).not.toBeInTheDocument());
+    expect(screen.getByLabelText('Optimizer Profile')).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'clear Optimizer Profile' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Conversation Context Reduction')).not.toBeInTheDocument();
+  });
+
+  it('a router stored with null opens in Profile mode with no profile, and the preview runs zero steps', async () => {
+    const user = userEvent.setup();
+    mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 10, perStep: [], messages: [], pipeline: { kind: 'none', label: 'None' } });
+    renderTab({ ...mockRouter, optimizerProfileId: null, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toHaveValue(''));
+    expect(screen.getByText(/No optimizer runs on this router/)).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
+    await user.click(screen.getByRole('button', { name: /run preview/i }));
+    const [body] = mockPreview.mock.calls[mockPreview.mock.calls.length - 1] as [{ steps?: unknown[] }];
+    expect(body.steps).toBeUndefined(); // saved: the service resolves it exactly as live traffic does
+    expect(await screen.findByText(/Pipeline run: No profile/)).toBeInTheDocument();
+  });
+
+  it('a not yet saved empty choice previews zero steps', async () => {
+    const user = userEvent.setup();
+    mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 10, perStep: [], messages: [], pipeline: { kind: 'custom', label: 'Custom' } });
     renderTab({ ...mockRouter, optimizerProfileId: 'optimizer-safe' });
     await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
-    await user.selectOptions(screen.getByLabelText('Optimizer Profile'), 'optimizer-none');
-    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: 'optimizer-none' }));
+    await user.click(screen.getByRole('button', { name: 'clear Optimizer Profile' }));
+    await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
+    await user.click(screen.getByRole('button', { name: /run preview/i }));
+    const [body] = mockPreview.mock.calls[mockPreview.mock.calls.length - 1] as [{ steps?: unknown[] }];
+    expect(body.steps).toEqual([]);
+    expect(await screen.findByText(/Pipeline run: No profile/)).toBeInTheDocument();
   });
 
   it('Discard drops the pending change without any request', async () => {
@@ -372,14 +408,17 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
-  it('reports an error when no optimizer profile exists', async () => {
+  it('with no profile available, Profile mode starts with no profile and is saveable (ROUT-696)', async () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([]);
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
-    await waitFor(() => expect(screen.getByText(/No optimizer profile available/)).toBeInTheDocument());
-    expect(mockAssignProfile).not.toHaveBeenCalled();
+    expect(screen.getByText(/No optimizer runs on this router/)).toBeInTheDocument();
+    expect(screen.getByText(/this router will use no profile/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: null }));
+    expect(screen.queryByText(/No optimizer profile available/)).not.toBeInTheDocument();
   });
 
   it('while assigned, hides the editor and lists the profile steps', async () => {
@@ -421,7 +460,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const [, payload] = mockUpdateRouter.mock.calls[0] as [string, { optimizers: { steps: { id: string; enabled: boolean }[] } }];
     expect(payload.optimizers.steps.find(x => x.id === 'ccr')?.enabled).toBe(true);
     expect(payload.optimizers.steps.find(x => x.id === 'session-dedup')?.enabled ?? false).toBe(false);
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: { mode: 'custom' } }));
   });
 
   it('Copy into custom asks for confirmation and fills the editor only', async () => {

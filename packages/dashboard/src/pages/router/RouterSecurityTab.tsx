@@ -44,7 +44,7 @@ export function RouterSecurityTab() {
 
   // Profile/custom choice, local until saved. The custom editor below always
   // shows what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.securityProfileId ?? '');
+  const draft = useProfileDraft(router?.securityProfileId);
 
   useEffect(() => {
     getProfiles('security')
@@ -93,9 +93,9 @@ export function RouterSecurityTab() {
           guardrails: guardrailsPayload,
           pii: piiPayload,
         });
-        if (draft.isPending) updated = await assignRouterProfiles(router.id, { security: null });
+        if (draft.isPending) updated = await assignRouterProfiles(router.id, { security: { mode: 'custom' } });
       } else {
-        updated = await assignRouterProfiles(router.id, { security: draft.selected });
+        updated = await assignRouterProfiles(router.id, { security: draft.selected ?? null });
       }
       setRouter(updated);
       setSaved(true);
@@ -109,7 +109,7 @@ export function RouterSecurityTab() {
 
   if (!router) return null;
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
   const defaultProfileId = profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
@@ -121,11 +121,9 @@ export function RouterSecurityTab() {
   function onSelectMode(next: 'profile' | 'custom') {
     if ((next === 'profile') === profileAssigned) return;
     if (next === 'custom') { draft.selectCustom(); return; }
-    if (!defaultProfileId) {
-      setErr(t('routers.security.errors.noProfileAvailable'));
-      return;
-    }
-    draft.selectProfile(defaultProfileId);
+    // Security has no built-in profile, so profile mode usually begins with no profile.
+    if (defaultProfileId) draft.selectProfile(defaultProfileId);
+    else draft.selectNone();
   }
 
   function copyProfile(id: string) {
@@ -139,7 +137,11 @@ export function RouterSecurityTab() {
     <form onSubmit={(e) => { void handleSave(e); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {draft.isPending && (
-        <PendingProfileNotice profileLabel={draft.isCustom ? null : (assignedProfile?.label ?? assignedProfileId)} onDiscard={draft.discard} />
+        <PendingProfileNotice
+          profileLabel={draft.isCustom || draft.isNone ? null : (assignedProfile?.label ?? assignedProfileId)}
+          none={draft.isNone}
+          onDiscard={draft.discard}
+        />
       )}
 
       <ReadOnlyFieldset readOnly={!canWrite}>
@@ -172,11 +174,13 @@ export function RouterSecurityTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.security.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
+              clearable
+              placeholder={t('routers.security.profileSelect.none')}
               options={profileOptions}
             />
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
-              {t('routers.security.profileSelect.hint')}
+              {draft.isNone ? t('routers.security.profileSelect.noneHint') : t('routers.security.profileSelect.hint')}
             </p>
             {assignedProfile && (
               <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>

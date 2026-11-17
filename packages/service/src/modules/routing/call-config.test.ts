@@ -126,7 +126,7 @@ describe('resolveForModel gating', () => {
   it('anthropic-oauth follows the anthropic table', () => {
     expect(run(model('anthropic-oauth', 'claude-opus-4-7')).applied).toEqual({ effort: 'high', maxOutputTokens: 4096 });
   });
-  it.each(['gpt-5', 'gpt-5-mini', 'gpt-5.1'])('openai %s gets everything', (id) => {
+  it.each(['gpt-5', 'gpt-5-mini', 'gpt-5.1', 'gpt-6-luna', 'gpt-6.1-sol'])('openai %s gets everything', (id) => {
     expect(run(model('openai', id)).applied).toEqual({ effort: 'high', maxOutputTokens: 4096, verbosity: 'high' });
   });
   it.each(['o3', 'o4-mini'])('openai %s gets effort and max, not verbosity', (id) => {

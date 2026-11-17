@@ -59,3 +59,16 @@ describe('logAudit', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });
+
+describe('logAudit serialization (ROUT-439)', () => {
+  it('keeps both entries when two audits fire back to back', async () => {
+    let store: unknown[] = [];
+    mockReadConfig.mockImplementation(async () => { await new Promise(r => setTimeout(r, 5)); return [...store]; });
+    mockWriteConfig.mockImplementation(async (_k: string, v: unknown[]) => { store = v; });
+    await Promise.all([
+      logAudit({ ...baseEntry, action: 'router:update' }),
+      logAudit({ ...baseEntry, action: 'trace:capture-enable' }),
+    ]);
+    expect((store as { action: string }[]).map(e => e.action)).toEqual(['router:update', 'trace:capture-enable']);
+  });
+});

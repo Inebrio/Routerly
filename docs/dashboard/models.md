@@ -64,6 +64,10 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
 
 3. Click **Save**
 
+### Choosing the Model of a Custom Connection
+
+For a `custom` provider with a **Preconfigured** connection chosen (and `connections:read`), the **Model** field is a searchable list of the models the connection's upstream offers (`GET <endpoint>/models`), each marked when it is already registered. Choose **custom model name** to type an id the upstream does not list. While loading the list shows a status line; when the upstream cannot be reached or rejects the key the error is shown with **Retry** and the field falls back to typing the name. Models without a published price (aliases) are registered with price 0: their cost is not tracked.
+
 ### Preconfigured vs Custom Connection
 
 The model form's "Connection details" section is a **Preconfigured / Custom**

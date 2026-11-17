@@ -63,9 +63,15 @@ export function makeTraceStreamHandler(events: EventBus) {
     rep.raw.flushHeaders();
     rep.raw.write(': open\n\n');
 
+    // Text only reaches a holder of trace:read; everyone else gets the same entries without it.
+    const canRead = req.dashUser?.permissions.includes('trace:read') === true;
     const unsubscribe = events.subscribe('trace/**', (topic, payload) => {
-      const event = payload as TraceEvent;
+      let event = payload as TraceEvent;
       if (!matches(query, event, req.dashUser?.routerIds)) return;
+      if (!canRead && event.entry.content) {
+        const { content: _content, ...entry } = event.entry;
+        event = { ...event, entry };
+      }
       rep.raw.write(`event: trace\ndata: ${JSON.stringify({ ...event, topic })}\n\n`);
     });
 

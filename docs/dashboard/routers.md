@@ -13,7 +13,9 @@ The Routers page gives you an overview of all routers and provides access to eac
 
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
-The list has four columns: name, number of tokens, active routing policies, and assigned target models.
+The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
+
+On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile. Each policy shows its settings with the same labels as the policies editor (for example «Circuit breaker: 0.5», «Thinking: yes»); a setting the product does not recognise is shown with its stored name, so nothing saved is hidden.
 
 Click any router to open its detail view, which has eight tabs.
 
@@ -54,7 +56,8 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
-- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible to anyone who can read reports. CLI equivalent: `routerly router edit <router> --trace-content`
+- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
+- **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
@@ -194,6 +197,13 @@ read-only list of the profile's enabled steps. The choice is a pending change
 (shown in a notice, with **Discard**) and is applied only on **Save Optimizers**.
 **Custom** always shows the router's own stored steps; **Copy into custom**
 fills the editor from a profile after a confirmation when steps already exist.
+
+In **Profile** mode the dropdown can be cleared (the × button): **Profile with no
+profile selected** is a valid, saveable state. No optimizer runs on the router;
+the steps saved under **Custom** are kept but not used, and the Preview shows zero
+steps (“Pipeline run: No profile”). It stays empty after a reload, and it is
+different from **Custom**, which does use the stored steps. Without
+`optimizers:manage` the dropdown is disabled and cannot be cleared.
 
 The switch is only shown with `optimizers:manage`.
 
@@ -440,6 +450,10 @@ read-only list of the profile's rules and PII policies. The choice is a pending
 change (shown in a notice, with **Discard**) applied only on save. **Custom**
 always shows the router's own stored rules; **Copy into custom** fills the
 editors from a profile after a confirmation when custom rules already exist.
+
+As in the Optimizer tab, the **Profile** dropdown can be cleared: **Profile with no
+profile selected** is saveable and applies no guardrail and no PII policy (the rules
+saved under **Custom** are kept but not used). It is different from **Custom**.
 
 ### Content Guardrails
 

@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modele zapasowe",
+        "embeddingProvider": "Dostawca osadzeń",
+        "memory": "Pamięć",
+        "thinking": "Rozumowanie",
+        "includeReason": "Dołącz uzasadnienie",
+        "windowMinutes": "Okno (minuty)",
+        "bonus": "Premia",
+        "circuitBreaker": "Bezpiecznik",
+        "halfLifeMinutes": "Okres półtrwania (minuty)",
+        "minSamples": "Minimalna liczba próbek",
+        "pseudoCounts": "Pseudozliczenia",
+        "yes": "tak",
+        "no": "nie"
       }
     },
     "securityRules": {
@@ -476,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Powiadomienia",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferencje"
     },
     "notifications": {
@@ -591,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nie udało się załadować powierzchni MCP",
-        "revokeFailed": "Nie udało się odwołać token"
-      },
-      "revokeConfirm": "Odwołać token MCP \"{{name}}\"? Klienci go używający przestaną działać natychmiast.",
-      "tokens": {
-        "heading": "Tokeny MCP",
-        "newToken": "Nowy token",
-        "description": "Każdy token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala. Pełna wartość jest pokazywana raz na stronie, która ją tworzy.",
-        "empty": "Brak jeszcze tokenów MCP. Utwórz jeden, aby połączyć klienta MCP.",
-        "created": "Utworzono",
-        "lastUsed": "Ostatnio używany",
-        "expires": "Wygasa",
-        "never": "Nigdy",
-        "revokeTitle": "Odwołaj token"
-      },
       "tools": {
         "heading": "Narzędzia ujawniane przez tokeny",
         "empty": "Twoja rola nie przyznaje żadnego narzędzia MCP. Poproś administratora o uprawnienia, których potrzebujesz.",
@@ -628,88 +625,6 @@
         "stdioInstructionsPre": "Przez stdio, interfejs CLI go mostkuje i przesyła token. Uruchamiasz usługę bezpośrednio? Ustaw",
         "stdioInstructionsAnd": "i",
         "stdioInstructionsPost": "sam."
-      },
-      "newToken": {
-        "backToMcp": "Powrót do MCP",
-        "title": "Nowy token MCP",
-        "subtitle": "Token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala.",
-        "nameLabel": "Nazwa",
-        "namePlaceholder": "laptop",
-        "nameHint": "Gdzie ten token jest używany, na przykład \"laptop\" lub \"claude-desktop\".",
-        "expiryLabel": "Wygasa",
-        "expiryHint": "Opcjonalne. Pozostaw puste, a token nigdy nie wygaśnie, aż go odwołasz.",
-        "createButton": "Utwórz token",
-        "creatingButton": "Tworzenie…",
-        "cancelButton": "Anuluj",
-        "tokenSection": {
-          "title": "Twój token",
-          "hint": "Skopiuj go teraz. Nie będzie pokazany ponownie, a utracony token można tylko wymienić.",
-          "copyButton": "Skopiuj",
-          "copiedButton": "Skopiowano!",
-          "copyTitle": "Skopiuj token",
-          "copiedTitle": "Skopiowano!"
-        },
-        "connectSection": {
-          "title": "Połącz klienta",
-          "hint": "Wybierz klienta, którego podłączasz. Wstawka już zawiera ten token."
-        },
-        "bridgeSection": {
-          "title": "Lub użyj lokalnego mostku",
-          "hint": "Dla klienta, który mówi tylko stdio, interfejs CLI go mostkuje i przesyła token."
-        },
-        "doneButton": "Gotowe",
-        "errors": {
-          "createFailed": "Nie udało się utworzyć tokena",
-          "copyFailed": "Kopiowanie nie powiodło się, zaznacz i skopiuj token ręcznie."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1434,8 +1349,11 @@
         "ttftTimeout": "Limit czasu TTFT (ms)",
         "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Nie ogranicza całkowitego czasu trwania odpowiedzi. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
         "traceContent": "Zawartość śladu",
-        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne dla każdego, kto może czytać raporty.",
+        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne tylko dla użytkowników z uprawnieniem trace:read.",
         "capturePromptsAndAnswers": "Przechwycaj prompty i odpowiedzi",
+        "moderationFallback": "Zastępstwo przy moderacji",
+        "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
+        "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Zapisz zmiany",
@@ -1582,8 +1500,7 @@
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu optymalizatora",
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
-        "previewFailed": "Błąd podczas uruchamiania podglądu",
-        "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
+        "previewFailed": "Błąd podczas uruchamiania podglądu"
       }
     },
     "token": {
@@ -1639,9 +1556,10 @@
         "noTargetModels": "Najpierw dodaj modele docelowe w karcie Routing.",
         "noOverride": "brak przesłonięcia",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Brak limitów",
         "noLimitsSet": "Nie ustawiono limitów - dziedziczenia od rodzica. Dodaj limit poniżej, aby przesłonić.",
         "metric": "Metryka",
@@ -1689,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Błąd podczas zapisywania tokena"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1797,8 +1716,7 @@
       "saved": "Zapisano!",
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
-        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
-        "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
+        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa"
       }
     },
     "test": {
@@ -1889,6 +1807,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil routingu",
+      "optimizerProfile": "Profil optymalizatora",
+      "unresolved": "{{id}} (nie znaleziono, obowiązują polityki domyślne)",
+      "noPolicies": "Brak polityk"
     }
   },
   "connections": {
