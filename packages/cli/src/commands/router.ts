@@ -2103,14 +2103,14 @@ Examples:
           return;
         }
         const table = new Table({
-          head: ['#', 'Enabled', 'Target', 'Entities', 'Patterns', 'Buffer'].map(h => chalk.cyan(h)),
+          head: ['#', 'Enabled', 'Mode', 'Target', 'Entities', 'Patterns', 'Buffer'].map(h => chalk.cyan(h)),
         });
         policies.forEach((p, i) => {
           const enabled = p.enabled !== false ? chalk.green('yes') : chalk.dim('no');
           const entities = p.entities?.join(', ') || chalk.dim('(none)');
           const patterns = p.customPatterns?.length ? String(p.customPatterns.length) : chalk.dim('0');
           const buffer = p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
-          table.push([i, enabled, p.target, entities, patterns, buffer]);
+          table.push([i, enabled, p.mode ?? 'redact', p.target, entities, patterns, buffer]);
         });
         console.log(table.toString());
         console.log('');
@@ -2122,24 +2122,36 @@ Examples:
 
   piiCmd.command('add <router>')
     .description('Add a PII policy to a router (interactive wizard)')
+    .option('--mode <mode>', 'redact (default: replace with a fixed label) or reversible (numbered placeholders restored in the answer)')
     .addHelpText('after', `
 Examples:
   routerly router pii add my-api
+  routerly router pii add my-api --mode reversible
+
+Reversible mode masks the request with [EMAIL_1]-style placeholders and restores the
+original values in the answer returned to you. The mapping lives in memory for one
+request only. It needs target request or both, and is not available on verbatim
+pass-through routes (those answer 422 instead of sending the value).
 `)
-    .action(async (nameOrId: string) => {
+    .action(async (nameOrId: string, opts: { mode?: string }) => {
       try {
+        if (opts.mode !== undefined && opts.mode !== 'redact' && opts.mode !== 'reversible') {
+          console.error(chalk.red('Error: --mode must be "redact" or "reversible".'));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
         const pii = (router as RouterConfig & { pii?: PiiConfig }).pii ?? { policies: [] };
         const policies = [...(pii.policies ?? [])];
 
+        const reversible = opts.mode === 'reversible';
         const ans = await ask([
-          { type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] },
+          { type: 'select', name: 'target', message: 'Apply to:', choices: reversible ? ['request', 'both'] : ['request', 'response', 'both'] },
           { type: 'input', name: 'entities', message: 'Entity types to detect (comma-separated, e.g. EMAIL,PHONE,SSN — leave empty for none):', default: '' },
           { type: 'input', name: 'customPatterns', message: 'Custom regex patterns (comma-separated — leave empty for none):', default: '' },
         ]) as { target: 'request' | 'response' | 'both'; entities: string; customPatterns: string };
 
         let outputBufferSize: number | undefined;
-        if (ans.target === 'response' || ans.target === 'both') {
+        if (!reversible && (ans.target === 'response' || ans.target === 'both')) {
           const bufAns = await ask([{
             type: 'input',
             name: 'outputBufferSize',
@@ -2152,6 +2164,7 @@ Examples:
         }
 
         const policy: PiiPolicy = { enabled: true, target: ans.target };
+        if (reversible) policy.mode = 'reversible';
         const entities = ans.entities.split(',').map((s: string) => s.trim()).filter(Boolean) as PiiPolicy['entities'];
         if (entities?.length) policy.entities = entities;
         const patterns = ans.customPatterns.split(',').map((s: string) => s.trim()).filter(Boolean);

@@ -281,7 +281,12 @@
       "injectionWarningTitle": "Request payload modified by injection",
       "injectionWarningBody": "One or more rules inject their instruction into the outgoing request's system prompt, so the payload sent to the provider is modified. No additional model call is made and nothing is blocked; the serving model self-enforces the instruction.",
       "streamingDisabledWarningTitle": "Streaming disabled for this router",
-      "streamingDisabledWarningBody": "One or more rules are configured to block responses (target: response or both). Because the entire response must be inspected before a blocking decision can be made, Routerly holds the response in full before returning it to the client. Streaming is not available while a response-blocking rule is active; clients will receive the complete response at once instead of in incremental chunks."
+      "streamingDisabledWarningBody": "One or more rules are configured to block responses (target: response or both). Because the entire response must be inspected before a blocking decision can be made, Routerly holds the response in full before returning it to the client. Streaming is not available while a response-blocking rule is active; clients will receive the complete response at once instead of in incremental chunks.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resource Name",
@@ -462,7 +467,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",

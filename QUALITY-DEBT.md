@@ -26,6 +26,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Modules that can be disabled are handled only for Experiments.
 
 ## Service, API, CLI, data
+- PII — response scrub implemented in four places (`reverse-proxy/helpers.ts`, `lanes/anthropicScrub.ts`, `lanes/openaiOAuthForward.ts`, `api-reverse-proxy/router-passthrough.ts`) — one shared core; the Anthropic verbatim lane forwards `req.body` unchanged, so even request-side redact policies do not reach it (to verify with a real run) — mask the forwarded body there and add reversible restore to the verbatim transform (today reversible answers 422 there). Dashboard `api.ts` redefines `PiiPolicy`/`PiiEntity` instead of importing them from `shared`. Status: open (ROUT-565).
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
 - Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
 - API errors — mixed shapes — the contract in `ARCHITECTURE.md`. `PUT /api/routers/:id/tokens/:tokenId` now uses it (`validationFailedBody` in `modules/api/schemas.ts`, ROUT-624); `POST /api/routers/:id/tokens` still returns zod `flatten()`.

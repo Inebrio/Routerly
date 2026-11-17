@@ -11,6 +11,7 @@ import type {
   UsageInfo,
 } from '@routerly/shared'
 import type { EffectivePii } from '../pii/piiScrubber.js'
+import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
@@ -105,6 +106,8 @@ export interface ProxyContext {
   // middleware state (built in request.preprocess by Plan 5)
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
+  /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
+  piiMap?: PlaceholderMap
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 

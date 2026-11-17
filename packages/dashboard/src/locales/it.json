@@ -281,7 +281,12 @@
       "injectionWarningTitle": "Payload della richiesta modificato per iniezione",
       "injectionWarningBody": "Una o più regole iniettano la propria istruzione nel system prompt della richiesta in uscita, modificando il payload inviato al provider. Non viene eseguita nessuna chiamata al modello aggiuntiva e nulla viene bloccato; il modello che risponde applica l'istruzione da solo.",
       "streamingDisabledWarningTitle": "Streaming disattivato per questo router",
-      "streamingDisabledWarningBody": "Una o più regole sono configurate per bloccare le risposte (destinazione: risposta o entrambi). Poiché l'intera risposta deve essere controllata prima di poter prendere una decisione di blocco, Routerly la trattiene per intero prima di restituirla al client. Lo streaming non è disponibile mentre è attiva una regola che blocca le risposte; i client ricevono la risposta completa in un'unica soluzione invece che in blocchi incrementali."
+      "streamingDisabledWarningBody": "Una o più regole sono configurate per bloccare le risposte (destinazione: risposta o entrambi). Poiché l'intera risposta deve essere controllata prima di poter prendere una decisione di blocco, Routerly la trattiene per intero prima di restituirla al client. Lo streaming non è disponibile mentre è attiva una regola che blocca le risposte; i client ricevono la risposta completa in un'unica soluzione invece che in blocchi incrementali.",
+      "piiMode": "Modalità",
+      "piiModeRedact": "Oscura",
+      "piiModeReversible": "Reversibile",
+      "piiModeRedactHint": "I valori trovati sono sostituiti da un'etichetta fissa e non si possono recuperare.",
+      "piiModeReversibleHint": "I valori trovati sono sostituiti da segnaposto come [EMAIL_1]; la risposta che ricevi ha di nuovo i valori originali. La mappa vive in memoria solo per una richiesta. Immagini, audio e file non sono analizzati e le route pass-through verbatim rifiutano la richiesta (422)."
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",
@@ -462,7 +467,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASCHERATI (reversibile)"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",

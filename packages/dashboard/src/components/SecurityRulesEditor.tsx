@@ -97,7 +97,9 @@ function PiiPolicyCard({
 }) {
   const { t } = useTranslation();
   const entities: Set<PiiEntity> = new Set(policy.entities ?? ALL_PII_ENTITIES);
-  const showsResponse = policy.target === 'response' || policy.target === 'both';
+  const reversible = policy.mode === 'reversible';
+  // A reversible policy has no response-side redaction: the restore on the answer is automatic.
+  const showsResponse = !reversible && (policy.target === 'response' || policy.target === 'both');
 
   function toggleEntity(e: PiiEntity) {
     const next = new Set(entities);
@@ -112,6 +114,7 @@ function PiiPolicyCard({
     const newReq = side === 'request' ? !reqChecked : reqChecked;
     const newRes = side === 'response' ? !resChecked : resChecked;
     if (!newReq && !newRes) return;
+    if (reversible && !newReq) return;
     let next: GuardrailTarget;
     if (newReq && newRes) next = 'both';
     else if (newReq) next = 'request';
@@ -147,6 +150,28 @@ function PiiPolicyCard({
         </button>
       </div>
 
+      {/* Mode: redact (default) or reversible (ROUT-565) */}
+      <div className="form-group" style={{ marginBottom: 10 }}>
+        <label className="form-label" style={{ fontSize: '0.72rem' }} htmlFor={`pii-mode-${index}`}>{t('common.securityRules.piiMode')}</label>
+        <select
+          id={`pii-mode-${index}`}
+          className="form-input"
+          value={reversible ? 'reversible' : 'redact'}
+          onChange={e => {
+            const mode = e.target.value as 'redact' | 'reversible';
+            const target = mode === 'reversible' && policy.target === 'response' ? 'request' : policy.target;
+            onChange({ ...policy, mode, target });
+          }}
+          style={{ width: 'auto', minWidth: 180 }}
+        >
+          <option value="redact">{t('common.securityRules.piiModeRedact')}</option>
+          <option value="reversible">{t('common.securityRules.piiModeReversible')}</option>
+        </select>
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+          {t(reversible ? 'common.securityRules.piiModeReversibleHint' : 'common.securityRules.piiModeRedactHint')}
+        </div>
+      </div>
+
       {/* Target selector (reuses the same checkbox pattern as TargetSelector) */}
       <div className="form-group" style={{ marginBottom: 10 }}>
         <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.applyTo')}</label>
@@ -157,6 +182,7 @@ function PiiPolicyCard({
                 type="checkbox"
                 checked={side === 'request' ? (policy.target === 'request' || policy.target === 'both') : (policy.target === 'response' || policy.target === 'both')}
                 onChange={() => handleTargetToggle(side)}
+                disabled={reversible && side === 'response'}
                 style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
               />
               {side}

@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
+
 ### Changed
 ### Fixed
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.

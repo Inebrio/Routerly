@@ -4381,3 +4381,27 @@ describe('router compactor', () => {
     expect(err.join('\n')).toContain('nope');
   });
 });
+
+// ─── pii add --mode reversible (ROUT-565) ────────────────────────────────────
+describe('pii add --mode', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('--mode reversible stores mode on the policy and skips the buffer prompt', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [] } }]).mockResolvedValueOnce(undefined);
+    vi.doMock('inquirer', () => ({ default: { prompt: vi.fn().mockResolvedValueOnce({ target: 'both', entities: 'EMAIL', customPatterns: '' }) } }));
+    await makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'reversible']);
+    const patch = mockApi.mock.calls.find((c) => c[0] === 'PATCH');
+    expect((patch![2] as { pii: { policies: Array<{ mode?: string }> } }).pii.policies[0]!.mode).toBe('reversible');
+    vi.doUnmock('inquirer');
+  });
+
+  it('rejects an unknown --mode without calling the API', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'nope'])).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.find((c) => c[0] === 'PATCH')).toBeUndefined();
+    exit.mockRestore();
+  });
+});

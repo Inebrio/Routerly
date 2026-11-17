@@ -1118,7 +1118,10 @@ Add a new PII policy.
 
 ```bash
 routerly router pii add my-api
+routerly router pii add my-api --mode reversible
 ```
+
+`--mode redact|reversible` (default `redact`). `reversible` masks the request with numbered placeholders (`[EMAIL_1]`) and restores the original values in the answer; target is `request` or `both` and the buffer step is skipped. `pii list` shows the mode column. See [PII scrubbing](../concepts/security.md#reversible-mode).
 
 Launches an interactive wizard. Steps:
 

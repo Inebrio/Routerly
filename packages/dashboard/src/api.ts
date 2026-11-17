@@ -410,6 +410,8 @@ export interface PiiPolicy {
   entities?: PiiEntity[];
   customPatterns?: string[];
   /** Which side(s) to scrub: request input, model response, or both. */
+  /** `redact` (default) or `reversible`: numbered placeholders restored in the answer (ROUT-565). */
+  mode?: 'redact' | 'reversible';
   target: GuardrailTarget;
   /** Suffix buffer size (chars) for streaming response scrubbing. Only relevant when target includes response. */
   outputBufferSize?: number;

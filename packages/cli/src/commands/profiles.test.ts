@@ -227,7 +227,7 @@ describe('profiles show', () => {
     const out = lines.join('\n');
     expect(out).toContain('detectInjection');
     expect(out).toContain('regex on request, block+log (enabled)');
-    expect(out).toContain('EMAIL (both, enabled)');
+    expect(out).toContain('EMAIL (redact, both, enabled)');
   });
 
   it('renders empty sections for a profile with nothing configured', async () => {

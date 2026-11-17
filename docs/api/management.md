@@ -1601,6 +1601,7 @@ response scrubbing merges policies with `target: response` or `target: both`).
 **Policy fields:**
 - `enabled?: boolean`: default true when absent; when false, this policy is skipped
 - `target: 'request' | 'response' | 'both'`: which side(s) to scrub
+- `mode?: 'redact' | 'reversible'`: absent = `redact`. `reversible` masks with numbered placeholders and restores them in the answer; it requires `target` `request` or `both` (`target: 'response'` is a 400 with `fields[0].path = "mode"`). See [Reversible mode](../concepts/security.md#reversible-mode)
 - `entities?: PiiEntity[]`: entity types to detect (EMAIL, PHONE, CREDIT_CARD, SSN, IBAN). Defaults to all types when omitted.
 - `customPatterns?: string[]`: additional regex patterns to scrub (case-insensitive)
 - `outputBufferSize?: number`: (response scrubbing only) suffix buffer size in characters (10-500, default 30). Used to catch patterns spanning chunk boundaries when streaming. When multiple response policies are active, the largest value wins.
