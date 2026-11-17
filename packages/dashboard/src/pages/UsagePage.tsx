@@ -1,3 +1,4 @@
+import { CallSettingsText } from '../components/CallConfigEditor';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -759,6 +760,7 @@ export function UsagePage() {
                         <th>{t('usage.page.recentCalls.columns.time')}</th><th>{t('usage.page.recentCalls.columns.router')}</th><th>{t('usage.page.recentCalls.columns.model')}</th><th>{t('usage.page.recentCalls.columns.type')}</th><th>{t('usage.page.recentCalls.columns.caller')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.in')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.out')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.cost')}</th>
                         <th style={numTh}>{t('usage.page.recentCalls.columns.latency')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.ttft')}</th><th style={numTh}>{t('usage.page.recentCalls.columns.tokensPerSec')}</th>
+                        <th>{t('usage.page.recentCalls.columns.callConfig')}</th>
                         <th>{t('usage.page.recentCalls.columns.status')}</th>
                       </tr>
                     </thead>
@@ -789,7 +791,10 @@ export function UsagePage() {
                                 </div>
                               )}
                             </td>
-                            <td><span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span></td>
+                            <td>
+                              <span className="mono" style={{ fontSize: '0.78rem' }}>{r.modelId}</span>
+                              {r.routedBy === 'exception' && <div className="field-hint">{t('usage.record.routedByException')}</div>}
+                            </td>
                             <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                               {/* Records written before requestType existed were all chat calls. */}
                               {requestTypeLabel(r.requestType ?? 'chat')}
@@ -817,6 +822,11 @@ export function UsagePage() {
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs}ms</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>
+                            <td style={{ fontSize: '0.78rem' }}>
+                              {r.callConfig
+                                ? <><span className="badge badge-neutral">{t(`callConfig.tier.${r.callConfig.tier}`)}</span> <CallSettingsText settings={r.callConfig.applied} /></>
+                                : <span className="text-muted">—</span>}
+                            </td>
                             <td>
                               <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>
                                 {r.outcome}

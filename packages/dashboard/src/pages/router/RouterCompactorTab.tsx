@@ -11,7 +11,7 @@ import {
   type OptimizerClass,
 } from '@routerly/shared';
 import { updateRouter, getModels, type Model } from '../../api';
-import { isChatModel } from '../../utils/models';
+import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -64,7 +64,7 @@ export function RouterCompactorTab() {
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
     getModels()
-      .then(ms => setModels(ms.filter(isChatModel)))
+      .then(ms => setModels(modelsOfKind(ms, 'chat')))
       .catch(e => setErr(e instanceof Error ? e.message : t('routers.compactor.errors.loadFailed')))
       .finally(() => setLoading(false));
   }, [canRead]);

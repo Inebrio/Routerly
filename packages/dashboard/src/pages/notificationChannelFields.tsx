@@ -101,6 +101,8 @@ const PERM_KEYS: Record<Permission, string> = {
   'optimizers:manage': 'optimizersManage',
   'experiments:read':  'experimentsRead',
   'experiments:manage': 'experimentsManage',
+  'trace:capture': 'traceCapture',
+  'trace:read': 'traceRead',
 };
 /* v8 ignore next */
 export function getPermOptions(t: TFunction): Array<{ value: Permission; label: string }> {

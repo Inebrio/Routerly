@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Hapus",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +476,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifikasi",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferensi"
     },
     "notifications": {
@@ -584,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Gagal memuat permukaan MCP",
-        "revokeFailed": "Gagal mencabut token"
-      },
-      "revokeConfirm": "Cabut token MCP \"{{name}}\"? Klien yang menggunakannya berhenti bekerja segera.",
-      "tokens": {
-        "heading": "Token MCP",
-        "newToken": "Token Baru",
-        "description": "Setiap token bertindak sebagai Anda: itu mengekspos persis alat yang peran Anda izinkan. Nilai lengkap ditampilkan sekali, di halaman yang membuatnya.",
-        "empty": "Tidak ada token MCP belum. Buat satu untuk menghubungkan klien MCP.",
-        "created": "Dibuat",
-        "lastUsed": "Terakhir digunakan",
-        "expires": "Berakhir",
-        "never": "Tidak pernah",
-        "revokeTitle": "Cabut token"
-      },
       "tools": {
         "heading": "Alat yang Diekspos Token Anda",
         "empty": "Peran Anda tidak memberikan alat MCP. Minta administrator untuk izin yang Anda butuhkan.",
@@ -621,88 +610,6 @@
         "stdioInstructionsPre": "Melalui stdio, CLI menjembatani dan melewatkan token Anda. Menjalankan layanan secara langsung sebaliknya? Tetapkan",
         "stdioInstructionsAnd": "dan",
         "stdioInstructionsPost": "sendiri."
-      },
-      "newToken": {
-        "backToMcp": "Kembali ke MCP",
-        "title": "Token MCP Baru",
-        "subtitle": "Token bertindak sebagai Anda: itu mengekspos persis alat yang peran Anda izinkan.",
-        "nameLabel": "Nama",
-        "namePlaceholder": "laptop",
-        "nameHint": "Di mana token ini digunakan, misalnya \"laptop\" atau \"claude-desktop\".",
-        "expiryLabel": "Berakhir pada",
-        "expiryHint": "Opsional. Biarkan kosong dan token tidak pernah berakhir, sampai Anda mencabut.",
-        "createButton": "Buat token",
-        "creatingButton": "Membuat…",
-        "cancelButton": "Batal",
-        "tokenSection": {
-          "title": "Token Anda",
-          "hint": "Salin sekarang. Itu tidak ditampilkan lagi, dan token yang hilang hanya dapat diganti.",
-          "copyButton": "Salin",
-          "copiedButton": "Disalin!",
-          "copyTitle": "Salin token",
-          "copiedTitle": "Disalin!"
-        },
-        "connectSection": {
-          "title": "Hubungkan klien",
-          "hint": "Pilih klien yang Anda sambungkan. Cuplikan sudah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Atau gunakan jembatan lokal",
-          "hint": "Untuk klien yang hanya berbicara stdio, CLI menjembatani dan melewatkan token Anda."
-        },
-        "doneButton": "Selesai",
-        "errors": {
-          "createFailed": "Gagal membuat token",
-          "copyFailed": "Salin gagal, pilih dan salin token secara manual."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1427,8 +1334,11 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
         "traceContent": "Jejak konten",
-        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Mereka disimpan dengan catatan penggunaan dan terlihat oleh siapa pun yang dapat membaca laporan.",
+        "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Disimpan bersama catatan penggunaan dan hanya terlihat oleh pengguna dengan izin trace:read.",
         "capturePromptsAndAnswers": "Ambil prompt dan jawaban",
+        "moderationFallback": "Cadangan saat moderasi",
+        "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
+        "moderationFallbackToggle": "Ganti model saat ditolak moderasi",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Simpan Perubahan",
@@ -1507,8 +1417,16 @@
         "errors": {
           "matchRequired": "Setiap pengecualian memerlukan pola.",
           "duplicateMatch": "Kecocokan duplikat \"{{match}}\".",
-          "targetMissing": "Tujuan pengecualian \"{{match}}\" bukan model router ini."
-        }
+          "targetMissing": "Tujuan pengecualian \"{{match}}\" bukan model router ini.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1542,10 @@
         "noTargetModels": "Tambahkan model target di tab Routing terlebih dahulu.",
         "noOverride": "tidak ada penggantian",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Tidak ada batas",
         "noLimitsSet": "Tidak ada batas yang ditetapkan — mewarisi dari induk. Tambahkan batas di bawah untuk mengganti.",
         "metric": "Metrik",
@@ -1674,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "Kesalahan menyimpan token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2551,8 @@
           "latency": "Latensi",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfigurasi panggilan"
         }
       },
       "pagination": {
@@ -3171,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfigurasi panggilan",
+    "hint": "Biarkan router menetapkan effort, maks. token output, dan verbosity untuk setiap permintaan berdasarkan perkiraan kompleksitasnya. Nonaktif secara default: saat nonaktif, panggilan upstream tidak diubah.",
+    "fromProfileHint": "Menampilkan konfigurasi profil routing yang ditetapkan. Ubah di halaman profil.",
+    "enable": "Aktifkan konfigurasi panggilan",
+    "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
+    "fromProfile": "Dari profil",
+    "tierColumn": "Kompleksitas",
+    "unset": "Belum diatur",
+    "clientPolicy": "Ganti nilai klien untuk",
+    "mediumFromTokens": "Medium mulai dari (token input)",
+    "highFromTokens": "Tinggi mulai dari (token input)",
+    "thresholdsHint": "Perkiraan token input di bawah ambang medium dianggap kompleksitas rendah; mulai dari ambang tinggi dianggap tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
+    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason length / stop_reason max_tokens). Pada Anthropic, ini juga membatasi thinking.",
     "tier": {
-      "low": "Low",
+      "low": "Rendah",
       "medium": "Medium",
-      "high": "High"
+      "high": "Tinggi"
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "Maks. token output",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "nilai klien dipertahankan",
+      "unsupported": "tidak didukung oleh model",
+      "invalid": "nilai tidak valid"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURASI PANGGILAN",
+      "tier": "tingkat",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Token input (perkiraan)",
+      "tools": "Tool",
+      "messages": "Pesan",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilewati",
+      "none": "tanpa pengaturan",
+      "yes": "ya",
+      "no": "tidak"
+    },
+    "editProfile": "Ubah profil",
+    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
+    "error": {
+      "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi."
     }
   }
 }

@@ -69,7 +69,7 @@ paste it into **MCP Servers → Configure MCP Servers** in the Cline panel:
 `"type": "streamableHttp"` is required: without it Cline falls back to the
 legacy `sse` transport, which Routerly does not serve. The token is a
 personal MCP token (`sk-rt-mcp-…`), not a router token: create one with
-`routerly mcp token create cline` or from **Profile → MCP** in the
+`routerly token create cline --for mcp` or from **Profile → Access tokens** in the
 dashboard. See [Connect an MCP client](../guides/mcp-clients.md#cline).
 
 ---

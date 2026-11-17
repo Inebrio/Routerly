@@ -452,6 +452,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +460,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Изчисти",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +476,6 @@
     "tabs": {
       "profile": "Профил",
       "notifications": "Известия",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Предпочитания"
     },
     "notifications": {
@@ -584,22 +589,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Зареждането на MCP интерфейса е неуспешно",
-        "revokeFailed": "Отнемането на токена е неуспешно"
-      },
-      "revokeConfirm": "Отнемане на MCP токен „{{name}}“? Клиентите, които го използват, спират да работят веднага.",
-      "tokens": {
-        "heading": "MCP токени",
-        "newToken": "Нов токен",
-        "description": "Всеки токен действа като вас: излага точно инструментите, разрешени от вашата роля. Пълната стойност се показва еднократно, на страницата, която го създава.",
-        "empty": "Все още няма MCP токени. Създайте един, за да свържете MCP клиент.",
-        "created": "Създаден",
-        "lastUsed": "Последно използван",
-        "expires": "Изтича",
-        "never": "Никога",
-        "revokeTitle": "Отнемане на токен"
-      },
       "tools": {
         "heading": "Инструменти, изложени от вашите токени",
         "empty": "Вашата роля не предоставя достъп до MCP инструменти. Поискайте от администратор нужните права.",
@@ -621,88 +610,6 @@
         "stdioInstructionsPre": "През stdio, CLI-то го свързва и предава токена ви. Стартирате услугата директно вместо това? Задайте",
         "stdioInstructionsAnd": "и",
         "stdioInstructionsPost": "сами."
-      },
-      "newToken": {
-        "backToMcp": "Назад към MCP",
-        "title": "Нов MCP токен",
-        "subtitle": "Токенът действа като вас: излага точно инструментите, разрешени от вашата роля.",
-        "nameLabel": "Име",
-        "namePlaceholder": "лаптоп",
-        "nameHint": "Къде се използва този токен, например „лаптоп“ или „claude-desktop“.",
-        "expiryLabel": "Изтича на",
-        "expiryHint": "По избор. Оставете празно и токенът никога не изтича, докато не го отнемете.",
-        "createButton": "Създаване на токен",
-        "creatingButton": "Създаване…",
-        "cancelButton": "Отказ",
-        "tokenSection": {
-          "title": "Вашият токен",
-          "hint": "Копирайте го сега. Не се показва отново, а загубен токен може само да бъде заменен.",
-          "copyButton": "Копиране",
-          "copiedButton": "Копирано!",
-          "copyTitle": "Копиране на токена",
-          "copiedTitle": "Копирано!"
-        },
-        "connectSection": {
-          "title": "Свързване на клиент",
-          "hint": "Изберете клиента, който настройвате. Фрагментът вече съдържа този токен."
-        },
-        "bridgeSection": {
-          "title": "Или използвайте локалния мост",
-          "hint": "За клиент, който говори само stdio, CLI-то го свързва и предава токена ви."
-        },
-        "doneButton": "Готово",
-        "errors": {
-          "createFailed": "Създаването на токена е неуспешно",
-          "copyFailed": "Копирането е неуспешно, изберете и копирайте токена ръчно."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1427,8 +1334,11 @@
         "ttftTimeout": "TTFT изчакване (ms)",
         "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. Не ограничава общата продължителност на отговора. Задайте 0, за да изчакате, колкото е нужно доставчику.",
         "traceContent": "Съдържание на трасето",
-        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими за всеки, който може да прочете отчетите.",
+        "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими само за потребители с разрешение trace:read.",
         "capturePromptsAndAnswers": "Записване на промптове и отговори",
+        "moderationFallback": "Резервен модел при модерация",
+        "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
+        "moderationFallbackToggle": "Смяна на модела при отказ от модерация",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Запазване на промените",
@@ -1507,8 +1417,16 @@
         "errors": {
           "matchRequired": "Всяко изключение изисква шаблон.",
           "duplicateMatch": "Дублирано съвпадение \"{{match}}\".",
-          "targetMissing": "Целта на изключението \"{{match}}\" не е модел на този рутер."
-        }
+          "targetMissing": "Целта на изключението \"{{match}}\" не е модел на този рутер.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1624,9 +1542,10 @@
         "noTargetModels": "Добавете целеви модели в раздела Маршрутизиране първо.",
         "noOverride": "без заместване",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Без лимити",
         "noLimitsSet": "Няма зададени лимити — наследява от родителя. Добавете лимит по-долу, за да заместите.",
         "metric": "Метрика",
@@ -1674,7 +1593,8 @@
         },
         "errors": {
           "saveFailed": "Грешка при запазване на токена"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -2631,7 +2551,8 @@
           "latency": "Латентност",
           "ttft": "TTFT",
           "tokensPerSec": "Токени/сек",
-          "status": "Статус"
+          "status": "Статус",
+          "callConfig": "Конфигурация на заявката"
         }
       },
       "pagination": {
@@ -3171,54 +3092,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Конфигурация на заявките",
+    "hint": "Позволете на рутера да задава усилие, максимален изходен брой токени и подробност за всяка заявка според приблизителната ѝ сложност. По подразбиране е изключено: когато е изключено, заявката към доставчика не се променя.",
+    "fromProfileHint": "Показана е конфигурацията на зададения профил за маршрутизиране. Редактирайте я на страницата на профила.",
+    "enable": "Включи конфигурацията на заявките",
+    "disabled": "Конфигурацията на заявките е изключена. Заявките се препращат с параметрите, изпратени от клиента.",
+    "fromProfile": "От профила",
+    "tierColumn": "Сложност",
+    "unset": "Не е зададено",
+    "clientPolicy": "Замени стойността на клиента за",
+    "mediumFromTokens": "Средна от (входни токени)",
+    "highFromTokens": "Висока от (входни токени)",
+    "thresholdsHint": "Приблизителните входни токени под прага за средна сложност са с ниска сложност; от прага за висока те са с висока сложност. Оставете празно за стойностите по подразбиране (2000 и 16000).",
+    "hardCapWarning": "Максималният изход е твърд лимит: по-дългите отговори се отрязват (finish_reason length / stop_reason max_tokens). При Anthropic ограничава и разсъжденията.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Ниска",
+      "medium": "Средна",
+      "high": "Висока"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Усилие",
+      "maxOutputTokens": "Максимален изход (токени)",
+      "verbosity": "Подробност"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "запазена стойност на клиента",
+      "unsupported": "не се поддържа от модела",
+      "invalid": "невалидна стойност"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "КОНФИГУРАЦИЯ НА ЗАЯВКАТА",
+      "tier": "ниво",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "рутер",
+        "profile": "профил"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входни токени (прибл.)",
+      "tools": "Инструменти",
+      "messages": "Съобщения",
+      "thresholds": "Прагове",
+      "desired": "Конфигурирано",
+      "skipped": "пропуснато",
+      "none": "няма настройки",
+      "yes": "да",
+      "no": "не"
+    },
+    "editProfile": "Редактирай профила",
+    "clientPolicyHint": "Изкл.: стойността, която клиентът вече изпраща, се запазва. Вкл.: стойността на рутера я замества.",
+    "error": {
+      "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
+      "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
     }
   }
 }

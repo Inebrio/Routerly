@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import chalk from 'chalk';
 import { CALL_DEFAULT_THRESHOLDS, CALL_TIERS } from '@routerly/shared';
-import type { CallConfig, CallSettings } from '@routerly/shared';
+import type { AppliedCallConfig, CallConfig, CallSettings } from '@routerly/shared';
 
 /**
  * Reads a `--call-config` / `--from-file` argument: inline JSON, or `@path`
@@ -39,4 +39,11 @@ export function printCallConfig(cc: CallConfig | undefined, indent = '  '): void
   for (const tier of CALL_TIERS) {
     console.log(`${indent}${chalk.gray(`Tier ${tier}:`.padEnd(13))} ${settingsSummary(cc.tiers[tier])}`);
   }
+}
+
+/** One cell "low: effort=low max-output-tokens=300", or "-" when no call configuration applied. */
+export function appliedCallConfigText(c: AppliedCallConfig | undefined): string {
+  if (!c) return '-';
+  const settings = settingsSummary(c.applied);
+  return `${c.tier}: ${settings}`;
 }
