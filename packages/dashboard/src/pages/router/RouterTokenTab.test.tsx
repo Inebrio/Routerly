@@ -157,6 +157,12 @@ describe('RouterTokenTab — token list render', () => {
     expect(screen.getByText('Budget Overrides')).toBeTruthy();
   });
 
+  it('shows the limits mode of a model that is not replace', () => {
+    renderTab({ ...mockRouter, tokens: [{ ...mockToken, models: [{ modelId: 'openai/gpt-4o', limitsMode: 'extend' }, { modelId: 'openai/gpt-3.5' }] }] });
+    expect(screen.getByText('openai/gpt-4o: Stack on router limits')).toBeTruthy();
+    expect(screen.queryByText(/gpt-3.5:/)).toBeNull();
+  });
+
   it('no Budget Overrides badge when models array is empty', () => {
     renderTab();
     expect(screen.queryByText('Budget Overrides')).toBeNull();

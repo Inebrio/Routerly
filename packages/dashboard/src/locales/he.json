@@ -25,7 +25,6 @@
       "routers": "נתבים",
       "experiments": "ניסויים",
       "usage": "שימוש",
-      "timeline": "Timeline",
       "playground": "מגרש משחקים",
       "settings": "הגדרות",
       "connectApp": "חבר אפליקציה",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "מודלי גיבוי",
+        "embeddingProvider": "ספק הטמעות",
+        "memory": "זיכרון",
+        "thinking": "חשיבה",
+        "includeReason": "כלול נימוק",
+        "windowMinutes": "חלון (דקות)",
+        "bonus": "בונוס",
+        "circuitBreaker": "מפסק זרם",
+        "halfLifeMinutes": "זמן מחצית חיים (דקות)",
+        "minSamples": "מספר דגימות מינימלי",
+        "pseudoCounts": "ספירות מדומות",
+        "yes": "כן",
+        "no": "לא"
       }
     },
     "securityRules": {
@@ -476,8 +490,6 @@
     "tabs": {
       "profile": "פרופיל",
       "notifications": "התראות",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "העדפות"
     },
     "notifications": {
@@ -591,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "טעינת שכבת ה-MCP נכשלה",
-        "revokeFailed": "ביטול הטוקן נכשל"
-      },
-      "revokeConfirm": "לבטל את טוקן ה-MCP \"{{name}}\"? לקוחות המשתמשים בו יפסיקו לעבוד באופן מיידי.",
-      "tokens": {
-        "heading": "טוקני MCP",
-        "newToken": "טוקן חדש",
-        "description": "כל טוקן פועל בשמך: הוא חושף בדיוק את הכלים שהתפקיד שלך מתיר. הערך המלא מוצג פעם אחת, בעמוד שיוצר אותו.",
-        "empty": "אין עדיין טוקני MCP. צור אחד לחיבור לקוח MCP.",
-        "created": "נוצר",
-        "lastUsed": "שימוש אחרון",
-        "expires": "תפוגה",
-        "never": "לעולם לא",
-        "revokeTitle": "בטל טוקן"
-      },
       "tools": {
         "heading": "כלים שהטוקנים שלך חושפים",
         "empty": "התפקיד שלך לא מעניק שום כלי MCP. פנה למנהל מערכת לגבי ההרשאות שאתה צריך.",
@@ -628,88 +624,6 @@
         "stdioInstructionsPre": "מעל stdio, ה-CLI מגשר ומעביר את הטוקן שלך. מפעיל את השירות באופן ישיר במקום? הגדר",
         "stdioInstructionsAnd": "וגם",
         "stdioInstructionsPost": "בעצמך."
-      },
-      "newToken": {
-        "backToMcp": "חזרה ל-MCP",
-        "title": "טוקן MCP חדש",
-        "subtitle": "הטוקן פועל בשמך: הוא חושף בדיוק את הכלים שהתפקיד שלך מתיר.",
-        "nameLabel": "שם",
-        "namePlaceholder": "מחשב נייד",
-        "nameHint": "היכן טוקן זה משמש, לדוגמה \"מחשב נייד\" או \"claude-desktop\".",
-        "expiryLabel": "תוקף עד",
-        "expiryHint": "אופציונלי. השאר ריק והטוקן לא יפוג, עד שתבטל אותו.",
-        "createButton": "צור טוקן",
-        "creatingButton": "יוצר…",
-        "cancelButton": "ביטול",
-        "tokenSection": {
-          "title": "הטוקן שלך",
-          "hint": "העתק אותו כעת. הוא לא יוצג שוב, וטוקן שאבד ניתן להחליף בלבד.",
-          "copyButton": "העתק",
-          "copiedButton": "הועתק!",
-          "copyTitle": "העתק טוקן",
-          "copiedTitle": "הועתק!"
-        },
-        "connectSection": {
-          "title": "חבר לקוח",
-          "hint": "בחר את הלקוח שאתה מחבר. הקוד כבר נושא את הטוקן הזה."
-        },
-        "bridgeSection": {
-          "title": "או השתמש בגשר המקומי",
-          "hint": "בלקוח שדובר stdio בלבד, ה-CLI מגשר ומעביר את הטוקן שלך."
-        },
-        "doneButton": "סיום",
-        "errors": {
-          "createFailed": "יצירת הטוקן נכשלה",
-          "copyFailed": "ההעתקה נכשלה, בחר והעתק את הטוקן באופן ידני."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1211,7 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "שימוש",
+        "usage": "שימוש",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1350,9 @@
         "traceContent": "תוכן עקבה",
         "traceContentHint": "עקבות תמיד רושמות מטא-דאטה (מודלים, ניקודים, טוקנים, עלות, זמן תגובה). הפעל זאת כדי לרשום גם את הפרומפטים שנשלחו והתשובות שהתקבלו. הם נשמרים עם רשומת השימוש וגלויים רק למשתמשים עם ההרשאה trace:read.",
         "capturePromptsAndAnswers": "לכוד פרומפטים ותשובות",
+        "moderationFallback": "חלופה בדחיית מודרציה",
+        "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
+        "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "שמור שינויים",
@@ -1582,8 +1499,7 @@
       "errors": {
         "assignFailed": "הקצאת פרופיל המאופטם נכשלה",
         "saveFailed": "שגיאה בשמירת המאופטמים",
-        "previewFailed": "שגיאה בהפעלת התצוגה המקדימה",
-        "noProfileAvailable": "אין פרופיל מאופטם זמין. צור אחד בעמוד הפרופילים."
+        "previewFailed": "שגיאה בהפעלת התצוגה המקדימה"
       }
     },
     "token": {
@@ -1639,9 +1555,10 @@
         "noTargetModels": "הוסף מודלי יעד בכרטיסייה הניתוב ראשית.",
         "noOverride": "אין עקיפה",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "אין מגבלות",
         "noLimitsSet": "לא הוגדרו מגבלות — יורש מהאב. הוסף מגבלה להלן לעקיפה.",
         "metric": "מדד",
@@ -1689,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "שגיאה בשמירת הטוקן"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1722,62 +1640,6 @@
         "removeFailed": "שגיאה בהסרת חבר"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "כבוי"
-      },
-      "autoRefreshOff": "רענון אוטומטי מכובה",
-      "autoRefreshEvery": "רענון אוטומטי כל {{interval}}",
-      "lastUpdated": "עדכון אחרון: {{time}}",
-      "refresh": "רענן",
-      "refreshNowTitle": "רענן כעת",
-      "refreshNowButton": "↻ כעת",
-      "filters": {
-        "period": "תקופה",
-        "model": "מודל",
-        "allModels": "כל המודלים",
-        "type": "סוג",
-        "all": "הכל",
-        "completion": "השלמה",
-        "router": "נתב",
-        "status": "סטטוס",
-        "success": "הצלחה",
-        "blocked": "חסום",
-        "error": "שגיאה",
-        "resetButton": "אפס מסננים",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "עלות כוללת",
-        "totalCalls": "סך הקריאות",
-        "completionCalls": "קריאות השלמה",
-        "routerCalls": "קריאות נתב",
-        "errors": "שגיאות"
-      },
-      "requestLogs": "יומני בקשות",
-      "emptyNoRequests": "אין בקשות עבור נתב זה בתקופה הנבחרת.",
-      "emptyNoMatches": "אין רשומות המתאימות למסננים הפעילים.",
-      "columns": {
-        "time": "זמן",
-        "model": "מודל",
-        "type": "סוג",
-        "in": "קלט",
-        "out": "פלט",
-        "cost": "עלות",
-        "latency": "זמן תגובה",
-        "ttft": "TTFT",
-        "tokPerSec": "טוק/ש",
-        "status": "סטטוס"
-      },
-      "typeRouter": "נתב",
-      "typeCompletion": "השלמה",
-      "pagination": {
-        "previous": "← הקודם",
-        "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-        "totalRecords": "(סה״כ {{count}} רשומות)"
-      }
-    },
     "security": {
       "title": "אבטחה",
       "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה.",
@@ -1797,8 +1659,7 @@
       "saved": "נשמר!",
       "errors": {
         "assignFailed": "הקצאת פרופיל האבטחה נכשלה",
-        "saveFailed": "שגיאה בשמירת הגדרות האבטחה",
-        "noProfileAvailable": "אין פרופיל אבטחה זמין. צור אחד בעמוד הפרופילים."
+        "saveFailed": "שגיאה בשמירת הגדרות האבטחה"
       }
     },
     "test": {
@@ -1870,13 +1731,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1748,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "פרופיל ניתוב",
+      "optimizerProfile": "פרופיל מאופטם",
+      "unresolved": "{{id}} (לא נמצא, חלה מדיניות ברירת המחדל)",
+      "noPolicies": "אין מדיניות"
     }
   },
   "connections": {
@@ -1981,6 +1846,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "הצג או הסתר מודלים של {{label}}",
+      "modelCount": "מודל {{count}}",
+      "modelCount_other": "{{count}} מודלים",
+      "noModels": "אין עדיין מודלים בחיבור זה.",
+      "price": "${{input}} קלט / ${{output}} פלט לכל 1M",
+      "addModel": "הוסף מודל",
+      "discover": "גלה מודלים",
+      "orphans": "מודלים ללא חיבור ({{count}})"
     }
   },
   "models": {
@@ -2655,6 +2530,10 @@
         "next": "הבא",
         "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "totalRecords": "(סה״כ {{count}} רשומות)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2717,25 +2596,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

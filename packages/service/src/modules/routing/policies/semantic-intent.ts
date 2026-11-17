@@ -4,6 +4,7 @@ import { trackUsage } from '../../usage/tracker.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { catalogFetcher } from '../../catalog/fetcher.js';
 import type { PolicyFn } from './types.js';
+import { lastUserText } from '../request-content.js';
 
 /** Lookup input cost (per 1M tokens) for an embedding model from the live catalog. */
 async function getEmbeddingInputCost(provider: string, modelId: string): Promise<number> {
@@ -61,19 +62,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   }
 
   // ── Extract user message text ──────────────────────────────────────────────
-  const messages = request.messages ?? [];
-  // Text of a message: string content or text blocks (Anthropic bodies carry arrays).
-  const textOf = (c: unknown): string =>
-    typeof c === 'string'
-      ? c
-      : Array.isArray(c)
-        ? c.flatMap(p => (p?.type === 'text' && typeof p.text === 'string' ? [p.text] : [])).join(' ')
-        : '';
-  // Use the last user message with text; fall back to a concatenation of all message text.
-  const lastUserText = [...messages].reverse()
-    .map(m => (m.role === 'user' ? textOf(m.content) : ''))
-    .find(t => t.trim());
-  const userText = lastUserText ?? messages.map(m => textOf(m.content)).filter(Boolean).join(' ');
+  const userText = lastUserText(request);
 
   if (!userText || userText.trim().length === 0) {
     // Nothing to classify — pass all candidates through.

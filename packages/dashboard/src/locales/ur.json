@@ -25,7 +25,6 @@
       "routers": "روٹرز",
       "experiments": "تجربات",
       "usage": "استعمال",
-      "timeline": "Timeline",
       "playground": "کھیل کا میدان",
       "settings": "سیٹنگز",
       "connectApp": "ایپ کو منسلک کریں",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "متبادل ماڈلز",
+        "embeddingProvider": "ایمبیڈنگ فراہم کنندہ",
+        "memory": "میموری",
+        "thinking": "سوچ",
+        "includeReason": "وجہ شامل کریں",
+        "windowMinutes": "ونڈو (منٹ)",
+        "bonus": "بونس",
+        "circuitBreaker": "سرکٹ بریکر",
+        "halfLifeMinutes": "نصف عمر (منٹ)",
+        "minSamples": "کم از کم نمونے",
+        "pseudoCounts": "مصنوعی گنتی",
+        "yes": "ہاں",
+        "no": "نہیں"
       }
     },
     "securityRules": {
@@ -476,8 +490,6 @@
     "tabs": {
       "profile": "پروفائل",
       "notifications": "اطلاعات",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "ترجیحات"
     },
     "notifications": {
@@ -591,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP کی سطح لوڈ کرنے میں ناکام",
-        "revokeFailed": "ٹوکن منسوخ کرنے میں ناکام"
-      },
-      "revokeConfirm": "MCP ٹوکن \"{{name}}\" منسوخ کریں؟ اسے استعمال کرنے والے کلائنٹس فوری طور پر کام کرنا بند کریں۔",
-      "tokens": {
-        "heading": "MCP ٹوکنز",
-        "newToken": "نیا ٹوکن",
-        "description": "ہر ٹوکن آپ کے طور پر کام کرتا ہے: یہ بالکل وہی ٹولز بتاتا ہے جو آپ کا کردار اجازت دیتا ہے۔ مکمل قیمت صرف ایک بار دکھائی جاتی ہے، جس صفحے پر یہ بنتا ہے۔",
-        "empty": "ابھی کوئی MCP ٹوکنز نہیں۔ ایک MCP کلائنٹ کو منسلک کرنے کے لیے ایک بنائیں۔",
-        "created": "بنایا گیا",
-        "lastUsed": "آخری استعمال",
-        "expires": "ختم ہوتا ہے",
-        "never": "کبھی نہیں",
-        "revokeTitle": "ٹوکن منسوخ کریں"
-      },
       "tools": {
         "heading": "آپ کے ٹوکنز جو ٹولز بتاتے ہیں",
         "empty": "آپ کا کردار کوئی MCP ٹول منحصر نہیں۔ آپ کے لیے درکار اجازتوں کے لیے منتظم سے پوچھیں۔",
@@ -628,88 +624,6 @@
         "stdioInstructionsPre": "Stdio پر، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔ براہ راست سروس چلا رہے ہیں؟ سیٹ کریں",
         "stdioInstructionsAnd": "اور",
         "stdioInstructionsPost": "خود۔"
-      },
-      "newToken": {
-        "backToMcp": "MCP پر واپس",
-        "title": "نیا MCP ٹوکن",
-        "subtitle": "ٹوکن آپ کے طور پر کام کرتا ہے: یہ بالکل وہی ٹولز بتاتا ہے جو آپ کا کردار اجازت دیتا ہے۔",
-        "nameLabel": "نام",
-        "namePlaceholder": "لیپ ٹاپ",
-        "nameHint": "یہ ٹوکن کہاں استعمال ہوتا ہے، مثال کے طور پر \"لیپ ٹاپ\" یا \"claude-desktop\"۔",
-        "expiryLabel": "ختم ہوتا ہے",
-        "expiryHint": "اختیاری۔ خالی رکھیں اور ٹوکن کبھی ختم نہیں ہوتا، جب تک آپ اسے منسوخ نہ کریں۔",
-        "createButton": "ٹوکن بنائیں",
-        "creatingButton": "بنایا جا رہا ہے...",
-        "cancelButton": "منسوخ کریں",
-        "tokenSection": {
-          "title": "آپ کا ٹوکن",
-          "hint": "اسے اب کاپی کریں۔ یہ دوبارہ نہیں دکھایا جاتا، اور ایک گمشدہ ٹوکن صرف بدلا جا سکتا ہے۔",
-          "copyButton": "کاپی کریں",
-          "copiedButton": "کاپی ہو گیا!",
-          "copyTitle": "ٹوکن کاپی کریں",
-          "copiedTitle": "کاپی ہو گیا!"
-        },
-        "connectSection": {
-          "title": "کلائنٹ منسلک کریں",
-          "hint": "آپ جو کلائنٹ تار کر رہے ہیں منتخب کریں۔ Snippet پہلے سے اس ٹوکن کے ساتھ ہے۔"
-        },
-        "bridgeSection": {
-          "title": "یا مقامی پل استعمال کریں",
-          "hint": "جو کلائنٹ صرف stdio بولتا ہے، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔"
-        },
-        "doneButton": "ہو گیا",
-        "errors": {
-          "createFailed": "ٹوکن بنانے میں ناکام",
-          "copyFailed": "کاپی ناکام، ٹوکن کو دستی طریقے سے منتخب اور کاپی کریں۔"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1297,7 +1211,7 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "logs": "استعمال",
+        "usage": "استعمال",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1436,6 +1350,9 @@
         "traceContent": "مواد کا نشان",
         "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ یہ استعمال کے ریکارڈ کے ساتھ محفوظ ہوتے ہیں اور صرف trace:read اجازت رکھنے والے صارفین انہیں دیکھ سکتے ہیں۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",
+        "moderationFallback": "ماڈریشن پر متبادل",
+        "moderationFallbackHint": "جب کوئی فراہم کنندہ مواد کی پالیسی کی وجہ سے درخواست مسترد کرتا ہے (کسی خرابی یا جواب میں انکار کے نشان کے ساتھ)، تو اس روٹر کا کوئی دوسرا ماڈل کسی مختلف فراہم کنندہ پر آزمایا جاتا ہے (زیادہ سے زیادہ دو)۔ بند: کلائنٹ کو اصل انکار ملتا ہے۔ مسترد شدہ پرامپٹ متبادل ماڈل کو بھیجا جاتا ہے۔",
+        "moderationFallbackToggle": "ماڈریشن انکار پر ماڈل بدلیں",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -1582,8 +1499,7 @@
       "errors": {
         "assignFailed": "optimizer پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
-        "previewFailed": "پیش نظارہ چلانے میں خرابی",
-        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "previewFailed": "پیش نظارہ چلانے میں خرابی"
       }
     },
     "token": {
@@ -1639,9 +1555,10 @@
         "noTargetModels": "پہلے Routing ٹیب میں ہدف ماڈلز شامل کریں۔",
         "noOverride": "کوئی override نہیں",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "کوئی حدود نہیں",
         "noLimitsSet": "کوئی حدود متعین نہیں — والد سے ورثہ۔ Override کرنے کے لیے نیچے ایک حد شامل کریں۔",
         "metric": "میٹرک",
@@ -1689,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "ٹوکن محفوظ کرنے میں خرابی"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1722,62 +1640,6 @@
         "removeFailed": "رکن ہٹانے میں خرابی"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "بند"
-      },
-      "autoRefreshOff": "خودکار تازہ کریں غیر فعال",
-      "autoRefreshEvery": "خودکار تازہ کریں ہر {{interval}}",
-      "lastUpdated": "آخری اپ ڈیٹ: {{time}}",
-      "refresh": "تازہ کریں",
-      "refreshNowTitle": "اب تازہ کریں",
-      "refreshNowButton": "↻ اب",
-      "filters": {
-        "period": "مدت",
-        "model": "ماڈل",
-        "allModels": "تمام ماڈلز",
-        "type": "قسم",
-        "all": "تمام",
-        "completion": "مکمل",
-        "router": "روٹر",
-        "status": "حالت",
-        "success": "کامیابی",
-        "blocked": "حجب شدہ",
-        "error": "خرابی",
-        "resetButton": "فلٹرز ری سیٹ کریں",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "کل لاگت",
-        "totalCalls": "کل کالیں",
-        "completionCalls": "مکمل کالیں",
-        "routerCalls": "روٹر کالیں",
-        "errors": "خرابیاں"
-      },
-      "requestLogs": "درخواست لاگز",
-      "emptyNoRequests": "منتخب شدہ مدت میں اس روٹر کے لیے کوئی درخواستیں نہیں۔",
-      "emptyNoMatches": "کوئی ریکارڈ فعال فلٹرز سے مطابقت نہیں رکھتے۔",
-      "columns": {
-        "time": "وقت",
-        "model": "ماڈل",
-        "type": "قسم",
-        "in": "اندر",
-        "out": "باہر",
-        "cost": "لاگت",
-        "latency": "لیٹنسی",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "حالت"
-      },
-      "typeRouter": "روٹر",
-      "typeCompletion": "مکمل",
-      "pagination": {
-        "previous": "← پچھلا",
-        "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "totalRecords": "({{count}} کل ریکارڈز)"
-      }
-    },
     "security": {
       "title": "سیکیورٹی",
       "description": "ایک ہی سیکیورٹی پروفائل استعمال کریں، یا اس روٹر کی اپنی حفاظات اور PII پالیسیز کی تعریف کریں۔",
@@ -1797,8 +1659,7 @@
       "saved": "محفوظ!",
       "errors": {
         "assignFailed": "سیکیورٹی پروفائل تفویض کرنے میں ناکام",
-        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی"
       }
     },
     "test": {
@@ -1870,13 +1731,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1748,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "روٹنگ پروفائل",
+      "optimizerProfile": "Optimizer پروفائل",
+      "unresolved": "{{id}} (نہیں ملا، طے شدہ پالیسیاں لاگو ہیں)",
+      "noPolicies": "کوئی پالیسی نہیں"
     }
   },
   "connections": {
@@ -1981,6 +1846,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} کے ماڈلز دکھائیں یا چھپائیں",
+      "modelCount": "{{count}} ماڈل",
+      "modelCount_other": "{{count}} ماڈلز",
+      "noModels": "اس کنکشن پر ابھی تک کوئی ماڈل نہیں ہے۔",
+      "price": "فی 1M ${{input}} اندر / ${{output}} باہر",
+      "addModel": "ماڈل شامل کریں",
+      "discover": "ماڈلز دریافت کریں",
+      "orphans": "بغیر کنکشن کے ماڈلز ({{count}})"
     }
   },
   "models": {
@@ -2655,6 +2530,10 @@
         "next": "اگلا",
         "pageOf": "صفحہ {{page}} میں {{totalPages}}",
         "totalRecords": "({{count}} کل ریکارڈز)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2717,25 +2596,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

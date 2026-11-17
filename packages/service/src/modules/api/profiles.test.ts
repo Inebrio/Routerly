@@ -59,8 +59,9 @@ describe('GET /api/profiles', () => {
     const body = JSON.parse(res.body)
     expect(body.some((p: any) => p.id === 'auto' && p.builtin === true)).toBe(true)
     expect(body.some((p: any) => p.id === 'optimizer-safe')).toBe(true)
-    // The only security preset is the no-op one; every other security profile is a user overlay.
-    expect(body.filter((p: any) => p.kind === 'security' && p.builtin === true).map((p: any) => p.id)).toEqual(['security-none'])
+    // No security preset and no "none" entries: every security profile is a user overlay.
+    expect(body.filter((p: any) => p.kind === 'security' && p.builtin === true)).toEqual([])
+    expect(body.some((p: any) => p.id.endsWith('-none'))).toBe(false)
     expect(body.some((p: any) => p.id === 'u1')).toBe(true)
   })
 
@@ -531,10 +532,10 @@ describe('PUT /api/routers/:id/profiles', () => {
     expect(JSON.parse(res.body)).toMatchObject({ routingProfileId: 'u1', optimizerProfileId: 'o1', securityProfileId: 's1' })
   })
 
-  it('clears one kind with null and leaves the others untouched', async () => {
+  it('{mode:custom} clears one kind and leaves the others untouched', async () => {
     const bound = { ...router, routingProfileId: 'u1', optimizerProfileId: 'o1' }
     const app = await buildApp()
-    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [bound] }), payload: { routing: null } })
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [bound] }), payload: { routing: { mode: 'custom' } } })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
@@ -558,7 +559,7 @@ describe('PUT /api/routers/:id/profiles', () => {
     const cleared = await app.inject({
       method: 'PUT', url: '/api/routers/p1/profiles',
       headers: authWith('router:write', { routers: [{ ...router, ...custom, routingProfileId: 'u1', optimizerProfileId: 'o1', securityProfileId: 's1' }] }),
-      payload: { routing: null, optimizer: null, security: null },
+      payload: { routing: { mode: 'custom' }, optimizer: { mode: 'custom' }, security: { mode: 'custom' } },
     })
     await app.close()
     for (const res of [assigned, cleared]) {
@@ -566,6 +567,25 @@ describe('PUT /api/routers/:id/profiles', () => {
       expect(JSON.parse(res.body)).toMatchObject(custom)
     }
     expect(JSON.parse(cleared.body).securityProfileId).toBeUndefined()
+  })
+
+  it('null is profile mode with no profile and keeps the custom config stored (optimizer, security)', async () => {
+    const custom = { optimizers: { steps: [{ id: 'rtk', enabled: true }] } }
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [{ ...router, ...custom, optimizerProfileId: 'o1' }] }), payload: { optimizer: null, security: null } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body.optimizerProfileId).toBeNull()
+    expect(body.securityProfileId).toBeNull()
+    expect(body).toMatchObject(custom)
+  })
+
+  it('rejects null for routing: a routing profile always applies', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [router] }), payload: { routing: null } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
   })
 
   it('drops the legacy profileId on any assignment', async () => {

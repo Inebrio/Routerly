@@ -27,6 +27,9 @@ routerly connections add --provider-id bedrock --label bedrock-mock --aws-access
 | `mock-401` | Unauthorized |
 | `mock-500` | Server error |
 | `mock-cut` | Stream interrupted after the first chunk |
+| `mock-refuse` | Content-policy refusal as a `400` error with code `content_filter` (Azure and Vertex only) |
+| `mock-refusal` | Refusal as a `200` answer: `finish_reason: content_filter`, no content, stream and non-stream (Azure and Vertex only) |
+| `mock-refusal-late` | Stream only: one content chunk, then `finish_reason: content_filter` (Azure and Vertex only) |
 | anything else | 401, so a real key never passes by accident |
 
 The credential is the `sessionKey` (claude.ai), access token (chatgpt.com), `api-key` (Azure), AWS access key id (Bedrock) or bearer token (Vertex). `GET /__mock/requests` lists the requests received (secrets masked, with the response `status`), `DELETE` clears them.

@@ -124,6 +124,20 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
   })
 
+  it('marks a moderation refusal in the usage record so health does not count it as a model fault (ROUT-630)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const inner = { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' }
+    const refusal = Object.assign(new Error('400 The response was filtered'), { status: 400, headers: {}, error: inner })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(refusal) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('filtered')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', moderationRefusal: true }))
+
+    mockTrackUsage.mockClear()
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('provider down')
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('moderationRefusal')
+  })
+
   it('throws and tracks error when chatCompletion fails', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const mockAdapter = { chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) }
@@ -1904,11 +1918,45 @@ describe('upstreamResponseFromError', () => {
     expect(upstreamResponseFromError(new Error('connect ECONNREFUSED'))).toBeUndefined()
   })
 
+  it('keeps the Google message of a Vertex array error body (OpenAI SDK + unwrapGeminiError)', async () => {
+    const { upstreamResponseFromError } = await import('./execute.js')
+    const { unwrapGeminiError } = await import('../provider/gemini.js')
+    const { default: OpenAI } = await import('openai')
+    const msg = 'Request had invalid authentication credentials. Expected OAuth 2 access token.'
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(
+      JSON.stringify([{ error: { code: 401, message: msg, status: 'UNAUTHENTICATED' } }]),
+      { status: 401, headers: { 'content-type': 'application/json' } }))
+    try {
+      const client = new OpenAI({ apiKey: 'ya29.invalid', baseURL: 'https://x/v1', maxRetries: 0, fetch: unwrapGeminiError as never })
+      const err = await client.chat.completions.create({ model: 'm', messages: [] }).catch((e: unknown) => e)
+      const up = upstreamResponseFromError(err)
+      expect(up?.status).toBe(401)
+      expect(JSON.stringify(up?.body)).toContain(msg)
+      // stream variant fails the same way before any chunk is read
+      const err2 = await client.chat.completions.create({ model: 'm', messages: [], stream: true }).catch((e: unknown) => e)
+      expect(JSON.stringify(upstreamResponseFromError(err2)?.body)).toContain(msg)
+    } finally { spy.mockRestore() }
+  })
+
   it('recovers status and body from Bedrock and Vertex plain Errors', async () => {
     const { upstreamResponseFromError } = await import('./execute.js')
     expect(upstreamResponseFromError(new Error('Bedrock error 403: {"message":"The security token included in the request is invalid."}')))
-      .toEqual({ status: 403, body: { message: 'The security token included in the request is invalid.' } })
+      .toEqual({ status: 403, body: { error: { message: 'The security token included in the request is invalid.' } } })
     expect(upstreamResponseFromError(new Error('Vertex token exchange failed 401: invalid_grant'))).toMatchObject({ status: 401 })
+  })
+
+  it('restores the wire envelope of OpenAI/Azure SDK errors so a content_filter 400 is classified as content-safety (ROUT-630)', async () => {
+    const { upstreamResponseFromError } = await import('./execute.js')
+    const { classifyUpstreamError } = await import('../resilience/classifier.js')
+    // Real AzureOpenAI APIError shape: `.error` is the INNER object, not the HTTP body.
+    const inner = { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' }
+    const err = Object.assign(new Error('400 The response was filtered'), { status: 400, headers: {}, error: inner })
+    const res = upstreamResponseFromError(err)
+    expect(res).toEqual({ status: 400, headers: {}, body: { error: inner } })
+    expect(classifyUpstreamError(err, res).category).toBe('content-safety')
+    // Anthropic SDK `.error` is already the full body: untouched.
+    const anthropicBody = { type: 'error', error: { type: 'invalid_request_error', message: 'x' } }
+    expect(upstreamResponseFromError(Object.assign(new Error('400'), { status: 400, error: anthropicBody }))?.body).toBe(anthropicBody)
   })
 })
 
