@@ -87,6 +87,8 @@ describe('routing.prepare — passthrough branch (PR-E, AC9/AC10)', () => {
     ['Bearer token', { authorization: 'Bearer rt-canary', 'x-trace': 'a' }, { 'x-trace': 'a' }],
     ['x-api-key token', { 'x-api-key': 'rt-canary' }, {}],
     ['Bearer Routerly token + client upstream x-api-key', { authorization: 'Bearer rt-canary', 'x-api-key': 'sk-upstream' }, { 'x-api-key': 'sk-upstream' }],
+    ['same token in both headers', { authorization: 'Bearer rt-canary', 'x-api-key': 'rt-canary' }, {}],
+    ['token in x-api-key array', { 'x-api-key': ['rt-canary', 'sk-upstream'] }, { 'x-api-key': ['sk-upstream'] }],
   ])('never forwards the Routerly token upstream (%s)', async (_n, inH, expected) => {
     const proc = await getPrepareProcessor()
     const ctx = baseCtx({

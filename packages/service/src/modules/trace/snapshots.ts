@@ -1,0 +1,66 @@
+/**
+ * Phase snapshots of the prompt and the answer, for debugging (ROUT-439).
+ *
+ * Each processor only READS the context and emits a copy: it never changes what the
+ * client or the provider receives. Nothing is emitted unless capture is on for the
+ * request, so with the default (off) the cost is one boolean check. The step that
+ * changed the text is found by comparing two consecutive snapshots.
+ *
+ * Streaming: a stream is never buffered (that would change its timing). Each response
+ * snapshot wraps the iterator with a pass-through tap that collects the delta text while
+ * the chunks go by and emits `content: { responseText }` when the stream ends (or is
+ * cut): from-provider is the innermost tap (raw provider text), postprocessed the
+ * outermost of response.postprocess, returned the last one before the lane writes.
+ */
+import type { Processor } from '../../core/index.js'
+import type { ProxyContext } from '../reverse-proxy/context.js'
+
+const clone = <T>(v: T): T => (v === undefined ? v : structuredClone(v))
+
+/** Pass-through: yields every chunk untouched, emits the collected delta text at the end. */
+async function* tap(iter: AsyncIterable<unknown>, ctx: ProxyContext, event: string): AsyncGenerator<unknown> {
+  let text = ''
+  try {
+    for await (const chunk of iter) {
+      const delta = (chunk as { choices?: { delta?: { content?: unknown } }[] }).choices?.[0]?.delta?.content
+      if (typeof delta === 'string') text += delta
+      yield chunk
+    }
+  } finally {
+    ctx.emit?.({ panel: 'response', message: event, details: { streamed: true }, content: { responseText: text } })
+  }
+}
+
+function snapshot(id: string, phase: string, weight: number, event: string, kind: 'request' | 'response'): Processor<ProxyContext> {
+  return {
+    id,
+    phase,
+    weight,
+    run(ctx) {
+      if (!ctx.captureContent || !ctx.emit) return
+      if (kind === 'request') {
+        const messages = (ctx.request as { messages?: unknown }).messages
+        if (messages === undefined) return
+        ctx.emit({ panel: 'request', message: event, details: {}, content: { messages: clone(messages) } })
+      } else {
+        if (ctx.result?.kind === 'stream') {
+          ctx.result.body = tap(ctx.result.body as AsyncIterable<unknown>, ctx, event)
+          return
+        }
+        if (ctx.result?.kind !== 'json' && ctx.result?.kind !== 'block') return
+        if (ctx.result.body === undefined) return
+        ctx.emit({ panel: 'response', message: event, details: { status: ctx.result.status ?? 200 }, content: { body: clone(ctx.result.body) } })
+      }
+    },
+  }
+}
+
+export const contentSnapshots: Processor<ProxyContext>[] = [
+  { ...snapshot('trace.content.received', 'ingress', 100, 'content:received', 'request'), after: ['trace.ingress'] },
+  snapshot('trace.content.preprocessed', 'request.preprocess', 1000, 'content:preprocessed', 'request'),
+  snapshot('trace.content.to-provider', 'upstream.prepare', 1000, 'content:to-provider', 'request'),
+  // before pii.output (-10) and guardrail.response: the answer as received from the provider
+  snapshot('trace.content.from-provider', 'response.postprocess', -1000, 'content:from-provider', 'response'),
+  snapshot('trace.content.postprocessed', 'response.postprocess', 1000, 'content:postprocessed', 'response'),
+  snapshot('trace.content.returned', 'egress', -1000, 'content:returned', 'response'),
+]

@@ -667,6 +667,12 @@ describe('routerly model remove', () => {
 // ── model edit ────────────────────────────────────────────────────────────────
 
 describe('routerly model --capabilities', () => {
+  it('accepts the call-setting capabilities reasoningEffort and verbosity', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'custom', '--capabilities', 'reasoningEffort,verbosity=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { reasoningEffort: true, verbosity: false } }));
+  });
+
   it('add sends parsed capabilities (bare key = true)', async () => {
     mockApi.mockResolvedValue(baseModel);
     await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'tools,vision=false,streaming');
@@ -1504,5 +1510,29 @@ describe('model conformance', () => {
     const text = out.join('\n');
     expect(text).toContain('unverified');
     expect(text).toContain('limited 2026-11-11');
+  });
+});
+
+describe('model test (ROUT-244)', () => {
+  it('POSTs the probe and prints ok with latency', async () => {
+    mockApi.mockResolvedValueOnce({ ok: true, latencyMs: 364 });
+    const { out } = await run('test', 'typesafe/jev-latest');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/typesafe%2Fjev-latest/test');
+    expect(out.join('\n')).toContain('ok (364 ms)');
+  });
+
+  it('prints the provider error and exits 1 when the probe fails', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, latencyMs: 80, error: 'TypeSafe 401: invalid api key' });
+    const { out } = await run('test', 'typesafe/jev-latest');
+    expect(out.join('\n')).toContain('401');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+
+  it('show tells that a decision model is not a chat model and shares text with the provider', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'typesafe/jev-latest', name: 'jev', provider: 'typesafe', endpoint: 'https://api.typesafe.ai/v1', cost: {}, capabilities: { decision: true } }]);
+    mockApi.mockResolvedValue([]);
+    const { out } = await run('show', 'typesafe/jev-latest');
+    expect(out.join('\n')).toMatch(/Kind\s+decision model/);
   });
 });

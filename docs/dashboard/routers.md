@@ -13,7 +13,9 @@ The Routers page gives you an overview of all routers and provides access to eac
 
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
-The list has four columns: name, number of tokens, active routing policies, and assigned target models.
+The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
+
+On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile. Each policy shows its settings with the same labels as the policies editor (for example «Circuit breaker: 0.5», «Thinking: yes»); a setting the product does not recognise is shown with its stored name, so nothing saved is hidden.
 
 Click any router to open its detail view, which has eight tabs.
 
@@ -54,7 +56,8 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
-- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible to anyone who can read reports. CLI equivalent: `routerly router edit <router> --trace-content`
+- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
+- **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
@@ -95,9 +98,9 @@ of the policy scores) is the only option today, and it applies when nothing
 was ever set. Changing it marks the tab as unsaved; **Save Routing
 Configuration** persists it.
 
-In **Profile** mode the select is hidden. A line under the profile dropdown
-shows the profile's algorithm with a `from profile` note, because the
-profile's value wins. Change it on the [Profiles](./profiles.md) page.
+In **Profile** mode the same field is shown disabled, with a `from profile`
+badge (like the call configuration), because the profile's value wins.
+Change it on the [Profiles](./profiles.md) page.
 
 On an Orchestrator, the same select sits above the candidate policies, with a
 description about ordering candidate Routers, and **Save Candidates**
@@ -126,16 +129,23 @@ for the full rule, including the fallback's forwarded-credential caveat.
 #### Exceptions
 
 Passthrough routers show an **Exceptions** card below the model list on the
-Routing tab. Each row is a **Model name pattern** (exact and case-sensitive,
-`*` matches any sequence, for example `gpt-4*`) and a **Target model** picked
-from the router's own real models. Rows are evaluated top to bottom and the
-first match wins. **Add exception** appends a row, the trash button removes
-one, and the rows are saved together with the models by the tab's normal save.
+Routing tab. Each row has a position ("Rule 2 of 4", plus whether the pattern
+is an exact name or a pattern), a **Model name pattern** (exact and
+case-sensitive, `*` matches any sequence, for example `gpt-4*`) and a
+**Target model** picked from the router's own real models (readable name, id
+as description). Rows are evaluated top to bottom and the first match wins, so
+the order matters: drag a row by its handle, or use the up and down buttons of
+each row (keyboard and screen readers). **Add exception** appends a row, the
+trash button removes one, and the rows are saved together with the models by
+the tab's normal save.
 
 Empty states: with no rows the card reads "No exceptions: every request is
 forwarded unchanged."; with no real model on the router it asks you to add a
-model first. Saving is refused when a pattern is empty, two rows share the
-same pattern, or a target is no longer a model of the router. Exceptions
+model first. Saving is refused, with the message under the offending field,
+when a pattern is empty, two rows share the same pattern, or a target is no
+longer a model of the router (the row is flagged and a new target must be
+chosen); errors returned by the service are shown on the same fields. Without
+the `router:write` permission the card is read-only and says why. Exceptions
 apply to token-authenticated requests only, never to `/passthrough/<slug>/*`.
 See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions).
 
@@ -154,18 +164,18 @@ The `context` policy, when enabled, shows an **Allow compaction** toggle. With i
 Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
 
 - **Enable call configuration** switch. While off, the editor shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
-- A table with one row per complexity (**Low**, **Medium**, **High**) and a column each for **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are selects with an **Unset** option; max output tokens is a number (16 to 1000000).
-- **If the client already sets it**: per setting, **Keep client value** (default) or **Override with router value**.
+- One card per complexity (**Low**, **Medium**, **High**; they stack on a narrow window) with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
+- **Replace the client's value for**: one switch per setting. Off (default) keeps a value the client already sends; on replaces it with the router's value.
 - **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
 - A permanent warning that max output tokens is a hard cap and cuts longer answers.
 
-The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile**, and shows the profile's configuration. Without `router:write` it is read-only too.
+The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile** with a link to the profile, and shows the profile's configuration. Without `router:write` it is read-only too.
 
 The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 
 ---
 
-**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Logs tab type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 
@@ -187,6 +197,13 @@ read-only list of the profile's enabled steps. The choice is a pending change
 (shown in a notice, with **Discard**) and is applied only on **Save Optimizers**.
 **Custom** always shows the router's own stored steps; **Copy into custom**
 fills the editor from a profile after a confirmation when steps already exist.
+
+In **Profile** mode the dropdown can be cleared (the × button): **Profile with no
+profile selected** is a valid, saveable state. No optimizer runs on the router;
+the steps saved under **Custom** are kept but not used, and the Preview shows zero
+steps (“Pipeline run: No profile”). It stays empty after a reload, and it is
+different from **Custom**, which does use the stored steps. Without
+`optimizers:manage` the dropdown is disabled and cannot be cleared.
 
 The switch is only shown with `optimizers:manage`.
 
@@ -246,9 +263,11 @@ one is downloaded; leaving it on **Default checkpoint** uses the one the host
 marks `default`. Picking a checkpoint that is not downloaded warns that the
 step will be skipped on every request until it is.
 
-When the optional `@huggingface/transformers` dependency is missing on the
-host, the row says so instead of offering a download: there is nothing to run
-a checkpoint with. See [Concepts: Optimizers,
+When the runtime cannot be used on the host, the row says why instead of
+offering a download, and the step cannot be turned on: either the optional
+`@huggingface/transformers` dependency is not installed, or it is installed but
+its native library does not load (the glibc-only `onnxruntime-node` on the
+Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the
@@ -394,24 +413,17 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ---
 
-## Logs Tab
+## Usage
 
-A live log of recent requests routed through this router.
+The **Usage** entry in the router's tab bar is a link, not a tab of its own: it opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The entry appears only to users with the `report:read` permission and is disabled while a router is still being created.
 
-| Column | Description |
-|--------|-------------|
-| Timestamp | When the request arrived |
-| Model | Provider model that handled the request |
-| Status | `success` (green), `blocked` (amber), `error` / `budget_exceeded` etc. (red) |
-| Input Tokens | Number of input tokens |
-| Output Tokens | Number of output tokens generated |
-| Cost | Estimated USD cost |
+The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 
-A `blocked` status means a guardrail rule rejected the request before it reached any model. Zero tokens and zero cost are recorded.
+On the Usage page:
 
-Click any row to open the **Trace view** which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen.
-
-The table auto-refreshes at a configurable interval. Use the interval selector (5 s / 15 s / 30 s / 1 min / 5 min / Off) to control polling.
+- The [Usage Table](./usage.md#usage-table) lists each call: time, router and token, model, type, caller, tokens, cost, latency and status. A `blocked` status means a guardrail rule rejected the request before it reached any model: zero tokens and zero cost are recorded.
+- Each row is a link to the call's [Trace view](./usage.md#trace-view), which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen. Middle-click or Ctrl/Cmd+click opens it in a new browser tab.
+- The list refreshes on its own, see [Live Polling](./usage.md#live-polling); a refresh keeps the filters, including the router filter.
 
 ---
 
@@ -426,11 +438,20 @@ Configure request filtering and data protection for this router.
 A **Profile** / **Custom** switch at the top of the tab decides where the
 guardrails and PII policies come from, exactly like the
 [Routing tab](#routing-profile). In **Profile** mode a dropdown assigns a
-shared [security profile](./profiles.md); the editors below are replaced by a
-read-only list of the profile's rules and PII policies. The choice is a pending
+shared [security profile](./profiles.md); the editors below are replaced by
+**Applies on this router**, the read-only list of guardrail rules and PII
+policies a request would run. The service resolves it for the choice on screen,
+saved or not (`POST /api/security/preview`); with no profile it reads
+*Nothing: no guardrail and no PII redaction.* Switching to **Profile** selects
+a built-in profile when one exists; security ships none, so the dropdown starts
+empty and nothing is chosen for you. The choice is a pending
 change (shown in a notice, with **Discard**) applied only on save. **Custom**
 always shows the router's own stored rules; **Copy into custom** fills the
 editors from a profile after a confirmation when custom rules already exist.
+
+As in the Optimizer tab, the **Profile** dropdown can be cleared: **Profile with no
+profile selected** is saveable and applies no guardrail and no PII policy (the rules
+saved under **Custom** are kept but not used). It is different from **Custom**.
 
 ### Content Guardrails
 

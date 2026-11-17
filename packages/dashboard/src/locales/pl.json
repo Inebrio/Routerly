@@ -25,7 +25,6 @@
       "routers": "Routery",
       "experiments": "Eksperymenty",
       "usage": "Użycie",
-      "timeline": "Timeline",
       "playground": "Plac zabaw",
       "settings": "Ustawienia",
       "connectApp": "Podłącz aplikację",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modele zapasowe",
+        "embeddingProvider": "Dostawca osadzeń",
+        "memory": "Pamięć",
+        "thinking": "Rozumowanie",
+        "includeReason": "Dołącz uzasadnienie",
+        "windowMinutes": "Okno (minuty)",
+        "bonus": "Premia",
+        "circuitBreaker": "Bezpiecznik",
+        "halfLifeMinutes": "Okres półtrwania (minuty)",
+        "minSamples": "Minimalna liczba próbek",
+        "pseudoCounts": "Pseudozliczenia",
+        "yes": "tak",
+        "no": "nie"
       }
     },
     "securityRules": {
@@ -452,6 +466,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +474,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Wyczyść",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +490,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Powiadomienia",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Preferencje"
     },
     "notifications": {
@@ -584,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Nie udało się załadować powierzchni MCP",
-        "revokeFailed": "Nie udało się odwołać token"
-      },
-      "revokeConfirm": "Odwołać token MCP \"{{name}}\"? Klienci go używający przestaną działać natychmiast.",
-      "tokens": {
-        "heading": "Tokeny MCP",
-        "newToken": "Nowy token",
-        "description": "Każdy token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala. Pełna wartość jest pokazywana raz na stronie, która ją tworzy.",
-        "empty": "Brak jeszcze tokenów MCP. Utwórz jeden, aby połączyć klienta MCP.",
-        "created": "Utworzono",
-        "lastUsed": "Ostatnio używany",
-        "expires": "Wygasa",
-        "never": "Nigdy",
-        "revokeTitle": "Odwołaj token"
-      },
       "tools": {
         "heading": "Narzędzia ujawniane przez tokeny",
         "empty": "Twoja rola nie przyznaje żadnego narzędzia MCP. Poproś administratora o uprawnienia, których potrzebujesz.",
@@ -621,88 +624,6 @@
         "stdioInstructionsPre": "Przez stdio, interfejs CLI go mostkuje i przesyła token. Uruchamiasz usługę bezpośrednio? Ustaw",
         "stdioInstructionsAnd": "i",
         "stdioInstructionsPost": "sam."
-      },
-      "newToken": {
-        "backToMcp": "Powrót do MCP",
-        "title": "Nowy token MCP",
-        "subtitle": "Token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala.",
-        "nameLabel": "Nazwa",
-        "namePlaceholder": "laptop",
-        "nameHint": "Gdzie ten token jest używany, na przykład \"laptop\" lub \"claude-desktop\".",
-        "expiryLabel": "Wygasa",
-        "expiryHint": "Opcjonalne. Pozostaw puste, a token nigdy nie wygaśnie, aż go odwołasz.",
-        "createButton": "Utwórz token",
-        "creatingButton": "Tworzenie…",
-        "cancelButton": "Anuluj",
-        "tokenSection": {
-          "title": "Twój token",
-          "hint": "Skopiuj go teraz. Nie będzie pokazany ponownie, a utracony token można tylko wymienić.",
-          "copyButton": "Skopiuj",
-          "copiedButton": "Skopiowano!",
-          "copyTitle": "Skopiuj token",
-          "copiedTitle": "Skopiowano!"
-        },
-        "connectSection": {
-          "title": "Połącz klienta",
-          "hint": "Wybierz klienta, którego podłączasz. Wstawka już zawiera ten token."
-        },
-        "bridgeSection": {
-          "title": "Lub użyj lokalnego mostku",
-          "hint": "Dla klienta, który mówi tylko stdio, interfejs CLI go mostkuje i przesyła token."
-        },
-        "doneButton": "Gotowe",
-        "errors": {
-          "createFailed": "Nie udało się utworzyć tokena",
-          "copyFailed": "Kopiowanie nie powiodło się, zaznacz i skopiuj token ręcznie."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1290,7 +1211,7 @@
         "security": "Bezpieczeństwo",
         "token": "Token",
         "users": "Użytkownicy",
-        "logs": "Użycie",
+        "usage": "Użycie",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,8 +1348,11 @@
         "ttftTimeout": "Limit czasu TTFT (ms)",
         "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Nie ogranicza całkowitego czasu trwania odpowiedzi. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
         "traceContent": "Zawartość śladu",
-        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne dla każdego, kto może czytać raporty.",
+        "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne tylko dla użytkowników z uprawnieniem trace:read.",
         "capturePromptsAndAnswers": "Przechwycaj prompty i odpowiedzi",
+        "moderationFallback": "Zastępstwo przy moderacji",
+        "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
+        "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Zapisz zmiany",
@@ -1507,8 +1431,16 @@
         "errors": {
           "matchRequired": "Każdy wyjątek wymaga wzorca.",
           "duplicateMatch": "Zduplikowane dopasowanie \"{{match}}\".",
-          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera."
-        }
+          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1567,8 +1499,7 @@
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu optymalizatora",
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
-        "previewFailed": "Błąd podczas uruchamiania podglądu",
-        "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
+        "previewFailed": "Błąd podczas uruchamiania podglądu"
       }
     },
     "token": {
@@ -1624,9 +1555,10 @@
         "noTargetModels": "Najpierw dodaj modele docelowe w karcie Routing.",
         "noOverride": "brak przesłonięcia",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Brak limitów",
         "noLimitsSet": "Nie ustawiono limitów - dziedziczenia od rodzica. Dodaj limit poniżej, aby przesłonić.",
         "metric": "Metryka",
@@ -1674,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "Błąd podczas zapisywania tokena"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1707,62 +1640,6 @@
         "removeFailed": "Błąd podczas usuwania członka"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Wyłączone"
-      },
-      "autoRefreshOff": "Automatyczne odświeżanie wyłączone",
-      "autoRefreshEvery": "Automatyczne odświeżanie każdy {{interval}}",
-      "lastUpdated": "ostatnio zaktualizowane: {{time}}",
-      "refresh": "Odśwież",
-      "refreshNowTitle": "Odśwież teraz",
-      "refreshNowButton": "↻ Teraz",
-      "filters": {
-        "period": "Okres",
-        "model": "Model",
-        "allModels": "Wszystkie modele",
-        "type": "Typ",
-        "all": "Wszystkie",
-        "completion": "Uzupełnienie",
-        "router": "Router",
-        "status": "Status",
-        "success": "Powodzenie",
-        "blocked": "Zablokowane",
-        "error": "Błąd",
-        "resetButton": "Resetuj filtry",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Koszt razem",
-        "totalCalls": "Wywołań razem",
-        "completionCalls": "Wywołania uzupełnienia",
-        "routerCalls": "Wywołania routera",
-        "errors": "Błędy"
-      },
-      "requestLogs": "Dzienniki żądań",
-      "emptyNoRequests": "Brak żądań dla tego routera w wybranym okresie.",
-      "emptyNoMatches": "Żaden rekord nie pasuje do aktywnych filtrów.",
-      "columns": {
-        "time": "Czas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "We",
-        "out": "Wy",
-        "cost": "Koszt",
-        "latency": "Opóźnienie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "uzupełnienie",
-      "pagination": {
-        "previous": "← Poprzednia",
-        "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
-        "totalRecords": "({{count}} rekordy razem)"
-      }
-    },
     "security": {
       "title": "Bezpieczeństwo",
       "description": "Użyj udostępnionego profilu bezpieczeństwa lub zdefiniuj własne zabezpieczenia i polityki PII.",
@@ -1782,8 +1659,7 @@
       "saved": "Zapisano!",
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
-        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
-        "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
+        "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa"
       }
     },
     "test": {
@@ -1874,6 +1750,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil routingu",
+      "optimizerProfile": "Profil optymalizatora",
+      "unresolved": "{{id}} (nie znaleziono, obowiązują polityki domyślne)",
+      "noPolicies": "Brak polityk"
     }
   },
   "connections": {
@@ -1966,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Pokaż lub ukryj modele {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modeli",
+      "noModels": "Brak modeli w tym połączeniu.",
+      "price": "{{input}} $ wejście / {{output}} $ wyjście za 1M",
+      "addModel": "Dodaj model",
+      "discover": "Wykryj modele",
+      "orphans": "Modele bez połączenia ({{count}})"
     }
   },
   "models": {
@@ -2631,7 +2523,8 @@
           "latency": "Opóźnienie",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Konfig. wywołania"
         }
       },
       "pagination": {
@@ -2639,6 +2532,10 @@
         "next": "Następna",
         "pageOf": "Strona {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} rekordy razem)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2701,25 +2598,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
@@ -3171,54 +3052,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Konfiguracja wywołania",
+    "hint": "Pozwól, aby router ustawiał wysiłek, maksymalną liczbę tokenów wyjściowych i rozwlekłość dla każdego żądania na podstawie jego szacowanej złożoności. Domyślnie wyłączone: gdy wyłączone, wywołanie do dostawcy nie jest zmieniane.",
+    "fromProfileHint": "Wyświetlana jest konfiguracja przypisanego profilu routingu. Edytuj ją na stronie profilu.",
+    "enable": "Włącz konfigurację wywołania",
+    "disabled": "Konfiguracja wywołania jest wyłączona. Żądania są przekazywane z parametrami wysłanymi przez klienta.",
+    "fromProfile": "Z profilu",
+    "tierColumn": "Złożoność",
+    "unset": "Nie ustawiono",
+    "clientPolicy": "Zastąp wartość klienta dla",
+    "mediumFromTokens": "Średnia od (tokeny wejściowe)",
+    "highFromTokens": "Wysoka od (tokeny wejściowe)",
+    "thresholdsHint": "Szacowana liczba tokenów wejściowych poniżej progu średniego oznacza niską złożoność; od progu wysokiego oznacza wysoką. Zostaw puste, aby użyć wartości domyślnych (2000 i 16000).",
+    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: dłuższe odpowiedzi są obcinane (finish_reason length / stop_reason max_tokens). W Anthropic limit obejmuje też myślenie.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Niska",
+      "medium": "Średnia",
+      "high": "Wysoka"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Wysiłek",
+      "maxOutputTokens": "Maks. tokeny wyjściowe",
+      "verbosity": "Rozwlekłość"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "zachowano wartość klienta",
+      "unsupported": "nieobsługiwane przez model",
+      "invalid": "nieprawidłowa wartość"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "KONFIGURACJA WYWOŁANIA",
+      "tier": "poziom",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Tokeny wejściowe (szac.)",
+      "tools": "Narzędzia",
+      "messages": "Wiadomości",
+      "thresholds": "Progi",
+      "desired": "Skonfigurowano",
+      "skipped": "pominięto",
+      "none": "brak ustawień",
+      "yes": "tak",
+      "no": "nie"
+    },
+    "editProfile": "Edytuj profil",
+    "clientPolicyHint": "Wył.: wartość już wysłana przez klienta jest zachowywana. Wł.: zastępuje ją wartość routera.",
+    "error": {
+      "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą od {{min}} do {{max}}.",
+      "invalid_thresholds": "Próg średniej złożoności musi być niższy niż próg wysokiej."
     }
   }
 }

@@ -320,6 +320,39 @@ Examples:
       }
     });
 
+  // ── connections models ──
+  cmd.command('models <idOrLabel>')
+    .description("List the models a connection's upstream offers (GET <endpoint>/models)")
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly connections models omniroute
+  routerly connections models omniroute --json
+Then register one: routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const res = await api<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: string }>(
+          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models`);
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+          return;
+        }
+        if (res.models.length === 0) {
+          console.log(chalk.yellow(`The upstream of "${conn.label ?? idOrLabel}" lists no models.`));
+          return;
+        }
+        const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
+        for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
+        console.log(table.toString());
+      } catch (err) {
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── connections remove ──
   cmd.command('remove <id>')
     .description('Remove a provider connection')

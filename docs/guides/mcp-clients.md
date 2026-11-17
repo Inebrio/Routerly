@@ -22,7 +22,7 @@ An MCP token is personal: it acts as you and grants exactly your role's
 permissions. Create one from the CLI:
 
 ```bash
-routerly mcp token create laptop
+routerly token create laptop --for mcp
 ```
 
 ```
@@ -35,10 +35,10 @@ sk-rt-mcp-8f3c1d...
 Or from the dashboard: **Profile → MCP → New Token**, which opens
 `/dashboard/profile/mcp/new`. That page shows the value once and, right below
 it, the configuration for the client you pick, with the token already in it
-(see [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab)).
+(see [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab)).
 
 Copy the value immediately: Routerly stores only its hash and never shows it
-again. Revoke it at any time with `routerly mcp token remove <token-id>`, and
+again. Revoke it at any time with `routerly token revoke <token-id>`, and
 every client using it stops working on the next call.
 
 ---
@@ -335,4 +335,4 @@ curl -s http://localhost:3000/mcp \
 
 - [Concepts: MCP Server](../concepts/mcp.md): tokens, transports, permissions, and the full tool list
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab): manage your tokens from the browser
+- [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): manage your tokens from the browser
