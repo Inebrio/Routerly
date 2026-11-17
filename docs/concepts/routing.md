@@ -7,8 +7,9 @@ sidebar_position: 5
 
 This page covers routing for a `router`-kind [Router](./routers.md): Routerly
 selects which model to use for each request by running a configurable stack
-of **routing policies**. Policies are applied in priority order; each policy
-can score, filter, or directly pick a model from the candidate set.
+of **routing policies**. Policies run in parallel and the position of a policy
+in the list only sets its weight; each policy can score, filter, or directly
+pick a model from the candidate set.
 
 A `passthrough`-kind Router does not use this policy layer at all. An
 `orchestrator`-kind Router uses a restricted subset of it, scored against its
@@ -391,11 +392,11 @@ Budgets are not set here: they live on the model (`routerly model edit <id> --mo
 This configuration tries the cheapest available healthy model:
 
 ```
-Policies (in order):
+Policies (weight = position from the top, highest first):
   1. health     — remove unhealthy models
   2. cheapest   — prefer lowest cost
 
-Models (in priority order):
+Models (order gives no preference):
   1. gpt-5-nano
   2. gpt-5-mini
   3. gpt-5

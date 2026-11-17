@@ -632,7 +632,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration.
+List all routing policies with their position (weight), enabled status, and configuration.
 
 #### `routerly router routing policy enable <router> <type>`
 
