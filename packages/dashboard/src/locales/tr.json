@@ -25,7 +25,6 @@
       "routers": "Yönlendiriciler",
       "experiments": "Deneyler",
       "usage": "Kullanım",
-      "timeline": "Timeline",
       "playground": "Oyun Alanı",
       "settings": "Ayarlar",
       "connectApp": "Uygulamayı Bağla",
@@ -1348,6 +1347,7 @@
         "advancedSettings": "Gelişmiş ayarlar",
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Toplam yanıt süresini sınırlamaz. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
+        "ttftTimeoutLocalWarning": "Yerel modeller (Ollama, custom): soğuk başlatma kısa bir zaman aşımını aşabilir ve \"Upstream provider error\" hatasıyla başarısız olabilir. Önerilen: {{recommended}} ms veya daha fazla.",
         "traceContent": "Içeriği izle",
         "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydıyla birlikte depolanır ve yalnızca trace:read iznine sahip kullanıcılar tarafından görülebilir.",
         "capturePromptsAndAnswers": "İstemi ve cevapları yakala",
@@ -1732,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1849,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modellerini göster veya gizle",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Bu bağlantıda henüz model yok.",
+      "price": "1M başına ${{input}} giriş / ${{output}} çıkış",
+      "addModel": "Model ekle",
+      "discover": "Modelleri keşfet",
+      "orphans": "Bağlantısı olmayan modeller ({{count}})"
     }
   },
   "models": {
@@ -2523,6 +2531,10 @@
         "next": "Sonraki",
         "pageOf": "Sayfa {{page}} / {{totalPages}}",
         "totalRecords": "({{count}} toplam kayıtlar)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2585,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

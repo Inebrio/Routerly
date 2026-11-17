@@ -7,7 +7,7 @@ import { createRouter, type RouterKind } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { writeToClipboard } from '../../utils/clipboard';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -165,6 +165,11 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                   min={0}
                   step={100}
                 />
+                {kind === 'router' && isLowTimeoutMs(parseInt(common.timeoutMs)) && (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">

@@ -865,10 +865,31 @@ export interface PlaygroundPreset {
 }
 
 
-/** Default TTFT timeout per model attempt (ms) for a new router. Low on purpose:
- *  it is time-to-first-byte, not total duration, so a provider that has not started
- *  answering within two seconds is better replaced by the next candidate. */
-export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
+/** Default TTFT timeout per model attempt (ms) for a new router. Single source for CLI,
+ *  service and dashboard. 30 s stays above typical first-token latency (small models 1-2 s,
+ *  reasoning models more) so healthy providers are not failed over spuriously. */
+export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
+
+/** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+/** Timeout suggested to routers that include a local provider. */
+export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
+
+/** True when a TTFT timeout is set (0 = off) but below what a cold local model needs. */
+export function isLowTimeoutMs(timeoutMs: number | undefined): boolean {
+  const t = timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS;
+  return t > 0 && t < 10000;
+}
+
+/** True when `modelId` (`provider/model`) runs on a local/slow provider. */
+export function isLocalSlowModel(modelId: string): boolean {
+  return LOCAL_SLOW_PROVIDERS.includes(modelId.split('/')[0] ?? '');
+}
+
+/** True when the TTFT timeout is low and the router has a model on a local provider. */
+export function slowProviderTimeoutWarning(timeoutMs: number | undefined, modelIds: string[]): boolean {
+  return isLowTimeoutMs(timeoutMs) && modelIds.some(isLocalSlowModel);
+}
 
 /** A passthrough router rule: requests whose body `model` matches go to one of the router's own models. */
 export interface PassthroughException {
@@ -1652,7 +1673,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
-  cost: number;
+  /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
+  cost: number | null;
   errors: number;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;

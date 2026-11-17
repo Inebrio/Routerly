@@ -25,7 +25,6 @@
       "routers": "Routery",
       "experiments": "Experimenty",
       "usage": "Využití",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Nastavení",
       "connectApp": "Připojit aplikaci",
@@ -1348,6 +1347,7 @@
         "advancedSettings": "Pokročilá nastavení",
         "ttftTimeout": "Časový limit TTFT (ms)",
         "ttftTimeoutHint": "Pokud model neodešle první bajt odpovědi v tomto čase, Routerly jej přeruší a zkusí dalšího kandidáta. Nemá vliv na celkovou dobu odpovědi. Nastavte na 0, pokud chcete čekat, jak dlouho poskytovatel potřebuje.",
+        "ttftTimeoutLocalWarning": "Lokální modely (Ollama, custom): studený start může překročit krátký časový limit a skončit chybou \"Upstream provider error\". Doporučeno: {{recommended}} ms nebo více.",
         "traceContent": "Obsah trasování",
         "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a vidí je pouze uživatelé s oprávněním trace:read.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
@@ -1732,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1849,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Zobrazit nebo skrýt modely {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modelů",
+      "noModels": "Na tomto připojení zatím nejsou žádné modely.",
+      "price": "${{input}} za vstup / ${{output}} za výstup na 1M",
+      "addModel": "Přidat model",
+      "discover": "Objevit modely",
+      "orphans": "Modely bez připojení ({{count}})"
     }
   },
   "models": {
@@ -2523,6 +2531,10 @@
         "next": "Další",
         "pageOf": "Stránka {{page}} z {{totalPages}}",
         "totalRecords": "(celkem {{count}} záznamů)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2585,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -25,7 +25,6 @@
       "routers": "Útválasztók",
       "experiments": "Kísérletek",
       "usage": "Használat",
-      "timeline": "Timeline",
       "playground": "Tesztkörnyezet",
       "settings": "Beállítások",
       "connectApp": "Alkalmazás csatlakoztatása",
@@ -1348,6 +1347,7 @@
         "advancedSettings": "Speciális beállítások",
         "ttftTimeout": "TTFT Időkorlát (ms)",
         "ttftTimeoutHint": "Ha egy modell nem küldi az első válaszhelyét ezen időn belül, a Routerly leállítja és próbálja meg a következő jelöltet. Nem korlátozza az összes válasz időtartamát. Állítsa 0-ra, hogy egy olyan hosszú ideig várakozzon, ahogy a szolgáltató végez.",
+        "ttftTimeoutLocalWarning": "Helyi modellek (Ollama, custom): a hidegindítás túllépheti a rövid időkorlátot, és \"Upstream provider error\" hibával meghiúsulhat. Ajánlott: {{recommended}} ms vagy több.",
         "traceContent": "Nyom tartalma",
         "traceContentHint": "A nyomok mindig rögzítik a metaadatokat (modellek, pontszámok, tokenek, költség, latentu). Kapcsolja be ezt is a küldött kérések és az kapott válaszok rögzítéséhez. A használati rekorddal együtt tárolódnak, és csak a trace:read jogosultsággal rendelkező felhasználók láthatják őket.",
         "capturePromptsAndAnswers": "Rögzítse az kéréseket és válaszokat",
@@ -1732,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1849,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modelljeinek megjelenítése vagy elrejtése",
+      "modelCount": "{{count}} modell",
+      "modelCount_other": "{{count}} modell",
+      "noModels": "Ehhez a kapcsolathoz még nincsenek modellek.",
+      "price": "${{input}} be / ${{output}} ki 1M tokennél",
+      "addModel": "Modell hozzáadása",
+      "discover": "Modellek felfedezése",
+      "orphans": "Kapcsolat nélküli modellek ({{count}})"
     }
   },
   "models": {
@@ -2523,6 +2531,10 @@
         "next": "Következő",
         "pageOf": "{{page}}. oldal / {{totalPages}}",
         "totalRecords": "({{count}} összes rekord)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2585,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

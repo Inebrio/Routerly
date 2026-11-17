@@ -55,7 +55,7 @@ Shows and lets you edit:
 
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
-- **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
+- **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
@@ -263,9 +263,11 @@ one is downloaded; leaving it on **Default checkpoint** uses the one the host
 marks `default`. Picking a checkpoint that is not downloaded warns that the
 step will be skipped on every request until it is.
 
-When the optional `@huggingface/transformers` dependency is missing on the
-host, the row says so instead of offering a download: there is nothing to run
-a checkpoint with. See [Concepts: Optimizers,
+When the runtime cannot be used on the host, the row says why instead of
+offering a download, and the step cannot be turned on: either the optional
+`@huggingface/transformers` dependency is not installed, or it is installed but
+its native library does not load (the glibc-only `onnxruntime-node` on the
+Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the

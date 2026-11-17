@@ -25,7 +25,6 @@
       "routers": "राउटर",
       "experiments": "प्रयोग",
       "usage": "उपयोग",
-      "timeline": "Timeline",
       "playground": "परीक्षण क्षेत्र",
       "settings": "सेटिंग्स",
       "connectApp": "ऐप को कनेक्ट करें",
@@ -1348,6 +1347,7 @@
         "advancedSettings": "उन्नत सेटिंग्स",
         "ttftTimeout": "TTFT टाइमआउट (ms)",
         "ttftTimeoutHint": "यदि कोई मॉडल इस समय के भीतर पहली प्रतिक्रिया बाइट नहीं भेजता, तो Routerly इसे त्याग देता है और अगले उम्मीदवार को कोशिश करता है। कुल प्रतिक्रिया अवधि को सीमित नहीं करता। इसे 0 पर सेट करें जब तक प्रदाता चाहे प्रतीक्षा करने के लिए।",
+        "ttftTimeoutLocalWarning": "लोकल मॉडल (Ollama, custom): कोल्ड स्टार्ट छोटे टाइमआउट से अधिक समय ले सकता है और \"Upstream provider error\" के साथ विफल हो सकता है। अनुशंसित: {{recommended}} ms या अधिक।",
         "traceContent": "ट्रेस सामग्री",
         "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। इन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और केवल trace:read अनुमति वाले उपयोगकर्ता ही इन्हें देख सकते हैं।",
         "capturePromptsAndAnswers": "प्रॉम्प्ट और उत्तर कैप्चर करें",
@@ -1732,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1849,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} के मॉडल दिखाएँ या छिपाएँ",
+      "modelCount": "{{count}} मॉडल",
+      "modelCount_other": "{{count}} मॉडल",
+      "noModels": "इस कनेक्शन पर अभी कोई मॉडल नहीं है।",
+      "price": "${{input}} इन / ${{output}} आउट प्रति 1M",
+      "addModel": "मॉडल जोड़ें",
+      "discover": "मॉडल खोजें",
+      "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})"
     }
   },
   "models": {
@@ -2523,6 +2531,10 @@
         "next": "अगला",
         "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2585,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

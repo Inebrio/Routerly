@@ -1000,6 +1000,7 @@ every router that names one. Carries no prompt content.
 ```json
 {
   "runtimeInstalled": true,
+  "runtimeUsable": true,
   "checkpoints": [
     {
       "key": "bert-multilingual-q8",
@@ -1032,7 +1033,10 @@ every router that names one. Carries no prompt content.
 
 | Field | Description |
 |-------|-------------|
-| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present. `false` means no checkpoint can be downloaded or used |
+| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present |
+| `runtimeUsable` | Present **and** its native backend (`onnxruntime-node`, glibc-only) loads on this host. `false` means no checkpoint can be downloaded or used |
+| `runtimeReason` | When not usable: `not_installed` (package absent) or `load_failed` (present, native library will not load, e.g. the Alpine/musl Docker image) |
+| `runtimeDetail` | Raw technical error (e.g. `ERR_DLOPEN_FAILED: ...`), for diagnosis only |
 | `checkpoints[].key` | The value a step's `model` field takes ([`optimizers` router field](#optimizers-router-field)) |
 | `checkpoints[].isDefault` | The checkpoint a step with no `model` runs on. Reported rather than derived, because `ROUTERLY_LLMLINGUA_MODEL` can move it |
 | `checkpoints[].state` | `absent`, `downloading` or `ready` |
@@ -1046,6 +1050,9 @@ POST /api/optimizers/llmlingua2/model
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `optimizers:manage`)
+
+Refused with `409` `{ "error": "optimizer_runtime_unavailable", "message": ... }`
+when the runtime is not usable on this host (see `runtimeUsable` above).
 
 Starts one checkpoint's download on the service host and returns
 immediately: it is hundreds of megabytes, so the caller polls the `GET`
@@ -1361,7 +1368,7 @@ POST /api/routers
 ```json
 {
   "name": "My App",
-  "timeoutMs": 2000,
+  "timeoutMs": 30000,
   "models": [{ "modelId": "gpt-5-mini", "prompt": "Short factual answers" }],
   "autoRouting": true,
   "routingModelId": "ollama/qwen3.5:9b"
@@ -2039,13 +2046,15 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | Field | Description |
 |-------|-------------|
 | `completionCalls` / `completionCost` | Main model inference calls |
-| `routingCalls` / `routingCost` | LLM policy routing calls (e.g. the `llm` routing policy) |
+| `routingCalls` / `routingCost` | Model calls a routing policy makes to pick the model (`llm` decision call, `semantic-intent` embedding). Not the client requests that went through a router: those are `completionCalls` |
 | `guardrailCalls` / `guardrailCost` | Model calls made by security rules (semantic embedding, topic judge, moderation judge) |
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
+
+`totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
 
@@ -2054,7 +2063,7 @@ Each `byModel` entry includes:
 | Field | Description |
 |-------|-------------|
 | `calls` | Total requests for this model in the period |
-| `cost` | Total cost in USD |
+| `cost` | Total cost in USD; `null` when none of the model's calls has a known price |
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
@@ -2340,7 +2349,7 @@ Requires `report:read`. Newest request first.
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
-| `routerId`, `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |

@@ -25,7 +25,6 @@
       "routers": "Rutere",
       "experiments": "Experimente",
       "usage": "Utilizare",
-      "timeline": "Timeline",
       "playground": "Teren de joacă",
       "settings": "Setări",
       "connectApp": "Conectează aplicație",
@@ -1348,6 +1347,7 @@
         "advancedSettings": "Setări avansate",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Nu limitează durata răspunsului total. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutLocalWarning": "Modele locale (Ollama, custom): o pornire la rece poate depăși un timeout scurt și poate eșua cu \"Upstream provider error\". Recomandat: {{recommended}} ms sau mai mult.",
         "traceContent": "Trasare conținut",
         "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și sunt vizibile doar utilizatorilor cu permisiunea trace:read.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",
@@ -1732,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1849,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Arată sau ascunde modelele pentru {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modele",
+      "noModels": "Niciun model pe această conexiune încă.",
+      "price": "${{input}} intrare / ${{output}} ieșire per 1M",
+      "addModel": "Adaugă model",
+      "discover": "Descoperă modele",
+      "orphans": "Modele fără conexiune ({{count}})"
     }
   },
   "models": {
@@ -2523,6 +2531,10 @@
         "next": "Următor",
         "pageOf": "Pagina {{page}} din {{totalPages}}",
         "totalRecords": "({{count}} înregistrări totale)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2585,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

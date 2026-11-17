@@ -302,6 +302,14 @@ routerly auth switch <alias>
 ```
 
 Sets the active account for subsequent commands.
+ The `routerly` wrapper written by the installer keeps a `ROUTERLY_HOME` already set by the caller (it only falls back to the install default when unset).
+The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
+
+```
+export ROUTERLY_HOME=/tmp/routerly-home-session-a
+routerly auth login ...
+routerly auth switch <alias>
+```
 
 ### `routerly auth rename <old-alias> <new-alias>`
 
@@ -528,7 +536,7 @@ routerly router create [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | Router display name (required) |
-| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `2000`, `0` disables it) |
+| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `30000`, `0` disables it) |
 | `--routing-model <id>` | Model ID used for routing decisions |
 | `--kind <kind>` | Router kind: `router` (default), `orchestrator`, or `passthrough`. Budgets/limits do not apply to a passthrough router's fixed pass-through entry, but do apply to any real target model added to it, exactly like on a `router`-kind router. |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable). Order of repetition sets priority: the first `--candidate` given is highest priority. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
@@ -634,7 +642,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List the router's **own** routing policies (the ones this command group edits) with their priority order, enabled status, and configuration. For a router bound to a routing profile, the policies in force are those of the profile: see `routerly router routing show` and `routerly profiles show`.
+List the router's **own** routing policies (the ones this command group edits) with their position (weight), enabled status, and configuration. For a router bound to a routing profile, the policies in force are those of the profile: see `routerly router routing show` and `routerly profiles show`.
 
 #### `routerly router routing policy enable <router> <type>`
 
@@ -1970,7 +1978,7 @@ set with [`optimizers config --checkpoint`](#routerly-optimizers-config).
 routerly optimizers model
 ```
 ```
-runtime: installed
+runtime: ready
 ┌───────────────────────────────┬───────────────────────────────┬────────┬──────────────────────────┬──────────────────────────────────────┐
 │ Key                           │ Name                          │ Size   │ State                    │ Notes                                │
 ├───────────────────────────────┼───────────────────────────────┼────────┼──────────────────────────┼──────────────────────────────────────┤
@@ -1982,6 +1990,10 @@ runtime: installed
 └───────────────────────────────┴───────────────────────────────┴────────┴──────────────────────────┴──────────────────────────────────────┘
 Downloading. Run `routerly optimizers model` again to check progress.
 ```
+
+The `runtime:` line is `ready`, `not installed`, or `installed, cannot load on
+this host (<error>)` (a glibc-only native library on Alpine/musl). In the last
+two no download is possible and `--install` fails with `optimizer_runtime_unavailable`.
 
 `(default)` marks the checkpoint a step with no checkpoint of its own runs
 on. The service reports it, so an `ROUTERLY_LLMLINGUA_MODEL` override on the
@@ -3153,9 +3165,11 @@ The footer line below the model table shows a summary and a **callType breakdown
 
 ```
 Total: $0.001234 USD (142 ok, 2 errors, 3 blocked)
-Breakdown - completion: 142 calls / $0.001200  |  routing: 8 calls / $0.000011  |  guardrail: 12 calls / $0.000023  |  blocked: 3 calls
+Breakdown - completion: 142 calls / $0.001200  |  routing decisions: 8 calls / $0.000011  |  guardrail: 12 calls / $0.000023  |  blocked: 3 calls
 Types - Chat: 138  |  Embedding: 24
 ```
+
+`routing decisions` counts the model calls a routing policy (`llm`, `semantic-intent`) makes to pick the model, not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
 
 The summary suffix `, N blocked` appears when at least one request was blocked by a guardrail rule. Blocked requests contribute zero cost. The breakdown line includes a `blocked: N calls` entry for the same count.
 
@@ -3341,7 +3355,7 @@ routerly report timeline [id] [options]
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+The footer line gives the totals for every matching request; its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

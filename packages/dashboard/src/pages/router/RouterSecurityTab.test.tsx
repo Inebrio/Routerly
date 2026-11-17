@@ -350,13 +350,16 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
     expect(screen.queryByTestId('injection-warning')).toBeNull();
 
     await userEvent.click(screen.getByTestId('rule-scope-inject'));
+    // banner only for inject-only rules (no block target)
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
   });
 
-  it('unchecking inject removes injection-warning banner', async () => {
+  it('adding a block target removes injection-warning banner', async () => {
     renderTab();
 
     const addSelect = await waitFor(() =>
@@ -366,9 +369,11 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
 
     await waitFor(() => screen.getByTestId('rule-scope-inject'));
     await userEvent.click(screen.getByTestId('rule-scope-inject')); // check
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
     await waitFor(() => expect(screen.queryByTestId('injection-warning')).not.toBeNull());
 
-    await userEvent.click(screen.getByTestId('rule-scope-inject')); // uncheck
+    await userEvent.click(screen.getByTestId('rule-scope-request')); // adds block target
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).toBeNull();
@@ -517,6 +522,24 @@ describe('RouterSecurityTab — injection-warning banner', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
+  });
+
+  it('no injection-warning when the inject rule is disabled', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, enabled: false, block: false, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
+  });
+
+  it('no injection-warning when the inject rule also blocks (target set)', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, target: 'response' as const, block: true, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
   });
 });
 
@@ -1504,7 +1527,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     // MultiSelect for "No fallback models..." placeholder
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
@@ -1531,7 +1554,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1552,7 +1575,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Select an option — verifies onChange wiring
@@ -1574,7 +1597,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1596,7 +1619,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Trigger onChange on the TopicFields fallback MultiSelect
@@ -1617,7 +1640,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1639,7 +1662,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Trigger onChange on the ModerationFields fallback MultiSelect
@@ -1659,7 +1682,7 @@ describe('RouterSecurityTab — TargetSelector onChange in typed rule cards', ()
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Embedding model'));
+    await waitFor(() => expect(screen.queryByText('Embedding model')).not.toBeNull());
 
     // TargetSelector renders "request" and "response" checkboxes; default is request
     const requestCbs = screen.getAllByRole('checkbox').filter(cb =>
@@ -1903,7 +1926,7 @@ describe('RouterSecurityTab — SemanticFields threshold + embeddingModel', () =
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText(/Similarity threshold/));
+    await waitFor(() => expect(screen.queryByText(/Similarity threshold/)).not.toBeNull());
 
     const slider = document.querySelector('input[type="range"]') as HTMLInputElement | null;
     if (slider) {
@@ -1922,7 +1945,7 @@ describe('RouterSecurityTab — SemanticFields threshold + embeddingModel', () =
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Embedding model'));
+    await waitFor(() => expect(screen.queryByText('Embedding model')).not.toBeNull());
 
     const embeddingSelect = document.querySelector('select[data-testid*="embedding"]') as HTMLSelectElement | null;
     if (embeddingSelect) {
@@ -1960,7 +1983,7 @@ describe('RouterSecurityTab — TopicFields interactions', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'topic');
 
-    await waitFor(() => screen.queryByText(/Block if on-topic score below/));
+    await waitFor(() => expect(screen.queryByText(/Block if on-topic score below/)).not.toBeNull());
 
     const sliders = document.querySelectorAll('input[type="range"]');
     // TopicFields has one range slider
@@ -1980,7 +2003,7 @@ describe('RouterSecurityTab — TopicFields interactions', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'topic');
 
-    await waitFor(() => screen.queryByText('Judge model'));
+    await waitFor(() => expect(screen.queryByText('Judge model')).not.toBeNull());
 
     const judgeSelect = Array.from(document.querySelectorAll('select')).find(el => Array.from(el.options).some(o => o.value === 'openai/gpt-4o')) ?? null;
     if (judgeSelect) {
@@ -2001,7 +2024,7 @@ describe('RouterSecurityTab — ModerationFields onChange handlers', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'moderation');
 
-    await waitFor(() => screen.queryByText('Judge model'));
+    await waitFor(() => expect(screen.queryByText('Judge model')).not.toBeNull());
 
     const allSelects = document.querySelectorAll('select');
     // Find the judge select (has gpt-4o option)
@@ -2022,7 +2045,7 @@ describe('RouterSecurityTab — ModerationFields onChange handlers', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'moderation');
 
-    await waitFor(() => screen.queryByText(/Block if harm score above/));
+    await waitFor(() => expect(screen.queryByText(/Block if harm score above/)).not.toBeNull());
 
     const slider = document.querySelector('input[type="range"]') as HTMLInputElement | null;
     if (slider) {

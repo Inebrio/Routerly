@@ -41,7 +41,7 @@ routerly router create --name single-openai
 routerly router model add single-openai gpt-5-nano
 routerly router model add single-openai gpt-5-mini
 
-# 3. Policies, in priority order (first = highest weight)
+# 3. Policies (first = highest weight)
 routerly router routing policy enable single-openai model-preference
 routerly router routing policy enable single-openai health
 routerly router routing policy enable single-openai capability

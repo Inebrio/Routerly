@@ -60,6 +60,7 @@ vi.mock('../optimizers/llmlingua2/model.js', () => ({
   ]),
   isRuntimeInstalled: vi.fn(() => true),
   runtimeProblem: vi.fn(() => null),
+  describeRuntimeFailure: vi.fn((f: { reason: string; detail: string }) => `${f.reason}: ${f.detail}`),
   startDownload: vi.fn(() => ({ ok: true })),
 }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
@@ -1669,7 +1670,7 @@ describe('POST /api/routers', () => {
     })
     await app.close()
 
-    expect(defaulted.json().timeoutMs).toBe(2000)
+    expect(defaulted.json().timeoutMs).toBe(30000)
     expect(explicitZero.json().timeoutMs).toBe(0)
   })
 
@@ -2656,6 +2657,25 @@ describe('GET /api/usage', () => {
     const body = JSON.parse(res.body)
     expect(body.summary.totalCalls).toBe(1)
     expect(body.records).toHaveLength(1)
+  })
+
+  it('legacy record with model/promptTokens: no "undefined" key in byModel (ROUT-461)', async () => {
+    setupAdminAuth()
+    const records = [
+      { id: 'mal', timestamp: new Date().toISOString(), routerId: 'p1', model: 'deepseek/deepseek-chat', promptTokens: 7, success: true },
+    ]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'usage') return records
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage', headers: adminAuthHeaders() })
+    await app.close()
+    const body = JSON.parse(res.body)
+    expect(Object.keys(body.byModel)).toEqual(['deepseek/deepseek-chat'])
+    expect(body.byModel['deepseek/deepseek-chat'].inputTokens).toBe(0)
   })
 
   it('keeps cost of deleted models and lists them in deletedModelIds (ROUT-292)', async () => {
@@ -10859,9 +10879,8 @@ describe('PUT /api/settings — usageRetention', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
-    expect(mockWriteConfig).toHaveBeenCalledWith('settings', expect.objectContaining({
-      usageRetention: {},
-    }))
+    const written = mockWriteConfig.mock.calls.find((c: unknown[]) => c[0] === 'settings')![1] as Record<string, unknown>
+    expect('usageRetention' in written).toBe(false)
   })
 
   it.each([
@@ -15110,7 +15129,7 @@ describe('Optimizers API', () => {
 
   it('refuses a download when the optional runtime is missing (409)', async () => {
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(false)
-    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue('onnxruntime-node cannot be loaded on this host (ERR_DLOPEN_FAILED)')
+    vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue({ reason: 'load_failed', detail: 'ERR_DLOPEN_FAILED: ld-linux' })
     authAs(adminUser)
     const app = await buildApp()
     const res = await app.inject({
@@ -15121,8 +15140,8 @@ describe('Optimizers API', () => {
     vi.mocked(llmlingua2Model.isRuntimeInstalled).mockReturnValue(true)
     vi.mocked(llmlingua2Model.runtimeProblem).mockReturnValue(null)
     expect(res.statusCode).toBe(409)
-    expect(res.json().error).toContain('ERR_DLOPEN_FAILED')
-    expect(info.json()).toMatchObject({ runtimeInstalled: false, runtimeError: expect.stringContaining('ERR_DLOPEN_FAILED') })
+    expect(res.json()).toMatchObject({ error: 'optimizer_runtime_unavailable', message: expect.stringContaining('ERR_DLOPEN_FAILED') })
+    expect(info.json()).toMatchObject({ runtimeInstalled: true, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: ld-linux' })
   })
 
   it('refuses a download request without optimizers:manage (403)', async () => {
