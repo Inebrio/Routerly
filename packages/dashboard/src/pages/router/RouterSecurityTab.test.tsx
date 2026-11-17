@@ -16,6 +16,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getProfiles: vi.fn(),
   assignRouterProfiles: vi.fn(),
+  previewSecurity: vi.fn(),
 }));
 
 // ponytail: mock SearchableSelect as a plain <select> so onChange fires on selectOptions
@@ -79,7 +80,8 @@ vi.mock('../../components/MultiSelect', () => ({
   ),
 }));
 
-import { getModels, updateRouter, getProfiles, assignRouterProfiles } from '../../api';
+import { getModels, updateRouter, getProfiles, assignRouterProfiles, previewSecurity } from '../../api';
+const mockPreviewSecurity = vi.mocked(previewSecurity as (...args: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockUpdateRouter = vi.mocked(updateRouter as (...args: unknown[]) => Promise<unknown>);
 const mockGetProfiles = vi.mocked(getProfiles as (...args: unknown[]) => Promise<unknown>);
@@ -166,6 +168,14 @@ beforeEach(() => {
   mockGetModels.mockResolvedValue([chatModel, embeddingModel]);
   mockGetProfiles.mockResolvedValue(sampleProfiles);
   mockAssignProfile.mockResolvedValue({ ...mockRouter });
+  // Service-side resolution of what applies: a profile's rules, or nothing for null.
+  mockPreviewSecurity.mockImplementation(async (body: unknown) => {
+    const { security } = body as { security?: string | null };
+    const p = sampleProfiles.find(x => x.id === security);
+    return p
+      ? { pipeline: { kind: 'profile', profileId: p.id, label: p.label }, guardrails: p.guardrails, pii: p.pii }
+      : { pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } };
+  });
   mockUpdateRouter.mockResolvedValue({ ...mockRouter, guardrails: { rules: [] }, pii: { policies: [] } });
 });
 
@@ -2233,14 +2243,15 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: 'security-standard' }));
   });
 
-  it('falls back to the first user profile when no built-in exists', async () => {
+  it('with only user profiles, Profile mode starts with no profile: nothing is picked for the user (ROUT-697)', async () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([sampleProfiles[1]]);
     renderTab();
     await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
+    expect(screen.getByLabelText('Security Profile')).toHaveValue('');
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: 'custom-sec' }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
   });
 
   it('with no profile available, Profile mode starts with no profile and is saveable (ROUT-696)', async () => {
@@ -2269,6 +2280,9 @@ describe('RouterSecurityTab — security profile assignment', () => {
     renderTab({ ...assignedRouter, securityProfileId: null });
     await waitFor(() => expect(screen.getByLabelText('Security Profile')).toHaveValue(''));
     expect(screen.getByText(/No guardrail and no PII policy apply/)).toBeInTheDocument();
+    // What applies comes from the service: nothing, and none of the saved custom rules.
+    expect(await screen.findByText('Nothing: no guardrail and no PII redaction.')).toBeInTheDocument();
+    expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-1', security: null });
     expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
   });
 
@@ -2277,8 +2291,29 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
     expect(screen.queryByText('Content Guardrails')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/Regex \(request\), blocking/)).toBeInTheDocument();
+    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
     expect(screen.getByText(/PII redaction \(request\)/)).toBeInTheDocument();
+    expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-1', security: 'security-standard' });
+  });
+
+  it('an unsaved choice is previewed by the service before Save (ROUT-697)', async () => {
+    const user = userEvent.setup();
+    renderTab(assignedRouter);
+    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'clear Security Profile' }));
+    expect(await screen.findByText('Nothing: no guardrail and no PII redaction.')).toBeInTheDocument();
+    expect(screen.queryByText(/Regex \(request\), blocking/)).not.toBeInTheDocument();
+    expect(mockPreviewSecurity).toHaveBeenLastCalledWith({ routerId: 'proj-1', security: null });
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+  });
+
+  it('custom mode does not ask for a preview; a failed preview is shown (ROUT-697)', async () => {
+    renderTab();
+    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    expect(mockPreviewSecurity).not.toHaveBeenCalled();
+    mockPreviewSecurity.mockRejectedValueOnce(new Error('boom'));
+    renderTab(assignedRouter);
+    expect(await screen.findByText('boom')).toBeInTheDocument();
   });
 
   it('lists built-in and user profiles in the select', async () => {

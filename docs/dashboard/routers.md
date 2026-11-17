@@ -440,8 +440,13 @@ Configure request filtering and data protection for this router.
 A **Profile** / **Custom** switch at the top of the tab decides where the
 guardrails and PII policies come from, exactly like the
 [Routing tab](#routing-profile). In **Profile** mode a dropdown assigns a
-shared [security profile](./profiles.md); the editors below are replaced by a
-read-only list of the profile's rules and PII policies. The choice is a pending
+shared [security profile](./profiles.md); the editors below are replaced by
+**Applies on this router**, the read-only list of guardrail rules and PII
+policies a request would run. The service resolves it for the choice on screen,
+saved or not (`POST /api/security/preview`); with no profile it reads
+*Nothing: no guardrail and no PII redaction.* Switching to **Profile** selects
+a built-in profile when one exists; security ships none, so the dropdown starts
+empty and nothing is chosen for you. The choice is a pending
 change (shown in a notice, with **Discard**) applied only on save. **Custom**
 always shows the router's own stored rules; **Copy into custom** fills the
 editors from a profile after a confirmation when custom rules already exist.

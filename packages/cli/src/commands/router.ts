@@ -183,6 +183,36 @@ function profileSummary(id: string, profile: Profile | undefined): string {
   return profile ? `${profile.label} (${id}, v${profile.version})` : `${id} ${chalk.yellow('(details not readable)')}`;
 }
 
+interface SecurityPreview {
+  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  guardrails: { rules: { type: string; target?: string; block?: boolean; enabled?: boolean }[] };
+  pii: { policies: { target?: string; enabled?: boolean }[] };
+}
+
+/** What the service resolves for a request on this router (same code as the request pipeline). */
+async function printSecurityPipeline(routerId: string): Promise<void> {
+  console.log(chalk.bold('\n  Security'));
+  let sec: SecurityPreview | undefined;
+  try {
+    sec = await api<SecurityPreview>('POST', '/api/security/preview', { routerId });
+  } catch {
+    sec = undefined;
+  }
+  if (!sec?.pipeline) {
+    console.log(chalk.gray('    (not readable)'));
+    return;
+  }
+  const { pipeline } = sec;
+  console.log(chalk.gray(`    Profile:    `) + (pipeline.kind === 'none'
+    ? 'none (no profile)'
+    : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
+  const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
+  const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => 'redaction' + tags(p.target, p.enabled === false && 'disabled'));
+  console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
+  console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
+}
+
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
@@ -1722,12 +1752,12 @@ Examples:
         const ranking = await resolveRanking(router);
         const enabledPolicies = ranking.policies.filter(p => p.enabled).map(p => p.type);
         if (ranking.profileId) console.log(chalk.gray(`    Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        for (const [kind, label, id] of [['optimizer', 'Optimizer', router.optimizerProfileId], ['security', 'Security', router.securityProfileId]] as const) {
-          if (id === null) console.log(chalk.gray(`    ${label} profile: `) + chalk.gray('none (no profile)'));
-          else if (id) console.log(chalk.gray(`    ${label} profile: `) + profileSummary(id, await findBoundProfile(kind, id)));
-        }
+        if (router.optimizerProfileId === null) console.log(chalk.gray(`    Optimizer profile: `) + chalk.gray('none (no profile)'));
+        else if (router.optimizerProfileId) console.log(chalk.gray(`    Optimizer profile: `) + profileSummary(router.optimizerProfileId, await findBoundProfile('optimizer', router.optimizerProfileId)));
         console.log(chalk.gray(`    Policies:        `) + (enabledPolicies.length ? enabledPolicies.join(', ') : chalk.gray('(none enabled)')) + (ranking.source === 'profile' ? chalk.gray(' (from profile)') : ''));
         console.log(chalk.gray(`    Ranking:         `) + ranking.algorithm);
+
+        await printSecurityPipeline(router.id);
 
         // Models
         console.log(chalk.bold('\n  Target Models'));

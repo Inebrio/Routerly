@@ -837,6 +837,46 @@ Returns `[]` if the optimizer modules were not bootstrapped.
 
 **Errors**: `403` insufficient permissions
 
+### Preview Security
+
+```
+POST /api/security/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`; the router must
+be in the caller's scope, `403 router_not_assigned` otherwise)
+
+Read-only: returns the guardrail rules and PII policies a request on the router
+would run, resolved by the same code as the request pipeline. **No guardrail
+runs, no model is called and nothing is written.**
+
+```json
+{ "routerId": "proj-uuid", "security": null }
+```
+
+**Fields:**
+- `routerId`: the router (required); `404` if unknown
+- `security`: optional, same values as in
+  [`PUT /api/routers/:id/profiles`](#assign-router-profiles): omitted = what
+  the router runs now; a profile id = that profile (`404 profile_not_found` if
+  unknown); `null` = profile mode with no profile; `{ "mode": "custom" }` = the
+  router's saved Custom rules. Use it to preview a choice before saving it
+
+**Response `200`** (`pipeline` has the same shape as in the optimizer preview):
+```json
+{
+  "pipeline": { "kind": "none", "label": "None" },
+  "guardrails": { "rules": [] },
+  "pii": { "policies": [] }
+}
+```
+
+With `pipeline.kind: "none"` the lists are always empty: the rules saved under
+Custom are kept on the router but not applied.
+
+**Errors**: `400` invalid body, `403` insufficient permissions or router not
+assigned, `404` router or profile not found
+
 ### Preview Optimizers
 
 ```
@@ -877,7 +917,7 @@ written.**
   skip reason instead of trimming, exactly as it would on a request naming a
   model Routerly has no window for
 
-**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `custom` otherwise):
+**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `none` when the router is in profile mode with no profile (zero steps run); `custom` otherwise):
 ```json
 {
   "estimatedTokensBefore": 55,

@@ -31,6 +31,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - API errors — mixed shapes — the contract in `ARCHITECTURE.md`.
 - Migrations — `lib/backup.ts` `backupConfigFile` (ROUT-696) exists and is used by the profiles migration only: the other migrations still modify without a backup.
 - i18n — some languages miss keys; constants in `shared` untranslated.
+- Router profile assignment — `PUT /api/routers/:id/profiles` checks `router:write` but not the router scope (`inRouterScope`), unlike the routes in `api.ts` and the new `POST /api/security/preview` — check scope and answer `403 router_not_assigned`. Where: `service/src/modules/api/profiles.ts`. Status: open (seen by ROUT-697, to verify with a restricted user).
+- Security preview — `POST /api/security/preview` (ROUT-697) lists what applies but does not dry-run the rules over a sample prompt as the optimizer preview does (regex and PII could run locally; semantic, topic and moderation would call models). Status: open, follow-up if a dry-run is wanted.
 
 ## Added after review (13/11/2026)
 - Accessibility — the multi-select has no accessible name; meaning carried only by fixed colors (Compactor class colors, auto/override badge in the model form); the best current drag implementation has no keyboard alternative — shared sortable list with keyboard support; text or shape in addition to color. Status: open.
