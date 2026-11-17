@@ -153,6 +153,8 @@
       "routed": "Routed: {{value}}",
       "saved": "Saved: {{value}}",
       "usdThisPeriod": "USD this period",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
       "savedVsAlways": "{{value}} saved ({{percent}}%) vs always {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -1750,6 +1752,7 @@
         "totalCalls": "Total Calls",
         "completionCalls": "Completion Calls",
         "routerCalls": "Router Calls",
+        "routerCallsHint": "Calls the routing policy makes to pick the model (llm, semantic-intent), not routed client requests",
         "errors": "Errors"
       },
       "requestLogs": "Request Logs",
@@ -2610,6 +2613,7 @@
         "totalCalls": "Total Calls",
         "completionCalls": "Completion Calls",
         "routerCalls": "Router Calls",
+        "routerCallsHint": "Calls the routing policy makes to pick the model (llm, semantic-intent), not routed client requests",
         "guardrailCalls": "Guardrail Calls",
         "blockedCalls": "Blocked Calls",
         "errors": "Errors"

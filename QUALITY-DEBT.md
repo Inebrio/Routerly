@@ -27,7 +27,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Service, API, CLI, data
 - Model ids — dedicated connections named after a model plus catalog sync produce ids like `provider/model/model` and duplicates; free-text labels are not slugified; some ids carry an unrelated prefix, and one connection has a UUID as provider — design the migration with alias resolution (routers, profiles, experiments, token restrictions, usage history) and an explicit rule for dedicated connections before code.
-- Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify.
+- Usage and timeline — unknown costs reported as 0 in totals — unknown stays unknown, with excluded count when partial; routed-call count to verify. Status: fixed in ROUT-778 (`null` + `unpricedCalls` on /api/usage, /api/timeline, dashboard and CLI; the Router Calls card says it counts policy decision calls). Still open: MCP `get_usage_summary` and `/api/usage/sessions` still sum an unknown cost as 0.
 - API errors — mixed shapes — the contract in `ARCHITECTURE.md`.
 - Migrations — no backup before modifying.
 - i18n — some languages miss keys; constants in `shared` untranslated.

@@ -17,11 +17,11 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total Cost** | USD cost of all successful calls in the period. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Total Cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail Calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
 | **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total Calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion Calls** | Main model inference calls, with their total cost |
-| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost |
+| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost. It does **not** count client requests that went through a router: those are Completion Calls. A router whose policies make no model call (for example `cheapest` or `fastest`) leaves this card at 0. The card says so under the number |
 | **Guardrail Calls** | Model calls made by security rules (semantic, topic, moderation), with cost |
 | **Blocked Calls** | Requests blocked by a guardrail rule before reaching any model. Shown only when at least one blocked call exists in the period. |
 | **Errors** | Failed model calls -- blocked calls are counted separately and excluded from this number |
@@ -299,7 +299,7 @@ The Period, Router, Token, Session ID and End user filters are the ones of the C
 
 | Filter | Meaning |
 |--------|---------|
-| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four) |
+| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four). The Timeline filters whole requests by their final outcome: a request that failed on one attempt and was answered by a fallback is a success here, while the Calls tab counts that failed attempt as an error. So `Error` can match fewer rows here than the Errors card counts |
 | **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
 | **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
 
@@ -312,7 +312,7 @@ Newest request first, 25 per page. Each row shows the start time, router, outcom
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 
-Totals count successful calls only, like [Usage](usage.md), so the two pages agree for the same filters. API: [Timeline](../api/management.md#timeline).
+Totals count successful calls only, like the Calls tab, so the two tabs show the same cost for the same filters, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 ---
 

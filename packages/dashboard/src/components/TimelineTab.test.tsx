@@ -75,6 +75,18 @@ describe('TimelineTab', () => {
     expect(screen.getByText(/Blocked by perm/)).toBeTruthy();
   });
 
+  it('the COST card reads "—" when the total is unknown, and names the unpriced calls when partial (ROUT-778)', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    const { unmount } = renderPage();
+    const card = async () => (await screen.findByText('Cost')).closest('.stat-card') as HTMLElement;
+    await waitFor(async () => expect((await card()).querySelector('.stat-value')?.textContent).toBe('—'));
+    unmount();
+    const d = makeData();
+    vi.mocked(getTimeline).mockResolvedValue({ ...d, totals: { ...d.totals, cost: 0.5, unpricedCalls: 2 } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('2 calls without a price not included')).toBeTruthy());
+  });
+
   it('sends the shared filters from the page: lists for routers and tokens, trimmed ids, kind and outcome', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage({ routerIds: ['r1', 'r2'], tokenIds: ['t1'], sessionId: ' s1 ', endUserId: 'u1', kind: 'mcp', outcome: 'blocked' });

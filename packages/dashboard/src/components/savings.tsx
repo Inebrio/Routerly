@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { SavingsBaseline, SavingsSummary, UsageSeries } from '@routerly/shared';
 import { TimeSeriesChart, seriesColor, type ChartSeries } from './charts.js';
-import { formatCost, formatTokens } from '../utils/traceUtils.js';
+import { formatCost, formatTokens, formatUsd4 } from '../utils/traceUtils.js';
 
 /** Model id without its provider prefix: what fits in a legend entry. */
 export const shortModel = (id: string): string => id.split('/').pop() ?? id;
@@ -191,8 +191,11 @@ function SplitBar({ segments }: { segments: Array<{ value: number; color: string
  * A saving that is zero or negative gets no bar at all (T202): a full bar or a
  * red number is a measurement artefact of a window too small to compare.
  */
-export function CostCard({ totalCost, savings, icon, accentColor, to }: {
-  totalCost: number;
+export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentColor, to }: {
+  /** Null when the cost is unknown: the card reads "—" and draws no bar. */
+  totalCost: number | null;
+  /** Successful calls with no known price; a partial total says how many it leaves out. */
+  unpricedCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -201,7 +204,7 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
   const { t } = useTranslation();
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
-  const saved = anchor && anchor.costDelta > 0 ? anchor : undefined;
+  const saved = totalCost != null && anchor && anchor.costDelta > 0 ? anchor : undefined;
   const percent = saved ? Math.round((saved.costDelta / saved.cost) * 100) : 0;
 
   return (
@@ -210,14 +213,14 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.totalCost')}
-      value={`$${totalCost.toFixed(4)}`}
+      value={formatUsd4(totalCost)}
       extra={saved && (
         <SplitBar segments={[
-          { value: totalCost, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost) }) },
+          { value: totalCost ?? 0, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost ?? 0) }) },
           { value: saved.costDelta, color: 'transparent', label: t('common.savings.saved', { value: formatCost(saved.costDelta) }) },
         ]} />
       )}
-      sub={t('common.savings.usdThisPeriod')}
+      sub={totalCost != null && unpricedCalls > 0 ? t('common.savings.unpriced', { count: unpricedCalls }) : t('common.savings.usdThisPeriod')}
       {...(saved ? { sub2: t('common.savings.savedVsAlways', { value: formatCost(saved.costDelta), percent, model: shortModel(saved.modelId) }) } : {})}
     />
   );

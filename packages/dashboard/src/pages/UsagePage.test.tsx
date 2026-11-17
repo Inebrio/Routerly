@@ -1186,7 +1186,7 @@ describe('UsagePage — rank sort with one Infinity one finite', () => {
 // ── v.cost null in byModel ────────────────────────────────────────────────────
 
 describe('UsagePage — byModel cost null fallback', () => {
-  it('renders $0 for model with null cost in byModel', async () => {
+  it('renders "—" for a model with unknown (null) cost, never $0 (ROUT-778)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
@@ -1196,8 +1196,9 @@ describe('UsagePage — byModel cost null fallback', () => {
     });
     renderPage();
     await waitFor(() => screen.getAllByText(/null-cost/).length > 0);
-    // v.cost ?? 0 → 0 → "$0"
-    expect(screen.getAllByText('$0').length).toBeGreaterThan(0);
+    const row = screen.getAllByText(/null-cost/)[0]!.closest('tr') as HTMLElement;
+    expect(row.textContent).toContain('—');
+    expect(row.textContent).not.toContain('$0');
   });
 });
 
@@ -1341,8 +1342,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(routerCard?.querySelector('.stat-value')?.textContent).toBe('0');
   });
 
-  it('completionCost undefined falls back to totalCost', async () => {
-    // Explicitly no completionCost → ?? totalCost
+  it('completionCost missing reads "—", not the total (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 0.9999, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, routingCalls: 0, routingCost: 0 },
@@ -1352,8 +1352,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Completion Calls'));
     const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
-    // completionCost is undefined → totalCost=0.9999 shown → "0.9999"
-    expect(completionCard?.textContent).toContain('0.9999');
+    expect(completionCard?.textContent).toContain('—');
+    expect(completionCard?.textContent).not.toContain('0.9999');
   });
 
   it('completionCost defined — completionCost is shown (not totalCost)', async () => {
@@ -1364,7 +1364,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(completionCard?.textContent).toContain('0.1234');
   });
 
-  it('routingCost undefined falls back to 0', async () => {
+  it('routingCost missing reads "—" (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 2 }, // no routingCost
@@ -1374,7 +1374,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Router Calls'));
     const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
-    expect(routerCard?.textContent).toContain('$0.0000');
+    expect(routerCard?.textContent).toContain('—');
   });
 
   it('routingCost defined — routingCost shown in Router card', async () => {
@@ -1385,7 +1385,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(routerCard?.textContent).toContain('0.0056');
   });
 
-  it('guardrailCost undefined falls back to 0 in Guardrail card', async () => {
+  it('guardrailCost missing reads "—" in Guardrail card (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 0, routingCost: 0, guardrailCalls: 3 }, // no guardrailCost
@@ -1395,7 +1395,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Guardrail Calls'));
     const gCard = screen.getByText('Guardrail Calls').closest('.stat-card') as HTMLElement;
-    expect(gCard?.textContent).toContain('$0.0000');
+    expect(gCard?.textContent).toContain('—');
   });
 
   it('guardrailCost defined — guardrailCost shown in Guardrail card', async () => {
@@ -1914,5 +1914,31 @@ describe('UsagePage — Timeline tab (ROUT-778)', () => {
     renderPage('/dashboard/usage?tab=timeline');
     expect(screen.queryByRole('tab')).toBeNull();
     expect(getTimeline).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsagePage — unknown cost and routing card definition (ROUT-778)', () => {
+  it('reads "—" for an unknown cost, never $0, in the cost card, the completion card and the model row', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats({ totalCost: null, completionCost: null, routingCalls: 0, routingCost: 0 }),
+      byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cost: null, errors: 0, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
+    } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    expect(screen.queryByText('$0.0000', { exact: false })).not.toBeNull(); // the routing card: a known zero
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText('$1.0000')).toBeNull();
+  });
+
+  it('a partial total says how many unpriced calls it leaves out', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.5, unpricedCalls: 3 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('3 calls without a price not included')).toBeTruthy());
+  });
+
+  it('says what the Router Calls card counts', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/routing policy makes to pick the model/)).toBeTruthy());
   });
 });

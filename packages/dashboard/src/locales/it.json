@@ -153,6 +153,8 @@
       "routed": "Instradato: {{value}}",
       "saved": "Risparmiato: {{value}}",
       "usdThisPeriod": "USD in questo periodo",
+      "unpriced_one": "{{count}} chiamata senza prezzo esclusa",
+      "unpriced_other": "{{count}} chiamate senza prezzo escluse",
       "savedVsAlways": "{{value}} risparmiati ({{percent}}%) rispetto a usare sempre {{model}}",
       "tokens": "Token",
       "in": "In: {{value}}",
@@ -1750,6 +1752,7 @@
         "totalCalls": "Chiamate totali",
         "completionCalls": "Chiamate di completamento",
         "routerCalls": "Chiamate router",
+        "routerCallsHint": "Chiamate della policy di routing per scegliere il modello (llm, semantic-intent), non le richieste instradate",
         "errors": "Errori"
       },
       "requestLogs": "Log delle richieste",
@@ -2608,6 +2611,7 @@
         "totalCalls": "Chiamate totali",
         "completionCalls": "Chiamate di completamento",
         "routerCalls": "Chiamate router",
+        "routerCallsHint": "Chiamate della policy di routing per scegliere il modello (llm, semantic-intent), non le richieste instradate",
         "guardrailCalls": "Chiamate guardrail",
         "blockedCalls": "Chiamate bloccate",
         "errors": "Errori"

@@ -165,6 +165,9 @@ export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUser
         <div className="stat-card">
           <div className="stat-label">{t('timeline.summary.cost')}</div>
           <div className="stat-value">{fmtCost(data.totals.cost)}</div>
+          {data.totals.cost != null && (data.totals.unpricedCalls ?? 0) > 0 && (
+            <div className="stat-sub">{t('common.savings.unpriced', { count: data.totals.unpricedCalls })}</div>
+          )}
         </div>
       </div>
 

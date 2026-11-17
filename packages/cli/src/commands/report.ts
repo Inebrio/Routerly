@@ -5,6 +5,10 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 
+/** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
+const usdTotal = (n: number | null, unpriced = 0) =>
+  n == null ? 'cost unknown' : `$${n.toFixed(6)} USD${unpriced > 0 ? ` (${unpriced} unpriced calls not included)` : ''}`;
+
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
   const routers = await api<{ id: string; name: string }[]>('GET', '/api/routers');
@@ -20,13 +24,15 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cost: number;
+  cost: number | null;
   errors: number;
 }
 
 interface UsageResponse {
   summary: {
-    totalCost: number;
+    /** Null when no successful call has a known cost (ROUT-778). */
+    totalCost: number | null;
+    unpricedCalls?: number;
     totalCalls: number;
     successCalls: number;
     errorCalls: number;
@@ -34,9 +40,9 @@ interface UsageResponse {
     routingCalls?: number;
     completionCalls?: number;
     guardrailCalls?: number;
-    routingCost?: number;
-    completionCost?: number;
-    guardrailCost?: number;
+    routingCost?: number | null;
+    completionCost?: number | null;
+    guardrailCost?: number | null;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -91,7 +97,7 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -274,13 +280,13 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: $${data.summary.totalCost.toFixed(6)} USD`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / $${(s.completionCost ?? 0).toFixed(6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / $${(s.routingCost ?? 0).toFixed(6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / $${(s.guardrailCost ?? 0).toFixed(6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtUsd(s.routingCost, 6)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
 
@@ -549,7 +555,7 @@ Examples:
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

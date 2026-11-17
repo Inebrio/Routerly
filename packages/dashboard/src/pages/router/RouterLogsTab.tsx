@@ -6,6 +6,7 @@ import { useAuth } from '../../AuthContext';
 import { DateRangePicker, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
 import { MultiSelect } from '../../components/MultiSelect';
 import { useFilterState } from '../../hooks/useFilterState';
+import { formatUsd4 } from '../../utils/traceUtils';
 
 function FilterLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -214,7 +215,7 @@ export function RouterLogsTab() {
           <div className="stats-grid" style={{ marginBottom: 24 }}>
             <div className="stat-card">
               <div className="stat-label">{t('routers.logs.stats.totalCost')}</div>
-              <div className="stat-value">${stats.summary.totalCost.toFixed(4)}</div>
+              <div className="stat-value">{formatUsd4(stats.summary.totalCost)}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">{t('routers.logs.stats.totalCalls')}</div>
@@ -231,7 +232,7 @@ export function RouterLogsTab() {
               </div>
               <div className="stat-value">{stats.summary.completionCalls ?? stats.summary.totalCalls}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                ${(stats.summary.completionCost ?? stats.summary.totalCost).toFixed(4)}
+                {formatUsd4(stats.summary.completionCost)}
               </div>
             </div>
             <div
@@ -245,8 +246,9 @@ export function RouterLogsTab() {
               </div>
               <div className="stat-value">{stats.summary.routingCalls ?? 0}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                ${(stats.summary.routingCost ?? 0).toFixed(4)}
+                {formatUsd4(stats.summary.routingCost)}
               </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2, maxWidth: 220 }}>{t('routers.logs.stats.routerCallsHint')}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">{t('routers.logs.stats.errors')}</div>

@@ -15,6 +15,7 @@ import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isCaptureMode } from '../utils/captureMode';
+import { formatUsd4 } from '../utils/traceUtils';
 
 type ModelSortKey = 'rank' | 'model' | 'provider' | 'calls' | 'errors' | 'successRate'
   | 'avgLatency' | 'p95Latency' | 'inputTokens' | 'outputTokens' | 'costPer1k' | 'cost';
@@ -334,7 +335,7 @@ export function UsagePage() {
     const entries = Object.entries(stats.byModel).map(([modelId, v]) => {
       const totalTok = v.inputTokens + v.outputTokens;
       const successRate = v.calls > 0 ? v.success / v.calls : 0;
-      const costPer1k = totalTok > 0 ? (v.cost * 1000) / totalTok : Infinity;
+      const costPer1k = totalTok > 0 && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
       // metric: lower is better; Infinity for zero-success or zero-token models
       const metric = successRate > 0 && totalTok > 0 ? costPer1k / successRate : Infinity;
       // ponytail: authoritative source first; split fallback only for slash-ids
@@ -390,7 +391,7 @@ export function UsagePage() {
         case 'inputTokens':  cmp = a.v.inputTokens - b.v.inputTokens; break;
         case 'outputTokens': cmp = a.v.outputTokens - b.v.outputTokens; break;
         case 'costPer1k':    cmp = sentinel(a.costPer1k) - sentinel(b.costPer1k); break;
-        case 'cost':         cmp = a.v.cost - b.v.cost; break;
+        case 'cost':         cmp = sentinel(a.v.cost ?? Infinity) - sentinel(b.v.cost ?? Infinity); break;
       }
       // For numeric sentinels: Infinity rows always sink to bottom
       if (modelSortKey !== 'model' && modelSortKey !== 'provider') {
@@ -654,7 +655,7 @@ export function UsagePage() {
             <div className="stats-grid" style={{ marginBottom: 24 }}>
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
-              <CostCard totalCost={stats.summary.totalCost} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
+              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">
@@ -668,7 +669,7 @@ export function UsagePage() {
                   {t('usage.page.stats.completionCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.completionCalls ?? stats.summary.totalCalls}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>${(stats.summary.completionCost ?? stats.summary.totalCost).toFixed(4)}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.completionCost)}</div>
               </div>
               <div className="stat-card" style={{ cursor: 'pointer', outline: callTypeFilter === 'routing' ? '2px solid var(--accent)' : 'none', outlineOffset: 2 }}
                 onClick={() => setCallTypeFilter(f => f === 'routing' ? 'all' : 'routing')}>
@@ -677,7 +678,8 @@ export function UsagePage() {
                   {t('usage.page.stats.routerCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.routingCalls ?? 0}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>${(stats.summary.routingCost ?? 0).toFixed(4)}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.routingCost)}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2, maxWidth: 220 }}>{t('usage.page.stats.routerCallsHint')}</div>
               </div>
               {(stats.summary.guardrailCalls ?? 0) > 0 && (
                 <div className="stat-card">
@@ -686,7 +688,7 @@ export function UsagePage() {
                     {t('usage.page.stats.guardrailCalls')}
                   </div>
                   <div className="stat-value">{stats.summary.guardrailCalls}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>${(stats.summary.guardrailCost ?? 0).toFixed(4)}</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.guardrailCost)}</div>
                 </div>
               )}
               {(stats.summary.blockedCalls ?? 0) > 0 && (
@@ -780,7 +782,7 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }} className="mono">
                               {totalTok > 0 ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
-                            <td style={{ textAlign: 'right' }} className="mono">{fmtCallCost(v.cost ?? 0)}</td>
+                            <td style={{ textAlign: 'right' }} className="mono">{v.cost == null ? '—' : fmtCallCost(v.cost)}</td>
                           </tr>
                         );
                       })}

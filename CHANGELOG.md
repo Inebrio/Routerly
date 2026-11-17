@@ -17,6 +17,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
+- Usage, router Logs, Overview, the Timeline tab and `routerly report usage|timeline` no longer show an unknown cost as `$0`: `GET /api/usage` `summary.totalCost`, the per-caller costs and `byModel[].cost` are `null` when no call has a known price (as `GET /api/timeline` `totals.cost`), and a partial total reports the calls it leaves out (`unpricedCalls`). The Router Calls card says it counts routing-policy decision calls, not routed requests; the CLI breakdown calls them `routing decisions` (ROUT-778, closes ROUT-746 and ROUT-747).
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
 ### Added

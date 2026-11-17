@@ -1514,7 +1514,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
-  cost: number;
+  /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
+  cost: number | null;
   errors: number;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;
