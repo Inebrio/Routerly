@@ -184,3 +184,22 @@ describe('healthPolicy', () => {
     })
   })
 })
+
+describe('healthPolicy dopo resilience reset', () => {
+  it('ignora i record falliti precedenti al reset (modello riabilitato)', async () => {
+    const { markHealthReset, _clearHealthReset } = await import('../../resilience/health-reset.js')
+    const usage = await import('../../usage/usageStore.js')
+    const spy = vi.spyOn(usage, 'readUsageRecords').mockResolvedValue(
+      Array.from({ length: 8 }, (_, i) => makeRecord('m1', 2 + i * 0.1, 'timeout')),
+    )
+    const input = makeInput([{ model: makeModel('m1') }] as any)
+    expect((await healthPolicy(input)).excludes).toEqual(['m1'])
+    await new Promise(r => setTimeout(r, 5))
+    markHealthReset()
+    const out = await healthPolicy(input)
+    expect(out.excludes).toBeUndefined()
+    expect(out.routing[0]!.point).toBe(1)
+    _clearHealthReset()
+    spy.mockRestore()
+  })
+})

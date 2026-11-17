@@ -1,6 +1,7 @@
 import type { PolicyFn } from './types.js';
 import { readUsageRecords } from '../../usage/usageStore.js';
 import { decayWeightedErrorScore } from './scoring.js';
+import { healthResetAtFor } from '../../resilience/health-reset.js';
 
 /**
  * Policy: health
@@ -41,7 +42,9 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
   const routing = candidates.map(c => {
     // Exclude guardrail-blocked records: the model never ran, so they must not
     // dilute the error-rate denominator (consistent with the health endpoint, #77).
-    const all = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked');
+    // `resilience reset` azzera anche la health (finestra e cooldown): i record precedenti al reset sono ignorati.
+    const resetAt = healthResetAtFor(c.model);
+    const all = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked' && new Date(r.timestamp).getTime() > resetAt);
     const modelRecords = all.filter(r => now - new Date(r.timestamp).getTime() <= windowMs);
 
     // Serie di errori consecutivi ancora dentro il cooldown → esclusione.
