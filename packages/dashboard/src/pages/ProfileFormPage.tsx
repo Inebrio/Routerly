@@ -220,7 +220,7 @@ export function ProfileFormPage() {
                   onChange={v => setSelector(v as SelectorType)}
                   options={SELECTOR_TYPES.map(s => ({ value: s, label: t(`profiles.form.selector.${s === 'argmax' ? 'argmax' : 'weightedRandom'}`) }))}
                 />
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
+                <p className="form-hint">
                   {t(`profiles.form.selector.${selector === 'argmax' ? 'argmaxHint' : 'weightedRandomHint'}`)}
                 </p>
               </div>
@@ -241,7 +241,7 @@ export function ProfileFormPage() {
                   onChange={v => setFallbackStrategy(v as FallbackStrategyType)}
                   options={FALLBACK_STRATEGIES.map(id => ({ value: id, label: t(`profiles.form.fallbackStrategy.options.${id}.label`) }))}
                 />
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
+                <p className="form-hint">
                   {t(`profiles.form.fallbackStrategy.options.${fallbackStrategy}.description`)}
                 </p>
                 {fallbackStrategy === 'abort' && (
