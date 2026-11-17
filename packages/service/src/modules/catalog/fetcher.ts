@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import type { ProviderRepo } from '@routerly/shared';
+import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -25,7 +25,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean };
+    capabilities?: ModelCapabilities;
     pricingTiers?: Array<{
       metric: string;
       above: number;
@@ -36,12 +36,36 @@ export type ProviderCatalog = Record<string, {
   }>;
 }>;
 
+// ponytail: built-in because released services reject a provider they do not know, so the shared remote
+// catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
+// Remote entries override it. Price 0: TypeSafe does not publish one, the operator sets the contract price.
+const BUILTIN_CATALOG: ProviderCatalog = {
+  typesafe: {
+    endpoint: 'https://api.typesafe.ai/v1',
+    models: [{
+      id: 'jev-latest', input: 0, output: 0,
+      notes: 'Jev decision model. Price not published: set your contract price.',
+      capabilities: { decision: true },
+    }],
+  },
+};
+
+// ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list
+// as active. Marked deprecated on merge so the product stops offering them even before the remote catalog
+// is updated; drop an entry once every supported catalog file marks it. Source: OpenAI deprecations page
+// (https://developers.openai.com/api/docs/deprecations), shutdown 2026-10-23 (ROUT-743).
+const SHUT_DOWN_MODELS: Record<string, string[]> = {
+  openai: ['gpt-4.1-nano', 'o1'],
+};
+
 const DEFAULT_REPO: ProviderRepo = {
   url: 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/',
   enabled: true,
 };
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const RETRY_TTL_MS = 60 * 1000; // a failed repo is retried after 1 minute, not after 6 hours
+const FETCH_TIMEOUT_MS = 10 * 1000;
 
 export interface RepoStatus {
   url: string;
@@ -79,11 +103,10 @@ class CatalogFetcher {
     this.repoCatalog.clear();
   }
 
+  // Drops only the TTL cache: the next get() re-checks upstream, but repoCatalog/repoMeta stay so a failed
+  // fetch (offline GitHub) still serves the previous data instead of the built-in only.
   invalidate(): void {
     this.cache = null;
-    this.repoStatus.clear();
-    this.repoMeta.clear();
-    this.repoCatalog.clear();
   }
 
   getStatus(): RepoStatus[] {
@@ -102,6 +125,7 @@ class CatalogFetcher {
     if (this.cache && now < this.cache.expiresAt) return this.cache.data;
 
     const checkedAt = new Date().toISOString();
+    let failed = false;
 
     for (const repo of this.repos) {
       if (!repo.enabled) {
@@ -122,18 +146,25 @@ class CatalogFetcher {
           lastChecked: checkedAt, error: null,
         });
       } catch (err) {
+        failed = true;
         const prev = this.repoStatus.get(repo.url);
         this.repoStatus.set(repo.url, { url: repo.url, enabled: true, resolvedFile: prev?.resolvedFile ?? null, updatedAt: prev?.updatedAt ?? null, lastChecked: checkedAt, error: (err as Error).message });
       }
     }
 
     // First repo in the list wins on conflict: apply from last to first so earlier rows override
-    const merged: ProviderCatalog = {};
+    const merged: ProviderCatalog = { ...BUILTIN_CATALOG };
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
       if (cat && repo.enabled) Object.assign(merged, cat);
     }
-    this.cache = { data: merged, expiresAt: now + CACHE_TTL_MS, checkedAt };
+    for (const [provider, ids] of Object.entries(SHUT_DOWN_MODELS)) {
+      const entry = merged[provider];
+      if (!entry) continue;
+      // copy, never mutate the cached repo catalog
+      merged[provider] = { ...entry, models: entry.models.map(m => ids.includes(m.id) ? { ...m, deprecated: true } : m) };
+    }
+    this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
     return merged;
   }
 
@@ -145,7 +176,7 @@ class CatalogFetcher {
     let upstreamUpdatedAt: string | null = null;
 
     try {
-      const indexRes = await fetch(base + 'index.json');
+      const indexRes = await fetch(base + 'index.json', { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (indexRes.ok) {
         const index = await indexRes.json() as IndexJson;
         filePath = this.resolveFile(index, routerlyVersion, repo.channel);
@@ -171,7 +202,7 @@ class CatalogFetcher {
       return { catalog: null, resolvedFile: filePath, changed: false, upstreamMeta: null };
     }
 
-    const fileRes = await fetch(base + filePath);
+    const fileRes = await fetch(base + filePath, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!fileRes.ok) throw new Error(`Failed to fetch ${base + filePath}: ${fileRes.status}`);
 
     const text = await fileRes.text();

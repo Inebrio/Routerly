@@ -29,7 +29,8 @@
       "settings": "Configuración",
       "connectApp": "Conectar app",
       "help": "Ayuda",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "timeline": "Timeline"
     },
     "banner": {
       "permissionWarning": "Algunos archivos de configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} entrada · {{out}} salida · {{cached}} en caché",
       "tokenSub": "{{in}} entrada · {{out}} salida",
       "cutByOptimizers": "{{value}} reducido por los optimizadores",
-      "fewerThanAlways": "{{value}} menos que usar siempre {{model}}, estimado"
+      "fewerThanAlways": "{{value}} menos que usar siempre {{model}}, estimado",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Descargado",
@@ -218,7 +220,30 @@
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas."
       },
-      "selectModel": "Seleccionar modelo"
+      "selectModel": "Seleccionar modelo",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modelos de respaldo",
+        "embeddingProvider": "Proveedor de incrustaciones",
+        "memory": "Memoria",
+        "thinking": "Razonamiento",
+        "includeReason": "Incluir motivo",
+        "windowMinutes": "Ventana (minutos)",
+        "bonus": "Bonificación",
+        "circuitBreaker": "Disyuntor",
+        "halfLifeMinutes": "Vida media (minutos)",
+        "minSamples": "Muestras mínimas",
+        "pseudoCounts": "Pseudoconteos",
+        "yes": "sí",
+        "no": "no"
+      }
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -348,7 +373,8 @@
         "guardrails": "Barreras de seguridad",
         "pii": "PII",
         "optimizers": "Optimizadores",
-        "routerOverhead": "Sobrecarga del enrutador"
+        "routerOverhead": "Sobrecarga del enrutador",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Enrutamiento por IA",
@@ -423,7 +449,19 @@
       "bytes": "bytes",
       "policiesFailed": "Las políticas fallaron y se omitieron en la clasificación",
       "rankingAlgorithm": "Algoritmo de clasificación",
-      "orchestratorRecap": "CLASIFICACIÓN DEL ORQUESTADOR"
+      "orchestratorRecap": "CLASIFICACIÓN DEL ORQUESTADOR",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",
@@ -435,7 +473,14 @@
           "description": "Media ponderada de las puntuaciones de la política, mejor puntuación primero.",
           "orchestratorDescription": "La media ponderada de las puntuaciones de calidad de la política ordena los routers candidatos."
         }
-      }
+      },
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+    },
+    "clear": "Borrar",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1218,8 +1263,9 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Usuarios",
-        "logs": "Registros",
-        "test": "Probar"
+        "logs": "Uso",
+        "test": "Probar",
+        "compactor": "Compactor"
       },
       "backToRouters": "Volver a Enrutadores",
       "backToRoutersTitle": "Volver a enrutadores",
@@ -1286,6 +1332,16 @@
           "p95Latency": "Latencia p95",
           "errors": "Errores"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1344,14 +1400,17 @@
         "ttftTimeout": "Tiempo límite de TTFT (ms)",
         "ttftTimeoutHint": "Si un modelo no envía el primer byte de respuesta dentro de este tiempo, Routerly lo cancela e intenta con el siguiente candidato. No limita la duración total de la respuesta. Ponlo en 0 para esperar lo que el proveedor necesite.",
         "traceContent": "Contenido de la traza",
-        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y son visibles para cualquiera que pueda leer los informes.",
+        "traceContentHint": "Las trazas siempre registran metadatos (modelos, puntuaciones, tokens, coste, latencia). Activa esto para registrar también los prompts enviados y las respuestas recibidas. Se almacenan junto con el registro de uso y solo son visibles para quienes tienen el permiso trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts y respuestas",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
         "createRouter": "Crear enrutador",
         "createOrchestrator": "Crear orquestador",
-        "createPassthrough": "Crear passthrough"
+        "createPassthrough": "Crear passthrough",
+        "moderationFallback": "Alternativa por moderación",
+        "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
+        "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación"
       }
     },
     "orchestrator": {
@@ -1407,7 +1466,33 @@
         "empty": "No hay modelos objetivo configurados.",
         "addTarget": "Añadir modelo objetivo",
         "passthroughLabel": "Paso directo (reenvío sin procesar)",
-        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo"
+        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "Excepciones",
+        "description": "Una solicitud cuyo modelo coincide con una regla se envía al modelo elegido en lugar de reenviarse sin cambios. Gana la primera coincidencia. Usa * como comodín. Solo se aplica a solicitudes autenticadas con token.",
+        "empty": "Sin excepciones: cada solicitud se reenvía sin cambios.",
+        "noRealModels": "Añade primero un modelo a este router: las excepciones solo pueden apuntar a los modelos del router.",
+        "add": "Añadir excepción",
+        "match": "Patrón del nombre del modelo",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Modelo de destino",
+        "remove": "Eliminar excepción",
+        "errors": {
+          "matchRequired": "Cada excepción necesita un patrón.",
+          "duplicateMatch": "Coincidencia duplicada \"{{match}}\".",
+          "targetMissing": "El destino de la excepción \"{{match}}\" no es un modelo de este router.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1569,7 +1654,13 @@
         },
         "errors": {
           "saveFailed": "Error al guardar el token"
-        }
+        },
+        "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1624,7 +1715,8 @@
         "success": "Éxito",
         "blocked": "Bloqueada",
         "error": "Error",
-        "resetButton": "Restablecer filtros"
+        "resetButton": "Restablecer filtros",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Coste total",
@@ -1718,6 +1810,62 @@
       "startFromButton": "Copiar a personalizado",
       "replaceConfirm": "Esto reemplaza la configuración personalizada actualmente en el editor con una copia del perfil. La configuración almacenada solo cambia cuando guardas.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "Perfil de enrutamiento",
+      "optimizerProfile": "Perfil de optimizador",
+      "unresolved": "{{id}} (no encontrado, se aplican las políticas predeterminadas)",
+      "noPolicies": "Sin políticas"
     }
   },
   "connections": {
@@ -1738,7 +1886,8 @@
         "label": "Etiqueta",
         "provider": "Proveedor",
         "endpoint": "Endpoint",
-        "status": "Estado"
+        "status": "Estado",
+        "models": "Models"
       },
       "status": {
         "enabled": "Activada",
@@ -1747,7 +1896,20 @@
       "actions": {
         "models": "Modelos",
         "edit": "Editar",
-        "remove": "Eliminar"
+        "remove": "Eliminar",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1791,6 +1953,10 @@
         "loadFailed": "No se pudo cargar la conexión",
         "updateFailed": "No se pudo actualizar la conexión",
         "createFailed": "No se pudo crear la conexión"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1844,7 +2010,8 @@
       "badges": {
         "configured": "Configurado",
         "embedding": "embedding",
-        "runsLocally": "Se ejecuta localmente"
+        "runsLocally": "Se ejecuta localmente",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Ant.",
@@ -1920,7 +2087,13 @@
         "title": "Capacidades",
         "description": "Especifica el tipo y las capacidades de este modelo.",
         "embeddingModel": "Modelo de embedding",
-        "embeddingModelHint": "Este modelo genera embeddings vectoriales (no completions de chat)"
+        "embeddingModelHint": "Este modelo genera embeddings vectoriales (no completions de chat)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "No declarada",
+        "yes": "Sí",
+        "no": "No",
+        "declaredHint": "No declarada = desconocida: el modelo sigue siendo elegible. Elige No solo si el modelo no puede: las solicitudes que lo necesiten omitirán este modelo."
       },
       "pricing": {
         "title": "Precios y contexto",
@@ -1977,7 +2150,8 @@
       "filters": {
         "allProviders": "Todos los proveedores",
         "allConnections": "Todas las conexiones",
-        "searchPlaceholder": "Filtrar modelos…"
+        "searchPlaceholder": "Filtrar modelos…",
+        "allStatuses": "All statuses"
       },
       "discover": "Descubrir",
       "addModel": "Añadir modelo",
@@ -1993,13 +2167,16 @@
         "input": "Entrada $/1M",
         "output": "Salida $/1M",
         "cache": "Caché $/1M",
-        "context": "Tamaño de contexto"
+        "context": "Tamaño de contexto",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Probar",
         "clone": "Clonar",
         "edit": "Editar",
-        "remove": "Eliminar"
+        "remove": "Eliminar",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Anterior",
@@ -2055,6 +2232,43 @@
           "cooldown": "espera {{time}}",
           "lockout": "bloqueo {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2223,7 +2437,8 @@
       "models": "Modelos",
       "registered": "registrados",
       "routers": "Enrutadores",
-      "active": "activos"
+      "active": "activos",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Conectar un cliente",
@@ -2387,7 +2602,8 @@
         "outputTokens": "Tokens de salida",
         "costPer1k": "Coste / 1K",
         "cost": "Coste (USD)",
-        "bestCostPerformance": "Mejor relación coste-rendimiento"
+        "bestCostPerformance": "Mejor relación coste-rendimiento",
+        "deleted": "deleted"
       },
       "showMoreModels": "Mostrar {{count}} modelo más",
       "showMoreModels_other": "Mostrar {{count}} modelos más",
@@ -2407,7 +2623,8 @@
           "latency": "Latencia",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Estado"
+          "status": "Estado",
+          "callConfig": "Config. de llamada"
         }
       },
       "pagination": {
@@ -2429,7 +2646,8 @@
         "identity": "Identidad",
         "tokensAndCost": "Tokens y coste",
         "performanceAndOutcome": "Rendimiento y resultado",
-        "traceLog": "Registro de traza"
+        "traceLog": "Registro de traza",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID de registro",
@@ -2453,12 +2671,26 @@
         "piiRedacted": "PII redactada",
         "sessionId": "ID de sesión",
         "endUser": "Usuario final",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Enrutado por"
       },
       "errorMessage": "Mensaje de error",
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventos",
-      "noTrace": "No hay traza disponible. Los datos de traza solo se capturan para llamadas nuevas."
+      "noTrace": "No hay traza disponible. Los datos de traza solo se capturan para llamadas nuevas.",
+      "routedByException": "Excepción Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "playground": {
@@ -2755,6 +2987,32 @@
         "notFound": "Perfil no encontrado.",
         "loadFailed": "No se pudo cargar el perfil",
         "saveFailed": "No se pudo guardar el perfil"
+      },
+      "selector": {
+        "label": "Selector",
+        "argmax": "Mayor puntuación (argmax)",
+        "weightedRandom": "Aleatorio ponderado",
+        "argmaxHint": "Elige siempre el modelo con la puntuación más alta.",
+        "weightedRandomHint": "Elige al azar ponderado por puntuación: los modelos con mayor puntuación se eligen más a menudo."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2841,14 +3099,14 @@
     "disabled": "La configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros del cliente.",
     "fromProfile": "Del perfil",
     "tierColumn": "Complejidad",
-    "unset": "Sin definir",
-    "clientPolicy": "Si el cliente ya lo define",
+    "unset": "No definido",
+    "clientPolicy": "Reemplazar el valor del cliente para",
     "keep": "Mantener el valor del cliente",
     "override": "Sobrescribir con el valor del router",
     "mediumFromTokens": "Medio desde (tokens de entrada)",
     "highFromTokens": "Alto desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
-    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason `length` / stop_reason `max_tokens`). En Anthropic también limita el thinking.",
+    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
     "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
     "invalidThresholds": "El umbral medio debe ser menor que el alto.",
     "tier": {
@@ -2882,6 +3140,12 @@
       "none": "sin ajustes",
       "yes": "sí",
       "no": "no"
+    },
+    "editProfile": "Editar perfil",
+    "clientPolicyHint": "Desactivado: se conserva el valor que el cliente ya envía. Activado: lo reemplaza el valor del enrutador.",
+    "error": {
+      "invalid_max_output_tokens": "El máximo de tokens de salida debe ser un entero entre {{min}} y {{max}}.",
+      "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto."
     }
   },
   "privacy": {
@@ -3000,6 +3264,78 @@
       "excluded": "Excluido",
       "none": "ninguno",
       "call": "Llamada"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   }
 }

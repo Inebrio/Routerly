@@ -15,6 +15,7 @@ import {
   type OptimizerProfile,
   type OptimizerPreviewResult,
 } from '../../api';
+import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -64,7 +65,7 @@ export function RouterOptimizerTab() {
 
   // Profile/custom choice, local until saved. The custom rows below always show
   // what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.optimizerProfileId ?? '');
+  const draft = useProfileDraft(router?.optimizerProfileId);
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -79,7 +80,7 @@ export function RouterOptimizerTab() {
 
   useEffect(() => {
     if (!canRead) return;
-    getModels().then(setModels).catch(() => setModels([]));
+    getModels().then(ms => setModels(modelsOfKind(ms, 'chat'))).catch(() => setModels([]));
   }, [canRead]);
 
   // Merge the router's configured steps (in order) with any installed
@@ -104,9 +105,10 @@ export function RouterOptimizerTab() {
           optimizers: { steps: buildOptimizerSteps(rows) },
         };
         updated = await updateRouter(router.id, payload);
-        if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: null });
+        if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: { mode: 'custom' } });
       } else {
-        updated = await assignRouterProfiles(router.id, { optimizer: draft.selected });
+        // null = profile mode with no profile; the saved custom steps stay stored but unused.
+        updated = await assignRouterProfiles(router.id, { optimizer: draft.selected ?? null });
       }
       setRouter(updated);
       setSaved(true);
@@ -134,7 +136,7 @@ export function RouterOptimizerTab() {
   useEffect(() => { setPreview(null); setOpenStep(null); }, [draft.selected]);
 
   function pendingSteps() {
-    return draft.isCustom ? buildOptimizerSteps(rows) : (assignedProfile?.optimizers.steps ?? []);
+    return draft.isCustom ? buildOptimizerSteps(rows) : (assignedProfile?.optimizers.steps ?? []); // none: no profile, no steps
   }
 
   async function runPreview() {
@@ -154,7 +156,7 @@ export function RouterOptimizerTab() {
         ...(previewModel ? { model: previewModel } : {}),
       });
       setPreviewInput(previewMessages);
-      setPreviewProfileName(draft.isPending && !draft.isCustom ? (assignedProfile?.label ?? assignedProfileId) : null);
+      setPreviewProfileName(draft.isPending && !draft.isCustom ? (draft.isNone ? t('routers.optimizer.profileSelect.none') : (assignedProfile?.label ?? assignedProfileId)) : null);
       setPreview(result);
     } catch (e) {
       setPreviewErr(e instanceof Error ? e.message : t('routers.optimizer.errors.previewFailed'));
@@ -189,7 +191,7 @@ export function RouterOptimizerTab() {
       return { value: id, label: window ? t('routers.optimizer.preview.modelWithContext', { id, k: Math.round(window / 1000) }) : id };
     });
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
   const defaultProfileId = profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
@@ -201,11 +203,9 @@ export function RouterOptimizerTab() {
   function onSelectMode(next: 'profile' | 'custom') {
     if ((next === 'profile') === profileAssigned) return;
     if (next === 'custom') { draft.selectCustom(); return; }
-    if (!defaultProfileId) {
-      setErr(t('routers.optimizer.errors.noProfileAvailable'));
-      return;
-    }
-    draft.selectProfile(defaultProfileId);
+    // Start from the first built-in when there is one; otherwise profile mode begins with no profile.
+    if (defaultProfileId) draft.selectProfile(defaultProfileId);
+    else draft.selectNone();
   }
 
   function copyProfile(id: string) {
@@ -217,7 +217,11 @@ export function RouterOptimizerTab() {
     <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {draft.isPending && (
-        <PendingProfileNotice profileLabel={draft.isCustom ? null : (assignedProfile?.label ?? assignedProfileId)} onDiscard={draft.discard} />
+        <PendingProfileNotice
+          profileLabel={draft.isCustom || draft.isNone ? null : (assignedProfile?.label ?? assignedProfileId)}
+          none={draft.isNone}
+          onDiscard={draft.discard}
+        />
       )}
 
       <div className="form-group">
@@ -251,12 +255,14 @@ export function RouterOptimizerTab() {
               style={{ maxWidth: 420 }}
               ariaLabel={t('routers.optimizer.profileSelect.ariaLabel')}
               value={assignedProfileId}
-              onChange={draft.selectProfile}
+              onChange={v => (v ? draft.selectProfile(v) : draft.selectNone())}
+              clearable
+              placeholder={t('routers.optimizer.profileSelect.none')}
               disabled={!canManage}
               options={profileOptions}
             />
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
-              {t('routers.optimizer.profileSelect.hint')}
+              {draft.isNone ? t('routers.optimizer.profileSelect.noneHint') : t('routers.optimizer.profileSelect.hint')}
             </p>
             {assignedProfile && assignedProfile.optimizers.steps.length > 0 && (
               <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -382,7 +388,7 @@ export function RouterOptimizerTab() {
           <div style={{ marginTop: 16, border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             {preview.pipeline && (
               <div style={{ padding: '8px 16px', fontSize: '0.8rem', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                {t('routers.optimizer.preview.pipeline', { name: previewProfileName ?? (preview.pipeline.kind === 'profile' ? preview.pipeline.label : t('routers.optimizer.mode.custom')) })}
+                {t('routers.optimizer.preview.pipeline', { name: previewProfileName ?? (preview.pipeline.kind === 'profile' ? preview.pipeline.label : preview.pipeline.kind === 'none' ? t('routers.optimizer.profileSelect.none') : t('routers.optimizer.mode.custom')) })}
               </div>
             )}
             <div style={{ display: 'flex', gap: 24, padding: '12px 16px', background: 'var(--surface-active)', flexWrap: 'wrap' }}>

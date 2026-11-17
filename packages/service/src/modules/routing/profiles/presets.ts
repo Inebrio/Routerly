@@ -4,6 +4,7 @@ import type {
   ProfileKind,
   RoutingPolicy,
   RoutingProfile,
+  SecurityProfile,
 } from '@routerly/shared';
 
 /**
@@ -38,7 +39,7 @@ const ROUTING_PRESETS = Object.freeze([
     version: 1,
     label: 'Cheap',
     policies: policies('cheapest', 'budget-remaining', 'health'),
-    selector: 'cheapest',
+    selector: 'argmax',
     fallbackStrategy: 'next-best',
     builtin: true,
   }),
@@ -48,7 +49,7 @@ const ROUTING_PRESETS = Object.freeze([
     version: 1,
     label: 'Fast',
     policies: policies('performance', 'health'),
-    selector: 'lowest-latency',
+    selector: 'argmax',
     fallbackStrategy: 'retry-after-cooldown',
     builtin: true,
   }),
@@ -119,14 +120,17 @@ const OPTIMIZER_PRESETS = Object.freeze([
 ]) as readonly OptimizerProfile[];
 
 /**
- * No security presets ship any more. Guardrails and PII policies rewrite the
- * request, and what a request may be rewritten into is never a default someone
- * inherits without asking for it: a security profile is now always written by
- * the user, from scratch or by cloning one of their own.
+ * No security presets: guardrails and PII policies rewrite requests, and what a
+ * request may be rewritten into is never a default someone inherits without
+ * asking for it. Every security profile is written by the user. "No security"
+ * is `securityProfileId: null` on the router, not a preset.
  */
+const SECURITY_PRESETS: readonly SecurityProfile[] = Object.freeze([]);
+
 export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
   ...ROUTING_PRESETS,
   ...OPTIMIZER_PRESETS,
+  ...SECURITY_PRESETS,
 ]);
 
 /**
@@ -154,8 +158,8 @@ export const LEGACY_BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
     kind: 'routing',
     version: 1,
     label: 'Offline',
-    policies: policies('health', 'cheapest'),
-    selector: 'round-robin',
+    policies: policies('health', 'cheapest', 'fairness'),
+    selector: 'argmax',
     fallbackStrategy: 'abort',
     builtin: true,
   }),

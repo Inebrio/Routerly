@@ -29,7 +29,8 @@
       "settings": "सेटिंग्स",
       "connectApp": "ऐप को कनेक्ट करें",
       "help": "मदद",
-      "signOut": "साइन आउट"
+      "signOut": "साइन आउट",
+      "timeline": "Timeline"
     },
     "banner": {
       "permissionWarning": "कुछ कॉन्फ़िगरेशन फाइलों के पास अनुमत एक्सेस है ({{files}})। स्टार्टअप और अनुरोध अभी भी काम करते हैं। इसे सेटिंग्स → सुरक्षा से ठीक करें, या जब सुविधाजनक हो तो होस्ट फाइलसिस्टेम से ठीक करें।",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} में · {{out}} आउट · {{cached}} कैश किया गया",
       "tokenSub": "{{in}} में · {{out}} आउट",
       "cutByOptimizers": "ऑप्टिमाइज़र द्वारा {{value}} काट दिया गया",
-      "fewerThanAlways": "हमेशा {{model}}, अनुमानित से {{value}} कम"
+      "fewerThanAlways": "हमेशा {{model}}, अनुमानित से {{value}} कम",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "डाउनलोड किया गया",
@@ -218,7 +220,30 @@
         "semantic-intent": "एम्बेडिंग का उपयोग करके सिमेंटिक इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे से मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास मैच पूल को कठोरता से फ़िल्टर करते हैं; अस्पष्ट मैच शीर्ष-2 पूल को मर्ज करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), तो उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर प्रदान करता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति दूर हो जाती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन करती है।"
       },
-      "selectModel": "मॉडल चुनें"
+      "selectModel": "मॉडल चुनें",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "फ़ॉलबैक मॉडल",
+        "embeddingProvider": "एम्बेडिंग प्रदाता",
+        "memory": "मेमोरी",
+        "thinking": "चिंतन",
+        "includeReason": "कारण शामिल करें",
+        "windowMinutes": "विंडो (मिनट)",
+        "bonus": "बोनस",
+        "circuitBreaker": "सर्किट ब्रेकर",
+        "halfLifeMinutes": "अर्ध-आयु (मिनट)",
+        "minSamples": "न्यूनतम नमूने",
+        "pseudoCounts": "छद्म-गणना",
+        "yes": "हाँ",
+        "no": "नहीं"
+      }
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -348,7 +373,8 @@
         "guardrails": "गार्डरेल",
         "pii": "PII",
         "optimizers": "ऑप्टिमाइज़र",
-        "routerOverhead": "राउटर ओवरहेड"
+        "routerOverhead": "राउटर ओवरहेड",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI राउटिंग",
@@ -423,7 +449,19 @@
       "bytes": "बाइट",
       "policiesFailed": "नीतियाँ विफल रहीं और रैंकिंग से बाहर रखी गईं",
       "rankingAlgorithm": "रैंकिंग एल्गोरिथ्म",
-      "orchestratorRecap": "ORCHESTRATOR रैंकिंग"
+      "orchestratorRecap": "ORCHESTRATOR रैंकिंग",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "रैंकिंग एल्गोरिथ्म",
@@ -435,7 +473,14 @@
           "description": "नीति स्कोर का भारित औसत, सर्वोत्तम स्कोर पहले।",
           "orchestratorDescription": "नीति गुणवत्ता स्कोर का भारित औसत उम्मीदवार Router को क्रमबद्ध करता है।"
         }
-      }
+      },
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+    },
+    "clear": "साफ़ करें",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1218,8 +1263,9 @@
         "security": "सुरक्षा",
         "token": "टोकन",
         "users": "उपयोगकर्ता",
-        "logs": "लॉग",
-        "test": "परीक्षण"
+        "logs": "उपयोग",
+        "test": "परीक्षण",
+        "compactor": "Compactor"
       },
       "backToRouters": "राउटर पर वापस जाएं",
       "backToRoutersTitle": "राउटर पर वापस",
@@ -1286,6 +1332,16 @@
           "p95Latency": "p95 विलंबता",
           "errors": "त्रुटियां"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1344,14 +1400,17 @@
         "ttftTimeout": "TTFT टाइमआउट (ms)",
         "ttftTimeoutHint": "यदि कोई मॉडल इस समय के भीतर पहली प्रतिक्रिया बाइट नहीं भेजता, तो Routerly इसे त्याग देता है और अगले उम्मीदवार को कोशिश करता है। कुल प्रतिक्रिया अवधि को सीमित नहीं करता। इसे 0 पर सेट करें जब तक प्रदाता चाहे प्रतीक्षा करने के लिए।",
         "traceContent": "ट्रेस सामग्री",
-        "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। उन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और जो भी रिपोर्ट पढ़ सकते हैं उन्हें दृश्य।",
+        "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। इन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और केवल trace:read अनुमति वाले उपयोगकर्ता ही इन्हें देख सकते हैं।",
         "capturePromptsAndAnswers": "प्रॉम्प्ट और उत्तर कैप्चर करें",
         "notificationChannels": "अधिसूचना चैनल",
         "notificationChannelsHint": "साथ ही इस Router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
         "saveChanges": "परिवर्तन सहेजें",
         "createRouter": "राउटर बनाएं",
         "createOrchestrator": "ऑर्केस्ट्रेटर बनाएं",
-        "createPassthrough": "पास-थ्रू बनाएं"
+        "createPassthrough": "पास-थ्रू बनाएं",
+        "moderationFallback": "मॉडरेशन पर वैकल्पिक मॉडल",
+        "moderationFallbackHint": "जब कोई प्रदाता सामग्री नीति के कारण किसी अनुरोध को अस्वीकार करता है (किसी त्रुटि या उत्तर में अस्वीकृति चिह्न के साथ), तो इस राउटर का कोई दूसरा मॉडल किसी अलग प्रदाता पर आज़माया जाता है (अधिकतम दो)। बंद: क्लाइंट को मूल अस्वीकृति मिलती है। अस्वीकृत प्रॉम्प्ट स्थानापन्न मॉडल को भेजा जाता है।",
+        "moderationFallbackToggle": "मॉडरेशन अस्वीकृति पर मॉडल बदलें"
       }
     },
     "orchestrator": {
@@ -1407,7 +1466,33 @@
         "empty": "कोई लक्ष्य मॉडल कॉन्फ़िगर नहीं किए गए।",
         "addTarget": "लक्ष्य मॉडल जोड़ें",
         "passthroughLabel": "पास-थ्रू (कच्चा फ़ॉरवर्ड)",
-        "passthroughNotRemovable": "पास-थ्रू प्रविष्टि हटाई नहीं जा सकती"
+        "passthroughNotRemovable": "पास-थ्रू प्रविष्टि हटाई नहीं जा सकती",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "अपवाद",
+        "description": "जिस अनुरोध का मॉडल किसी नियम से मेल खाता है, वह बिना बदलाव आगे भेजे जाने के बजाय चुने गए मॉडल को भेजा जाता है। पहला मिलान मान्य होता है। वाइल्डकार्ड के लिए * का उपयोग करें। केवल टोकन से प्रमाणित अनुरोधों पर लागू।",
+        "empty": "कोई अपवाद नहीं: हर अनुरोध बिना बदलाव आगे भेजा जाता है।",
+        "noRealModels": "पहले इस राउटर में एक मॉडल जोड़ें: अपवाद केवल राउटर के अपने मॉडल को लक्षित कर सकते हैं।",
+        "add": "अपवाद जोड़ें",
+        "match": "मॉडल नाम पैटर्न",
+        "matchPlaceholder": "gpt-4*",
+        "target": "लक्ष्य मॉडल",
+        "remove": "अपवाद हटाएँ",
+        "errors": {
+          "matchRequired": "हर अपवाद के लिए एक पैटर्न ज़रूरी है।",
+          "duplicateMatch": "दोहराया गया मिलान \"{{match}}\"।",
+          "targetMissing": "अपवाद \"{{match}}\" का लक्ष्य इस राउटर का मॉडल नहीं है।",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1569,7 +1654,13 @@
         },
         "errors": {
           "saveFailed": "टोकन सहेजने में त्रुटि"
-        }
+        },
+        "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1624,7 +1715,8 @@
         "success": "सफलता",
         "blocked": "अवरुद्ध",
         "error": "त्रुटि",
-        "resetButton": "फ़िल्टर रीसेट करें"
+        "resetButton": "फ़िल्टर रीसेट करें",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "कुल लागत",
@@ -1718,6 +1810,62 @@
       "startFromButton": "कस्टम में कॉपी करें",
       "replaceConfirm": "यह संपादक में वर्तमान कस्टम सेटिंग्स की जगह प्रोफ़ाइल की कॉपी रखेगा। संग्रहित सेटिंग्स तब ही बदलती हैं जब आप इसे सहेजते हैं।",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "राउटिंग प्रोफाइल",
+      "optimizerProfile": "ऑप्टिमाइज़र प्रोफाइल",
+      "unresolved": "{{id}} (नहीं मिला, डिफ़ॉल्ट नीतियाँ लागू होती हैं)",
+      "noPolicies": "कोई नीति नहीं"
     }
   },
   "connections": {
@@ -1738,7 +1886,8 @@
         "label": "लेबल",
         "provider": "प्रदाता",
         "endpoint": "एंडपॉइंट",
-        "status": "स्थिति"
+        "status": "स्थिति",
+        "models": "Models"
       },
       "status": {
         "enabled": "सक्षम",
@@ -1747,7 +1896,20 @@
       "actions": {
         "models": "मॉडल",
         "edit": "संपादित करें",
-        "remove": "हटाएं"
+        "remove": "हटाएं",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1791,6 +1953,10 @@
         "loadFailed": "कनेक्शन लोड करने में विफल",
         "updateFailed": "कनेक्शन अपडेट करने में विफल",
         "createFailed": "कनेक्शन बनाने में विफल"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1844,7 +2010,8 @@
       "badges": {
         "configured": "कॉन्फ़िगर किया गया",
         "embedding": "एम्बेडिंग",
-        "runsLocally": "स्थानीय रूप से चलता है"
+        "runsLocally": "स्थानीय रूप से चलता है",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "पिछला",
@@ -1920,7 +2087,13 @@
         "title": "क्षमताएं",
         "description": "इस मॉडल की प्रकार और क्षमताएं निर्दिष्ट करें।",
         "embeddingModel": "एम्बेडिंग मॉडल",
-        "embeddingModelHint": "यह मॉडल वेक्टर एम्बेडिंग उत्पन्न करता है (चैट पूर्णता नहीं)"
+        "embeddingModelHint": "यह मॉडल वेक्टर एम्बेडिंग उत्पन्न करता है (चैट पूर्णता नहीं)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "घोषित नहीं",
+        "yes": "हाँ",
+        "no": "नहीं",
+        "declaredHint": "घोषित नहीं = अज्ञात: मॉडल पात्र रहता है। नहीं तभी चुनें जब मॉडल यह न कर सके: जिन अनुरोधों को यह चाहिए वे इस मॉडल को छोड़ देंगे।"
       },
       "pricing": {
         "title": "मूल्य निर्धारण और संदर्भ",
@@ -1977,7 +2150,8 @@
       "filters": {
         "allProviders": "सभी प्रदाता",
         "allConnections": "सभी कनेक्शन",
-        "searchPlaceholder": "मॉडल फ़िल्टर करें..."
+        "searchPlaceholder": "मॉडल फ़िल्टर करें...",
+        "allStatuses": "All statuses"
       },
       "discover": "खोजें",
       "addModel": "मॉडल जोड़ें",
@@ -1993,13 +2167,16 @@
         "input": "इनपुट $/1M",
         "output": "आउटपुट $/1M",
         "cache": "कैश $/1M",
-        "context": "संदर्भ आकार"
+        "context": "संदर्भ आकार",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "परीक्षण",
         "clone": "क्लोन",
         "edit": "संपादित करें",
-        "remove": "हटाएं"
+        "remove": "हटाएं",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← पिछला",
@@ -2055,6 +2232,43 @@
           "cooldown": "कूलडाउन {{time}}",
           "lockout": "लॉकआउट {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2223,7 +2437,8 @@
       "models": "मॉडल",
       "registered": "पंजीकृत",
       "routers": "राउटर",
-      "active": "सक्रिय"
+      "active": "सक्रिय",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "एक क्लाइंट कनेक्ट करें",
@@ -2387,7 +2602,8 @@
         "outputTokens": "आउटपुट टोकन",
         "costPer1k": "लागत / 1K",
         "cost": "लागत (USD)",
-        "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन"
+        "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
+        "deleted": "deleted"
       },
       "showMoreModels": "{{count}} और मॉडल दिखाएं",
       "showMoreModels_other": "{{count}} और मॉडल दिखाएं",
@@ -2407,7 +2623,8 @@
           "latency": "विलंबता",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "स्थिति"
+          "status": "स्थिति",
+          "callConfig": "कॉल कॉन्फ़िग"
         }
       },
       "pagination": {
@@ -2429,7 +2646,8 @@
         "identity": "पहचान",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रिकॉर्ड ID",
@@ -2453,12 +2671,26 @@
         "piiRedacted": "PII संपादित",
         "sessionId": "सेशन आईडी",
         "endUser": "अंतिम उपयोगकर्ता",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "रूट किया गया"
       },
       "errorMessage": "त्रुटि संदेश",
       "eventCount": "{{count}} इवेंट",
       "eventCount_other": "{{count}} इवेंट",
-      "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा नए कॉल के लिए कैप्चर किया जाता है।"
+      "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा नए कॉल के लिए कैप्चर किया जाता है।",
+      "routedByException": "Passthrough अपवाद",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "playground": {
@@ -2755,6 +2987,32 @@
         "notFound": "प्रोफाइल नहीं मिला।",
         "loadFailed": "प्रोफाइल लोड करने में विफल",
         "saveFailed": "प्रोफाइल सहेजने में विफल"
+      },
+      "selector": {
+        "label": "चयनकर्ता",
+        "argmax": "सर्वोच्च स्कोर (argmax)",
+        "weightedRandom": "भारित यादृच्छिक",
+        "argmaxHint": "हमेशा सबसे ऊँचे स्कोर वाला मॉडल चुनता है।",
+        "weightedRandomHint": "स्कोर के अनुसार भारित यादृच्छिक चयन: ऊँचे स्कोर वाले मॉडल अधिक बार चुने जाते हैं।"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2841,14 +3099,14 @@
     "disabled": "कॉल विन्यास बंद है। अनुरोध ग्राहक द्वारा भेजे गए पैरामीटर के साथ अग्रेषित किए जाते हैं।",
     "fromProfile": "प्रोफ़ाइल से",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "यदि क्लाइंट पहले से सेट करता है",
+    "unset": "सेट नहीं",
+    "clientPolicy": "क्लाइंट का मान बदलें:",
     "keep": "ग्राहक मान रखें",
     "override": "राउटर मान से ओवरराइड करें",
     "mediumFromTokens": "मध्यम से (इनपुट टोकन)",
     "highFromTokens": "उच्च से (इनपुट टोकन)",
     "thresholdsHint": "मध्यम सीमा से कम अनुमानित इनपुट टोकन कम जटिलता हैं; उच्च सीमा से अधिक जटिल। डिफ़ॉल्ट के लिए खाली रखें (2000 और 16000)।",
-    "hardCapWarning": "अधिकतम आउटपुट टोकन एक कड़ी सीमा है: इससे अधिक लंबे उत्तर काट दिए जाते हैं (finish_reason `length` / stop_reason `max_tokens`)। Anthropic में यह सोच को भी सीमित करता है।",
+    "hardCapWarning": "अधिकतम आउटपुट टोकन एक कठोर सीमा है: सीमा से लंबे उत्तर काट दिए जाते हैं (finish_reason length / stop_reason max_tokens)। Anthropic पर यह थिंकिंग को भी सीमित करता है।",
     "invalidMax": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच पूर्णांक होना चाहिए।",
     "invalidThresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।",
     "tier": {
@@ -2882,6 +3140,12 @@
       "none": "कोई सेटिंग नहीं",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "प्रोफ़ाइल संपादित करें",
+    "clientPolicyHint": "बंद: क्लाइंट जो मान पहले से भेजता है वह रखा जाता है। चालू: राउटर का मान उसे बदल देता है।",
+    "error": {
+      "invalid_max_output_tokens": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच का पूर्णांक होना चाहिए।",
+      "invalid_thresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।"
     }
   },
   "privacy": {
@@ -3000,6 +3264,78 @@
       "excluded": "आउट",
       "none": "कोई नहीं",
       "call": "कॉल"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   }
 }

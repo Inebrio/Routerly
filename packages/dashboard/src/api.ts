@@ -1,4 +1,5 @@
-import type { PermissionCheckStatus, RankingAlgorithmId, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics } from '@routerly/shared';
+import { routerUsesModel } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PassthroughException, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -112,12 +113,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string };
+export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
 
-function httpError(message: string, status: number, code?: string): ApiError {
+function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
   err.status = status;
   if (code) err.code = code;
+  if (fields) err.fields = fields;
   return err;
 }
 
@@ -142,10 +144,10 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // Some routes answer with a machine code plus a sentence (`label_taken` +
     // "Label ... is already used"); the sentence is the one worth showing.
     // /api/usage and others wrap it: { error: { message } }.
-    const body = data as { error?: string | { message?: string }; message?: string };
+    const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code);
+    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
 }
@@ -213,11 +215,21 @@ export interface PricingTier {
 }
 
 export interface ModelCapabilities {
+  tools?: boolean;
+  /** @deprecated legacy name of `tools` */
+  functionCalling?: boolean;
   thinking?: boolean;
   vision?: boolean;
-  functionCalling?: boolean;
   json?: boolean;
   embedding?: boolean;
+  streaming?: boolean;
+  audio?: boolean;
+  /** Accepts a reasoning effort setting (call configuration). Absent = built-in default applies. */
+  reasoningEffort?: boolean;
+  /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
+  verbosity?: boolean;
+  /** Decision model (derived from the provider): answers questions, cannot serve chat. */
+  decision?: boolean;
 }
 
 export interface Model {
@@ -231,6 +243,7 @@ export interface Model {
   limits?: Limit[];
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
   capabilities?: ModelCapabilities;
+  conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
   privacy?: PrivacyMetadata;
@@ -244,9 +257,20 @@ export interface Model {
     contextWindow?: number;
     capabilities?: ModelCapabilities;
   };
+  /** Absent/true = routable; false = disabled by the operator or not yet enabled. */
+  enabled?: boolean;
+  /** Created by catalog sync; absent = created by hand. */
+  source?: 'catalog';
+  /** Catalog-added and not yet acted on by an operator. */
+  isNew?: boolean;
+  /** Set by sync when the catalog dropped or deprecated the model. */
+  unavailable?: 'removed' | 'deprecated';
 }
 
 export const getModels = () => request<Model[]>('/models');
+/** Enable or disable several models in one call. */
+export const setModelsEnabled = (ids: string[], enabled: boolean) =>
+  request<{ models: Model[] }>('/models/state', { method: 'POST', body: JSON.stringify({ ids, enabled }) });
 
 export interface CatalogEntry {
   id: string;
@@ -256,6 +280,7 @@ export interface CatalogEntry {
   pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
   local?: boolean;
   embedding?: boolean;
+  decision?: boolean;
   isConfigured: boolean;
 }
 
@@ -272,7 +297,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    capabilities?: { embedding?: boolean };
+    capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
 
@@ -321,6 +346,8 @@ export const updateModel = (id: string, data: {
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const runModelConformance = (id: string): Promise<ConformanceResult> =>
+  request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
 export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
   request<{ ok: boolean; latencyMs: number; error?: string }>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' })
     // never reject: callers show a spinner until this resolves
@@ -423,6 +450,8 @@ export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candi
 };
 
 export const getRouters = () => request<Router[]>('/routers');
+/** `routerUsesModel` on a list/detail response (only the raw token value differs from RouterConfig). */
+export const routerReferencesModel = (r: Router, modelId: string) => routerUsesModel(r as unknown as RouterConfig, modelId);
 
 export const createRouter = (data: {
   name: string;
@@ -452,10 +481,13 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  compactor?: CompactorConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
+  moderationFallback?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
+  exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
@@ -498,6 +530,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -543,7 +576,7 @@ export interface TraceEntry {
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
   inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
-  callType?: 'routing' | 'completion' | 'guardrail' | 'judge';
+  callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;
   trace?: TraceEntry[];
@@ -555,8 +588,12 @@ export interface UsageRecord {
   sessionId?: string;
   endUserId?: string;
   tags?: Record<string, string>;
+  /** Set when the call was diverted by a passthrough exception rule. */
+  routedBy?: 'exception';
   /** Call configuration decision applied to this call (absent when none). */
   callConfig?: AppliedCallConfig;
+  /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
+  compactor?: CompactorCallStat;
 }
 
 import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
@@ -571,6 +608,8 @@ export interface UsageStats {
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
   byModel: Record<string, UsageByModelEntry>;
+  /** Model ids with records in the window that no longer exist in the config. */
+  deletedModelIds?: string[];
   /** Calls per caller in the window, before the caller filter narrowed it (T210). */
   byCallType?: Record<string, number>;
   /** Calls per request type in the window, before the type filter narrowed it (T210). */
@@ -629,11 +668,46 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   return request<UsageStats>(`/usage?${params.toString()}`);
 };
 
+export interface TimelineFilters {
+  from?: string;
+  to?: string;
+  routerId?: string;
+  tokenId?: string;
+  sessionId?: string;
+  endUserId?: string;
+  kind?: string;
+  outcome?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface TimelineResponse {
+  groups: TimelineGroup[];
+  totals: { groups: number; events: number; cost: number | null; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
+}
+
+/** Unified call timeline (ROUT-563). Empty and `all` filters are left out of the query. */
+export const getTimeline = (f: TimelineFilters = {}) => {
+  const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
+  for (const [k, v] of Object.entries(f)) {
+    if (v == null || v === '' || v === 'all') continue;
+    params.set(k, String(v));
+  }
+  return request<TimelineResponse>(`/timeline?${params.toString()}`);
+};
+
 export const getUsageRecord = (id: string) =>
   request<UsageRecord>(`/usage/${id}`);
 
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[] }>(`/traces/${id}`);
+
+/** Deletes captured prompt/response text from stored traces (needs trace:capture). */
+export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
+  const q = new URLSearchParams(filter as Record<string, string>).toString();
+  return request<{ removed: number }>(`/traces/content${q ? `?${q}` : ''}`, { method: 'DELETE' });
+};
 
 export interface TraceStreamEvent {
   traceId: string;
@@ -775,6 +849,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Instance-wide default dashboard language for users who haven't picked their own yet. Absent means English. */
   defaultLanguage?: string;
+  /** Hours captured prompt/response text is kept in traces. Absent means 24. */
+  traceContentRetentionHours?: number;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1041,7 +1117,7 @@ export const getAuditLog = (params?: { userId?: string; action?: string; result?
 export interface ProviderDescriptor {
   id: string;
   label: string;
-  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom';
+  protocol: 'openai' | 'anthropic' | 'gemini' | 'custom' | 'decision';
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
 }
@@ -1063,23 +1139,31 @@ export interface Connection {
   endpoint?: string;
   enabled: boolean;
   privacy?: PrivacyMetadata;
+  /** Models of this connection are loaded from the provider catalog (absent = off). */
+  catalogSync?: boolean;
+  catalogSeen?: string[];
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
+/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
+export const getConnectionModels = (id: string) =>
+  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; privacy?: PrivacyMetadata;
-}) => request<Connection>('/connections', { method: 'POST', body: JSON.stringify(data) });
+  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata;
+}) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; privacy: PrivacyMetadata | null;
-}>) => request<Connection>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null;
+}>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const syncConnection = (id: string) =>
+  request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-// ── Personal MCP surface (tools + tokens of the signed-in user) ──────────────
+// ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { McpToken } from '@routerly/shared';
+import type { AccessToken } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
@@ -1090,16 +1174,16 @@ export interface McpToolRow {
   permission: Permission;
 }
 
-/** A stored MCP token as the API returns it: everything but the hash. */
-export type McpTokenRow = Omit<McpToken, 'tokenHash'>;
+/** A stored token as the API returns it: everything but the hash. */
+export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
 export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
-export const getMyMcpTokens = () => request<McpTokenRow[]>('/me/mcp-tokens');
+export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
-export const createMyMcpToken = (body: { name: string; expiresAt?: string }) =>
-  request<McpTokenRow & { token: string }>('/me/mcp-tokens', { method: 'POST', body: JSON.stringify(body) });
-export const deleteMyMcpToken = (id: string) =>
-  request<void>(`/me/mcp-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>
+  request<AccessTokenRow & { token: string }>('/me/access-tokens', { method: 'POST', body: JSON.stringify(body) });
+export const deleteMyAccessToken = (id: string) =>
+  request<void>(`/me/access-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export interface Instance {
   id: string;
@@ -1147,7 +1231,7 @@ export type CreateProfileBody =
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
-  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'> & { privacyRequirements: PrivacyRequirements | null } &
+  Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig' | 'traceContent'> & { privacyRequirements: PrivacyRequirements | null } &
   Pick<OptimizerProfile, 'optimizers'> &
   Pick<SecurityProfile, 'guardrails' | 'pii'>
 >;
@@ -1161,10 +1245,14 @@ export const cloneProfile = (baseId: string, label: string) =>
 export const updateProfile = (id: string, data: UpdateProfileBody) =>
   request<Profile>(`/profiles/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteProfile = (id: string) => request<void>(`/profiles/${encodeURIComponent(id)}`, { method: 'DELETE' });
-/** Assigns or clears (null) one or more kinds at once. Omitted kinds are left as they are. */
+/**
+ * Binds one or more kinds at once. Omitted kinds are left as they are. A string
+ * assigns that profile, `{ mode: 'custom' }` goes back to the router's own
+ * settings, `null` is profile mode with no profile (optimizer and security only).
+ */
 export const assignRouterProfiles = (
   routerId: string,
-  body: Partial<Record<ProfileKind, string | null>>,
+  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>>,
 ) => request<Router>(`/routers/${encodeURIComponent(routerId)}/profiles`, { method: 'PUT', body: JSON.stringify(body) });
 
 // ── Experiments (T73) ─────────────────────────────────────────────────────────
@@ -1249,7 +1337,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }
@@ -1278,6 +1366,8 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
   runtimeInstalled: boolean;
+  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
+  runtimeError?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 

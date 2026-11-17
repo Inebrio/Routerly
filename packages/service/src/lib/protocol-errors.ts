@@ -8,8 +8,22 @@ export function protocolForUrl(url: string): ErrorProtocol {
   return url.split('?')[0]!.startsWith('/v1/messages') ? 'anthropic' : 'openai';
 }
 
-/** Upstream statuses that are deterministic for the request/credential: returned to the client when no candidate succeeds (429/5xx stay a generic 503 so fallback semantics are unchanged). */
-export const UPSTREAM_PASSTHROUGH_STATUS = [400, 401, 403, 404, 413, 422];
+/** Upstream statuses that are deterministic for the request/credential: returned to the client when no candidate succeeds, with 429 so SDK clients can back off (5xx stays a generic 503). Fallback between candidates is unchanged. */
+export const UPSTREAM_PASSTHROUGH_STATUS = [400, 401, 403, 404, 413, 422, 429];
+
+/** Retry-After headers of an upstream 429, so SDK clients apply the provider's own backoff. Accepts a plain record (SDK error) or a fetch Headers. */
+export function retryAfterHeaders(headers: unknown): Record<string, string> | undefined {
+  if (!headers || typeof headers !== 'object') return undefined;
+  const get = (n: string): string | undefined => {
+    const h = headers as { get?: (k: string) => string | null } & Record<string, unknown>;
+    if (typeof h.get === 'function') return h.get(n) ?? undefined;
+    const k = Object.keys(h).find((x) => x.toLowerCase() === n);
+    return k && typeof h[k] === 'string' ? (h[k] as string) : undefined;
+  };
+  const out: Record<string, string> = {};
+  for (const n of ['retry-after', 'retry-after-ms']) { const v = get(n); if (v !== undefined) out[n] = v; }
+  return Object.keys(out).length ? out : undefined;
+}
 
 const ANTHROPIC_TYPES: Record<number, string> = {
   400: 'invalid_request_error',

@@ -13,7 +13,12 @@ vi.mock('../api', () => ({
   testModel: vi.fn(),
   getProviders: vi.fn(),
   getConnections: vi.fn(),
+  getConnectionModels: vi.fn(),
+  getProviderDescriptors: vi.fn(),
 }));
+
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));
+const denied: string[] = [];
 
 vi.mock('../components/SearchableSelect', () => ({
   SearchableSelect: ({
@@ -44,7 +49,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections } from '../api';
+import { getModels, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getConnectionModels, getProviderDescriptors } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
@@ -52,6 +57,8 @@ const mockUpdateModel = vi.mocked(updateModel as (...a: unknown[]) => Promise<un
 const mockTestOpenAIOAuth = vi.mocked(testOpenAIOAuth as (...a: unknown[]) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (...a: unknown[]) => Promise<unknown>);
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
+const mockGetConnectionModels = vi.mocked(getConnectionModels as (id: string) => Promise<unknown>);
+const mockGetDescriptors = vi.mocked(getProviderDescriptors as () => Promise<unknown>);
 
 function makeModel(overrides: Record<string, unknown> = {}) {
   return {
@@ -169,11 +176,43 @@ beforeEach(() => {
   mockCreateModel.mockResolvedValue({});
   mockUpdateModel.mockResolvedValue({});
   mockGetConnections.mockResolvedValue([]);
+  mockGetDescriptors.mockResolvedValue([]);
+  mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [] });
 });
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 
 // ── Prefill from discovery ─────────────────────────────────────────────────────
+
+describe('ModelFormPage — decision provider (ROUT-244)', () => {
+  it('shows the decision-model notice for a provider whose descriptor is decision-capable', async () => {
+    mockGetProviders.mockResolvedValue({ typesafe: { endpoint: 'https://api.typesafe.ai/v1', models: [{ id: 'jev-latest', input: 0, output: 0 }] } });
+    mockGetDescriptors.mockResolvedValue([{ id: 'typesafe', nativeCapabilities: { decision: true } }]);
+    renderPage('/dashboard/models/new?provider=typesafe');
+    await waitFor(() => expect(screen.getByText(/does not generate text/i)).toBeTruthy());
+  });
+});
+
+describe('ModelFormPage — deprecated catalog models (ROUT-743)', () => {
+  it('hides deprecated models from the preset dropdown', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-5-nano' })).toBeTruthy());
+    expect(screen.queryByRole('option', { name: 'gpt-4.1-nano' })).toBeNull();
+  });
+
+  it('keeps a deprecated model selectable when it is the one being prefilled', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      { id: 'gpt-4.1-nano', input: 0.1, output: 0.4, deprecated: true },
+    ] } });
+    renderPage('/dashboard/models/new?provider=openai&modelId=gpt-4.1-nano');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'gpt-4.1-nano' })).toBeTruthy());
+  });
+});
 
 describe('ModelFormPage — ?provider + ?modelId prefill', () => {
   it('prefills anthropic provider and a known preset model id + pricing', async () => {
@@ -461,8 +500,8 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    expect(checkbox.checked).toBe(true);
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    expect(checkbox.value).toBe('yes');
   });
 });
 
@@ -1223,13 +1262,42 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ embedding: true });
+  });
+
+  it('declares the call-setting capabilities reasoningEffort and verbosity (ROUT-306)', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
+    await user.selectOptions(screen.getByLabelText('reasoningEffort'), 'yes');
+    await user.selectOptions(screen.getByLabelText('verbosity'), 'no');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
+  });
+
+  it('sends every declared capability, including an explicit No', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('openai');
+    });
+
+    await user.selectOptions(screen.getByLabelText('tools'), 'no');
+    await user.selectOptions(screen.getByLabelText('vision'), 'yes');
+    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({ tools: false, vision: true });
   });
 
   it('sends pricingTiers when tier has above+input+output', async () => {
@@ -1695,8 +1763,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
       expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('loads model with fieldOverrides and catalogDefaults', async () => {
@@ -1941,8 +2009,8 @@ describe('ModelFormPage — capabilities', () => {
       if (all[0]!.value !== 'anthropic') throw new Error('not yet');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i }) as HTMLInputElement;
-    await waitFor(() => expect(checkbox.checked).toBe(true));
+    const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
+    await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
   it('checking embedding checkbox in form sets override', async () => {
@@ -1954,12 +2022,12 @@ describe('ModelFormPage — capabilities', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const checkbox = screen.getByRole('checkbox', { name: /Embedding model/i });
-    await user.click(checkbox);
+    const checkbox = screen.getByLabelText('embedding');
+    await user.selectOptions(checkbox, 'yes');
 
-    // Now uncheck (toggles override off — capabilities reset path)
-    await user.click(checkbox);
-    expect(checkbox).toBeTruthy();
+    // Back to undeclared
+    await user.selectOptions(checkbox, '');
+    expect((checkbox as HTMLSelectElement).value).toBe('');
   });
 });
 
@@ -2024,7 +2092,7 @@ describe('ModelFormPage — FieldBadge', () => {
     });
   });
 
-  it('FieldBadge Reset for capabilities resets embedding checkbox', async () => {
+  it('FieldBadge Reset for capabilities resets embedding select', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',
       fieldOverrides: { capabilities: true },
@@ -2039,18 +2107,8 @@ describe('ModelFormPage — FieldBadge', () => {
       expect(screen.getByText('Override')).toBeTruthy();
     });
 
-    // The Reset button lives inside <label htmlFor="cap-embedding">. Clicking it causes:
-    // 1. button onClick: setOverride('capabilities', false)
-    // 2. click bubbles to label → label activates checkbox → onChange: setOverride('capabilities', true)
-    // Net result: override stays true. Block step 2 by intercepting the label click.
-    const label = document.querySelector('label[for="cap-embedding"]') as HTMLLabelElement;
-    const block = (e: Event) => e.preventDefault();
-    label?.addEventListener('click', block, true); // capture phase, before label activates input
-
     const resetBtn = screen.getByText('Reset');
     fireEvent.click(resetBtn);
-
-    label?.removeEventListener('click', block, true);
 
     await waitFor(() => {
       expect(screen.queryByText('Override')).toBeNull();
@@ -2146,7 +2204,7 @@ describe('ModelFormPage — error handling', () => {
     // With empty catalog, provider select has no options, but page still renders
     await waitFor(() => {
       // No crash — still shows the form structure
-      expect(screen.queryByText('Load failed') ?? screen.queryAllByRole('combobox').length > 0).toBeTruthy();
+      expect(screen.queryByText('Load failed') ?? screen.queryAllByRole('combobox')[0]).toBeTruthy();
     });
   });
 });
@@ -3620,5 +3678,37 @@ describe('ModelFormPage — limitRows multiple rows update', () => {
     fireEvent.change(valueInputs[0]!, { target: { value: '5' } });
 
     expect(valueInputs[0]!.value).toBe('5');
+  });
+});
+
+describe('ModelFormPage — models of a custom connection', () => {
+  const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://o/v1', enabled: true };
+  const open = () => { mockGetConnections.mockResolvedValue([conn]); return renderPage('/dashboard/models/new?connection=c1'); };
+
+  it('offers the upstream models as a choice and fills the model with the picked one', async () => {
+    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto', configured: true }, { id: 'auto/best-coding', configured: false }] });
+    open();
+    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
+    expect(mockGetConnectionModels).toHaveBeenCalledWith('c1');
+    await userEvent.selectOptions(sel, 'auto/best-coding');
+    expect(sel.value).toBe('auto/best-coding');
+    expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
+  });
+
+  it('shows the error with a retry and falls back to typing the name', async () => {
+    mockGetConnectionModels.mockRejectedValueOnce(new Error('Cannot reach http://o/v1'));
+    open();
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Cannot reach http://o/v1'));
+    expect(screen.getByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
+    mockGetConnectionModels.mockResolvedValueOnce({ source: 'upstream', models: [{ id: 'auto', configured: false }] });
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByTestId('searchable-Choose a model of the connection');
+  });
+
+  it('does not ask the service without connections:read', async () => {
+    denied.push('connections:read');
+    open();
+    await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
+    expect(mockGetConnectionModels).not.toHaveBeenCalled();
   });
 });

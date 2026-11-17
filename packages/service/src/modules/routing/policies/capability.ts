@@ -1,4 +1,6 @@
+import { normalizeCapabilities } from '@routerly/shared';
 import type { PolicyFn } from './types.js';
+import { hasImage } from '../request-content.js';
 
 /**
  * Policy: capability
@@ -7,9 +9,11 @@ import type { PolicyFn } from './types.js';
  * richiesta dalla richiesta corrente, 1.0 a quelli compatibili.
  *
  * Feature rilevate automaticamente dalla richiesta:
- *  - vision         → uno o più messaggi contengono ContentPart di tipo image_url
- *  - functionCalling → la richiesta include `tools` o `functions`
+ *  - vision         → uno o più messaggi contengono ContentPart di tipo image_url (chat) o image (Anthropic)
+ *  - tools          → la richiesta include `tools` o `functions`
  *  - json           → response_format.type === 'json_object'
+ *  - streaming      → la richiesta ha `stream: true`
+ *  - audio          → un messaggio contiene un ContentPart `input_audio`
  *
  * Le capability non presenti in ModelConfig vengono ignorate (nessuna penalità):
  * se un modello non dichiara esplicitamente `vision: false`, si assume compatibile.
@@ -17,33 +21,39 @@ import type { PolicyFn } from './types.js';
  */
 export const capabilityPolicy: PolicyFn = async ({ request, candidates }) => {
   // ── Rileva feature richieste ─────────────────────────────────────────────
-  const needsVision = (request.messages ?? []).some((m: { content: unknown }) => {
-    if (!Array.isArray(m.content)) return false;
-    return (m.content as Array<{ type: string }>).some(p => p.type === 'image_url');
-  });
+  const needsVision = hasImage(request);
+
+  const needsAudio = (request.messages ?? []).some((m: { content: unknown }) =>
+    Array.isArray(m.content) && (m.content as Array<{ type: string }>).some(p => p.type === 'input_audio'));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  const needsStreaming = (request as any).stream === true;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const tools: unknown[]     = (request as any).tools     ?? [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const functions: unknown[] = (request as any).functions ?? [];
-  const needsFunctionCalling = tools.length > 0 || functions.length > 0;
+  const needsTools = tools.length > 0 || functions.length > 0;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const responseFormat = (request as any).response_format as { type?: string } | undefined;
   const needsJson      = responseFormat?.type === 'json_object';
 
   const routing = candidates.map(c => {
-    const cap = c.model.capabilities ?? {};
+    const cap = normalizeCapabilities(c.model.capabilities ?? {});
 
     const issues: string[] = [];
 
     // Solo penalizza se la capability è esplicitamente `false`
     if (needsVision && cap.vision === false)
       issues.push('vision_not_supported');
-    if (needsFunctionCalling && cap.functionCalling === false)
+    if (needsTools && cap.tools === false)
       issues.push('function_calling_not_supported');
     if (needsJson && cap.json === false)
       issues.push('json_mode_not_supported');
+    if (needsStreaming && cap.streaming === false)
+      issues.push('streaming_not_supported');
+    if (needsAudio && cap.audio === false)
+      issues.push('audio_not_supported');
 
     const point = issues.length > 0 ? 0.0 : 1.0;
 
@@ -51,8 +61,10 @@ export const capabilityPolicy: PolicyFn = async ({ request, candidates }) => {
       model:         c.model.id,
       point,
       needsVision,
-      needsFunctionCalling,
+      needsTools,
       needsJson,
+      needsStreaming,
+      needsAudio,
       ...(issues.length > 0 ? { incompatible: issues } : {}),
     };
   });

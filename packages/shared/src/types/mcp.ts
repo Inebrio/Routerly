@@ -1,6 +1,6 @@
 // ─── MCP (Model Context Protocol) types ──────────────────────────────────────
 
-import type { McpToken, Permission, RouterConfig } from './config.js';
+import type { AccessToken, Permission, RouterConfig } from './config.js';
 
 /**
  * Auth context resolved from a user's MCP token.
@@ -15,7 +15,7 @@ export interface McpAuthContext {
   permissions: Permission[];
   /** Routers the token owner may act on. Never the full router list. */
   routers: RouterConfig[];
-  token: McpToken;
+  token: AccessToken;
 }
 
 /** Result returned by an MCP tool handler. Secret-free by contract. */

@@ -82,13 +82,23 @@ Scores models by their recent p95 latency. Faster models receive higher scores.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `functionCalling`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 
 ### `context`
 
 Filters out models whose context window is smaller than the current request's estimated token count.
+
+**Config options:**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `allowCompaction` | `boolean` | `false` | Soft mode. When the router's [compactor](./compactor.md) is active, a model whose window is too small stays a candidate (score at most `compactScore`) instead of being excluded. |
+| `feasibilityRatio` | `number` (> 1) | `2` | In soft mode, estimate divided by window above which the model is excluded anyway. |
+| `compactScore` | `number` (0 to 1) | `0.8` | In soft mode, the score of a model that needs compaction. |
+
+Soft mode has no effect on a router without an active compactor (mode other than `never` and at least one enabled policy). Independently of this policy, every router also runs a [context check](./compactor.md#context-check-on-by-default) before each attempt.
 
 **Use when:** you send long documents or long conversations, and some of your models have smaller context windows.
 
@@ -116,6 +126,8 @@ Filters out models that are currently rate-limited (i.e. received a 429 response
 
 Distributes requests across models to balance load, or ensures that cheaper models are only used up to a configured share of traffic.
 
+`fairness` counts the traffic of the current router only. The other usage-based policies (`budget-remaining`, `rate-limit`, `performance`, `health`) read the model's usage across all routers.
+
 **Use when:** you have multiple capable models and want to spread load.
 
 ### `budget-remaining`
@@ -123,6 +135,12 @@ Distributes requests across models to balance load, or ensures that cheaper mode
 Scores models by how much of their associated budget is still available. Models with more remaining budget get higher scores.
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
+
+### `model-preference`
+
+Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.
+
+**Config:** `{"bonus": 0.8}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it.
 
 ### `semantic-intent`
 
@@ -224,6 +242,12 @@ default depends on the pass-through entry's position in the list: see
 [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes)
 for the full ordering rule and the fallback's forwarded-credential caveat.
 
+**Exceptions.** A Passthrough Router can also list exception rules that send
+requests for specific model names to one of its own real models, regardless of
+the pass-through entry's position. They apply only to token-authenticated
+requests, never to `/passthrough/<slug>/*`. See
+[Concepts: Architecture](./architecture.md#passthrough-exceptions).
+
 ---
 
 ## Routing Profiles
@@ -250,14 +274,14 @@ Each can be cloned into an editable, user-owned copy.
 | Profile | Policies | Selector | Fallback | Optimizes for |
 |---------|----------|----------|----------|----------------|
 | **Auto** | health, performance, cheapest, capability | argmax | next-best | A general-purpose mix of speed, cost, and reliability |
-| **Cheap** | cheapest, budget-remaining, health | cheapest | next-best | Lowest cost per request |
-| **Fast** | performance, health | lowest-latency | retry-after-cooldown | Lowest response time |
+| **Cheap** | cheapest, budget-remaining, health | argmax | next-best | Lowest cost per request |
+| **Fast** | performance, health | argmax | retry-after-cooldown | Lowest response time |
 | **Coding** | capability, model-preference, performance, health | argmax | next-best | Capable, developer-preferred models for code tasks |
 
 Two earlier presets, `balanced` and `offline`, are no longer offered. Routers
 still pointing at `balanced` are migrated to the byte-identical `auto`;
-Routers on `offline` keep resolving it unchanged, but it cannot be picked or
-cloned any more.
+Routers on `offline` keep resolving it, but it cannot be picked or cloned any
+more; it now uses `argmax` with the policies health, cheapest and fairness.
 
 ### Call configuration
 
@@ -269,40 +293,104 @@ A router or routing profile can restrict the candidates to destinations that dec
 
 ### Selectors
 
-The selector picks one model from the candidates the policy layer scored (and
-did not filter out):
+A selector receives only the scores the policies computed and picks one model
+among the candidates that remain. It never reads cost, latency, history or
+counters. Whatever must influence the choice is expressed by a
+[policy](#available-policies), not by the selector.
 
 | Selector | Behaviour |
 |----------|-----------|
-| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. |
+| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. This is the default. |
 | `weighted-random` | Picks one candidate at random, with probability proportional to its score. |
-| `round-robin` | Cycles through candidates in a deterministic order, one per request, evenly distributing load regardless of score. |
-| `cheapest` | Picks the lowest-cost candidate; ties break by higher score. |
-| `lowest-latency` | Picks the candidate with the lowest recent observed latency; candidates with no latency data sort last. |
 
-The selector is not editable from the dashboard or the CLI: a profile created
-there uses `argmax`. The built-in profiles keep the selectors listed above,
-and the [API](../api/management.md#profiles) accepts any of them.
+You set the selector on a routing profile: in the
+[profile form](../dashboard/profiles.md#routing-configuration), with
+`routerly profiles create|update --selector`
+([CLI](../cli/commands.md#routerly-profiles-create)), or with the `selector`
+field of the [API](../api/management.md#profiles).
+
+#### Removed selectors
+
+`cheapest`, `lowest-latency` and `round-robin` no longer exist. Each one
+applied a criterion that a policy already expresses, so a profile that used one
+is now `argmax` plus the matching policy:
+
+| Removed selector | Replacement |
+|------------------|-------------|
+| `cheapest` | `argmax` with the `cheapest` policy |
+| `lowest-latency` | `argmax` with the `performance` policy |
+| `round-robin` | `argmax` with the `fairness` policy |
+
+At startup Routerly migrates your profiles: the selector becomes `argmax` and the
+equivalent policy is appended, or enabled if it was already in the profile but
+disabled, so the profile keeps its criterion. Before rewriting, the original
+`profiles.json` and `routers.json` are copied to `<file>.pre-migrate.bak` (the first
+copy is kept, never overwritten). The API rejects the removed values
+with a `400`.
+
+`fairness` is not a rotation. It scores each model by the share of successful
+calls it served in the last 60 minutes, so it spreads traffic by real usage and
+does not cycle through the candidates in a fixed order. If other enabled
+policies such as `cheapest` still favour one model, `argmax` keeps favouring it
+at equal usage.
 
 ### Fallback Strategies
 
+A routing profile's fallback strategy decides what the proxy does when the
+chosen model fails before answering (network error, timeout, 5xx, 429):
+
 | Strategy | Behaviour |
 |----------|-----------|
-| `next-best` | On failure, try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | On failure, retry the same model after a cooldown period instead of moving to the next candidate. |
-| `abort` | On failure, stop immediately with no retry. |
+| `next-best` | Default. Try the next-highest-ranked remaining candidate. |
+| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model the health policy has put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
+| `abort` | Stop at the first failure and return the provider error. No other model is tried. |
 
-:::caution Not yet wired into live retries
-The fallback strategy is a field stored on the profile and settable through
-the API, but it does not yet change what actually happens when a request
-fails at runtime: the reverse-proxy retry loop does not read it yet. Treat it
-as configuration staged for a future release, not a currently active
-behaviour. That is why neither the dashboard nor the CLI exposes it.
-:::
+Notes:
+
+- A deterministic client error (400, 401, 403, 404, 422) is never retried, whatever the strategy: the request itself is wrong.
+- Streaming requests fail over only before the first chunk is sent; once bytes reached the client nothing is retried.
+- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
+- `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
+- The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
+
+### Moderation fallback
+
+Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
+
+**What counts as a refusal.** Only refusals the provider signals in a structured way:
+
+- an error response from the policy filter: Azure OpenAI `content_filter`, Gemini `safety`/`blockReason`, Mistral «Content blocked by guardrail», OpenRouter moderation errors, and a `400`/`403` whose code says the content was blocked;
+- a normal `200` answer carrying a refusal marker: Anthropic `stop_reason: refusal`, OpenAI `finish_reason: content_filter` or `message.refusal`, Gemini through its OpenAI-compatible endpoint (`content_filter`), Bedrock guardrail stops.
+
+A refusal written only in words inside the answer text («I can't help with that») is **not** detected: there is no reliable marker and guessing would move legitimate answers to another model.
+
+**What happens.**
+
+| Setting | Behaviour |
+|---|---|
+| Off (default) | The client receives the provider's original refusal in the provider's format. No other model is tried. |
+| On | The router tries the next candidate on a **different provider**, at most **two substitutes** per request, and never a model that refused in this router in the last 10 minutes. The client receives the substitute's answer with no visible difference. If no substitute answers, the client receives the **first** refusal. |
+
+In both cases a refusal does not count against the model's health: it is not a fault of the provider, so the model is not put on cooldown, the [`health`](#health) policy does not exclude it, the health report does not count it as an error, and every router keeps using the model. The usage record of the refused attempt keeps `outcome: error` and carries `moderationRefusal: true`.
+
+**Streaming.** The switch happens only while nothing has reached the client. Routerly reads the stream up to its first content (text, tool call or reasoning): a refusal that arrives before it triggers the switch; a refusal after content has been sent is returned as is, because the client has already received part of the answer.
+
+**Limits and privacy.**
+
+- The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
+- Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
+- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- The memory of recent refusals lives in the service process and is lost on restart.
+
+**Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.
+
+**Configure.** Dashboard: router › **General** › Advanced settings › *Switch model on moderation refusal*. CLI: `routerly router edit <router> --moderation-fallback` (`--no-moderation-fallback` to turn it off). API: `moderationFallback` on `PUT /api/routers/:id` ([reference](../api/management.md)).
 
 ---
 
 ## Configuring Routing
+
+To keep routing inside one provider, attach only that provider's models: see [Route automatically within one provider](../guides/single-provider-routing.md).
 
 ### Dashboard (recommended)
 

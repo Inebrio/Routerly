@@ -13,6 +13,7 @@ vi.mock('../AuthContext', () => ({
 vi.mock('../api', () => ({
   getRouters: vi.fn(),
   deleteRouter: vi.fn(),
+  getProfiles: vi.fn(),
 }));
 
 vi.mock('../components/ConfirmDialog', () => ({
@@ -32,9 +33,10 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { RoutersPage } from './RoutersPage';
-import { getRouters, deleteRouter } from '../api';
+import { getRouters, deleteRouter, getProfiles } from '../api';
 
 const mockGetRouters  = vi.mocked(getRouters as () => Promise<unknown>);
+const mockGetProfiles = vi.mocked(getProfiles as () => Promise<unknown>);
 const mockDeleteRouter = vi.mocked(deleteRouter as (...a: unknown[]) => Promise<unknown>);
 
 function makeRouter(overrides: Record<string, unknown> = {}) {
@@ -60,6 +62,7 @@ beforeEach(() => {
   mockCan = true;
   mockGetRouters.mockResolvedValue([]);
   mockDeleteRouter.mockResolvedValue(undefined);
+  mockGetProfiles.mockResolvedValue([]);
 });
 
 afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); });
@@ -134,19 +137,32 @@ describe('RoutersPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('openai/gpt-4o, anthropic/claude-3')).not.toBeNull());
   });
 
-  it('renders enabled policy badges', async () => {
+  const eff = (policies: unknown[], extra: Record<string, unknown> = {}) => ({ routingProfile: null, optimizerProfile: null, policies, policiesSource: 'router', rankingAlgorithm: 'default', ...extra });
+
+  it('renders the effective policies with translated names, disabled ones marked in words', async () => {
     mockGetRouters.mockResolvedValue([makeRouter({
-      policies: [{ type: 'budget', enabled: true }, { type: 'ratelimit', enabled: false }],
+      effectiveRouting: eff([{ type: 'cheapest', enabled: true }, { type: 'health', enabled: false }]),
     })]);
     renderPage();
-    await waitFor(() => expect(screen.queryByText('budget')).not.toBeNull());
-    expect(screen.queryByText('ratelimit')).toBeNull();
+    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
+    expect(screen.getByText(/Health Policy · Disabled/)).toBeInTheDocument();
+  });
+
+  it('shows the policies of the bound routing profile and its name, with no profile request (ROUT-685)', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({
+      routingProfileId: 'prof',
+      effectiveRouting: eff([{ type: 'cheapest', enabled: true }], { routingProfile: { id: 'prof', label: 'Coding personal', version: 4, builtin: false }, policiesSource: 'profile' }),
+    })]);
+    renderPage();
+    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
+    expect(screen.getByText(/Coding personal/)).toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
   });
 
   it('shows dash when no enabled policies', async () => {
-    mockGetRouters.mockResolvedValue([makeRouter({ policies: [{ type: 'ratelimit', enabled: false }] })]);
+    mockGetRouters.mockResolvedValue([makeRouter({ effectiveRouting: eff([]) })]);
     renderPage();
-    await waitFor(() => expect(screen.queryByText('—')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('No policies')).not.toBeNull());
   });
 });
 

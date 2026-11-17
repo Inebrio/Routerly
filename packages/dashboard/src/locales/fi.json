@@ -29,7 +29,8 @@
       "settings": "Asetukset",
       "connectApp": "Yhdistä sovellus",
       "help": "Ohje",
-      "signOut": "Kirjaudu ulos"
+      "signOut": "Kirjaudu ulos",
+      "timeline": "Timeline"
     },
     "banner": {
       "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} sisään · {{out}} ulos · {{cached}} välimuistista",
       "tokenSub": "{{in}} sisään · {{out}} ulos",
       "cutByOptimizers": "{{value}} vähennetty optimoijilla",
-      "fewerThanAlways": "{{value}} vähemmän kuin aina {{model}}, arvioitu"
+      "fewerThanAlways": "{{value}} vähemmän kuin aina {{model}}, arvioitu",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Latautunut",
@@ -218,7 +220,30 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna."
       },
-      "selectModel": "Valitse malli"
+      "selectModel": "Valitse malli",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Varamallit",
+        "embeddingProvider": "Upotusten tarjoaja",
+        "memory": "Muisti",
+        "thinking": "Päättely",
+        "includeReason": "Sisällytä perustelu",
+        "windowMinutes": "Ikkuna (minuuttia)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Katkaisija",
+        "halfLifeMinutes": "Puoliintumisaika (minuuttia)",
+        "minSamples": "Näytteiden vähimmäismäärä",
+        "pseudoCounts": "Näennäislaskennat",
+        "yes": "kyllä",
+        "no": "ei"
+      }
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -348,7 +373,8 @@
         "guardrails": "Suojakaiteet",
         "pii": "PII",
         "optimizers": "Optimoijat",
-        "routerOverhead": "Reitittimen lisäkuormitus"
+        "routerOverhead": "Reitittimen lisäkuormitus",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI-reititys",
@@ -423,7 +449,19 @@
       "bytes": "tavut",
       "policiesFailed": "Politiikat epäonnistuivat ja jätettiin pois sijoituksesta",
       "rankingAlgorithm": "Sijoitusalgoritmi",
-      "orchestratorRecap": "ORKESTROIJAN SIJOITUS"
+      "orchestratorRecap": "ORKESTROIJAN SIJOITUS",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -435,7 +473,14 @@
           "description": "Politiikkapisteiden painotettu keskiarvo, paras piste ensin.",
           "orchestratorDescription": "Politiikan laatupisteiden painotettu keskiarvo järjestää ehdokasreitittimet."
         }
-      }
+      },
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+    },
+    "clear": "Tyhjennä",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1218,8 +1263,9 @@
         "security": "Turvallisuus",
         "token": "Token",
         "users": "Käyttäjät",
-        "logs": "Lokit",
-        "test": "Testaa"
+        "logs": "Käyttö",
+        "test": "Testaa",
+        "compactor": "Compactor"
       },
       "backToRouters": "Takaisin reitittimiin",
       "backToRoutersTitle": "Takaisin reitittimiin",
@@ -1286,6 +1332,16 @@
           "p95Latency": "p95-vasteaika",
           "errors": "Virheet"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1344,14 +1400,17 @@
         "ttftTimeout": "TTFT-aikakatkaisu (ms)",
         "ttftTimeoutHint": "Jos malli ei lähetä ensimmäistä vastaustavua tässä ajassa, Routerly keskeyttää sen ja kokeilee seuraavaa ehdokasta. Ei rajoita vastauksen kokonaiskestoa. Aseta 0, jos haluat odottaa niin kauan kuin palveluntarjoaja tarvitsee.",
         "traceContent": "Jäljitä sisältö",
-        "traceContentHint": "Jäljitykset tallentavat aina metatiedot (mallit, pisteet, tokenit, kustannus, vasteaika). Ota tämä käyttöön tallentaaksesi myös lähetetyt kehotteet ja saadut vastaukset. Ne tallennetaan käyttötietueen mukana ja näkyvät kaikille, joilla on lukuoikeus raportteihin.",
+        "traceContentHint": "Jäljitykset tallentavat aina metatiedot (mallit, pisteet, tokenit, kustannus, vasteaika). Ota tämä käyttöön tallentaaksesi myös lähetetyt kehotteet ja saadut vastaukset. Ne tallennetaan käyttötietueen mukana ja näkyvät vain käyttäjille, joilla on trace:read-oikeus.",
         "capturePromptsAndAnswers": "Tallenna kehotteet ja vastaukset",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
         "createRouter": "Luo reititin",
         "createOrchestrator": "Luo Orkestroija",
-        "createPassthrough": "Luo Passthrough"
+        "createPassthrough": "Luo Passthrough",
+        "moderationFallback": "Varavaihtoehto moderoinnissa",
+        "moderationFallbackHint": "Kun palveluntarjoaja hylkää pyynnön sisältökäytännön vuoksi (virheellä tai hylkäysmerkinnällä vastauksessa), kokeillaan tämän reitittimen toista mallia eri palveluntarjoajalla (enintään kaksi). Pois: asiakas saa alkuperäisen hylkäyksen. Hylätty kehote lähetetään korvaavalle mallille.",
+        "moderationFallbackToggle": "Vaihda mallia moderointihylkäyksessä"
       }
     },
     "orchestrator": {
@@ -1407,7 +1466,33 @@
         "empty": "Kohdemalleja ei ole määritetty.",
         "addTarget": "Lisää kohdemalli",
         "passthroughLabel": "Läpivienti (raakavälitys)",
-        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa"
+        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "Poikkeukset",
+        "description": "Pyyntö, jonka malli vastaa sääntöä, ohjataan valittuun malliin sen sijaan että se välitettäisiin muuttamattomana. Ensimmäinen osuma voittaa. Käytä * jokerimerkkinä. Koskee vain tokenilla todennettuja pyyntöjä.",
+        "empty": "Ei poikkeuksia: jokainen pyyntö välitetään muuttamattomana.",
+        "noRealModels": "Lisää ensin malli tähän reitittimeen: poikkeukset voivat viitata vain reitittimen omiin malleihin.",
+        "add": "Lisää poikkeus",
+        "match": "Mallin nimen kaava",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Kohdemalli",
+        "remove": "Poista poikkeus",
+        "errors": {
+          "matchRequired": "Jokainen poikkeus tarvitsee kaavan.",
+          "duplicateMatch": "Kaksoiskappale \"{{match}}\".",
+          "targetMissing": "Poikkeuksen \"{{match}}\" kohde ei ole tämän reitittimen malli.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1569,7 +1654,13 @@
         },
         "errors": {
           "saveFailed": "Virhe tallennettaessa tokenia"
-        }
+        },
+        "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1624,7 +1715,8 @@
         "success": "Onnistui",
         "blocked": "Estetty",
         "error": "Virhe",
-        "resetButton": "Nollaa suodattimet"
+        "resetButton": "Nollaa suodattimet",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Kokonaiskustannus",
@@ -1718,6 +1810,62 @@
       "startFromButton": "Kopioi mukautettuun",
       "replaceConfirm": "Tämä korvaa editorissa olevat mukautetut asetukset profiilin kopioilla. Tallennetut asetukset muuttuvat vasta tallennettaessa.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "Reititysprofiili",
+      "optimizerProfile": "Optimointiprofiili",
+      "unresolved": "{{id}} (ei löydy, oletuskäytännöt ovat voimassa)",
+      "noPolicies": "Ei käytäntöjä"
     }
   },
   "connections": {
@@ -1738,7 +1886,8 @@
         "label": "Nimike",
         "provider": "Palveluntarjoaja",
         "endpoint": "Päätepiste",
-        "status": "Tila"
+        "status": "Tila",
+        "models": "Models"
       },
       "status": {
         "enabled": "Käytössä",
@@ -1747,7 +1896,20 @@
       "actions": {
         "models": "Mallit",
         "edit": "Muokkaa",
-        "remove": "Poista"
+        "remove": "Poista",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1791,6 +1953,10 @@
         "loadFailed": "Yhteyden lataaminen epäonnistui",
         "updateFailed": "Yhteyden päivittäminen epäonnistui",
         "createFailed": "Yhteyden luominen epäonnistui"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1844,7 +2010,8 @@
       "badges": {
         "configured": "Määritetty",
         "embedding": "upotus",
-        "runsLocally": "Toimii paikallisesti"
+        "runsLocally": "Toimii paikallisesti",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Edell.",
@@ -1920,7 +2087,13 @@
         "title": "Ominaisuudet",
         "description": "Määritä tämän mallin tyyppi ja ominaisuudet.",
         "embeddingModel": "Upotusmalli",
-        "embeddingModelHint": "Tämä malli tuottaa vektoriupotuksia (ei keskustelutäydennyksiä)"
+        "embeddingModelHint": "Tämä malli tuottaa vektoriupotuksia (ei keskustelutäydennyksiä)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Ei ilmoitettu",
+        "yes": "Kyllä",
+        "no": "Ei",
+        "declaredHint": "Ei ilmoitettu = tuntematon: malli pysyy kelpoisena. Valitse Ei vain, jos malli ei osaa: sitä vaativat pyynnöt ohittavat tämän mallin."
       },
       "pricing": {
         "title": "Hinnoittelu ja konteksti",
@@ -1977,7 +2150,8 @@
       "filters": {
         "allProviders": "Kaikki palveluntarjoajat",
         "allConnections": "Kaikki yhteydet",
-        "searchPlaceholder": "Suodata malleja…"
+        "searchPlaceholder": "Suodata malleja…",
+        "allStatuses": "All statuses"
       },
       "discover": "Selaa",
       "addModel": "Lisää malli",
@@ -1993,13 +2167,16 @@
         "input": "Syöte $/1M",
         "output": "Tuloste $/1M",
         "cache": "Välimuisti $/1M",
-        "context": "Kontekstin koko"
+        "context": "Kontekstin koko",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Testaa",
         "clone": "Kloonaa",
         "edit": "Muokkaa",
-        "remove": "Poista"
+        "remove": "Poista",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Edellinen",
@@ -2055,6 +2232,43 @@
           "cooldown": "jäähdytys {{time}}",
           "lockout": "lukko {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2223,7 +2437,8 @@
       "models": "Mallit",
       "registered": "rekisteröity",
       "routers": "Reitittimet",
-      "active": "aktiivinen"
+      "active": "aktiivinen",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Yhdistä asiakas",
@@ -2387,7 +2602,8 @@
         "outputTokens": "Tulostetokenit",
         "costPer1k": "Kustannus / 1K",
         "cost": "Kustannus (USD)",
-        "bestCostPerformance": "Paras hinta-suorituskyky"
+        "bestCostPerformance": "Paras hinta-suorituskyky",
+        "deleted": "deleted"
       },
       "showMoreModels": "Näytä {{count}} lisää malli",
       "showMoreModels_other": "Näytä {{count}} lisää mallia",
@@ -2407,7 +2623,8 @@
           "latency": "Vasteaika",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Tila"
+          "status": "Tila",
+          "callConfig": "Kutsun asetukset"
         }
       },
       "pagination": {
@@ -2429,7 +2646,8 @@
         "identity": "Tunnistetiedot",
         "tokensAndCost": "Tokenit ja kustannus",
         "performanceAndOutcome": "Suorituskyky ja tulos",
-        "traceLog": "Jäljitysloki"
+        "traceLog": "Jäljitysloki",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Tietueen ID",
@@ -2453,12 +2671,26 @@
         "piiRedacted": "PII peitetty",
         "sessionId": "Istunnon tunnus",
         "endUser": "Loppukäyttäjä",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Reitittänyt"
       },
       "errorMessage": "Virheviesti",
       "eventCount": "{{count}} tapahtuma",
       "eventCount_other": "{{count}} tapahtumaa",
-      "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille."
+      "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
+      "routedByException": "Passthrough-poikkeus",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "playground": {
@@ -2755,6 +2987,32 @@
         "notFound": "Profiilia ei löytynyt.",
         "loadFailed": "Profiilin lataaminen epäonnistui",
         "saveFailed": "Profiilin tallentaminen epäonnistui"
+      },
+      "selector": {
+        "label": "Valitsin",
+        "argmax": "Korkein pistemäärä (argmax)",
+        "weightedRandom": "Painotettu satunnainen",
+        "argmaxHint": "Valitsee aina korkeimman pistemäärän mallin.",
+        "weightedRandomHint": "Valitsee satunnaisesti pistemäärällä painotettuna: korkeamman pistemäärän mallit valitaan useammin."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2841,14 +3099,14 @@
     "disabled": "Puhelun asetukset ovat pois päältä. Pyynnöt välitetään asiakkaan lähettämillä parametreillä.",
     "fromProfile": "Profiilista",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "Jos asiakas on jo asettanut arvon",
+    "unset": "Ei asetettu",
+    "clientPolicy": "Korvaa asiakkaan arvo kohteelle",
     "keep": "Pidä asiakkaan arvo",
     "override": "Korvaa reitittimen arvolla",
     "mediumFromTokens": "Keskiarvo lähtötunnuksista",
     "highFromTokens": "Korkea lähtötunnuksista",
     "thresholdsHint": "Arvioidut syötetokenit, jotka ovat alle keskikynnyksen, ovat matalan monimutkaisuuden; korkeimman kynnyksen ylittäneet ovat korkean monimutkaisuuden. Jätä tyhjäksi oletusarvojen (2000 ja 16000) käyttämiseksi.",
-    "hardCapWarning": "Suurin ulostulotokenien määrä on tiukka katto: tätä pidemmät vastaukset leikataan (finish_reason `length` / stop_reason `max_tokens`). Anthropicilla se myös rajoittaa ajattelua.",
+    "hardCapWarning": "Tulosteen enimmäispituus on kova raja: rajaa pidemmät vastaukset katkaistaan (finish_reason length / stop_reason max_tokens). Anthropicilla se rajoittaa myös ajattelua.",
     "invalidMax": "Suurimman ulostulotokenien määrän tulee olla kokonaisluku välillä {{min}} - {{max}}.",
     "invalidThresholds": "Keskikynnyksen tulee olla alhaisempi kuin korkein kynnyksen.",
     "tier": {
@@ -2882,6 +3140,12 @@
       "none": "ei asetuksia",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "Muokkaa profiilia",
+    "clientPolicyHint": "Pois: asiakkaan jo lähettämä arvo säilytetään. Päällä: routerin arvo korvaa sen.",
+    "error": {
+      "invalid_max_output_tokens": "Tulosteen enimmäispituuden on oltava kokonaisluku väliltä {{min}}–{{max}}.",
+      "invalid_thresholds": "Keskitason rajan on oltava pienempi kuin korkean rajan."
     }
   },
   "privacy": {
@@ -3000,6 +3264,78 @@
       "excluded": "Poissuljettu",
       "none": "ei mitään",
       "call": "Kutsu"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   }
 }

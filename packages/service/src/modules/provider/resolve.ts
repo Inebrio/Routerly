@@ -1,4 +1,5 @@
-import type { ModelInstance, ProviderConnection, EffectiveModel, Provider, PrivacyMetadata } from '@routerly/shared';
+import { getProviderDescriptor } from './descriptor.js';
+import { normalizeCapabilities, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider, type PrivacyMetadata } from '@routerly/shared';
 
 /** Registry id "openai/gpt-4o" → upstream name "gpt-4o". Ids without a slash are returned as-is. */
 export function defaultUpstreamModelId(id: string): string {
@@ -20,6 +21,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   cohere: 'https://api.cohere.ai/compatibility/v1',
   fireworks: 'https://api.fireworks.ai/inference/v1',
   cerebras: 'https://api.cerebras.ai/v1',
+  typesafe: 'https://api.typesafe.ai/v1',
 };
 
 /**
@@ -56,7 +58,16 @@ export function resolveEffectiveModel(
   }
 
   if (instance.capabilities !== undefined) {
-    result.capabilities = instance.capabilities;
+    result.capabilities = normalizeCapabilities(instance.capabilities);
+  }
+
+  if (instance.conformance !== undefined) {
+    result.conformance = instance.conformance;
+  }
+
+  // Decision models are flagged by their provider, so a client cannot forget (or fake) the flag.
+  if (getProviderDescriptor(connection.providerId)?.nativeCapabilities.decision === true) {
+    result.capabilities = { ...result.capabilities, decision: true };
   }
 
   if (instance.fieldOverrides !== undefined) {
@@ -76,6 +87,10 @@ export function resolveEffectiveModel(
   if (Object.keys(effectivePrivacy).length > 0) {
     result.effectivePrivacy = effectivePrivacy;
   }
+  if (instance.enabled !== undefined) result.enabled = instance.enabled;
+  if (instance.source !== undefined) result.source = instance.source;
+  if (instance.isNew !== undefined) result.isNew = instance.isNew;
+  if (instance.unavailable !== undefined) result.unavailable = instance.unavailable;
 
   return result;
 }

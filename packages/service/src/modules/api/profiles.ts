@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
@@ -11,7 +11,7 @@ import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -41,8 +41,23 @@ const routingPolicySchema = z.object({
   type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
   enabled: z.boolean(),
   config: z.any().optional(),
+}).superRefine((p, ctx) => {
+  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
+  const r = contextPolicyConfigSchema.safeParse(p.config);
+  if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
-const selectorTypeSchema = z.enum(['argmax', 'weighted-random', 'round-robin', 'cheapest', 'lowest-latency']);
+/** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
+const REMOVED_SELECTOR_POLICY: Record<string, string> = { cheapest: 'cheapest', 'lowest-latency': 'performance', 'round-robin': 'fairness' };
+const selectorTypeSchema = z.string().superRefine((value, ctx) => {
+  if ((SELECTOR_TYPES as readonly string[]).includes(value)) return;
+  const policy = Object.hasOwn(REMOVED_SELECTOR_POLICY, value) ? REMOVED_SELECTOR_POLICY[value] : undefined;
+  ctx.addIssue({
+    code: 'custom',
+    message: policy !== undefined
+      ? `selector "${value}" was removed: use "argmax" with the "${policy}" policy`
+      : `invalid selector "${value}": expected one of ${SELECTOR_TYPES.join(', ')}`,
+  });
+}).pipe(z.enum(SELECTOR_TYPES));
 const fallbackStrategyTypeSchema = z.enum(['next-best', 'retry-after-cooldown', 'abort']);
 
 const profileKindSchema = z.enum(['routing', 'optimizer', 'security']);
@@ -107,6 +122,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     callConfig: callConfigSchema.nullable().optional(),
     privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
     ...labelField,
@@ -126,10 +142,17 @@ const ROUTER_FIELD = {
   security: 'securityProfileId',
 } as const;
 
+/**
+ * One meaning per value, for every kind: a string assigns that profile,
+ * `{ "mode": "custom" }` goes back to the router's own inline config, and
+ * `null` means profile mode with no profile (optimizer and security only: a
+ * routing profile always applies).
+ */
+const customMode = z.object({ mode: z.literal('custom') });
 const assignSchema = z.object({
-  routing: z.string().nullable().optional(),
-  optimizer: z.string().nullable().optional(),
-  security: z.string().nullable().optional(),
+  routing: z.union([z.string(), customMode]).optional(),
+  optimizer: z.union([z.string(), z.null(), customMode]).optional(),
+  security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
@@ -152,8 +175,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
     if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
-    if (parsed.data.kind === 'routing') {
-      const modelsError = await validateRoutingModels({ policies: parsed.data.policies as RoutingPolicy[] });
+    if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
+      const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
+        ? { policies: parsed.data.policies as RoutingPolicy[] }
+        : { guardrails: parsed.data.guardrails });
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
@@ -207,10 +232,21 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
+    if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
+      const modelsError = await validateRoutingModels(
+        { guardrails: (parsed.data as { guardrails: { rules: { config?: unknown }[] } }).guardrails },
+        { guardrails: current.guardrails },
+      );
+      if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.
     // `callConfig: null` clears the stored config (the key is removed, not set to null).
     // `privacyRequirements: null` clears likewise.
+    const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
+    const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
+    if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
     const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = parsed.data as Record<string, unknown>;
     const { callConfig: currentCallConfig, privacyRequirements: currentPrivacy, ...currentRest } = current as Profile & { callConfig?: unknown; privacyRequirements?: unknown };
     const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
@@ -220,6 +256,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);
     audit(req, 'profile:update', 'success', { id: req.params.id, kind: current.kind });
+    if (traceChanged) audit(req, patchTrace ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: 'routing-profile' });
     return reply.send(updated);
   });
 
@@ -268,6 +305,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (value === undefined) continue;
       const field = ROUTER_FIELD[kind];
       if (value === null) {
+        (next as Record<string, unknown>)[field] = null;
+        continue;
+      }
+      if (typeof value === 'object') {
         delete next[field];
         continue;
       }

@@ -72,7 +72,7 @@ const baseModel = {
 const _fullModel = {
   ...baseModel,
   contextWindow: 128_000,
-  capabilities: { vision: true, functionCalling: true, streaming: false },
+  capabilities: { vision: true, tools: true, streaming: false },
   cost: {
     inputPerMillion: 5,
     outputPerMillion: 15,
@@ -168,6 +168,54 @@ describe('routerly model list', () => {
   });
 });
 
+describe('routerly model list filters and --json (ROUT-437)', () => {
+  const models = [
+    { ...baseModel, id: 'openai/gpt-4o-mini', enabled: false },
+    { ...baseModel, id: 'openai/gpt-4.1-nano', enabled: true },
+    { ...baseModel, id: 'other/x', enabled: true },
+  ];
+  const instances = [
+    { id: 'openai/gpt-4o-mini', connectionId: 'c1', enabled: false, isNew: true, source: 'catalog' },
+    { id: 'openai/gpt-4.1-nano', connectionId: 'c1', enabled: true, source: 'catalog', unavailable: 'removed' },
+    { id: 'other/x', connectionId: 'c2' },
+  ];
+  beforeEach(() => {
+    mockApi.mockImplementation((_m: string, path: string) => {
+      if (path === '/api/models') return Promise.resolve(models);
+      if (path === '/api/instances') return Promise.resolve(instances);
+      if (path === '/api/connections') return Promise.resolve([{ id: 'c1', label: 'openai' }, { id: 'c2', label: 'other' }]);
+      return Promise.reject(new Error(`unexpected path ${path}`));
+    });
+  });
+
+  it('--connection --json lists only that connection with availability fields', async () => {
+    const { out } = await run('list', '--connection', 'openai', '--json');
+    const list = JSON.parse(out.join('\n'));
+    expect(list.map((m: { id: string }) => m.id)).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4.1-nano']);
+    expect(list[0]).toMatchObject({ enabled: false, isNew: true, source: 'catalog', connectionId: 'c1', status: 'new' });
+    expect(list[1]).toMatchObject({ unavailable: 'removed', status: 'unavailable (removed)' });
+    expect(list[0]).not.toHaveProperty('limits');
+  });
+
+  it('--status filters by state', async () => {
+    const pick = async (s: string) => JSON.parse((await run('list', '--status', s, '--json')).out.join('\n')).map((m: { id: string }) => m.id);
+    expect(await pick('new')).toEqual(['openai/gpt-4o-mini']);
+    expect(await pick('disabled')).toEqual(['openai/gpt-4o-mini']);
+    expect(await pick('unavailable')).toEqual(['openai/gpt-4.1-nano']);
+    expect(await pick('enabled')).toEqual(['other/x']);
+  });
+
+  it('rejects an unknown --status', async () => {
+    const { err } = await run('list', '--status', 'bogus');
+    expect(err.join(' ')).toContain('--status must be one of');
+  });
+
+  it('prints a filter message when nothing matches', async () => {
+    const { out } = await run('list', '--connection', 'other', '--status', 'new');
+    expect(out.join(' ')).toContain('No models match the filter');
+  });
+});
+
 // ── model show ────────────────────────────────────────────────────────────────
 
 describe('routerly model show', () => {
@@ -179,12 +227,28 @@ describe('routerly model show', () => {
     expect(out.join('\n')).toContain('Pricing');
   });
 
+  it('lists the routers that use the model', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/routers' ? [{ id: 'r1', name: 'r437', models: [{ modelId: 'gpt-4o' }] }, { id: 'r2', name: 'other', models: [] }] : [baseModel]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toMatch(/Used by routers\s+r437/);
+    mockApi.mockReset();
+  });
+
   it('outputs JSON with --json flag', async () => {
     mockApi.mockResolvedValue([baseModel]);
     const { out } = await run('show', 'gpt-4o', '--json');
     const parsed = JSON.parse(out.join('\n'));
     expect(parsed.id).toBe('gpt-4o');
     expect(parsed.provider).toBe('openai');
+  });
+
+  it('--json carries verifiedCapabilities and verifiedAt from the API (ROUT-723)', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, verifiedCapabilities: { streaming: true }, verifiedAt: '2026-11-01T10:00:00.000Z' }]);
+    const { out } = await run('show', 'gpt-4o', '--json');
+    const parsed = JSON.parse(out.join('\n'));
+    expect(parsed.verifiedCapabilities).toEqual({ streaming: true });
+    expect(parsed.verifiedAt).toBe('2026-11-01T10:00:00.000Z');
   });
 
   it('exits 1 when model not found', async () => {
@@ -209,6 +273,7 @@ describe('routerly model show', () => {
     mockApi.mockResolvedValue([{ ...baseModel, capabilities: { vision: true, functionCalling: false } }]);
     const { out } = await run('show', 'gpt-4o');
     expect(out.join('\n')).toContain('vision');
+    expect(out.join('\n')).toContain('!tools');
   });
 
   it('does not crash when capabilities object has no truthy values', async () => {
@@ -600,6 +665,54 @@ describe('routerly model remove', () => {
 });
 
 // ── model edit ────────────────────────────────────────────────────────────────
+
+describe('routerly model --capabilities', () => {
+  it('accepts the call-setting capabilities reasoningEffort and verbosity', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'custom', '--capabilities', 'reasoningEffort,verbosity=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { reasoningEffort: true, verbosity: false } }));
+  });
+
+  it('add sends parsed capabilities (bare key = true)', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'tools,vision=false,streaming');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false, streaming: true } }));
+  });
+
+  it('accepts the legacy functionCalling alias and normalizes it to tools', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', 'functionCalling,vision=false');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models', expect.objectContaining({ capabilities: { tools: true, vision: false } }));
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--capabilities', 'functionCalling=false');
+    expect((mockApi.mock.calls.at(-1)![2] as Record<string, unknown>).capabilities).toEqual({ tools: false });
+  });
+
+  it('edit sends {} for an empty value (clear) and omits the field otherwise', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--capabilities', '');
+    expect((mockApi.mock.calls.at(-1)![2] as Record<string, unknown>).capabilities).toEqual({});
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce(baseModel);
+    await run('edit', 'gpt-4o', '--input-price', '3');
+    expect(mockApi.mock.calls.at(-1)![2]).not.toHaveProperty('capabilities');
+  });
+
+  it('rejects unknown keys, non-boolean values and decision', async () => {
+    for (const bad of ['teleport', 'tools=maybe', 'decision']) {
+      mockApi.mockReset();
+      const { err } = await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', bad);
+      expect(err.join(' ')).toContain('--capabilities');
+    }
+  });
+
+  it('list shows a Capabilities column and show --json normalizes functionCalling', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: { functionCalling: false, vision: true } }]);
+    const { out } = await run('show', 'gpt-4o', '--json');
+    expect(JSON.parse(out.join('\n')).capabilities).toEqual({ tools: false, vision: true });
+  });
+});
 
 describe('routerly model edit', () => {
   it('updates a model successfully', async () => {
@@ -1275,5 +1388,151 @@ describe('routerly model discover', () => {
     const { out } = await run('discover');
     // singular: "1 model shown"
     expect(out.join('\n')).toMatch(/1 model shown/);
+  });
+});
+
+// ── model enable / disable / edit --reset (ROUT-437) ──────────────────────────
+
+describe('routerly model enable/disable', () => {
+  const instances = [
+    { id: 'openai/a', connectionId: 'c1', isNew: true, enabled: false },
+    { id: 'openai/b', connectionId: 'c1', enabled: false },
+    { id: 'other/x', connectionId: 'c2', isNew: true, enabled: false },
+  ];
+
+  it('enables explicit ids via POST /api/models/state', async () => {
+    mockApi.mockResolvedValueOnce({ models: [] });
+    const { out } = await run('enable', 'openai/a', 'openai/b');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/state', { ids: ['openai/a', 'openai/b'], enabled: true });
+    expect(out.join(' ')).toContain('2 models enabled');
+  });
+
+  it('--connection --new targets only new models of that connection (label resolved)', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }, { id: 'c2', label: 'other' }])
+      .mockResolvedValueOnce(instances)
+      .mockResolvedValueOnce({ models: [] });
+    await run('enable', '--connection', 'openai', '--new');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/models/state', { ids: ['openai/a'], enabled: true });
+  });
+
+  it('disable --connection targets every model of the connection', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }])
+      .mockResolvedValueOnce(instances)
+      .mockResolvedValueOnce({ models: [] });
+    await run('disable', '--connection', 'c1');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/models/state', { ids: ['openai/a', 'openai/b'], enabled: false });
+  });
+
+  it('--new without --connection exits 1', async () => {
+    const { err } = await run('enable', '--new');
+    expect(err.join(' ')).toContain('--new needs --connection');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('no ids and no --connection exits 1', async () => {
+    const { err } = await run('enable');
+    expect(err.join(' ')).toContain('Give model ids');
+  });
+
+  it('prints an API error to stderr', async () => {
+    mockApi.mockRejectedValueOnce(new ApiError(404, 'Unknown model(s): zz'));
+    const { err } = await run('disable', 'zz');
+    expect(err.join(' ')).toContain('404');
+  });
+
+  it('--json output parses', async () => {
+    mockApi.mockResolvedValueOnce({ models: [] });
+    const { out } = await run('enable', 'openai/a', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ ids: ['openai/a'], enabled: true });
+  });
+});
+
+describe('routerly model edit --reset', () => {
+  it('un-pins the given fields and keeps other pins', async () => {
+    const pinned = { ...baseModel, fieldOverrides: { inputPerMillion: true, contextWindow: true } };
+    mockApi.mockResolvedValueOnce([pinned]).mockResolvedValueOnce(pinned);
+    await run('edit', 'gpt-4o', '--reset', 'inputPerMillion');
+    const body = mockApi.mock.calls[1]![2] as { fieldOverrides: Record<string, boolean> };
+    expect(body.fieldOverrides).toEqual({ inputPerMillion: false, contextWindow: true });
+  });
+
+  it('does not resend the existing value of a reset field', async () => {
+    const pinned = { ...baseModel, cost: { inputPerMillion: 9.99, outputPerMillion: 1 }, fieldOverrides: { inputPerMillion: true } };
+    mockApi.mockResolvedValueOnce([pinned]).mockResolvedValueOnce(pinned);
+    await run('edit', 'gpt-4o', '--reset', 'inputPerMillion');
+    const body = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('inputPerMillion');
+    expect(body.outputPerMillion).toBe(1);
+  });
+
+  it('rejects an unknown field before any call', async () => {
+    const { err } = await run('edit', 'gpt-4o', '--reset', 'bogus');
+    expect(err.join(' ')).toContain('unknown field "bogus"');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+});
+
+describe('model conformance', () => {
+  const result = (status: 'conformant' | 'limited') => ({
+    verifiedAt: '2026-11-11T10:00:00.000Z', status, verified: {},
+    cases: [{ id: 'basic-chat', status: 'pass', durationMs: 5 }, { id: 'tool-call', status: status === 'limited' ? 'fail' : 'pass', detail: '400 bad schema', durationMs: 7 }],
+  });
+
+  it('POSTs the run and prints the table', async () => {
+    mockApi.mockResolvedValueOnce(result('conformant'));
+    const { out } = await run('conformance', 'gpt-4o');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/gpt-4o/conformance');
+    expect(out.join('\n')).toContain('basic-chat');
+  });
+
+  it('--json prints parseable JSON and exits 1 when limited', async () => {
+    mockApi.mockResolvedValueOnce(result('limited'));
+    const { out } = await run('conformance', 'gpt-4o', '--json');
+    expect(JSON.parse(out.join('\n')).status).toBe('limited');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+
+  it('reports API errors on stderr', async () => {
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const { err } = await run('conformance', 'gpt-4o');
+    expect(err.join('\n')).toContain('Forbidden');
+  });
+
+  it('list shows unverified for a model without a result and the date for one with', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'a', provider: 'openai', endpoint: '', cost: {} },
+      { id: 'b', provider: 'openai', endpoint: '', cost: {}, conformance: result('limited') },
+    ]).mockResolvedValueOnce([]);
+    const { out } = await run('list');
+    const text = out.join('\n');
+    expect(text).toContain('unverified');
+    expect(text).toContain('limited 2026-11-11');
+  });
+});
+
+describe('model test (ROUT-244)', () => {
+  it('POSTs the probe and prints ok with latency', async () => {
+    mockApi.mockResolvedValueOnce({ ok: true, latencyMs: 364 });
+    const { out } = await run('test', 'typesafe/jev-latest');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/typesafe%2Fjev-latest/test');
+    expect(out.join('\n')).toContain('ok (364 ms)');
+  });
+
+  it('prints the provider error and exits 1 when the probe fails', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, latencyMs: 80, error: 'TypeSafe 401: invalid api key' });
+    const { out } = await run('test', 'typesafe/jev-latest');
+    expect(out.join('\n')).toContain('401');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+
+  it('show tells that a decision model is not a chat model and shares text with the provider', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'typesafe/jev-latest', name: 'jev', provider: 'typesafe', endpoint: 'https://api.typesafe.ai/v1', cost: {}, capabilities: { decision: true } }]);
+    mockApi.mockResolvedValue([]);
+    const { out } = await run('show', 'typesafe/jev-latest');
+    expect(out.join('\n')).toMatch(/Kind\s+decision model/);
   });
 });

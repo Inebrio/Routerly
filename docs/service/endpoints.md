@@ -192,16 +192,23 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `GET` | `/api/settings` | Read service settings |
 | `PUT` | `/api/settings` | Update service settings |
 | `GET` | `/api/users` | List users (admin only) |
-| `GET` | `/api/spend-groups` | List org/team spend groups with usage |
-| `POST` | `/api/spend-groups` | Create a spend group |
-| `PUT` | `/api/spend-groups/:id` | Update a spend group |
-| `DELETE` | `/api/spend-groups/:id` | Delete a spend group |
 | `GET` | `/api/notifications/inbox` | List the current user's in-app notifications |
 | `POST` | `/api/notifications/inbox/read` | Mark notifications as read (`ids[]` or `all`) |
 | `GET` | `/api/me/mcp-tools` | List the MCP tools the caller's own tokens expose |
-| `GET` | `/api/me/mcp-tokens` | List the caller's personal MCP tokens |
-| `POST` | `/api/me/mcp-tokens` | Create a personal MCP token (raw value returned once) |
-| `DELETE` | `/api/me/mcp-tokens/:id` | Revoke a personal MCP token |
+| `GET` | `/api/me/access-tokens` | List the caller's personal access tokens (no hash) |
+| `POST` | `/api/me/access-tokens` | Create a token, for the management API (`api`) or MCP (`mcp`); raw value returned once |
+| `DELETE` | `/api/me/access-tokens/:id` | Revoke a token |
+| `GET` `POST` `DELETE` | `/api/me/mcp-tokens[/:id]` | Deprecated aliases of the above, fixed to `mcp` |
+
+#### Personal access tokens
+
+Long-lived tokens for automations. Send an `sk-rt-api-…` token as `Authorization: Bearer …` to any management route; it replaces the JWT. An `sk-rt-mcp-…` token is accepted only by `/mcp`, and an `api` token only by `/api`.
+
+- An `api` token has a mandatory expiry (at most 365 days) and a permission scope that is a non-empty subset of the creator's own. Effective permissions are the scope intersected with the owner's current role: demoting the user narrows the token at once.
+- A token cannot reach `/api/auth/*` or any `/api/me*` route except `GET /api/me`, so it cannot mint tokens, change credentials or touch 2FA. `GET /api/me` also returns `tokenExpiresAt`.
+- Only the SHA-256 hash is stored. An expired, revoked or unknown token gets `401`.
+- Every request made with a token writes an audit entry with action `access_token:use` and the token name. The service logs a warning at startup and daily for tokens expiring within 7 days.
+- Errors follow the management contract (`{ error, message, fields? }`); see [Personal Access Tokens](../api/management.md#personal-access-tokens).
 
 ---
 

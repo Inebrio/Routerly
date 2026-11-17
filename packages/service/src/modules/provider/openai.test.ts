@@ -136,6 +136,19 @@ describe('OpenAIAdapter.chatCompletion', () => {
     }
   });
 
+  it('applies the same reasoning_effort rule on the streaming path', async () => {
+    const adapter = new OpenAIAdapter();
+    for (const [id, kept] of [['gpt-5', true], ['gpt-5.1', true], ['o3', true], ['gpt-5-chat-latest', false], ['gpt-4o-mini', false]] as const) {
+      create.mockResolvedValue((async function* () { /* empty stream */ })());
+      for await (const _ of adapter.streamCompletion(
+        { model: id, messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'low', stream: true } as ChatCompletionRequest,
+        makeModel({ id }),
+      )) { /* drain */ }
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect(calledWith.reasoning_effort).toBe(kept ? 'low' : undefined);
+    }
+  });
+
   it('uses max_completion_tokens when both max_tokens and max_completion_tokens are set', async () => {
     create.mockResolvedValue(makeResponse());
 
@@ -286,3 +299,36 @@ describe('OpenAIAdapter callSettings (ROUT-306)', () => {
     expect(JSON.stringify(request)).toBe(snapshot);
   });
 });
+
+describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
+  const tool = { type: 'function', function: { name: 'read_file', parameters: { type: 'object' } } };
+  const withTools = { model: 'auto', messages: [{ role: 'user', content: 'Hi' }], tools: [tool] } as unknown as ChatCompletionRequest;
+  const sent = () => create.mock.calls[0]?.[0] as Record<string, unknown>;
+
+  it('keeps reasoning_effort for gpt-6 (reasoning model) and drops it for gpt-4o', async () => {
+    for (const [id, kept] of [['gpt-6-sol', true], ['gpt-5.6-terra', true], ['gpt-4o', false]] as const) {
+      create.mockResolvedValue(makeResponse());
+      await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'low' } as ChatCompletionRequest, makeModel({ id: `openai/${id}` }));
+      expect((sent() as Record<string, unknown>).reasoning_effort).toBe(kept ? 'low' : undefined);
+      vi.clearAllMocks();
+    }
+  });
+
+  it('a router-chosen effort overrides the compat default', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'none' } as ChatCompletionRequest, makeModel({ id: 'openai/gpt-5.6-terra' }), { callSettings: { effort: 'high' } } as never);
+    expect(sent()).toHaveProperty('reasoning_effort', 'high');
+  });
+
+  it('sends max_completion_tokens for gpt-6 models and keeps max_tokens for gpt-4 models', async () => {
+    const adapter = new OpenAIAdapter();
+    for (const [id, converted] of [['gpt-6-luna', true], ['gpt-6.1-sol', true], ['gpt-4.1', false], ['gpt-4o', false]] as const) {
+      create.mockResolvedValue(makeResponse());
+      await adapter.chatCompletion({ model: id, messages: [{ role: 'user', content: 'Hi' }], max_tokens: 50 }, makeModel({ id: `openai/${id}` }));
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect(calledWith).toHaveProperty(converted ? 'max_completion_tokens' : 'max_tokens', 50);
+      expect(calledWith).not.toHaveProperty(converted ? 'max_tokens' : 'max_completion_tokens');
+    }
+  });
+});
+function base0(): ChatCompletionRequest { return { model: 'auto', messages: [{ role: 'user', content: 'Hi' }] }; }

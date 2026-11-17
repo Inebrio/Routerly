@@ -134,7 +134,7 @@ export function UsageRecordPage() {
                     background: isRouting ? 'rgba(99,102,241,0.12)' : 'rgba(59,130,246,0.12)',
                     color: isRouting ? 'var(--accent)' : 'var(--primary)',
                   }}>
-                    {isRouting ? 'router' : 'completion'}
+                    {t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}
                   </span>
                 }
               />
@@ -188,6 +188,9 @@ export function UsageRecordPage() {
                   }
                 />
               )}
+              {record.routedBy === 'exception' && (
+                <Field label={t('usage.record.fields.routedBy')} value={t('usage.record.routedByException')} />
+              )}
               {record.guardrailTriggered && (
                 <Field label={t('usage.record.fields.guardrailTriggered')} value={record.guardrailTriggered} mono />
               )}
@@ -218,6 +221,55 @@ export function UsageRecordPage() {
               </div>
             )}
           </div>
+
+          {/* Compactor: what the router did to fit the request into the model window */}
+          {record.compactor && (
+            <div className="card" style={{ padding: 24 }} data-testid="compactor-block">
+              <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {t('usage.record.sections.compactor')}
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 20 }}>
+                <Field label={t('usage.record.compactor.outcome')} value={record.compactor.outcome} />
+                <Field label={t('usage.record.compactor.model')} value={record.compactor.modelId} mono />
+                <Field label={t('usage.record.compactor.window')} value={record.compactor.contextWindow.toLocaleString()} />
+                <Field label={t('usage.record.compactor.target')} value={record.compactor.target.toLocaleString()} />
+                <Field label={t('usage.record.compactor.tokens')} value={`${record.compactor.tokensBefore.toLocaleString()} → ${record.compactor.tokensAfter.toLocaleString()}`} />
+                {record.compactor.summary && (
+                  <>
+                    <Field label={t('usage.record.compactor.summaryModel')} value={record.compactor.summary.modelId} mono />
+                    <Field
+                      label={t('usage.record.compactor.summaryCost')}
+                      value={record.compactor.summary.cached ? t('usage.record.compactor.summaryCached') : `$${record.compactor.summary.costUsd.toFixed(6)}`}
+                    />
+                  </>
+                )}
+              </div>
+              {record.compactor.steps.length === 0 ? (
+                <p style={{ margin: '20px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t('usage.record.compactor.noSteps')}</p>
+              ) : (
+                <div className="table-wrap" style={{ marginTop: 20 }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{t('usage.record.compactor.step')}</th>
+                        <th>{t('usage.record.compactor.outcome')}</th>
+                        <th style={{ textAlign: 'right' }}>{t('usage.record.compactor.tokens')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {record.compactor.steps.map((s, i) => (
+                        <tr key={`${s.id}-${i}`}>
+                          <td><span className="mono">{s.id}</span>{s.cached ? ` (${t('usage.record.compactor.summaryCached')})` : ''}</td>
+                          <td style={{ color: s.outcome === 'applied' ? 'var(--success)' : s.outcome === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>{s.outcome}</td>
+                          <td style={{ textAlign: 'right' }}>{s.tokensBefore.toLocaleString()} → {s.tokensAfter.toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Trace Log */}
           <div className="card" style={{ padding: 24 }}>

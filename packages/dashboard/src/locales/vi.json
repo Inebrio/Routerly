@@ -29,7 +29,8 @@
       "settings": "Cài đặt",
       "connectApp": "Kết nối ứng dụng",
       "help": "Trợ giúp",
-      "signOut": "Đăng xuất"
+      "signOut": "Đăng xuất",
+      "timeline": "Timeline"
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
@@ -160,7 +161,8 @@
       "tokenSubWithCache": "{{in}} vào · {{out}} ra · {{cached}} đã lưu vào bộ nhớ cache",
       "tokenSub": "{{in}} vào · {{out}} ra",
       "cutByOptimizers": "{{value}} được giảm bởi trình tối ưu hóa",
-      "fewerThanAlways": "{{value}} ít hơn luôn {{model}}, ước tính"
+      "fewerThanAlways": "{{value}} ít hơn luôn {{model}}, ước tính",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "Đã tải xuống",
@@ -218,7 +220,30 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác."
       },
-      "selectModel": "Chọn mô hình"
+      "selectModel": "Chọn mô hình",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Mô hình dự phòng",
+        "embeddingProvider": "Nhà cung cấp nhúng",
+        "memory": "Bộ nhớ",
+        "thinking": "Suy luận",
+        "includeReason": "Bao gồm lý do",
+        "windowMinutes": "Cửa sổ (phút)",
+        "bonus": "Điểm thưởng",
+        "circuitBreaker": "Bộ ngắt mạch",
+        "halfLifeMinutes": "Chu kỳ bán rã (phút)",
+        "minSamples": "Số mẫu tối thiểu",
+        "pseudoCounts": "Số đếm giả",
+        "yes": "có",
+        "no": "không"
+      }
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -348,7 +373,8 @@
         "guardrails": "Tường lửa",
         "pii": "PII",
         "optimizers": "Trình tối ưu hóa",
-        "routerOverhead": "Tính chế độ bộ định tuyến"
+        "routerOverhead": "Tính chế độ bộ định tuyến",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "Định tuyến AI",
@@ -423,7 +449,19 @@
       "bytes": "byte",
       "policiesFailed": "Chính sách không thành công và bị loại khỏi bảng xếp hạng",
       "rankingAlgorithm": "Thuật toán xếp hạng",
-      "orchestratorRecap": "XẾP HẠNG ORCHESTRATOR"
+      "orchestratorRecap": "XẾP HẠNG ORCHESTRATOR",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -435,7 +473,14 @@
           "description": "Trung bình trọng số của các điểm chính sách, điểm cao nhất trước.",
           "orchestratorDescription": "Trung bình trọng số của điểm chất lượng chính sách để sắp xếp các router ứng viên."
         }
-      }
+      },
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+    },
+    "clear": "Xóa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -1218,8 +1263,9 @@
         "security": "Bảo mật",
         "token": "Token",
         "users": "Người dùng",
-        "logs": "Nhật ký",
-        "test": "Kiểm tra"
+        "logs": "Mức sử dụng",
+        "test": "Kiểm tra",
+        "compactor": "Compactor"
       },
       "backToRouters": "Quay lại bộ định tuyến",
       "backToRoutersTitle": "Quay lại bộ định tuyến",
@@ -1286,6 +1332,16 @@
           "p95Latency": "độ trễ p95",
           "errors": "Lỗi"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1344,14 +1400,17 @@
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Không giới hạn tổng thời lượng phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
         "traceContent": "Vết nội dung",
-        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và hiển thị cho bất kỳ ai có thể đọc báo cáo.",
+        "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và chỉ hiển thị cho người dùng có quyền trace:read.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
-        "createPassthrough": "Tạo Passthrough"
+        "createPassthrough": "Tạo Passthrough",
+        "moderationFallback": "Dự phòng khi bị kiểm duyệt",
+        "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
+        "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối"
       }
     },
     "orchestrator": {
@@ -1407,7 +1466,33 @@
         "empty": "Chưa cấu hình mô hình mục tiêu nào.",
         "addTarget": "Thêm mô hình mục tiêu",
         "passthroughLabel": "Chuyển tiếp trực tiếp (chuyển tiếp thô)",
-        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp"
+        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
+      },
+      "exceptions": {
+        "title": "Ngoại lệ",
+        "description": "Yêu cầu có mô hình khớp một quy tắc sẽ được gửi đến mô hình đã chọn thay vì chuyển tiếp nguyên trạng. Khớp đầu tiên được áp dụng. Dùng * làm ký tự đại diện. Chỉ áp dụng cho yêu cầu xác thực bằng token.",
+        "empty": "Không có ngoại lệ: mọi yêu cầu được chuyển tiếp nguyên trạng.",
+        "noRealModels": "Hãy thêm một mô hình vào router này trước: ngoại lệ chỉ có thể trỏ đến mô hình của router.",
+        "add": "Thêm ngoại lệ",
+        "match": "Mẫu tên mô hình",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Mô hình đích",
+        "remove": "Xóa ngoại lệ",
+        "errors": {
+          "matchRequired": "Mỗi ngoại lệ cần một mẫu.",
+          "duplicateMatch": "Trùng khớp \"{{match}}\".",
+          "targetMissing": "Đích của ngoại lệ \"{{match}}\" không phải là mô hình của router này.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1569,7 +1654,13 @@
         },
         "errors": {
           "saveFailed": "Lỗi khi lưu token"
-        }
+        },
+        "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1624,7 +1715,8 @@
         "success": "Thành công",
         "blocked": "Bị chặn",
         "error": "Lỗi",
-        "resetButton": "Đặt lại bộ lọc"
+        "resetButton": "Đặt lại bộ lọc",
+        "compaction": "Compaction"
       },
       "stats": {
         "totalCost": "Tổng chi phí",
@@ -1718,6 +1810,62 @@
       "startFromButton": "Sao chép vào tùy chỉnh",
       "replaceConfirm": "Điều này sẽ thay thế các cài đặt tùy chỉnh hiện có trong trình chỉnh sửa bằng một bản sao của hồ sơ. Cài đặt được lưu chỉ thay đổi khi bạn lưu.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "Hồ sơ định tuyến",
+      "optimizerProfile": "Hồ sơ trình tối ưu hóa",
+      "unresolved": "{{id}} (không tìm thấy, áp dụng chính sách mặc định)",
+      "noPolicies": "Không có chính sách"
     }
   },
   "connections": {
@@ -1738,7 +1886,8 @@
         "label": "Nhãn",
         "provider": "Nhà cung cấp",
         "endpoint": "Điểm cuối",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "models": "Models"
       },
       "status": {
         "enabled": "Được bật",
@@ -1747,7 +1896,20 @@
       "actions": {
         "models": "Mô hình",
         "edit": "Chỉnh sửa",
-        "remove": "Xóa"
+        "remove": "Xóa",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1791,6 +1953,10 @@
         "loadFailed": "Không thể tải kết nối",
         "updateFailed": "Không thể cập nhật kết nối",
         "createFailed": "Không thể tạo kết nối"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
     }
   },
@@ -1844,7 +2010,8 @@
       "badges": {
         "configured": "Được cấu hình",
         "embedding": "nhúng",
-        "runsLocally": "Chạy cục bộ"
+        "runsLocally": "Chạy cục bộ",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Trước",
@@ -1920,7 +2087,13 @@
         "title": "Khả năng",
         "description": "Chỉ định loại và khả năng của mô hình này.",
         "embeddingModel": "Mô hình nhúng",
-        "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)"
+        "embeddingModelHint": "Mô hình này tạo ra nhúng vectơ (không phải hoàn thành trò chuyện)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "Chưa khai báo",
+        "yes": "Có",
+        "no": "Không",
+        "declaredHint": "Chưa khai báo = chưa rõ: mô hình vẫn đủ điều kiện. Chỉ chọn Không nếu mô hình không làm được: các yêu cầu cần khả năng này sẽ bỏ qua mô hình."
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",
@@ -1977,7 +2150,8 @@
       "filters": {
         "allProviders": "Tất cả nhà cung cấp",
         "allConnections": "Tất cả kết nối",
-        "searchPlaceholder": "Lọc mô hình…"
+        "searchPlaceholder": "Lọc mô hình…",
+        "allStatuses": "All statuses"
       },
       "discover": "Khám phá",
       "addModel": "Thêm mô hình",
@@ -1993,13 +2167,16 @@
         "input": "Đầu vào $/1M",
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",
-        "context": "Kích thước ngữ cảnh"
+        "context": "Kích thước ngữ cảnh",
+        "conformance": "Conformance",
+        "status": "Status"
       },
       "actions": {
         "test": "Thử",
         "clone": "Sao chép",
         "edit": "Chỉnh sửa",
-        "remove": "Xóa"
+        "remove": "Xóa",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Trước",
@@ -2055,6 +2232,43 @@
           "cooldown": "thời gian hạ nhiệt {{time}}",
           "lockout": "khóa {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       }
     }
   },
@@ -2223,7 +2437,8 @@
       "models": "Mô hình",
       "registered": "đã được đăng ký",
       "routers": "Bộ định tuyến",
-      "active": "hoạt động"
+      "active": "hoạt động",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Kết nối khách hàng",
@@ -2387,7 +2602,8 @@
         "outputTokens": "Token đầu ra",
         "costPer1k": "Chi phí / 1K",
         "cost": "Chi phí (USD)",
-        "bestCostPerformance": "Hiệu suất chi phí tốt nhất"
+        "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
+        "deleted": "deleted"
       },
       "showMoreModels": "Hiển thị {{count}} mô hình khác",
       "showMoreModels_other": "Hiển thị {{count}} mô hình khác",
@@ -2407,7 +2623,8 @@
           "latency": "Độ trễ",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Trạng thái"
+          "status": "Trạng thái",
+          "callConfig": "Cấu hình lệnh gọi"
         }
       },
       "pagination": {
@@ -2429,7 +2646,8 @@
         "identity": "Danh tính",
         "tokensAndCost": "Token & Chi phí",
         "performanceAndOutcome": "Hiệu suất & Kết quả",
-        "traceLog": "Nhật ký vết"
+        "traceLog": "Nhật ký vết",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ID bản ghi",
@@ -2453,12 +2671,26 @@
         "piiRedacted": "PII bị làm mờ",
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Định tuyến bởi"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",
       "eventCount_other": "{{count}} sự kiện",
-      "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ."
+      "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
+      "routedByException": "Ngoại lệ Passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "playground": {
@@ -2755,6 +2987,32 @@
         "notFound": "Không tìm thấy hồ sơ.",
         "loadFailed": "Không thể tải hồ sơ",
         "saveFailed": "Không thể lưu hồ sơ"
+      },
+      "selector": {
+        "label": "Bộ chọn",
+        "argmax": "Điểm cao nhất (argmax)",
+        "weightedRandom": "Ngẫu nhiên có trọng số",
+        "argmaxHint": "Luôn chọn mô hình có điểm cao nhất.",
+        "weightedRandomHint": "Chọn ngẫu nhiên theo trọng số điểm: mô hình có điểm cao hơn được chọn thường xuyên hơn."
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2841,14 +3099,14 @@
     "disabled": "Cấu hình cuộc gọi đang tắt. Các yêu cầu được chuyển tiếp với các tham số mà client gửi.",
     "fromProfile": "Từ hồ sơ",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "Nếu client đã thiết lập",
+    "unset": "Chưa đặt",
+    "clientPolicy": "Thay giá trị của client cho",
     "keep": "Giữ giá trị client",
     "override": "Ghi đè bằng giá trị router",
     "mediumFromTokens": "Trung bình từ (input tokens)",
     "highFromTokens": "Cao từ (input tokens)",
     "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình là độ phức tạp thấp; từ ngưỡng cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
-    "hardCapWarning": "Max output tokens là mức giới hạn cứng: phản hồi dài hơn mức này sẽ bị cắt (finish_reason `length` / stop_reason `max_tokens`). Trên Anthropic cũng giới hạn suy nghĩ.",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
     "invalidMax": "Max output tokens phải là số nguyên trong khoảng {{min}} đến {{max}}.",
     "invalidThresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
     "tier": {
@@ -2882,6 +3140,12 @@
       "none": "không có cài đặt",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "Sửa hồ sơ",
+    "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
+    "error": {
+      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao."
     }
   },
   "privacy": {
@@ -3000,6 +3264,78 @@
       "excluded": "Loại trừ",
       "none": "không có",
       "call": "Gọi"
+    }
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
+    "noPermission": "You don't have permission to view the timeline.",
+    "refresh": "Refresh",
+    "filters": {
+      "period": "Period",
+      "router": "Router",
+      "allRouters": "All routers",
+      "token": "Token",
+      "allTokens": "All tokens",
+      "sessionId": "Session ID",
+      "sessionIdPlaceholder": "Exact session id",
+      "endUser": "End user",
+      "endUserPlaceholder": "Exact end user id",
+      "kind": "Event kind",
+      "allKinds": "All kinds",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "reset": "Reset filters"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   }
 }

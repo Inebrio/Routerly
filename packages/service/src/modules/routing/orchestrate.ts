@@ -133,7 +133,10 @@ export async function scoreOrchestratorCandidates(
   const fairnessWindowMs = ((fairnessPolicy?.config?.windowMinutes as number) ?? 60) * 60 * 1000;
 
   const now = Date.now();
-  const records = await readUsageRecords();
+  const healthWindowMs = ((healthPolicy?.config?.windowMinutes as number) ?? 20) * 60 * 1000;
+  const performanceWindowMs = ((performancePolicy?.config?.windowMinutes as number) ?? 20) * 60 * 1000;
+  const widestWindowMs = Math.max(healthWindowMs, performanceWindowMs, rateLimitWindowMs, fairnessWindowMs);
+  const records = await readUsageRecords({ sinceMs: now - widestWindowMs });
   const forThisOrchestrator = records.filter(r => r.orchestratorId === orchestratorId);
 
   const callCounts = new Map<string, number>();

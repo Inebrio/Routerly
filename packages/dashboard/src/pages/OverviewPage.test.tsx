@@ -183,6 +183,16 @@ describe('OverviewPage — loaded state', () => {
     expect(screen.queryByText('Models')).not.toBeNull();
   });
 
+  it('counts only routable models (disabled and unavailable catalog models are left out)', async () => {
+    mockGetModels.mockResolvedValue([
+      { id: 'm1' }, { id: 'm2', enabled: true }, { id: 'm3' },
+      { id: 'm4', enabled: false }, { id: 'm5', unavailable: 'removed' }, { id: 'm6', enabled: false, isNew: true },
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('3')).not.toBeNull());
+    expect(screen.queryByText('6')).toBeNull();
+  });
+
   it('renders router count from getRouters', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1')).not.toBeNull());
@@ -219,6 +229,18 @@ describe('OverviewPage — loaded state', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1.5k')).not.toBeNull());
     expect(screen.queryByText('1.0k in · 500 out')).not.toBeNull();
+  });
+
+  it('marks a deleted model in the calls-by-model table (ROUT-292)', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      byModel: {
+        'old-model': { calls: 3, errors: 0, cost: 0.2, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+        'live-model': { calls: 2, errors: 0, cost: 0.1, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+      },
+      deletedModelIds: ['old-model'],
+    }));
+    renderPage();
+    await waitFor(() => expect(screen.queryAllByText('deleted')).toHaveLength(1));
   });
 
   it('adds the cached share to the token card when there is one', async () => {

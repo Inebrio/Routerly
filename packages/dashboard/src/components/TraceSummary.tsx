@@ -10,7 +10,7 @@
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, ChevronRight, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
 import { isCaptureMode } from '../utils/captureMode';
@@ -102,6 +102,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
   const guardrails = obj(d.guardrails);
   const pii = obj(d.pii);
   const optimizers = obj(d.optimizers);
+  const compactor = obj(d.compactor);
   const overhead = obj(d.overhead);
   const errors = Array.isArray(d.errors) ? (d.errors as Array<Record<string, unknown>>) : [];
   const attempts = num(d.attempts) ?? 0;
@@ -170,7 +171,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <Metric label="Speed" value={formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
         </div>
 
-        {(guardrails || pii || optimizers || overhead) && (
+        {(guardrails || pii || optimizers || compactor || overhead) && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
             {guardrails && (
               <Section
@@ -207,6 +208,21 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                   ['applied', String(num(optimizers.applied) ?? 0)],
                   ...((num(optimizers.rolledBack) ?? 0) > 0 ? [['rolled back', String(optimizers.rolledBack)] as [string, string]] : []),
                   ['saved', `${formatTokens(num(optimizers.savedTokens) ?? 0)} tok`],
+                ]}
+              />
+            )}
+            {compactor && (
+              <Section
+                icon={Minimize2}
+                title={t('common.trace.summary.compactor')}
+                color="#2dd4bf"
+                items={[
+                  ['outcome', str(compactor.outcome) ?? '—'],
+                  ['model', str(compactor.modelId) ?? '—'],
+                  ['tokens', `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
+                  ['steps', `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
+                  ['saved', `${formatTokens(num(compactor.savedTokens) ?? 0)} tok`],
+                  ...((num(compactor.checks) ?? 0) > 1 ? [['checks', String(compactor.checks)] as [string, string]] : []),
                 ]}
               />
             )}

@@ -27,12 +27,12 @@ function kindDescriptions(t: TFunction): Record<ProfileKind, string> {
 const KINDS = Object.keys(KIND_LABELS) as ProfileKind[];
 
 /** One-line description of what a profile actually configures, shown in the list. */
-// ponytail: keeps plain English (existing unit tests assert exact strings); revisit if
-// profiles list needs full i18n pluralization.
-export function profileSummary(p: Profile): string {
+// ponytail: counts stay plain English (tests assert exact strings); only the selector is
+// translated, via the same keys as the form. Full i18n pluralization is in QUALITY-DEBT.
+export function profileSummary(p: Profile, selectorLabel: (s: string) => string = s => s): string {
   if (p.kind === 'routing') {
     const enabled = p.policies.filter(x => x.enabled).length;
-    return `${enabled} polic${enabled === 1 ? 'y' : 'ies'} enabled`;
+    return `${enabled} polic${enabled === 1 ? 'y' : 'ies'} enabled · ${selectorLabel(p.selector)}`;
   }
   if (p.kind === 'optimizer') {
     const enabled = p.optimizers.steps.filter(s => s.enabled).length;
@@ -176,7 +176,7 @@ export function ProfilesPage() {
                       <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/dashboard/profiles/${p.id}`)}>
                         <td>{p.label}</td>
                         <td><span className={`badge badge-${p.builtin ? 'success' : 'custom'}`}>{p.builtin ? t('profiles.list.builtin') : t('profiles.list.custom')}</span></td>
-                        <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p)}</span></td>
+                        <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p, s => t(`profiles.form.selector.${s === 'weighted-random' ? 'weightedRandom' : s}`))}</span></td>
                         <td><span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.version}</span></td>
                         <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
                           <button

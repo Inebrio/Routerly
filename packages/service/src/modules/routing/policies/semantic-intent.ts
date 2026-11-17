@@ -5,6 +5,7 @@ import { listEffectiveModels } from '../../provider/list-effective.js';
 import { catalogFetcher } from '../../catalog/fetcher.js';
 import { evaluatePrivacy } from '../privacy.js';
 import type { PolicyFn } from './types.js';
+import { lastUserText } from '../request-content.js';
 
 /** Lookup input cost (per 1M tokens) for an embedding model from the live catalog. */
 async function getEmbeddingInputCost(provider: string, modelId: string): Promise<number> {
@@ -63,16 +64,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   }
 
   // ── Extract user message text ──────────────────────────────────────────────
-  const messages = request.messages ?? [];
-  // Use the last user message for classification; fall back to a concatenation.
-  const userText = [...messages]
-    .reverse()
-    .find(m => m.role === 'user' && typeof m.content === 'string')
-    ?.content as string | undefined
-    ?? messages
-      .filter(m => typeof m.content === 'string')
-      .map(m => m.content as string)
-      .join(' ');
+  const userText = lastUserText(request);
 
   if (!userText || userText.trim().length === 0) {
     // Nothing to classify — pass all candidates through.
