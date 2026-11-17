@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Oznámení",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Předvolby"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Nepodařilo se vytvořit token",
           "copyFailed": "Kopírování se nezdařilo, vyberte a zkopírujte token manuálně."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Logy"
+        "logs": "Využití"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -1407,6 +1456,22 @@
         "addTarget": "Přidat cílový model",
         "passthroughLabel": "Průchod (nezpracované předání)",
         "passthroughNotRemovable": "Položku průchodu nelze odstranit"
+      },
+      "exceptions": {
+        "title": "Výjimky",
+        "description": "Požadavek, jehož model odpovídá pravidlu, je odeslán na zvolený model místo předání beze změny. Vyhrává první shoda. Použijte * jako zástupný znak. Platí jen pro požadavky ověřené tokenem.",
+        "empty": "Žádné výjimky: každý požadavek je předán beze změny.",
+        "noRealModels": "Nejprve přidejte do tohoto routeru model: výjimky mohou mířit jen na modely routeru.",
+        "add": "Přidat výjimku",
+        "match": "Vzor názvu modelu",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Cílový model",
+        "remove": "Odebrat výjimku",
+        "errors": {
+          "matchRequired": "Každá výjimka potřebuje vzor.",
+          "duplicateMatch": "Duplicitní shoda \"{{match}}\".",
+          "targetMissing": "Cíl výjimky \"{{match}}\" není modelem tohoto routeru."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Přepsat globální limity a limity na úrovni routeru pro požadavky používající tento token.",
         "noTargetModels": "Nejprve přidejte cílové modely na kartě Směrování.",
         "noOverride": "bez přepsání",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Žádné limity",
         "noLimitsSet": "Žádné limity nejsou nastaveny — dědí se od rodiče. Přidejte limit níže pro jeho přepsání.",
         "metric": "Metrika",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Nastaveno",
         "embedding": "embedding",
-        "runsLocally": "Běží lokálně"
+        "runsLocally": "Běží lokálně",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Předch.",
@@ -1919,7 +1989,9 @@
         "title": "Schopnosti",
         "description": "Určete typ a schopnosti tohoto modelu.",
         "embeddingModel": "Embedding model",
-        "embeddingModelHint": "Tento model generuje vektorové embeddingy (nikoli chatové odpovědi)"
+        "embeddingModelHint": "Tento model generuje vektorové embeddingy (nikoli chatové odpovědi)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -1990,13 +2062,15 @@
         "input": "Vstup $/1M",
         "output": "Výstup $/1M",
         "cache": "Mezipaměť $/1M",
-        "context": "Velikost kontextu"
+        "context": "Velikost kontextu",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonovat",
         "edit": "Upravit",
-        "remove": "Odstranit"
+        "remove": "Odstranit",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Předchozí",
@@ -2052,6 +2126,15 @@
           "cooldown": "prodleva {{time}}",
           "lockout": "uzamčení {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Výstupní tokeny",
         "costPer1k": "Náklady / 1K",
         "cost": "Náklady (USD)",
-        "bestCostPerformance": "Nejlepší poměr cena-výkon"
+        "bestCostPerformance": "Nejlepší poměr cena-výkon",
+        "deleted": "deleted"
       },
       "showMoreModels": "Zobrazit {{count}} další model",
       "showMoreModels_other": "Zobrazit {{count}} dalších modelů",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "Osobní údaje redigovány",
         "sessionId": "ID relace",
         "endUser": "Koncový uživatel",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Směrováno přes"
       },
       "errorMessage": "Chybová zpráva",
       "eventCount": "{{count}} událost",
       "eventCount_other": "{{count}} událostí",
-      "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání."
+      "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání.",
+      "routedByException": "Výjimka Passthrough"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil nenalezen.",
         "loadFailed": "Nepodařilo se načíst profil",
         "saveFailed": "Nepodařilo se uložit profil"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Nejvyšší skóre (argmax)",
+        "weightedRandom": "Vážený náhodný výběr",
+        "argmaxHint": "Vždy vybere model s nejvyšším skóre.",
+        "weightedRandomHint": "Vybírá náhodně podle skóre: modely s vyšším skóre jsou vybírány častěji."
       }
     }
   },

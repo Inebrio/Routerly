@@ -201,6 +201,17 @@ describe('report usage', () => {
     expect(out.join('\n')).not.toContain('Types —');
   });
 
+  it('marks models removed from the config as deleted (ROUT-292)', async () => {
+    mockApi.mockResolvedValue({
+      summary: { totalCost: 0.01, totalCalls: 2, successCalls: 2, errorCalls: 0 },
+      byModel: { 'gone-model': { calls: 2, inputTokens: 100, outputTokens: 50, cost: 0.01, errors: 0 } },
+      deletedModelIds: ['gone-model'],
+      records: [],
+    });
+    const { out } = await run('usage');
+    expect(out.join('\n')).toContain('gone-model (deleted)');
+  });
+
   it('does not show breakdown when optional fields absent', async () => {
     // No completionCalls/routingCalls/guardrailCalls
     const minimal = {
@@ -296,6 +307,18 @@ describe('report calls', () => {
     await run('calls', '--limit', '5');
     // Should not throw; limit is applied
     expect(mockApi).toHaveBeenCalled();
+  });
+
+  it('marks a call diverted by a passthrough exception, leaves the others plain', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [{ ...usageFixture.records[0], modelId: 'openai/diverted', routedBy: 'exception' }, { ...usageFixture.records[0], modelId: 'openai/plain' }],
+    });
+    const { out } = await run('calls');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('openai/diverted (exception)');
+    expect(text).toContain('openai/plain');
+    expect(text).not.toContain('openai/plain (exception)');
   });
 
   it('colors success outcome green and error red', async () => {

@@ -234,6 +234,32 @@ DELETE /api/models/:id
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 
+### Run Model Conformance
+
+```
+POST /api/models/:id/conformance
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
+
+Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` and `GET /api/models/:id` return it as `conformance`; a model that was never checked has no such field.
+
+**Response `200`:**
+```json
+{
+  "verifiedAt": "2026-11-11T10:00:00.000Z",
+  "status": "limited",
+  "verified": { "functionCalling": true, "json": false, "streaming": true },
+  "cases": [
+    { "id": "json-mode", "status": "fail", "detail": "400 ...", "durationMs": 412 }
+  ]
+}
+```
+
+`status` is `conformant` when no case failed, otherwise `limited`. `verified.<capability>` is `true` when all its cases passed and `false` when any failed; capabilities the model does not declare are omitted and their cases are `skip`.
+
+**Errors**: `404` model not found · `400` embedding or decision models · `403` insufficient permissions
+
 ### Get Model API Key
 
 ```
@@ -296,7 +322,7 @@ dashboard to populate the provider dropdown when creating a connection.
 - `id` - provider identifier, used as `providerId` on a connection
 - `protocol` - wire protocol the connection speaks: `openai`, `anthropic`, `gemini`, or `custom`
 - `supportLevel` - how credentials are supplied: `native` (plain API key), `compatible` (OpenAI-compatible custom endpoint, plain API key), `oauth` (OAuth access/refresh token pair, encrypted at rest), `web` (browser session cookie, encrypted at rest)
-- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`) the provider natively supports, used as defaults for model instances
+- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
 
 **Errors**: `403` insufficient permissions
 
@@ -472,7 +498,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides the connection provider's `nativeCapabilities` (optional)
+- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
 
 **Response `200`:** the created instance.
 
@@ -520,19 +546,21 @@ unit. Its `kind` decides which fields it carries:
 Every profile also has `id`, `kind`, `label`, `version`, `builtin` and, when it
 was produced by [Clone Profile](#clone-profile), `baseId`.
 
-Routerly ships read-only built-ins for two kinds (`auto`, `cheap`, `fast`,
-`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`).
-Security ships none: guardrails and PII policies rewrite the request, so a
-router never inherits them from a preset it did not choose, and every security
-profile is user-created. A router either keeps its own inline
+Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
+`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
+`optimizer-none`, which runs no optimizer step; `security-none`). The only security
+preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
+any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
+so every other security profile is user-created. A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.
 
 See [Concepts: Routing: Routing Profiles](../concepts/routing.md#routing-profiles)
 for the selector and fallback strategy reference. Both fields are optional on
-write and default to `argmax` and `next-best`; the API is the only surface that
-sets them, since the dashboard and the CLI do not expose either.
+write and default to `argmax` and `next-best`. The `selector` is `argmax` or
+`weighted-random`; the dashboard and the CLI set it, the API is the only surface
+that sets `fallbackStrategy`.
 
 ### List Profiles
 
@@ -599,7 +627,7 @@ POST /api/profiles
   "kind": "routing",
   "label": "My Routing Profile",
   "policies": [{ "type": "cheapest", "enabled": true }],
-  "selector": "cheapest",
+  "selector": "argmax",
   "fallbackStrategy": "abort",
   "rankingAlgorithm": "default"
 }
@@ -614,6 +642,27 @@ POST /api/profiles
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)
+
+- `selector`: `routing` only, `argmax` (default) or `weighted-random`. The
+  values `cheapest`, `lowest-latency` and `round-robin` were removed and answer
+  `400`, naming the replacement; any other value answers `400` listing the valid
+  ones:
+
+```bash
+curl -s -X POST http://localhost:3000/api/profiles \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"kind":"routing","label":"t","selector":"cheapest"}'
+```
+
+```json
+{ "error": { "formErrors": [], "fieldErrors": { "selector": [
+  "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy"
+] } } }
+```
+
+`lowest-latency` names the `performance` policy and `round-robin` the
+`fairness` policy. Profiles stored with a removed value are migrated at startup
+(see [Selectors](../concepts/routing.md#selectors)).
 
 **Response `201`:** the created profile (`builtin: false`, `version: 1`).
 
@@ -656,7 +705,7 @@ kind, at least one required. `kind` itself cannot be changed.
 {
   "label": "Renamed Profile",
   "policies": [{ "type": "cheapest", "enabled": true }],
-  "selector": "cheapest",
+  "selector": "argmax",
   "fallbackStrategy": "abort",
   "rankingAlgorithm": "default"
 }
@@ -1249,6 +1298,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
+| `exceptions` | array | Only on `kind: "passthrough"`. `{ match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1260,6 +1310,47 @@ pass-through entry. See
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
+
+### Passthrough exceptions (router field) {#passthrough-exceptions-router-field}
+
+`PUT /api/routers/:id` accepts `exceptions`, an ordered array of
+`{ match, targetModelId }`. A request with the router's token whose body
+`model` matches `match` is sent to `targetModelId` instead of following the
+model list. `match` is exact and case-sensitive; `*` stands for any sequence of
+characters. The first matching rule wins. Exceptions are never evaluated on
+`/passthrough/<slug>/*`. Permission: `router:write`.
+
+| Value sent | Effect |
+|------------|--------|
+| field omitted | The stored rules are kept |
+| `[]` | All rules are cleared |
+| array | The rules are replaced by the array |
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `match` | string | Trimmed, 1 to 200 characters |
+| `targetModelId` | string | One of the router's real `models[].modelId`, never the pass-through entry |
+
+At most 50 rules, no unknown keys. `POST /api/routers` does not accept
+`exceptions`. `GET /api/routers` and `GET /api/routers/:id` return the field as
+stored; the key is absent when there are no rules. Switching `kind` away from
+`passthrough` drops the rules, renaming a model updates `targetModelId` in the
+rules that point to it, and a `models` edit that drops a targeted model is a
+`400`.
+
+```bash
+curl -X PUT http://localhost:3000/api/routers/<id> \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"my-passthrough","models":[{"modelId":"__passthrough__"},{"modelId":"openai/gpt-4o"}],
+       "exceptions":[{"match":"gpt-4*","targetModelId":"openai/gpt-4o"}]}'
+```
+
+**Errors** (`400`, body `{ "error": "..." }`; indexes are 0-based):
+
+- `Exceptions are only supported on passthrough routers`
+- `Exception #<i>: target "<id>" is not a model of this router`
+- `Exception #<i>: duplicate match "<m>"`
+- `Invalid exceptions` (with `details`) for a shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key.
 
 ### Call Configuration (router and profile field) {#call-configuration-router-and-profile-field}
 
@@ -1752,7 +1843,7 @@ Query parameters:
 | `savings` | string | `1` adds the [savings block](#savings-block) to the response. Off by default: the computation is only paid for by the callers that show it |
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
 
-`callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
+`callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
 All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
@@ -1819,6 +1910,8 @@ Each `byModel` entry includes:
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
+
+Deleting a model never deletes its usage records: its calls and costs stay in `byModel` under the original model id for as long as the records are kept (see `usageRetention`). `deletedModelIds` lists the model ids that have records in the window (before the `modelIds` filter) but no longer exist in the configuration (only records priced against a model count, so passthrough client model names and records written before price snapshots are not listed), so a client can mark them and keep them in its filters. A model recreated with the same id is counted in the same `byModel` entry as before, and drops out of `deletedModelIds`.
 
 Every record in the `records` array carries `tokenId`, the router token the call authenticated with, taken from the bearer token that was presented and never from the payload. Records written before 0.4.0 have no such field. Internal calls that no client token stands behind, such as an experiment rotation firing on its own, are recorded without one.
 

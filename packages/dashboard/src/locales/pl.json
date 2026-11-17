@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Powiadomienia",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Preferencje"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Nie udało się utworzyć tokena",
           "copyFailed": "Kopiowanie nie powiodło się, zaznacz i skopiuj token ręcznie."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Bezpieczeństwo",
         "token": "Token",
         "users": "Użytkownicy",
-        "logs": "Dzienniki"
+        "logs": "Użycie"
       },
       "backToRouters": "Powrót do routerów",
       "backToRoutersTitle": "Powrót do routerów",
@@ -1407,6 +1456,22 @@
         "addTarget": "Dodaj model docelowy",
         "passthroughLabel": "Przepuszczenie (surowe przekazanie)",
         "passthroughNotRemovable": "Nie można usunąć wpisu przepuszczenia"
+      },
+      "exceptions": {
+        "title": "Wyjątki",
+        "description": "Żądanie, którego model pasuje do reguły, trafia do wybranego modelu zamiast zostać przekazane bez zmian. Wygrywa pierwsze dopasowanie. Użyj * jako symbolu wieloznacznego. Dotyczy tylko żądań uwierzytelnionych tokenem.",
+        "empty": "Brak wyjątków: każde żądanie jest przekazywane bez zmian.",
+        "noRealModels": "Najpierw dodaj model do tego routera: wyjątki mogą wskazywać tylko modele routera.",
+        "add": "Dodaj wyjątek",
+        "match": "Wzorzec nazwy modelu",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Model docelowy",
+        "remove": "Usuń wyjątek",
+        "errors": {
+          "matchRequired": "Każdy wyjątek wymaga wzorca.",
+          "duplicateMatch": "Zduplikowane dopasowanie \"{{match}}\".",
+          "targetMissing": "Cel wyjątku \"{{match}}\" nie jest modelem tego routera."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Przesłoń globalne i limity na poziomie routera dla żądań używających tego tokena.",
         "noTargetModels": "Najpierw dodaj modele docelowe w karcie Routing.",
         "noOverride": "brak przesłonięcia",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Brak limitów",
         "noLimitsSet": "Nie ustawiono limitów - dziedziczenia od rodzica. Dodaj limit poniżej, aby przesłonić.",
         "metric": "Metryka",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Skonfigurowany",
         "embedding": "osadzanie",
-        "runsLocally": "Uruchamia się lokalnie"
+        "runsLocally": "Uruchamia się lokalnie",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Poprz",
@@ -1919,7 +1989,9 @@
         "title": "Możliwości",
         "description": "Określ typ i możliwości tego modelu.",
         "embeddingModel": "Model osadzania",
-        "embeddingModelHint": "Ten model generuje wektory osadzające (a nie uzupełnienia czatu)"
+        "embeddingModelHint": "Ten model generuje wektory osadzające (a nie uzupełnienia czatu)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Ceny i kontekst",
@@ -1990,13 +2062,15 @@
         "input": "Wejście $/1M",
         "output": "Wyjście $/1M",
         "cache": "Pamięć $/1M",
-        "context": "Rozmiar kontekstu"
+        "context": "Rozmiar kontekstu",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonuj",
         "edit": "Edytuj",
-        "remove": "Usuń"
+        "remove": "Usuń",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Poprzednia",
@@ -2052,6 +2126,15 @@
           "cooldown": "okres ochłodzenia {{time}}",
           "lockout": "blokada {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Tokeny wyjściowe",
         "costPer1k": "Koszt / 1K",
         "cost": "Koszt (USD)",
-        "bestCostPerformance": "Najlepszy stosunek kosztu do wydajności"
+        "bestCostPerformance": "Najlepszy stosunek kosztu do wydajności",
+        "deleted": "deleted"
       },
       "showMoreModels": "Pokaż {{count}} więcej modelu",
       "showMoreModels_other": "Pokaż {{count}} więcej modeli",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII wycierany",
         "sessionId": "ID sesji",
         "endUser": "Użytkownik końcowy",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Skierowane przez"
       },
       "errorMessage": "Komunikat o błędzie",
       "eventCount": "{{count}} zdarzenie",
       "eventCount_other": "{{count}} zdarzeń",
-      "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń."
+      "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń.",
+      "routedByException": "Wyjątek Passthrough"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil nie znaleziony.",
         "loadFailed": "Nie udało się załadować profil",
         "saveFailed": "Nie udało się zapisać profil"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Najwyższy wynik (argmax)",
+        "weightedRandom": "Ważony losowy",
+        "argmaxHint": "Zawsze wybiera model o najwyższym wyniku.",
+        "weightedRandomHint": "Wybiera losowo, ważąc wynikiem: modele z wyższym wynikiem są wybierane częściej."
       }
     }
   },

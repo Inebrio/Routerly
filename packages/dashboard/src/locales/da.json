@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Notifikationer",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Præferencer"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Kunne ikke oprette tokenet",
           "copyFailed": "Kopiering mislykkedes, marker og kopiér tokenet manuelt."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Sikkerhed",
         "token": "Token",
         "users": "Brugere",
-        "logs": "Logs"
+        "logs": "Forbrug"
       },
       "backToRouters": "Tilbage til routere",
       "backToRoutersTitle": "Tilbage til routere",
@@ -1407,6 +1456,22 @@
         "addTarget": "Tilføj målmodel",
         "passthroughLabel": "Gennemstrømning (rå videresendelse)",
         "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes"
+      },
+      "exceptions": {
+        "title": "Undtagelser",
+        "description": "En anmodning, hvis model matcher en regel, sendes til den valgte model i stedet for at blive videresendt uændret. Første match gælder. Brug * som jokertegn. Gælder kun token-godkendte anmodninger.",
+        "empty": "Ingen undtagelser: hver anmodning videresendes uændret.",
+        "noRealModels": "Tilføj først en model til denne router: undtagelser kan kun pege på routerens egne modeller.",
+        "add": "Tilføj undtagelse",
+        "match": "Mønster for modelnavn",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Målmodel",
+        "remove": "Fjern undtagelse",
+        "errors": {
+          "matchRequired": "Hver undtagelse kræver et mønster.",
+          "duplicateMatch": "Dubleret match \"{{match}}\".",
+          "targetMissing": "Målet for undtagelsen \"{{match}}\" er ikke en model i denne router."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Overstyr globale og router-niveau-grænser for forespørgsler, der bruger dette token.",
         "noTargetModels": "Tilføj målmodeller på fanen Routing først.",
         "noOverride": "ingen overstyring",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Ingen grænser",
         "noLimitsSet": "Ingen grænser angivet — nedarver fra parent. Tilføj en grænse nedenfor for at overstyre.",
         "metric": "Måleenhed",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Konfigureret",
         "embedding": "embedding",
-        "runsLocally": "Kører lokalt"
+        "runsLocally": "Kører lokalt",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Forrige",
@@ -1919,7 +1989,9 @@
         "title": "Kapabiliteter",
         "description": "Angiv typen og kapabiliteterne for denne model.",
         "embeddingModel": "Embedding-model",
-        "embeddingModelHint": "Denne model genererer vektor-embeddings (ikke chat-completions)"
+        "embeddingModelHint": "Denne model genererer vektor-embeddings (ikke chat-completions)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Prissætning og kontekst",
@@ -1990,13 +2062,15 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
-        "context": "Kontekststørrelse"
+        "context": "Kontekststørrelse",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klon",
         "edit": "Rediger",
-        "remove": "Fjern"
+        "remove": "Fjern",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Forrige",
@@ -2052,6 +2126,15 @@
           "cooldown": "afkøling {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Output-tokens",
         "costPer1k": "Omkostning/1K",
         "cost": "Omkostning (USD)",
-        "bestCostPerformance": "Bedste omkostning-ydelse"
+        "bestCostPerformance": "Bedste omkostning-ydelse",
+        "deleted": "deleted"
       },
       "showMoreModels": "Vis {{count}} flere model",
       "showMoreModels_other": "Vis {{count}} flere modeller",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII skjult",
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Dirigeret af"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",
       "eventCount_other": "{{count}} hændelser",
-      "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald."
+      "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
+      "routedByException": "Passthrough-undtagelse"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil ikke fundet.",
         "loadFailed": "Kunne ikke indlæse profil",
         "saveFailed": "Kunne ikke gemme profil"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Højeste score (argmax)",
+        "weightedRandom": "Vægtet tilfældig",
+        "argmaxHint": "Vælger altid modellen med den højeste score.",
+        "weightedRandomHint": "Vælger tilfældigt vægtet efter score: modeller med højere score vælges oftere."
       }
     }
   },

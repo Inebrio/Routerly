@@ -447,6 +447,7 @@
       "profile": "الملف الشخصي",
       "notifications": "الإشعارات",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "التفضيلات"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "تعذّر إنشاء الرمز",
           "copyFailed": "فشل النسخ، حدد الرمز وانسخه يدويًا."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "الأمان",
         "token": "الرمز",
         "users": "المستخدمون",
-        "logs": "السجلات"
+        "logs": "الاستخدام"
       },
       "backToRouters": "العودة إلى الموجّهات",
       "backToRoutersTitle": "العودة إلى الموجّهات",
@@ -1407,6 +1456,22 @@
         "addTarget": "إضافة نموذج مستهدف",
         "passthroughLabel": "تمرير مباشر (توجيه خام)",
         "passthroughNotRemovable": "لا يمكن إزالة إدخال التمرير المباشر"
+      },
+      "exceptions": {
+        "title": "الاستثناءات",
+        "description": "الطلب الذي يطابق نموذجه قاعدةً يُرسل إلى النموذج المحدد بدلاً من إعادة توجيهه دون تغيير. تفوز أول مطابقة. استخدم * كحرف بديل. يسري على الطلبات الموثّقة بالرمز المميز فقط.",
+        "empty": "لا استثناءات: يُعاد توجيه كل طلب دون تغيير.",
+        "noRealModels": "أضف نموذجاً إلى هذا الموجّه أولاً: يمكن أن تستهدف الاستثناءات نماذج الموجّه فقط.",
+        "add": "إضافة استثناء",
+        "match": "نمط اسم النموذج",
+        "matchPlaceholder": "gpt-4*",
+        "target": "النموذج الهدف",
+        "remove": "إزالة الاستثناء",
+        "errors": {
+          "matchRequired": "يحتاج كل استثناء إلى نمط.",
+          "duplicateMatch": "مطابقة مكررة \"{{match}}\".",
+          "targetMissing": "هدف الاستثناء \"{{match}}\" ليس نموذجاً في هذا الموجّه."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "تجاوز الحدود العامة وحدود مستوى الموجّه للطلبات التي تستخدم هذا الرمز.",
         "noTargetModels": "أضف نماذج مستهدفة في تبويب التوجيه أولًا.",
         "noOverride": "بدون تجاوز",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "بلا حدود",
         "noLimitsSet": "لا توجد حدود معيّنة — يرث من الأصل. أضف حدًا أدناه لتجاوزه.",
         "metric": "المقياس",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "مُعدّ",
         "embedding": "تضمين",
-        "runsLocally": "يعمل محليًا"
+        "runsLocally": "يعمل محليًا",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "السابق",
@@ -1919,7 +1989,9 @@
         "title": "القدرات",
         "description": "حدّد نوع هذا النموذج وقدراته.",
         "embeddingModel": "نموذج تضمين",
-        "embeddingModelHint": "ينتج هذا النموذج تضمينات متجهية (وليس إكمالات محادثة)"
+        "embeddingModelHint": "ينتج هذا النموذج تضمينات متجهية (وليس إكمالات محادثة)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "التسعير والسياق",
@@ -1990,13 +2062,15 @@
         "input": "الإدخال $/مليون",
         "output": "الإخراج $/مليون",
         "cache": "الذاكرة المؤقتة $/مليون",
-        "context": "حجم السياق"
+        "context": "حجم السياق",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "اختبار",
         "clone": "استنساخ",
         "edit": "تعديل",
-        "remove": "إزالة"
+        "remove": "إزالة",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "→ السابق",
@@ -2052,6 +2126,15 @@
           "cooldown": "تهدئة {{time}}",
           "lockout": "إغلاق {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "رموز الإخراج",
         "costPer1k": "التكلفة / 1000",
         "cost": "التكلفة (دولار)",
-        "bestCostPerformance": "أفضل نسبة تكلفة إلى أداء"
+        "bestCostPerformance": "أفضل نسبة تكلفة إلى أداء",
+        "deleted": "deleted"
       },
       "showMoreModels": "عرض {{count}} نموذج إضافي",
       "showMoreModels_other": "عرض {{count}} نماذج إضافية",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "تم إخفاء PII",
         "sessionId": "معرّف الجلسة",
         "endUser": "المستخدم النهائي",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "تم التوجيه بواسطة"
       },
       "errorMessage": "رسالة الخطأ",
       "eventCount": "{{count}} حدث",
       "eventCount_other": "{{count}} أحداث",
-      "noTrace": "لا يوجد تتبّع متاح. تُلتقط بيانات التتبّع للطلبات الجديدة فقط."
+      "noTrace": "لا يوجد تتبّع متاح. تُلتقط بيانات التتبّع للطلبات الجديدة فقط.",
+      "routedByException": "استثناء Passthrough"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "الملف التعريفي غير موجود.",
         "loadFailed": "تعذّر تحميل الملف التعريفي",
         "saveFailed": "تعذّر حفظ الملف التعريفي"
+      },
+      "selector": {
+        "label": "المحدِّد",
+        "argmax": "أعلى درجة (argmax)",
+        "weightedRandom": "عشوائي موزون",
+        "argmaxHint": "يختار دائمًا النموذج صاحب أعلى درجة.",
+        "weightedRandomHint": "يختار عشوائيًا بحسب الدرجة: النماذج الأعلى درجة تُختار أكثر."
       }
     }
   },

@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Notifications",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Préférences"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Impossible de créer le jeton",
           "copyFailed": "La copie a échoué, sélectionnez et copiez le jeton manuellement."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Journaux"
+        "logs": "Utilisation"
       },
       "backToRouters": "Retour aux routeurs",
       "backToRoutersTitle": "Retour aux routeurs",
@@ -1407,6 +1456,22 @@
         "addTarget": "Ajouter un modèle cible",
         "passthroughLabel": "Transfert direct (retransmission brute)",
         "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée"
+      },
+      "exceptions": {
+        "title": "Exceptions",
+        "description": "Une requête dont le modèle correspond à une règle est envoyée au modèle choisi au lieu d'être transmise telle quelle. La première correspondance l'emporte. Utilisez * comme joker. S'applique uniquement aux requêtes authentifiées par jeton.",
+        "empty": "Aucune exception : chaque requête est transmise telle quelle.",
+        "noRealModels": "Ajoutez d'abord un modèle à ce routeur : les exceptions ne peuvent cibler que les modèles du routeur.",
+        "add": "Ajouter une exception",
+        "match": "Motif du nom de modèle",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Modèle cible",
+        "remove": "Supprimer l'exception",
+        "errors": {
+          "matchRequired": "Chaque exception nécessite un motif.",
+          "duplicateMatch": "Correspondance en double \"{{match}}\".",
+          "targetMissing": "La cible de l'exception \"{{match}}\" n'est pas un modèle de ce routeur."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Remplacez les limites globales et au niveau du routeur pour les requêtes utilisant ce jeton.",
         "noTargetModels": "Ajoutez d'abord des modèles cibles dans l'onglet Routage.",
         "noOverride": "pas de substitution",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Aucune limite",
         "noLimitsSet": "Aucune limite définie - héritage du parent. Ajoutez une limite ci-dessous pour remplacer.",
         "metric": "Métrique",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Configuré",
         "embedding": "incorporation",
-        "runsLocally": "S'exécute localement"
+        "runsLocally": "S'exécute localement",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Précédent",
@@ -1919,7 +1989,9 @@
         "title": "Capacités",
         "description": "Spécifiez le type et les capacités de ce modèle.",
         "embeddingModel": "Modèle d'incorporation",
-        "embeddingModelHint": "Ce modèle génère des incorporations vectorielles (pas des complétions de chat)"
+        "embeddingModelHint": "Ce modèle génère des incorporations vectorielles (pas des complétions de chat)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Tarification & contexte",
@@ -1990,13 +2062,15 @@
         "input": "Entrée $/1M",
         "output": "Sortie $/1M",
         "cache": "Cache $/1M",
-        "context": "Taille du contexte"
+        "context": "Taille du contexte",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Cloner",
         "edit": "Modifier",
-        "remove": "Supprimer"
+        "remove": "Supprimer",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Précédent",
@@ -2052,6 +2126,15 @@
           "cooldown": "refroidissement {{time}}",
           "lockout": "blocage {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Jetons de sortie",
         "costPer1k": "Coût / 1K",
         "cost": "Coût (USD)",
-        "bestCostPerformance": "Meilleur coût-performance"
+        "bestCostPerformance": "Meilleur coût-performance",
+        "deleted": "deleted"
       },
       "showMoreModels": "Afficher {{count}} modèle supplémentaire",
       "showMoreModels_other": "Afficher {{count}} modèles supplémentaires",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII redoutée",
         "sessionId": "ID de session",
         "endUser": "Utilisateur final",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Routé par"
       },
       "errorMessage": "Message d'erreur",
       "eventCount": "{{count}} événement",
       "eventCount_other": "{{count}} événements",
-      "noTrace": "Aucune trace disponible. Les données de trace sont capturées pour les nouveaux appels uniquement."
+      "noTrace": "Aucune trace disponible. Les données de trace sont capturées pour les nouveaux appels uniquement.",
+      "routedByException": "Exception Passthrough"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil non trouvé.",
         "loadFailed": "Impossible de charger le profil",
         "saveFailed": "Impossible d'enregistrer le profil"
+      },
+      "selector": {
+        "label": "Sélecteur",
+        "argmax": "Meilleur score (argmax)",
+        "weightedRandom": "Aléatoire pondéré",
+        "argmaxHint": "Choisit toujours le modèle avec le meilleur score.",
+        "weightedRandomHint": "Choisit au hasard, pondéré par le score : les modèles les mieux notés sont choisis plus souvent."
       }
     }
   },

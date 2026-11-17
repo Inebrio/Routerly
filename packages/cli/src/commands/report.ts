@@ -39,6 +39,7 @@ interface UsageResponse {
     guardrailCost?: number;
   };
   byModel: Record<string, UsageByModel>;
+  deletedModelIds?: string[];
   /** Calls per request type in the window, counted before `--type` narrowed it (T210). */
   byRequestType?: Record<string, number>;
   records: Array<{
@@ -54,6 +55,8 @@ interface UsageResponse {
     outcome: string;
     callType?: string;
     requestType?: string;
+    /** Set when a passthrough exception rule picked the model. */
+    routedBy?: 'exception';
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -259,7 +262,7 @@ Examples:
 
         for (const [model, stats] of Object.entries(data.byModel)) {
           table.push([
-            model,
+            data.deletedModelIds?.includes(model) ? `${model} (deleted)` : model,
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
             stats.inputTokens.toLocaleString(),
@@ -343,7 +346,7 @@ Examples:
             r.routerId.slice(0, 8),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
-            r.modelId,
+            r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId,
             // Records written before requestType existed were all chat calls.
             requestTypeLabel((r.requestType ?? 'chat') as RequestType),
             // Same for callType: back then everything tracked was a completion.

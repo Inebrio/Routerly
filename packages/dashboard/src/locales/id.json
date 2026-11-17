@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Notifikasi",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Preferensi"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Gagal membuat token",
           "copyFailed": "Salin gagal, pilih dan salin token secara manual."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "logs": "Log"
+        "logs": "Penggunaan"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -1407,6 +1456,22 @@
         "addTarget": "Tambah Model Target",
         "passthroughLabel": "Pass-through (penerusan mentah)",
         "passthroughNotRemovable": "Entri pass-through tidak dapat dihapus"
+      },
+      "exceptions": {
+        "title": "Pengecualian",
+        "description": "Permintaan yang modelnya cocok dengan sebuah aturan dikirim ke model yang dipilih, bukan diteruskan apa adanya. Kecocokan pertama berlaku. Gunakan * sebagai wildcard. Hanya berlaku untuk permintaan yang diautentikasi token.",
+        "empty": "Tidak ada pengecualian: setiap permintaan diteruskan apa adanya.",
+        "noRealModels": "Tambahkan model ke router ini terlebih dahulu: pengecualian hanya dapat menargetkan model milik router.",
+        "add": "Tambah pengecualian",
+        "match": "Pola nama model",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Model tujuan",
+        "remove": "Hapus pengecualian",
+        "errors": {
+          "matchRequired": "Setiap pengecualian memerlukan pola.",
+          "duplicateMatch": "Kecocokan duplikat \"{{match}}\".",
+          "targetMissing": "Tujuan pengecualian \"{{match}}\" bukan model router ini."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Penggantian batas global dan tingkat router untuk permintaan menggunakan token ini.",
         "noTargetModels": "Tambahkan model target di tab Routing terlebih dahulu.",
         "noOverride": "tidak ada penggantian",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Tidak ada batas",
         "noLimitsSet": "Tidak ada batas yang ditetapkan — mewarisi dari induk. Tambahkan batas di bawah untuk mengganti.",
         "metric": "Metrik",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Dikonfigurasi",
         "embedding": "embedding",
-        "runsLocally": "Berjalan secara lokal"
+        "runsLocally": "Berjalan secara lokal",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Sebelumnya",
@@ -1919,7 +1989,9 @@
         "title": "Kemampuan",
         "description": "Tentukan jenis dan kemampuan model ini.",
         "embeddingModel": "Model embedding",
-        "embeddingModelHint": "Model ini menghasilkan embedding vektor (bukan penyelesaian chat)"
+        "embeddingModelHint": "Model ini menghasilkan embedding vektor (bukan penyelesaian chat)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -1990,13 +2062,15 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
-        "context": "Ukuran Konteks"
+        "context": "Ukuran Konteks",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klon",
         "edit": "Edit",
-        "remove": "Hapus"
+        "remove": "Hapus",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Sebelumnya",
@@ -2052,6 +2126,15 @@
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Token output",
         "costPer1k": "Biaya / 1K",
         "cost": "Biaya (USD)",
-        "bestCostPerformance": "Performa biaya terbaik"
+        "bestCostPerformance": "Performa biaya terbaik",
+        "deleted": "deleted"
       },
       "showMoreModels": "Tampilkan {{count}} model lagi",
       "showMoreModels_other": "Tampilkan {{count}} model lagi",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII Diredaksi",
         "sessionId": "ID sesi",
         "endUser": "Pengguna akhir",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Dirutekan oleh"
       },
       "errorMessage": "Pesan Kesalahan",
       "eventCount": "{{count}} acara",
       "eventCount_other": "{{count}} acara",
-      "noTrace": "Tidak ada jejak yang tersedia. Data jejak ditangkap untuk panggilan baru saja."
+      "noTrace": "Tidak ada jejak yang tersedia. Data jejak ditangkap untuk panggilan baru saja.",
+      "routedByException": "Pengecualian Passthrough"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil tidak ditemukan.",
         "loadFailed": "Gagal memuat profil",
         "saveFailed": "Gagal menyimpan profil"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Skor tertinggi (argmax)",
+        "weightedRandom": "Acak berbobot",
+        "argmaxHint": "Selalu memilih model dengan skor tertinggi.",
+        "weightedRandomHint": "Memilih secara acak berbobot skor: model dengan skor lebih tinggi lebih sering dipilih."
       }
     }
   },

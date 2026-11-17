@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Bildirimler",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Tercihler"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Jeton oluşturmak başarısız oldu",
           "copyFailed": "Kopyalamak başarısız oldu, jetonu manuel olarak seçin ve kopyalayın."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Güvenlik",
         "token": "Jeton",
         "users": "Kullanıcılar",
-        "logs": "Günlükler"
+        "logs": "Kullanım"
       },
       "backToRouters": "Yönlendiricilere Geri Dön",
       "backToRoutersTitle": "Yönlendiricilere geri dön",
@@ -1407,6 +1456,22 @@
         "addTarget": "Hedef Model Ekle",
         "passthroughLabel": "Doğrudan geçiş (ham iletim)",
         "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz"
+      },
+      "exceptions": {
+        "title": "İstisnalar",
+        "description": "Modeli bir kuralla eşleşen istek, değiştirilmeden iletilmek yerine seçilen modele gönderilir. İlk eşleşme geçerlidir. Joker karakter olarak * kullanın. Yalnızca token ile doğrulanan isteklere uygulanır.",
+        "empty": "İstisna yok: her istek değiştirilmeden iletilir.",
+        "noRealModels": "Önce bu yönlendiriciye bir model ekleyin: istisnalar yalnızca yönlendiricinin kendi modellerini hedefleyebilir.",
+        "add": "İstisna ekle",
+        "match": "Model adı deseni",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Hedef model",
+        "remove": "İstisnayı kaldır",
+        "errors": {
+          "matchRequired": "Her istisna için bir desen gerekir.",
+          "duplicateMatch": "Yinelenen eşleşme \"{{match}}\".",
+          "targetMissing": "\"{{match}}\" istisnasının hedefi bu yönlendiricinin bir modeli değil."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Bu jetonu kullanan istekleri global ve yönlendirici seviyesi limitlerini geçersiz kılın.",
         "noTargetModels": "Önce Yönlendirme sekmesine hedef modelleri ekleyin.",
         "noOverride": "geçersiz kılma yok",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Sınırları Yok",
         "noLimitsSet": "Limitler ayarlanmadı - ebeveynden devralınıyor. Geçersiz kılmak için aşağıya bir limit ekleyin.",
         "metric": "Metrik",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Yapılandırılmış",
         "embedding": "gömme",
-        "runsLocally": "Yerel olarak çalışır"
+        "runsLocally": "Yerel olarak çalışır",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Önceki",
@@ -1919,7 +1989,9 @@
         "title": "Yetenekler",
         "description": "Bu modelin türünü ve yeteneklerini belirtin.",
         "embeddingModel": "Gömme modeli",
-        "embeddingModelHint": "Bu model vektör gömmeleri oluşturur (sohbet tamamlamaları değil)"
+        "embeddingModelHint": "Bu model vektör gömmeleri oluşturur (sohbet tamamlamaları değil)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Fiyatlandırma ve Bağlam",
@@ -1990,13 +2062,15 @@
         "input": "Giriş $/1M",
         "output": "Çıkış $/1M",
         "cache": "Önbellek $/1M",
-        "context": "Bağlam Boyutu"
+        "context": "Bağlam Boyutu",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonla",
         "edit": "Düzenle",
-        "remove": "Kaldır"
+        "remove": "Kaldır",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Önceki",
@@ -2052,6 +2126,15 @@
           "cooldown": "dinlenme {{time}}",
           "lockout": "kilit {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Çıkış jetonları",
         "costPer1k": "Maliyet / 1K",
         "cost": "Maliyet (USD)",
-        "bestCostPerformance": "En iyi maliyet-performans"
+        "bestCostPerformance": "En iyi maliyet-performans",
+        "deleted": "deleted"
       },
       "showMoreModels": "{{count}} daha fazla model göster",
       "showMoreModels_other": "{{count}} daha fazla modeller göster",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "KKB Reddedildi",
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Yönlendiren"
       },
       "errorMessage": "Hata Mesajı",
       "eventCount": "{{count}} olay",
       "eventCount_other": "{{count}} olaylar",
-      "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır."
+      "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır.",
+      "routedByException": "Passthrough istisnası"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil bulunamadı.",
         "loadFailed": "Profili yüklemek başarısız oldu",
         "saveFailed": "Profili kaydetmek başarısız oldu"
+      },
+      "selector": {
+        "label": "Seçici",
+        "argmax": "En yüksek puan (argmax)",
+        "weightedRandom": "Ağırlıklı rastgele",
+        "argmaxHint": "Her zaman en yüksek puanlı modeli seçer.",
+        "weightedRandomHint": "Puana göre ağırlıklı rastgele seçer: yüksek puanlı modeller daha sık seçilir."
       }
     }
   },

@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Varsler",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Preferanser"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Kunne ikke opprette tokenet",
           "copyFailed": "Kopiering mislyktes, velg og kopier tokenet manuelt."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Sikkerhet",
         "token": "Token",
         "users": "Brukere",
-        "logs": "Logger"
+        "logs": "Bruk"
       },
       "backToRouters": "Tilbake til rutere",
       "backToRoutersTitle": "Tilbake til rutere",
@@ -1407,6 +1456,22 @@
         "addTarget": "Legg til målmodell",
         "passthroughLabel": "Gjennomstrømning (rå videresending)",
         "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes"
+      },
+      "exceptions": {
+        "title": "Unntak",
+        "description": "En forespørsel der modellen matcher en regel, sendes til den valgte modellen i stedet for å bli videresendt uendret. Første treff gjelder. Bruk * som jokertegn. Gjelder bare token-autentiserte forespørsler.",
+        "empty": "Ingen unntak: hver forespørsel videresendes uendret.",
+        "noRealModels": "Legg først til en modell i denne ruteren: unntak kan bare peke på ruterens egne modeller.",
+        "add": "Legg til unntak",
+        "match": "Mønster for modellnavn",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Målmodell",
+        "remove": "Fjern unntak",
+        "errors": {
+          "matchRequired": "Hvert unntak trenger et mønster.",
+          "duplicateMatch": "Duplisert treff \"{{match}}\".",
+          "targetMissing": "Målet for unntaket \"{{match}}\" er ikke en modell i denne ruteren."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Overstyr globale og ruter-nivå grenser for forespørsler som bruker dette tokenet.",
         "noTargetModels": "Legg til målmodeller i Ruting-fanen først.",
         "noOverride": "ingen overstyr",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Ingen grenser",
         "noLimitsSet": "Ingen grenser angitt - arver fra overordnet. Legg til en grense nedenfor for overstyring.",
         "metric": "Metrikk",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Konfigurert",
         "embedding": "innbygging",
-        "runsLocally": "Kjører lokalt"
+        "runsLocally": "Kjører lokalt",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Forrige",
@@ -1919,7 +1989,9 @@
         "title": "Evner",
         "description": "Angi type og evner for denne modellen.",
         "embeddingModel": "Innbyggingsmodell",
-        "embeddingModelHint": "Denne modellen genererer vektorinnbygginger (ikke chat-fullfølgelser)"
+        "embeddingModelHint": "Denne modellen genererer vektorinnbygginger (ikke chat-fullfølgelser)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Prising og kontekst",
@@ -1990,13 +2062,15 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Hurtiglagring $/1M",
-        "context": "Kontekststørrelse"
+        "context": "Kontekststørrelse",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
         "clone": "Klon",
         "edit": "Rediger",
-        "remove": "Fjern"
+        "remove": "Fjern",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Forrige",
@@ -2052,6 +2126,15 @@
           "cooldown": "avkjøling {{time}}",
           "lockout": "låsing {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Utskrevne tokens",
         "costPer1k": "Kostnad / 1K",
         "cost": "Kostnad (USD)",
-        "bestCostPerformance": "Beste kostnads-ytelse"
+        "bestCostPerformance": "Beste kostnads-ytelse",
+        "deleted": "deleted"
       },
       "showMoreModels": "Vis {{count}} mer modell",
       "showMoreModels_other": "Vis {{count}} flere modeller",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII redigért",
         "sessionId": "Økt-ID",
         "endUser": "Sluttbruker",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Rutet av"
       },
       "errorMessage": "Feilmelding",
       "eventCount": "{{count}} hendelse",
       "eventCount_other": "{{count}} hendelser",
-      "noTrace": "Ingen spor tilgjengelig. Spordata hentes for nye anrop bare."
+      "noTrace": "Ingen spor tilgjengelig. Spordata hentes for nye anrop bare.",
+      "routedByException": "Passthrough-unntak"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil ikke funnet.",
         "loadFailed": "Kunne ikke laste profil",
         "saveFailed": "Kunne ikke lagre profil"
+      },
+      "selector": {
+        "label": "Velger",
+        "argmax": "Høyeste score (argmax)",
+        "weightedRandom": "Vektet tilfeldig",
+        "argmaxHint": "Velger alltid modellen med høyest score.",
+        "weightedRandomHint": "Velger tilfeldig vektet etter score: modeller med høyere score velges oftere."
       }
     }
   },

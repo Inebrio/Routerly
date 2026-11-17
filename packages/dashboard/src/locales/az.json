@@ -447,6 +447,7 @@
       "profile": "Profil",
       "notifications": "Bildirişlər",
       "mcp": "MCP",
+      "apiTokens": "API tokens",
       "preferences": "Seçimlər"
     },
     "notifications": {
@@ -630,6 +631,54 @@
         "errors": {
           "createFailed": "Tokeni yaratmaq alınmadı",
           "copyFailed": "Kopyalama alınmadı, tokeni əl ilə seçib kopyalayın."
+        }
+      }
+    },
+    "apiTokens": {
+      "errors": {
+        "loadFailed": "Failed to load API tokens",
+        "revokeFailed": "Failed to revoke the token"
+      },
+      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
+      "heading": "API Tokens",
+      "newTokenButton": "New Token",
+      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
+      "empty": "No API tokens yet. Create one to let an automation call the management API.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "never": "Never",
+      "revokeTitle": "Revoke token",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "newToken": {
+        "back": "Back to API tokens",
+        "title": "New API Token",
+        "subtitle": "Create a scoped, expiring token for an automation.",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "expiryHint": "Mandatory. At most {{days}} days from today.",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "Pick at least one. The token can never do more than you can.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "errors": {
+          "createFailed": "Failed to create the token",
+          "copyFailed": "Could not copy to the clipboard"
+        },
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered.",
+          "copyButton": "Copy",
+          "copiedButton": "Copied"
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
         }
       }
     },
@@ -1218,7 +1267,7 @@
         "security": "Təhlükəsizlik",
         "token": "Token",
         "users": "İstifadəçilər",
-        "logs": "Jurnallar"
+        "logs": "İstifadə"
       },
       "backToRouters": "Routerlərə qayıt",
       "backToRoutersTitle": "Routerlərə qayıt",
@@ -1407,6 +1456,22 @@
         "addTarget": "Hədəf Model Əlavə Et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
         "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
+      },
+      "exceptions": {
+        "title": "İstisnalar",
+        "description": "Modeli qaydaya uyğun gələn sorğu dəyişdirilmədən yönləndirilmək əvəzinə seçilmiş modelə göndərilir. İlk uyğunluq qüvvədədir. Joker simvol kimi * istifadə edin. Yalnız token ilə doğrulanmış sorğulara şamil olunur.",
+        "empty": "İstisna yoxdur: hər sorğu dəyişdirilmədən yönləndirilir.",
+        "noRealModels": "Əvvəlcə bu marşrutlaşdırıcıya model əlavə edin: istisnalar yalnız marşrutlaşdırıcının öz modellərini hədəfləyə bilər.",
+        "add": "İstisna əlavə et",
+        "match": "Model adı nümunəsi",
+        "matchPlaceholder": "gpt-4*",
+        "target": "Hədəf model",
+        "remove": "İstisnanı sil",
+        "errors": {
+          "matchRequired": "Hər istisna üçün nümunə lazımdır.",
+          "duplicateMatch": "Təkrarlanan uyğunluq \"{{match}}\".",
+          "targetMissing": "\"{{match}}\" istisnasının hədəfi bu marşrutlaşdırıcının modeli deyil."
+        }
       }
     },
     "optimizer": {
@@ -1521,6 +1586,10 @@
         "perModelLimitsHint": "Bu tokendən istifadə edən sorğular üçün qlobal və router səviyyəli limitləri ötürün.",
         "noTargetModels": "Əvvəlcə Yönləndirmə tabında hədəf modellər əlavə edin.",
         "noOverride": "ötürmə yoxdur",
+        "limitsMode": "Limits mode",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits (extend)",
+        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Limit yoxdur",
         "noLimitsSet": "Limit təyin edilməyib — valideyndən miras alır. Ötürmək üçün aşağıda limit əlavə edin.",
         "metric": "Metrika",
@@ -1843,7 +1912,8 @@
       "badges": {
         "configured": "Konfiqurasiya edilib",
         "embedding": "embedding",
-        "runsLocally": "Lokal işləyir"
+        "runsLocally": "Lokal işləyir",
+        "decision": "Decision"
       },
       "pagination": {
         "prev": "Əvvəlki",
@@ -1919,7 +1989,9 @@
         "title": "Qabiliyyətlər",
         "description": "Bu modelin növünü və qabiliyyətlərini göstərin.",
         "embeddingModel": "Embedding modeli",
-        "embeddingModelHint": "Bu model vektor embeddingi yaradır (söhbət tamamlaması yox)"
+        "embeddingModelHint": "Bu model vektor embeddingi yaradır (söhbət tamamlaması yox)",
+        "decisionModel": "Decision model",
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
       },
       "pricing": {
         "title": "Qiymət və kontekst",
@@ -1990,13 +2062,15 @@
         "input": "Giriş $/1M",
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
-        "context": "Kontekst Ölçüsü"
+        "context": "Kontekst Ölçüsü",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Sına",
         "clone": "Klonla",
         "edit": "Redaktə et",
-        "remove": "Sil"
+        "remove": "Sil",
+        "verify": "Run conformance check"
       },
       "pagination": {
         "previous": "← Əvvəlki",
@@ -2052,6 +2126,15 @@
           "cooldown": "sərinləmə {{time}}",
           "lockout": "kilidlənmə {{time}}"
         }
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2384,7 +2467,8 @@
         "outputTokens": "Çıxış tokenləri",
         "costPer1k": "Dəyər / 1K",
         "cost": "Dəyər (USD)",
-        "bestCostPerformance": "Ən yaxşı dəyər-performans"
+        "bestCostPerformance": "Ən yaxşı dəyər-performans",
+        "deleted": "deleted"
       },
       "showMoreModels": "{{count}} model daha göstər",
       "showMoreModels_other": "{{count}} model daha göstər",
@@ -2450,12 +2534,14 @@
         "piiRedacted": "PII Gizlədildi",
         "sessionId": "Sessiya ID",
         "endUser": "Son istifadəçi",
-        "tags": "Tags"
+        "tags": "Tags",
+        "routedBy": "Yönləndirən"
       },
       "errorMessage": "Xəta Mesajı",
       "eventCount": "{{count}} hadisə",
       "eventCount_other": "{{count}} hadisə",
-      "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır."
+      "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır.",
+      "routedByException": "Passthrough istisnası"
     }
   },
   "timeline": {
@@ -2824,6 +2910,13 @@
         "notFound": "Profil tapılmadı.",
         "loadFailed": "Profili yükləmək alınmadı",
         "saveFailed": "Profili saxlamaq alınmadı"
+      },
+      "selector": {
+        "label": "Seçici",
+        "argmax": "Ən yüksək xal (argmax)",
+        "weightedRandom": "Çəkili təsadüfi",
+        "argmaxHint": "Həmişə ən yüksək xallı modeli seçir.",
+        "weightedRandomHint": "Xala görə çəkili təsadüfi seçir: yüksək xallı modellər daha tez-tez seçilir."
       }
     }
   },
