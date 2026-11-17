@@ -91,3 +91,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - `routerly report usage --caller compaction` — the `Types — Chat: N` line counts the whole period, and the Breakdown line does not list compaction — apply the caller filter to every line. Where: `cli/src/commands/report.ts`. Evidence: `t2-ac15.txt`. Status: open.
 - `routerly router compactor set --summary-model <unknown id>` — accepted (exit 0) when llm-summary is disabled, rejected when enabled — validate the id always. Where: `cli` + router PUT validation. Evidence: `t2-ac10.txt`. Status: open.
 - Models without a declared context window (e.g. gemini catalog entries) give the check result `unchecked: no-context-window` — fill the catalog windows or fall back to the provider limit. Evidence: `t2-ac1.txt`. Status: open.
+
+## Added by ROUT-491 (upstream model name, 16/11/2026)
+- Upstream model name derivation — `upstreamModelName` (`provider/compat/normalize.ts`) now serves the chat normalizer and the passthrough body rewrite; `provider/openai.ts` and `oauthForward.ts` keep their own variants (oauthForward has its own semantics: anthropic namespace, full id as fallback). Unify after checking each with its test. Status: open.
