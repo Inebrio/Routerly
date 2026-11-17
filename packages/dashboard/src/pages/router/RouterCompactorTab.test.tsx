@@ -124,6 +124,10 @@ describe('RouterCompactorTab', () => {
     expect(await screen.findByDisplayValue('70')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+    // Shared sortable list in read-only: order buttons disabled, no remove.
+    expect(screen.getByRole('list', { name: 'Policies' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move item 2 up' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Remove Condense' })).toBeNull();
   });
 
   it('read-only without router:write too', async () => {
@@ -164,6 +168,19 @@ describe('RouterCompactorTab', () => {
     expect(screen.getByTestId('compactor-policy-truncate-oldest')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Remove Condense' }));
     expect(screen.queryByTestId('compactor-policy-condense')).toBeNull();
+  });
+
+  it('reorders policies with the shared sortable list and saves the new order', async () => {
+    const user = userEvent.setup();
+    renderTab(withCompactor);
+    await screen.findByDisplayValue('70');
+    expect(screen.queryByRole('button', { name: 'Move up' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Move item 1 up' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Move item 1 down' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const sent = (mockUpdate.mock.calls[0] as [string, { compactor: { policies: { id: string }[] } }])[1].compactor.policies;
+    expect(sent.map(p => p.id)).toEqual(['condense', 'clear-tool-results', 'llm-summary']);
   });
 
   it('shows the real error when the save fails', async () => {

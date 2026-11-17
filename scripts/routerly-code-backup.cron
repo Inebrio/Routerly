@@ -1,0 +1,4 @@
+# ROUT-603: local backup of the working-code folders every 6 h; install: see docs/contributing/installer-testing.md)
+17 */6 * * * root flock -n /run/routerly-code-backup.lock nice -n 19 /usr/local/bin/routerly-code-backup >> /opt/routerly/logs/code-backup.log 2>&1
+# alarm: fails (mail/log) when the newest backup is older than 24 h
+47 7 * * * root /usr/local/bin/routerly-code-backup --check >> /opt/routerly/logs/code-backup.log 2>&1 || logger -p user.err -t routerly-code-backup "backup older than 24 h"

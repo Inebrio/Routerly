@@ -1,7 +1,7 @@
 import './i18n';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createBrowserRouter, RouterProvider, NavLink, Navigate, useNavigate, useLocation, Outlet, Link } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, NavLink, Navigate, useNavigate, useLocation, useParams, Outlet, Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { ThemeProvider, useTheme, type Theme } from './ThemeContext';
 import { LanguageProvider, useLanguage } from './LanguageContext';
@@ -28,7 +28,6 @@ import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
-import { RouterLogsTab } from './pages/router/RouterLogsTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
 import { RouterOrchestratorTab } from './pages/router/RouterOrchestratorTab';
 import { RouterTokenCreatePage } from './pages/router/RouterTokenCreatePage';
@@ -36,7 +35,6 @@ import { RouterTokenEditPage } from './pages/router/RouterTokenEditPage';
 import { UsersPage } from './pages/UsersPage';
 import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
-import { TimelinePage } from './pages/TimelinePage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
@@ -45,8 +43,7 @@ import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage
 import { NotificationChannelCreatePage } from './pages/NotificationChannelCreatePage';
 import { RolesPage } from './pages/RolesPage';
 import { ProfilePage } from './pages/ProfilePage';
-import { McpTokenNewPage } from './pages/McpTokenNewPage';
-import { ApiTokenNewPage } from './pages/ApiTokenNewPage';
+import { TokenNewPage } from './pages/TokenNewPage';
 import { UserEditPage } from './pages/UserEditPage';
 import { HelpPage } from './pages/HelpPage';
 import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
@@ -63,7 +60,7 @@ import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, History } from 'lucide-react';
+import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -162,7 +159,6 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
     { to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') },
-    ...(can('report:read') ? [{ to: '/dashboard/timeline', icon: <History size={17} />, label: t('app.nav.timeline') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
   ];
 
@@ -258,6 +254,12 @@ let permissionCheckDone = false;
 let permissionWarningFiles: string[] = [];
 
 /** Test-only: clears the module-level "checked this session" flag between test cases. */
+/** The old router Logs tab: the calls of a router are Usage filtered on it. */
+function LogsRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
+}
+
 export function __resetPermissionCheckForTests() {
   permissionCheckDone = false;
   permissionWarningFiles = [];
@@ -638,7 +640,7 @@ const router = createBrowserRouter([
               { path: 'compactor', element: <RouterCompactorTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
-              { path: 'logs', element: <RouterLogsTab /> },
+              { path: 'logs', element: <LogsRedirect /> },
               { path: 'security', element: <RouterSecurityTab /> },
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],
@@ -662,7 +664,8 @@ const router = createBrowserRouter([
             ],
           },
           { path: 'usage', element: <UsagePage /> },
-          { path: 'timeline', element: <TimelinePage /> },
+          // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
+          { path: 'timeline', element: <Navigate to="/dashboard/usage?tab=timeline" replace /> },
           { path: 'health', element: <Navigate to="/dashboard/models?tab=health" replace /> },
           // Instances were folded into the Models list; keep the old path landing there
           // instead of the generic overview fallback (mirrors the 'health' redirect above).
@@ -690,10 +693,13 @@ const router = createBrowserRouter([
           { path: 'help', element: <HelpPage /> },
           { path: 'profile', element: <ProfilePage /> },
           { path: 'profile/notifications', element: <ProfilePage initialTab="notifications" /> },
-          { path: 'profile/mcp', element: <ProfilePage initialTab="mcp" /> },
-          { path: 'profile/mcp/new', element: <McpTokenNewPage /> },
-          { path: 'profile/api-tokens', element: <ProfilePage initialTab="api-tokens" /> },
-          { path: 'profile/api-tokens/new', element: <ApiTokenNewPage /> },
+          { path: 'profile/tokens', element: <ProfilePage initialTab="tokens" /> },
+          { path: 'profile/tokens/new', element: <TokenNewPage /> },
+          // Pre-0.6.1 addresses of the two token tabs, kept as redirects (bookmarks, docs).
+          { path: 'profile/mcp', element: <Navigate to="/dashboard/profile/tokens" replace /> },
+          { path: 'profile/mcp/new', element: <Navigate to="/dashboard/profile/tokens/new" replace /> },
+          { path: 'profile/api-tokens', element: <Navigate to="/dashboard/profile/tokens" replace /> },
+          { path: 'profile/api-tokens/new', element: <Navigate to="/dashboard/profile/tokens/new" replace /> },
           { path: 'profile/preferences', element: <ProfilePage initialTab="preferences" /> },
           { path: 'usage/:id', element: <UsageRecordPage /> },
           { path: '*', element: <Navigate to="overview" replace /> },

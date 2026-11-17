@@ -8,42 +8,11 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
+import { forwardableResponseHeaders, developerAsSystem, upstreamError, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
-
-/**
- * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
- * classifier sees the real HTTP status and retry-after instead of a generic fault.
- */
-async function upstreamError(response: Response, provider: string): Promise<Error> {
-  const text = await response.text().catch(() => '');
-  let body: unknown;
-  try { body = JSON.parse(text); } catch { /* non-JSON body */ }
-  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
-    status: response.status,
-    headers: Object.fromEntries(response.headers),
-    ...(body !== undefined ? { error: body } : {}),
-  });
-}
-
-/**
- * DeepSeek thinking mode (default on) returns 400 when `tools` are sent and an earlier assistant turn
- * lacks `reasoning_content` (history from another model). Disable thinking, only in that case, unless
- * the client chose a thinking mode itself. https://api-docs.deepseek.com/guides/thinking_mode
- */
-function isDeepseek(model: ModelConfig): boolean {
-  if (model.provider === 'deepseek') return true;
-  try { return new URL(model.endpoint ?? '').hostname.endsWith('deepseek.com'); } catch { return false; }
-}
-
-function deepseekThinking(model: ModelConfig, body: { tools?: unknown[]; messages?: unknown[]; thinking?: unknown }): { thinking?: { type: 'disabled' } } {
-  if (!isDeepseek(model) || body.thinking !== undefined || !body.tools?.length) return {};
-  const missing = (body.messages ?? []).some((m) => {
-    const x = m as { role?: string; reasoning_content?: unknown };
-    return x.role === 'assistant' && !x.reasoning_content;
-  });
-  return missing ? { thinking: { type: 'disabled' } } : {};
-}
+import { normalizeForModel } from './compat/normalize.js';
+import { getCompatProfile } from './descriptor.js';
+import { captureResponse } from './compat/reasoning-replay.js';
 
 /**
  * Generic adapter for any provider that exposes an OpenAI-compatible API.
@@ -85,7 +54,7 @@ export class CustomAdapter implements ProviderAdapter {
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
       // `stream` stays exactly as the client sent it.
-      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel, ...deepseekThinking(model, rest) }),
+      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel }),
       signal: AbortSignal.timeout(model.timeout ?? 60000),
     });
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
@@ -115,7 +84,7 @@ export class CustomAdapter implements ProviderAdapter {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
-      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true, ...deepseekThinking(model, rest) }),
+      body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true }),
       signal: ctl.signal,
     }).finally(() => clearTimeout(timer));
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
@@ -167,15 +136,12 @@ export class CustomAdapter implements ProviderAdapter {
       : messages;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const { stream: _stream, ...rest } = request as any;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response: any = await client.chat.completions.create({
-      ...rest,
-      messages: openAIMessages,
-      model: upstreamModel,
-      stream: false,
-      ...deepseekThinking(model, { ...rest, messages: openAIMessages }),
+    // Same compat seam as chatCompletion (reasoning restore / fallback), which this path bypasses.
+    const body = normalizeForModel({ ...rest, messages: openAIMessages, model: upstreamModel, stream: false }, model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    } as any);
+    const response: any = await client.chat.completions.create(body as any);
+    const field = getCompatProfile(model.provider, model.endpoint)?.reasoningPassback?.field;
+    if (field) captureResponse(response, field);
     return openAIToAnthropicResponse(response, upstreamModel);
   }
 }

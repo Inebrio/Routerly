@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
-import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { useAuth } from '../AuthContext';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
+import DecisionEgressNotice from '../components/DecisionEgressNotice';
 
 type Provider = string;
 type ProviderModel = {
@@ -210,7 +212,13 @@ export function ModelFormPage() {
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
   const [connectionId, setConnectionId] = useState('');
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
-  const isDecisionModel = decisionProviders.includes(form.provider);
+  const { can } = useAuth();
+  // Models the saved connection's upstream offers (custom endpoints have no built-in list).
+  const [upstream, setUpstream] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string }>({ status: 'idle', models: [] });
+  const [upstreamTick, setUpstreamTick] = useState(0);
+  const [typeManually, setTypeManually] = useState(false);
+  const listUpstream = form.provider === 'custom' && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
+  const isDecisionProvider = decisionProviders.includes(form.provider);
 
   useEffect(() => {
     async function init() {
@@ -405,6 +413,17 @@ export function ModelFormPage() {
       setTierRows([]); setShowAdvanced(false);
     }
   }
+
+  useEffect(() => {
+    setTypeManually(false);
+    if (!listUpstream) { setUpstream({ status: 'idle', models: [] }); return; }
+    let live = true;
+    setUpstream({ status: 'loading', models: [] });
+    getConnectionModels(connectionId)
+      .then(r => { if (live) setUpstream({ status: 'ok', models: r.models }); })
+      .catch((e: Error) => { if (live) setUpstream({ status: 'error', models: [], error: e.message }); });
+    return () => { live = false; };
+  }, [listUpstream, connectionId, upstreamTick]);
 
   function handleProviderChange(provider: Provider) {
     const firstModel = PROVIDER_MODELS[provider]?.[0];
@@ -736,12 +755,42 @@ export function ModelFormPage() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  <input className="form-input"
-                    value={form.id}
-                    onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
-                    placeholder={t('models.form.identification.upstreamModelPlaceholder')}
-                    required />
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
+                  {listUpstream && upstream.status === 'loading' && (
+                    <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
+                  )}
+                  {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
+                    <SearchableSelect
+                      ariaLabel={t('models.form.identification.model')}
+                      options={[
+                        ...upstream.models.map(m => ({
+                          value: m.id, label: m.id,
+                          ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
+                        })),
+                        { value: '__custom__', label: t('models.form.identification.customModelOption') },
+                      ]}
+                      value={typeManually ? '__custom__' : form.id}
+                      onChange={v => { if (v === '__custom__') setTypeManually(true); else { setTypeManually(false); setForm(f => ({ ...f, id: v })); } }}
+                      placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
+                    />
+                  )}
+                  {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
+                    <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
+                  )}
+                  {listUpstream && upstream.status === 'error' && (
+                    <div className="form-error" role="alert">
+                      {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setUpstreamTick(n => n + 1)}>{t('models.form.identification.upstreamRetry')}</button>
+                    </div>
+                  )}
+                  {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
+                    <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
+                      aria-label={t('models.form.identification.model')}
+                      value={form.id}
+                      onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
+                      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
+                      required />
+                  )}
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
                 </div>
               </>
             ) : (
@@ -839,11 +888,14 @@ export function ModelFormPage() {
           <div className="form-section">
             <h3 className="section-title">{t('models.form.capabilities.title')}</h3>
             <p className="section-desc">{t('models.form.capabilities.description')}</p>
-            {isDecisionModel ? (
-              <div className="form-group">
-                <strong>{t('models.form.capabilities.decisionModel')}</strong>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.capabilities.decisionModelHint')}</div>
-              </div>
+            {isDecisionProvider ? (
+              <>
+                <div className="notice-info" role="note">
+                  <strong>{t('models.form.capabilities.decisionModel')}</strong>
+                  <div>{t('models.form.capabilities.decisionModelHint')}</div>
+                </div>
+                <DecisionEgressNotice />
+              </>
             ) : (
             <>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>{t('models.form.capabilities.declaredHint')} <FieldBadge field="capabilities" /></div>
@@ -876,16 +928,17 @@ export function ModelFormPage() {
             <h3 className="section-title">{t('models.form.pricing.title')}</h3>
             <p className="section-desc">{t('models.form.pricing.description')}</p>
 
+            {isDecisionProvider && <p className="section-desc">{t('models.form.pricing.decisionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.inputPerMillion')}<FieldBadge field="inputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.inputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder="5.00" required />
+                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '5.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.outputPerMillion')}<FieldBadge field="outputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.outputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder="15.00" required />
+                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '15.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cachePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cachePerMillion" /></label>
