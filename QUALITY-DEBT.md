@@ -75,6 +75,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Disabled modules / PUT body — `exceptions` on `PUT /api/routers/:id` is the only write path (decision: no dedicated endpoints); every other field of this route still returns the old `{ error: '<sentence>' }` shape. Status: open.
 - ROUT-778 — the two new Usage tab labels (`usage.page.tabs.calls|timeline`) are English text in every locale except `en` and `it`. The Usage tabs use the query-string mechanism of Models (`?tab=`), the recorded debt of Tabs above, not nested routes. The CLI `report timeline --router` takes one router while the API and the dashboard take a list. Status: open.
 
+## Added by ROUT-426 (CLI suite under load, 16/11/2026)
+- CLI tests — `vi.doMock`/`vi.doUnmock` plus cold dynamic imports in the command tests (api, auth, model, router, clients, permissions) make single tests slow when the machine is loaded; measured 2 of 8 runs timed out at load ~23 on 3 CPUs ("Test timed out in 30000ms" after 40-66s). Mitigation: `testTimeout` 120s in `packages/cli/vitest.config.ts` (same choice as ROUT-522, ROUT-556, ROUT-615). Good looks like: hoisted `vi.mock` with a shared factory, no cold import inside tests, then a lower timeout. Where: `packages/cli/test`. Status: open (mitigated).
+
 ## Added by ROUT-547 (OmniRoute as upstream, 16/11/2026)
 - Model form, custom provider in «Custom» mode (inline endpoint and key) — no model list: the upstream models are listed only for a saved connection (`GET /api/connections/:id/models`) — list from the typed endpoint and key without saving first, or steer the user to a saved connection. Status: open.
 - Virtual upstream models (OmniRoute aliases `auto`, `auto/best-coding`) — registered with price 0, indistinguishable from a free model; same root as «unknown costs reported as 0» — unknown price as its own state (ROUT-510). Status: open.
