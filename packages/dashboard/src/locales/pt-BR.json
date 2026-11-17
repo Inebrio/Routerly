@@ -1347,6 +1347,7 @@
         "advancedSettings": "Configurações avançadas",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly o interrompe e tenta o próximo candidato. Não limita a duração total da resposta. Defina para 0 para esperar o tempo que o provedor levar.",
+        "ttftTimeoutLocalWarning": "Modelos locais (Ollama, custom): uma inicialização a frio pode exceder um timeout curto e falhar com \"Upstream provider error\". Recomendado: {{recommended}} ms ou mais.",
         "traceContent": "Rastrear conteúdo",
         "traceContentHint": "Os rastreamentos sempre registram metadados (modelos, pontuações, tokens, custo, latência). Ative isto para também registrar os prompts enviados e as respostas recebidas. Eles são armazenados com o registro de uso e visíveis apenas para usuários com a permissão trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts e respostas",

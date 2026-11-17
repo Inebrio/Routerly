@@ -1347,6 +1347,7 @@
         "advancedSettings": "Cài đặt nâng cao",
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Không giới hạn tổng thời lượng phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
+        "ttftTimeoutLocalWarning": "Mô hình cục bộ (Ollama, custom): khởi động nguội có thể vượt quá thời gian chờ ngắn và thất bại với \"Upstream provider error\". Khuyến nghị: {{recommended}} ms trở lên.",
         "traceContent": "Vết nội dung",
         "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và chỉ hiển thị cho người dùng có quyền trace:read.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",

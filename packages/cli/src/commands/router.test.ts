@@ -724,6 +724,22 @@ describe('router show', () => {
     expect(out).toContain('health');
   });
 
+  it('warns on a low timeout with a local provider model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
+  });
+
+  it('no local-timeout warning with a cloud model or high timeout', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 30000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Upstream provider error');
+  });
+
   it('shows empty states for no models/tokens/members', async () => {
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([]);
@@ -870,6 +886,16 @@ describe('router create', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('create notes the local-model timeout advice when the timeout is low, not when it is high', async () => {
+    for (const [t, expected] of [['2000', true], ['30000', false]] as const) {
+      mockApi.mockResolvedValueOnce({ ...baseRouter, token: 'sk-rt-abc123' });
+      const lines: string[] = [];
+      vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+      await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api', '--timeout', t]);
+      expect(lines.join('\n').includes('Upstream provider error')).toBe(expected);
+    }
   });
 
   it('creates router with defaults and shows token', async () => {
@@ -1124,6 +1150,14 @@ describe('router edit', () => {
     const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
     expect(putCall![2]).toMatchObject({ name: 'new-name' });
     expect(lines.join('\n')).toContain('updated');
+  });
+
+  it('edit warns on a low timeout with a local model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--timeout', '2000']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
   });
 
   it('updates router timeout', async () => {
@@ -1829,6 +1863,22 @@ describe('model add', () => {
     expect(body.models).toHaveLength(1);
     expect(body.models[0]).toEqual({ modelId: 'openai/gpt-4' });
     expect(lines.join('\n')).toContain('added');
+  });
+
+  it('warns when adding a local model to a router with a low timeout', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'ollama/llama3']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
+  });
+
+  it('no timeout warning when adding a cloud model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/gpt-4']);
+    expect(lines.join('\n')).not.toContain('Upstream provider error');
   });
 
   it('adds model with prompt', async () => {

@@ -1347,6 +1347,7 @@
         "advancedSettings": "Avancerede indstillinger",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Begrænser ikke den samlede svartid. Sæt den til 0 for at vente så længe, udbyderen tager.",
+        "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en koldstart kan overskride en kort timeout og fejle med \"Upstream provider error\". Anbefalet: {{recommended}} ms eller mere.",
         "traceContent": "Trace-indhold",
         "traceContentHint": "Traces registrerer altid metadata (modeller, scorer, tokens, omkostning, svartid). Slå dette til for også at registrere de sendte prompts og de modtagne svar. De gemmes med forbrugsposten og er kun synlige for brugere med tilladelsen trace:read.",
         "capturePromptsAndAnswers": "Registrer prompts og svar",

@@ -1347,6 +1347,7 @@
         "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
+        "ttftTimeoutLocalWarning": "Model lokal (Ollama, custom): cold start dapat melebihi batas waktu yang singkat dan gagal dengan \"Upstream provider error\". Disarankan: {{recommended}} ms atau lebih.",
         "traceContent": "Jejak konten",
         "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Disimpan bersama catatan penggunaan dan hanya terlihat oleh pengguna dengan izin trace:read.",
         "capturePromptsAndAnswers": "Ambil prompt dan jawaban",

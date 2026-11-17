@@ -1347,6 +1347,7 @@
         "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly menghentikannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Atur ke 0 untuk menunggu selama penyedia.",
+        "ttftTimeoutLocalWarning": "Model tempatan (Ollama, custom): permulaan sejuk boleh melebihi had masa yang pendek dan gagal dengan \"Upstream provider error\". Disyorkan: {{recommended}} ms atau lebih.",
         "traceContent": "Konten jejak",
         "traceContentHint": "Jejak selalu mencatat metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Ia disimpan bersama rekod penggunaan dan hanya boleh dilihat oleh pengguna yang mempunyai kebenaran trace:read.",
         "capturePromptsAndAnswers": "Tangkap prompt dan jawaban",

@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
@@ -17,6 +17,15 @@ import { instancesById, modelStatus } from '../lib/model-status.js';
 type OrchestratorCandidateWire = { routerId: string; name: string };
 
 // ─── Helper: TTFT timeout display ────────────────────────────────────────────
+
+const LOW_TIMEOUT_ADVICE = `a cold start can fail with "Upstream provider error". Recommended: --timeout ${RECOMMENDED_LOCAL_TIMEOUT_MS} or more.`;
+
+/** Warning for a router that already has a local model and a low timeout (null when none applies). */
+function localTimeoutWarning(timeoutMs: number | undefined, models: RouterModelRef[] | undefined): string | null {
+  return slowProviderTimeoutWarning(timeoutMs, (models ?? []).map(m => m.modelId))
+    ? `Warning: local model with a low timeout; ${LOW_TIMEOUT_ADVICE}`
+    : null;
+}
 
 /** 0 means "wait as long as the provider takes", which reads better than "0s". */
 function formatTimeout(timeoutMs?: number): string {
@@ -692,6 +701,9 @@ Examples:
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
+        if (isLocalSlowModel(modelId) && isLowTimeoutMs(router.timeoutMs)) {
+          console.log(chalk.yellow(`Warning: local model with a low timeout (${formatTimeout(router.timeoutMs)}); ${LOW_TIMEOUT_ADVICE}`));
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1729,6 +1741,8 @@ Examples:
           console.log(chalk.gray(`  Slug:    `) + router.slug);
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
+        const slowWarn = localTimeoutWarning(router.timeoutMs, router.models);
+        if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
@@ -1888,6 +1902,9 @@ Units:    second | minute | hour | day | week | month
           console.log(chalk.bold('\nRouter token (save this — shown only once):'));
           console.log(chalk.yellow(router.token));
         }
+        if ((router.kind ?? 'router') === 'router' && isLowTimeoutMs(body.timeoutMs as number)) {
+          console.log(chalk.yellow(`Note: with a local model (ollama/custom), ${LOW_TIMEOUT_ADVICE}`));
+        }
         console.log(chalk.gray(`\nNext steps:`));
         console.log(chalk.gray(`  Add models:   routerly router model add "${opts.name}" <model-id>`));
         console.log(chalk.gray(`  Set routing:  routerly router routing update "${opts.name}" --routing-model <id>`));
@@ -1991,6 +2008,8 @@ Units:    second | minute | hour | day | week | month
           ...(candidates !== undefined ? { candidates } : {}),
         });
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
+        if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(err.message));
