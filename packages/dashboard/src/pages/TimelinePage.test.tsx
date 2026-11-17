@@ -7,6 +7,7 @@ import { TimelinePage } from './TimelinePage';
 vi.mock('../api', () => ({ getTimeline: vi.fn(), getRouters: vi.fn() }));
 let mockCan = true;
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+vi.mock('../AuthContext.js', () => ({ useAuth: () => ({ can: () => mockCan }) }));
 vi.mock('../components/DateRangePicker', () => ({
   DateRangePicker: ({ value }: { value: { label?: string } }) => <div data-testid="date-picker">{value.label}</div>,
   PRESETS: [{ label: 'This month', range: () => ({ from: '2024-06-01', to: '2024-06-30', label: 'This month' }) }],
@@ -25,7 +26,7 @@ const ev = (o: Record<string, unknown>) => ({
 function makeData(groups: unknown[] = defaultGroups()) {
   return {
     groups,
-    totals: { groups: groups.length, events: 4, cost: null, eventsByKind: {} },
+    totals: { groups: groups.length, events: 4, cost: null, costUnknown: 2, eventsByKind: {} },
     pagination: { page: 1, pageSize: 25, totalRecords: groups.length, totalPages: 1 },
   };
 }
@@ -97,6 +98,25 @@ describe('TimelinePage', () => {
     await waitFor(() => screen.getAllByTestId('timeline-group'));
     await userEvent.type(screen.getByLabelText('Session ID'), 's1');
     await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ sessionId: 's1', page: 1 }));
+  });
+
+  it('shows unknown cost as a dash with the excluded count, never $0 (AC4)', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    expect(screen.getByTestId('cost-unknown').textContent).toContain('2');
+    expect(screen.getAllByTestId('group-cost').map(e => e.textContent)).toEqual(['—', '—']);
+    expect(screen.queryByText('$0')).toBeNull();
+  });
+
+  it('is a tab of Usage: both tabs are offered, the outcome filter is the Usage one', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    expect(screen.getByRole('link', { name: 'Usage' }).getAttribute('href')).toBe('/dashboard/usage');
+    expect(screen.getByRole('link', { name: 'Timeline' }).getAttribute('href')).toBe('/dashboard/usage/timeline');
+    await userEvent.click(screen.getByRole('button', { name: 'Blocked' }));
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ outcome: 'blocked' }));
   });
 
   it('shows the empty state', async () => {

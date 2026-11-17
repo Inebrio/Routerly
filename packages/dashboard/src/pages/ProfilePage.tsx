@@ -17,6 +17,7 @@ import { ProfilePreferencesTab } from './ProfilePreferencesTab';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { writeToClipboard } from '../utils/clipboard';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { FilterLabel } from '../components/FilterLabel';
 
 // ─── Notifications tab ────────────────────────────────────────────────────────
 
@@ -31,14 +32,6 @@ function severityLabel(sev: InboxItem['severity'], t: (k: string) => string): st
 /** Absolute, locale-formatted timestamp (the inbox table shows full date, not "ago"). */
 function fmtDate(ts: string): string {
   return new Date(ts).toLocaleString();
-}
-
-function FilterLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-      {children}
-    </span>
-  );
 }
 
 /** Technical slug, shown next to the human title so filters and docs stay findable. */

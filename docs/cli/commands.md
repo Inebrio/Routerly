@@ -3197,14 +3197,14 @@ routerly report timeline [id] [options]
 | Option | Description |
 |--------|-------------|
 | `--period <p>` | `daily`, `weekly`, `monthly` (default) or `all` |
-| `--router <name\|id>` | Filter by router |
+| `--router <name\|id>` | Filter by router (comma-separated for several) |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
 | `--outcome <o>` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded` |
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+The summary line shows the cost as `-` when no successful call has a known cost, and how many are left out when it is partial. With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

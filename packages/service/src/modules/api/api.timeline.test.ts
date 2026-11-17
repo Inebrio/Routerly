@@ -139,6 +139,16 @@ describe('GET /api/timeline', () => {
     }
   })
 
+  it('filters by several routers (routerIds) like /api/usage', async () => {
+    setupData(fallbackUsage())
+    const t = (await get('/api/timeline?period=all&routerIds=p1,zzz')).json()
+    const u = (await get('/api/usage?period=all&routerIds=p1,zzz')).json()
+    expect(t.totals.cost).toBeCloseTo(u.summary.totalCost, 10)
+    const all = (await get('/api/usage?period=all')).json()
+    expect(all.summary.costUnknownCalls).toBeGreaterThanOrEqual(1)
+    expect((await get('/api/timeline?period=all')).json().totals.costUnknown).toBe(all.summary.costUnknownCalls)
+  })
+
   it('unknown cost is null, never 0 (AC4)', async () => {
     setupData(fallbackUsage())
     const g = (await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'solo')
@@ -179,7 +189,9 @@ describe('GET /api/timeline', () => {
 
   it('rejects an unknown kind or outcome with 400', async () => {
     setupData([])
-    expect((await get('/api/timeline?kind=nope')).statusCode).toBe(400)
+    const bad = await get('/api/timeline?kind=nope')
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_error', fields: [{ path: 'kind' }] })
     expect((await get('/api/timeline?outcome=nope')).statusCode).toBe(400)
   })
 
@@ -223,6 +235,8 @@ describe('GET /api/timeline/:id', () => {
 
   it('returns 404 for an unknown id', async () => {
     setupData(fallbackUsage())
-    expect((await get('/api/timeline/nope')).statusCode).toBe(404)
+    const r = await get('/api/timeline/nope')
+    expect(r.statusCode).toBe(404)
+    expect(r.json()).toMatchObject({ error: 'timeline_entry_not_found' })
   })
 })

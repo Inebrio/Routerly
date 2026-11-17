@@ -25,7 +25,6 @@
       "routers": "Routers",
       "experiments": "Experiments",
       "usage": "Usage",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Settings",
       "connectApp": "Connect app",
@@ -2546,6 +2545,11 @@
       "eventCount_other": "{{count}} events",
       "noTrace": "No trace available. Trace data is captured for new calls only.",
       "routedByException": "Passthrough exception"
+    },
+    "tabs": {
+      "label": "Usage views",
+      "usage": "Usage",
+      "timeline": "Timeline"
     }
   },
   "timeline": {
@@ -2587,7 +2591,9 @@
     "summary": {
       "requests": "Requests",
       "events": "Events",
-      "cost": "Cost"
+      "cost": "Cost",
+      "costUnknown": "{{count}} successful call without a known cost not counted",
+      "costUnknown_other": "{{count}} successful calls without a known cost not counted"
     },
     "list": {
       "title": "Requests",

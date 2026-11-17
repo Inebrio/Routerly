@@ -154,7 +154,7 @@ describe('filterGroups / timelineTotals', () => {
     expect(filterGroups(groups(), { outcome: 'all', kind: 'all' })).toHaveLength(4);
   });
 
-  it('totals: counts by kind and cost = the /api/usage summary.totalCost rule (success only, unknown = 0)', () => {
+  it('totals: counts by kind and cost = the /api/usage summary.totalCost rule (success only, unknown excluded)', () => {
     const usage = [
       rec({ traceId: 'a', callType: 'routing', cost: 0.2 }), rec({ traceId: 'a', cost: 0.3 }),
       rec({ traceId: 'b', outcome: 'error', cost: 5 }), rec({ cost: null }),
@@ -162,6 +162,11 @@ describe('filterGroups / timelineTotals', () => {
     const t = timelineTotals(groupTimeline(usage, [act()]));
     const usageTotal = usage.filter((r) => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
     expect(t.cost).toBeCloseTo(usageTotal, 10);
-    expect(t).toMatchObject({ groups: 4, events: 5, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
+    expect(t).toMatchObject({ groups: 4, events: 5, costUnknown: 1, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
+  });
+
+  it('totals: cost is null (not 0) when no successful call has a known cost', () => {
+    const t = timelineTotals(groupTimeline([rec({ cost: null }), rec({ traceId: 'x', outcome: 'error', cost: 4 })], []));
+    expect(t).toMatchObject({ cost: null, costUnknown: 1 });
   });
 });

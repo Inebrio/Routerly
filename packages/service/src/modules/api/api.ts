@@ -2416,6 +2416,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const totalCost = filtered.filter(r => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
+    // Successful calls whose cost is unknown are in totalCost as 0: say how many (additive field).
+    const costUnknownCalls = filtered.filter(r => r.outcome === 'success' && r.cost == null).length;
     const totalCalls = filtered.length;
     const successCalls = filtered.filter(r => r.outcome === 'success').length;
     // Guardrail blocks are a distinct outcome — not a model error (#77).
@@ -2431,7 +2433,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, costUnknownCalls, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
@@ -2465,24 +2467,25 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const { period = 'monthly', from, to, routerId, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
+    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
     if (kind && kind !== 'all' && !(TIMELINE_EVENT_KINDS as readonly string[]).includes(kind)) {
-      return reply.status(400).send({ error: `Invalid kind. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}` });
+      return reply.status(400).send({ error: 'validation_error', message: `Invalid kind. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}`, fields: [{ path: 'kind', message: 'invalid_value' }] });
     }
     if (outcome && outcome !== 'all' && !TIMELINE_OUTCOMES.includes(outcome)) {
-      return reply.status(400).send({ error: `Invalid outcome. Expected one of: ${TIMELINE_OUTCOMES.join(', ')}` });
+      return reply.status(400).send({ error: 'validation_error', message: `Invalid outcome. Expected one of: ${TIMELINE_OUTCOMES.join(', ')}`, fields: [{ path: 'outcome', message: 'invalid_value' }] });
     }
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '50', 10) || 50));
 
     const { since, until } = periodWindow(period, from, to);
     const tokenIdSet = csvSet([tokenId, tokenIds].filter(Boolean).join(','));
+    const routerIdSet = csvSet([routerId, routerIds].filter(Boolean).join(','));
     const inWindow = (ts: string) => { const t = new Date(ts); return t >= since && t <= until; };
     const matches = (r: { timestamp: string; routerId?: string | undefined; tokenId?: string | undefined }) =>
       inWindow(r.timestamp) &&
-      (!routerId || r.routerId === routerId) &&
+      (!routerIdSet || (r.routerId !== undefined && routerIdSet.has(r.routerId))) &&
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const usage = (await readConfig('usage')).filter(r =>
@@ -2507,7 +2510,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const records = (await readConfig('usage')).filter(r => r.traceId === id || (!r.traceId && r.id === id));
     const activity = records.length > 0 ? [] : (await readActivity()).filter(a => a.id === id);
     const group = groupTimeline(records, activity)[0];
-    if (!group) return reply.status(404).send({ error: 'Timeline entry not found' });
+    if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
     // Metadata only: the trace entries of each record, without prompts or responses.
     const traces = new Map(records.map(r => [r.id, r.trace]));
     for (const e of group.events) {

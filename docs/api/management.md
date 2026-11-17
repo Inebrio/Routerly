@@ -2170,13 +2170,14 @@ Requires `report:read`. Newest request first.
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
-| `routerId`, `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `routerId` / `routerIds` | One router id, or a comma-separated list |
+| `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, totals: { groups, events, cost, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+Response: `{ groups, totals: { groups, events, cost, costUnknown, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown; `totals.cost` is `null` (not 0) when no successful call has a known cost, and `totals.costUnknown` counts the successful model calls left out of it (`/api/usage` reports the same count as `summary.costUnknownCalls`; its `totalCost` still adds them as 0). Errors use the standard shape `{ error, message, fields }`: `400 validation_error` for an unknown `kind` or `outcome`, `404 timeline_entry_not_found`. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
 
 ### Get a Timeline Entry
 

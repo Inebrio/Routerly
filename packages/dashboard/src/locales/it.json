@@ -25,7 +25,6 @@
       "routers": "Router",
       "experiments": "Esperimenti",
       "usage": "Utilizzo",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Impostazioni",
       "connectApp": "Connetti app",
@@ -2545,6 +2544,11 @@
       "eventCount_other": "{{count}} eventi",
       "noTrace": "Nessuna traccia disponibile. I dati di traccia vengono catturati solo per le nuove chiamate.",
       "routedByException": "Eccezione Passthrough"
+    },
+    "tabs": {
+      "label": "Viste di utilizzo",
+      "usage": "Utilizzo",
+      "timeline": "Timeline"
     }
   },
   "timeline": {
@@ -2586,7 +2590,9 @@
     "summary": {
       "requests": "Requests",
       "events": "Events",
-      "cost": "Cost"
+      "cost": "Cost",
+      "costUnknown": "{{count}} chiamata riuscita senza costo noto non conteggiata",
+      "costUnknown_other": "{{count}} chiamate riuscite senza costo noto non conteggiate"
     },
     "list": {
       "title": "Requests",

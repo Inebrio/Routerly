@@ -6,30 +6,19 @@ import { TIMELINE_EVENT_KINDS, type TimelineGroup, type TimelineEvent } from '@r
 import { useAuth } from '../AuthContext.js';
 import { getTimeline, getRouters, type Router, type TimelineResponse } from '../api';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { MultiSelect } from '../components/MultiSelect';
+import { UsageTabs } from '../components/UsageTabs';
+import { fmtCallCost as fmtCost } from '../utils/fmtCost';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
+import { FilterLabel } from '../components/FilterLabel';
 
-const OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'] as const;
+// Same outcome set as Usage ('error' = any failure, timeout and budget included).
+const OUTCOMES = ['success', 'error', 'blocked'] as const;
 const THIS_MONTH = PRESETS.find(p => p.label === 'This month');
 const ALL_TIME: DateRange = { from: '', to: '', label: 'All time' };
 const PAGE_SIZE = 25;
-
-function FilterLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-      {children}
-    </span>
-  );
-}
-
-/** Unknown cost is null and reads "—": a zero would claim the call was free. */
-function fmtCost(n: number | null | undefined): string {
-  if (n == null) return '—';
-  if (n === 0) return '$0';
-  if (n < 0.000001) return '<$0.000001';
-  return `$${Number(n.toPrecision(3))}`;
-}
 
 function outcomeBadge(outcome: string): string {
   if (outcome === 'success') return 'badge-success';
@@ -120,13 +109,13 @@ export function TimelinePage() {
   const canReport = can('report:read');
   const [data, setData] = useState<TimelineResponse | null>(null);
   const [routers, setRouters] = useState<Router[]>([]);
-  const [dateRange, setDateRange] = useFilterState<DateRange>({ key: 'timeline-filters-dateRange', defaultValue: THIS_MONTH?.range() ?? ALL_TIME, deserialize: parseStoredRange });
-  const [routerId, setRouterId] = useFilterState<string>({ key: 'timeline-filters-routerId', defaultValue: '' });
-  const [tokenId, setTokenId] = useFilterState<string>({ key: 'timeline-filters-tokenId', defaultValue: '' });
-  const [sessionId, setSessionId] = useFilterState<string>({ key: 'timeline-filters-sessionId', defaultValue: '' });
-  const [endUserId, setEndUserId] = useFilterState<string>({ key: 'timeline-filters-endUserId', defaultValue: '' });
+  const [dateRange, setDateRange] = useFilterState<DateRange>({ key: 'usage-filters-dateRange', defaultValue: THIS_MONTH?.range() ?? ALL_TIME, deserialize: parseStoredRange });
+  const [routerIds, setRouterIds] = useFilterState<string[]>({ key: 'usage-filters-routerIds', defaultValue: [] });
+  const [tokenIds, setTokenIds] = useFilterState<string[]>({ key: 'usage-filters-tokenIds', defaultValue: [] });
+  const [sessionId, setSessionId] = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
+  const [endUserId, setEndUserId] = useFilterState<string>({ key: 'usage-filters-endUserId', defaultValue: '' });
   const [kind, setKind] = useFilterState<string>({ key: 'timeline-filters-kind', defaultValue: 'all' });
-  const [outcome, setOutcome] = useFilterState<string>({ key: 'timeline-filters-outcome', defaultValue: 'all' });
+  const [outcome, setOutcome] = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -142,12 +131,12 @@ export function TimelinePage() {
     if (recent) { const fresh = recent.range(); from = fresh.from; to = fresh.to; }
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
-      routerId, tokenId, sessionId: sessionId.trim(), endUserId: endUserId.trim(), kind, outcome,
+      routerIds: routerIds.join(','), tokenIds: tokenIds.join(','), sessionId: sessionId.trim(), endUserId: endUserId.trim(), kind, outcome,
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerId, tokenId, sessionId, endUserId, kind, outcome, page]);
+  }, [dateRange, routerIds, tokenIds, sessionId, endUserId, kind, outcome, page]);
 
   useEffect(() => {
     if (!canReport) return;
@@ -155,19 +144,17 @@ export function TimelinePage() {
     load().finally(() => setLoading(false));
   }, [load, canReport]);
 
-  useEffect(() => { setPage(1); }, [dateRange, routerId, tokenId, sessionId, endUserId, kind, outcome]);
+  useEffect(() => { setPage(1); }, [dateRange, routerIds, tokenIds, sessionId, endUserId, kind, outcome]);
 
-  const routerOptions = useMemo(() => [{ value: '', label: t('timeline.filters.allRouters') }, ...routers.map(r => ({ value: r.id, label: r.name }))], [routers, t]);
+  const routerOptions = useMemo(() => routers.map(r => ({ value: r.id, label: r.name })), [routers]);
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
+  // Same scoping as Usage: tokens of the selected routers, else every token.
   const tokenOptions = useMemo(() => {
-    const scope = routerId ? routers.filter(r => r.id === routerId) : routers;
-    return [{ value: '', label: t('timeline.filters.allTokens') },
-      ...scope.flatMap(r => (r.tokens ?? []).map(tk => ({ value: tk.id, label: routerId ? tokenLabel(tk) : `${r.name} / ${tokenLabel(tk)}` })))];
-  }, [routers, routerId, t]);
+    const scope = routerIds.length > 0 ? routers.filter(r => routerIds.includes(r.id)) : routers;
+    return scope.flatMap(r => (r.tokens ?? []).map(tk => ({ value: tk.id, label: routerIds.length === 1 ? tokenLabel(tk) : `${r.name} / ${tokenLabel(tk)}` })));
+  }, [routers, routerIds]);
   const kindOptions = useMemo(() => [{ value: 'all', label: t('timeline.filters.allKinds') }, ...TIMELINE_EVENT_KINDS.map(k => ({ value: k, label: t(`timeline.kinds.${k}`) }))], [t]);
-  const outcomeOptions = useMemo(() => [{ value: 'all', label: t('timeline.filters.allOutcomes') }, ...OUTCOMES.map(o => ({ value: o, label: t(`timeline.outcomes.${o}`) }))], [t]);
-
-  const hasFilters = routerId !== '' || tokenId !== '' || sessionId !== '' || endUserId !== '' || kind !== 'all' || outcome !== 'all';
+  const hasFilters = routerIds.length > 0 || tokenIds.length > 0 || sessionId !== '' || endUserId !== '' || kind !== 'all' || outcome !== 'all';
 
   if (!canReport) {
     return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('timeline.noPermission')}</div>;
@@ -193,19 +180,28 @@ export function TimelinePage() {
           </button>
         </div>
       </div>
+      <UsageTabs />
       <div className="page-body" style={{ paddingTop: 24 }}>
         <div className="card" style={{ padding: '14px 18px', marginBottom: 20, position: 'relative', zIndex: 10 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
-            {field(t('timeline.filters.period'), <DateRangePicker value={dateRange} onChange={setDateRange} />, 0)}
-            {field(t('timeline.filters.router'), <SearchableSelect options={routerOptions} value={routerId} onChange={v => { setRouterId(v); setTokenId(''); }} ariaLabel={t('timeline.filters.router')} />)}
-            {field(t('timeline.filters.token'), <SearchableSelect options={tokenOptions} value={tokenId} onChange={setTokenId} ariaLabel={t('timeline.filters.token')} />)}
+            {field(t('usage.page.filters.period'), <DateRangePicker value={dateRange} onChange={setDateRange} />, 0)}
+            {field(t('usage.page.filters.router'), <MultiSelect options={routerOptions} value={routerIds} onChange={setRouterIds} placeholder={t('usage.page.filters.allRouters')} />, 200)}
+            {(tokenOptions.length > 1 || tokenIds.length > 0) && field(t('usage.page.filters.token'), <MultiSelect options={tokenOptions} value={tokenIds} onChange={setTokenIds} placeholder={t('usage.page.filters.allTokens')} />, 200)}
             {field(t('timeline.filters.kind'), <SearchableSelect options={kindOptions} value={kind} onChange={setKind} ariaLabel={t('timeline.filters.kind')} />, 150)}
-            {field(t('timeline.filters.outcome'), <SearchableSelect options={outcomeOptions} value={outcome} onChange={setOutcome} ariaLabel={t('timeline.filters.outcome')} />, 150)}
-            {field(t('timeline.filters.sessionId'), <input className="form-input" value={sessionId} onChange={e => setSessionId(e.target.value)} placeholder={t('timeline.filters.sessionIdPlaceholder')} aria-label={t('timeline.filters.sessionId')} />, 160)}
-            {field(t('timeline.filters.endUser'), <input className="form-input" value={endUserId} onChange={e => setEndUserId(e.target.value)} placeholder={t('timeline.filters.endUserPlaceholder')} aria-label={t('timeline.filters.endUser')} />, 160)}
+            {field(t('usage.page.filters.status'), (
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {(['all', ...OUTCOMES] as const).map(o => (
+                  <button key={o} className={`btn btn-sm ${outcome === o ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOutcome(o)}>
+                    {t(`usage.page.filters.${o}`)}
+                  </button>
+                ))}
+              </div>
+            ), 0)}
+            {field(t('usage.page.filters.sessionId'), <input className="form-input" value={sessionId} onChange={e => setSessionId(e.target.value)} placeholder={t('usage.page.filters.sessionIdPlaceholder')} aria-label={t('usage.page.filters.sessionId')} />, 160)}
+            {field(t('usage.page.filters.endUser'), <input className="form-input" value={endUserId} onChange={e => setEndUserId(e.target.value)} placeholder={t('usage.page.filters.endUserPlaceholder')} aria-label={t('usage.page.filters.endUser')} />, 160)}
             {hasFilters && field(' ', (
-              <button className="btn btn-sm btn-secondary" onClick={() => { setRouterId(''); setTokenId(''); setSessionId(''); setEndUserId(''); setKind('all'); setOutcome('all'); }}>
-                {t('timeline.filters.reset')}
+              <button className="btn btn-sm btn-secondary" onClick={() => { setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId(''); setKind('all'); setOutcome('all'); }}>
+                {t('usage.page.filters.resetFilters')}
               </button>
             ), 0)}
           </div>
@@ -232,6 +228,7 @@ export function TimelinePage() {
               <div className="stat-card">
                 <div className="stat-label">{t('timeline.summary.cost')}</div>
                 <div className="stat-value">{fmtCost(data.totals.cost)}</div>
+                {data.totals.costUnknown > 0 && <div style={mutedStyle} data-testid="cost-unknown">{t('timeline.summary.costUnknown', { count: data.totals.costUnknown })}</div>}
               </div>
             </div>
 

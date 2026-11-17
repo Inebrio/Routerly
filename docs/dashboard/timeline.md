@@ -5,7 +5,7 @@ sidebar_position: 14
 
 # Dashboard: Timeline
 
-The Timeline page shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It sits next to Usage in the sidebar and requires the `report:read` permission; without it the entry is hidden and the page shows a permission message.
+The Timeline page shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It is the **Timeline** tab of [Usage](usage.md) (`/dashboard/usage/timeline`; the old `/dashboard/timeline` address redirects there) and requires the `report:read` permission; without it the entry is hidden and the page shows a permission message.
 
 ---
 
@@ -13,14 +13,11 @@ The Timeline page shows each client request as one ordered sequence: the routing
 
 | Filter | Meaning |
 |--------|---------|
-| **Period** | Same date range picker as Usage |
-| **Router** | Requests handled by one router |
-| **Token** | One router token (limited to the selected router) |
+| **Period**, **Router**, **Token**, **Status**, **Session ID**, **End user** | The same controls as Usage, and the same saved selection: a filter set on one tab applies to the other. Router and token accept several values |
 | **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
-| **Outcome** | Success, error, blocked, timeout or budget exceeded |
-| **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
+Session ID and End user are exact matches. MCP and proxy events carry neither, so these two filters leave them out. Status *Error* includes timeouts and budget refusals, as in Usage.
 
-The cards above the list show the requests, events and cost for every matching request, not only the current page.
+The cards above the list show the requests, events and cost for every matching request, not only the current page. When successful calls have no known cost, the cost card says how many are not counted.
 
 ---
 

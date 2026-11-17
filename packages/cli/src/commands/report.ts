@@ -91,7 +91,7 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; events: number; cost: number | null; costUnknown: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -488,7 +488,7 @@ Examples:
   routerly report timeline 3f2b1c4d-...
 `)
     .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')
-    .option('--router <name|id>', 'Filter by router name or ID')
+    .option('--router <name|id>', 'Filter by router name or ID (comma-separated for several)')
     .option('--session-id <id>', 'Filter by session ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
     .option('--end-user <id>', 'Filter by end-user ID')
@@ -515,7 +515,7 @@ Examples:
         }
 
         const params = new URLSearchParams({ period: opts.period, pageSize: String(Math.min(200, Math.max(1, parseInt(opts.limit, 10) || 20))) });
-        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.router) params.set('routerIds', (await Promise.all(opts.router.split(',').map(r => resolveRouterId(r.trim())))).join(','));
         if (opts.sessionId) params.set('sessionId', opts.sessionId);
         if (opts.endUser) params.set('endUserId', opts.endUser);
         if (opts.token) params.set('tokenIds', opts.token);
@@ -549,7 +549,8 @@ Examples:
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, cost ${fmtUsd(data.totals.cost, 6)}`
+          + (data.totals.costUnknown > 0 ? ` (${data.totals.costUnknown} successful calls with unknown cost excluded)` : '')
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

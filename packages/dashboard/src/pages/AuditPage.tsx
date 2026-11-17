@@ -6,6 +6,7 @@ import type { AuditEntry } from '../api';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { useAuth } from '../AuthContext';
 import { useFilterState } from '../hooks/useFilterState';
+import { FilterLabel } from '../components/FilterLabel';
 
 const PAGE_SIZE = 50;
 
@@ -14,14 +15,6 @@ const RESULT_COLOR: Record<AuditEntry['result'], string> = {
   forbidden: 'var(--warning, #f59e0b)',
   error:     'var(--error, #ef4444)',
 };
-
-function FilterLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-      {children}
-    </span>
-  );
-}
 
 function fmt(ts: string): string {
   return new Date(ts).toLocaleString();

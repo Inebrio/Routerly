@@ -147,17 +147,25 @@ export function filterGroups(groups: TimelineGroup[], f: { kind?: string | undef
   return out;
 }
 
-/** Totals over the groups; `cost` follows /api/usage `summary.totalCost` (successful calls, unknown = 0). */
+/**
+ * Totals over the groups. `cost` follows /api/usage `summary.totalCost` (sum of the
+ * known costs of successful calls) but is null when none is known, never 0;
+ * `costUnknown` counts the successful calls excluded because their cost is unknown.
+ */
 export function timelineTotals(groups: TimelineGroup[]) {
   const eventsByKind: Partial<Record<TimelineEventKind, number>> = {};
   let events = 0;
   let cost = 0;
+  let costKnown = 0;
+  let costUnknown = 0;
   for (const g of groups) {
     for (const e of g.events) {
       events++;
       eventsByKind[e.kind] = (eventsByKind[e.kind] ?? 0) + 1;
-      if (e.outcome === 'success') cost += e.cost ?? 0;
+      // MCP / proxy events are not billable: no cost to be unknown.
+      if (e.outcome !== 'success' || e.kind === 'mcp' || e.kind === 'proxy') continue;
+      if (e.cost === null) costUnknown++; else { cost += e.cost; costKnown++; }
     }
   }
-  return { groups: groups.length, events, cost, eventsByKind };
+  return { groups: groups.length, events, cost: costKnown > 0 ? cost : null, costUnknown, eventsByKind };
 }

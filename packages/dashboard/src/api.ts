@@ -634,8 +634,9 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
 export interface TimelineFilters {
   from?: string;
   to?: string;
-  routerId?: string;
-  tokenId?: string;
+  /** Comma-separated ids, like /api/usage. */
+  routerIds?: string;
+  tokenIds?: string;
   sessionId?: string;
   endUserId?: string;
   kind?: string;
@@ -646,7 +647,7 @@ export interface TimelineFilters {
 
 export interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number | null; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; events: number; cost: number | null; costUnknown: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 

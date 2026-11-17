@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
 import { getModelCatalog, type CatalogEntry } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
+import { FilterLabel } from '../components/FilterLabel';
 
 const PAGE_SIZE = 25;
 
@@ -11,14 +12,6 @@ type CtxFilter = 'all' | 'small' | 'medium' | 'large' | 'xl';
 type PriceFilter = 'all' | 'free' | 'low' | 'mid' | 'high';
 type SortCol = 'model' | 'provider' | 'context' | 'input' | 'output';
 type SortDir = 'asc' | 'desc';
-
-function FilterLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-      {children}
-    </span>
-  );
-}
 
 function fmtPricePer1M(per1kTokens: number): string {
   if (per1kTokens === 0) return 'free';

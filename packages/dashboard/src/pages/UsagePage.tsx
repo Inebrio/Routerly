@@ -13,6 +13,9 @@ import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isCaptureMode } from '../utils/captureMode';
+import { FilterLabel } from '../components/FilterLabel';
+import { UsageTabs } from '../components/UsageTabs';
+import { fmtCallCost } from '../utils/fmtCost';
 
 type ModelSortKey = 'rank' | 'model' | 'provider' | 'calls' | 'errors' | 'successRate'
   | 'avgLatency' | 'p95Latency' | 'inputTokens' | 'outputTokens' | 'costPer1k' | 'cost';
@@ -28,29 +31,10 @@ function SortIcon({ col, sortKey, sortDir }: { col: ModelSortKey; sortKey: Model
     : <ChevronDown size={13} style={{ marginLeft: 4, flexShrink: 0, color: 'var(--accent)' }} />;
 }
 
-function FilterLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-      {children}
-    </span>
-  );
-}
-
 function fmtCost(n: number): string {
   if (n === 0) return '$0';
   if (n < 0.01) return `$${n.toFixed(4)}`;
   return `$${n.toFixed(n < 1 ? 3 : 2)}`;
-}
-
-/**
- * A single call costs a fraction of a cent, and eight fixed decimals turn the
- * column into a wall of zeros. Three significant digits keep the number
- * readable and still non-zero down to a millionth of a dollar.
- */
-function fmtCallCost(n: number): string {
-  if (!n) return '$0';
-  if (n < 0.000001) return '<$0.000001';
-  return `$${Number(n.toPrecision(3))}`;
 }
 
 /** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge). */
@@ -464,6 +448,7 @@ export function UsagePage() {
           </div>
         </div>
       </div>
+      <UsageTabs />
       <div className="page-body" style={{ paddingTop: 24 }}>
         {/* Filters */}
         <div className="card" style={{ padding: '14px 18px', marginBottom: 20, position: 'relative', zIndex: 10 }}>
