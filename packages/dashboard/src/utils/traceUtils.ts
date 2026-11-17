@@ -40,3 +40,8 @@ export function formatTokens(count: number | null): string {
   if (count == null) return '—';
   return count.toLocaleString();
 }
+
+/** Summary-card cost: four decimals, "—" when unknown (null) so a missing price never reads as free (ROUT-778). */
+export function formatUsd4(usd: number | null | undefined): string {
+  return usd == null ? '—' : `$${usd.toFixed(4)}`;
+}

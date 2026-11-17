@@ -14,7 +14,7 @@ import {
   type SemanticGuardConfig,
   type TopicGuardConfig,
 } from '../api';
-import { isChatModel } from '../utils/models';
+import { modelsOfKind } from '../utils/models';
 import { blocksResponseStreaming } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
@@ -731,10 +731,11 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
   const hasInjectingRule = rules.some(r => r.inject === true && r.enabled !== false && !r.target);
 
   // ponytail: embedding-only models can't act as chat judges — exclude them
-  const modelOptions = allModels
-    .filter(m => m.capabilities?.embedding !== true && isChatModel(m))
+  const chatModels = modelsOfKind(allModels, 'chat');
+  const modelOptions = chatModels
+    .filter(m => m.capabilities?.embedding !== true)
     .map(m => ({ value: m.id, label: m.name || m.id }));
-  const embeddingModelOptions = allModels
+  const embeddingModelOptions = chatModels
     .filter(m => m.capabilities?.embedding === true)
     .map(m => ({ value: m.id, label: m.name || m.id }));
 

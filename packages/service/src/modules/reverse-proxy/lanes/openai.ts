@@ -12,8 +12,9 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
+import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
@@ -117,6 +118,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.req?.experiment ? { experiment: ctx.req.experiment } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
@@ -241,20 +243,28 @@ export const openaiAttempt: Processor<ProxyContext> = {
     let primaryFailed = false
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): when no candidate succeeds it is
     // returned as-is (status + body) instead of a generic 503, like a direct provider call.
-    let clientError: { status: number; body: unknown } | undefined
+    let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    const moderation = createModerationFallback(ctx, 'openai')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
       const model = allModels.find((m) => m.id === candidate.model)
       if (!model) return false
+      if (moderation.skip(model)) return false
       if (!primaryModelId) primaryModelId = model.id
       ctx.attempt = { model, candidate }
 
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget: per-candidate isAllowed
       if (ctx.result) return true                       // budget block short-circuits
+      if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)  // openai:upstream sets ctx.result on success
 
+      if (ctx.result && await moderation.inspect(model)) {
+        if (model.id === primaryModelId) primaryFailed = true
+        return false
+      }
       if (ctx.result) {
         forgetUpstreamError(router.id)
+        moderation.onSuccess(model)
         if (primaryFailed && model.id !== primaryModelId) {
           void emitEvent('routing.fallback_used', 'info', { routerId: router.id, primaryModelId, fallbackModelId: model.id, traceId: ctx.traceId }, { routerId: router.id, log })
         }
@@ -265,9 +275,11 @@ export const openaiAttempt: Processor<ProxyContext> = {
       // candidate here; clearing the stash keeps it from leaking into the next iteration.
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
-        clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body) }
-        rememberUpstreamError(router.id, ar.status, ar.body)
+        const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
+        clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body), ...(headers ? { headers } : {}) }
+        rememberUpstreamError(router.id, ar.status, ar.body, headers)
       }
+      if (moderation.onFailure(model)) return true
       if (model.id === primaryModelId) primaryFailed = true
       return takeAttemptFailure(ctx)
     }, () => {
@@ -276,8 +288,11 @@ export const openaiAttempt: Processor<ProxyContext> = {
       // Nothing was written to the client yet (candidates fail before the first chunk), so the
       // streaming and non-streaming requests get the same HTTP error.
       if (ctx.stream) ctx.emit?.({ panel: 'response', message: 'model:error', details: { error: 'All candidates unavailable or budget-exhausted' } })
-      if (clientError) {
-        ctx.result = { kind: 'block', status: clientError.status, body: clientError.body }
+      const refused = moderation.exhausted()
+      if (refused) {
+        ctx.result = refused
+      } else if (clientError) {
+        ctx.result = { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
       } else {
         ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
       }
@@ -319,6 +334,7 @@ export const openaiEgress: Processor<ProxyContext> = {
         traceEgress(ctx, { kind: 'block', encoding: 'sse', status: 200 }) // a streaming block already wrote its own bytes
         return
       }
+      if (result.headers) reply.headers(result.headers)
       reply.code(result.status ?? 200).send(result.body)
       traceEgress(ctx, { kind: 'block', status: result.status ?? 200 })
       return

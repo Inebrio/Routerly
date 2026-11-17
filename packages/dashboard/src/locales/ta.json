@@ -25,7 +25,6 @@
       "routers": "திசையாக்குபவர்கள்",
       "experiments": "சோதனைகள்",
       "usage": "பயன்பாடு",
-      "timeline": "Timeline",
       "playground": "விளையாட்டு மைதானம்",
       "settings": "அமைப்புகள்",
       "connectApp": "பயன்பாட்டை இணைக்கவும்",
@@ -161,7 +160,8 @@
       "tokenSubWithCache": "{{in}} உள்ளீடு · {{out}} வெளியீடு · {{cached}} கேச்",
       "tokenSub": "{{in}} உள்ளீடு · {{out}} வெளியீடு",
       "cutByOptimizers": "{{value}} உপকரণ மூலம் வெட்ட",
-      "fewerThanAlways": "{{value}} எப்போதும் {{model}} வை விட குறைவு, மதிப்பிடப்பட்ட"
+      "fewerThanAlways": "{{value}} எப்போதும் {{model}} வை விட குறைவு, மதிப்பிடப்பட்ட",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "பதிவிறக்கப்பட்டது",
@@ -219,7 +219,30 @@
         "model-preference": "மாதிரி முன்னுரிமை"
       },
       "selectModel": "மாதிரி தேர்ந்தெடு",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "மாற்று மாதிரிகள்",
+        "embeddingProvider": "உள்பொதிப்பு வழங்குநர்",
+        "memory": "நினைவகம்",
+        "thinking": "சிந்தனை",
+        "includeReason": "காரணத்தைச் சேர்",
+        "windowMinutes": "சாளரம் (நிமிடங்கள்)",
+        "bonus": "போனஸ்",
+        "circuitBreaker": "சர்க்யூட் பிரேக்கர்",
+        "halfLifeMinutes": "அரை ஆயுள் (நிமிடங்கள்)",
+        "minSamples": "குறைந்தபட்ச மாதிரிகள்",
+        "pseudoCounts": "போலி எண்ணிக்கைகள்",
+        "yes": "ஆம்",
+        "no": "இல்லை"
+      }
     },
     "securityRules": {
       "applyTo": "பயன்படுத்து",
@@ -349,7 +372,8 @@
         "guardrails": "பாதுகாப்புகள்",
         "pii": "PII",
         "optimizers": "உपकरणगুसिতlizers",
-        "routerOverhead": "திசையாக்குபவர் சூழல் நேரம்"
+        "routerOverhead": "திசையாக்குபவர் சூழல் நேரம்",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI திசையாக்கல்",
@@ -424,12 +448,25 @@
       "bytes": "பைட்டுகள்",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -437,6 +474,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "அழி",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -447,8 +490,6 @@
     "tabs": {
       "profile": "சுயவிவரம்",
       "notifications": "அறிவிப்புகள்",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "விருப்பங்கள்"
     },
     "notifications": {
@@ -562,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP நிலை சுமை தவறிவிட்டது",
-        "revokeFailed": "டோகனை மீளுளு செய்ய தவறிவிட்டது"
-      },
-      "revokeConfirm": "\"{{name}}\" MCP டோகனை மீளுளு செய்க? கிளையன்ட் உடனே வேலை நிறுத்த.",
-      "tokens": {
-        "heading": "MCP டோகன்கள்",
-        "newToken": "புதிய டோகன்",
-        "description": "ஒவ்வொரு டோகன் உங்கள் மாதிரி: இது நிக்க செய்கிறது என்று மீட்டபடுத்துங்கள் அனுமதிகளை. முழு மதிப்பு ஒருமுறை கூறப்பட்ட, பக்கத்தில் அதை உருவாக்குகிறது.",
-        "empty": "MCP டோகன்கள் இல்லை. MCP கிளையன்ட் இணைக்க ஒன்றை உருவாக்க.",
-        "created": "உருவாக்க",
-        "lastUsed": "கடைசியாக பயன்படுத்த",
-        "expires": "இறுதியாக வர",
-        "never": "ஒருபோதுமே",
-        "revokeTitle": "டோகனை மீளுளு செய்"
-      },
       "tools": {
         "heading": "கருவிகளை உங்கள் டோகன்கள் சிறிதாக்குவது",
         "empty": "உங்கள் பாத்திரம் MCP கருவி மறுக்கப்பட்ட. நிர்வாகியிடம் கேட்கவும் அனுமதிகளை தேவை.",
@@ -599,88 +624,6 @@
         "stdioInstructionsPre": "stdio, CLI பாலம் அந்த மற்றும் டோகன் மூலம். சேவை நேரடியாக பயன்படுத்த? அமைপு",
         "stdioInstructionsAnd": "மற்றும்",
         "stdioInstructionsPost": "நিজ."
-      },
-      "newToken": {
-        "backToMcp": "MCP திரும்ப",
-        "title": "புதிய MCP டோகன்",
-        "subtitle": "டோகன் உங்கள் மாதிரி: இது மீட்ட செய்கிறது சரியாக கருவிகளை உங்கள் பாத்திரம் அনுமதிகளை.",
-        "nameLabel": "பெயர்",
-        "namePlaceholder": "laptop",
-        "nameHint": "இந்த டோகன் பயன்படுத்த நேர்த்தான், எடுத்துக்காட்ட \"laptop\" அல்லது \"claude-desktop\".",
-        "expiryLabel": "இறுதியாக வர",
-        "expiryHint": "விரும்பத்தகாய. எம்ப இதை எம்ப மூலம் மீளுளு வரை ஒருபோதுமே வாழ்.",
-        "createButton": "டோகன் உருவாக்க",
-        "creatingButton": "உருவாக்க…",
-        "cancelButton": "ரத்து செய்",
-        "tokenSection": {
-          "title": "உங்கள் டோகன்",
-          "hint": "அதை நகலெடு இப்போது. இது மீண்டும் கூறப்பட்ட வேண்டும் இல்லை, மற்றும் இழந்து டோகன் மாற்றம் செய்ய முடியும்.",
-          "copyButton": "நகலெடு",
-          "copiedButton": "நகலெடு!",
-          "copyTitle": "டோகன் நகலெடு",
-          "copiedTitle": "நகலெடு!"
-        },
-        "connectSection": {
-          "title": "கிளையன்ட் இணைக்கவும்",
-          "hint": "கிளையன்ட் நீங்கள் கம்பி மேலே தேர்ந்தெடு. பகுதி ஏற்கனவே இந்த டோகன் கொண்ட."
-        },
-        "bridgeSection": {
-          "title": "அல்லது உபயோக பிற்பட்ட பாலம்",
-          "hint": "கிளையன்ட் என்று stdio மாத்திரம் பேசுகிறது, CLI பாலம் அந்த மற்றும் டோகன் மூலம்."
-        },
-        "doneButton": "முடிந்த",
-        "errors": {
-          "createFailed": "டோகன் உருவாக்க தவறிவிட்டது",
-          "copyFailed": "நகலெடு தவறிவிட்டது, தேர்ந்தெடு மற்றும் நகலெடு டோகன் மாதிரியாக."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1268,8 +1211,9 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "logs": "பயன்பாடு",
-        "test": "Test"
+        "usage": "பயன்பாடு",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
       "backToRoutersTitle": "திசையாக்குபவர்கள் திரும்ப",
@@ -1336,6 +1280,16 @@
           "p95Latency": "p95 தாமதம்",
           "errors": "பிழைகளை"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1394,8 +1348,11 @@
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "ஒரு மாதிரி கோரை முதல் பதிலுக்கும் பைட் இந்த நேரம் இல் அனுப்பாமல், Routerly நிறுத்த அதை மற்றும் அடுத்த பொறுத்தம் முயற்சி. மொத்த பதிலுக்கும் நெடுக்கு நிலைநிறுத்த வேண்டும் இல்லை. 0 அமைப்பு வழங்குநர் தேவை வரை காத்திருக்க.",
         "traceContent": "தடம் உள்ளடக்கம்",
-        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை சேமிக்கப்பட்ட பயன்பாடு பதிவு மற்றும் பார்வை யாரும் பெற பற்றி.",
+        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை பயன்பாட்டுப் பதிவுடன் சேமிக்கப்படுகின்றன, trace:read அனுமதி உள்ள பயனர்கள் மட்டுமே பார்க்க முடியும்.",
         "capturePromptsAndAnswers": "தூண்டல் மற்றும் விளக்க பெற்",
+        "moderationFallback": "மிதப்படுத்தலில் மாற்று மாதிரி",
+        "moderationFallbackHint": "ஒரு வழங்குநர் உள்ளடக்கக் கொள்கை காரணமாக ஒரு கோரிக்கையை நிராகரிக்கும்போது (பிழையுடன் அல்லது பதிலில் நிராகரிப்புக் குறியுடன்), இந்த ரூட்டரின் வேறொரு மாதிரி வேறு வழங்குநரிடம் முயற்சிக்கப்படும் (அதிகபட்சம் இரண்டு). அணைப்பு: கிளையன்ட் அசல் நிராகரிப்பைப் பெறும். நிராகரிக்கப்பட்ட ப்ராம்ப்ட் மாற்று மாதிரிக்கு அனுப்பப்படும்.",
+        "moderationFallbackToggle": "மிதப்படுத்தல் நிராகரிப்பில் மாதிரியை மாற்று",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "மாற்றங்கள் சேமிக்க",
@@ -1474,8 +1431,16 @@
         "errors": {
           "matchRequired": "ஒவ்வொரு விதிவிலக்குக்கும் ஒரு வடிவம் தேவை.",
           "duplicateMatch": "மீண்டும் வரும் பொருத்தம் \"{{match}}\".",
-          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல."
-        }
+          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1534,8 +1499,7 @@
       "errors": {
         "assignFailed": "உपकरणึ சுயவிவரம் ஒதுக்க தவறிவிட்டது",
         "saveFailed": "உपकरணึ சேமிக்க பிழை",
-        "previewFailed": "முன் பயற்ற பிழை",
-        "noProfileAvailable": "எந்த உपकरणึ சுயவிவரம் கிடைக்கிறது இல்லை. ஒன்று சுயவிவரங்கள் பக்கம் உருவாக்க।"
+        "previewFailed": "முன் பயற்ற பிழை"
       }
     },
     "token": {
@@ -1591,9 +1555,10 @@
         "noTargetModels": "पहले रूटिंग टैब में लक्ष्य मॉडल जोड़ें।",
         "noOverride": "कोई ओवरराइड नहीं",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "कोई सीमा नहीं",
         "noLimitsSet": "कोई सीमा सेट नहीं — प्रभावी माता-पिता से। नीचे एक सीमा जोड़ें ओवरराइड करने के लिए।",
         "metric": "अनुमति दीजिये",
@@ -1641,7 +1606,8 @@
         },
         "errors": {
           "saveFailed": "பாதுகாப்பு அமைப்பு சேமிக்க பிழை"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1674,61 +1640,6 @@
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "தன்னியக்க புதிப்பிக்க முடக்க",
-      "autoRefreshEvery": "ஒவ்வொரு {{interval}} தன்னியக்க புதிப்பிக்க",
-      "lastUpdated": "கடைசி புதிப்பிக்கப்பட்டது: {{time}}",
-      "refresh": "புதிப்பிக்கவும்",
-      "refreshNowTitle": "இப்போது புதிப்பிக்கவும்",
-      "refreshNowButton": "↻ இப்போது",
-      "filters": {
-        "period": "काल",
-        "model": "மாதிரி",
-        "allModels": "அனைத்து மாதிரிகள்",
-        "type": "प्रकार",
-        "all": "அனைத்து",
-        "completion": "முடிப்பு",
-        "router": "திசையாக்குபவர்",
-        "status": "நிலை",
-        "success": "வெற்றி",
-        "blocked": "தொண்டு",
-        "error": "பிழை",
-        "resetButton": "வடிகட்ட மாற்றவும்"
-      },
-      "stats": {
-        "totalCost": "மொத்த செலவு",
-        "totalCalls": "மொத்த அழைப்புகள்",
-        "completionCalls": "முடிப்பு அழைப்புகள்",
-        "routerCalls": "திசையாக்குபவர் அழைப்புகள்",
-        "errors": "பிழைகளை"
-      },
-      "requestLogs": "கோரிக்கை சொல்ல",
-      "emptyNoRequests": "இந்த திசையாக்குபவர் தேர்ந்தெடுக்கப்பட்ட கால எந்த கோரிக்கைகளை இல்லை.",
-      "emptyNoMatches": "எந்த தகவல் செயல்பட்ட வடிகட்ட பொருத்தம் வேண்டாம் இல்.",
-      "columns": {
-        "time": "நேரம்",
-        "model": "மாதிரி",
-        "type": "प्रकार",
-        "in": "உள்ளீடு",
-        "out": "வெளியீடு",
-        "cost": "செலவு",
-        "latency": "தாமதம்",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "நிலை"
-      },
-      "typeRouter": "திசையாக்குபவர்",
-      "typeCompletion": "முடிப்பு",
-      "pagination": {
-        "previous": "← முந்தைய",
-        "next": "அடுத்த →",
-        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்",
-        "totalRecords": "({{count}} மொத்த தகவல்)"
-      }
-    },
     "security": {
       "title": "பாதுகாப்பு",
       "description": "ஒரு பகிரங்க பாதுகாப்பு சுயவிவரம் பயன்படுத்த, அல்லு இந்த திசையாக்குபவர் சொந்த பாதுகாப்பு மற்றும் PII கொள்கைகளை வரையறை।",
@@ -1748,8 +1659,7 @@
       "saved": "சேமிக்கப்பட்டது!",
       "errors": {
         "assignFailed": "பாதுகாப்பு சுயவிவரம் ஒதுக்க தவறிவிட்டது",
-        "saveFailed": "பாதுகாப்பு அமைப்பு சேமிக்க பிழை",
-        "noProfileAvailable": "எந்த பாதுகாப்பு சுயவிவரம் கிடைக்கிறது இல்லை. ஒன்று சுயவிவரங்கள் பக்கம் உருவாக்க।"
+        "saveFailed": "பாதுகாப்பு அமைப்பு சேமிக்க பிழை"
       }
     },
     "test": {
@@ -1790,6 +1700,62 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(least to most destructive, stops when under target)",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "திசையாக்கல் சுயவிவரம்",
+      "optimizerProfile": "உகப்பாக்கி சுயவிவரம்",
+      "unresolved": "{{id}} (கிடைக்கவில்லை, இயல்புநிலை கொள்கைகள் பொருந்தும்)",
+      "noPolicies": "கொள்கைகள் இல்லை"
     }
   },
   "connections": {
@@ -1882,6 +1848,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} இன் மாடல்களைக் காட்டு அல்லது மறை",
+      "modelCount": "{{count}} மாடல்",
+      "modelCount_other": "{{count}} மாடல்கள்",
+      "noModels": "இந்த இணைப்பில் இன்னும் மாடல்கள் இல்லை.",
+      "price": "ஒரு 1M க்கு ${{input}} உள்ளீடு / ${{output}} வெளியீடு",
+      "addModel": "மாடலைச் சேர்",
+      "discover": "மாடல்களைக் கண்டறி",
+      "orphans": "இணைப்பு இல்லாத மாடல்கள் ({{count}})"
     }
   },
   "models": {
@@ -2013,7 +1989,11 @@
         "embeddingModel": "உள்பொதிப்பு மாதிரி",
         "embeddingModelHint": "இந்த மாதிரி வெக்டर உள்பொதிப்பு உபயோசல் (உச்சரணை பூர்த் இல்லை)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "அறிவிக்கப்படவில்லை",
+        "yes": "ஆம்",
+        "no": "இல்லை",
+        "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."
       },
       "pricing": {
         "title": "விலை & சூழல்",
@@ -2543,7 +2523,8 @@
           "latency": "विलंबता",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "स्थिति"
+          "status": "स्थिति",
+          "callConfig": "அழைப்பு கட்டமைப்பு"
         }
       },
       "pagination": {
@@ -2551,6 +2532,10 @@
         "next": "अगली",
         "pageOf": "पृष्ठ {{page}} कुल {{totalPages}}",
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2565,7 +2550,8 @@
         "identity": "पहचान",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रिकॉर्ड आईडी",
@@ -2596,29 +2582,25 @@
       "eventCount": "{{count}} घटना",
       "eventCount_other": "{{count}} घटनाएं",
       "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा केवल नई कॉल के लिए कैप्चर किया जाता है।",
-      "routedByException": "Passthrough விதிவிலக்கு"
+      "routedByException": "Passthrough விதிவிலக்கு",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
@@ -3070,54 +3052,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "அழைப்பு கட்டமைப்பு",
+    "hint": "ஒவ்வொரு கோரிக்கையின் மதிப்பிடப்பட்ட சிக்கலுக்கு ஏற்ப முயற்சி, அதிகபட்ச வெளியீட்டு டோக்கன்கள், விரிவுத்தன்மை ஆகியவற்றை திசையாக்குபவர் அமைக்கட்டும். இயல்பாக அணைந்திருக்கும்: அணைந்திருந்தால் அப்ஸ்ட்ரீம் அழைப்பு மாற்றப்படாது.",
+    "fromProfileHint": "ஒதுக்கப்பட்ட வழித்தட சுயவிவரத்தின் கட்டமைப்பு காட்டப்படுகிறது. சுயவிவரப் பக்கத்தில் திருத்தவும்.",
+    "enable": "அழைப்பு கட்டமைப்பை இயக்கு",
+    "disabled": "அழைப்பு கட்டமைப்பு அணைந்துள்ளது. கோரிக்கைகள் கிளையன்ட் அனுப்பிய அளவுருக்களுடன் அனுப்பப்படும்.",
+    "fromProfile": "சுயவிவரத்திலிருந்து",
+    "tierColumn": "சிக்கல்தன்மை",
+    "unset": "அமைக்கப்படவில்லை",
+    "clientPolicy": "கிளையன்ட் மதிப்பை மாற்று:",
+    "mediumFromTokens": "நடுத்தரம் தொடக்கம் (உள்ளீட்டு டோக்கன்கள்)",
+    "highFromTokens": "உயர்வு தொடக்கம் (உள்ளீட்டு டோக்கன்கள்)",
+    "thresholdsHint": "நடுத்தர வரம்புக்குக் கீழுள்ள மதிப்பிடப்பட்ட உள்ளீட்டு டோக்கன்கள் குறைந்த சிக்கலானவை; உயர் வரம்பிலிருந்து அவை உயர் சிக்கலானவை. இயல்புநிலைக்கு (2000 மற்றும் 16000) காலியாக விடவும்.",
+    "hardCapWarning": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் கடுமையான வரம்பு: வரம்பை விட நீண்ட பதில்கள் வெட்டப்படும் (finish_reason length / stop_reason max_tokens). Anthropic-இல் இது சிந்தனையையும் வரம்பிடுகிறது.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "குறைவு",
+      "medium": "நடுத்தரம்",
+      "high": "உயர்வு"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "முயற்சி",
+      "maxOutputTokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள்",
+      "verbosity": "விரிவுத்தன்மை"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "கிளையன்ட் மதிப்பு வைக்கப்பட்டது",
+      "unsupported": "மாடலால் ஆதரிக்கப்படவில்லை",
+      "invalid": "தவறான மதிப்பு"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "அழைப்பு கட்டமைப்பு",
+      "tier": "நிலை",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "திசையாக்குபவர்",
+        "profile": "சுயவிவரம்"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "உள்ளீட்டு டோக்கன்கள் (மதிப்.)",
+      "tools": "கருவிகள்",
+      "messages": "செய்திகள்",
+      "thresholds": "வரம்புகள்",
+      "desired": "கட்டமைக்கப்பட்டது",
+      "skipped": "தவிர்க்கப்பட்டது",
+      "none": "அமைப்புகள் இல்லை",
+      "yes": "ஆம்",
+      "no": "இல்லை"
+    },
+    "editProfile": "சுயவிவரத்தைத் திருத்து",
+    "clientPolicyHint": "அணை: கிளையன்ட் ஏற்கெனவே அனுப்பும் மதிப்பு வைக்கப்படும். இயக்கு: திசையாக்குபவரின் மதிப்பு அதை மாற்றும்.",
+    "error": {
+      "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
+      "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
     }
   }
 }

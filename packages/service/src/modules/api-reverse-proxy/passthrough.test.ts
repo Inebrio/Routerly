@@ -268,6 +268,26 @@ describe('passthroughHandler', () => {
     expect(JSON.parse(init.body as string)).toEqual({ model: 'nomic-embed-text', input: 'ciao' })
   })
 
+  it('derives the upstream name from the id when upstreamModelId is not set', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', mockFetch)
+    const { upstreamModelId: _omit, ...noUpstream } = openaiModel
+    mockModels([{ ...noUpstream, id: 'openai/text-embedding-3-small' }])
+    const app = await buildApp({ ...testRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/embeddings',
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify({ model: 'openai/text-embedding-3-small', input: 'hello' }),
+    })
+    await app.close()
+    vi.unstubAllGlobals()
+
+    expect(res.statusCode).toBe(200)
+    const [, init] = mockFetch.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(init.body as string)).toEqual({ model: 'text-embedding-3-small', input: 'hello' })
+  })
+
   it('proxies unhandled /v1/embeddings to upstream and returns response', async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ object: 'list', data: [] }), {

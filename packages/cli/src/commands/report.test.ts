@@ -84,6 +84,25 @@ describe('report usage', () => {
     expect(out.join('\n')).toMatch(/gpt-4o/);
   });
 
+  it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, totalCost: null, completionCost: null },
+      byModel: Object.fromEntries(Object.entries(usageFixture.byModel).map(([k, v]) => [k, { ...v, cost: null }])),
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('Total: cost unknown');
+    expect(text).toMatch(/completion: \d+ calls \/ -/);
+    expect(text).toContain('routing decisions:');
+    expect(text).not.toContain('Total: $0');
+  });
+
+  it('a partial total names the unpriced calls it leaves out (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, unpricedCalls: 2 } });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (2 unpriced calls not included)');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -109,6 +128,12 @@ describe('report usage', () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('usage', '--caller', 'routing');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('callType=routing'));
+  });
+
+  it('accepts --caller compaction', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('usage', '--caller', 'compaction');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('callType=compaction'));
   });
 
   it('rejects an unknown --caller before calling the API', async () => {
@@ -321,6 +346,26 @@ describe('report calls', () => {
     expect(text).not.toContain('openai/plain (exception)');
   });
 
+  it('shows the call configuration column, "-" when none applied', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'openai/with-cc', callConfig: { tier: 'low', source: 'router', applied: { effort: 'low', maxOutputTokens: 300 } } },
+        { ...usageFixture.records[0], modelId: 'openai/without-cc' },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('Call config');
+    expect(text).toContain('low: effort=low max-output-tokens=300');
+  });
+
+  it('--json prints the records with callConfig', async () => {
+    const cc = { tier: 'high', source: 'profile', applied: { effort: 'high' } };
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], callConfig: cc }] });
+    const { out } = await run('calls', '--json');
+    expect(JSON.parse(out.join('\n'))[0].callConfig).toEqual(cc);
+  });
+
   it('colors success outcome green and error red', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');
@@ -369,6 +414,12 @@ describe('report calls', () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('calls', '--caller', 'guardrail');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('callType=guardrail'));
+  });
+
+  it('accepts --caller compaction', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls', '--caller', 'compaction');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('callType=compaction'));
   });
 
   it('rejects an unknown --caller before calling the API', async () => {
@@ -598,6 +649,32 @@ describe('report savings', () => {
     expect(text).toContain('Caveman');
   });
 
+  it('prints what the compactor did, apart from the optimizers', async () => {
+    const compactor = { calls: 3, tokensSaved: 12345, summaryCostUsd: 0.0012 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    const text = out.join('\n');
+    expect(text).toContain('What the compactor did');
+    expect(text).toContain('12,345');
+    expect(text).toContain('$0.001200');
+    expect(text).toContain('Tokens saved: 4,330 cut by optimizers, measured');
+  });
+
+  it('stays quiet about the compactor when it did nothing or the service is older', async () => {
+    for (const compactor of [{ calls: 0, tokensSaved: 0, summaryCostUsd: 0 }, undefined]) {
+      mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+      const { out } = await run('savings');
+      expect(out.join('\n')).not.toContain('What the compactor did');
+    }
+  });
+
+  it('passes the compactor block through with --json', async () => {
+    const compactor = { calls: 1, tokensSaved: 10, summaryCostUsd: 0 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings', '--json');
+    expect(JSON.parse(out.join('\n')).compactor).toEqual(compactor);
+  });
+
   it('stays quiet about optimizers when none touched a call', async () => {
     mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, optimizers: [] } });
     const { out } = await run('savings');
@@ -707,6 +784,12 @@ describe('report timeline', () => {
     expect(text).toContain('1 requests, 3 events');
   });
 
+  it('prints "cost unknown" in the totals when the cost is null (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, totals: { ...timelineFixture.totals, cost: null } });
+    const text = stripAnsi((await run('timeline')).out.join('\n'));
+    expect(text).toContain('1 requests, 3 events, cost unknown');
+  });
+
   it('prints parseable JSON with --json', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out } = await run('timeline', '--json');
@@ -791,5 +874,44 @@ describe('report timeline', () => {
     mockApi.mockRejectedValue(new Error('Timeline entry not found'));
     const { err } = await run('timeline', 'nope');
     expect(err.join('\n')).toContain('Timeline entry not found');
+  });
+});
+
+// ── report trace-content (ROUT-439) ──────────────────────────────────────────
+
+describe('report trace-content', () => {
+  const rec = { trace: [
+    { phase: 'ingress', message: 'content:received', content: { messages: ['hi a@b.c'] } },
+    { phase: 'request.preprocess', message: 'content:preprocessed', content: { messages: ['hi [EMAIL]'] } },
+    { phase: 'upstream.prepare', message: 'content:to-provider', content: { messages: ['hi [EMAIL]'] } },
+  ] };
+
+  it('prints each phase and flags what changed between snapshots', async () => {
+    mockApi.mockResolvedValue(rec);
+    const { out } = await run('trace-content', 'u-1');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/u-1');
+    expect(text).toContain('content:received');
+    expect(text).toContain('(changed since previous step)');
+    expect(text).toContain('(unchanged)');
+  });
+
+  it('says so when no text is available (capture off or no permission)', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
+    const { out } = await run('trace-content', 'u-1');
+    expect(stripAnsi(out.join('\n'))).toContain('No captured text');
+  });
+
+  it('trace-content-delete calls DELETE with the router filter', async () => {
+    mockApi.mockImplementation(async (m: string, url: string) => (url === '/api/routers' ? routersFixture : { removed: 3 }));
+    const { out } = await run('trace-content-delete', '--router', 'my-proj');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/traces/content?routerId=r-id-1');
+    expect(stripAnsi(out.join('\n'))).toContain('3 record(s)');
+  });
+
+  it('surfaces a 403 from the service as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: trace:capture'));
+    const { err } = await run('trace-content-delete');
+    expect(stripAnsi(err.join('\n'))).toContain('trace:capture');
   });
 });

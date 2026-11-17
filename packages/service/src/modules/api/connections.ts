@@ -9,6 +9,7 @@ import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
+import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
@@ -250,21 +251,13 @@ const tokenCostSchema = z.object({
   pricingTiers: z.array(pricingTierSchema).optional(),
 });
 
-const limitSchema = z.object({
+export const limitSchema = z.object({
   metric: z.enum(['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens']),
   windowType: z.enum(['period', 'rolling']),
   period: z.enum(['hourly', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
   rollingAmount: z.number().optional(),
   rollingUnit: z.enum(['second', 'minute', 'hour', 'day', 'week', 'month']).optional(),
   value: z.number(),
-});
-
-const capabilitiesSchema = z.object({
-  thinking: z.boolean().optional(),
-  vision: z.boolean().optional(),
-  functionCalling: z.boolean().optional(),
-  json: z.boolean().optional(),
-  embedding: z.boolean().optional(),
 });
 
 const instanceSchema = z.object({
@@ -274,7 +267,7 @@ const instanceSchema = z.object({
   contextWindow: z.number(),
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
-  capabilities: capabilitiesSchema.optional(),
+  capabilities: capabilitiesSchema.nullable().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
@@ -297,6 +290,45 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connections = await readConfig('connections');
     return reply.send(connections.map(redactConnection));
+  });
+
+  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
+  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    if (!connection.endpoint) {
+      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
+    }
+    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
+    let res: Response;
+    try {
+      res = await fetch(`${connection.endpoint.replace(/\/+$/, '')}/models`, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (err) {
+      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
+      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${connection.endpoint}: ${err instanceof Error ? err.message : String(err)}` });
+    }
+    if (res.status === 401 || res.status === 403) {
+      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
+    }
+    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
+    if (!body || !Array.isArray(body.data)) {
+      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
+    }
+    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
+      .map(i => i.upstreamModelId ?? ''));
+    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
+      .filter(m => typeof m.id === 'string' && m.id !== '')
+      .map(m => ({
+        id: m.id as string,
+        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
+        configured: registered.has(m.id as string),
+      }));
+    return reply.send({ models, source: 'upstream' });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
@@ -421,7 +453,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
     const instances = await readConfig('instances');
-    const instance = { id: uuidv4(), ...parsed.data } as ModelInstance;
+    const { capabilities, ...data } = parsed.data;
+    const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+    const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -437,7 +471,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
-    const updated = { ...instances[index]!, ...parsed.data } as ModelInstance;
+    // `capabilities: null` or `{}` clears them.
+    const { capabilities, ...data } = parsed.data;
+    const updated = { ...instances[index]!, ...data } as ModelInstance;
+    if (capabilities !== undefined) {
+      const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+      if (stored) updated.capabilities = stored; else delete updated.capabilities;
+    }
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id });

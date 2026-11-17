@@ -34,7 +34,9 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
   -d '{"model":"auto","messages":[{"role":"user","content":"Say ok"}]}'
 ```
 
-The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
+The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace Log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
+
+Optional llmlingua-2 optimizer: needs a glibc host (its `onnxruntime-node` backend does not load on the Alpine-based Docker image; Routerly then reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
 
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
 
@@ -86,7 +88,7 @@ client = anthropic.Anthropic(base_url="http://localhost:3000", api_key="sk-rt-�
 client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", "content": "Hello"}])
 ```
 
-Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md).
+Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md); OpenAI-compatible endpoints such as OmniRoute connect as a custom provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md).
 
 ---
 
@@ -108,7 +110,7 @@ Routerly sits between your applications and your providers.
 4. The provider's response goes back unchanged. Routerly adds no header and no field.
 5. The call, its cost and its trace are stored.
 
-Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers. Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote.
+Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers, context compaction (the compactor). Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote. See [Compactor](docs/concepts/compactor.md).
 
 Details: [Architecture](docs/concepts/architecture.md), [Routers](docs/concepts/routers.md), [Budgets](docs/concepts/budgets-and-limits.md), [Security policies](docs/concepts/security.md), [Dashboard](docs/dashboard/overview.md), [CLI](docs/cli/commands.md), [API](docs/api/overview.md).
 
@@ -147,8 +149,6 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
 **When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
-
-> **Similar but different: OmniRoute.** Another self-hosted gateway that Routerly can use as a custom provider. Tested: registered as a provider behind Routerly, version 3.8.52, routing and wrong-key behaviour (see the guide). Not tested: its own routing features, its performance, versions other than 3.8.52. [Guide](docs/guides/omniroute.md).
 
 ---
 

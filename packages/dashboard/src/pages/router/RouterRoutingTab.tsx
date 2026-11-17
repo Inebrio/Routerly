@@ -2,15 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
 import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
-import { isChatModel } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type PassthroughException, type RankingAlgorithmId } from '@routerly/shared';
+import { modelsOfKind } from '../../utils/models';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId, type RoutingPolicy } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
+import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
+import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
-import { CallConfigEditor, callConfigError } from '../../components/CallConfigEditor';
+import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
+import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
 
@@ -20,7 +24,18 @@ type TargetModel = {
   prompt: string;
 };
 
-type ExceptionRow = PassthroughException & { internalId: string };
+
+/** Maps service `exceptions[i].match|targetModelId` field paths onto the row keys. */
+function serverFieldErrors(fields: { path: string; message: string }[], rows: ExceptionRow[]): ExceptionRowErrors {
+  const out: ExceptionRowErrors = {};
+  for (const f of fields) {
+    const m = /^exceptions\[(\d+)\]\.(match|targetModelId)$/.exec(f.path);
+    const row = m ? rows[Number(m[1])] : undefined;
+    if (!m || !row) continue;
+    out[row.key] = { ...out[row.key], [m[2] === 'match' ? 'match' : 'target']: f.message };
+  }
+  return out;
+}
 
 export function RouterRoutingTab() {
   const { t } = useTranslation();
@@ -36,6 +51,8 @@ export function RouterRoutingTab() {
   const [targetModels, setTargetModels] = useState<TargetModel[]>([]);
   const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
   const [exceptions, setExceptions] = useState<ExceptionRow[]>([]);
+  // Field errors from the service (422 `fields`), cleared on the next edit.
+  const [serverExceptionErrors, setServerExceptionErrors] = useState<ExceptionRowErrors>({});
   const [profiles, setProfiles] = useState<RoutingProfile[]>([]);
   // undefined until the operator touches the editor: then the save keeps the stored value.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
@@ -51,11 +68,11 @@ export function RouterRoutingTab() {
     ? ''
     : ` (${m.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')})`;
 
-  const draft = useProfileDraft(router?.routingProfileId ?? '');
+  const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
     getModels()
-      .then(m => setAvailableModels(m.filter(isChatModel)))
+      .then(m => setAvailableModels(modelsOfKind(m, 'chat')))
       .finally(() => setLoading(false));
     getProfiles('routing')
       .then(list => setProfiles(list.filter((p): p is RoutingProfile => p.kind === 'routing')))
@@ -75,7 +92,7 @@ export function RouterRoutingTab() {
 
       setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setCallConfig(router.callConfig);
-      setExceptions((router.exceptions ?? []).map(e => ({ ...e, internalId: Math.random().toString(36).substring(7) })));
+      setExceptions((router.exceptions ?? []).map(e => ({ key: e.id, id: e.id, match: e.match, targetModelId: e.targetModelId })));
       setTargetModels(router.models.map(m => ({
         internalId: Math.random().toString(36).substring(7),
         modelId: m.modelId,
@@ -101,7 +118,7 @@ export function RouterRoutingTab() {
 
     if (JSON.stringify(callConfig ?? null) !== JSON.stringify(router.callConfig ?? null)) return true;
 
-    if (JSON.stringify(exceptions.map(({ match, targetModelId }) => ({ match, targetModelId }))) !== JSON.stringify(router.exceptions ?? [])) return true;
+    if (JSON.stringify(exceptions.map(({ id, match, targetModelId }) => ({ id, match: match.trim(), targetModelId }))) !== JSON.stringify((router.exceptions ?? []).map(({ id, match, targetModelId }) => ({ id, match, targetModelId })))) return true;
 
     /* v8 ignore next */
     const savedTargets = router.models || [];
@@ -167,9 +184,9 @@ export function RouterRoutingTab() {
   const isPassthroughRouter = router?.kind === 'passthrough';
   const realTargetIds = targetModels.map(m => m.modelId).filter(id => id !== '' && id !== PASSTHROUGH_MODEL_ID);
 
-  function updateException(idx: number, field: 'match' | 'targetModelId', value: string) {
-    setExceptions(prev => prev.map((e, i) => i === idx ? { ...e, [field]: value } : e));
-  }
+  const [showExceptionErrors, setShowExceptionErrors] = useState(false);
+  const localExceptionErrors = isPassthroughRouter ? exceptionErrors(exceptions, realTargetIds, t) : {};
+  const shownExceptionErrors: ExceptionRowErrors = { ...serverExceptionErrors, ...(showExceptionErrors ? localExceptionErrors : {}) };
 
   // --- Target Models Handlers ---
   function addTargetModel() {
@@ -240,19 +257,21 @@ export function RouterRoutingTab() {
       return;
     }
 
-    if (isPassthroughRouter) {
-      const seen = new Set<string>();
-      for (const e of exceptions) {
-        const m = e.match.trim();
-        if (!m) { setErr(t('routers.routing.exceptions.errors.matchRequired')); return; }
-        if (seen.has(m)) { setErr(t('routers.routing.exceptions.errors.duplicateMatch', { match: m })); return; }
-        seen.add(m);
-        if (!realTargetIds.includes(e.targetModelId)) { setErr(t('routers.routing.exceptions.errors.targetMissing', { match: m })); return; }
-      }
+    if (isPassthroughRouter && Object.keys(localExceptionErrors).length > 0) {
+      setShowExceptionErrors(true);
+      setErr(t('routers.routing.exceptions.errors.fix'));
+      return;
     }
 
-    if (!profileAssigned && callConfigError(callConfig)) {
-      setErr(t(callConfigError(callConfig)!, { min: 16, max: 1000000 }));
+    const callConfigMsg = profileAssigned ? null : callConfigErrorMessage(t, callConfig);
+    if (callConfigMsg) {
+      setErr(callConfigMsg);
+      return;
+    }
+
+    const policyErr = profileAssigned ? undefined : policiesConfigError(policies);
+    if (policyErr) {
+      setErr(t(policyErr));
       return;
     }
 
@@ -272,15 +291,17 @@ export function RouterRoutingTab() {
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
         ...(callConfig !== undefined && { callConfig }),
-        ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ match: e.match.trim(), targetModelId: e.targetModelId })) }),
+        ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected === '' ? null : draft.selected });
+      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
+      const fields = (err as { fields?: { path: string; message: string }[] }).fields;
+      if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
       setErr(err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed'));
     } finally {
       setSaving(false);
@@ -292,13 +313,16 @@ export function RouterRoutingTab() {
     void doSave();
   }
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = assignedProfileId !== '';
 
   // Policies actually in force: the assigned profile's, or this router's own.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const effectivePolicies: { type: string; enabled: boolean; config?: Record<string, any> }[] =
-    profileAssigned ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? []) : policies;
+    profileAssigned
+      // Without profiles:read the list is empty: the service's own description of the saved profile still tells the truth.
+      ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? (router?.effectiveRouting?.routingProfile?.id === assignedProfileId ? router.effectiveRouting.policies : []))
+      : policies;
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
@@ -384,19 +408,10 @@ export function RouterRoutingTab() {
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
                 {t('routers.routing.form.profileHint')}
               </p>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
-                {t('common.rankingAlgorithm.title')}: {t(`common.rankingAlgorithm.options.${profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM}.label`)} ({t('common.rankingAlgorithm.fromProfile')})
-              </p>
-              <ul data-testid="profile-policies" style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {effectivePolicies.map((p, i) => (
-                  <li key={`${p.type}-${i}`}>
-                    <code>{p.type}</code>{p.enabled ? '' : t('routers.security.profileSelect.disabledSuffix')}
-                    {p.config && Object.keys(p.config).length > 0 && (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: '0.75rem' }}> {JSON.stringify(p.config)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div style={{ marginTop: 16 }}>
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              </div>
+              <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
@@ -410,14 +425,12 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
                 availableModels={availableModels}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES } : {})}
-                rankingAlgorithm={rankingAlgorithm}
-                onRankingAlgorithmChange={setRankingAlgorithm}
-                rankingAlgorithmContext={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'}
+                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
@@ -601,81 +614,20 @@ export function RouterRoutingTab() {
         {isPassthroughRouter && (
         <>
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
-        <div className="form-group">
-          <label className="form-label">{t('routers.routing.exceptions.title')}</label>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
-            {t('routers.routing.exceptions.description')}
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {exceptions.map((item, idx) => (
-              <div
-                key={item.internalId}
-                style={{
-                  display: 'flex', alignItems: 'flex-end', gap: 12,
-                  background: 'var(--surface-active)', padding: 12, borderRadius: 8, border: '1px solid var(--border)',
-                }}
-              >
-                <div className="form-group" style={{ margin: 0, flex: 1 }}>
-                  <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' }}>{t('routers.routing.exceptions.match')}</label>
-                  <input
-                    className="form-input mono"
-                    value={item.match}
-                    onChange={e => updateException(idx, 'match', e.target.value)}
-                    placeholder={t('routers.routing.exceptions.matchPlaceholder')}
-                    maxLength={200}
-                  />
-                </div>
-                <div className="form-group" style={{ margin: 0, flex: 1 }}>
-                  <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' }}>{t('routers.routing.exceptions.target')}</label>
-                  <SearchableSelect
-                    value={item.targetModelId}
-                    onChange={v => updateException(idx, 'targetModelId', v)}
-                    placeholder={t('routers.routing.targetModels.selectModel')}
-                    options={realTargetIds.map(id => ({ value: id, label: id }))}
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setExceptions(prev => prev.filter((_, i) => i !== idx))}
-                  className="btn-icon danger"
-                  title={t('routers.routing.exceptions.remove')}
-                  aria-label={t('routers.routing.exceptions.remove')}
-                  style={{ marginBottom: 4 }}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
-            {exceptions.length === 0 && (
-              <div className="empty-state" style={{ padding: 24, fontSize: '0.9rem' }}>
-                {realTargetIds.length === 0 ? t('routers.routing.exceptions.noRealModels') : t('routers.routing.exceptions.empty')}
-              </div>
-            )}
-          </div>
-          {realTargetIds.length === 0 && exceptions.length > 0 && (
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 12 }}>{t('routers.routing.exceptions.noRealModels')}</p>
-          )}
-          <button
-            type="button"
-            onClick={() => setExceptions(prev => [...prev, { internalId: Math.random().toString(36).substring(7), match: '', targetModelId: realTargetIds[0] ?? '' }])}
-            disabled={realTargetIds.length === 0}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center',
-              width: '100%', padding: '10px', marginTop: 12,
-              background: 'none', border: '1.5px dashed var(--border)', borderRadius: 8,
-              color: 'var(--text-secondary)', fontSize: '0.9rem', cursor: realTargetIds.length === 0 ? 'not-allowed' : 'pointer',
-              opacity: realTargetIds.length === 0 ? 0.4 : 1,
-            }}
-          >
-            <Plus size={16} /> {t('routers.routing.exceptions.add')}
-          </button>
-        </div>
+        <PassthroughExceptionsCard
+          rows={exceptions}
+          onChange={rows => { setExceptions(rows); setServerExceptionErrors({}); }}
+          models={availableModels}
+          realTargetIds={realTargetIds}
+          errors={shownExceptionErrors}
+          readOnly={!canWrite}
+        />
         </>
         )}
 
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
         {profileAssigned
-          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" />
+          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/profiles/${assignedProfileId}`} />
           : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}
