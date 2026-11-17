@@ -122,6 +122,14 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: tiers: Unrecognized key: "x"')
   })
 
+  it('reads the error contract `fields` list into the message', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'invalid_call_config', message: 'Invalid callConfig', fields: [{ path: 'thresholds', message: 'medium must be lower than high' }] }),
+    }))
+    await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: thresholds: medium must be lower than high')
+  })
+
   it('reads a zod flatten() object sent as the error itself (profile 400)', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',

@@ -139,15 +139,18 @@ describe('BUILTIN_PROFILES', () => {
     expect(aggressive.slice(0, balanced.length)).toEqual(balanced)
   })
 
-  it('keeps optimizer-safe as default and ships no "none" presets', () => {
-    expect(DEFAULT_PROFILE_ID.optimizer).toBe('optimizer-safe')
+  // "No optimizer" is the router's `optimizerProfileId: null`, never a fake entry.
+  it('has no "none" optimizer preset', () => {
     expect(getBuiltin('optimizer-none')).toBeUndefined()
+    expect(DEFAULT_PROFILE_ID.optimizer).toBe('optimizer-safe')
   })
 
-  // Guardrails and PII rewrite the request: every security profile is user-written.
-  it('ships no security presets', () => {
+  // Guardrails and PII rewrite the request: no router inherits rules from a preset it never chose.
+  it('ships no security preset', () => {
     expect(listBuiltins('security')).toEqual([])
-    for (const id of ['security-none', 'security-standard', 'security-strict']) expect(getBuiltin(id)).toBeUndefined()
+    expect(getBuiltin('security-none')).toBeUndefined()
+    expect(getBuiltin('security-standard')).toBeUndefined()
+    expect(getBuiltin('security-strict')).toBeUndefined()
   })
 })
 

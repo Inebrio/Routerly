@@ -1,26 +1,39 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, syncConnection,
-  type Connection, type Model,
+  getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth, syncConnection,
+  type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { useProviderLabels } from '../hooks/useProviderLabels';
+import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
+
+const ORPHAN = '__none__';
+const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
+  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)',
+};
 
 export function ConnectionsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
+  const canWriteModels = can('model:write');
+  const canReadHealth = can('report:read');
   const navigate = useNavigate();
 
   const [connections, setConnections] = useState<Connection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [models, setModels] = useState<Model[]>([]);
+  const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const [syncing, setSyncing] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -33,8 +46,11 @@ export function ConnectionsPage() {
     try {
       const conns = await getConnections();
       setConnections(conns);
-      // Model counts are best-effort: the list still works without them.
-      if (canReadModels) setModels(await getModels().catch(() => []));
+      // Models and health only enrich the tree: a failure here must not hide the connections.
+      if (canReadModels) getModels().then(setModels).catch(() => {});
+      if (canReadModels && canReadHealth) {
+        getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(() => {});
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed'));
     } finally {
@@ -75,13 +91,101 @@ export function ConnectionsPage() {
     }
   }
 
-  function modelCounts(connId: string) {
-    const own = models.filter(m => m.connectionId === connId);
-    return {
-      total: own.length,
-      fresh: own.filter(m => m.isNew).length,
-      unavailable: own.filter(m => m.unavailable).length,
-    };
+  function toggle(id: string) {
+    setExpanded(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  }
+
+  async function handleTest(id: string) {
+    setTests(r => ({ ...r, [id]: 'loading' }));
+    const result = await testModel(id);
+    setTests(r => ({ ...r, [id]: result }));
+  }
+
+  function handleDeleteModel(m: Model) {
+    setConfirmState({
+      message: t('models.page.deleteConfirm', { id: m.id }),
+      onConfirm: async () => {
+        setConfirmState(null);
+        setError('');
+        try {
+          await deleteModel(m.id);
+          setModels(ms => ms.filter(x => x.id !== m.id));
+        } catch (e) {
+          setError(e instanceof Error ? e.message : String(e));
+        }
+      },
+    });
+  }
+
+  const knownIds = new Set(connections.map(c => c.id));
+  const modelsOf = (connId: string) => models.filter(m => (connId === ORPHAN ? !m.connectionId || !knownIds.has(m.connectionId) : m.connectionId === connId));
+
+  function renderModels(connId: string, connEnabled = true) {
+    const list = modelsOf(connId);
+    const addHref = connId === ORPHAN ? '/dashboard/models/new' : `/dashboard/models/new?connection=${encodeURIComponent(connId)}`;
+    return (
+      <div className="tree-models">
+        {list.length === 0 && <p className="tree-empty">{t('connections.tree.noModels')}</p>}
+        {list.map(m => {
+          const h = health.get(m.id);
+          const tr = tests[m.id];
+          const st = modelStatus(m);
+          const reason = st === 'unavailable' && m.unavailable ? ` (${t(`models.page.status.reason.${m.unavailable}`)})` : '';
+          return (
+            <div key={m.id} className="tree-model">
+              {h && (
+                <span className="tree-health" style={{ color: HEALTH_COLOR[h.status] }}>
+                  <span className="tree-health-dot" style={{ background: HEALTH_COLOR[h.status] }} />
+                  {t(`models.page.health.status.${h.status}`)}
+                </span>
+              )}
+              <span className="mono tree-model-id">{m.id}</span>
+              <span className={`badge ${MODEL_STATUS_BADGE[st]}`}>{t(`models.page.status.${st}`)}{reason}</span>
+              {!connEnabled && st === 'enabled' && <span className="tree-model-info">{t('connections.list.status.disabled')}</span>}
+              <span className="tree-model-info">
+                {m.cost.inputPerMillion == null && m.cost.outputPerMillion == null
+                  ? '—'
+                  : t('connections.tree.price', { input: m.cost.inputPerMillion ?? '—', output: m.cost.outputPerMillion ?? '—' })}
+                {m.contextWindow ? ` · ${Math.round(m.contextWindow / 1000)}k` : ''}
+              </span>
+              {tr === 'loading' && <span className="tree-model-info">…</span>}
+              {tr && tr !== 'loading' && (
+                <span className="tree-model-info" style={{ color: tr.ok ? 'var(--success)' : 'var(--danger)' }} title={tr.error}>
+                  {tr.ok ? `✓ ${tr.latencyMs}ms` : `✗ ${tr.error?.slice(0, 30)}`}
+                </span>
+              )}
+              <button className="btn-icon" onClick={() => void handleTest(m.id)} title={t('models.page.actions.test')} aria-label={`${t('models.page.actions.test')} ${m.id}`}><FlaskConical size={15} /></button>
+              {canWriteModels && (
+                <>
+                  <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.edit')} aria-label={`${t('models.page.actions.edit')} ${m.id}`}><Edit2 size={15} /></Link>
+                  <button className="btn-icon danger" onClick={() => handleDeleteModel(m)} title={t('models.page.actions.remove')} aria-label={`${t('models.page.actions.remove')} ${m.id}`}><Trash2 size={15} /></button>
+                </>
+              )}
+            </div>
+          );
+        })}
+        {canWriteModels && (
+          <div className="tree-add">
+            <Link to={addHref} className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
+            <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /** Total, new and unavailable models of a connection, shown next to its name. */
+  function renderCount(connId: string) {
+    const own = modelsOf(connId);
+    const fresh = own.filter(m => m.isNew).length;
+    const unavailable = own.filter(m => m.unavailable).length;
+    return (
+      <span className="tree-count">
+        {t('connections.tree.modelCount', { count: own.length })}
+        {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
+        {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
+      </span>
+    );
   }
 
   if (!canRead) {
@@ -130,79 +234,75 @@ export function ConnectionsPage() {
             {connections.length === 0 ? (
               <div className="empty-state"><Plug size={40} /><p>{t('connections.list.empty')}</p></div>
             ) : (
-              <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                <table style={{ minWidth: 700 }}>
-                  <thead>
-                    <tr>
-                      <th>{t('connections.list.columns.label')}</th>
-                      <th>{t('connections.list.columns.provider')}</th>
-                      <th>{t('connections.list.columns.endpoint')}</th>
-                      {canReadModels && <th>{t('connections.list.columns.models')}</th>}
-                      <th>{t('connections.list.columns.status')}</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {connections.map(conn => (
-                      <tr
-                        key={conn.id}
-                        {...(canManage ? {
-                          style: { cursor: 'pointer' },
-                          onClick: () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`),
-                        } : {})}
-                      >
-                        <td>{conn.label}</td>
-                        <td>
-                          <span className={`badge badge-${conn.providerId}`}>{conn.providerId}</span>
+              <ul className="tree">
+                {connections.map(conn => (
+                  <li key={conn.id} className="tree-node">
+                    <div
+                      className={`tree-row${canManage ? ' is-clickable' : ''}`}
+                      {...(canManage ? { onClick: () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`) } : {})}
+                    >
+                      <div className="tree-main">
+                        {canReadModels && (
+                          <button
+                            className="btn-icon"
+                            aria-expanded={expanded.has(conn.id)}
+                            aria-label={t('connections.tree.toggle', { label: conn.label })}
+                            onClick={e => { e.stopPropagation(); toggle(conn.id); }}
+                          >
+                            {expanded.has(conn.id) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                          </button>
+                        )}
+                        <span className="tree-title">
+                          <span className="tree-label">{conn.label}</span>
+                          {canReadModels && renderCount(conn.id)}
+                        </span>
+                      </div>
+                      <div className="tree-meta">
+                        <span>
+                          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
                           {/* A custom connection is only telling once it says what it points at (T205) */}
                           {conn.providerName && (
-                            <span style={{ marginLeft: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
+                            <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
                           )}
-                        </td>
-                        <td><span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{conn.endpoint || '—'}</span></td>
-                        {canReadModels && (() => {
-                          const c = modelCounts(conn.id);
-                          return (
-                            <td onClick={e => e.stopPropagation()} style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
-                              <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} style={{ color: 'inherit' }}>
-                                {c.total}
-                                {c.fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: c.fresh })}</span>}
-                                {c.unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: c.unavailable })}</span>}
-                              </Link>
-                            </td>
-                          );
-                        })()}
-                        <td>
-                          <span style={{ fontSize: '0.8rem', color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
-                            {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
-                          </span>
-                        </td>
-                        <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
-                          <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} className="btn-icon" title={t('connections.list.actions.models')}>
-                            <Boxes size={15} />
-                          </Link>
-                          {canManage && (
-                            <>
-                              <button
-                                className="btn-icon" disabled={!conn.catalogSync || syncing !== null}
-                                onClick={() => void handleSync(conn)}
-                                title={conn.catalogSync ? t('connections.list.actions.sync') : t('connections.list.actions.syncOff')}
-                              >
-                                {syncing === conn.id ? <span className="spinner" /> : <RefreshCw size={15} />}
-                              </button>
-                              <button className="btn-icon" onClick={() => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`)} title={t('connections.list.actions.edit')}>
-                                <Edit2 size={15} />
-                              </button>
-                              <button className="btn-icon danger" onClick={() => handleDelete(conn)} title={t('connections.list.actions.remove')}>
-                                <Trash2 size={15} />
-                              </button>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </span>
+                        <span className="mono tree-endpoint">{conn.endpoint || '—'}</span>
+                        <span style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
+                          {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
+                        </span>
+                      </div>
+                      <div className="tree-actions" onClick={e => e.stopPropagation()}>
+                        <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} className="btn-icon" title={t('connections.list.actions.models')} aria-label={`${t('connections.list.actions.models')} ${conn.label}`}>
+                          <Boxes size={15} />
+                        </Link>
+                        {canManage && (
+                          <>
+                            <button
+                              className="btn-icon" disabled={!conn.catalogSync || syncing !== null}
+                              onClick={() => void handleSync(conn)}
+                              title={conn.catalogSync ? t('connections.list.actions.sync') : t('connections.list.actions.syncOff')}
+                              aria-label={`${t('connections.list.actions.sync')} ${conn.label}`}
+                            >
+                              {syncing === conn.id ? <span className="spinner" /> : <RefreshCw size={15} />}
+                            </button>
+                            <button className="btn-icon" onClick={() => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`)} title={t('connections.list.actions.edit')} aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}>
+                              <Edit2 size={15} />
+                            </button>
+                            <button className="btn-icon danger" onClick={() => handleDelete(conn)} title={t('connections.list.actions.remove')} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}>
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {canReadModels && expanded.has(conn.id) && renderModels(conn.id, conn.enabled)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canReadModels && modelsOf(ORPHAN).length > 0 && (
+              <div className="tree-orphans">
+                <h3>{t('connections.tree.orphans', { count: modelsOf(ORPHAN).length })}</h3>
+                {renderModels(ORPHAN)}
               </div>
             )}
           </>

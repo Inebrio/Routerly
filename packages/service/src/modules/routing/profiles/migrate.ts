@@ -1,5 +1,20 @@
 import type { Profile, RouterConfig, RoutingPolicyType } from '@routerly/shared';
+import { copyFile, constants } from 'node:fs/promises';
 import { readConfig, writeConfig } from '../../config/loader.js';
+import { CONFIG_PATHS } from '../../../lib/paths.js';
+
+/**
+ * Copies the file to `<file>.pre-migrate.bak` before it is rewritten. The first
+ * copy is kept (COPYFILE_EXCL): it is the data as the user had it, and a later
+ * run must not overwrite it with an already migrated file. A missing source or an
+ * existing backup is not an error.
+ */
+async function backupConfig(key: 'routers' | 'profiles'): Promise<void> {
+  const file = CONFIG_PATHS[key];
+  await copyFile(file, `${file}.pre-migrate.bak`, constants.COPYFILE_EXCL).catch((err: NodeJS.ErrnoException) => {
+    if (err.code !== 'ENOENT' && err.code !== 'EEXIST') throw err;
+  });
+}
 
 /**
  * Brings profile data up to the multi-kind shape.
@@ -20,7 +35,11 @@ import { readConfig, writeConfig } from '../../config/loader.js';
  * policies, selector and fallback strategy, so routing is unchanged. Any other
  * retired preset id is left alone and stays resolvable as a legacy built-in.
  *
- * `optimizer-none` and `security-none` are deleted too: see below. The two older security presets are the exception: they were deleted outright, not
+ * The "None" presets (`optimizer-none`, `security-none`) of the 0.6.1 pre-release
+ * are replaced by absence: a router bound to one becomes `null` (profile mode,
+ * no profile). The routers file is backed up first.
+ *
+ * The two security presets are the exception: they were deleted outright, not
  * retired, so a router still pointing at one has the dangling id stripped. The
  * router then runs with no guardrails and no PII policy, which is what "no
  * security profile" has always meant everywhere else.
@@ -38,6 +57,9 @@ const REMOVED_SELECTORS: Record<string, RoutingPolicyType> = {
 /** Security presets that no longer exist. A router pointing at one is cleared. */
 const DELETED_SECURITY_PRESETS = new Set(['security-standard', 'security-strict']);
 
+/** Pre-release "None" presets, now expressed as `null` on the router. */
+const NONE_PRESETS = { optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none' } as const;
+
 /** Returns how many records were rewritten, routers and overlays together. */
 export async function migrateProfiles(): Promise<number> {
   let changed = 0;
@@ -46,23 +68,17 @@ export async function migrateProfiles(): Promise<number> {
   const migratedRouters = routers.map((router: RouterConfig) => {
     let next = router;
 
-    if (next.securityProfileId !== undefined && DELETED_SECURITY_PRESETS.has(next.securityProfileId)) {
+    for (const field of ['optimizerProfileId', 'securityProfileId'] as const) {
+      if (next[field] === NONE_PRESETS[field]) {
+        changed++;
+        next = { ...next, [field]: null };
+      }
+    }
+
+    if (next.securityProfileId != null && DELETED_SECURITY_PRESETS.has(next.securityProfileId)) {
       changed++;
       const { securityProfileId: _gone, ...rest } = next;
       next = rest;
-    }
-
-    // The "none" presets ignored the router's stored Custom config. Dropping the
-    // id alone would let that config apply, so it is emptied to keep behaviour.
-    if (next.optimizerProfileId === 'optimizer-none') {
-      changed++;
-      const { optimizerProfileId: _gone, ...rest } = next;
-      next = { ...rest, optimizers: { steps: [] } };
-    }
-    if (next.securityProfileId === 'security-none') {
-      changed++;
-      const { securityProfileId: _gone, ...rest } = next;
-      next = { ...rest, guardrails: { rules: [] }, pii: { policies: [] } };
     }
 
     const legacyId = next.profileId;
@@ -74,7 +90,10 @@ export async function migrateProfiles(): Promise<number> {
     // write, which is by definition the intended one.
     return { ...rest, routingProfileId: rest.routingProfileId ?? target };
   });
-  if (changed > 0) await writeConfig('routers', migratedRouters);
+  if (changed > 0) {
+    await backupConfig('routers');
+    await writeConfig('routers', migratedRouters);
+  }
 
   // Read as the pre-kind shape: on disk an overlay written by an older version
   // has no `kind` at all, which the current Profile type cannot express.
@@ -104,6 +123,7 @@ export async function migrateProfiles(): Promise<number> {
   });
   if (profilesChanged > 0) {
     changed += profilesChanged;
+    await backupConfig('profiles');
     await writeConfig('profiles', migratedProfiles);
   }
 

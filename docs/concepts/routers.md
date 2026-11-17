@@ -81,11 +81,9 @@ Manage the Bearer tokens used to authenticate API calls. Each token can have per
 
 Assign dashboard users to this Router and control what they can see and do. Available Router-scoped roles: `viewer`, `editor`, `admin`. See [Dashboard: Users & Roles](../dashboard/users-and-roles.md).
 
-### Logs
+### Usage
 
-Live view of recent requests routed through this Router. Columns: timestamp, model used, status, input tokens, output tokens, cost. Click any row to see the full routing trace.
-
-The log table auto-refreshes at a configurable interval (5 s / 15 s / 30 s / 1 min / 5 min).
+Not a tab of its own: the **Usage** entry opens the Usage page filtered on this Router, with its columns, filters, live refresh and trace view. See [Dashboard: Routers](../dashboard/routers.md#usage).
 
 ---
 

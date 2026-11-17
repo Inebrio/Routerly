@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { CompactorConfig, Message } from '@routerly/shared'
 import type { ProxyContext } from '../reverse-proxy/context.js'
-import { estimateInputTokens } from '../routing/policies/context.js'
+import { estimateInputTokens } from '../routing/request-content.js'
 import { compactorApply } from './index.js'
 import { POLICIES } from './policies/index.js'
 

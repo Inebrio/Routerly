@@ -3,29 +3,19 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Server, Edit2, Copy, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Telescope, FlaskConical, RotateCcw, ShieldOff, ShieldCheck, Power, PowerOff } from 'lucide-react';
-import { isModelRoutable } from '@routerly/shared';
+import { isModelRoutable, listedPrice } from '@routerly/shared';
 import { getModels, deleteModel, testModel, runModelConformance, getProviderHealth, resetResilience, getConnections, getRouters, setModelsEnabled, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { modelStatus, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
 type SortKey = 'id' | 'provider' | 'endpoint' | 'input' | 'output' | 'cache' | 'context';
 type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
-type ModelStatus = 'enabled' | 'disabled' | 'new' | 'unavailable';
 const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable'];
-const STATUS_BADGE: Record<ModelStatus, string> = {
-  enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error',
-};
-
-// Display status (contract C2): unavailable > new > disabled > enabled.
-function modelStatus(m: Model): ModelStatus {
-  if (m.unavailable) return 'unavailable';
-  if (m.isNew && m.enabled === false) return 'new';
-  return m.enabled === false ? 'disabled' : 'enabled';
-}
 
 // Filter semantics differ from the display status: `new` matches every isNew model,
 // `unavailable` any unavailable one, `enabled` the routable ones.
@@ -666,7 +656,7 @@ export function ModelsPage() {
                                 const st = modelStatus(m);
                                 const reason = st === 'unavailable' && m.unavailable ? ` (${t(`models.page.status.reason.${m.unavailable}`)})` : '';
                                 return (
-                                  <span className={`badge ${STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedByTitle(m) : undefined}>
+                                  <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedByTitle(m) : undefined}>
                                     {t(`models.page.status.${st}`)}{reason}
                                   </span>
                                 );
@@ -675,8 +665,8 @@ export function ModelsPage() {
                                 <span className="badge badge-completion" style={{ marginLeft: 4 }}>{t('models.page.status.new')}</span>
                               )}
                             </td>
-                            <td>{price(m.cost.inputPerMillion)}</td>
-                            <td>{price(m.cost.outputPerMillion)}</td>
+                            <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
+                            <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
                             <td>{price(m.cost.cachePerMillion)}</td>
                             <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                             <td onClick={e => e.stopPropagation()}>

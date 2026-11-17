@@ -4,7 +4,6 @@ import type {
   ProfileKind,
   RoutingPolicy,
   RoutingProfile,
-  SecurityProfile,
 } from '@routerly/shared';
 
 /**
@@ -120,17 +119,13 @@ const OPTIMIZER_PRESETS = Object.freeze([
 ]) as readonly OptimizerProfile[];
 
 /**
- * No security presets: guardrails and PII policies rewrite the request, so every
- * security profile is written by the user. "No security" is a router with no
- * security profile selected.
+ * Routing and optimizer presets only. There are no security presets: guardrails
+ * and PII policies rewrite requests, and what a request may be rewritten into is
+ * never a default someone inherits without asking for it. Every security profile
+ * is written by the user. "No security" is `securityProfileId: null` on the
+ * router, not a preset.
  */
-const SECURITY_PRESETS = Object.freeze([]) as readonly SecurityProfile[];
-
-export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
-  ...ROUTING_PRESETS,
-  ...OPTIMIZER_PRESETS,
-  ...SECURITY_PRESETS,
-]);
+export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([...ROUTING_PRESETS, ...OPTIMIZER_PRESETS]);
 
 /**
  * Presets that shipped in earlier versions and are no longer offered. They stay

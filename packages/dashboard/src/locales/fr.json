@@ -228,6 +228,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modèles de secours",
+        "embeddingProvider": "Fournisseur d’incorporation",
+        "memory": "Mémoire",
+        "thinking": "Réflexion",
+        "includeReason": "Inclure la raison",
+        "windowMinutes": "Fenêtre (minutes)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Disjoncteur",
+        "halfLifeMinutes": "Demi-vie (minutes)",
+        "minSamples": "Échantillons minimum",
+        "pseudoCounts": "Pseudo-comptes",
+        "yes": "oui",
+        "no": "non"
       }
     },
     "securityRules": {
@@ -452,6 +467,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +475,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Effacer",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +491,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Notifications",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Préférences"
     },
     "notifications": {
@@ -584,22 +604,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Impossible de charger la surface MCP",
-        "revokeFailed": "Impossible de révoquer le jeton"
-      },
-      "revokeConfirm": "Révoquer le jeton MCP \"{{name}}\" ? Les clients l'utilisant cesseront de fonctionner immédiatement.",
-      "tokens": {
-        "heading": "Jetons MCP",
-        "newToken": "Nouveau jeton",
-        "description": "Chaque jeton agit comme vous : il expose exactement les outils que votre rôle permet. La valeur complète est affichée une fois, sur la page qui le crée.",
-        "empty": "Aucun jeton MCP pour l'instant. Créez-en un pour connecter un client MCP.",
-        "created": "Créé",
-        "lastUsed": "Dernier utilisation",
-        "expires": "Expire",
-        "never": "Jamais",
-        "revokeTitle": "Révoquer le jeton"
-      },
       "tools": {
         "heading": "Outils que vos jetons exposent",
         "empty": "Votre rôle n'accorde aucun outil MCP. Demandez à un administrateur les autorisations dont vous avez besoin.",
@@ -621,88 +625,6 @@
         "stdioInstructionsPre": "Via stdio, l'interface CLI la pont et transmet votre jeton. Exécutant le service directement ? Définissez",
         "stdioInstructionsAnd": "et",
         "stdioInstructionsPost": "vous-même."
-      },
-      "newToken": {
-        "backToMcp": "Retour à MCP",
-        "title": "Nouveau jeton MCP",
-        "subtitle": "Le jeton agit comme vous : il expose exactement les outils que votre rôle permet.",
-        "nameLabel": "Nom",
-        "namePlaceholder": "ordinateur portable",
-        "nameHint": "Où ce jeton est utilisé, par exemple \"ordinateur portable\" ou \"claude-desktop\".",
-        "expiryLabel": "Expire le",
-        "expiryHint": "Optionnel. Laissez-le vide et le jeton n'expire jamais, jusqu'à ce que vous le révoquiez.",
-        "createButton": "Créer un jeton",
-        "creatingButton": "Création en cours...",
-        "cancelButton": "Annuler",
-        "tokenSection": {
-          "title": "Votre jeton",
-          "hint": "Copiez-le maintenant. Il n'est pas affiché à nouveau, et un jeton perdu ne peut être remplacé.",
-          "copyButton": "Copier",
-          "copiedButton": "Copié !",
-          "copyTitle": "Copier le jeton",
-          "copiedTitle": "Copié !"
-        },
-        "connectSection": {
-          "title": "Connecter un client",
-          "hint": "Choisissez le client que vous configurez. L'extrait porte déjà ce jeton."
-        },
-        "bridgeSection": {
-          "title": "Ou utilisez le pont local",
-          "hint": "Pour un client qui ne parle que stdio, l'interface CLI le pont et transmet votre jeton."
-        },
-        "doneButton": "Terminé",
-        "errors": {
-          "createFailed": "Impossible de créer le jeton",
-          "copyFailed": "La copie a échoué, sélectionnez et copiez le jeton manuellement."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1290,7 +1212,7 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Utilisation",
+        "usage": "Utilisation",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,8 +1349,11 @@
         "ttftTimeout": "Délai d'attente TTFT (ms)",
         "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. Ne limite pas la durée totale de la réponse. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
         "traceContent": "Contenu de la trace",
-        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles à tous ceux qui peuvent lire les rapports.",
+        "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles uniquement par les utilisateurs disposant de la permission trace:read.",
         "capturePromptsAndAnswers": "Capturer les prompts et les réponses",
+        "moderationFallback": "Repli en cas de modération",
+        "moderationFallbackHint": "Lorsqu'un fournisseur refuse une requête pour des raisons de politique de contenu (par une erreur ou un marqueur de refus dans sa réponse), un autre modèle de ce routeur chez un fournisseur différent est essayé (deux au maximum). Désactivé : le client reçoit le refus d'origine. Le prompt refusé est envoyé au modèle de remplacement.",
+        "moderationFallbackToggle": "Changer de modèle en cas de refus de modération",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Enregistrer les modifications",
@@ -1507,8 +1432,16 @@
         "errors": {
           "matchRequired": "Chaque exception nécessite un motif.",
           "duplicateMatch": "Correspondance en double \"{{match}}\".",
-          "targetMissing": "La cible de l'exception \"{{match}}\" n'est pas un modèle de ce routeur."
-        }
+          "targetMissing": "La cible de l'exception \"{{match}}\" n'est pas un modèle de ce routeur.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1567,8 +1500,7 @@
       "errors": {
         "assignFailed": "Impossible d'assigner le profil d'optimiseur",
         "saveFailed": "Erreur lors de l'enregistrement des optimiseurs",
-        "previewFailed": "Erreur lors de l'exécution de l'aperçu",
-        "noProfileAvailable": "Aucun profil d'optimiseur disponible. Créez-en un à partir de la page Profils."
+        "previewFailed": "Erreur lors de l'exécution de l'aperçu"
       }
     },
     "token": {
@@ -1624,9 +1556,10 @@
         "noTargetModels": "Ajoutez d'abord des modèles cibles dans l'onglet Routage.",
         "noOverride": "pas de substitution",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Aucune limite",
         "noLimitsSet": "Aucune limite définie - héritage du parent. Ajoutez une limite ci-dessous pour remplacer.",
         "metric": "Métrique",
@@ -1674,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Erreur lors de l'enregistrement du jeton"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1707,62 +1641,6 @@
         "removeFailed": "Erreur lors de la suppression du membre"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Désactivé"
-      },
-      "autoRefreshOff": "Rafraîchissement automatique désactivé",
-      "autoRefreshEvery": "Rafraîchissement automatique chaque {{interval}}",
-      "lastUpdated": "dernière mise à jour : {{time}}",
-      "refresh": "Rafraîchir",
-      "refreshNowTitle": "Rafraîchir maintenant",
-      "refreshNowButton": "↻ Maintenant",
-      "filters": {
-        "period": "Période",
-        "model": "Modèle",
-        "allModels": "Tous les modèles",
-        "type": "Type",
-        "all": "Tous",
-        "completion": "Complétion",
-        "router": "Routeur",
-        "status": "Statut",
-        "success": "Succès",
-        "blocked": "Bloqué",
-        "error": "Erreur",
-        "resetButton": "Réinitialiser les filtres",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Coût total",
-        "totalCalls": "Appels totaux",
-        "completionCalls": "Appels de complétion",
-        "routerCalls": "Appels du routeur",
-        "errors": "Erreurs"
-      },
-      "requestLogs": "Journaux de requête",
-      "emptyNoRequests": "Aucune requête pour ce routeur dans la période sélectionnée.",
-      "emptyNoMatches": "Aucun enregistrement ne correspond aux filtres actifs.",
-      "columns": {
-        "time": "Heure",
-        "model": "Modèle",
-        "type": "Type",
-        "in": "Entrée",
-        "out": "Sortie",
-        "cost": "Coût",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Statut"
-      },
-      "typeRouter": "routeur",
-      "typeCompletion": "complétion",
-      "pagination": {
-        "previous": "← Précédent",
-        "next": "Suivant →",
-        "pageOf": "Page {{page}} sur {{totalPages}}",
-        "totalRecords": "({{count}} enregistrements au total)"
-      }
-    },
     "security": {
       "title": "Sécurité",
       "description": "Utilisez un profil de sécurité partagé, ou définissez les propres garde-fous et politiques PII de ce routeur.",
@@ -1782,8 +1660,7 @@
       "saved": "Enregistré !",
       "errors": {
         "assignFailed": "Impossible d'assigner le profil de sécurité",
-        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité",
-        "noProfileAvailable": "Aucun profil de sécurité disponible. Créez-en un à partir de la page Profils."
+        "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité"
       }
     },
     "test": {
@@ -1874,6 +1751,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil de routage",
+      "optimizerProfile": "Profil d'optimiseur",
+      "unresolved": "{{id}} (introuvable, les politiques par défaut s’appliquent)",
+      "noPolicies": "Aucune politique"
     }
   },
   "connections": {
@@ -1966,6 +1849,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Afficher ou masquer les modèles de {{label}}",
+      "modelCount": "{{count}} modèle",
+      "modelCount_other": "{{count}} modèles",
+      "noModels": "Aucun modèle sur cette connexion pour l'instant.",
+      "price": "${{input}} en entrée / ${{output}} en sortie par 1M",
+      "addModel": "Ajouter un modèle",
+      "discover": "Découvrir les modèles",
+      "orphans": "Modèles sans connexion ({{count}})"
     }
   },
   "models": {
@@ -2631,7 +2524,8 @@
           "latency": "Latence",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Statut"
+          "status": "Statut",
+          "callConfig": "Config. d'appel"
         }
       },
       "pagination": {
@@ -3179,15 +3073,11 @@
     "fromProfile": "Du profil",
     "tierColumn": "Complexité",
     "unset": "Non défini",
-    "clientPolicy": "Si le client le définit déjà",
-    "keep": "Conserver la valeur du client",
-    "override": "Remplacer par la valeur du routeur",
+    "clientPolicy": "Remplacer la valeur du client pour",
     "mediumFromTokens": "Moyen à partir de (jetons en entrée)",
     "highFromTokens": "Élevé à partir de (jetons en entrée)",
     "thresholdsHint": "Sous le seuil moyen, les jetons en entrée estimés donnent une complexité faible ; à partir du seuil élevé, elle est élevée. Laisse vide pour les valeurs par défaut (2000 et 16000).",
-    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason `length` / stop_reason `max_tokens`). Sur Anthropic, il plafonne aussi le thinking.",
-    "invalidMax": "Le maximum de jetons en sortie doit être un entier entre {{min}} et {{max}}.",
-    "invalidThresholds": "Le seuil moyen doit être inférieur au seuil élevé.",
+    "hardCapWarning": "Le maximum de jetons en sortie est une limite stricte : les réponses plus longues sont coupées (finish_reason length / stop_reason max_tokens). Sur Anthropic, il plafonne aussi le thinking.",
     "tier": {
       "low": "Faible",
       "medium": "Moyenne",
@@ -3219,6 +3109,12 @@
       "none": "aucun réglage",
       "yes": "oui",
       "no": "non"
+    },
+    "editProfile": "Modifier le profil",
+    "clientPolicyHint": "Désactivé : une valeur déjà envoyée par le client est conservée. Activé : la valeur du routeur la remplace.",
+    "error": {
+      "invalid_max_output_tokens": "Le maximum de tokens de sortie doit être un entier compris entre {{min}} et {{max}}.",
+      "invalid_thresholds": "Le seuil moyen doit être inférieur au seuil élevé."
     }
   }
 }
