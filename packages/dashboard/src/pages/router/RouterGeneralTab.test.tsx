@@ -331,7 +331,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
     await waitFor(() => {
       const inputs = document.querySelectorAll('input[type="number"]') as NodeListOf<HTMLInputElement>;
-      expect(inputs[0]?.value).toBe('2000');
+      expect(inputs[0]?.value).toBe('30000');
     });
   });
 

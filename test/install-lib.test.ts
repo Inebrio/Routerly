@@ -5,7 +5,7 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error plain ESM helper without types
-import { cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
+import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
 
 const dirs: string[] = []
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rout579-')); dirs.push(d); return d }
@@ -158,5 +158,25 @@ describe('cliWrapper (ROUT-412)', () => {
   })
   it('windows wrapper sets the default only when unset', () => {
     expect(cliWrapper(true, 'C:\\h', 'x.js')).toContain('if not defined ROUTERLY_HOME set ROUTERLY_HOME=C:\\h')
+  })
+})
+
+describe('readSettings (ROUT-555)', () => {
+  it('missing file => settings null, no problem', () => {
+    expect(readSettings(path.join(tmp(), 'nope.json'))).toEqual({ settings: null, problem: null })
+  })
+  it('valid JSON is returned', () => {
+    const d = tmp(); write(d, 's.json', '{"dashboardEnabled":true}')
+    expect(readSettings(path.join(d, 's.json')).settings).toEqual({ dashboardEnabled: true })
+  })
+  it('corrupt JSON => problem, not {}', () => {
+    const d = tmp(); write(d, 's.json', '{oops')
+    const r = readSettings(path.join(d, 's.json'))
+    expect(r.settings).toBeNull(); expect(r.problem).toMatch(/not valid JSON/)
+  })
+  it('unreadable file => problem mentioning sudo', () => {
+    const d = tmp(); write(d, 's.json', '{}'); fs.chmodSync(path.join(d, 's.json'), 0)
+    if (process.getuid?.() === 0) return // root reads anything
+    expect(readSettings(path.join(d, 's.json')).problem).toMatch(/sudo/)
   })
 })

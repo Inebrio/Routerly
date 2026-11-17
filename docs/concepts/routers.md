@@ -39,7 +39,7 @@ A Router is created empty. Target models are attached one at a time, so each one
 
 1. Open **Routers** in the sidebar
 2. Click **+ New Router**
-3. Fill in the Router name and, if the default of 2000 ms does not fit, the TTFT timeout
+3. Fill in the Router name and, if the default of 30000 ms does not fit, the TTFT timeout
 4. Click **Create**, then open the **Routing** tab to add target models
 
 ---

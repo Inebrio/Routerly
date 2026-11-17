@@ -908,7 +908,7 @@ describe('router create', () => {
     expect(out).toContain('my-api');
     expect(out).toContain('sk-rt-abc123');
     const postCall = mockApi.mock.calls.find(c => c[0] === 'POST');
-    expect(postCall![2]).toMatchObject({ name: 'my-api', timeoutMs: 2000, autoRouting: true });
+    expect(postCall![2]).toMatchObject({ name: 'my-api', timeoutMs: 30000, autoRouting: true });
   });
 
   it('creates router with routing model and custom timeout', async () => {
@@ -3269,7 +3269,7 @@ describe('branch coverage extras', () => {
     await makeCmd().parseAsync(['node', 'router', 'list']);
     const out = lines.join('\n');
     expect(out).toContain('my-api');
-    expect(out).toContain('2s'); // timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS
+    expect(out).toContain('30s'); // timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS
   });
 
   // routing show: policies absent → ?? [] right side; routing show without fallbackRoutingModelIds
@@ -3808,7 +3808,7 @@ describe('branch coverage extras', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
     const out = lines.join('\n');
-    expect(out).toContain('2s');
+    expect(out).toContain('30s');
   });
 
   it('router show: timeoutMs 0 prints "off"', async () => {

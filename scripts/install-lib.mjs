@@ -94,6 +94,19 @@ export function targetProblem(dir) {
   return null;
 }
 
+/** ROUT-555 — read settings.json without silently swallowing errors.
+ *  Returns { settings, problem }: ENOENT => { settings: null }; unreadable/corrupt => problem text. */
+export function readSettings(file) {
+  let raw;
+  try { raw = fs.readFileSync(file, 'utf-8'); }
+  catch (e) {
+    if (e.code === 'ENOENT') return { settings: null, problem: null };
+    return { settings: null, problem: `cannot read ${file} (${e.code ?? e.message}); re-run with sudo (or as the owner of the file)` };
+  }
+  try { return { settings: JSON.parse(raw), problem: null }; }
+  catch (e) { return { settings: null, problem: `${file} is not valid JSON (${e.message}); fix or remove it before updating` }; }
+}
+
 /** ROUT-412 — CLI wrapper: the caller's ROUTERLY_HOME wins over the install default (per-session accounts). */
 export function cliWrapper(win32, homeExpr, cliEntry) {
   return win32

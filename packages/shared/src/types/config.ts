@@ -849,10 +849,10 @@ export interface PlaygroundPreset {
 }
 
 
-/** Default TTFT timeout per model attempt (ms) for a new router. Low on purpose:
- *  it is time-to-first-byte, not total duration, so a provider that has not started
- *  answering within two seconds is better replaced by the next candidate. */
-export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
+/** Default TTFT timeout per model attempt (ms) for a new router. Single source for CLI,
+ *  service and dashboard. 30 s stays above typical first-token latency (small models 1-2 s,
+ *  reasoning models more) so healthy providers are not failed over spuriously. */
+export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
 
 /** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
 export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];

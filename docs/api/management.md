@@ -1360,7 +1360,7 @@ POST /api/routers
 ```json
 {
   "name": "My App",
-  "timeoutMs": 2000,
+  "timeoutMs": 30000,
   "models": [{ "modelId": "gpt-5-mini", "prompt": "Short factual answers" }],
   "autoRouting": true,
   "routingModelId": "ollama/qwen3.5:9b"

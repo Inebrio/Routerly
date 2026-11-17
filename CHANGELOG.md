@@ -63,6 +63,8 @@ the change itself — never reconstructed after the fact. See
 - **Security: injection warning.** The «Request payload modified by injection … nothing is blocked» banner on Routers > Security now appears only for enabled rules that inject without blocking; it is hidden for disabled rules and for rules that block (response target) (ROUT-446).
 - **uat-box: restart script no longer leaves `EADDRINUSE`.** `scripts/uat/restart-service.sh` waits for the old service process to exit and the port to be free (SIGKILL after 15 s) before starting the new one, and fails if more than one process is left (ROUT-433).
 ### Fixed
+- Installer: an update that cannot read or parse the existing `settings.json` (e.g. system install owned by root, run as non-root) now stops with a clear error instead of silently dropping the dashboard; pinned installs write channel `latest` instead of the invalid `custom` (ROUT-555).
+- Router default TTFT timeout is now 30000 ms everywhere (CLI, API, dashboard), up from 2000 ms (ROUT-555).
 - Anthropic lane (`/v1/messages`): the `context`, `capability`, `semantic-intent` and `llm` routing policies now read the raw Anthropic body through one shared reader (`routing/request-content.ts`): the context estimate counts `system`, `tools`, `tool_use` and `tool_result`, `image` blocks exclude models without vision, intent and llm routing use the real user text and the `system` field (ROUT-672).
 
 - **CLI `report`: tiny costs no longer shown as `$0.000000`.** A cost above 0 that rounds to zero at 6 decimals (e.g. an embedding call of 1.6e-7) is shown as `<$0.000001` in `report calls`, `usage`, `savings` and the related tables; a cost of 0 stays `$0.000000`. Display only: the recorded cost is unchanged (ROUT-536).
