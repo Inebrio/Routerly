@@ -57,7 +57,7 @@ import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
-import { resolveOptimizerProfile, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
+import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
@@ -530,6 +530,14 @@ const previewBodySchema = z.object({
   // optimizer profile, else its saved custom steps). Sent: those exact steps,
   // so unsaved custom edits can be previewed.
   steps: z.array(optimizerStepSchema).optional(),
+});
+
+// Security assignment to preview, same grammar as PUT /api/routers/:id/profiles:
+// omitted = what the router uses now, a string = that profile, null = profile
+// mode with no profile, { mode: 'custom' } = the router's saved inline rules.
+const securityPreviewBodySchema = z.object({
+  routerId: z.string().min(1),
+  security: z.union([z.string(), z.null(), z.object({ mode: z.literal('custom') })]).optional(),
 });
 
 /** Paths never hard-blocked by the permission guard, even while a secrets file is unsafe:
@@ -2064,6 +2072,42 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(router ? { router } : {}),
     });
     return reply.send({ ...result, pipeline });
+  });
+
+  // Read-only: the guardrails and PII policies a request on this router would run,
+  // resolved by applyProfiles exactly as the request pipeline does. Nothing is
+  // called and nothing is written; the body can preview an unsaved assignment.
+  fastify.post<{ Body: unknown }>('/api/security/preview', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const parsed = securityPreviewBodySchema.safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'Invalid preview request', details: parsed.error.issues });
+    const routers = await readConfig('routers');
+    const stored = routers.find(p => p.id === parsed.data.routerId);
+    if (!stored) return reply.status(404).send({ error: 'Not found' });
+    if (!inRouterScope(req, stored.id)) return notAssigned(reply);
+    let router: RouterConfig = stored;
+    const assign = parsed.data.security;
+    if (assign !== undefined) {
+      const { securityProfileId: _current, ...rest } = stored;
+      if (typeof assign === 'string') {
+        if (!(await listProfiles('security')).some(p => p.id === assign)) {
+          return reply.status(404).send({ error: 'profile_not_found', kind: 'security' });
+        }
+        router = { ...rest, securityProfileId: assign };
+      } else {
+        router = assign === null ? { ...rest, securityProfileId: null } : rest;
+      }
+    }
+    const [profile, effective] = await Promise.all([resolveSecurityProfile(router), applyProfiles(router)]);
+    const pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string } =
+      router.securityProfileId === null ? { kind: 'none', label: 'None' }
+        : profile && profile.id !== CUSTOM_PROFILE_ID ? { kind: 'profile', profileId: profile.id, label: profile.label }
+          : { kind: 'custom', label: 'Custom' };
+    return reply.send({
+      pipeline,
+      guardrails: effective.guardrails ?? { rules: [] },
+      pii: effective.pii ?? { policies: [] },
+    });
   });
 
   const tagsSchema = z.record(z.string().max(128), z.string().max(512))
