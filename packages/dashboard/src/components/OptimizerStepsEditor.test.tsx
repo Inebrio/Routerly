@@ -198,6 +198,15 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     expect(screen.queryByLabelText('LLMLingua-2 checkpoint')).not.toBeInTheDocument();
   });
 
+  it('read-only (viewer): still explains why the runtime cannot load, with no control to act on it', async () => {
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: Error loading shared library ld-linux', checkpoints: [{ ...checkpoint, state: 'absent' }] });
+    render(<OptimizerStepsEditor rows={[{ id: 'llmlingua-2', enabled: true }]} setRows={vi.fn()} disabled />);
+    await waitFor(() => expect(screen.getByText(/ERR_DLOPEN_FAILED/)).toBeInTheDocument());
+    expect(screen.getByText(/native library cannot be loaded/i)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /download/i })).not.toBeInTheDocument();
+  });
+
   it('gives up the download button in read-only mode', async () => {
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} disabled />);
     await waitFor(() => expect(screen.getByRole('button', { name: /download/i })).toBeDisabled());
