@@ -37,7 +37,7 @@ routerly model add --id gpt-5-nano --provider openai --connection openai --input
 routerly model add --id gpt-5-mini --provider openai --connection openai --input-price 0.25 --output-price 2
 
 # 2. One router whose pool is those models
-routerly router create --name single-openai
+routerly router create --name single-openai --timeout 10000
 routerly router model add single-openai gpt-5-nano
 routerly router model add single-openai gpt-5-mini
 
@@ -56,6 +56,12 @@ The same configuration is available in the dashboard (**Routers › single-opena
 › Routing**: policies and target models) and through the management API
 (`POST /api/routers`, `PUT /api/routers/:id`; see the
 [API reference](../api/management.md)).
+
+`--timeout 10000` raises the TTFT timeout (time to the first response byte, per
+model attempt) from the 2000 ms default. OpenAI reasoning models such as
+`gpt-5-nano` and `gpt-5-mini` often need more than 2 s to start: at the default
+they fail with `TTFT timeout after 2000ms`, get a circuit, and a request can end
+in `503`. `0` disables the timeout; see [Routers](../concepts/routers.md).
 
 What each policy contributes here (see [Routing](../concepts/routing.md)):
 
@@ -158,5 +164,7 @@ Usage page and the Playground in the dashboard. The entries used above are
   attach it to the router.
 - The profile `fallbackStrategy` is not wired to live retries; retries always
   go to the next ranked candidate, as shown above.
+- The TTFT timeout applies to every attempt. Keep it above the start-up time of
+  the slowest model in the pool, or that model is skipped and excluded.
 - Without prices, `cheapest` cannot tell models apart; set `--input-price` and
   `--output-price` (or use a model from the catalog).
