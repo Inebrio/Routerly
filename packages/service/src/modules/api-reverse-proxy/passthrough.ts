@@ -54,13 +54,17 @@ export function pickUpstreamModel(
 
 /**
  * A body naming the model by its registered Routerly id (e.g. `vendor/name`)
- * gets the upstream model name instead: the provider does not know the id.
+ * gets the upstream model name instead (`upstreamModelId`, or the id without its
+ * provider prefix): the provider does not know the id.
  * Any other body (bare name, unknown model, non-JSON) is returned untouched.
  */
 export function withUpstreamModelName(body: IncomingBody, model: ModelConfig): IncomingBody {
   if (!body || Buffer.isBuffer(body) || typeof body !== 'object') return body;
-  if (body.model !== model.id || !model.upstreamModelId) return body;
-  return { ...body, model: model.upstreamModelId };
+  if (body.model !== model.id) return body;
+  // Same derivation as the chat lane (normalizeForModel): explicit upstreamModelId, else the id minus its provider prefix.
+  const upstream = model.upstreamModelId ?? model.id.split('/').slice(1).join('/');
+  if (!upstream) return body;
+  return { ...body, model: upstream };
 }
 
 /**

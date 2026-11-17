@@ -155,3 +155,18 @@ export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined):
   }
   return null;
 }
+
+/**
+ * 400 body of the management API error contract (ARCHITECTURE §4) for a failed zod
+ * parse: `fields[].path` is dotted with `[i]` for indexes, optionally under `prefix`.
+ */
+export function validationFailedBody(message: string, error: z.ZodError, prefix?: string): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } {
+  return {
+    error: 'validation_failed',
+    message,
+    fields: error.issues.map(i => ({
+      path: [...(prefix ? [prefix] : []), ...i.path].reduce<string>((acc, seg) => typeof seg === 'number' ? `${acc}[${seg}]` : acc ? `${acc}.${String(seg)}` : String(seg), ''),
+      message: i.message,
+    })),
+  };
+}

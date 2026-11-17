@@ -2,6 +2,7 @@ import { defineModule } from '../../core/index.js'
 import { CONFIG_STORE } from '../../core/tokens.js'
 import { readConfig, writeConfig, appendUsageRecord } from './loader.js'
 import { migrateModelsToConnections } from './migrate-connections.js'
+import { migrateAccessTokens } from './migrate-access-tokens.js'
 import {
   migrateProjectConfigs,
   migrateSettings,
@@ -79,6 +80,11 @@ export const configModule = defineModule({
     if (userRouterIdsMigrated > 0) {
        
       console.log(`[startup] backfilled routerIds on ${userRouterIdsMigrated} user(s) missing it`)
+    }
+    const tokensMigrated = await migrateAccessTokens()
+    if (tokensMigrated > 0) {
+       
+      console.log(`[startup] folded ${tokensMigrated} MCP/API token(s) into user.accessTokens (users.json backed up)`)
     }
     // migrateUsageToNdjson() deliberately does NOT run here: this migrate()
     // is wrapped by the kernel in a best-effort try/catch that logs and
