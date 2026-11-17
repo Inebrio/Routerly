@@ -1,5 +1,6 @@
 import { readConfig, writeConfig } from '../config/loader.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { judgeSampling } from '../provider/judge-sampling.js';
 import { llmChat } from '../reverse-proxy/execute.js';
 import { parseJudgeJson } from '../guardrails/guardrails.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
@@ -142,7 +143,7 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
       ],
       // A number plus one sentence of justification fits well inside 300.
       max_tokens: 300,
-      temperature: 0,
+      ...judgeSampling(model),
     },
     model,
     {

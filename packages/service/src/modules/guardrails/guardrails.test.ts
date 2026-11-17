@@ -173,6 +173,21 @@ describe('checkGuardrails — judge call usage attribution (BUG-4)', () => {
     expect(ctxArg.callType).toBe('guardrail'); // distinct sub-activity, counted once (BUG-5)
   });
 
+  it('judge body: temperature 0 for gpt-4o-mini, omitted for gpt-5-nano (ROUT-666)', async () => {
+    mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9}' } }] } as any);
+    for (const rule of [topicRule(), moderationRule()]) {
+      mockLlmChat.mockClear();
+      mockModels([judgeModel]);
+      await checkGuardrails('request', 'hi', baseConfig([rule]), pctx);
+      expect(mockLlmChat.mock.calls[0]![0].temperature).toBe(0);
+
+      mockLlmChat.mockClear();
+      mockModels([{ ...judgeModel, id: 'openai/gpt-5-nano' }]);
+      await checkGuardrails('request', 'hi', baseConfig([{ ...rule, config: { ...rule.config, modelId: 'openai/gpt-5-nano' } } as any]), pctx);
+      expect(mockLlmChat.mock.calls[0]![0]).not.toHaveProperty('temperature');
+    }
+  });
+
   it('moderation judge over score triggers', async () => {
     mockModels([judgeModel]);
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9.5}' } }] } as any);
