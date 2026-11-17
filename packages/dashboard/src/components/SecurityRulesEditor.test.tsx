@@ -3,6 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import type { PiiPolicy } from '@routerly/shared';
 import { SecurityRulesEditor } from './SecurityRulesEditor';
 
+// No real network: the judge-model picker calls getModels on mount.
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), getModels: vi.fn().mockResolvedValue([]) }));
+
 function setup(policy: PiiPolicy) {
   let current: PiiPolicy[] = [policy];
   const setPii = vi.fn((u: PiiPolicy[] | ((p: PiiPolicy[]) => PiiPolicy[])) => { current = typeof u === 'function' ? u(current) : u; });
