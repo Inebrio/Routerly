@@ -1,9 +1,14 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
+import { appliedCallConfigText } from '../lib/call-config.js';
+
+/** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
+const usdTotal = (n: number | null, unpriced = 0) =>
+  n == null ? 'cost unknown' : `$${n.toFixed(6)} USD${unpriced > 0 ? ` (${unpriced} unpriced calls not included)` : ''}`;
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
@@ -20,13 +25,15 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cost: number;
+  cost: number | null;
   errors: number;
 }
 
 interface UsageResponse {
   summary: {
-    totalCost: number;
+    /** Null when no successful call has a known cost (ROUT-778). */
+    totalCost: number | null;
+    unpricedCalls?: number;
     totalCalls: number;
     successCalls: number;
     errorCalls: number;
@@ -34,9 +41,9 @@ interface UsageResponse {
     routingCalls?: number;
     completionCalls?: number;
     guardrailCalls?: number;
-    routingCost?: number;
-    completionCost?: number;
-    guardrailCost?: number;
+    routingCost?: number | null;
+    completionCost?: number | null;
+    guardrailCost?: number | null;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -57,6 +64,8 @@ interface UsageResponse {
     requestType?: string;
     /** Set when a passthrough exception rule picked the model. */
     routedBy?: 'exception';
+    /** Call configuration the call was served with (ROUT-306). Absent when none applied. */
+    callConfig?: AppliedCallConfig;
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -91,7 +100,7 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -274,13 +283,13 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: $${data.summary.totalCost.toFixed(6)} USD`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / $${(s.completionCost ?? 0).toFixed(6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / $${(s.routingCost ?? 0).toFixed(6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / $${(s.guardrailCost ?? 0).toFixed(6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtUsd(s.routingCost, 6)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
 
@@ -324,7 +333,8 @@ Examples:
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
-    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string }) => {
+    .option('--json', 'Output the records as JSON (includes callConfig)')
+    .action(async (opts: { limit: string; router?: string; type?: string; caller?: string; token?: string; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: 'all' });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -334,9 +344,13 @@ Examples:
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
+        if (opts.json) {
+          console.log(JSON.stringify(limited, null, 2));
+          return;
+        }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         for (const r of limited) {
@@ -355,6 +369,8 @@ Examples:
             r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
+            // Same configuration the dashboard shows; '-' when no call configuration applied.
+            appliedCallConfigText(r.callConfig),
             outcome,
           ]);
         }
@@ -470,6 +486,62 @@ Examples:
       }
     });
 
+  // ── report trace-content ── (ROUT-439)
+  cmd.command('trace-content <id>')
+    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content 3f2b1c4d-...
+  routerly report trace-content 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const steps = (rec.trace ?? []).filter(e => e.content);
+        if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
+        if (steps.length === 0) {
+          console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
+          return;
+        }
+        let previous: string | undefined;
+        for (const e of steps) {
+          const body = JSON.stringify(e.content, null, 2);
+          const isSnapshot = e.message.startsWith('content:');
+          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          console.log(body);
+          if (isSnapshot) previous = body;
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report trace-content-delete ── (ROUT-439)
+  cmd.command('trace-content-delete')
+    .description('Delete captured prompt/response text from stored traces (needs trace:capture)')
+    .option('--router <name|id>', 'Only the traces of this router')
+    .option('--trace <id>', 'Only this trace id')
+    .addHelpText('after', `
+Examples:
+  routerly report trace-content-delete
+  routerly report trace-content-delete --router my-api
+`)
+    .action(async (opts: { router?: string; trace?: string }) => {
+      try {
+        const params = new URLSearchParams();
+        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.trace) params.set('traceId', opts.trace);
+        const res = await api<{ removed: number }>('DELETE', `/api/traces/content${params.size ? `?${params.toString()}` : ''}`);
+        console.log(chalk.green(`✓ Captured text deleted from ${res.removed} record(s).`));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── report timeline ──
   cmd.command('timeline [id]')
     .description('Show each client request as one ordered sequence of events (routing, guardrail, attempts, MCP calls, proxy routes)')
@@ -549,7 +621,7 @@ Examples:
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

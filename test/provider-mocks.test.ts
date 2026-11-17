@@ -125,3 +125,39 @@ describe('adapters honour the connection endpoint only when set', () => {
     expect(paths).toContain('/v1beta1/projects/p/locations/europe-west1/endpoints/openapi/chat/completions');
   });
 });
+
+describe('provider mock: moderation refusals (ROUT-630)', () => {
+  const { adapter, model } = cases[2]!; // azure-openai; vertex shares the same handler
+
+  it('mock-refuse is a 400 content_filter error', async () => {
+    await expect(adapter.chatCompletion(req, model('mock-refuse'))).rejects.toThrow(/content_filter|content management policy/i);
+  });
+
+  it('mock-refusal answers 200 with finish_reason content_filter and no content', async () => {
+    const r = await adapter.chatCompletion(req, model('mock-refusal'));
+    expect(r.choices[0]!.finish_reason).toBe('content_filter');
+    expect(r.choices[0]!.message.content ?? '').toBe('');
+  });
+
+  it('mock-refusal-late streams one content chunk, then the content_filter stop', async () => {
+    const finishes: Array<string | null | undefined> = [];
+    let text = '';
+    for await (const c of adapter.streamCompletion(req, model('mock-refusal-late'))) {
+      text += (c.choices[0]?.delta?.content as string | undefined) ?? '';
+      finishes.push(c.choices[0]?.finish_reason);
+    }
+    expect(text).toBe('Hello');
+    expect(finishes).toContain('content_filter');
+  });
+
+  it('mock-refusal streams no content before the content_filter stop', async () => {
+    let text = '';
+    const finishes: Array<string | null | undefined> = [];
+    for await (const c of adapter.streamCompletion(req, model('mock-refusal'))) {
+      text += (c.choices[0]?.delta?.content as string | undefined) ?? '';
+      finishes.push(c.choices[0]?.finish_reason);
+    }
+    expect(text).toBe('');
+    expect(finishes).toContain('content_filter');
+  });
+});

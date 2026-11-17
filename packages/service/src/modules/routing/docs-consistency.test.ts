@@ -28,9 +28,8 @@ describe('README and docs intro stay aligned with the product', () => {
     for (const p of policies) expect(routing).toContain(`\`${p}\``)
   })
 
-  it.each([['README.md', readme], ['docs/intro.md', intro]])('%s has no removed commands or channels', (_name, text) => {
+  it.each([['README.md', readme], ['docs/intro.md', intro]])('%s has no removed commands', (_name, text) => {
     expect(text).not.toMatch(/routerly project /)
-    expect(text).not.toMatch(/--channel stable|Channels: `stable`/)
   })
 
   it('both comparison tables carry the same last-verified date', () => {

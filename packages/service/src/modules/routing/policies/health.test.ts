@@ -66,6 +66,20 @@ describe('healthPolicy', () => {
     expect(result.routing[0]!.point).toBeGreaterThan(0)
   })
 
+  it('a moderation refusal is not a model fault: the refusing model stays a candidate (ROUT-630)', async () => {
+    mockReadConfig.mockResolvedValue([
+      { ...makeRecord('a', 1, 'error'), moderationRefusal: true },
+    ])
+    const result = await healthPolicy(makeInput([{ model: makeModel('a') }]))
+    expect(result.routing[0]!.point).toBe(1.0)
+    expect(result.excludes).toBeUndefined()
+
+    // Control: the same record without the marker trips the breaker.
+    mockReadConfig.mockResolvedValue([makeRecord('a', 1, 'error')])
+    const tripped = await healthPolicy(makeInput([{ model: makeModel('a') }]))
+    expect(tripped.excludes).toEqual(['a'])
+  })
+
   it('trips circuit breaker when error rate >= threshold', async () => {
     // Many recent errors → circuit breaker fires
     mockReadConfig.mockResolvedValue([

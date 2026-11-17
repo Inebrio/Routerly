@@ -7,6 +7,7 @@ import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
 } from '../api';
+import DecisionEgressNotice from '../components/DecisionEgressNotice';
 import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
@@ -301,6 +302,7 @@ export function ConnectionFormPage() {
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
             />
+            {providers.find(d => d.id === providerId)?.protocol === 'decision' && <DecisionEgressNotice />}
             {isEditing && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
