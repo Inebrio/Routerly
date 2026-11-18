@@ -56,7 +56,7 @@ describe('documented PII behaviour', () => {
     expect((r.messages[0] as { content: string }).content).toBe('Mail [EMAIL_1] and [EMAIL_2], again [EMAIL_1]');
     const body = { choices: [{ message: { content: 'Reply to [EMAIL_1]' } }] };
     restoreBody(body, map);
-    expect(body.choices[0].message.content).toBe('Reply to a@x.com');
+    expect(body.choices[0]!.message.content).toBe('Reply to a@x.com');
     const st = new StreamingRestorer(map);
     let out = '';
     for (const c of ['Reply to [EMA', 'IL_1] now']) out += st.push(c);
