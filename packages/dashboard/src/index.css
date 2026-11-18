@@ -1219,25 +1219,26 @@ td .badge {
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
+/* Only padding-block here: horizontal padding stays with the base rules so that
+   table-compact keeps its dense cells in every theme, Auto included (ROUT-471). */
 [data-theme="light"] thead th {
   background: #F8FAFC;
   border-bottom: 1px solid #E2E8F0;
-  padding: 10px 16px;
+  padding-block: 10px;
   font-size: 11px;
   color: #64748B;
 }
 [data-theme="light"] tbody tr { border-top: none; }
 [data-theme="light"] tbody td {
   color: #0F172A;
-  padding: 12px 16px;
   border-bottom: 1px solid #F1F5F9;
 }
 [data-theme="light"] tbody tr:hover { background: #EDF2F7; }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 10px 16px; font-size: 11px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding-block: 10px; font-size: 11px; color: #64748B; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr { border-top: none; }
-  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; padding: 12px 16px; border-bottom: 1px solid #F1F5F9; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; border-bottom: 1px solid #F1F5F9; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr:hover { background: #EDF2F7; }
 }
 
