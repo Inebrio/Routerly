@@ -291,7 +291,12 @@
       "injectionWarningTitle": "अनुरोध पेलोड इंजेक्शन द्वारा संशोधित",
       "injectionWarningBody": "एक या अधिक नीतियां आउटपुट अनुरोध के सिस्टम प्रॉम्प्ट में अपने निर्देश को इंजेक्ट करती हैं, इसलिए प्रदाता को भेजा गया पेलोड संशोधित होता है। कोई अतिरिक्त मॉडल कॉल नहीं किया जाता है और कुछ भी ब्लॉक नहीं किया जाता है; सेवा प्रदान करने वाला मॉडल निर्देश को स्वयं-लागू करता है।",
       "streamingDisabledWarningTitle": "इस राउटर के लिए स्ट्रीमिंग अक्षम",
-      "streamingDisabledWarningBody": "एक या अधिक नीतियां प्रतिक्रिया को ब्लॉक करने के लिए कॉन्फ़िगर की जाती हैं (लक्ष्य: प्रतिक्रिया या दोनों)। क्योंकि पूरी प्रतिक्रिया को ब्लॉकिंग निर्णय से पहले निरीक्षण किया जाना चाहिए, Routerly क्लाइंट को वापस करने से पहले पूरी प्रतिक्रिया को होल्ड करता है। जब कोई प्रतिक्रिया-ब्लॉकिंग नियम सक्रिय हो तो स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट पूरी प्रतिक्रिया एक साथ प्राप्त करेंगे बजाय वृद्धिशील चंक्स के।"
+      "streamingDisabledWarningBody": "एक या अधिक नीतियां प्रतिक्रिया को ब्लॉक करने के लिए कॉन्फ़िगर की जाती हैं (लक्ष्य: प्रतिक्रिया या दोनों)। क्योंकि पूरी प्रतिक्रिया को ब्लॉकिंग निर्णय से पहले निरीक्षण किया जाना चाहिए, Routerly क्लाइंट को वापस करने से पहले पूरी प्रतिक्रिया को होल्ड करता है। जब कोई प्रतिक्रिया-ब्लॉकिंग नियम सक्रिय हो तो स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट पूरी प्रतिक्रिया एक साथ प्राप्त करेंगे बजाय वृद्धिशील चंक्स के।",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "मॉडरेशनवर पर्यायी मॉडेल",
         "moderationFallbackHint": "जेव्हा एखादा प्रदाता सामग्री धोरणामुळे विनंती नाकारतो (त्रुटीने किंवा उत्तरातील नकार चिन्हाने), तेव्हा या राउटरचे दुसरे मॉडेल वेगळ्या प्रदात्यावर वापरून पाहिले जाते (जास्तीत जास्त दोन). बंद: क्लायंटला मूळ नकार मिळतो. नाकारलेला प्रॉम्प्ट पर्यायी मॉडेलला पाठवला जातो.",
         "moderationFallbackToggle": "मॉडरेशन नकारावर मॉडेल बदला",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "बदल सेव्ह करा",

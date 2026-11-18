@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Payload-ul cererii modificat prin injectare",
       "injectionWarningBody": "Una sau mai multe reguli injectează instrucțiunile lor în instrucțiunea de sistem a cererii de ieșire, deci payload-ul trimis furnizorului este modificat. Nicio apel de model suplimentar nu este făcut și nimic nu este blocat; modelul care deservește automat aplică instrucțiunea.",
       "streamingDisabledWarningTitle": "Streaming-ul dezactivat pentru acest router",
-      "streamingDisabledWarningBody": "Una sau mai multe reguli sunt configurate pentru a bloca răspunsuri (țintă: răspuns sau ambele). Deoarece răspunsul complet trebuie inspectat înainte ca o decizie de blocare să poată fi luată, Routerly păstrează răspunsul în totalitate înainte de a-l returna clientului. Streaming-ul nu este disponibil în timp ce o regulă de blocare a răspunsului este activă; clienții vor primi răspunsul complet la o dată în loc de bucăți incrementale."
+      "streamingDisabledWarningBody": "Una sau mai multe reguli sunt configurate pentru a bloca răspunsuri (țintă: răspuns sau ambele). Deoarece răspunsul complet trebuie inspectat înainte ca o decizie de blocare să poată fi luată, Routerly păstrează răspunsul în totalitate înainte de a-l returna clientului. Streaming-ul nu este disponibil în timp ce o regulă de blocare a răspunsului este activă; clienții vor primi răspunsul complet la o dată în loc de bucăți incrementale.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "Rezervă la moderare",
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Salvează modificări",

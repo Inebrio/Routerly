@@ -291,7 +291,12 @@
       "injectionWarningTitle": "ส่วนโหลดคำขอที่ถูกแก้ไขโดยการฉีด",
       "injectionWarningBody": "หนึ่งหรือมากกว่านั้นกฎฉีดคำแนะนำของตัวเองลงในพรอมต์ระบบของคำขอที่ออกไป ดังนั้นเพย์โหลดที่ส่งให้ผู้ให้บริการจึงถูกแก้ไข ไม่มีการโทรรุ่นเพิ่มเติมและไม่มีการบล็อก โมเดลการให้บริการจะบังคับใช้คำแนะนำ",
       "streamingDisabledWarningTitle": "ปิดการใช้งานสตรีมมิ่งสำหรับเราเตอร์นี้",
-      "streamingDisabledWarningBody": "หนึ่งหรือมากกว่านั้นกฎได้รับการกำหนดค่าเพื่อบล็อกการตอบกลับ (เป้าหมาย: การตอบกลับหรือทั้งสองอย่าง) เนื่องจากต้องตรวจสอบการตอบกลับทั้งหมดก่อนที่จะสามารถตัดสินใจบล็อก Routerly จึงค้างการตอบกลับแบบเต็มก่อนส่งคืน การสตรีมไม่พร้อมใช้งานในขณะที่กฎบล็อกการตอบกลับใช้งานอยู่ ไคลเอนต์จะได้รับการตอบสนองที่สมบูรณ์ทั้งหมดในคราวเดียว"
+      "streamingDisabledWarningBody": "หนึ่งหรือมากกว่านั้นกฎได้รับการกำหนดค่าเพื่อบล็อกการตอบกลับ (เป้าหมาย: การตอบกลับหรือทั้งสองอย่าง) เนื่องจากต้องตรวจสอบการตอบกลับทั้งหมดก่อนที่จะสามารถตัดสินใจบล็อก Routerly จึงค้างการตอบกลับแบบเต็มก่อนส่งคืน การสตรีมไม่พร้อมใช้งานในขณะที่กฎบล็อกการตอบกลับใช้งานอยู่ ไคลเอนต์จะได้รับการตอบสนองที่สมบูรณ์ทั้งหมดในคราวเดียว",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "ชื่อทรัพยากร Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "โมเดลสำรองเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
         "moderationFallbackHint": "เมื่อผู้ให้บริการปฏิเสธคำขอด้วยเหตุผลด้านนโยบายเนื้อหา (ด้วยข้อผิดพลาดหรือเครื่องหมายการปฏิเสธในคำตอบ) จะลองใช้โมเดลอื่นของเราเตอร์นี้จากผู้ให้บริการรายอื่น (ไม่เกินสองตัว) ปิด: ไคลเอนต์จะได้รับการปฏิเสธเดิม พรอมต์ที่ถูกปฏิเสธจะถูกส่งไปยังโมเดลทดแทน",
         "moderationFallbackToggle": "เปลี่ยนโมเดลเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",

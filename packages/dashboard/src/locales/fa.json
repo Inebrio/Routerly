@@ -291,7 +291,12 @@
       "injectionWarningTitle": "بار درخواست توسط تزریق تغییر یافت",
       "injectionWarningBody": "یک یا چند قاعده دستورالعمل خود را در پرامپت سیستمی درخواست خروجی تزریق می‌کنند، بنابراین بار ارسالی به ارائه‌دهنده تغییر می‌کند. هیچ فراخوانی مدل اضافی انجام نمی‌شود و چیزی مسدود نمی‌شود؛ مدل سرویس‌دهنده خود دستورالعمل را اجرا می‌کند.",
       "streamingDisabledWarningTitle": "استریم برای این روتر غیرفعال است",
-      "streamingDisabledWarningBody": "یک یا چند قاعده برای مسدود کردن پاسخ‌ها پیکربندی شده‌اند (هدف: پاسخ یا هر دو). چون کل پاسخ باید پیش از تصمیم مسدودسازی بررسی شود، روترلی پاسخ را به‌طور کامل نگه می‌دارد پیش از بازگرداندن آن به کلاینت. استریم زمانی که یک قاعده مسدودکننده پاسخ فعال است در دسترس نیست؛ کلاینت‌ها به‌جای دریافت تدریجی، پاسخ کامل را یک‌جا دریافت می‌کنند."
+      "streamingDisabledWarningBody": "یک یا چند قاعده برای مسدود کردن پاسخ‌ها پیکربندی شده‌اند (هدف: پاسخ یا هر دو). چون کل پاسخ باید پیش از تصمیم مسدودسازی بررسی شود، روترلی پاسخ را به‌طور کامل نگه می‌دارد پیش از بازگرداندن آن به کلاینت. استریم زمانی که یک قاعده مسدودکننده پاسخ فعال است در دسترس نیست؛ کلاینت‌ها به‌جای دریافت تدریجی، پاسخ کامل را یک‌جا دریافت می‌کنند.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "نام منبع Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "جایگزین هنگام رد نظارت",
         "moderationFallbackHint": "وقتی ارائه‌دهنده‌ای درخواستی را به دلیل خط‌مشی محتوا رد می‌کند (با خطا یا نشانگر رد در پاسخ)، مدل دیگری از این روتر نزد ارائه‌دهنده‌ای دیگر امتحان می‌شود (حداکثر دو). خاموش: کلاینت رد اصلی را دریافت می‌کند. پرامپت ردشده به مدل جایگزین فرستاده می‌شود.",
         "moderationFallbackToggle": "تغییر مدل هنگام رد نظارت",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "ذخیره تغییرات",

@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Verzoekpayload gewijzigd door injectie",
       "injectionWarningBody": "Een of meer regels injecteren hun instructie in de uitgaande systeem-prompt van het verzoek, dus de naar de provider verzonden payload wordt gewijzigd. Er wordt geen extra model-oproep gedaan en niets wordt geblokkeerd; het serveermodel handhaaft zelf de instructie.",
       "streamingDisabledWarningTitle": "Streaming uitgeschakeld voor deze router",
-      "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken."
+      "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "Terugval bij moderatie",
         "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
         "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Wijzigingen opslaan",

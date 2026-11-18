@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Полезная нагрузка запроса изменена путём инъекции",
       "injectionWarningBody": "Одно или несколько правил вводят свою инструкцию в системную подсказку исходящего запроса, поэтому полезная нагрузка, отправляемая провайдеру, изменяется. Не производится дополнительный вызов модели, и ничего не блокируется; обслуживающая модель самостоятельно применяет инструкцию.",
       "streamingDisabledWarningTitle": "Потоковая передача отключена для этого маршрутизатора",
-      "streamingDisabledWarningBody": "Одно или несколько правила настроены на блокирование ответов (цель: ответ или оба). Поскольку весь ответ должен быть проверен перед принятием решения о блокировке, Routerly удерживает ответ полностью перед его возвратом клиенту. Потоковая передача недоступна при активном правиле блокировки ответов; клиенты получат полный ответ сразу, а не постепенно."
+      "streamingDisabledWarningBody": "Одно или несколько правила настроены на блокирование ответов (цель: ответ или оба). Поскольку весь ответ должен быть проверен перед принятием решения о блокировке, Routerly удерживает ответ полностью перед его возвратом клиенту. Потоковая передача недоступна при активном правиле блокировки ответов; клиенты получат полный ответ сразу, а не постепенно.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Имя ресурса Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "Резервная модель при модерации",
         "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
         "moderationFallbackToggle": "Переключать модель при отказе модерации",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Сохранить изменения",

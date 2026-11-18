@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Förfrågningslast modifierad av injektion",
       "injectionWarningBody": "En eller flera regler injicerar sin instruktion i den utgående förfrågningens systemprompt, så lasten som skickas till providern modifieras. Inget ytterligare modellsamtal görs och ingenting blockeras; servingsmodellen tillämpar instruktionen själv.",
       "streamingDisabledWarningTitle": "Streaming inaktiverad för denna router",
-      "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar."
+      "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Spara ändringar",

@@ -291,7 +291,12 @@
       "injectionWarningTitle": "تم تعديل حمولة الطلب عبر الحقن",
       "injectionWarningBody": "تحقن قاعدة واحدة أو أكثر تعليماتها في موجّه النظام الخاص بالطلب الصادر، لذا يتم تعديل الحمولة المرسلة إلى المزوّد. لا يتم إجراء أي استدعاء نموذج إضافي ولا يُحظر أي شيء؛ النموذج الذي يخدم الطلب يفرض التعليمة ذاتياً.",
       "streamingDisabledWarningTitle": "البث معطّل لهذا الموجِّه",
-      "streamingDisabledWarningBody": "تم تهيئة قاعدة واحدة أو أكثر لحظر الردود (الهدف: الرد أو كلاهما). ولأنه يجب فحص الرد بالكامل قبل اتخاذ قرار الحظر، تحتفظ Routerly بالرد كاملاً قبل إعادته إلى العميل. البث غير متاح أثناء تفعيل قاعدة حظر تستهدف الرد؛ سيستلم العملاء الرد الكامل دفعة واحدة بدلاً من أجزاء تدريجية."
+      "streamingDisabledWarningBody": "تم تهيئة قاعدة واحدة أو أكثر لحظر الردود (الهدف: الرد أو كلاهما). ولأنه يجب فحص الرد بالكامل قبل اتخاذ قرار الحظر، تحتفظ Routerly بالرد كاملاً قبل إعادته إلى العميل. البث غير متاح أثناء تفعيل قاعدة حظر تستهدف الرد؛ سيستلم العملاء الرد الكامل دفعة واحدة بدلاً من أجزاء تدريجية.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "اسم مورد Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "البديل عند رفض الإشراف",
         "moderationFallbackHint": "عندما يرفض مزوّد طلبًا لأسباب تتعلق بسياسة المحتوى (بخطأ أو بعلامة رفض في إجابته)، تتم تجربة نموذج آخر من هذا الموجّه لدى مزوّد مختلف (اثنان على الأكثر). متوقف: يتلقى العميل الرفض الأصلي. تُرسَل المطالبة المرفوضة إلى النموذج البديل.",
         "moderationFallbackToggle": "التبديل إلى نموذج آخر عند رفض الإشراف",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "حفظ التغييرات",

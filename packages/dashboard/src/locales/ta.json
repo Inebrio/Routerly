@@ -291,7 +291,12 @@
       "injectionWarningTitle": "வேண்டாம் பாகம் மாறிமாறி மூலம் உத்தரவு",
       "injectionWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வெளிச்சமுக்திறக்கு அவற்றின் உத்தரவுக்கொண்ட உத்தரவை நிலைநிறுத்தி, வழங்குநர் வெளிச்சமுக்திறக்கு அனுப்பிய வேண்டாம் ஈதர் உங்கள் மாறிய செய்யப்படுகிறது. கூடுதல் மாதிரி அழைப்பு உருவாக்கப்படுகிறது மற்றும் தொண்டு கூறிக்குதி முடக்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி தெளிவாக.",
       "streamingDisabledWarningTitle": "ஸ்ட்ரீமிங் இந்த திசையாக்குபவர்க்கு முடக்கப்பட்டது",
-      "streamingDisabledWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வைக்க பதிலுக்கும் (லக்ష்য: பதிலுக்கும் அல்லது இரண்டு). முழு பதிலுக்கும் முன்னிரீக்ஷணம் அதேசமயத்திலும் முடிவு தீர்வு செய்ய முடியும் செய்ய, Routerly சோளம் உள்ள பதிலுக்கும் கொண்ட கிளையன்ட் திரும்ப. ஸ்ட்ரீமிங் இல்லை சக்தியுள்ள அபூர்வ ஒரு பதிலுக்கும் மாற்றுக் கொள்கை்க கட்ட்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி அதைக் கொண்ட கிளையன்ட் பெற்றுக் வெறு பெண் திரும்ப மாற्றும்."
+      "streamingDisabledWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வைக்க பதிலுக்கும் (லக்ష்য: பதிலுக்கும் அல்லது இரண்டு). முழு பதிலுக்கும் முன்னிரீக்ஷணம் அதேசமயத்திலும் முடிவு தீர்வு செய்ய முடியும் செய்ய, Routerly சோளம் உள்ள பதிலுக்கும் கொண்ட கிளையன்ட் திரும்ப. ஸ்ட்ரீமிங் இல்லை சக்தியுள்ள அபூர்வ ஒரு பதிலுக்கும் மாற்றுக் கொள்கை்க கட்ட்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி அதைக் கொண்ட கிளையன்ட் பெற்றுக் வெறு பெண் திரும்ப மாற्றும்.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure வளங்கள் பெயர்",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "மிதப்படுத்தலில் மாற்று மாதிரி",
         "moderationFallbackHint": "ஒரு வழங்குநர் உள்ளடக்கக் கொள்கை காரணமாக ஒரு கோரிக்கையை நிராகரிக்கும்போது (பிழையுடன் அல்லது பதிலில் நிராகரிப்புக் குறியுடன்), இந்த ரூட்டரின் வேறொரு மாதிரி வேறு வழங்குநரிடம் முயற்சிக்கப்படும் (அதிகபட்சம் இரண்டு). அணைப்பு: கிளையன்ட் அசல் நிராகரிப்பைப் பெறும். நிராகரிக்கப்பட்ட ப்ராம்ப்ட் மாற்று மாதிரிக்கு அனுப்பப்படும்.",
         "moderationFallbackToggle": "மிதப்படுத்தல் நிராகரிப்பில் மாதிரியை மாற்று",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "மாற்றங்கள் சேமிக்க",

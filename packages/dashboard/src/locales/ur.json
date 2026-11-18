@@ -291,7 +291,12 @@
       "injectionWarningTitle": "انجیکشن کے ذریعے درخواست کے پے لوڈ میں ترمیم",
       "injectionWarningBody": "ایک یا زیادہ اصول اپنی ہدایت کو باہر جانے والی درخواست کے سسٹم پروموٹ میں انجیکٹ کرتے ہیں، لہذا فراہم کنندہ کو بھیجا گیا پے لوڈ ترمیم شدہ ہے۔ کوئی اضافی ماڈل کال نہیں بنائیا جاتا اور کچھ حجب نہیں کیا جاتا؛ ماڈل خود ہدایت کو لاگو کرتا ہے۔",
       "streamingDisabledWarningTitle": "اس روٹر کے لیے سٹریمنگ غیر فعال ہے",
-      "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔"
+      "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure وسائل کا نام",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "ماڈریشن پر متبادل",
         "moderationFallbackHint": "جب کوئی فراہم کنندہ مواد کی پالیسی کی وجہ سے درخواست مسترد کرتا ہے (کسی خرابی یا جواب میں انکار کے نشان کے ساتھ)، تو اس روٹر کا کوئی دوسرا ماڈل کسی مختلف فراہم کنندہ پر آزمایا جاتا ہے (زیادہ سے زیادہ دو)۔ بند: کلائنٹ کو اصل انکار ملتا ہے۔ مسترد شدہ پرامپٹ متبادل ماڈل کو بھیجا جاتا ہے۔",
         "moderationFallbackToggle": "ماڈریشن انکار پر ماڈل بدلیں",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "تبدیلیاں محفوظ کریں",

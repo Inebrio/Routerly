@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Tovar požiadavky upravený vstrieknutím",
       "injectionWarningBody": "Jedno alebo viac pravidiel vstrieknu svoju inštrukciu do systémovej výzvy odchádzajúcej požiadavky, takže tovar odoslaný poskytovateľovi je upravený. Neuskutočňuje sa žiadne ďalšie volanie modelu a nič sa nezablokuje; podávajúci model sám si vynucuje inštrukciu.",
       "streamingDisabledWarningTitle": "Streamovanie je zakázané pre tento smerovací modul",
-      "streamingDisabledWarningBody": "Jedno alebo viac pravidiel je nakonfigurované na zablokovaní odpovedí (cieľ: odpoveď alebo oboje). Pretože musí byť celá odpoveď skontrolovaná pred rozhodnutím o blokovani, Routerly zadržiava odpoveď v plnom rozsahu pred vrátením klientovi. Streamovanie nie je dostupné, pokiaľ je aktívne pravidlo blokujúce odpoveď; klienti budú namiesto inkrementálnych kúskov dostávať úplnú odpoveď naraz."
+      "streamingDisabledWarningBody": "Jedno alebo viac pravidiel je nakonfigurované na zablokovaní odpovedí (cieľ: odpoveď alebo oboje). Pretože musí byť celá odpoveď skontrolovaná pred rozhodnutím o blokovani, Routerly zadržiava odpoveď v plnom rozsahu pred vrátením klientovi. Streamovanie nie je dostupné, pokiaľ je aktívne pravidlo blokujúce odpoveď; klienti budú namiesto inkrementálnych kúskov dostávať úplnú odpoveď naraz.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Názov zdroja Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "Náhrada pri moderovaní",
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Uložiť zmeny",

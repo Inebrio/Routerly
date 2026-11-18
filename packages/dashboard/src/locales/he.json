@@ -291,7 +291,12 @@
       "injectionWarningTitle": "מטען הבקשה שונה על ידי הזרקה",
       "injectionWarningBody": "כלל אחד או יותר מזריק את ההוראה שלו לפרומפט המערכת של הבקשה היוצאת, כך שהמטען הנשלח לספק משתנה. לא מתבצעת קריאת מודל נוספת ולא נחסם דבר; המודל המשרת מיישם את ההוראה בעצמו.",
       "streamingDisabledWarningTitle": "הזרמה מכובה עבור נתב זה",
-      "streamingDisabledWarningBody": "כלל אחד או יותר מוגדרים לחסום תגובות (מטרה: תגובה או שניהם). מכיוון שיש לבדוק את התגובה המלאה לפני שניתן להחליט על חסימה, Routerly שומר את התגובה במלואה לפני החזרתה ללקוח. הזרמה אינה זמינה כשכלל חוסם תגובות פעיל; הלקוחות יקבלו את התגובה המלאה בבת אחת במקום בחלקים הדרגתיים."
+      "streamingDisabledWarningBody": "כלל אחד או יותר מוגדרים לחסום תגובות (מטרה: תגובה או שניהם). מכיוון שיש לבדוק את התגובה המלאה לפני שניתן להחליט על חסימה, Routerly שומר את התגובה במלואה לפני החזרתה ללקוח. הזרמה אינה זמינה כשכלל חוסם תגובות פעיל; הלקוחות יקבלו את התגובה המלאה בבת אחת במקום בחלקים הדרגתיים.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "שם משאב Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1468,6 +1474,9 @@
         "moderationFallback": "חלופה בדחיית מודרציה",
         "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
         "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "שמור שינויים",
