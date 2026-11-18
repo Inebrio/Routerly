@@ -87,13 +87,13 @@ Filters out models that have had a high error rate in the recent window, or that
 
 ### `performance`
 
-Scores models by their recent p95 latency. Faster models receive higher scores.
+Scores models by their recent average latency of successful calls (exponential decay: recent calls weigh more; defaults: 20-minute window, 5-minute half-life). The fastest candidate scores 1.0, the others `fastest / their latency` (a model twice as slow scores 0.5). If fewer than two candidates have data, all score 1.0.
 
 **Use when:** response time matters more than cost.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `tools`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by the capabilities the request needs (`vision`, `tools`, `json`, `streaming`, `audio`), detected from the request body. A model that explicitly declares a needed capability as `false` is excluded; a model that does not declare it is assumed compatible. The policy does not check `thinking`.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 

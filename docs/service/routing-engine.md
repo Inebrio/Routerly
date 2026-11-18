@@ -379,14 +379,18 @@ The strategies are declared in `packages/service/src/modules/routing/fallback/in
 
 Policies run in parallel. The position of a policy in the router's policy list sets only its weight (`total − index`), so policies near the top of the list weigh more in the final score (a weighted mean; abstaining policies are left out). Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
 
-**Example** — 3 policies enabled (health, cheapest, performance):
+**Example** — policies health (weight 3), cheapest (weight 2), performance (weight 1), models A and B:
 
-| Policy | Position | Weight | Score for model A | Weighted score |
-|--------|----------|--------|-------------------|----------------|
-| health | 0 | 3 | 0.9 | 2.70 |
-| cheapest | 1 | 2 | 0.6 | 1.20 |
-| performance | 2 | 1 | 0.8 | 0.80 |
-| **Sum** | | 6 | | **4.70** (weighted mean 4.70 / 6 = 0.78) |
+| Policy | Weight | Score A | Score B | Note |
+|--------|--------|---------|---------|------|
+| health | 3 | 1.0 | 1.0 | abstains (same score) |
+| cheapest | 2 | 0.6 | 1.0 | |
+| performance | 1 | 0.8 | 0.4 | |
+
+- A = (0.6 × 2 + 0.8 × 1) / (2 + 1) = **0.6667**
+- B = (1.0 × 2 + 0.4 × 1) / (2 + 1) = **0.8000**
+
+B ranks first. The order of the models in the router plays no part. If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random.
 
 ---
 
