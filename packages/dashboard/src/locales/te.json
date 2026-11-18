@@ -2357,7 +2357,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "వాడుతుంది: {{routers}}"
+        "usedBy": "వాడుతుంది: {{routers}}",
+        "orphan": "Orphan",
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
       },
       "state": {
         "enable": "Enable",
