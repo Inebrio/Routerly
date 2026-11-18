@@ -52,7 +52,7 @@ The dashboard shows the same steps, read-only, under
 | [Codex](./clients/codex) | CLI writes the config | llm + mcp |
 | [OpenCode](./clients/opencode) | CLI writes the config | llm + mcp |
 | [Continue.dev](./clients/continue) | CLI writes the config | llm |
-| [Claude Desktop](./clients/claude-desktop) | Manual, MCP only | mcp |
+| [Claude Desktop](./clients/claude-desktop) | Manual (Cowork 3P gateway, MCP) | llm + mcp |
 | [OpenClaw](./openclaw) | Manual | llm + mcp |
 | [Cline](./clients/cline) | Manual, VS Code Settings UI | llm + mcp |
 | [Cursor](./cursor) | Manual, in-app Settings | llm + mcp |

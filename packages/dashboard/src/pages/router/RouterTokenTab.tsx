@@ -73,7 +73,7 @@ export function RouterTokenTab() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {tokens.map(token => (
               <div key={token.id} style={{
-                background: 'var(--surface)', border: '1px solid var(--border)',
+                background: 'var(--bg-surface)', border: '1px solid var(--border)',
                 borderRadius: 8, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 gap: 16
               }}>
@@ -223,7 +223,7 @@ export function LabelInput({ labels, setLabels, input, setInput, allLabels = [] 
     <div ref={wrapperRef} style={{ position: 'relative' }}>
       <div style={{
         display: 'flex', flexWrap: 'wrap', gap: 6,
-        padding: '8px 12px', background: 'var(--surface)', border: '1px solid var(--border)',
+        padding: '8px 12px', background: 'var(--bg-surface)', border: '1px solid var(--border)',
         borderRadius: 6, minHeight: 42, alignItems: 'center', cursor: 'text'
       }}
         onClick={(e) => {
@@ -279,7 +279,7 @@ export function LabelInput({ labels, setLabels, input, setInput, allLabels = [] 
       {isOpen && (
         <div style={{
           position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 100,
-          background: '#1A1D24', border: '1px solid var(--border)',
+          background: 'var(--bg-elevated)', border: '1px solid var(--border)',
           borderRadius: 6, boxShadow: '0 8px 32px rgba(0,0,0,0.5)', maxHeight: 200, overflowY: 'auto'
         }}>
           {suggestions.length > 0 && suggestions.map(label => (

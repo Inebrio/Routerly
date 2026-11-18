@@ -2,10 +2,11 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
-import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
+import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
@@ -22,6 +23,15 @@ function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: un
     case 'unavailable': return !!m.unavailable;
   }
 }
+
+export function limitWindowLabel(l: Limit): string {
+  if (l.windowType === 'period') return String(l.period);
+  if (l.windowType === 'session') return `session ${l.sessionHours}h`;
+  if (l.windowType === 'days') return `${l.periodDays} days from ${l.anchorDate}`;
+  return `rolling ${l.rollingAmount} ${l.rollingUnit}`;
+}
+
+export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
 function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
@@ -62,7 +72,7 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
 
   const display = () => limits.length === 0
     ? chalk.gray('  (none)')
-    : limits.map((l, i) => `  ${i + 1}. ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.value}`).join('\n');
+    : limits.map((l, i) => `  ${i + 1}. ${l.metric} ${limitWindowLabel(l)} ≤ ${l.value}`).join('\n');
 
    
   while (true) {
@@ -83,15 +93,15 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
     if (action === 'remove') {
       const { idx } = await ask([{
         type: 'select', name: 'idx', message: 'Which limit to remove?',
-        choices: limits.map((l, i) => ({ name: `${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.value}`, value: i })),
+        choices: limits.map((l, i) => ({ name: `${l.metric} ${limitWindowLabel(l)} ≤ ${l.value}`, value: i })),
       }]);
       limits.splice(idx, 1);
       continue;
     }
 
     const { metric, windowType } = await ask([
-      { type: 'select', name: 'metric', message: 'Metric:', choices: ['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens'] },
-      { type: 'select', name: 'windowType', message: 'Window type:', choices: [{ name: 'period (calendar boundary)', value: 'period' }, { name: 'rolling (sliding window)', value: 'rolling' }] },
+      { type: 'select', name: 'metric', message: 'Metric:', choices: ['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens', 'provider_units'] },
+      { type: 'select', name: 'windowType', message: 'Window type:', choices: [{ name: 'period (calendar boundary)', value: 'period' }, { name: 'rolling (sliding window)', value: 'rolling' }, { name: 'session (fixed hours from first use)', value: 'session' }, { name: 'days (N-day period from a start date)', value: 'days' }] },
     ]);
 
     let limitEntry: Limit;
@@ -103,6 +113,19 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
         { type: 'input', name: 'value', message: `Max ${metric} per ${period}:`, validate: (v: string) => !isNaN(parseFloat(v)) || 'Must be a number' },
       ]);
       limitEntry = { metric, windowType: 'period', period, value: parseFloat(value) };
+    } else if (windowType === 'session') {
+      const { sessionHours, value } = await ask([
+        { type: 'input', name: 'sessionHours', message: 'Session length (hours):', validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' },
+        { type: 'input', name: 'value', message: `Max ${metric} per session:`, validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' },
+      ]);
+      limitEntry = { metric, windowType: 'session', sessionHours: parseFloat(sessionHours), value: parseFloat(value) };
+    } else if (windowType === 'days') {
+      const { periodDays, anchorDate, value } = await ask([
+        { type: 'input', name: 'periodDays', message: 'Period length (days):', validate: (v: string) => parseInt(v) > 0 || 'Must be an integer > 0' },
+        { type: 'input', name: 'anchorDate', message: 'First period starts (ISO date, e.g. 2026-01-01):', validate: (v: string) => !isNaN(Date.parse(v)) || 'Must be an ISO date' },
+        { type: 'input', name: 'value', message: `Max ${metric} per period:`, validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' },
+      ]);
+      limitEntry = { metric, windowType: 'days', periodDays: parseInt(periodDays), anchorDate: new Date(anchorDate).toISOString(), value: parseFloat(value) };
     } else {
       const { rollingAmount, rollingUnit, value } = await ask([
         { type: 'input', name: 'rollingAmount', message: 'Window size (number):', validate: (v: string) => !isNaN(parseInt(v)) || 'Must be an integer' },
@@ -110,6 +133,17 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
         { type: 'input', name: 'value', message: `Max ${metric}:`, validate: (v: string) => !isNaN(parseFloat(v)) || 'Must be a number' },
       ]);
       limitEntry = { metric, windowType: 'rolling', rollingAmount: parseInt(rollingAmount), rollingUnit, value: parseFloat(value) };
+    }
+    // Provider quotas (subscription windows, premium requests): units, sharing, real data source.
+    if (metric === 'provider_units' || windowType === 'session' || windowType === 'days') {
+      const q = await ask([
+        ...(metric === 'provider_units' ? [{ type: 'input', name: 'unitsPerCall', message: 'Units per call (e.g. premium-request multiplier):', default: '1', validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' }] : []),
+        { type: 'confirm', name: 'global', message: 'Provider quota shared by every router (count across all routers)?', default: true },
+        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; empty = estimate only):', default: '' },
+      ]);
+      if (q.unitsPerCall !== undefined) limitEntry.unitsPerCall = parseFloat(q.unitsPerCall);
+      if (q.global) limitEntry.scope = 'global';
+      if (q.providerWindow?.trim()) limitEntry.providerWindow = q.providerWindow.trim();
     }
     limits.push(limitEntry);
   }
@@ -185,6 +219,22 @@ function parseTimeoutOpt(raw: string | undefined): number | undefined {
     process.exit(1);
   }
   return parseInt(raw, 10);
+}
+
+/** Resolves --privacy / --clear-privacy to the request value: undefined = unchanged, null = clear. */
+function parsePrivacyOpts(opts: { privacy?: string; clearPrivacy?: boolean }): unknown {
+  if (opts.privacy !== undefined && opts.clearPrivacy) {
+    console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
+    process.exit(1);
+  }
+  if (opts.clearPrivacy) return null;
+  if (opts.privacy === undefined) return undefined;
+  try {
+    return readPrivacyArg(opts.privacy);
+  } catch (err) {
+    console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+    process.exit(1);
+  }
 }
 
 export function makeModelCommand(): Command {
@@ -323,10 +373,22 @@ Examples:
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
+      const modelLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
+      console.log(chalk.bold('\nLimits:'));
+      if (modelLimits.length === 0) console.log(line('Limits', '-'));
+      for (const l of modelLimits) {
+        console.log(`  ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}`);
+      }
+
       // Catalog tracking section
       const overriddenKeys = m.fieldOverrides
         ? (Object.entries(m.fieldOverrides) as [CatalogField, boolean | undefined][]).filter(([, v]) => v).map(([k]) => k)
         : [];
+
+      console.log(chalk.bold('\nPrivacy (own override):'));
+      printPrivacy(m.privacy);
+      console.log(chalk.bold('\nPrivacy (effective):'));
+      printPrivacy(m.effectivePrivacy);
 
       console.log(chalk.bold('\nCatalog tracking:'));
       if (overriddenKeys.length > 0) {
@@ -334,7 +396,7 @@ Examples:
         for (const field of overriddenKeys) {
           const def = m.catalogDefaults?.[field];
           const defStr = def !== undefined
-            ? chalk.gray(`(catalog default: ${typeof def === 'number' && (field === 'inputPerMillion' || field === 'outputPerMillion' || field === 'cachePerMillion' || field === 'cacheWritePerMillion') ? `$${def}` : String(def)})`)
+            ? chalk.gray(`(catalog default: ${typeof def === 'number' && (field === 'inputPerMillion' || field === 'outputPerMillion' || field === 'cachePerMillion' || field === 'cacheWritePerMillion') ? fmtUsd(def) : String(def)})`)
             : '';
           console.log(`    ${chalk.yellow(field.padEnd(24))} ${chalk.cyan('Override')} ${defStr}`);
         }
@@ -371,6 +433,32 @@ Examples:
           console.log(`${id}: ${conformanceLabel(r)}`);
         }
         if (r.status === 'limited') process.exitCode = 1;
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  cmd.command('limits <id>')
+    .description('Show remaining quota and reset time of each limit of a model')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Counts successful calls across all routers. Source "estimated" = computed by Routerly from its own
+usage records; "provider" = read from the provider's response headers (limits with providerWindow).
+Limits declared by the provider catalog show their reference (where the value comes from).
+
+Examples:
+  routerly model limits claude-sonnet
+  routerly model limits claude-sonnet --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rows = await api<LimitStatus[]>('GET', `/api/models/${encodeURIComponent(id)}/limits`);
+        if (opts.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+        if (!rows.length) { console.log(chalk.gray('No limits configured.')); return; }
+        const table = new Table({ head: ['Metric', 'Window', 'Used', 'Max', 'Remaining', 'Resets at', 'Source', 'Reference'].map(h => chalk.cyan(h)) });
+        for (const r of rows) table.push([r.metric, r.window, String(r.current), String(r.value), r.remaining <= 0 ? chalk.red(String(r.remaining)) : String(r.remaining), r.resetsAt ?? '-', r.source === 'provider' ? chalk.green('provider') : r.source, r.reference ?? '-']);
+        console.log(table.toString());
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -434,7 +522,7 @@ Examples:
   routerly model add --id gpt-4o --provider openai --connection conn-abc123
 `)
     .requiredOption('--id <id>', 'Unique model ID (e.g. gpt-4o)')
-    .requiredOption('--provider <provider>', 'Provider: openai | anthropic | anthropic-oauth | openai-oauth | gemini | mistral | cohere | xai | deepseek | groq | together | perplexity | fireworks | cerebras | ollama | typesafe | custom | azure-openai | bedrock | vertex')
+    .requiredOption('--provider <provider>', `Provider: ${PROVIDERS.join(' | ')}`)
     .option('--connection <id|label>', 'Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials')
     .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
     .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
@@ -461,6 +549,7 @@ Examples:
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
+    .option('--privacy <json|@file>', 'Privacy metadata override (retention, training, region claims): inline JSON or @path')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
@@ -468,9 +557,10 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string; capabilities?: string;
+      cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const preset = PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
@@ -540,7 +630,7 @@ Examples:
         if (Array.isArray(conns)) {
           const match = conns.find(c => c.id === connectionId) ?? conns.find(c => c.label === connectionId);
           if (!match) {
-            console.error(chalk.red(`Connection '${connectionId}' not found, see \`routerly connections list\``));
+            console.error(chalk.red(`Error: ${connectionNotFound(connectionId)}`));
             process.exit(1);
           }
           connectionId = match.id;
@@ -554,6 +644,7 @@ Examples:
         // The API reads flat price fields, not a nested `cost` object.
         ...cost,
         ...(timeout ? { timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
         ...(limits?.length ? { limits } : {}),
         ...(opts.connection
@@ -636,6 +727,10 @@ Examples:
 
   # Edit limits and pricing tiers interactively
   routerly model edit gpt-4o --interactive
+
+  # Override the connection's privacy claims, or go back to inheriting them
+  routerly model edit gpt-4o --privacy @privacy.json
+  routerly model edit gpt-4o --clear-privacy
 `)
     .option('--new-id <id>', 'Change the model ID')
     .option('--provider <provider>', 'Change provider')
@@ -650,15 +745,20 @@ Examples:
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
+    .option('--privacy <json|@file>', 'Replace the privacy metadata override (retention, training, region claims): inline JSON or @path')
+    .option('--clear-privacy', 'Remove the privacy metadata override (the connection claims apply again)')
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
+      // --cache-price "" clears the override: back to the catalog value.
+      if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
       const badField = resetFields.find(f => !(RESETTABLE_FIELDS as readonly string[]).includes(f));
       if (badField) {
         console.error(chalk.red(`--reset: unknown field "${badField}" (allowed: ${RESETTABLE_FIELDS.join(', ')})`));
@@ -702,7 +802,7 @@ Examples:
       const updatedCost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
-        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : opts.cachePrice !== '' && existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 
@@ -715,6 +815,7 @@ Examples:
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
         ...(timeout !== undefined ? { timeout: timeout === 0 ? null : timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         // Omitted keeps the stored declarations; `{}` clears them.
         ...(capabilities ? { capabilities } : {}),
         // Un-pin the fields: the service takes the catalog value right away.
@@ -725,7 +826,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
         await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
@@ -843,8 +944,8 @@ Examples:
         const configured = e.isConfigured ? chalk.green(' ★') : '';
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
         const isFree = e.local || (e.pricing.inputPer1kTokens === 0 && e.pricing.outputPer1kTokens === 0);
-        const priceIn  = isFree ? chalk.green('free/local') : `$${e.pricing.inputPer1kTokens}`;
-        const priceOut = isFree ? chalk.green('free/local') : `$${e.pricing.outputPer1kTokens}`;
+        const priceIn  = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.inputPer1kTokens);
+        const priceOut = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

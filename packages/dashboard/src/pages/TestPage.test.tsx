@@ -847,7 +847,7 @@ describe('TestPage — presets panel', () => {
     const presetsBtn = screen.getByRole('button', { name: /Presets/i });
     await userEvent.click(presetsBtn);
 
-    await waitFor(() => screen.queryByText('No presets yet.'));
+    await waitFor(() => expect(screen.queryByText('No presets yet.')).not.toBeNull());
 
     // Click "Save current"
     const saveCurrentBtn = screen.getByRole('button', { name: /Save current/i });
@@ -876,7 +876,7 @@ describe('TestPage — presets panel', () => {
     const presetsBtn = screen.getByRole('button', { name: /Presets/i });
     await userEvent.click(presetsBtn);
 
-    await waitFor(() => screen.queryByText('Del Me'));
+    await waitFor(() => expect(screen.queryByText('Del Me')).not.toBeNull());
 
     const deleteBtn = screen.getByTitle('Delete preset');
     await userEvent.click(deleteBtn);
@@ -1180,7 +1180,7 @@ describe('TestPage — savePreset with conversation', () => {
 
     // Open presets panel
     await userEvent.click(screen.getByRole('button', { name: /Presets/i }));
-    await waitFor(() => screen.queryByText('No presets yet.'));
+    await waitFor(() => expect(screen.queryByText('No presets yet.')).not.toBeNull());
 
     // Open save form
     await userEvent.click(screen.getByRole('button', { name: /Save current/i }));

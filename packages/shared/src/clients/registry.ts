@@ -7,8 +7,9 @@ export type WireFormat = 'openai' | 'anthropic';
  * `llm`: it can be pointed at the gateway as an OpenAI/Anthropic endpoint.
  * `mcp`: it can consume Routerly's MCP server (see docs/concepts/mcp.md).
  *
- * They are independent: Claude Desktop has no base-URL override at all and is
- * `mcp` only, Continue has no verified MCP wiring here and is `llm` only.
+ * They are independent: Continue has no verified MCP wiring here and is `llm`
+ * only. Claude Desktop has both: MCP through its config file, `llm` through the
+ * Cowork third-party inference gateway setting.
  */
 export type ConnectMode = 'llm' | 'mcp';
 
@@ -43,9 +44,9 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
     docSlug: 'integrations/clients/claude-desktop',
     configKind: 'json',
     configPathHint: '~/Library/Application Support/Claude/claude_desktop_config.json',
-    // MCP only: the desktop app talks to Anthropic's own backend and exposes no
-    // base-URL override, so it cannot be routed through the gateway.
-    modes: ['mcp'],
+    // `llm` is the Cowork third-party inference setup (a gateway URL and key
+    // entered in the app's UI, no file), `mcp` is the config file above.
+    modes: ['llm', 'mcp'],
   },
   {
     id: 'codex',
@@ -176,10 +177,14 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
       return JSON.stringify({ env: { ANTHROPIC_BASE_URL: root, ANTHROPIC_AUTH_TOKEN: token } }, null, 2);
     }
     case 'claude-desktop': {
+      // Cowork on third-party platforms: the gateway root, no /v1 (the app
+      // appends /v1/messages and /v1/models itself), and a router token.
       return [
-        'Claude Desktop always talks to Anthropic and has no base URL override,',
-        'so it cannot send its chat traffic through Routerly.',
-        'Connect it over MCP instead: see the MCP tab.',
+        'Claude Desktop > Developer > Configure third-party inference (Cowork 3P):',
+        '1. Inference provider: Gateway.',
+        `2. Gateway base URL: ${root}`,
+        `3. Gateway API key: ${token}`,
+        '4. Apply and restart the app, then pick a model from the picker.',
       ].join('\n');
     }
     case 'codex': {

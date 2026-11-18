@@ -58,9 +58,11 @@ export class OpenAIAdapter implements ProviderAdapter {
   // o-series (o1, o3, o4-mini, …) and gpt-5 reasoning models support reasoning_effort;
   // gpt-5-chat* (non-reasoning) and older GPT models reject it.
   // Strip reasoning-model-only params when forwarding to non-o-series models.
-  private normalizeForModel(req: ChatCompletionRequest, upstreamModel: string): Record<string, unknown> {
+  // The model's declared capabilities.reasoningEffort wins over the built-in id list (true = forward, false = strip);
+  // undeclared keeps the id-based default, so existing configs behave as before.
+  private normalizeForModel(req: ChatCompletionRequest, upstreamModel: string, model?: ModelConfig): Record<string, unknown> {
     const { input: _input, ...normalized } = this.normalizeTokenLimit(req, upstreamModel) as Record<string, unknown>;
-    if (!isReasoningModel(upstreamModel)) {
+    if (!(model?.capabilities?.reasoningEffort ?? isReasoningModel(upstreamModel))) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { reasoning_effort, reasoning_summary, ...safe } = normalized;
       return safe;
@@ -88,7 +90,7 @@ export class OpenAIAdapter implements ProviderAdapter {
 
     // Override the requested model with the actual selected candidate model ID
     const upstreamModel = this.getUpstreamModelId(model);
-    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), opts);
+    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel, model), opts);
 
     // `stream` is forwarded exactly as the client sent it (absent stays absent).
     const { stream: _s, ...body } = rest;
@@ -107,7 +109,7 @@ export class OpenAIAdapter implements ProviderAdapter {
   ): AsyncIterable<StreamChunk> {
     const client = this.getClient(model);
     const upstreamModel = this.getUpstreamModelId(model);
-    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel), opts);
+    const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel, model), opts);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: stream, response } = await (client.chat.completions.create({ ...rest, model: upstreamModel, stream: true } as any, this.requestOptions(opts)) as any).withResponse();
@@ -127,6 +129,7 @@ export class OpenAIAdapter implements ProviderAdapter {
     const normalized = this.normalizeForModel(
       { messages: openAIMessages, max_tokens: request.max_tokens } as unknown as ChatCompletionRequest,
       upstreamModel,
+      model,
     );
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const response: any = await client.chat.completions.create({

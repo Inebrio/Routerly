@@ -142,6 +142,10 @@ Models linked to the catalog show status badges on editable fields:
 
 The override status is saved with the model; if you edit the same model again, your locks persist.
 
+### Privacy
+
+The model form has the same **Privacy** section as the connection form, as an override. A property you leave on **Unknown** shows `Inherited from the connection: <value>` (or `Not declared on the connection (unknown)`); declaring a value overrides the connection for this model only. See [Concepts: Privacy](../concepts/privacy.md#where-claims-live). Without `model:write` the section is read-only.
+
 ### Cloning a Model
 
 Click the **Clone** icon to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.
@@ -158,7 +162,7 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 - **Enabled** / **Disabled** - routing on or off.
 - **New** - loaded from the catalog, not yet reviewed. Enabling or disabling the model clears the mark.
-- **Unavailable (removed / deprecated)** - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
+- **Unavailable**, with the reason (removed / deprecated) next to the badge - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
@@ -177,6 +181,8 @@ Removing a model that is assigned to active router routing configurations will c
 ## Model Discovery
 
 Navigate to `/dashboard/models/discover` (or click **Discover** on the Models page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
+
+The page needs the `model:read` permission; without it the page shows a no-permission message and does not load the catalog.
 
 ![Model Discovery catalog showing provider filter and per-model Add buttons](../assets/screenshot-models-discover.png)
 
@@ -200,6 +206,6 @@ Click any column header to sort ascending; click again to reverse. All five colu
 
 Click **Reset filters** to clear all filters at once.
 
-The catalog does not show a cache price or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
+Discovery does not show a cache price (`GET /api/providers` returns it, with the price bands) or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
 
 Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing and context window are populated automatically from the catalog. You only need to supply the API key to complete registration.

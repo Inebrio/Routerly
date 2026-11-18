@@ -84,6 +84,25 @@ describe('report usage', () => {
     expect(out.join('\n')).toMatch(/gpt-4o/);
   });
 
+  it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, totalCost: null, completionCost: null },
+      byModel: Object.fromEntries(Object.entries(usageFixture.byModel).map(([k, v]) => [k, { ...v, cost: null }])),
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('Total: cost unknown');
+    expect(text).toMatch(/completion: \d+ calls \/ -/);
+    expect(text).toContain('routing decisions:');
+    expect(text).not.toContain('Total: $0');
+  });
+
+  it('a partial total names the unpriced calls it leaves out (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, unpricedCalls: 2 } });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (2 unpriced calls not included)');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -765,6 +784,12 @@ describe('report timeline', () => {
     expect(text).toContain('1 requests, 3 events');
   });
 
+  it('prints "cost unknown" in the totals when the cost is null (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, totals: { ...timelineFixture.totals, cost: null } });
+    const text = stripAnsi((await run('timeline')).out.join('\n'));
+    expect(text).toContain('1 requests, 3 events, cost unknown');
+  });
+
   it('prints parseable JSON with --json', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out } = await run('timeline', '--json');
@@ -818,6 +843,14 @@ describe('report timeline', () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out } = await run('timeline', 'trace-1', '--json');
     expect(JSON.parse(out.join('\n')).id).toBe('trace-1');
+  });
+
+  it('says when the client disconnected, in the list and in the detail', async () => {
+    const cut = { ...timelineGroup, clientAborted: true, events: timelineGroup.events.map((e: any) => ({ ...e, clientAborted: true })) };
+    mockApi.mockResolvedValue({ groups: [cut], totals: { groups: 1, events: 1, cost: 0.01, eventsByKind: {} }, pagination: { page: 1, pageSize: 20, totalRecords: 1, totalPages: 1 } });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('client disconnected');
+    mockApi.mockResolvedValue(cut);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('client disconnected');
   });
 
   it('shows blockedBy and MCP / proxy details', async () => {

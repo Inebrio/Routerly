@@ -11,7 +11,7 @@ import { CopyBlock } from '../../components/CopyBlock';
 import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { AUTO_MODEL, PLACEHOLDER_TOKEN } from '../connectShared';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -73,6 +73,7 @@ export function RouterGeneralTab() {
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
     moderationFallback: false,
+    honorRequestedModel: false,
     notifyChannels: [] as string[],
   });
 
@@ -92,6 +93,7 @@ export function RouterGeneralTab() {
         timeoutMs: String(router.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS),
         traceContent: router.traceContent === true,
         moderationFallback: router.moderationFallback === true,
+        honorRequestedModel: router.honorRequestedModel === true,
         notifyChannels: router.notifications?.channels ?? [],
       });
     }
@@ -102,6 +104,7 @@ export function RouterGeneralTab() {
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
     form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
+    form.honorRequestedModel !== (/* v8 ignore next */ router?.honorRequestedModel === true) ||
     form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
 
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty);
@@ -119,14 +122,15 @@ export function RouterGeneralTab() {
         timeoutMs: parseInt(form.timeoutMs),
         traceContent: form.traceContent,
         moderationFallback: form.moderationFallback,
+        honorRequestedModel: form.honorRequestedModel,
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, honorRequestedModel: form.honorRequestedModel, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, honorRequestedModel: updated.honorRequestedModel }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -366,6 +370,11 @@ message = client.messages.create(
                   min={0}
                   step={100}
                 />
+                {slowProviderTimeoutWarning(parseInt(form.timeoutMs), (router?.models ?? []).map(m => m.modelId)) && (
+                  <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">
@@ -412,6 +421,20 @@ message = client.messages.create(
                     checked={form.moderationFallback}
                     onChange={moderationFallback => setForm(f => ({ ...f, moderationFallback }))}
                     label={t('routers.general.form.moderationFallbackToggle')}
+                  />
+                </div>
+              )}
+
+              {(router.kind ?? 'router') === 'router' && (
+                <div className="form-group">
+                  <label className="form-label">{t('routers.general.form.honorRequestedModel')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.honorRequestedModelHint')}
+                  </p>
+                  <Toggle
+                    checked={form.honorRequestedModel}
+                    onChange={honorRequestedModel => setForm(f => ({ ...f, honorRequestedModel }))}
+                    label={t('routers.general.form.honorRequestedModelToggle')}
                   />
                 </div>
               )}

@@ -2,8 +2,7 @@
 #
 # git-cliff owns only the GitHub Release body, rendered by
 # scripts/release-notes.sh from an explicit commit range. It never touches
-# the per-package CHANGELOG.md files; those are written by Changesets
-# (.github/workflows/release-version.yml) and are a separate file.
+# the repository CHANGELOG.md, which is maintained by hand.
 #
 # Keys verified against git-cliff 2.13.1's own `--init` output (see
 # scripts/release-notes.sh for the pinned version and why it is exact).
@@ -56,8 +55,7 @@ commit_parsers = [
     # regex's own and do not need escaping.
     #
     # Deliberately omitted: these say nothing to a reader of release notes.
-    # The scope group also covers "chore(release): ..." and the changesets
-    # version-bump commit ("chore: version packages").
+    # The scope group also covers "chore(release): ...".
     { message = '^chore(\(.*\))?!?:', skip = true },
     { message = '^ci(\(.*\))?!?:', skip = true },
     { message = '^build(\(.*\))?!?:', skip = true },
