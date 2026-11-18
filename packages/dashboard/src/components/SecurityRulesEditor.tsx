@@ -754,7 +754,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
 
   // Section-level guardrail warnings (both banners live at the top of the section)
   const hasResponseBlockingRule = blocksResponseStreaming(rules);
-  const hasInjectingRule = rules.some(r => r.inject === true);
+  const hasInjectingRule = rules.some(r => r.inject === true && r.enabled !== false && !r.target);
 
   // ponytail: embedding-only models can't act as chat judges — exclude them
   const chatModels = modelsOfKind(allModels, 'chat');

@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
@@ -17,6 +17,15 @@ import { instancesById, modelStatus } from '../lib/model-status.js';
 type OrchestratorCandidateWire = { routerId: string; name: string };
 
 // ─── Helper: TTFT timeout display ────────────────────────────────────────────
+
+const LOW_TIMEOUT_ADVICE = `a cold start can fail with "Upstream provider error". Recommended: --timeout ${RECOMMENDED_LOCAL_TIMEOUT_MS} or more.`;
+
+/** Warning for a router that already has a local model and a low timeout (null when none applies). */
+function localTimeoutWarning(timeoutMs: number | undefined, models: RouterModelRef[] | undefined): string | null {
+  return slowProviderTimeoutWarning(timeoutMs, (models ?? []).map(m => m.modelId))
+    ? `Warning: local model with a low timeout; ${LOW_TIMEOUT_ADVICE}`
+    : null;
+}
 
 /** 0 means "wait as long as the provider takes", which reads better than "0s". */
 function formatTimeout(timeoutMs?: number): string {
@@ -213,6 +222,15 @@ function printPolicyTable(policies: RoutingPolicy[]): void {
   console.log(table.toString());
 }
 
+/** Inline policies are ignored while a routing profile is bound: say so before editing them. */
+function warnInlinePolicies(router: RouterConfig): void {
+  const eff = effectiveOf(router);
+  const profileId = eff.routingProfile?.id ?? eff.unresolvedProfileId ?? router.routingProfileId ?? router.profileId;
+  if (!profileId) return;
+  const label = eff.routingProfile ? `"${eff.routingProfile.label}" (${profileId})` : profileId;
+  console.error(chalk.yellow(`warning: router uses routing profile ${label}; its policies apply, the router's own policies are ignored. Edit the profile instead.`));
+}
+
 // ─── Routing subcommand group ─────────────────────────────────────────────────
 
 function makeRoutingCommand(): Command {
@@ -325,23 +343,13 @@ Examples:
     .action(async (nameOrId: string) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const policies = router.policies ?? [];
-        if (policies.length === 0) {
-          console.log(chalk.yellow('No routing policies configured.'));
+        const eff = effectiveOf(router);
+        printProfileLines(eff, '');
+        if (eff.policies.length === 0) {
+          console.log(chalk.yellow(eff.routingProfile ? `Routing profile ${eff.routingProfile.label} has no policies.` : 'No routing policies configured.'));
           return;
         }
-        const table = new Table({
-          head: ['#', 'Type', 'Enabled', 'Config'].map(h => chalk.cyan(h)),
-        });
-        policies.forEach((p, i) => {
-          table.push([
-            i + 1,
-            p.type,
-            p.enabled ? chalk.green('✓') : chalk.gray('—'),
-            p.config ? JSON.stringify(p.config) : chalk.gray('—'),
-          ]);
-        });
-        console.log(table.toString());
+        printPolicyTable(eff.policies);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -358,13 +366,19 @@ Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
     .option('--config <json>', 'Policy-specific configuration as JSON')
     .action(async (nameOrId: string, type: string, opts: { config?: string }) => {
       try {
+        if (!(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+          console.error(chalk.red(`Unknown policy type "${type}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}`));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         let parsedConfig: unknown;
@@ -403,6 +417,7 @@ Examples:
     .action(async (nameOrId: string, type: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         if (!existing) {
@@ -431,6 +446,7 @@ Examples:
     .action(async (nameOrId: string, typesStr: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const order = typesStr.split(',').map(s => s.trim()).filter(Boolean) as RoutingPolicyType[];
         const existing = router.policies ?? [];
         // Place policies matching the order first, then append any not mentioned
@@ -692,6 +708,9 @@ Examples:
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
+        if (isLocalSlowModel(modelId) && isLowTimeoutMs(router.timeoutMs)) {
+          console.log(chalk.yellow(`Warning: local model with a low timeout (${formatTimeout(router.timeoutMs)}); ${LOW_TIMEOUT_ADVICE}`));
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1729,6 +1748,8 @@ Examples:
           console.log(chalk.gray(`  Slug:    `) + router.slug);
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
+        const slowWarn = localTimeoutWarning(router.timeoutMs, router.models);
+        if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
@@ -1844,7 +1865,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .requiredOption('--name <name>', 'Router name')
-    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first response byte does not arrive in time; 0 disables it.`)
+    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first chunk (streaming) or the full response (non-streaming) does not arrive in time; 0 disables it.`)
     .option('--routing-model <id>', 'Model ID for routing decisions')
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
@@ -1887,6 +1908,9 @@ Units:    second | minute | hour | day | week | month
         if (router.token) {
           console.log(chalk.bold('\nRouter token (save this — shown only once):'));
           console.log(chalk.yellow(router.token));
+        }
+        if ((router.kind ?? 'router') === 'router' && isLowTimeoutMs(body.timeoutMs as number)) {
+          console.log(chalk.yellow(`Note: with a local model (ollama/custom), ${LOW_TIMEOUT_ADVICE}`));
         }
         console.log(chalk.gray(`\nNext steps:`));
         console.log(chalk.gray(`  Add models:   routerly router model add "${opts.name}" <model-id>`));
@@ -1933,7 +1957,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .option('--name <name>', 'New router name')
-    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds (0 disables it)')
+    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds; without streaming it bounds the full response (0 disables it)')
     .option('--trace-content', 'Record prompts and answers in traces (off by default: metadata only)')
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
@@ -1991,6 +2015,8 @@ Units:    second | minute | hour | day | week | month
           ...(candidates !== undefined ? { candidates } : {}),
         });
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
+        if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(err.message));

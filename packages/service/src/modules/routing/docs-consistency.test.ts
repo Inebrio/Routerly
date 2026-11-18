@@ -1,3 +1,4 @@
+import { PROVIDERS } from '@routerly/shared'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -72,8 +73,8 @@ describe('README and docs intro stay aligned with the product', () => {
     const hosted: string[] = /for \(const id of \[([^\]]+)\]/.exec(registry)?.[1]?.match(/'([a-z0-9-]+)'/g)?.map(s => s.slice(1, -1)) ?? []
     expect(hosted.length).toBeGreaterThan(0)
     const ids = [...registry.matchAll(/contribute\(\{ id: '([a-z0-9-]+)'/g)].map(m => m[1] ?? '').filter(id => id && !id.endsWith('-web'))
-    const help = /'Provider: ([^']+)'/.exec(read('packages/cli/src/commands/model.ts'))?.[1] ?? ''
-    for (const id of [...ids, ...hosted]) expect(help, id).toContain(id)
+    // The CLI help is built from PROVIDERS (ROUT-634): every registered id must be in it.
+    for (const id of [...ids, ...hosted]) expect(PROVIDERS as readonly string[], id).toContain(id)
   })
 })
 

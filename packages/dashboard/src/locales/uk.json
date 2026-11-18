@@ -25,7 +25,6 @@
       "routers": "Маршрутизатори",
       "experiments": "Експерименти",
       "usage": "Використання",
-      "timeline": "Timeline",
       "playground": "Майданчик",
       "settings": "Налаштування",
       "connectApp": "Підключити програму",
@@ -641,7 +640,8 @@
         "loadFailed": "Не вдалося завантажити налаштування",
         "loadFailedPeriod": "Не вдалося завантажити налаштування.",
         "saveFailed": "Не вдалося зберегти",
-        "saveSettingsFailed": "Не вдалося зберегти налаштування"
+        "saveSettingsFailed": "Не вдалося зберегти налаштування",
+        "checkFields": "Не збережено: перевірте поля, позначені червоним."
       },
       "savedSuccess": "Налаштування успішно збережено.",
       "saving": "Збереження…",
@@ -1096,7 +1096,8 @@
         "url": "URL",
         "updated": "Оновлено",
         "lastCheck": "Остання перевірка",
-        "status": "Статус"
+        "status": "Статус",
+        "channel": "Канал"
       },
       "empty": "Немає налаштованих сховищ. Буде використаний каталог за замовчуванням Routerly.",
       "status": {
@@ -1109,7 +1110,10 @@
       "addRepository": "Додати сховище",
       "checking": "Перевірка…",
       "add": "Додати",
-      "removeConfirm": "Видалити сховище \"{{url}}\"?"
+      "removeConfirm": "Видалити сховище \"{{url}}\"?",
+      "moveUp": "Перемістити вгору",
+      "moveDown": "Перемістити вниз",
+      "channelDefault": "Типовий для репозиторію"
     },
     "about": {
       "headings": {
@@ -1212,7 +1216,7 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "logs": "Використання",
+        "usage": "Використання",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1351,8 @@
         "passthroughPathHint": "Стає частиною URL, яку викликають клієнти: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Передові параметри",
         "ttftTimeout": "Тайм-аут TTFT (мс)",
-        "ttftTimeoutHint": "Якщо модель не надсилає перший байт відповіді протягом цього часу, Routerly перериває це та пробує наступного кандидата. Не обмежує загальну тривалість відповіді. Встановіть це на 0, щоб чекати, скільки постачальник приймає.",
+        "ttftTimeoutHint": "Якщо модель не надсилає перший байт відповіді протягом цього часу, Routerly перериває це та пробує наступного кандидата. Під час потокової передачі обмежує очікування першого фрагмента; без неї — очікування всієї відповіді. Встановіть це на 0, щоб чекати, скільки постачальник приймає.",
+        "ttftTimeoutLocalWarning": "Локальні моделі (Ollama, custom): холодний старт може перевищити короткий тайм-аут і завершитися помилкою \"Upstream provider error\". Рекомендовано: {{recommended}} мс або більше.",
         "traceContent": "Вміст трасування",
         "traceContentHint": "Трасування завжди записує метадані (моделі, оцінки, токени, вартість, затримка). Вмикайте це, щоб також записати надіслані підказки та отримані відповіді. Вони зберігаються з записом використання та видимі лише користувачам із дозволом trace:read.",
         "capturePromptsAndAnswers": "Захопіть підказки та відповіді",
@@ -1641,62 +1646,6 @@
         "removeFailed": "Помилка видалення члена"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Вимк."
-      },
-      "autoRefreshOff": "Автоматичне оновлення відключено",
-      "autoRefreshEvery": "Автоматичне оновлення кожні {{interval}}",
-      "lastUpdated": "останнє оновлення: {{time}}",
-      "refresh": "Оновити",
-      "refreshNowTitle": "Оновити зараз",
-      "refreshNowButton": "↻ Зараз",
-      "filters": {
-        "period": "Період",
-        "model": "Модель",
-        "allModels": "Усі моделі",
-        "type": "Тип",
-        "all": "Усе",
-        "completion": "Завершення",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успішна",
-        "blocked": "Заблоковано",
-        "error": "Помилка",
-        "resetButton": "Скидання фільтрів",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Загальна вартість",
-        "totalCalls": "Загальні виклики",
-        "completionCalls": "Виклики завершення",
-        "routerCalls": "Виклики маршрутизатора",
-        "errors": "Помилки"
-      },
-      "requestLogs": "Журнали запитів",
-      "emptyNoRequests": "Немає запитів для цього маршрутизатора у вибраному періоді.",
-      "emptyNoMatches": "Жоден запис не відповідає активним фільтрам.",
-      "columns": {
-        "time": "Час",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вхід",
-        "out": "Вихід",
-        "cost": "Вартість",
-        "latency": "Затримка",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершення",
-      "pagination": {
-        "previous": "← Попередня",
-        "next": "Наступна →",
-        "pageOf": "Сторінка {{page}} з {{totalPages}}",
-        "totalRecords": "({{count}} всього записів)"
-      }
-    },
     "security": {
       "title": "Безпека",
       "description": "Використовуйте спільний профіль безпеки або визначте власні охоронні системи цього маршрутизатора та політики ПІД.",
@@ -1788,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Показати або приховати моделі {{label}}",
+      "modelCount": "{{count}} модель",
+      "modelCount_other": "{{count}} моделей",
+      "noModels": "На цьому підключенні ще немає моделей.",
+      "price": "${{input}} вх. / ${{output}} вих. за 1M",
+      "addModel": "Додати модель",
+      "discover": "Знайти моделі",
+      "orphans": "Моделі без підключення ({{count}})"
     }
   },
   "models": {
@@ -2579,6 +2536,10 @@
         "next": "Наступна",
         "pageOf": "Сторінка {{page}} з {{totalPages}}",
         "totalRecords": "({{count}} всього записів)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -106,7 +106,7 @@ Use the cache price only for providers that publish one for the model; for the o
 
 ## From comparison to routing
 
-Once two offers are registered as models, the `cheapest` routing policy and fallbacks work on their registered (custom) prices. See [Routing](../concepts/routing.md) and [Models and prices](../concepts/models.md).
+Once two offers are registered as models, the `cheapest` routing policy and fallbacks work on their registered (custom) prices. See [Routing](../concepts/routing.md) and [Models and prices](../concepts/models.md). A model registered with price 0 counts as free for `cheapest`; one whose price is not configured is unknown and scores a neutral 0.5, so register the real price (or 0 if the model is truly free) before relying on it.
 
 ## Sources and verification
 

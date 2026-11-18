@@ -41,11 +41,16 @@ function severityOf(key: ConfigFile): 'secret' | 'general' {
  * (e.g. no permission to even stat) is treated as unsafe — never silently
  * skipped (EC2).
  */
+/** ROUT-553: the retired usage.json kept by the migration still holds usage data; warn-only like the live usage file. */
+const MIGRATED_USAGE = 'usage.json.migrated';
+const migratedUsagePath = () => `${CONFIG_PATHS.usageLegacyJson}.migrated`;
+const pathOf = (key: string): string => key === MIGRATED_USAGE ? migratedUsagePath() : CONFIG_PATHS[key as ConfigFile];
+
 async function scanUnsafe(): Promise<PermissionCheckStatus['unsafe']> {
   const unsafe: PermissionCheckStatus['unsafe'] = [];
-  for (const key of [...SECRET_KEYS, ...GENERAL_KEYS]) {
-    const path = CONFIG_PATHS[key];
-    const severity = severityOf(key);
+  for (const key of [...SECRET_KEYS, ...GENERAL_KEYS, MIGRATED_USAGE]) {
+    const path = pathOf(key);
+    const severity = key === MIGRATED_USAGE ? 'general' : severityOf(key as ConfigFile);
     try {
       const info = await stat(path);
       const mode = info.mode & 0o777;
@@ -85,10 +90,10 @@ export async function fixPermissions(): Promise<string[]> {
   const unsafe = await scanUnsafe();
   const fixed: string[] = [];
   for (const entry of unsafe) {
-    const key = entry.file as ConfigFile;
+    const key = entry.file;
     try {
-      const info = await stat(CONFIG_PATHS[key]);
-      await chmod(CONFIG_PATHS[key], info.mode & 0o700);
+      const info = await stat(pathOf(key));
+      await chmod(pathOf(key), info.mode & 0o700);
       fixed.push(key);
     } catch (err) {
       if (isEnoent(err)) continue;

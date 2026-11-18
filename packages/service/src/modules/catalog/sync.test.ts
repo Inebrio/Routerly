@@ -21,7 +21,7 @@ vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(() => Promise.resolve()) 
 
 import { catalogFetcher } from './fetcher.js';
 import { readConfig, writeConfig } from '../config/loader.js';
-import { syncModelsFromCatalog, syncConnectionsFromCatalog, toCatalogDefaults } from './sync.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog, toCatalogDefaults, catalogLimits } from './sync.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
@@ -774,3 +774,27 @@ describe('syncConnectionsFromCatalog', () => {
     });
   });
 });
+
+describe('catalog limits (ROUT-683)', () => {
+  const entry = (limits: unknown[]) => ({ id: 'x', input: 1, output: 1, limits }) as never
+
+  it('keeps sourced limits as global with their reference', () => {
+    const l = catalogLimits(entry([{ metric: 'provider_units', windowType: 'period', period: 'monthly', value: 300, source: 'https://docs.example/plans' }]))
+    expect(l).toEqual([{ scope: 'global', metric: 'provider_units', windowType: 'period', period: 'monthly', value: 300, reference: 'https://docs.example/plans' }])
+    expect(toCatalogDefaults(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45, source: 'doc' }])).limits).toHaveLength(1)
+  })
+
+  it('drops limits without a source or invalid: the model stays without limits', () => {
+    expect(catalogLimits(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45 }]))).toEqual([])
+    expect(catalogLimits(entry([{ metric: 'calls', windowType: 'session', value: 45, source: 'doc' }]))).toEqual([])
+    expect(toCatalogDefaults(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45, source: ' ' }])).limits).toBeUndefined()
+  })
+
+  it('every limit in the bundled providers.json has a source and a valid shape', async () => {
+    const { providersConf } = await import('@routerly/shared')
+    const conf = providersConf as Record<string, { models: Array<{ limits?: unknown[] }> }>
+    for (const p of Object.values(conf)) for (const m of p.models) {
+      for (const raw of m.limits ?? []) expect(catalogLimits({ ...m, limits: [raw] } as never)).toHaveLength(1)
+    }
+  })
+})

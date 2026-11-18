@@ -19,7 +19,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
@@ -47,7 +47,8 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, limitSchema } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
+import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -61,7 +62,8 @@ import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listPro
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
-import { groupTimeline, filterGroups, timelineTotals } from '../usage/timeline.js';
+import { getModelLimitStatus } from '../budget/budget.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
   isModuleEnabled,
@@ -95,6 +97,19 @@ async function unknownModelWarnings(models: { modelId: string }[]): Promise<stri
     ...ids.filter(id => decision.has(id)).map(id => `Model "${id}" is a decision model and cannot serve chat requests`),
   ];
   return warnings.length ? warnings : undefined;
+}
+
+/** ROUT-553: a policy with an unknown `type` is a 400. */
+function unknownPolicyTypeError(policies: { type: string }[] | undefined): string | undefined {
+  const bad = (policies ?? []).filter(p => !(ROUTING_POLICY_TYPES as readonly string[]).includes(p.type)).map(p => p.type);
+  return bad.length ? `Unknown routing policy type: ${bad.join(', ')} (valid: ${ROUTING_POLICY_TYPES.join(', ')})` : undefined;
+}
+
+/** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
+async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {
+  const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
+  const bad = [...new Set(models.map(m => m.modelId))].filter(id => id !== PASSTHROUGH_MODEL_ID && !known.has(id) && !alreadyStored.includes(id));
+  return bad.length ? `Unknown model id: ${bad.join(', ')}` : undefined;
 }
 
 /** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
@@ -1004,6 +1019,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
     }
 
+    const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
+    if (limitsError) return reply.status(400).send({ error: limitsError });
+
     // Resolve limits: prefer new limits array, fall back to legacy budget fields
     const resolvedLimits: Limit[] | undefined = req.body.limits?.length
       ? req.body.limits
@@ -1146,6 +1164,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (newId !== req.params.id && instances.find(i => i.id === newId)) {
       return reply.status(409).send({ error: `Model "${newId}" already exists` });
     }
+
+    const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
+    if (limitsError) return reply.status(400).send({ error: limitsError });
 
     // Resolve limits: prefer new limits array, fall back to legacy budget fields
     // Partial body (PUT merges): omitted limits and budgets keep the stored limits.
@@ -1384,6 +1405,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // Remaining quota and reset time of each limit of the model (ROUT-683). Counters only, no request content.
+  fastify.get<{ Params: { id: string } }>('/api/models/:id/limits', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const model = await loadEffectiveModel(req.params.id);
+    if (!model) return reply.status(404).send({ error: 'Not found' });
+    return reply.send(await getModelLimitStatus(model));
+  });
+
   // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).
   fastify.post<{ Params: { id: string } }>('/api/models/:id/conformance', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
@@ -1603,6 +1632,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const userId = req.dashUser!.id;
+    {
+      const err = unknownPolicyTypeError(req.body.policies) ?? await unknownModelError(req.body.models ?? []);
+      if (err) return reply.status(400).send({ error: err });
+    }
 
     // Normalize `models` for the resolved kind before it's used for both storage
     // and validation below. Passthrough: auto-insert the pass-through entry when
@@ -1775,12 +1808,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Unknown routing model ids are checked outside the lock (async registry read): only ids
     // the stored router does not already hold count, so a concurrent write cannot change the verdict.
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+    const policyErr = unknownPolicyTypeError(req.body.policies);
+    if (policyErr) return reply.status(400).send({ error: policyErr });
     if (stored) {
       const routingModelsError = await validateRoutingModels(
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
       if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      if (req.body.models !== undefined) {
+        const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
+        if (err) return reply.status(400).send({ error: err });
+      }
     }
 
     // Everything that reads or validates against the stored router list — the
@@ -2017,9 +2056,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // describes the service install, which is shared by every router.
   fastify.get('/api/optimizers/llmlingua2/model', async (req, reply) => {
     if (!requirePerm(req, 'optimizers:read', reply)) return;
+    const problem = llmlingua2Model.runtimeProblem();
     return reply.send({
-      runtimeInstalled: llmlingua2Model.isRuntimeInstalled(),
-      runtimeError: llmlingua2Model.runtimeProblem() ?? undefined,
+      // installed = package present; usable = it also loads on this host.
+      runtimeInstalled: problem?.reason !== 'not_installed',
+      runtimeUsable: problem === null,
+      runtimeReason: problem?.reason,
+      runtimeDetail: problem?.detail,
       checkpoints: llmlingua2Model.checkpointStates(),
     });
   });
@@ -2030,14 +2073,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // than fetched, since fetching is what costs the disk.
   fastify.post<{ Body: { key?: string } }>('/api/optimizers/llmlingua2/model', async (req, reply) => {
     if (!requirePerm(req, 'optimizers:manage', reply)) return;
-    const runtimeError = llmlingua2Model.runtimeProblem();
-    if (runtimeError) {
-      return reply.status(409).send({ error: runtimeError });
+    const problem = llmlingua2Model.runtimeProblem();
+    if (problem) {
+      return reply.status(409).send({ error: 'optimizer_runtime_unavailable', message: llmlingua2Model.describeRuntimeFailure(problem) });
     }
     const started = llmlingua2Model.startDownload(req.body?.key);
     if (!started.ok) return reply.status(400).send({ error: started.error });
     return reply.status(202).send({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: llmlingua2Model.checkpointStates(),
     });
   });
@@ -2337,7 +2381,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const users = await readConfig('users');
     const user = users.find(u => u.id === userId);
     if (!user) return reply.status(404).send({ error: 'User not found' });
-    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.tokenExpiresAt ? { tokenExpiresAt: req.tokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}) });
+    // The instance default language is not sensitive: every user needs it to pick the UI
+    // language when they have no personal choice, also without settings:read (ROUT-633).
+    const defaultLanguage = (await readConfig('settings'))?.defaultLanguage;
+    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.tokenExpiresAt ? { tokenExpiresAt: req.tokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}), ...(defaultLanguage ? { defaultLanguage } : {}) });
   });
 
   // Dashboard-owned language list — server only checks length, never the ~40-language catalog.
@@ -2503,7 +2550,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { since, until } = periodWindow(period, from, to);
 
-    let filtered = records.filter(r => {
+    // Legacy/malformed records may carry `model` instead of `modelId` (ROUT-461): never key on undefined.
+    const withModelId = records.map(r => (r.modelId ? r : { ...r, modelId: (r as { model?: string }).model ?? 'unknown' }));
+    let filtered = withModelId.filter(r => {
       const ts = new Date(r.timestamp);
       return ts >= since && ts <= until;
     });
@@ -2567,14 +2616,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
-    const byModelAcc: Record<string, Omit<UsageByModelEntry, 'avgLatencyMs' | 'p95LatencyMs'> & { latencies: number[] }> = {};
+    const byModelAcc: Record<string, Omit<UsageByModelEntry, 'avgLatencyMs' | 'p95LatencyMs' | 'cost'> & { latencies: number[]; records: typeof filtered }> = {};
     for (const r of filtered) {
-      const entry = byModelAcc[r.modelId] ?? { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cost: 0, errors: 0, success: 0, latencies: [] };
+      const entry = byModelAcc[r.modelId] ?? { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, errors: 0, success: 0, latencies: [], records: [] };
       entry.calls++;
       entry.inputTokens += r.inputTokens ?? 0;
       entry.outputTokens += r.outputTokens ?? 0;
       entry.cachedInputTokens += r.cachedInputTokens ?? 0;
-      entry.cost += r.cost ?? 0;
+      entry.records.push(r);
       if (r.outcome === 'success') entry.success++;
       // A guardrail-blocked request is neither a success nor a model error — exclude it from the error count (#77).
       if (r.outcome !== 'success' && r.outcome !== 'blocked') entry.errors++;
@@ -2582,9 +2631,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       byModelAcc[r.modelId] = entry;
     }
     const byModel: Record<string, UsageByModelEntry> = {};
-    for (const [modelId, { latencies, ...rest }] of Object.entries(byModelAcc)) {
+    for (const [modelId, { latencies, records, ...rest }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...rest, avgLatencyMs, p95LatencyMs: p95(latencies) };
+      byModel[modelId] = { ...rest, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -2593,9 +2642,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const guardrailCalls = filtered.filter(r => r.callType === 'guardrail').length;
     const completionCalls = filtered.filter(r => isCompletionCall(r.callType)).length;
     const succ = (r: typeof filtered[number]) => r.outcome === 'success';
-    const routingCost = filtered.filter(r => r.callType === 'routing' && succ(r)).reduce((s, r) => s + (r.cost ?? 0), 0);
-    const guardrailCost = filtered.filter(r => r.callType === 'guardrail' && succ(r)).reduce((s, r) => s + (r.cost ?? 0), 0);
-    const completionCost = filtered.filter(r => isCompletionCall(r.callType) && succ(r)).reduce((s, r) => s + (r.cost ?? 0), 0);
+    // Unknown cost stays null, never 0 (ROUT-778): see knownCost.
+    const routingCost = knownCost(filtered.filter(r => r.callType === 'routing' && succ(r)));
+    const guardrailCost = knownCost(filtered.filter(r => r.callType === 'guardrail' && succ(r)));
+    const completionCost = knownCost(filtered.filter(r => isCompletionCall(r.callType) && succ(r)));
 
     // Timeline for the selected period (hourly for daily, daily otherwise)
     const timeline: Record<string, number> = {};
@@ -2660,7 +2710,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
 
-    const totalCost = filtered.filter(r => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
+    const totalCost = knownCost(filtered.filter(r => r.outcome === 'success'));
+    const unpriced = unpricedCalls(filtered.filter(r => r.outcome === 'success'));
     const totalCalls = filtered.length;
     const successCalls = filtered.filter(r => r.outcome === 'success').length;
     // Guardrail blocks are a distinct outcome — not a model error (#77).
@@ -2676,7 +2727,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
@@ -2711,9 +2762,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const { period = 'monthly', from, to, routerId, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
+    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
     if (kind && kind !== 'all' && !(TIMELINE_EVENT_KINDS as readonly string[]).includes(kind)) {
       return reply.status(400).send({ error: `Invalid kind. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}` });
     }
@@ -2725,10 +2776,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { since, until } = periodWindow(period, from, to);
     const tokenIdSet = csvSet([tokenId, tokenIds].filter(Boolean).join(','));
+    const routerIdSet = csvSet([routerId, routerIds].filter(Boolean).join(','));
     const inWindow = (ts: string) => { const t = new Date(ts); return t >= since && t <= until; };
     const matches = (r: { timestamp: string; routerId?: string | undefined; tokenId?: string | undefined }) =>
       inWindow(r.timestamp) &&
-      (!routerId || r.routerId === routerId) &&
+      (!routerIdSet || (r.routerId !== undefined && routerIdSet.has(r.routerId))) &&
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const usage = (await scopedUsage(req)).filter(r =>
@@ -2816,6 +2868,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       uptimeSeconds: Math.floor(process.uptime()),
       channel,
       rawChannel: settings.channel ?? 'latest',
+      host: settings.host,
+      port: effectivePort(settings),
       isDocker: process.env['ROUTERLY_DOCKER'] === '1',
       updateInfo: updateChecker.getLastResult(),
     });
@@ -2933,19 +2987,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (notifPatch !== undefined) {
       const parsed = notificationsConfigSchema.safeParse(notifPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'notifications'));
       }
     }
     const providerReposPatch = (req.body as Partial<Settings>).providerRepos;
     if (providerReposPatch !== undefined) {
       const repoSchema = z.array(z.object({
-        url: z.string().url(),
+        // Same rule as the dashboard and `routerly catalog repos add`: only http(s) sources.
+        url: z.string().url().refine(u => /^https?:\/\//i.test(u), { message: 'Repository URL must start with http:// or https://' }),
         channel: z.string().optional(),
         enabled: z.boolean(),
       }));
       const parsed = repoSchema.safeParse(providerReposPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'providerRepos'));
       }
     }
     // RTR-06: usageRetention — both sub-fields optional/independent; `{}` is
@@ -2956,17 +3011,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const usageRetentionSchema = z.object({
         maxAgeDays: z.number().int({ message: 'usageRetention.maxAgeDays must be a positive integer' }).positive({ message: 'usageRetention.maxAgeDays must be a positive integer' }).optional(),
         maxSizeMb: z.number().int({ message: 'usageRetention.maxSizeMb must be a positive integer' }).positive({ message: 'usageRetention.maxSizeMb must be a positive integer' }).optional(),
-      });
+      }).strict();
       const parsed = usageRetentionSchema.safeParse(usageRetentionPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'usageRetention'));
       }
     }
     // ROUT-439: how long captured text is kept. Changing it needs the capture permission.
     const traceRetentionPatch = (req.body as Partial<Settings>).traceContentRetentionHours;
     if (traceRetentionPatch !== undefined) {
       if (!Number.isInteger(traceRetentionPatch) || traceRetentionPatch < 0 || traceRetentionPatch > 8760) {
-        return reply.status(400).send({ error: 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)' });
+        const message = 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)';
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'traceContentRetentionHours', message }] });
       }
       if (!requirePerm(req, 'trace:capture', reply)) return;
       audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
@@ -2986,13 +3042,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
       }
       if (normalized === undefined) {
-        return reply.status(400).send({ error: 'publicUrl must be an http:// or https:// URL (or empty to clear)' });
+        const message = 'publicUrl must be an http:// or https:// URL (or empty to clear)';
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'publicUrl', message }] });
       }
       (req.body as Partial<Settings>).publicUrl = normalized;
     }
+    let clearDefaultLanguage = false;
     const defaultLanguagePatch = (req.body as Partial<Settings>).defaultLanguage;
-    if (defaultLanguagePatch !== undefined && !z.string().min(1).max(10).safeParse(defaultLanguagePatch).success) {
-      return reply.status(400).send({ error: 'defaultLanguage must be a non-empty string of at most 10 characters' });
+    // null or '' clears the instance default (users fall back to the browser language, then English).
+    if (defaultLanguagePatch === null || (defaultLanguagePatch as unknown) === '') {
+      clearDefaultLanguage = true;
+    } else if (defaultLanguagePatch !== undefined && !(SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(defaultLanguagePatch)) {
+      return reply.status(400).send({ error: 'validation_failed', message: `defaultLanguage must be one of the supported languages: ${SUPPORTED_LANGUAGE_CODES.join(', ')}`, fields: [{ path: 'defaultLanguage', message: `Unsupported language "${defaultLanguagePatch}"` }] });
     }
     // Validate/normalise channel before persisting — what gets written and what
     // updateChecker.updateChannel() receives below.
@@ -3017,7 +3078,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     const netParsed = netSchema.safeParse(netPatch);
     if (!netParsed.success) {
-      return reply.status(400).send({ error: netParsed.error.issues[0]!.message });
+      return reply.status(400).send(validationFailedBody(netParsed.error.issues[0]!.message, netParsed.error));
     }
     // GET masks the /metrics token: a client echoing the marker back means "unchanged".
     if (netPatch.prometheusAuthToken === REDACT_MARKER) delete netPatch.prometheusAuthToken;
@@ -3044,6 +3105,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         (updated as any)[key] = (req.body as Partial<Settings>)[key];
       }
     }
+    if (clearDefaultLanguage) delete updated.defaultLanguage;
+    // An empty usageRetention (both limits cleared) removes the key.
+    if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
     if (notifPatch?.channels && updated.notifications) {
       updated.notifications = {
@@ -3726,7 +3790,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (filtered.length === integrations.length) {
       return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
     }
-    await writeConfig('settings', { ...settings, integrations: filtered } as Settings);
+    // ROUT-553: removing the last Prometheus integration turns /metrics off (the legacy flat flag would otherwise keep it open).
+    const isProm = (list: unknown[]) => list.some(i => (i as { type: string }).type === 'prometheus');
+    const metricsOff = isProm(integrations) && !isProm(filtered) ? { metricsEnabled: false } : {};
+    await writeConfig('settings', { ...settings, ...metricsOff, integrations: filtered } as Settings);
     resetTraceExportCache();
     return reply.status(204).send();
   });

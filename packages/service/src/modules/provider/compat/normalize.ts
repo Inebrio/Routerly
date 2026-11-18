@@ -74,8 +74,12 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
   return out as ChatCompletionRequest;
 }
 
+/** Name the provider knows: `upstreamModelId`, else the id without its `vendor/` prefix, else the id. */
+export function upstreamModelName(model: ModelConfig): string {
+  return model.upstreamModelId ?? (model.id.split('/').slice(1).join('/') || model.id);
+}
+
 /** Normalizes for the provider of `model`. Unknown provider → verbatim. */
 export function normalizeForModel(request: ChatCompletionRequest, model: ModelConfig): ChatCompletionRequest {
-  const upstream = model.upstreamModelId ?? model.id.split('/').slice(1).join('/');
-  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint), upstream || model.id);
+  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint), upstreamModelName(model));
 }

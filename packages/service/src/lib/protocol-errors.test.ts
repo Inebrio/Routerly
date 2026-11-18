@@ -39,6 +39,12 @@ describe('protocol-errors', () => {
     const inner = { message: 'Incorrect API key', type: 'invalid_request_error', param: null, code: 'invalid_api_key' };
     expect(upstreamErrorBody('openai', 401, inner)).toEqual({ error: inner });
   });
+  it('keeps the provider text of a flat OAuth2 error body (Vertex token exchange)', () => {
+    const g = { error: 'invalid_grant', error_description: 'Invalid grant: account not found' };
+    expect(upstreamErrorBody('openai', 400, g)).toEqual(protocolError('openai', 400, g.error_description, 'invalid_grant'));
+    expect(upstreamErrorBody('anthropic', 400, g)).toEqual(protocolError('anthropic', 400, g.error_description));
+    expect(upstreamErrorBody('openai', 401, { error: 'invalid_client' })).toEqual(protocolError('openai', 401, 'invalid_client', 'invalid_client'));
+  });
   it('keeps the provider text of a {detail} body (ChatGPT backend)', () => {
     const d = { detail: 'Could not parse your authentication token.' };
     expect(upstreamErrorBody('openai', 401, d)).toEqual(protocolError('openai', 401, d.detail));

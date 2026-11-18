@@ -4,6 +4,16 @@ import Table from 'cli-table3';
 import { api } from '../api.js';
 import type { ProviderRepo, Settings } from '@routerly/shared';
 
+/** One row of POST /api/catalog/refresh and GET /api/catalog/status. */
+interface RepoStatus {
+  url: string;
+  enabled?: boolean;
+  resolvedFile: string | null;
+  updatedAt: string | null;
+  lastChecked: string | null;
+  error: string | null;
+}
+
 async function getRepos(): Promise<ProviderRepo[]> {
   const settings = await api<Settings>('GET', '/api/settings');
   return settings.providerRepos ?? [];
@@ -29,7 +39,8 @@ export function makeCatalogCommand(): Command {
           return;
         }
         if (!list.length) {
-          console.log(chalk.gray('No catalog repositories configured.'));
+          // Same rule as the service and the dashboard: an empty list means the built-in default repository.
+          console.log(chalk.gray('No catalog repositories configured. The default Routerly public catalog is used.'));
           return;
         }
         const table = new Table({
@@ -128,11 +139,20 @@ export function makeCatalogCommand(): Command {
     });
 
   cmd.command('refresh')
-    .description('Invalidate the server-side catalog cache')
-    .action(async () => {
+    .description('Re-check every catalog repository now and print the result')
+    .option('--json', 'Output the repository status as JSON')
+    .action(async (opts: { json?: boolean }) => {
       try {
-        await api<{ ok: boolean }>('POST', '/api/catalog/refresh');
+        const status = await api<RepoStatus[]>('POST', '/api/catalog/refresh');
+        if (opts.json) {
+          console.log(JSON.stringify(status, null, 2));
+          return;
+        }
         console.log(chalk.green('Catalog cache refreshed.'));
+        for (const s of Array.isArray(status) ? status : []) {
+          const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
+          console.log(`  ${s.url}  ${state}`);
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
