@@ -29,8 +29,7 @@
       "settings": "Settings",
       "connectApp": "Connect app",
       "help": "Help",
-      "signOut": "Sign Out",
-      "timeline": "Timeline"
+      "signOut": "Sign Out"
     },
     "banner": {
       "permissionWarning": "Some configuration files have permissive access ({{files}}). Startup and requests still work. Fix it from Settings → Security, or on the host filesystem when convenient.",
@@ -154,6 +153,9 @@
       "routed": "Routed: {{value}}",
       "saved": "Saved: {{value}}",
       "usdThisPeriod": "USD this period",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} saved ({{percent}}%) vs always {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Downloaded",
       "thisStepRunsOn": "This step runs on",
-      "defaultCheckpoint": "Default checkpoint"
+      "defaultCheckpoint": "Default checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routing Policies",
@@ -228,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Fallback models",
@@ -783,7 +793,8 @@
         "loadFailed": "Failed to load settings",
         "loadFailedPeriod": "Failed to load settings.",
         "saveFailed": "Failed to save",
-        "saveSettingsFailed": "Failed to save settings"
+        "saveSettingsFailed": "Failed to save settings",
+        "checkFields": "Not saved: check the fields marked in red."
       },
       "savedSuccess": "Settings saved successfully.",
       "saving": "Saving…",
@@ -902,7 +913,10 @@
         "systemStartup": "System – Startup",
         "systemShutdown": "System – Shutdown",
         "systemUpdateAvailable": "System – Update Available",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -1225,6 +1239,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
       "errors": {
         "loadFailed": "Failed to load settings",
         "duplicateUrl": "This URL is already in the list.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Updated",
         "lastCheck": "Last Check",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "No repositories configured. The default Routerly public catalog will be used.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Add Repository",
       "checking": "Checking…",
       "add": "Add",
-      "removeConfirm": "Remove repository \"{{url}}\"?"
+      "removeConfirm": "Remove repository \"{{url}}\"?",
+      "channelDefault": "Repository default"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage",
+        "usage": "Usage",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Becomes part of the URL clients call: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Advanced settings",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. Does not limit total response duration. Set it to 0 to wait as long as the provider takes.",
+        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. With streaming it limits the wait for the first chunk; without streaming it limits the wait for the whole response. Set it to 0 to wait as long as the provider takes.",
+        "ttftTimeoutLocalWarning": "Local models (Ollama, custom): a cold start can exceed a short timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Trace content",
         "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible only to users with the trace:read permission.",
         "capturePromptsAndAnswers": "Capture prompts and answers",
+        "moderationFallback": "Moderation fallback",
+        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
+        "moderationFallbackToggle": "Switch model on moderation refusal",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save Changes",
         "createRouter": "Create Router",
         "createOrchestrator": "Create Orchestrator",
-        "createPassthrough": "Create Passthrough",
-        "moderationFallback": "Moderation fallback",
-        "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
-        "moderationFallbackToggle": "Switch model on moderation refusal"
+        "createPassthrough": "Create Passthrough"
       }
     },
     "orchestrator": {
@@ -1790,62 +1809,6 @@
         "removeFailed": "Error removing member"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Auto-refresh disabled",
-      "autoRefreshEvery": "Auto-refresh every {{interval}}",
-      "lastUpdated": "last updated: {{time}}",
-      "refresh": "Refresh",
-      "refreshNowTitle": "Refresh now",
-      "refreshNowButton": "↻ Now",
-      "filters": {
-        "period": "Period",
-        "model": "Model",
-        "allModels": "All Models",
-        "type": "Type",
-        "all": "All",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Success",
-        "blocked": "Blocked",
-        "error": "Error",
-        "resetButton": "Reset filters",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total Cost",
-        "totalCalls": "Total Calls",
-        "completionCalls": "Completion Calls",
-        "routerCalls": "Router Calls",
-        "errors": "Errors"
-      },
-      "requestLogs": "Request Logs",
-      "emptyNoRequests": "No requests for this router in the selected period.",
-      "emptyNoMatches": "No records match the active filters.",
-      "columns": {
-        "time": "Time",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Out",
-        "cost": "Cost",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Previous",
-        "next": "Next →",
-        "pageOf": "Page {{page}} of {{totalPages}}",
-        "totalRecords": "({{count}} total records)"
-      }
-    },
     "security": {
       "title": "Security",
       "description": "Use a shared security profile, or define this router's own guardrails and PII policies.",
@@ -1862,6 +1825,12 @@
         "piiRedaction": "PII redaction ({{target}})",
         "none": "No profile",
         "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used."
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Save Security Settings",
       "saved": "Saved!",
@@ -1941,13 +1910,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -2058,6 +2025,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Show or hide models of {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} models",
+      "noModels": "No models on this connection yet.",
+      "price": "${{input}} in / ${{output}} out per 1M",
+      "addModel": "Add model",
+      "discover": "Discover models",
+      "orphans": "Models without a connection ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Usage limits for this model. Multiple rules can be combined.",
         "metric": "Metric",
         "type": "Type",
-        "addLimit": "Add limit"
+        "addLimit": "Add limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Total Calls",
         "completionCalls": "Completion Calls",
         "routerCalls": "Router Calls",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Guardrail Calls",
         "blockedCalls": "Blocked Calls",
         "errors": "Errors"
@@ -2743,6 +2741,10 @@
         "next": "Next",
         "pageOf": "Page {{page}} of {{totalPages}}",
         "totalRecords": "({{count}} total records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Summary cost",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Event kind",
+      "allKinds": "All kinds"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Compaction",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget exceeded"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "No requests match these filters.",
+      "loadFailedPrefix": "Failed to load the timeline:",
+      "retry": "Retry",
+      "expand": "Show events",
+      "collapse": "Hide events",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Not correlated",
+      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
+      "unknownCost": "Cost unknown",
+      "noRouter": "No router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} out",
+      "blockedBy": "Blocked by {{rule}}",
+      "openRecord": "Open usage record"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Excluded",
       "none": "none",
       "call": "Call"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Compaction",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
-      "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

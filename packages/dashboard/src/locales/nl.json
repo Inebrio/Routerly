@@ -29,8 +29,7 @@
       "settings": "Instellingen",
       "connectApp": "App verbinden",
       "help": "Help",
-      "signOut": "Afmelden",
-      "timeline": "Timeline"
+      "signOut": "Afmelden"
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
@@ -154,6 +153,9 @@
       "routed": "Gerouteerd: {{value}}",
       "saved": "Bespaard: {{value}}",
       "usdThisPeriod": "USD deze periode",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} bespaard ({{percent}}%) vs altijd {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Gedownload",
       "thisStepRunsOn": "Deze stap werkt op",
-      "defaultCheckpoint": "Standaard checkpoint"
+      "defaultCheckpoint": "Standaard checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -228,6 +234,10 @@
         "compactScore": "Compactiescore",
         "ratioInvalid": "Haalbaarheidsverhouding moet groter zijn dan 1.",
         "scoreInvalid": "Compactiescore moet tussen 0 en 1 liggen."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -387,6 +397,7 @@
       "technicalDetails": "technische details",
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
+      "capturedText": "Vastgelegde tekst",
       "responseJson": "antwoord JSON",
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Policies zijn mislukt en zijn overgeslagen in de rangschikking",
       "rankingAlgorithm": "Ranking-algoritme",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
-      "capturedText": "Vastgelegde tekst",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Kan instellingen niet laden",
         "loadFailedPeriod": "Kan instellingen niet laden.",
         "saveFailed": "Opslaan mislukt",
-        "saveSettingsFailed": "Kan instellingen niet opslaan"
+        "saveSettingsFailed": "Kan instellingen niet opslaan",
+        "checkFields": "Niet opgeslagen: controleer de rood gemarkeerde velden."
       },
       "savedSuccess": "Instellingen succesvol opgeslagen.",
       "saving": "Opslaan...",
@@ -812,9 +823,9 @@
         "noLimit": "Geen limiet",
         "maxAgeDays": "Max leeftijd (dagen)",
         "maxSizeMb": "Max grootte (MB)",
-        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
         "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
-        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd."
+        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd.",
+        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -902,7 +913,10 @@
         "systemStartup": "Systeem - Opstarten",
         "systemShutdown": "Systeem - Afsluiten",
         "systemUpdateAvailable": "Systeem - Update beschikbaar",
-        "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen"
+        "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Je hebt geen toestemming om integraties te bekijken."
     },
     "catalog": {
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
       "errors": {
         "loadFailed": "Kan instellingen niet laden",
         "duplicateUrl": "Deze URL staat al in de lijst.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Bijgewerkt",
         "lastCheck": "Laatst gecontroleerd",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanaal"
       },
       "empty": "Geen repository's geconfigureerd. De standaard openbare Routerly-catalogus wordt gebruikt.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Repository toevoegen",
       "checking": "Controleren...",
       "add": "Toevoegen",
-      "removeConfirm": "Repository \"{{url}}\" verwijderen?"
+      "removeConfirm": "Repository \"{{url}}\" verwijderen?",
+      "channelDefault": "Standaard van de repository"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "logs": "Gebruik",
+        "usage": "Gebruik",
         "test": "Testen",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Wordt onderdeel van de URL die clients aanroepen: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Geavanceerde instellingen",
         "ttftTimeout": "TTFT-time-out (ms)",
-        "ttftTimeoutHint": "Als een model niet de eerste responsebyte binnen deze tijd verzendt, zet Routerly het af en probeert de volgende kandidaat. Beperkt niet de totale antwoordduur. Stel het op 0 in om zo lang te wachten als de provider duurt.",
+        "ttftTimeoutHint": "Als een model niet de eerste responsebyte binnen deze tijd verzendt, zet Routerly het af en probeert de volgende kandidaat. Met streaming beperkt het de wachttijd op het eerste deel; zonder streaming de wachttijd op het volledige antwoord. Stel het op 0 in om zo lang te wachten als de provider duurt.",
+        "ttftTimeoutLocalWarning": "Lokale modellen (Ollama, custom): een koude start kan een korte timeout overschrijden en mislukken met \"Upstream provider error\". Aanbevolen: {{recommended}} ms of meer.",
         "traceContent": "Content traceren",
         "traceContentHint": "Traces registreren altijd metagegevens (modellen, scores, tokens, kosten, latentie). Schakel dit in om ook de verzonden prompts en ontvangen antwoorden op te slaan. Ze worden opgeslagen met het gebruiksrecord en zijn alleen zichtbaar voor gebruikers met de machtiging trace:read.",
         "capturePromptsAndAnswers": "Prompts en antwoorden vastleggen",
+        "moderationFallback": "Terugval bij moderatie",
+        "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
+        "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
         "createRouter": "Router aanmaken",
         "createOrchestrator": "Orchestrator maken",
-        "createPassthrough": "Passthrough maken",
-        "moderationFallback": "Terugval bij moderatie",
-        "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
-        "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering"
+        "createPassthrough": "Passthrough maken"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
-        "disabledSuffix": "(uitgeschakeld)",
-        "thresholdSuffix": ", drempel {{threshold}}",
         "none": "Geen profiel",
-        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt."
+        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt.",
+        "disabledSuffix": "(uitgeschakeld)",
+        "thresholdSuffix": ", drempel {{threshold}}"
       },
       "customHint": "Sleep om opnieuw in te delen, wissel om in te schakelen. Sommige optimizers gebruiken een drempel om te bepalen hoe agressief ze trimmen.",
       "saveButton": "Optimizers opslaan",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Fout bij het verwijderen van lid"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Uit"
-      },
-      "autoRefreshOff": "Automatisch vernieuwen uitgeschakeld",
-      "autoRefreshEvery": "Automatisch vernieuwen elke {{interval}}",
-      "lastUpdated": "laatst bijgewerkt: {{time}}",
-      "refresh": "Vernieuwen",
-      "refreshNowTitle": "Nu vernieuwen",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Alle modellen",
-        "type": "Type",
-        "all": "Alles",
-        "completion": "Voltooiing",
-        "router": "Router",
-        "status": "Status",
-        "success": "Succes",
-        "blocked": "Geblokkeerd",
-        "error": "Fout",
-        "resetButton": "Filters opnieuw instellen",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Totale kosten",
-        "totalCalls": "Totale oproepen",
-        "completionCalls": "Voltooiingsoproepen",
-        "routerCalls": "Routeroproepen",
-        "errors": "Fouten"
-      },
-      "requestLogs": "Verzoeklogboeken",
-      "emptyNoRequests": "Geen verzoeken voor deze router in de geselecteerde periode.",
-      "emptyNoMatches": "Geen records passen bij de actieve filters.",
-      "columns": {
-        "time": "Tijd",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Uit",
-        "cost": "Kosten",
-        "latency": "Latentie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "voltooiing",
-      "pagination": {
-        "previous": "← Vorige",
-        "next": "Volgende →",
-        "pageOf": "Pagina {{page}} van {{totalPages}}",
-        "totalRecords": "({{count}} totale records)"
-      }
-    },
     "security": {
       "title": "Beveiliging",
       "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "none": "Geen profiel",
+        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
-        "piiRedaction": "PII-redactie ({{target}})",
-        "none": "Geen profiel",
-        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt."
+        "piiRedaction": "PII-redactie ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Veiligheidsinstellingen opslaan",
       "saved": "Opgeslagen!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Niet-opgeslagen wijziging: deze router gebruikt eigen aangepaste instellingen. Niets wordt toegepast totdat je opslaat.",
+      "pendingNone": "Niet-opgeslagen wijziging: deze router gebruikt geen profiel. Er wordt niets toegepast totdat u opslaat.",
       "pendingProfile": "Niet-opgeslagen wijziging: deze router gebruikt het profiel “{{label}}”. Niets wordt toegepast totdat je opslaat.",
       "discard": "Wijziging negeren",
       "startFromAria": "Begin aangepaste instellingen vanaf een profiel",
       "startFromPlaceholder": "Begin vanaf een profiel…",
       "startFromButton": "Kopieer naar aangepast",
       "replaceConfirm": "Dit vervangt de aangepaste instellingen in de editor met een kopie van het profiel. De opgeslagen instellingen veranderen alleen als je opslaat.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Niet-opgeslagen wijziging: deze router gebruikt geen profiel. Er wordt niets toegepast totdat u opslaat."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Behoud laatste",
         "keepAuto": "auto",
-        "moveUp": "Naar boven verplaatsen",
-        "moveDown": "Naar beneden verplaatsen",
         "remove": "Remove {{label}}",
         "add": "+ Beleid toevoegen"
       },
@@ -2058,6 +2025,16 @@
         "label": "Modellen laden vanuit de catalogus",
         "hint": "Voegt de catalogusmodellen van de provider toe aan deze verbinding, uitgeschakeld. Schakel de modellen in die je wilt routeren."
       }
+    },
+    "tree": {
+      "toggle": "Modellen van {{label}} tonen of verbergen",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modellen",
+      "noModels": "Nog geen modellen op deze verbinding.",
+      "price": "${{input}} in / ${{output}} uit per 1M",
+      "addModel": "Model toevoegen",
+      "discover": "Modellen ontdekken",
+      "orphans": "Modellen zonder verbinding ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Gebruikslimieten voor dit model. Meerdere regels kunnen worden gecombineerd.",
         "metric": "Metriek",
         "type": "Type",
-        "addLimit": "Limiet toevoegen"
+        "addLimit": "Limiet toevoegen",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Totale oproepen",
         "completionCalls": "Voltooiingsoproepen",
         "routerCalls": "Routeroproepen",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
         "errors": "Fouten"
@@ -2743,6 +2741,10 @@
         "next": "Volgende",
         "pageOf": "Pagina {{page}} van {{totalPages}}",
         "totalRecords": "({{count}} totale records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Samenvattingskosten",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Soort gebeurtenis",
+      "allKinds": "Alle soorten"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Compactie",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget overschreden"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Geen aanvragen die aan deze filters voldoen.",
+      "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
+      "retry": "Retry",
+      "expand": "Toon gebeurtenissen",
+      "collapse": "Verberg gebeurtenissen",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Niet gecorreleerd",
+      "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
+      "unknownCost": "Kosten onbekend",
+      "noRouter": "Geen router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} in / {{out}} uit",
+      "blockedBy": "Geblokkeerd door {{rule}}",
+      "openRecord": "Open gebruiksrecord"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Pagina {{page}} van {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Uitgesloten",
       "none": "geen",
       "call": "Oproep"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Elke clientaanvraag als één sequentie: routering, veiligheidsmaatregelen, pogingen, MCP-toolaanroepen en doorgestuurde routes",
-    "noPermission": "Je hebt geen toestemming om de tijdlijn te bekijken.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Alle routers",
-      "token": "Token",
-      "allTokens": "Alle tokens",
-      "sessionId": "Sessie-ID",
-      "sessionIdPlaceholder": "Exacte sessie-id",
-      "endUser": "Eindgebruiker",
-      "endUserPlaceholder": "Exacte eindgebruiker-id",
-      "kind": "Soort gebeurtenis",
-      "allKinds": "Alle soorten",
-      "outcome": "Outcome",
-      "allOutcomes": "Alle uitkomsten",
-      "reset": "Filters resetten"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Compactie",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Budget overschreden"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Geen aanvragen die aan deze filters voldoen.",
-      "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
-      "retry": "Retry",
-      "expand": "Toon gebeurtenissen",
-      "collapse": "Verberg gebeurtenissen",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Niet gecorreleerd",
-      "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
-      "unknownCost": "Kosten onbekend",
-      "noRouter": "Geen router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} uit",
-      "blockedBy": "Geblokkeerd door {{rule}}",
-      "openRecord": "Open gebruiksrecord"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pagina {{page}} van {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

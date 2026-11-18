@@ -29,8 +29,7 @@
       "settings": "Pengaturan",
       "connectApp": "Hubungkan aplikasi",
       "help": "Bantuan",
-      "signOut": "Keluar",
-      "timeline": "Timeline"
+      "signOut": "Keluar"
     },
     "banner": {
       "permissionWarning": "Beberapa file konfigurasi memiliki akses permissif ({{files}}). Startup dan permintaan masih berfungsi. Perbaiki dari Pengaturan → Keamanan, atau dari filesystem host saat diperlukan.",
@@ -154,6 +153,9 @@
       "routed": "Dialihkan: {{value}}",
       "saved": "Dihemat: {{value}}",
       "usdThisPeriod": "USD periode ini",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} dihemat ({{percent}}%) dibanding selalu {{model}}",
       "tokens": "Token",
       "in": "Masuk: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Diunduh",
       "thisStepRunsOn": "Langkah ini berjalan di",
-      "defaultCheckpoint": "Checkpoint default"
+      "defaultCheckpoint": "Checkpoint default",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Kebijakan Routing",
@@ -228,6 +234,10 @@
         "compactScore": "Skor kompaksi",
         "ratioInvalid": "Rasio kelayakan harus lebih besar dari 1.",
         "scoreInvalid": "Skor kompaksi harus antara 0 dan 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Model cadangan",
@@ -387,6 +397,7 @@
       "technicalDetails": "detail teknis",
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
+      "capturedText": "Teks yang ditangkap",
       "responseJson": "JSON respons",
       "cacheEmbeddingCall": "PANGGILAN EMBEDDING CACHE",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Kebijakan gagal dan dikeluarkan dari peringkat",
       "rankingAlgorithm": "Algoritma peringkat",
       "orchestratorRecap": "PERINGKAT ORCHESTRATOR",
-      "capturedText": "Teks yang ditangkap",
       "compactor": {
         "check": "PEMERIKSAAN COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Gagal memuat pengaturan",
         "loadFailedPeriod": "Gagal memuat pengaturan.",
         "saveFailed": "Gagal menyimpan",
-        "saveSettingsFailed": "Gagal menyimpan pengaturan"
+        "saveSettingsFailed": "Gagal menyimpan pengaturan",
+        "checkFields": "Tidak tersimpan: periksa kolom yang ditandai merah."
       },
       "savedSuccess": "Pengaturan berhasil disimpan.",
       "saving": "Menyimpan…",
@@ -812,9 +823,9 @@
         "noLimit": "Tanpa batas",
         "maxAgeDays": "Usia maksimal (hari)",
         "maxSizeMb": "Ukuran maksimal (MB)",
-        "retentionHint": "Sejarah penggunaan/penagihan yang lebih tua dari hari ini, atau melebihi ukuran ini, dijatuhkan dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi.",
         "traceContentRetention": "Penyimpanan teks yang diambil (jam)",
-        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit."
+        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit.",
+        "retentionHint": "Sejarah penggunaan/penagihan yang lebih tua dari hari ini, atau melebihi ukuran ini, dijatuhkan dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi."
       },
       "internationalization": {
         "heading": "Internasionalisasi",
@@ -902,7 +913,10 @@
         "systemStartup": "Sistem – Startup",
         "systemShutdown": "Sistem – Shutdown",
         "systemUpdateAvailable": "Sistem – Pembaruan Tersedia",
-        "systemPermissionsUnsafe": "Sistem – Izin File Tidak Aman"
+        "systemPermissionsUnsafe": "Sistem – Izin File Tidak Aman",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Hapus saluran",
       "removeChannelConfirm": "Hapus saluran?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Anda tidak memiliki izin untuk melihat integrasi."
     },
     "catalog": {
+      "moveUp": "Pindah ke atas",
+      "moveDown": "Pindah ke bawah",
       "errors": {
         "loadFailed": "Gagal memuat pengaturan",
         "duplicateUrl": "URL ini sudah ada dalam daftar.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Diperbarui",
         "lastCheck": "Pemeriksaan Terakhir",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Tidak ada repositori yang dikonfigurasi. Katalog publik Routerly default akan digunakan.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Tambah Repositori",
       "checking": "Memeriksa…",
       "add": "Tambah",
-      "removeConfirm": "Hapus repositori \"{{url}}\"?"
+      "removeConfirm": "Hapus repositori \"{{url}}\"?",
+      "channelDefault": "Bawaan repositori"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "logs": "Penggunaan",
+        "usage": "Penggunaan",
         "test": "Tes",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Menjadi bagian dari URL yang dipanggil klien: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Batas Waktu TTFT (ms)",
-        "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
+        "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Dengan streaming membatasi waktu tunggu bagian pertama; tanpa streaming membatasi waktu tunggu seluruh respons. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
+        "ttftTimeoutLocalWarning": "Model lokal (Ollama, custom): cold start dapat melebihi batas waktu yang singkat dan gagal dengan \"Upstream provider error\". Disarankan: {{recommended}} ms atau lebih.",
         "traceContent": "Jejak konten",
         "traceContentHint": "Jejak selalu merekam metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Disimpan bersama catatan penggunaan dan hanya terlihat oleh pengguna dengan izin trace:read.",
         "capturePromptsAndAnswers": "Ambil prompt dan jawaban",
+        "moderationFallback": "Cadangan saat moderasi",
+        "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
+        "moderationFallbackToggle": "Ganti model saat ditolak moderasi",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan Perubahan",
         "createRouter": "Buat Router",
         "createOrchestrator": "Buat Orchestrator",
-        "createPassthrough": "Buat Passthrough",
-        "moderationFallback": "Cadangan saat moderasi",
-        "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
-        "moderationFallbackToggle": "Ganti model saat ditolak moderasi"
+        "createPassthrough": "Buat Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Profil Optimizer",
         "builtinLabel": "{{label}} (bawaan)",
         "hint": "Langkah berasal dari profil dan mengikuti perubahannya. Edit mereka di halaman Profil, atau beralih ke Kustom untuk memulai dari salinannya.",
-        "disabledSuffix": "(dinonaktifkan)",
-        "thresholdSuffix": ", ambang {{threshold}}",
         "none": "Tidak ada profil",
-        "noneHint": "Tidak ada pengoptimal yang dijalankan pada router ini. Langkah yang disimpan di bawah Kustom tetap ada tapi tidak digunakan."
+        "noneHint": "Tidak ada pengoptimal yang dijalankan pada router ini. Langkah yang disimpan di bawah Kustom tetap ada tapi tidak digunakan.",
+        "disabledSuffix": "(dinonaktifkan)",
+        "thresholdSuffix": ", ambang {{threshold}}"
       },
       "customHint": "Seret untuk mengurutkan ulang, aktifkan/nonaktifkan. Beberapa optimizer menggunakan ambang untuk mengontrol seberapa agresif mereka memotong.",
       "saveButton": "Simpan Optimizer",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Kesalahan menghapus anggota"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Nonaktif"
-      },
-      "autoRefreshOff": "Penyegaran otomatis dinonaktifkan",
-      "autoRefreshEvery": "Penyegaran otomatis setiap {{interval}}",
-      "lastUpdated": "terakhir diperbarui: {{time}}",
-      "refresh": "Segarkan",
-      "refreshNowTitle": "Segarkan sekarang",
-      "refreshNowButton": "↻ Sekarang",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Semua Model",
-        "type": "Tipe",
-        "all": "Semua",
-        "completion": "Penyelesaian",
-        "router": "Router",
-        "status": "Status",
-        "success": "Sukses",
-        "blocked": "Diblokir",
-        "error": "Kesalahan",
-        "resetButton": "Reset filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total Biaya",
-        "totalCalls": "Total Panggilan",
-        "completionCalls": "Panggilan Penyelesaian",
-        "routerCalls": "Panggilan Router",
-        "errors": "Kesalahan"
-      },
-      "requestLogs": "Log Permintaan",
-      "emptyNoRequests": "Tidak ada permintaan untuk router ini di periode yang dipilih.",
-      "emptyNoMatches": "Tidak ada catatan yang cocok dengan filter aktif.",
-      "columns": {
-        "time": "Waktu",
-        "model": "Model",
-        "type": "Tipe",
-        "in": "Masuk",
-        "out": "Keluar",
-        "cost": "Biaya",
-        "latency": "Latensi",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "penyelesaian",
-      "pagination": {
-        "previous": "← Sebelumnya",
-        "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
-        "totalRecords": "({{count}} total catatan)"
-      }
-    },
     "security": {
       "title": "Keamanan",
       "description": "Gunakan profil keamanan bersama, atau tentukan penjaga dan kebijakan PII router ini sendiri.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Profil Keamanan",
         "builtinLabel": "{{label}} (bawaan)",
         "hint": "Penjaga dan kebijakan PII berasal dari profil dan mengikuti perubahannya. Edit mereka di halaman Profil, atau beralih ke Kustom untuk memulai dari salinannya.",
+        "none": "Tidak ada profil",
+        "noneHint": "Tidak ada guardrail dan kebijakan PII yang berlaku pada router ini. Aturan yang disimpan di bawah Kustom dipertahankan tetapi tidak digunakan.",
         "blockingSuffix": ", memblokir",
         "disabledSuffix": ", dinonaktifkan",
-        "piiRedaction": "Redaksi PII ({{target}})",
-        "none": "Tidak ada profil",
-        "noneHint": "Tidak ada guardrail dan kebijakan PII yang berlaku pada router ini. Aturan yang disimpan di bawah Kustom dipertahankan tetapi tidak digunakan."
+        "piiRedaction": "Redaksi PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Simpan Pengaturan Keamanan",
       "saved": "Disimpan!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Perubahan belum disimpan: router ini akan menggunakan pengaturan kustomnya sendiri. Tidak ada yang diterapkan sampai Anda menyimpan.",
+      "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil apapun. Tidak ada yang diterapkan sampai Anda menyimpan.",
       "pendingProfile": "Perubahan belum disimpan: router ini akan menggunakan profil “{{label}}”. Tidak ada yang diterapkan sampai Anda menyimpan.",
       "discard": "Buang perubahan",
       "startFromAria": "Mulai pengaturan kustom dari profil",
       "startFromPlaceholder": "Mulai dari profil…",
       "startFromButton": "Salin ke kustom",
       "replaceConfirm": "Ini menggantikan pengaturan kustom saat ini di editor dengan salinan profil. Pengaturan yang disimpan berubah hanya saat Anda menyimpan.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil apapun. Tidak ada yang diterapkan sampai Anda menyimpan."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Simpan terakhir",
         "keepAuto": "auto",
-        "moveUp": "Pindah ke atas",
-        "moveDown": "Pindah ke bawah",
         "remove": "Remove {{label}}",
         "add": "+ Tambah kebijakan"
       },
@@ -2058,6 +2025,16 @@
         "label": "Muat model dari katalog",
         "hint": "Menambahkan model katalog penyedia ke koneksi ini, dinonaktifkan. Aktifkan yang ingin Anda rutekan."
       }
+    },
+    "tree": {
+      "toggle": "Tampilkan atau sembunyikan model dari {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Belum ada model pada koneksi ini.",
+      "price": "${{input}} masuk / ${{output}} keluar per 1M",
+      "addModel": "Tambah model",
+      "discover": "Temukan model",
+      "orphans": "Model tanpa koneksi ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Batas penggunaan untuk model ini. Beberapa aturan dapat digabungkan.",
         "metric": "Metrik",
         "type": "Tipe",
-        "addLimit": "Tambah batas"
+        "addLimit": "Tambah batas",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Total Panggilan",
         "completionCalls": "Panggilan Penyelesaian",
         "routerCalls": "Panggilan Router",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Panggilan Penjaga",
         "blockedCalls": "Panggilan Diblokir",
         "errors": "Kesalahan"
@@ -2743,6 +2741,10 @@
         "next": "Berikutnya",
         "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "totalRecords": "({{count}} total catatan)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Biaya ringkasan",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Jenis acara",
+      "allKinds": "Semua jenis"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Pemadatan",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Anggaran terlampaui"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Tidak ada permintaan yang cocok dengan filter ini.",
+      "loadFailedPrefix": "Gagal memuat timeline:",
+      "retry": "Retry",
+      "expand": "Tampilkan acara",
+      "collapse": "Sembunyikan acara",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Tidak berkorelasi",
+      "uncorrelatedHint": "Peristiwa ini tidak membawa trace id, jadi ditampilkan sendiri dan tidak pernah digabungkan dengan permintaan lain.",
+      "unknownCost": "Biaya tidak diketahui",
+      "noRouter": "Tidak ada router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} masuk / {{out}} keluar",
+      "blockedBy": "Diblokir oleh {{rule}}",
+      "openRecord": "Buka catatan penggunaan"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Halaman {{page}} dari {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Dikecualikan",
       "none": "tidak ada",
       "call": "Panggilan"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Setiap permintaan klien sebagai satu urutan: routing, guardrails, upaya, panggilan alat MCP dan rute yang diproksikan",
-    "noPermission": "Anda tidak memiliki izin untuk melihat timeline.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Semua router",
-      "token": "Token",
-      "allTokens": "Semua token",
-      "sessionId": "ID sesi",
-      "sessionIdPlaceholder": "ID sesi tepat",
-      "endUser": "Pengguna akhir",
-      "endUserPlaceholder": "ID pengguna akhir tepat",
-      "kind": "Jenis acara",
-      "allKinds": "Semua jenis",
-      "outcome": "Outcome",
-      "allOutcomes": "Semua hasil",
-      "reset": "Reset filter"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Pemadatan",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Anggaran terlampaui"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Tidak ada permintaan yang cocok dengan filter ini.",
-      "loadFailedPrefix": "Gagal memuat timeline:",
-      "retry": "Retry",
-      "expand": "Tampilkan acara",
-      "collapse": "Sembunyikan acara",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Tidak berkorelasi",
-      "uncorrelatedHint": "Peristiwa ini tidak membawa trace id, jadi ditampilkan sendiri dan tidak pernah digabungkan dengan permintaan lain.",
-      "unknownCost": "Biaya tidak diketahui",
-      "noRouter": "Tidak ada router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} masuk / {{out}} keluar",
-      "blockedBy": "Diblokir oleh {{rule}}",
-      "openRecord": "Buka catatan penggunaan"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Halaman {{page}} dari {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

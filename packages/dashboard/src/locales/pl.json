@@ -29,8 +29,7 @@
       "settings": "Ustawienia",
       "connectApp": "Podłącz aplikację",
       "help": "Pomoc",
-      "signOut": "Wyloguj się",
-      "timeline": "Timeline"
+      "signOut": "Wyloguj się"
     },
     "banner": {
       "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z Ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
@@ -154,6 +153,9 @@
       "routed": "Routowanie: {{value}}",
       "saved": "Zaoszczędzono: {{value}}",
       "usdThisPeriod": "USD w tym okresie",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} zaoszczędzono ({{percent}}%) vs zawsze {{model}}",
       "tokens": "Tokeny",
       "in": "We: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Pobrano",
       "thisStepRunsOn": "Ten krok działa na",
-      "defaultCheckpoint": "Domyślny punkt kontrolny"
+      "defaultCheckpoint": "Domyślny punkt kontrolny",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Polityki routingu",
@@ -228,6 +234,10 @@
         "compactScore": "Wynik kompresji",
         "ratioInvalid": "Współczynnik wykonalności musi być większy niż 1.",
         "scoreInvalid": "Wynik kompresji musi być między 0 a 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modele zapasowe",
@@ -387,6 +397,7 @@
       "technicalDetails": "szczegóły techniczne",
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
+      "capturedText": "Zarejestrowany tekst",
       "responseJson": "odpowiedź JSON",
       "cacheEmbeddingCall": "WYWOŁANIE OSADZANIA PAMIĘCI PODRĘCZNEJ",
       "fallbackAttempt": "próba rezerwowa #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Polityki nie powiodły się i zostały pominięte w rankingu",
       "rankingAlgorithm": "Algorytm rankingu",
       "orchestratorRecap": "RANKING ORKIESTRATORA",
-      "capturedText": "Zarejestrowany tekst",
       "compactor": {
         "check": "SPRAWDZENIE KOMPAKTORA",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Nie udało się załadować ustawień",
         "loadFailedPeriod": "Nie udało się załadować ustawień.",
         "saveFailed": "Nie udało się zapisać",
-        "saveSettingsFailed": "Nie udało się zapisać ustawień"
+        "saveSettingsFailed": "Nie udało się zapisać ustawień",
+        "checkFields": "Nie zapisano: sprawdź pola oznaczone na czerwono."
       },
       "savedSuccess": "Ustawienia zapisane pomyślnie.",
       "saving": "Zapisywanie…",
@@ -812,9 +823,9 @@
         "noLimit": "Bez limitu",
         "maxAgeDays": "Maksymalny wiek (dni)",
         "maxSizeMb": "Maksymalny rozmiar (MB)",
-        "retentionHint": "Historia użycia/rozliczeń starsza niż ta liczba dni lub przekraczająca ten rozmiar zostaje usunięta z aktywnego dziennika. Pozostaw oba puste, aby nie było limitu zatrzymania.",
         "traceContentRetention": "Przechowywanie przechwyconego tekstu (w godzinach)",
-        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty."
+        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty.",
+        "retentionHint": "Historia użycia/rozliczeń starsza niż ta liczba dni lub przekraczająca ten rozmiar zostaje usunięta z aktywnego dziennika. Pozostaw oba puste, aby nie było limitu zatrzymania."
       },
       "internationalization": {
         "heading": "Internacjonalizacja",
@@ -902,7 +913,10 @@
         "systemStartup": "System – Uruchomienie",
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
-        "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików"
+        "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Nie masz uprawnień, aby przeglądać integracje."
     },
     "catalog": {
+      "moveUp": "Przenieś wyżej",
+      "moveDown": "Przenieś niżej",
       "errors": {
         "loadFailed": "Nie udało się załadować ustawień",
         "duplicateUrl": "Ten adres URL jest już na liście.",
@@ -1242,7 +1258,8 @@
         "url": "Adres URL",
         "updated": "Zaktualizowano",
         "lastCheck": "Ostatnia kontrola",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanał"
       },
       "empty": "Nie skonfigurowano repozytoriów. Będzie użyty domyślny publiczny katalog Routerly.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Dodaj repozytorium",
       "checking": "Sprawdzanie…",
       "add": "Dodaj",
-      "removeConfirm": "Usunąć repozytorium \"{{url}}\"?"
+      "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
+      "channelDefault": "Domyślny repozytorium"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Bezpieczeństwo",
         "token": "Token",
         "users": "Użytkownicy",
-        "logs": "Użycie",
+        "usage": "Użycie",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Staje się częścią adresu URL wywoływanego przez klientów: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Ustawienia zaawansowane",
         "ttftTimeout": "Limit czasu TTFT (ms)",
-        "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Nie ogranicza całkowitego czasu trwania odpowiedzi. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
+        "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Przy strumieniowaniu ogranicza czekanie na pierwszy fragment; bez strumieniowania czekanie na całą odpowiedź. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
+        "ttftTimeoutLocalWarning": "Modele lokalne (Ollama, custom): zimny start może przekroczyć krótki limit czasu i zakończyć się błędem \"Upstream provider error\". Zalecane: {{recommended}} ms lub więcej.",
         "traceContent": "Zawartość śladu",
         "traceContentHint": "Ślady zawsze rejestrują metadane (modele, wyniki, tokeny, koszt, opóźnienie). Włącz to, aby również rejestrować wysłane prompty i otrzymane odpowiedzi. Są przechowywane z rekordem użycia i widoczne tylko dla użytkowników z uprawnieniem trace:read.",
         "capturePromptsAndAnswers": "Przechwycaj prompty i odpowiedzi",
+        "moderationFallback": "Zastępstwo przy moderacji",
+        "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
+        "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
         "createRouter": "Utwórz router",
         "createOrchestrator": "Utwórz Orchestrator",
-        "createPassthrough": "Utwórz Passthrough",
-        "moderationFallback": "Zastępstwo przy moderacji",
-        "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
-        "moderationFallbackToggle": "Zmień model przy odmowie moderacji"
+        "createPassthrough": "Utwórz Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Profil optymalizatora",
         "builtinLabel": "{{label}} (wbudowany)",
         "hint": "Kroki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
-        "disabledSuffix": "(wyłączony)",
-        "thresholdSuffix": ", próg {{threshold}}",
         "none": "Brak profilu",
-        "noneHint": "Ten router nie ma uruchomień optymalizatora. Kroki zapisane pod Custom są zachowane, ale nieużywane."
+        "noneHint": "Ten router nie ma uruchomień optymalizatora. Kroki zapisane pod Custom są zachowane, ale nieużywane.",
+        "disabledSuffix": "(wyłączony)",
+        "thresholdSuffix": ", próg {{threshold}}"
       },
       "customHint": "Przeciągnij, aby zmienić kolejność, przełącz, aby włączyć. Niektóre optymalizatory używają progu do kontrolowania, jak agresywnie przycinają.",
       "saveButton": "Zapisz optymalizatory",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Błąd podczas usuwania członka"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Wyłączone"
-      },
-      "autoRefreshOff": "Automatyczne odświeżanie wyłączone",
-      "autoRefreshEvery": "Automatyczne odświeżanie każdy {{interval}}",
-      "lastUpdated": "ostatnio zaktualizowane: {{time}}",
-      "refresh": "Odśwież",
-      "refreshNowTitle": "Odśwież teraz",
-      "refreshNowButton": "↻ Teraz",
-      "filters": {
-        "period": "Okres",
-        "model": "Model",
-        "allModels": "Wszystkie modele",
-        "type": "Typ",
-        "all": "Wszystkie",
-        "completion": "Uzupełnienie",
-        "router": "Router",
-        "status": "Status",
-        "success": "Powodzenie",
-        "blocked": "Zablokowane",
-        "error": "Błąd",
-        "resetButton": "Resetuj filtry",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Koszt razem",
-        "totalCalls": "Wywołań razem",
-        "completionCalls": "Wywołania uzupełnienia",
-        "routerCalls": "Wywołania routera",
-        "errors": "Błędy"
-      },
-      "requestLogs": "Dzienniki żądań",
-      "emptyNoRequests": "Brak żądań dla tego routera w wybranym okresie.",
-      "emptyNoMatches": "Żaden rekord nie pasuje do aktywnych filtrów.",
-      "columns": {
-        "time": "Czas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "We",
-        "out": "Wy",
-        "cost": "Koszt",
-        "latency": "Opóźnienie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "uzupełnienie",
-      "pagination": {
-        "previous": "← Poprzednia",
-        "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
-        "totalRecords": "({{count}} rekordy razem)"
-      }
-    },
     "security": {
       "title": "Bezpieczeństwo",
       "description": "Użyj udostępnionego profilu bezpieczeństwa lub zdefiniuj własne zabezpieczenia i polityki PII.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Profil bezpieczeństwa",
         "builtinLabel": "{{label}} (wbudowany)",
         "hint": "Zabezpieczenia i polityki PII pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "none": "Brak profilu",
+        "noneHint": "Na tym routerze nie obowiązuje żadna polityka guardrail ani polityka PII. Zapisane reguły pod Custom są zachowane, ale nieużywane.",
         "blockingSuffix": ", blokowanie",
         "disabledSuffix": ", wyłączony",
-        "piiRedaction": "Redakcja PII ({{target}})",
-        "none": "Brak profilu",
-        "noneHint": "Na tym routerze nie obowiązuje żadna polityka guardrail ani polityka PII. Zapisane reguły pod Custom są zachowane, ale nieużywane."
+        "piiRedaction": "Redakcja PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Zapisz ustawienia bezpieczeństwa",
       "saved": "Zapisano!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Niezapisana zmiana: ten router będzie używać własnych ustawień niestandardowych. Nic nie jest zastosowane, dopóki nie zapiszesz.",
+      "pendingNone": "Niezapisana zmiana: ten router nie będzie korzystał z żadnego profilu. Nic nie zostanie zastosowane, dopóki nie zapiszesz.",
       "pendingProfile": "Niezapisana zmiana: ten router będzie używać profilu „{{label}}”. Nic nie jest zastosowane, dopóki nie zapiszesz.",
       "discard": "Porzuć zmianę",
       "startFromAria": "Rozpocznij niestandardowe ustawienia od profilu",
       "startFromPlaceholder": "Rozpocznij od profilu…",
       "startFromButton": "Kopiuj do niestandardowego",
       "replaceConfirm": "To zastąpi niestandardowe ustawienia aktualnie w edytorze kopią profilu. Przechowywane ustawienia zmieniają się tylko po zapisaniu.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Niezapisana zmiana: ten router nie będzie korzystał z żadnego profilu. Nic nie zostanie zastosowane, dopóki nie zapiszesz."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Zachowaj ostatnią",
         "keepAuto": "auto",
-        "moveUp": "Przesuń w górę",
-        "moveDown": "Przesuń w dół",
         "remove": "Remove {{label}}",
         "add": "+ Dodaj politykę"
       },
@@ -2058,6 +2025,16 @@
         "label": "Załaduj modele z katalogu",
         "hint": "Dodaje modele katalogu dostawcy do tego połączenia, wyłączone. Włącz te, które chcesz kierować."
       }
+    },
+    "tree": {
+      "toggle": "Pokaż lub ukryj modele {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modeli",
+      "noModels": "Brak modeli w tym połączeniu.",
+      "price": "{{input}} $ wejście / {{output}} $ wyjście za 1M",
+      "addModel": "Dodaj model",
+      "discover": "Wykryj modele",
+      "orphans": "Modele bez połączenia ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Limity użycia dla tego modelu. Wiele reguł można łączyć.",
         "metric": "Metryka",
         "type": "Typ",
-        "addLimit": "Dodaj limit"
+        "addLimit": "Dodaj limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Wielkich połączeń",
         "completionCalls": "Wywołania uzupełnienia",
         "routerCalls": "Wywołania routera",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Wywołania zabezpieczenia",
         "blockedCalls": "Zablokowane wywołania",
         "errors": "Błędy"
@@ -2743,6 +2741,10 @@
         "next": "Następna",
         "pageOf": "Strona {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} rekordy razem)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Koszt podsumowania",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Rodzaj zdarzenia",
+      "allKinds": "Wszystkie rodzaje"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Kompakcja",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Przekroczony budżet"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Brak żądań spełniających te filtry.",
+      "loadFailedPrefix": "Nie udało się załadować osi czasu:",
+      "retry": "Retry",
+      "expand": "Pokaż zdarzenia",
+      "collapse": "Ukryj zdarzenia",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Brak korelacji",
+      "uncorrelatedHint": "To zdarzenie nie ma ID śladu, więc jest wyświetlane osobno i nigdy nie łączy się z innym żądaniem.",
+      "unknownCost": "Koszt nieznany",
+      "noRouter": "Brak routera",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} wej / {{out}} wyj",
+      "blockedBy": "Zablokowane przez {{rule}}",
+      "openRecord": "Otwórz rekord użycia"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Strona {{page}} z {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Wykluczone",
       "none": "brak",
       "call": "Wywołanie"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Każde żądanie klienta jako jedna sekwencja: routing, zabezpieczenia, próby, wywołania narzędzia MCP i trasy proxy",
-    "noPermission": "Nie masz uprawnień do przeglądania osi czasu.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Wszystkie routery",
-      "token": "Token",
-      "allTokens": "Wszystkie tokeny",
-      "sessionId": "ID sesji",
-      "sessionIdPlaceholder": "Dokładne ID sesji",
-      "endUser": "Użytkownik końcowy",
-      "endUserPlaceholder": "Dokładne ID użytkownika końcowego",
-      "kind": "Rodzaj zdarzenia",
-      "allKinds": "Wszystkie rodzaje",
-      "outcome": "Outcome",
-      "allOutcomes": "Wszystkie wyniki",
-      "reset": "Resetuj filtry"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Kompakcja",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Przekroczony budżet"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Brak żądań spełniających te filtry.",
-      "loadFailedPrefix": "Nie udało się załadować osi czasu:",
-      "retry": "Retry",
-      "expand": "Pokaż zdarzenia",
-      "collapse": "Ukryj zdarzenia",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Brak korelacji",
-      "uncorrelatedHint": "To zdarzenie nie ma ID śladu, więc jest wyświetlane osobno i nigdy nie łączy się z innym żądaniem.",
-      "unknownCost": "Koszt nieznany",
-      "noRouter": "Brak routera",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} wej / {{out}} wyj",
-      "blockedBy": "Zablokowane przez {{rule}}",
-      "openRecord": "Otwórz rekord użycia"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Strona {{page}} z {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

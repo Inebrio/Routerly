@@ -29,8 +29,7 @@
       "settings": "設定",
       "connectApp": "アプリを接続",
       "help": "ヘルプ",
-      "signOut": "ログアウト",
-      "timeline": "Timeline"
+      "signOut": "ログアウト"
     },
     "banner": {
       "permissionWarning": "一部の設定ファイルは許可的なアクセス権を持っています ({{files}})。スタートアップとリクエストは引き続き機能します。設定 → セキュリティから修正するか、必要に応じてホストファイルシステムから修正してください。",
@@ -154,6 +153,9 @@
       "routed": "ルーティング: {{value}}",
       "saved": "節約: {{value}}",
       "usdThisPeriod": "この期間のUSD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
       "in": "入力: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "ダウンロード済み",
       "thisStepRunsOn": "このステップは次で実行されます",
-      "defaultCheckpoint": "デフォルトチェックポイント"
+      "defaultCheckpoint": "デフォルトチェックポイント",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -228,6 +234,10 @@
         "compactScore": "コンパクションスコア",
         "ratioInvalid": "実現可能性比率は1より大きくなければなりません。",
         "scoreInvalid": "コンパクションスコアは0から1の間でなければなりません。"
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "フォールバックモデル",
@@ -387,6 +397,7 @@
       "technicalDetails": "技術的詳細",
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
+      "capturedText": "取得済みテキスト",
       "responseJson": "レスポンスJSON",
       "cacheEmbeddingCall": "キャッシュ埋め込み呼び出し",
       "fallbackAttempt": "フォールバック#{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "ポリシーが失敗し、ランキングから除外されました",
       "rankingAlgorithm": "ランキングアルゴリズム",
       "orchestratorRecap": "オーケストレーターランキング",
-      "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "設定の読み込みに失敗しました",
         "loadFailedPeriod": "設定の読み込みに失敗しました。",
         "saveFailed": "保存に失敗しました",
-        "saveSettingsFailed": "設定の保存に失敗しました"
+        "saveSettingsFailed": "設定の保存に失敗しました",
+        "checkFields": "保存されませんでした: 赤で示された項目を確認してください。"
       },
       "savedSuccess": "設定が正常に保存されました。",
       "saving": "保存中...",
@@ -812,9 +823,9 @@
         "noLimit": "制限なし",
         "maxAgeDays": "最大経過日数(日)",
         "maxSizeMb": "最大サイズ(MB)",
-        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
+        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -902,7 +913,10 @@
         "systemStartup": "システム – スタートアップ",
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
-        "systemPermissionsUnsafe": "システム – 安全でないファイル権限"
+        "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1225,6 +1239,8 @@
       "noPermission": "連携を表示する権限がありません。"
     },
     "catalog": {
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
       "errors": {
         "loadFailed": "設定の読み込みに失敗しました",
         "duplicateUrl": "このURLは既にリストにあります。",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "更新日時",
         "lastCheck": "最終確認",
-        "status": "ステータス"
+        "status": "ステータス",
+        "channel": "チャネル"
       },
       "empty": "リポジトリが構成されていません。デフォルトのRouterly公開カタログが使用されます。",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "リポジトリを追加",
       "checking": "確認中...",
       "add": "追加",
-      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?"
+      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
+      "channelDefault": "リポジトリの既定"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況",
+        "usage": "使用状況",
         "test": "テスト",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "クライアントが呼び出すURLの一部になります: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "詳細設定",
         "ttftTimeout": "TTFTタイムアウト(ms)",
-        "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。総レスポンス時間を制限しません。0に設定するとプロバイダーが費やす時間までを待機します。",
+        "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。ストリーミングでは最初のチャンクまでの待機時間を、非ストリーミングではレスポンス全体の待機時間を制限します。0に設定するとプロバイダーが費やす時間までを待機します。",
+        "ttftTimeoutLocalWarning": "ローカルモデル（Ollama、custom）：コールドスタートは短いタイムアウトを超えることがあり、\"Upstream provider error\" で失敗します。推奨：{{recommended}} ms 以上。",
         "traceContent": "トレースコンテンツ",
         "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、trace:read 権限を持つユーザーだけが見ることができます。",
         "capturePromptsAndAnswers": "プロンプトと回答をキャプチャ",
+        "moderationFallback": "モデレーション時のフォールバック",
+        "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
+        "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
         "createRouter": "ルーター作成",
         "createOrchestrator": "オーケストレーターを作成",
-        "createPassthrough": "パススルーを作成",
-        "moderationFallback": "モデレーション時のフォールバック",
-        "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
-        "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える"
+        "createPassthrough": "パススルーを作成"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "オプティマイザープロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ステップはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
-        "disabledSuffix": "(無効)",
-        "thresholdSuffix": "、しきい値{{threshold}}",
         "none": "プロファイルなし",
-        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。"
+        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。",
+        "disabledSuffix": "(無効)",
+        "thresholdSuffix": "、しきい値{{threshold}}"
       },
       "customHint": "ドラッグして並び替え、トグルして有効にします。一部のオプティマイザーはしきい値を使用してトリム方法を制御します。",
       "saveButton": "オプティマイザーを保存",
@@ -1790,62 +1809,6 @@
         "removeFailed": "メンバー削除エラー"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "オフ"
-      },
-      "autoRefreshOff": "自動更新が無効です",
-      "autoRefreshEvery": "毎{{interval}}自動更新",
-      "lastUpdated": "最後に更新: {{time}}",
-      "refresh": "更新",
-      "refreshNowTitle": "今すぐ更新",
-      "refreshNowButton": "↻ 今すぐ",
-      "filters": {
-        "period": "期間",
-        "model": "モデル",
-        "allModels": "すべてのモデル",
-        "type": "タイプ",
-        "all": "すべて",
-        "completion": "補完",
-        "router": "ルーター",
-        "status": "ステータス",
-        "success": "成功",
-        "blocked": "ブロック",
-        "error": "エラー",
-        "resetButton": "フィルターをリセット",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "総コスト",
-        "totalCalls": "総呼び出し",
-        "completionCalls": "補完呼び出し",
-        "routerCalls": "ルーター呼び出し",
-        "errors": "エラー"
-      },
-      "requestLogs": "リクエストログ",
-      "emptyNoRequests": "選択した期間でこのルーターのリクエストがありません。",
-      "emptyNoMatches": "アクティブなフィルターに一致するレコードがありません。",
-      "columns": {
-        "time": "時刻",
-        "model": "モデル",
-        "type": "タイプ",
-        "in": "入力",
-        "out": "出力",
-        "cost": "コスト",
-        "latency": "遅延",
-        "ttft": "TTFT",
-        "tokPerSec": "トークン/秒",
-        "status": "ステータス"
-      },
-      "typeRouter": "ルーター",
-      "typeCompletion": "補完",
-      "pagination": {
-        "previous": "← 前へ",
-        "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "totalRecords": "(合計{{count}}レコード)"
-      }
-    },
     "security": {
       "title": "セキュリティ",
       "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "セキュリティプロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ガードレールとPIIポリシーはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。",
         "blockingSuffix": "、ブロック中",
         "disabledSuffix": "、無効",
-        "piiRedaction": "PII編集({{target}})",
-        "none": "プロファイルなし",
-        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。"
+        "piiRedaction": "PII編集({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "セキュリティ設定を保存",
       "saved": "保存されました!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",
+      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。",
       "pendingProfile": "未保存の変更：このRouterはプロファイル「{{label}}」を使用します。保存するまで反映されません。",
       "discard": "変更を破棄",
       "startFromAria": "プロファイルからカスタム設定を開始",
       "startFromPlaceholder": "プロファイルから開始…",
       "startFromButton": "カスタムへコピー",
       "replaceConfirm": "これはエディター内のカスタム設定をプロファイルのコピーで置き換えます。保存したときのみ保存された設定が変更されます。",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。"
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "最後を保持",
         "keepAuto": "auto",
-        "moveUp": "上に移動",
-        "moveDown": "下に移動",
         "remove": "Remove {{label}}",
         "add": "+ ポリシーを追加"
       },
@@ -2058,6 +2025,16 @@
         "label": "カタログからモデルを読み込む",
         "hint": "プロバイダーのカタログモデルをこの接続に追加します。無効です。ルートしたいものを有効にしてください。"
       }
+    },
+    "tree": {
+      "toggle": "{{label}} のモデルを表示または非表示にする",
+      "modelCount": "{{count}} モデル",
+      "modelCount_other": "{{count}} モデル",
+      "noModels": "この接続にはまだモデルがありません。",
+      "price": "100万トークンあたり入力 ${{input}} / 出力 ${{output}}",
+      "addModel": "モデルを追加",
+      "discover": "モデルを検出",
+      "orphans": "接続のないモデル ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "このモデルの使用制限。複数のルールを組み合わせることができます。",
         "metric": "メトリック",
         "type": "タイプ",
-        "addLimit": "制限を追加"
+        "addLimit": "制限を追加",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "総呼び出し",
         "completionCalls": "補完呼び出し",
         "routerCalls": "ルーター呼び出し",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
         "errors": "エラー"
@@ -2743,6 +2741,10 @@
         "next": "次へ",
         "pageOf": "ページ{{page}}/{{totalPages}}",
         "totalRecords": "(合計{{count}}レコード)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "要約コスト",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "イベント種別",
+      "allKinds": "すべての種別"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "圧縮",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "予算超過"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "これらのフィルターに該当するリクエストはありません。",
+      "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
+      "retry": "Retry",
+      "expand": "イベントを表示",
+      "collapse": "イベントを非表示",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "相関なし",
+      "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
+      "unknownCost": "コスト不明",
+      "noRouter": "ルーターなし",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "入力{{in}} / 出力{{out}}",
+      "blockedBy": "{{rule}} によりブロックされました",
+      "openRecord": "使用記録を開く"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{{page}} / 全{{totalPages}}ページ",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "除外",
       "none": "なし",
       "call": "コール"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "すべてのクライアントリクエストを一連のシーケンスとして表示：ルーティング、ガードレール、試行、MCPツール呼び出しおよびプロキシ経由ルート",
-    "noPermission": "タイムラインを表示する権限がありません。",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "すべてのルーター",
-      "token": "Token",
-      "allTokens": "すべてのトークン",
-      "sessionId": "セッションID",
-      "sessionIdPlaceholder": "正確なセッションID",
-      "endUser": "エンドユーザー",
-      "endUserPlaceholder": "正確なエンドユーザーID",
-      "kind": "イベント種別",
-      "allKinds": "すべての種別",
-      "outcome": "Outcome",
-      "allOutcomes": "すべての結果",
-      "reset": "フィルターをリセット"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "圧縮",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "予算超過"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "これらのフィルターに該当するリクエストはありません。",
-      "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
-      "retry": "Retry",
-      "expand": "イベントを表示",
-      "collapse": "イベントを非表示",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "相関なし",
-      "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
-      "unknownCost": "コスト不明",
-      "noRouter": "ルーターなし",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "入力{{in}} / 出力{{out}}",
-      "blockedBy": "{{rule}} によりブロックされました",
-      "openRecord": "使用記録を開く"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}} / 全{{totalPages}}ページ",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

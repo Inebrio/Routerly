@@ -29,8 +29,7 @@
       "settings": "Nastavení",
       "connectApp": "Připojit aplikaci",
       "help": "Nápověda",
-      "signOut": "Odhlásit se",
-      "timeline": "Timeline"
+      "signOut": "Odhlásit se"
     },
     "banner": {
       "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v Nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
@@ -154,6 +153,9 @@
       "routed": "Přesměrováno: {{value}}",
       "saved": "Ušetřeno: {{value}}",
       "usdThisPeriod": "USD za toto období",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} ušetřeno ({{percent}} %) oproti stálému {{model}}",
       "tokens": "Tokeny",
       "in": "Vstup: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Staženo",
       "thisStepRunsOn": "Tento krok běží na",
-      "defaultCheckpoint": "Výchozí kontrolní bod"
+      "defaultCheckpoint": "Výchozí kontrolní bod",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Směrovací politiky",
@@ -228,6 +234,10 @@
         "compactScore": "Skóre kompakce",
         "ratioInvalid": "Poměr proveditelnosti musí být větší než 1.",
         "scoreInvalid": "Skóre kompakce musí být mezi 0 a 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Záložní modely",
@@ -387,6 +397,7 @@
       "technicalDetails": "technické podrobnosti",
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
+      "capturedText": "Zachycený text",
       "responseJson": "JSON odpovědi",
       "cacheEmbeddingCall": "VOLÁNÍ EMBEDDING MEZIPAMĚTI",
       "fallbackAttempt": "záložní pokus #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Pravidla selhala a byla vynechána v pořadí",
       "rankingAlgorithm": "Algoritmus řazení",
       "orchestratorRecap": "ORCHESTRÁTOR ŘAZENÍ",
-      "capturedText": "Zachycený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTÉRU",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Nepodařilo se načíst nastavení",
         "loadFailedPeriod": "Nepodařilo se načíst nastavení.",
         "saveFailed": "Uložení se nezdařilo",
-        "saveSettingsFailed": "Nepodařilo se uložit nastavení"
+        "saveSettingsFailed": "Nepodařilo se uložit nastavení",
+        "checkFields": "Neuloženo: zkontrolujte pole označená červeně."
       },
       "savedSuccess": "Nastavení bylo úspěšně uloženo.",
       "saving": "Ukládá se…",
@@ -812,9 +823,9 @@
         "noLimit": "Bez omezení",
         "maxAgeDays": "Max. stáří (dny)",
         "maxSizeMb": "Max. velikost (MB)",
-        "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání.",
         "traceContentRetention": "Doba uchování zachyceného textu (hodiny)",
-        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty."
+        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty.",
+        "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání."
       },
       "internationalization": {
         "heading": "Internacionalizace",
@@ -902,7 +913,10 @@
         "systemStartup": "Systém – Spuštění",
         "systemShutdown": "Systém – Vypnutí",
         "systemUpdateAvailable": "Systém – Dostupná aktualizace",
-        "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů"
+        "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Odstranit kanál",
       "removeChannelConfirm": "Odstranit kanál?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Nemáte oprávnění zobrazit integrace."
     },
     "catalog": {
+      "moveUp": "Posunout nahoru",
+      "moveDown": "Posunout dolů",
       "errors": {
         "loadFailed": "Nepodařilo se načíst nastavení",
         "duplicateUrl": "Tato URL je již v seznamu.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Aktualizováno",
         "lastCheck": "Poslední kontrola",
-        "status": "Stav"
+        "status": "Stav",
+        "channel": "Kanál"
       },
       "empty": "Nejsou nastaveny žádné repozitáře. Bude použit výchozí veřejný katalog Routerly.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Přidat repozitář",
       "checking": "Kontroluje se…",
       "add": "Přidat",
-      "removeConfirm": "Odstranit repozitář „{{url}}“?"
+      "removeConfirm": "Odstranit repozitář „{{url}}“?",
+      "channelDefault": "Výchozí repozitáře"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "logs": "Využití",
+        "usage": "Využití",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Stává se součástí URL adresy, kterou volají klienti: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Pokročilá nastavení",
         "ttftTimeout": "Časový limit TTFT (ms)",
-        "ttftTimeoutHint": "Pokud model neodešle první bajt odpovědi v tomto čase, Routerly jej přeruší a zkusí dalšího kandidáta. Nemá vliv na celkovou dobu odpovědi. Nastavte na 0, pokud chcete čekat, jak dlouho poskytovatel potřebuje.",
+        "ttftTimeoutHint": "Pokud model neodešle první bajt odpovědi v tomto čase, Routerly jej přeruší a zkusí dalšího kandidáta. Při streamování omezuje čekání na první část; bez streamování omezuje čekání na celou odpověď. Nastavte na 0, pokud chcete čekat, jak dlouho poskytovatel potřebuje.",
+        "ttftTimeoutLocalWarning": "Lokální modely (Ollama, custom): studený start může překročit krátký časový limit a skončit chybou \"Upstream provider error\". Doporučeno: {{recommended}} ms nebo více.",
         "traceContent": "Obsah trasování",
         "traceContentHint": "Trasování vždy zaznamenává metadata (modely, skóre, tokeny, náklady, latenci). Zapněte tuto volbu, chcete-li zaznamenávat i odeslané prompty a přijaté odpovědi. Uchovávají se se záznamem využití a vidí je pouze uživatelé s oprávněním trace:read.",
         "capturePromptsAndAnswers": "Zaznamenávat prompty a odpovědi",
+        "moderationFallback": "Náhrada při moderaci",
+        "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
+        "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
         "createRouter": "Vytvořit router",
         "createOrchestrator": "Vytvořit Orchestrator",
-        "createPassthrough": "Vytvořit Passthrough",
-        "moderationFallback": "Náhrada při moderaci",
-        "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
-        "moderationFallbackToggle": "Při odmítnutí moderací přepnout model"
+        "createPassthrough": "Vytvořit Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Optimalizační profil",
         "builtinLabel": "{{label}} (vestavěné)",
         "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
-        "disabledSuffix": "(zakázáno)",
-        "thresholdSuffix": ", prahová hodnota {{threshold}}",
         "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod Vlastní jsou zachovány, ale nepoužívají se."
+        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod Vlastní jsou zachovány, ale nepoužívají se.",
+        "disabledSuffix": "(zakázáno)",
+        "thresholdSuffix": ", prahová hodnota {{threshold}}"
       },
       "customHint": "Přetažením změníte pořadí, přepínačem povolíte. Některé optimalizátory používají prahovou hodnotu k ovládání agresivity zkracování.",
       "saveButton": "Uložit optimalizátory",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Chyba při odstraňování člena"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Vypnuto"
-      },
-      "autoRefreshOff": "Automatické obnovení zakázáno",
-      "autoRefreshEvery": "Automatické obnovení každých {{interval}}",
-      "lastUpdated": "poslední aktualizace: {{time}}",
-      "refresh": "Obnovit",
-      "refreshNowTitle": "Obnovit nyní",
-      "refreshNowButton": "↻ Nyní",
-      "filters": {
-        "period": "Období",
-        "model": "Model",
-        "allModels": "Všechny modely",
-        "type": "Typ",
-        "all": "Vše",
-        "completion": "Dokončení",
-        "router": "Router",
-        "status": "Stav",
-        "success": "Úspěch",
-        "blocked": "Blokováno",
-        "error": "Chyba",
-        "resetButton": "Reset filtrů",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Celkové náklady",
-        "totalCalls": "Celkem volání",
-        "completionCalls": "Volání dokončení",
-        "routerCalls": "Volání routeru",
-        "errors": "Chyby"
-      },
-      "requestLogs": "Logy požadavků",
-      "emptyNoRequests": "Pro tento router nejsou za vybrané období žádné požadavky.",
-      "emptyNoMatches": "Žádné záznamy neodpovídají aktivním filtrům.",
-      "columns": {
-        "time": "Čas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "Vstup",
-        "out": "Výstup",
-        "cost": "Náklady",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stav"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "dokončení",
-      "pagination": {
-        "previous": "← Předchozí",
-        "next": "Další →",
-        "pageOf": "Stránka {{page}} z {{totalPages}}",
-        "totalRecords": "(celkem {{count}} záznamů)"
-      }
-    },
     "security": {
       "title": "Zabezpečení",
       "description": "Použijte společný bezpečnostní profil, nebo definujte vlastní ochranné mechanismy a politiky osobních údajů tohoto routeru.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Bezpečnostní profil",
         "builtinLabel": "{{label}} (vestavěné)",
         "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
+        "none": "Žádný profil",
+        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod Vlastní jsou zachována, ale nepoužívají se.",
         "blockingSuffix": ", blokující",
         "disabledSuffix": ", zakázáno",
-        "piiRedaction": "Redakce osobních údajů ({{target}})",
-        "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod Vlastní jsou zachována, ale nepoužívají se."
+        "piiRedaction": "Redakce osobních údajů ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Uložit nastavení zabezpečení",
       "saved": "Uloženo!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Uložena změna: tento router bude používat vlastní nastavení. Nic není aplikováno, dokud neuložíte.",
+      "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte.",
       "pendingProfile": "Uložena změna: tento router bude používat profil „{{label}}“. Nic není aplikováno, dokud neuložíte.",
       "discard": "Zahodit změnu",
       "startFromAria": "Začít s vlastním nastavením od profilu",
       "startFromPlaceholder": "Začít od profilu…",
       "startFromButton": "Zkopírovat do vlastního",
       "replaceConfirm": "Tímto nahradíte vlastní nastavení aktuálně v editoru kopií profilu. Uložená nastavení se změní až po uložení.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Ponechat poslední",
         "keepAuto": "auto",
-        "moveUp": "Posunout nahoru",
-        "moveDown": "Posunout dolů",
         "remove": "Remove {{label}}",
         "add": "+ Přidat zásadu"
       },
@@ -2058,6 +2025,16 @@
         "label": "Načíst modely z katalogu",
         "hint": "Přidá modely z katalogu poskytovatele do tohoto připojení, aktuálně vypnuto. Zapněte ty, které chcete směrovat."
       }
+    },
+    "tree": {
+      "toggle": "Zobrazit nebo skrýt modely {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modelů",
+      "noModels": "Na tomto připojení zatím nejsou žádné modely.",
+      "price": "${{input}} za vstup / ${{output}} za výstup na 1M",
+      "addModel": "Přidat model",
+      "discover": "Objevit modely",
+      "orphans": "Modely bez připojení ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Limity využití pro tento model. Lze kombinovat více pravidel.",
         "metric": "Metrika",
         "type": "Typ",
-        "addLimit": "Přidat limit"
+        "addLimit": "Přidat limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (předplatné Pro/Max)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Celkem volání",
         "completionCalls": "Volání dokončení",
         "routerCalls": "Volání routeru",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Volání ochranných mechanismů",
         "blockedCalls": "Blokovaná volání",
         "errors": "Chyby"
@@ -2743,6 +2741,10 @@
         "next": "Další",
         "pageOf": "Stránka {{page}} z {{totalPages}}",
         "totalRecords": "(celkem {{count}} záznamů)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Souhrnná cena",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Druh události",
+      "allKinds": "Všechny druhy"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Kompakce",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Překročen rozpočet"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Žádné požadavky neodpovídají těmto filtrům.",
+      "loadFailedPrefix": "Nepodařilo se načíst časovou osu:",
+      "retry": "Retry",
+      "expand": "Zobrazit události",
+      "collapse": "Skrýt události",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Nekorelované",
+      "uncorrelatedHint": "Tato událost nemá žádné ID sledování, takže je zobrazena samostatně a nikdy se neslučuje s jiným požadavkem.",
+      "unknownCost": "Cena neznámá",
+      "noRouter": "Žádný router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} dovnitř / {{out}} ven",
+      "blockedBy": "Zablokováno pravidlem {{rule}}",
+      "openRecord": "Otevřít záznam využití"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Stránka {{page}} z {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Vyloučený",
       "none": "žádný",
       "call": "Volání"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Každý klientský požadavek jako jedna sekvence: směrování, pravidla, pokusy, volání MCP nástrojů a proxy trasy",
-    "noPermission": "Nemáte oprávnění k zobrazení časové osy.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Všechny routery",
-      "token": "Token",
-      "allTokens": "Všechny tokeny",
-      "sessionId": "ID relace",
-      "sessionIdPlaceholder": "Přesné ID relace",
-      "endUser": "Koncový uživatel",
-      "endUserPlaceholder": "Přesné ID koncového uživatele",
-      "kind": "Druh události",
-      "allKinds": "Všechny druhy",
-      "outcome": "Outcome",
-      "allOutcomes": "Všechny výsledky",
-      "reset": "Resetovat filtry"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Kompakce",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Překročen rozpočet"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Žádné požadavky neodpovídají těmto filtrům.",
-      "loadFailedPrefix": "Nepodařilo se načíst časovou osu:",
-      "retry": "Retry",
-      "expand": "Zobrazit události",
-      "collapse": "Skrýt události",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Nekorelované",
-      "uncorrelatedHint": "Tato událost nemá žádné ID sledování, takže je zobrazena samostatně a nikdy se neslučuje s jiným požadavkem.",
-      "unknownCost": "Cena neznámá",
-      "noRouter": "Žádný router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} dovnitř / {{out}} ven",
-      "blockedBy": "Zablokováno pravidlem {{rule}}",
-      "openRecord": "Otevřít záznam využití"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Stránka {{page}} z {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PassthroughException, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -57,6 +57,17 @@ function trySilentRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
+/** fetch() that names the host and the cause instead of the browser's bare "Failed to fetch" / "fetch failed". */
+async function fetchService(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    const cause = (err as { cause?: { message?: string } }).cause?.message ?? (err instanceof Error ? err.message : String(err));
+    throw new Error(`Cannot reach the service at ${window.location.host} (${cause})`);
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   // Proactive refresh: if token expires within 5 minutes, refresh before the call
   const FIVE_MIN = 5 * 60 * 1000;
@@ -67,7 +78,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetchService(`${BASE}${path}`, {
     ...init,
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -79,6 +90,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 423) {
     const detail = await res.clone().json().catch(() => null);
     window.dispatchEvent(new CustomEvent('lr-permission-blocked', { detail }));
+    // ROUT-553: if this ends in a bounce to the login page, say why instead of failing silently.
+    try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
   if (res.status === 401 && path !== '/auth/login') {
@@ -147,6 +160,9 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
+    // requireMfa: any refused call tells App to send the user to 2FA enrolment, also for
+    // roles that cannot read the settings (ROUT-633).
+    if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
@@ -192,14 +208,26 @@ export const setupFirstAdmin = (email: string, password: string) =>
 
 // ── Models ────────────────────────────────────────────────────────────────
 // ── Limits ───────────────────────────────────────────────────────────────────
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 export type LimitPeriod = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month';
 export type LimitsMode = 'replace' | 'extend' | 'disable';
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed (resets at midnight/Monday/1st…), 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': hours from the first use; 'days': N-day periods counted from anchorDate */
+  sessionHours?: number;
+  periodDays?: number;
+  anchorDate?: string;
+  /** 'provider_units': units one call consumes (e.g. premium-request multiplier) */
+  unitsPerCall?: number;
+  /** 'global': counted across every router (provider quota) */
+  scope?: 'router' | 'global';
+  /** Provider-reported window to read real data from (e.g. unified-5h) */
+  providerWindow?: string;
+  /** Source of the value (limits declared by the provider catalog) */
+  reference?: string;
   period?: LimitPeriod;
   rollingAmount?: number;
   rollingUnit?: RollingUnit;
@@ -284,6 +312,9 @@ export interface CatalogEntry {
   isConfigured: boolean;
 }
 
+/** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
+export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 
 export type ProviderCatalog = Record<string, {
@@ -601,9 +632,13 @@ export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType
 
 export interface UsageStats {
   summary: {
-    totalCost: number; totalCalls: number; successCalls: number; errorCalls: number;
-    routingCalls: number; completionCalls: number; routingCost: number; completionCost: number;
-    guardrailCalls?: number; guardrailCost?: number; blockedCalls?: number;
+    /** USD; null when no successful call in the window has a known cost (ROUT-778). Same for the per-caller costs. */
+    totalCost: number | null;
+    /** Successful calls with no known price, left out of totalCost. */
+    unpricedCalls?: number;
+    totalCalls: number; successCalls: number; errorCalls: number;
+    routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
+    guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
     latencyMedianMs?: number; latencyP95Ms?: number;
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
@@ -671,8 +706,8 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
 export interface TimelineFilters {
   from?: string;
   to?: string;
-  routerId?: string;
-  tokenId?: string;
+  routerIds?: string[];
+  tokenIds?: string[];
   sessionId?: string;
   endUserId?: string;
   kind?: string;
@@ -683,7 +718,7 @@ export interface TimelineFilters {
 
 export interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number | null; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -691,8 +726,8 @@ export interface TimelineResponse {
 export const getTimeline = (f: TimelineFilters = {}) => {
   const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
   for (const [k, v] of Object.entries(f)) {
-    if (v == null || v === '' || v === 'all') continue;
-    params.set(k, String(v));
+    if (v == null || v === '' || v === 'all' || (Array.isArray(v) && v.length === 0)) continue;
+    params.set(k, Array.isArray(v) ? v.join(',') : String(v));
   }
   return request<TimelineResponse>(`/timeline?${params.toString()}`);
 };
@@ -880,6 +915,9 @@ export interface SystemInfo {
   rawChannel: string;
   isDocker: boolean;
   updateInfo: UpdateInfo | null;
+  /** Effective bind address (ROUTERLY_PORT wins over settings.json); absent on older services. */
+  host?: string;
+  port?: number;
 }
 
 export const getSystemInfo = () => request<SystemInfo>('/system/info');
@@ -966,6 +1004,8 @@ export interface Me {
   roleId: string;
   permissions?: string[];
   language?: string;
+  /** Instance default language (Settings › General), sent to every role. */
+  defaultLanguage?: string;
 }
 
 // AuthProvider and LanguageProvider both ask for /me when a session is restored: share one request.
@@ -1351,6 +1391,17 @@ export const previewOptimizers = (body: {
   steps?: OptimizerStep[];
 }) => request<OptimizerPreviewResult>('/optimizers/preview', { method: 'POST', body: JSON.stringify(body) });
 
+/** Guardrails and PII policies a request on the router would run, as the service resolves them. */
+export interface SecurityPreviewResult {
+  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  guardrails: GuardrailConfig;
+  pii: PiiConfig;
+}
+
+/** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */
+export const previewSecurity = (body: { routerId: string; security?: string | null | { mode: 'custom' } }) =>
+  request<SecurityPreviewResult>('/security/preview', { method: 'POST', body: JSON.stringify(body) });
+
 /** One installable LLMLingua-2 checkpoint, as the service host reports it. */
 export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
   state: 'absent' | 'downloading' | 'ready';
@@ -1365,9 +1416,13 @@ export interface LlmLinguaCheckpointState extends LlmLinguaCheckpoint {
 
 /** State of the optional LLMLingua-2 checkpoints on the service host. */
 export interface LlmLinguaModelState {
+  /** The package is present on the service host. */
   runtimeInstalled: boolean;
-  /** Why the runtime is unusable on the service host (not installed, or native library fails to load). */
-  runtimeError?: string;
+  /** Present AND loadable here; false with runtimeInstalled true means a native library fails to load (e.g. glibc-only on Alpine). */
+  runtimeUsable: boolean;
+  runtimeReason?: 'not_installed' | 'load_failed';
+  /** Raw technical error, diagnosis only. */
+  runtimeDetail?: string;
   checkpoints: LlmLinguaCheckpointState[];
 }
 

@@ -29,8 +29,7 @@
       "settings": "Настройки",
       "connectApp": "Свързване на приложение",
       "help": "Помощ",
-      "signOut": "Изход",
-      "timeline": "Timeline"
+      "signOut": "Изход"
     },
     "banner": {
       "permissionWarning": "Някои конфигурационни файлове имат разрешителни достъп ({{files}}). Стартирането и заявките все още работят. Оправете го от Настройки → Сигурност, или от хостовата файлова система, когато е удобно.",
@@ -154,6 +153,9 @@
       "routed": "Маршрутизирано: {{value}}",
       "saved": "Спестено: {{value}}",
       "usdThisPeriod": "USD за този период",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} спестени ({{percent}}%) спрямо винаги {{model}}",
       "tokens": "Токени",
       "in": "Вход: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Изтеглено",
       "thisStepRunsOn": "Тази стъпка се изпълнява на",
-      "defaultCheckpoint": "Стандартна контролна точка"
+      "defaultCheckpoint": "Стандартна контролна точка",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Политики за маршрутизиране",
@@ -228,6 +234,10 @@
         "compactScore": "Степен на компресиране",
         "ratioInvalid": "Съотношението на осъществимост трябва да е по-голямо от 1.",
         "scoreInvalid": "Степента на компресиране трябва да е между 0 и 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервни модели",
@@ -387,6 +397,7 @@
       "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
+      "capturedText": "Заснет текст",
       "responseJson": "JSON на отговора",
       "cacheEmbeddingCall": "ЗАЯВКА ЗА КЕШИРАНО ВГРАЖДАНЕ",
       "fallbackAttempt": "резервен опит №{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Политиките се провалиха и не са включени в класирането.",
       "rankingAlgorithm": "Алгоритъм за класиране",
       "orchestratorRecap": "ОРКЕСТРАТОРСКО КЛАСИРАНЕ",
-      "capturedText": "Заснет текст",
       "compactor": {
         "check": "ПРОВЕРКА НА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Зареждането на настройките е неуспешно",
         "loadFailedPeriod": "Зареждането на настройките е неуспешно.",
         "saveFailed": "Запазването е неуспешно",
-        "saveSettingsFailed": "Запазването на настройките е неуспешно"
+        "saveSettingsFailed": "Запазването на настройките е неуспешно",
+        "checkFields": "Не е запазено: проверете полетата, отбелязани в червено."
       },
       "savedSuccess": "Настройките са запазени успешно.",
       "saving": "Запазване…",
@@ -812,9 +823,9 @@
         "noLimit": "Без ограничение",
         "maxAgeDays": "Макс. възраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
-        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението.",
         "traceContentRetention": "Задържане на записания текст (часове)",
-        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута."
+        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута.",
+        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението."
       },
       "internationalization": {
         "heading": "Интернационализация",
@@ -902,7 +913,10 @@
         "systemStartup": "Система – Стартиране",
         "systemShutdown": "Система – Спиране",
         "systemUpdateAvailable": "Система – Налична актуализация",
-        "systemPermissionsUnsafe": "Системни – небезопасни разрешения за файлове."
+        "systemPermissionsUnsafe": "Системни – небезопасни разрешения за файлове.",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Нямате разрешение да преглеждате интеграции."
     },
     "catalog": {
+      "moveUp": "Премести нагоре",
+      "moveDown": "Премести надолу",
       "errors": {
         "loadFailed": "Зареждането на настройките е неуспешно",
         "duplicateUrl": "Този URL вече е в списъка.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Актуализирано",
         "lastCheck": "Последна проверка",
-        "status": "Статус"
+        "status": "Статус",
+        "channel": "Канал"
       },
       "empty": "Няма конфигурирани хранилища. Ще се използва стандартният публичен каталог на Routerly.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Добавяне на хранилище",
       "checking": "Проверка…",
       "add": "Добавяне",
-      "removeConfirm": "Премахване на хранилището „{{url}}“?"
+      "removeConfirm": "Премахване на хранилището „{{url}}“?",
+      "channelDefault": "По подразбиране на хранилището"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Сигурност",
         "token": "Токен",
         "users": "Потребители",
-        "logs": "Използване",
+        "usage": "Използване",
         "test": "Тест",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Става част от URL адреса, който клиентите викат: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Разширени настройки",
         "ttftTimeout": "TTFT изчакване (ms)",
-        "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. Не ограничава общата продължителност на отговора. Задайте 0, за да изчакате, колкото е нужно доставчику.",
+        "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. При стрийминг ограничава чакането на първата част; без стрийминг ограничава чакането на целия отговор. Задайте 0, за да изчакате, колкото е нужно доставчику.",
+        "ttftTimeoutLocalWarning": "Локални модели (Ollama, custom): студеният старт може да надхвърли кратък таймаут и да завърши с грешка \"Upstream provider error\". Препоръчително: {{recommended}} ms или повече.",
         "traceContent": "Съдържание на трасето",
         "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими само за потребители с разрешение trace:read.",
         "capturePromptsAndAnswers": "Записване на промптове и отговори",
+        "moderationFallback": "Резервен модел при модерация",
+        "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
+        "moderationFallbackToggle": "Смяна на модела при отказ от модерация",
         "notificationChannels": "Канали за уведомления",
         "notificationChannelsHint": "Също изпращайте събитията на този Router към тези канали, освен към глобално съответстващите канали.",
         "saveChanges": "Запазване на промените",
         "createRouter": "Създаване на рутер",
         "createOrchestrator": "Създай оркестратор",
-        "createPassthrough": "Създай пропускащ",
-        "moderationFallback": "Резервен модел при модерация",
-        "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
-        "moderationFallbackToggle": "Смяна на модела при отказ от модерация"
+        "createPassthrough": "Създай пропускащ"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Профил на оптимизатора",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Стъпките идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
-        "disabledSuffix": "(деактивиран)",
-        "thresholdSuffix": ", праг {{threshold}}",
         "none": "Без профил",
-        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват."
+        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват.",
+        "disabledSuffix": "(деактивиран)",
+        "thresholdSuffix": ", праг {{threshold}}"
       },
       "customHint": "Плъзнете за пренареждане, превключете за активиране. Някои оптимизатори използват праг, който контролира колко агресивно съкращават.",
       "saveButton": "Запазване на оптимизаторите",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Грешка при премахване на член"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Изкл."
-      },
-      "autoRefreshOff": "Автоматичното обновяване е деактивирано",
-      "autoRefreshEvery": "Автоматично обновяване на всеки {{interval}}",
-      "lastUpdated": "последно обновено: {{time}}",
-      "refresh": "Обновяване",
-      "refreshNowTitle": "Обновяване сега",
-      "refreshNowButton": "↻ Сега",
-      "filters": {
-        "period": "Период",
-        "model": "Модел",
-        "allModels": "Всички модели",
-        "type": "Тип",
-        "all": "Всички",
-        "completion": "Завършване",
-        "router": "Рутер",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Блокирано",
-        "error": "Грешка",
-        "resetButton": "Нулиране на филтрите",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общ разход",
-        "totalCalls": "Общо заявки",
-        "completionCalls": "Заявки за завършване",
-        "routerCalls": "Заявки на рутера",
-        "errors": "Грешки"
-      },
-      "requestLogs": "Логове на заявките",
-      "emptyNoRequests": "Няма заявки за този рутер в избрания период.",
-      "emptyNoMatches": "Няма записи, отговарящи на активните филтри.",
-      "columns": {
-        "time": "Час",
-        "model": "Модел",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Изход",
-        "cost": "Разход",
-        "latency": "Латентност",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/сек",
-        "status": "Статус"
-      },
-      "typeRouter": "рутер",
-      "typeCompletion": "завършване",
-      "pagination": {
-        "previous": "← Предишна",
-        "next": "Следваща →",
-        "pageOf": "Страница {{page}} от {{totalPages}}",
-        "totalRecords": "({{count}} общо записа)"
-      }
-    },
     "security": {
       "title": "Сигурност",
       "description": "Използвайте общ профил за сигурност или дефинирайте собствени ограничители и политики за лични данни за този рутер.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Профил за сигурност",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Ограничителите и политиките за лични данни идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
+        "none": "Без профил",
+        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват.",
         "blockingSuffix": ", блокиране",
         "disabledSuffix": ", деактивирано",
-        "piiRedaction": "Редактиране на лични данни ({{target}})",
-        "none": "Без профил",
-        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват."
+        "piiRedaction": "Редактиране на лични данни ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Запазване на настройките за сигурност",
       "saved": "Запазено!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Незапазена промяна: този Router ще използва собствените си персонализирани настройки. Нищо няма да се приложи, докато не запазите.",
+      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите.",
       "pendingProfile": "Незапазена промяна: този Router ще използва профила “{{label}}”. Нищо няма да се приложи, докато не запазите.",
       "discard": "Премахни промяната",
       "startFromAria": "Започни персонализирани настройки от профил",
       "startFromPlaceholder": "Започни от профил…",
       "startFromButton": "Копирай в персонализирани настройки",
       "replaceConfirm": "Това заменя текущите персонализирани настройки в редактора с копие на профила. Запазените настройки се променят само когато запазите.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Запази последното",
         "keepAuto": "auto",
-        "moveUp": "Премести нагоре",
-        "moveDown": "Премести надолу",
         "remove": "Remove {{label}}",
         "add": "+ Добави правило"
       },
@@ -2058,6 +2025,16 @@
         "label": "Зареди модели от каталога",
         "hint": "Добавя моделите от каталога на доставчика към тази връзка, изключени. Включете желаните за маршрутизиране."
       }
+    },
+    "tree": {
+      "toggle": "Показване или скриване на моделите на {{label}}",
+      "modelCount": "{{count}} модел",
+      "modelCount_other": "{{count}} модела",
+      "noModels": "Все още няма модели за тази връзка.",
+      "price": "${{input}} вход. / ${{output}} изход. за 1M",
+      "addModel": "Добавяне на модел",
+      "discover": "Откриване на модели",
+      "orphans": "Модели без връзка ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Лимити на използване за този модел. Могат да се комбинират множество правила.",
         "metric": "Метрика",
         "type": "Тип",
-        "addLimit": "Добавяне на лимит"
+        "addLimit": "Добавяне на лимит",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Общо заявки",
         "completionCalls": "Заявки за завършване",
         "routerCalls": "Заявки на рутера",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
         "errors": "Грешки"
@@ -2743,6 +2741,10 @@
         "next": "Следваща",
         "pageOf": "Страница {{page}} от {{totalPages}}",
         "totalRecords": "({{count}} общо записа)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Цена на обобщението",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Вид събитие",
+      "allKinds": "Всички видове"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Компресиране",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Бюджетът е надвишен"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Няма заявки, отговарящи на тези филтри.",
+      "loadFailedPrefix": "Зареждането на хронологията се провали:",
+      "retry": "Retry",
+      "expand": "Покажи събития",
+      "collapse": "Скрий събития",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Несвързани",
+      "uncorrelatedHint": "Това събитие няма trace id, затова се показва самостоятелно и никога не се слива с друга заявка.",
+      "unknownCost": "Разходът е неизвестен",
+      "noRouter": "Няма маршрутизатор",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} в / {{out}} извън",
+      "blockedBy": "Блокирано от {{rule}}",
+      "openRecord": "Отвори запис за използване"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Страница {{page}} от {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Изключено",
       "none": "няма",
       "call": "Обаждане"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Всяка клиентска заявка като една последователност: маршрутизация, ограничения, опити, повиквания на MCP инструменти и прокси маршрути",
-    "noPermission": "Нямате разрешение да разглеждате хронологията.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Всички маршрутизатори",
-      "token": "Token",
-      "allTokens": "Всички токени",
-      "sessionId": "ID на сесията",
-      "sessionIdPlaceholder": "Точно ID на сесията",
-      "endUser": "Краен потребител",
-      "endUserPlaceholder": "Точно ID на краен потребител",
-      "kind": "Вид събитие",
-      "allKinds": "Всички видове",
-      "outcome": "Outcome",
-      "allOutcomes": "Всички резултати",
-      "reset": "Изчисти филтрите"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Компресиране",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Бюджетът е надвишен"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Няма заявки, отговарящи на тези филтри.",
-      "loadFailedPrefix": "Зареждането на хронологията се провали:",
-      "retry": "Retry",
-      "expand": "Покажи събития",
-      "collapse": "Скрий събития",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Несвързани",
-      "uncorrelatedHint": "Това събитие няма trace id, затова се показва самостоятелно и никога не се слива с друга заявка.",
-      "unknownCost": "Разходът е неизвестен",
-      "noRouter": "Няма маршрутизатор",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} в / {{out}} извън",
-      "blockedBy": "Блокирано от {{rule}}",
-      "openRecord": "Отвори запис за използване"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} от {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

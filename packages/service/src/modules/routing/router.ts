@@ -65,7 +65,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   excludeReasons: Map<string, string[]>;
@@ -316,7 +316,7 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
@@ -325,7 +325,7 @@ export async function scoreCandidates(
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -351,6 +351,7 @@ export async function scoreCandidates(
           model: e.model,
           point: typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5,
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
+          ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
         })),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
       }));
@@ -405,6 +406,7 @@ export async function scoreCandidates(
             model: e.model,
             point: e.point,
             contribution: +(e.point * r.weight).toFixed(4),
+            ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           })),
       })
     ),

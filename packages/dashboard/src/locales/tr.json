@@ -29,8 +29,7 @@
       "settings": "Ayarlar",
       "connectApp": "Uygulamayı Bağla",
       "help": "Yardım",
-      "signOut": "Çıkış Yap",
-      "timeline": "Timeline"
+      "signOut": "Çıkış Yap"
     },
     "banner": {
       "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
@@ -154,6 +153,9 @@
       "routed": "Yönlendirildi: {{value}}",
       "saved": "Kaydedildi: {{value}}",
       "usdThisPeriod": "Bu dönem USD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} kaydedildi ({{percent}}%) her zaman {{model}}'ye karşı",
       "tokens": "Jetonlar",
       "in": "Giriş: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "İndirildi",
       "thisStepRunsOn": "Bu adım şu üzerinde çalışır",
-      "defaultCheckpoint": "Varsayılan kontrol noktası"
+      "defaultCheckpoint": "Varsayılan kontrol noktası",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Yönlendirme İlkeleri",
@@ -228,6 +234,10 @@
         "compactScore": "Birleştirme puanı",
         "ratioInvalid": "Uygulanabilirlik oranı 1’den büyük olmalıdır.",
         "scoreInvalid": "Birleştirme puanı 0 ile 1 arasında olmalıdır."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Yedek modeller",
@@ -387,6 +397,7 @@
       "technicalDetails": "teknik detaylar",
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
+      "capturedText": "Yakalanan metin",
       "responseJson": "yanıt JSON",
       "cacheEmbeddingCall": "ÖBİRLEME ÖN BELLEK ÇAĞRISI",
       "fallbackAttempt": "yedek #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Politikalar başarısız oldu ve sıralamaya dahil edilmedi",
       "rankingAlgorithm": "Sıralama algoritması",
       "orchestratorRecap": "DÜZENLEYİCİ SIRALAMASI",
-      "capturedText": "Yakalanan metin",
       "compactor": {
         "check": "BİRLEŞTİRİCİ KONTROLÜ",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Ayarları yüklemek başarısız oldu",
         "loadFailedPeriod": "Ayarları yüklemek başarısız oldu.",
         "saveFailed": "Kaydetmek başarısız oldu",
-        "saveSettingsFailed": "Ayarları kaydetmek başarısız oldu"
+        "saveSettingsFailed": "Ayarları kaydetmek başarısız oldu",
+        "checkFields": "Kaydedilmedi: kırmızıyla işaretlenen alanları kontrol edin."
       },
       "savedSuccess": "Ayarlar başarıyla kaydedildi.",
       "saving": "Kaydediliyor…",
@@ -812,9 +823,9 @@
         "noLimit": "Sınır yok",
         "maxAgeDays": "Maksimum yaş (gün)",
         "maxSizeMb": "Maksimum boyut (MB)",
-        "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok.",
         "traceContentRetention": "Yakalanan metin saklama süresi (saat)",
-        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir."
+        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir.",
+        "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok."
       },
       "internationalization": {
         "heading": "Uluslararasılaştırma",
@@ -902,7 +913,10 @@
         "systemStartup": "Sistem – Başlangıç",
         "systemShutdown": "Sistem – Kapatma",
         "systemUpdateAvailable": "Sistem – Güncelleme Mevcut",
-        "systemPermissionsUnsafe": "Sistem – Güvensiz Dosya İzinleri"
+        "systemPermissionsUnsafe": "Sistem – Güvensiz Dosya İzinleri",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanalı kaldır",
       "removeChannelConfirm": "Kanalı kaldır?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Entegrasyonları görüntüleme izniniz yok."
     },
     "catalog": {
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
       "errors": {
         "loadFailed": "Ayarları yüklemek başarısız oldu",
         "duplicateUrl": "Bu URL zaten listede.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Güncellendi",
         "lastCheck": "Son Kontrol",
-        "status": "Durum"
+        "status": "Durum",
+        "channel": "Kanal"
       },
       "empty": "Hiçbir depo yapılandırılmadı. Varsayılan Routerly genel kataloğu kullanılacaktır.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Depo Ekle",
       "checking": "Denetleniyor…",
       "add": "Ekle",
-      "removeConfirm": "\"{{url}}\" deposunu kaldır?"
+      "removeConfirm": "\"{{url}}\" deposunu kaldır?",
+      "channelDefault": "Deponun varsayılanı"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Güvenlik",
         "token": "Jeton",
         "users": "Kullanıcılar",
-        "logs": "Kullanım",
+        "usage": "Kullanım",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "İstemcilerin çağırdığı URL'nin bir parçası haline gelir: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Gelişmiş ayarlar",
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
-        "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Toplam yanıt süresini sınırlamaz. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
+        "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Akışta ilk parçanın beklenmesini, akış olmadan tüm yanıtın beklenmesini sınırlar. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
+        "ttftTimeoutLocalWarning": "Yerel modeller (Ollama, custom): soğuk başlatma kısa bir zaman aşımını aşabilir ve \"Upstream provider error\" hatasıyla başarısız olabilir. Önerilen: {{recommended}} ms veya daha fazla.",
         "traceContent": "Içeriği izle",
         "traceContentHint": "İzlemeler her zaman meta verileri (modeller, puanlar, jetonlar, maliyet, gecikme) kaydeder. Gönderilen istem ve alınan yanıtları da kaydetmek için bunu açın. Kullanım kaydıyla birlikte depolanır ve yalnızca trace:read iznine sahip kullanıcılar tarafından görülebilir.",
         "capturePromptsAndAnswers": "İstemi ve cevapları yakala",
+        "moderationFallback": "Moderasyonda yedek model",
+        "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
+        "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri Kaydet",
         "createRouter": "Yönlendirici Oluştur",
         "createOrchestrator": "Orkestratör Oluştur",
-        "createPassthrough": "Passthrough Oluştur",
-        "moderationFallback": "Moderasyonda yedek model",
-        "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
-        "moderationFallbackToggle": "Moderasyon reddinde model değiştir"
+        "createPassthrough": "Passthrough Oluştur"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "İyileştirici Profili",
         "builtinLabel": "{{label}} (yerleşik)",
         "hint": "Adımlar profil gelir ve değişikliklerini izler. Profiller sayfasında bunları düzenleyin veya bunların bir kopyasından başlamak için Özel'e geçin.",
-        "disabledSuffix": "(devre dışı)",
-        "thresholdSuffix": ", eşik {{threshold}}",
         "none": "Profil yok",
-        "noneHint": "Bu router üzerinde optimize edici çalıştırılmamıştır. Özel altında kaydedilen adımlar saklanır ama kullanılmaz."
+        "noneHint": "Bu router üzerinde optimize edici çalıştırılmamıştır. Özel altında kaydedilen adımlar saklanır ama kullanılmaz.",
+        "disabledSuffix": "(devre dışı)",
+        "thresholdSuffix": ", eşik {{threshold}}"
       },
       "customHint": "Sıralamak için sürükleyin, etkinleştirmek için geçiş yapın. Bazı iyileştiriciler saldırganlığı kontrol etmek için eşik kullanır.",
       "saveButton": "İyileştiricileri Kaydet",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Üyeyi kaldırma hatası"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Kapalı"
-      },
-      "autoRefreshOff": "Otomatik yenileme devre dışı",
-      "autoRefreshEvery": "Otomatik yenileme her {{interval}}",
-      "lastUpdated": "son güncelleme: {{time}}",
-      "refresh": "Yenile",
-      "refreshNowTitle": "Şimdi yenile",
-      "refreshNowButton": "↻ Şimdi",
-      "filters": {
-        "period": "Dönem",
-        "model": "Model",
-        "allModels": "Tüm Modeller",
-        "type": "Tip",
-        "all": "Tümü",
-        "completion": "Tamamlama",
-        "router": "Yönlendirici",
-        "status": "Durum",
-        "success": "Başarı",
-        "blocked": "Engellendi",
-        "error": "Hata",
-        "resetButton": "Filtreleri Sıfırla",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Toplam Maliyet",
-        "totalCalls": "Toplam Çağrılar",
-        "completionCalls": "Tamamlama Çağrıları",
-        "routerCalls": "Yönlendirici Çağrıları",
-        "errors": "Hatalar"
-      },
-      "requestLogs": "İstek Günlükleri",
-      "emptyNoRequests": "Seçilen dönem için bu yönlendirici için istekler yok.",
-      "emptyNoMatches": "Etkin filtreleri eşleşen kayıtlar yok.",
-      "columns": {
-        "time": "Zaman",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Giriş",
-        "out": "Çıkış",
-        "cost": "Maliyet",
-        "latency": "Gecikme",
-        "ttft": "TTFT",
-        "tokPerSec": "Jeton/sn",
-        "status": "Durum"
-      },
-      "typeRouter": "yönlendirici",
-      "typeCompletion": "tamamlama",
-      "pagination": {
-        "previous": "← Önceki",
-        "next": "Sonraki →",
-        "pageOf": "Sayfa {{page}} / {{totalPages}}",
-        "totalRecords": "({{count}} toplam kayıtlar)"
-      }
-    },
     "security": {
       "title": "Güvenlik",
       "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Güvenlik Profili",
         "builtinLabel": "{{label}} (yerleşik)",
         "hint": "Güvenlik rayları ve KKB ilkeleri profil gelir ve değişikliklerini izler. Profiller sayfasında bunları düzenleyin veya bunların bir kopyasından başlamak için Özel'e geçin.",
+        "none": "Profil yok",
+        "noneHint": "Bu router üzerinde hiçbir guardrail ve PII politikası uygulanmaz. Özel altında kaydedilen kurallar saklanır ama kullanılmaz.",
         "blockingSuffix": ", engelleme",
         "disabledSuffix": ", devre dışı",
-        "piiRedaction": "KKB redaksiyonu ({{target}})",
-        "none": "Profil yok",
-        "noneHint": "Bu router üzerinde hiçbir guardrail ve PII politikası uygulanmaz. Özel altında kaydedilen kurallar saklanır ama kullanılmaz."
+        "piiRedaction": "KKB redaksiyonu ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Güvenlik Ayarlarını Kaydet",
       "saved": "Kaydedildi!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Kaydedilmemiş değişiklik: bu router kendi özel ayarlarını kullanacak. Kaydedene kadar hiçbir şey uygulanmaz.",
+      "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz.",
       "pendingProfile": "Kaydedilmemiş değişiklik: bu router “{{label}}” profili kullanılacak. Kaydedene kadar hiçbir şey uygulanmaz.",
       "discard": "Değişikliği at",
       "startFromAria": "Özel ayarları bir profilden başlat",
       "startFromPlaceholder": "Bir profilden başlat…",
       "startFromButton": "Özele kopyala",
       "replaceConfirm": "Bu, düzenleyicideki özel ayarları profilin bir kopyası ile değiştirir. Saklanan ayarlar yalnızca kaydettiğinizde değişir.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Sonuncuyu tut",
         "keepAuto": "auto",
-        "moveUp": "Yukarı taşı",
-        "moveDown": "Aşağı taşı",
         "remove": "Remove {{label}}",
         "add": "+ Politika ekle"
       },
@@ -2058,6 +2025,16 @@
         "label": "Modelleri katalogdan yükle",
         "hint": "Sağlayıcının katalog modellerini bu bağlantıya ekler, devre dışı. Yönlendirmek istediğiniz modelleri etkinleştirin."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modellerini göster veya gizle",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Bu bağlantıda henüz model yok.",
+      "price": "1M başına ${{input}} giriş / ${{output}} çıkış",
+      "addModel": "Model ekle",
+      "discover": "Modelleri keşfet",
+      "orphans": "Bağlantısı olmayan modeller ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Bu modelin kullanım limitleri. Birden çok kural birleştirilebilir.",
         "metric": "Metrik",
         "type": "Tip",
-        "addLimit": "Limit ekle"
+        "addLimit": "Limit ekle",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max aboneliği)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Toplam Çağrılar",
         "completionCalls": "Tamamlama Çağrıları",
         "routerCalls": "Yönlendirici Çağrıları",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Güvenlik Rayı Çağrıları",
         "blockedCalls": "Engellenen Çağrılar",
         "errors": "Hatalar"
@@ -2743,6 +2741,10 @@
         "next": "Sonraki",
         "pageOf": "Sayfa {{page}} / {{totalPages}}",
         "totalRecords": "({{count}} toplam kayıtlar)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Özet maliyet",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Olay türü",
+      "allKinds": "Tüm türler"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Sıkıştırma",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Bütçe aşıldı"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Bu filtrelere uyan istek yok.",
+      "loadFailedPrefix": "Zaman çizelgesi yüklenemedi:",
+      "retry": "Retry",
+      "expand": "Olayları göster",
+      "collapse": "Olayları gizle",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "İlişkilendirilemedi",
+      "uncorrelatedHint": "Bu olayda iz kimliği yok, bu yüzden yalnız gösterilir ve başka bir istekle asla birleştirilmez.",
+      "unknownCost": "Maliyet bilinmiyor",
+      "noRouter": "Yönlendirici yok",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} giriş / {{out}} çıkış",
+      "blockedBy": "{{rule}} tarafından engellendi",
+      "openRecord": "Kullanım kaydını aç"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Sayfa {{page}} / {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Dışlandı",
       "none": "hiçbiri",
       "call": "Çağrı"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Her istemci isteği bir dizilim olarak: yönlendirme, koruma kuralları, denemeler, MCP araç çağrıları ve vekil yollar",
-    "noPermission": "Zaman çizelgesini görüntüleme izniniz yok.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Tüm yönlendiriciler",
-      "token": "Token",
-      "allTokens": "Tüm tokenlar",
-      "sessionId": "Oturum ID'si",
-      "sessionIdPlaceholder": "Tam oturum kimliği",
-      "endUser": "Son kullanıcı",
-      "endUserPlaceholder": "Tam son kullanıcı kimliği",
-      "kind": "Olay türü",
-      "allKinds": "Tüm türler",
-      "outcome": "Outcome",
-      "allOutcomes": "Tüm sonuçlar",
-      "reset": "Filtreleri sıfırla"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Sıkıştırma",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Bütçe aşıldı"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Bu filtrelere uyan istek yok.",
-      "loadFailedPrefix": "Zaman çizelgesi yüklenemedi:",
-      "retry": "Retry",
-      "expand": "Olayları göster",
-      "collapse": "Olayları gizle",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "İlişkilendirilemedi",
-      "uncorrelatedHint": "Bu olayda iz kimliği yok, bu yüzden yalnız gösterilir ve başka bir istekle asla birleştirilmez.",
-      "unknownCost": "Maliyet bilinmiyor",
-      "noRouter": "Yönlendirici yok",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} giriş / {{out}} çıkış",
-      "blockedBy": "{{rule}} tarafından engellendi",
-      "openRecord": "Kullanım kaydını aç"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sayfa {{page}} / {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

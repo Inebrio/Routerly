@@ -15,6 +15,7 @@ import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/exec
 import { PrivacyIneligibleError } from '../routing/privacy.js';
 import type { LLMCallContext } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { judgeSampling } from '../provider/judge-sampling.js';
 import { trackUsage } from '../usage/tracker.js';
 
 /**
@@ -370,9 +371,7 @@ async function checkRule(
               },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
-            temperature: 0,
+            ...judgeSampling(model),
           },
           model,
           makeGuardrailCtx(pctx, log),
@@ -438,9 +437,7 @@ async function checkRule(
               { role: 'system', content: systemContent },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
-            temperature: 0,
+            ...judgeSampling(model),
           },
           model,
           makeGuardrailCtx(pctx, log),

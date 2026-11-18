@@ -29,8 +29,7 @@
       "settings": "Einstellungen",
       "connectApp": "App verbinden",
       "help": "Hilfe",
-      "signOut": "Abmelden",
-      "timeline": "Timeline"
+      "signOut": "Abmelden"
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
@@ -154,6 +153,9 @@
       "routed": "Geroutet: {{value}}",
       "saved": "Gespart: {{value}}",
       "usdThisPeriod": "USD in diesem Zeitraum",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} gespart ({{percent}}%) gegenüber immer {{model}}",
       "tokens": "Tokens",
       "in": "Ein: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Herunterladen",
       "thisStepRunsOn": "Dieser Schritt läuft auf",
-      "defaultCheckpoint": "Standard-Checkpoint"
+      "defaultCheckpoint": "Standard-Checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -228,6 +234,10 @@
         "compactScore": "Kompaktierungswert",
         "ratioInvalid": "Das Machbarkeitsverhältnis muss größer als 1 sein.",
         "scoreInvalid": "Der Kompaktierungswert muss zwischen 0 und 1 liegen."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Fallback-Modelle",
@@ -387,6 +397,7 @@
       "technicalDetails": "technische Details",
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
+      "capturedText": "Erfasster Text",
       "responseJson": "Antwort-JSON",
       "cacheEmbeddingCall": "CACHE-EMBEDDING-AUFRUF",
       "fallbackAttempt": "Fallback #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Richtlinien schlugen fehl und wurden aus dem Ranking ausgeschlossen",
       "rankingAlgorithm": "Ranking-Algorithmus",
       "orchestratorRecap": "Orchestrator-Ranking",
-      "capturedText": "Erfasster Text",
       "compactor": {
         "check": "KOMPATKTOR-PRÜFUNG",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "loadFailedPeriod": "Einstellungen konnten nicht geladen werden.",
         "saveFailed": "Speichern fehlgeschlagen",
-        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden"
+        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden",
+        "checkFields": "Nicht gespeichert: Prüfen Sie die rot markierten Felder."
       },
       "savedSuccess": "Einstellungen erfolgreich gespeichert.",
       "saving": "Wird gespeichert…",
@@ -812,9 +823,9 @@
         "noLimit": "Kein Limit",
         "maxAgeDays": "Max. Alter (Tage)",
         "maxSizeMb": "Max. Größe (MB)",
-        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit.",
         "traceContentRetention": "Aufbewahrungsdauer erfasster Texte (Stunden)",
-        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht."
+        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht.",
+        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit."
       },
       "internationalization": {
         "heading": "Internationalisierung",
@@ -902,7 +913,10 @@
         "systemStartup": "System – Start",
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
-        "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen"
+        "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Sie haben keine Berechtigung, Integrationen anzuzeigen."
     },
     "catalog": {
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
       "errors": {
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "duplicateUrl": "Diese URL ist bereits in der Liste.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Aktualisiert",
         "lastCheck": "Letzte Prüfung",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Keine Repositories konfiguriert. Der Standard-Routerly-Katalog wird verwendet.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Repository hinzufügen",
       "checking": "Wird geprüft…",
       "add": "Hinzufügen",
-      "removeConfirm": "Repository \"{{url}}\" entfernen?"
+      "removeConfirm": "Repository \"{{url}}\" entfernen?",
+      "channelDefault": "Standard des Repositorys"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Sicherheit",
         "token": "Token",
         "users": "Benutzer",
-        "logs": "Nutzung",
+        "usage": "Nutzung",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Wird Teil der URL, die Clients aufrufen: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Erweiterte Einstellungen",
         "ttftTimeout": "TTFT-Timeout (ms)",
-        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Begrenzt nicht die Gesamtantwortdauer. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Mit Streaming begrenzt es die Wartezeit auf den ersten Chunk, ohne Streaming die Wartezeit auf die gesamte Antwort. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutLocalWarning": "Lokale Modelle (Ollama, custom): Ein Kaltstart kann ein kurzes Timeout überschreiten und mit \"Upstream provider error\" fehlschlagen. Empfohlen: {{recommended}} ms oder mehr.",
         "traceContent": "Inhaltsspur",
         "traceContentHint": "Spuren erfassen immer Metadaten (Modelle, Bewertungen, Tokens, Kosten, Latenz). Aktiviere dies, um auch die gesendeten Prompts und erhaltenen Antworten zu erfassen. Sie werden mit dem Nutzungsdatensatz gespeichert und sind nur für Benutzer mit der Berechtigung trace:read sichtbar.",
         "capturePromptsAndAnswers": "Prompts und Antworten erfassen",
+        "moderationFallback": "Fallback bei Moderation",
+        "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
+        "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
-        "createPassthrough": "Passthrough erstellen",
-        "moderationFallback": "Fallback bei Moderation",
-        "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
-        "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln"
+        "createPassthrough": "Passthrough erstellen"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Optimizer-Profil",
         "builtinLabel": "{{label}} (integriert)",
         "hint": "Schritte stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
-        "disabledSuffix": "(deaktiviert)",
-        "thresholdSuffix": ", Schwellenwert {{threshold}}",
         "none": "Kein Profil",
-        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet."
+        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet.",
+        "disabledSuffix": "(deaktiviert)",
+        "thresholdSuffix": ", Schwellenwert {{threshold}}"
       },
       "customHint": "Ziehen zum Neuordnen, umschalten zum Aktivieren. Manche Optimizer verwenden einen Schwellenwert, um zu steuern, wie aggressiv sie kürzen.",
       "saveButton": "Optimizer speichern",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Fehler beim Entfernen des Mitglieds"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Aus"
-      },
-      "autoRefreshOff": "Automatische Aktualisierung deaktiviert",
-      "autoRefreshEvery": "Automatische Aktualisierung alle {{interval}}",
-      "lastUpdated": "zuletzt aktualisiert: {{time}}",
-      "refresh": "Aktualisieren",
-      "refreshNowTitle": "Jetzt aktualisieren",
-      "refreshNowButton": "↻ Jetzt",
-      "filters": {
-        "period": "Zeitraum",
-        "model": "Modell",
-        "allModels": "Alle Modelle",
-        "type": "Typ",
-        "all": "Alle",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Erfolg",
-        "blocked": "Blockiert",
-        "error": "Fehler",
-        "resetButton": "Filter zurücksetzen",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Gesamtkosten",
-        "totalCalls": "Gesamtaufrufe",
-        "completionCalls": "Completion-Aufrufe",
-        "routerCalls": "Router-Aufrufe",
-        "errors": "Fehler"
-      },
-      "requestLogs": "Anfrageprotokolle",
-      "emptyNoRequests": "Keine Anfragen für diesen Router im ausgewählten Zeitraum.",
-      "emptyNoMatches": "Keine Einträge entsprechen den aktiven Filtern.",
-      "columns": {
-        "time": "Zeit",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "Ein",
-        "out": "Aus",
-        "cost": "Kosten",
-        "latency": "Latenz",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "Router",
-      "typeCompletion": "Completion",
-      "pagination": {
-        "previous": "← Zurück",
-        "next": "Weiter →",
-        "pageOf": "Seite {{page}} von {{totalPages}}",
-        "totalRecords": "({{count}} Datensätze insgesamt)"
-      }
-    },
     "security": {
       "title": "Sicherheit",
       "description": "Verwende ein gemeinsames Sicherheitsprofil oder definiere eigene Guardrails und PII-Richtlinien für diesen Router.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Sicherheitsprofil",
         "builtinLabel": "{{label}} (integriert)",
         "hint": "Guardrails und PII-Richtlinien stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
+        "none": "Kein Profil",
+        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet.",
         "blockingSuffix": ", blockierend",
         "disabledSuffix": ", deaktiviert",
-        "piiRedaction": "PII-Schwärzung ({{target}})",
-        "none": "Kein Profil",
-        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet."
+        "piiRedaction": "PII-Schwärzung ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Sicherheitseinstellungen speichern",
       "saved": "Gespeichert!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ungespeicherte Änderung: Dieser Router verwendet eigene benutzerdefinierte Einstellungen. Nichts wird angewendet, bis Sie speichern.",
+      "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern.",
       "pendingProfile": "Ungespeicherte Änderung: Dieser Router wird das Profil “{{label}}” verwenden. Nichts wird angewendet, bis Sie speichern.",
       "discard": "Änderung verwerfen",
       "startFromAria": "Aus Profil starten",
       "startFromPlaceholder": "Aus Profil starten…",
       "startFromButton": "In benutzerdefinierte Einstellungen kopieren",
       "replaceConfirm": "Dies ersetzt die aktuell im Editor gespeicherten benutzerdefinierten Einstellungen durch eine Kopie des Profils. Die gespeicherten Einstellungen ändern sich erst beim Speichern.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Letzten behalten",
         "keepAuto": "auto",
-        "moveUp": "Nach oben verschieben",
-        "moveDown": "Nach unten verschieben",
         "remove": "Remove {{label}}",
         "add": "+ Richtlinie hinzufügen"
       },
@@ -2058,6 +2025,16 @@
         "label": "Modelle aus dem Katalog laden",
         "hint": "Fügt die Katalogmodelle des Anbieters zu dieser Verbindung hinzu, deaktiviert. Aktivieren Sie die, zu denen Sie routen möchten."
       }
+    },
+    "tree": {
+      "toggle": "Modelle von {{label}} ein- oder ausblenden",
+      "modelCount": "{{count}} Modell",
+      "modelCount_other": "{{count}} Modelle",
+      "noModels": "Noch keine Modelle auf dieser Verbindung.",
+      "price": "${{input}} in / ${{output}} out pro 1M",
+      "addModel": "Modell hinzufügen",
+      "discover": "Modelle ermitteln",
+      "orphans": "Modelle ohne Verbindung ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Nutzungslimits für dieses Modell. Mehrere Regeln können kombiniert werden.",
         "metric": "Metrik",
         "type": "Typ",
-        "addLimit": "Limit hinzufügen"
+        "addLimit": "Limit hinzufügen",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Gesamtaufrufe",
         "completionCalls": "Completion-Aufrufe",
         "routerCalls": "Router-Aufrufe",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
         "errors": "Fehler"
@@ -2743,6 +2741,10 @@
         "next": "Weiter",
         "pageOf": "Seite {{page}} von {{totalPages}}",
         "totalRecords": "({{count}} Datensätze insgesamt)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Zusammenfassungskosten",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Ereignisart",
+      "allKinds": "Alle Arten"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Kompaktion",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget überschritten"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Keine Anforderungen entsprechen diesen Filtern.",
+      "loadFailedPrefix": "Fehler beim Laden der Zeitleiste:",
+      "retry": "Retry",
+      "expand": "Ereignisse anzeigen",
+      "collapse": "Ereignisse verbergen",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Nicht korreliert",
+      "uncorrelatedHint": "Dieses Ereignis hat keine Trace-ID, daher wird es einzeln angezeigt und nie mit einer anderen Anfrage zusammengeführt.",
+      "unknownCost": "Kosten unbekannt",
+      "noRouter": "Kein Router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} eingehend / {{out}} ausgehend",
+      "blockedBy": "Blockiert durch {{rule}}",
+      "openRecord": "Nutzungsprotokoll öffnen"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Seite {{page}} von {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Ausgeschlossen",
       "none": "keine",
       "call": "Aufruf"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Jede Client-Anfrage als eine Sequenz: Routing, Guardrails, Versuche, MCP-Tool-Aufrufe und proxied Routen",
-    "noPermission": "Sie haben keine Berechtigung, die Zeitleiste zu sehen.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Alle Router",
-      "token": "Token",
-      "allTokens": "Alle Token",
-      "sessionId": "Sitzungs-ID",
-      "sessionIdPlaceholder": "Exakte Sitzungs-ID",
-      "endUser": "Endbenutzer",
-      "endUserPlaceholder": "Exakte Endbenutzer-ID",
-      "kind": "Ereignisart",
-      "allKinds": "Alle Arten",
-      "outcome": "Outcome",
-      "allOutcomes": "Alle Ergebnisse",
-      "reset": "Filter zurücksetzen"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Kompaktion",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Budget überschritten"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Keine Anforderungen entsprechen diesen Filtern.",
-      "loadFailedPrefix": "Fehler beim Laden der Zeitleiste:",
-      "retry": "Retry",
-      "expand": "Ereignisse anzeigen",
-      "collapse": "Ereignisse verbergen",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Nicht korreliert",
-      "uncorrelatedHint": "Dieses Ereignis hat keine Trace-ID, daher wird es einzeln angezeigt und nie mit einer anderen Anfrage zusammengeführt.",
-      "unknownCost": "Kosten unbekannt",
-      "noRouter": "Kein Router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} eingehend / {{out}} ausgehend",
-      "blockedBy": "Blockiert durch {{rule}}",
-      "openRecord": "Nutzungsprotokoll öffnen"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Seite {{page}} von {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

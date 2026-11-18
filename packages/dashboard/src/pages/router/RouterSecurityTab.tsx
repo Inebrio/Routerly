@@ -4,12 +4,14 @@ import { Check } from 'lucide-react';
 import {
   getProfiles,
   assignRouterProfiles,
+  previewSecurity,
   updateRouter,
   type GuardrailConfig,
   type GuardrailRule,
   type PiiConfig,
   type PiiPolicy,
   type SecurityProfile,
+  type SecurityPreviewResult,
 } from '../../api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
@@ -51,6 +53,23 @@ export function RouterSecurityTab() {
       .then(list => setProfiles(list.filter((p): p is SecurityProfile => p.kind === 'security')))
       .catch(() => setProfiles([]));
   }, []);
+
+  // What runs in profile mode, resolved by the service for the choice on screen
+  // (saved or not): the same resolution a real request goes through.
+  const [effective, setEffective] = useState<SecurityPreviewResult | null>(null);
+  const [effectiveErr, setEffectiveErr] = useState('');
+  const routerId = router?.id;
+  const selection = draft.selected;
+  useEffect(() => {
+    setEffective(null);
+    setEffectiveErr('');
+    if (!routerId || selection === undefined) return;
+    let current = true;
+    previewSecurity({ routerId, security: selection })
+      .then(r => { if (current) setEffective(r); })
+      .catch((e: unknown) => { if (current) setEffectiveErr(e instanceof Error ? e.message : t('routers.security.effective.failed')); });
+    return () => { current = false; };
+  }, [routerId, selection, t]);
 
   useEffect(() => {
     if (!router) return;
@@ -112,7 +131,7 @@ export function RouterSecurityTab() {
   const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
-  const defaultProfileId = profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
+  const defaultProfileId = profiles.find(p => p.builtin)?.id ?? '';
   const profileOptions = [
     ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.security.profileSelect.builtinLabel', { label: p.label }) })),
     ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
@@ -182,15 +201,23 @@ export function RouterSecurityTab() {
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
               {draft.isNone ? t('routers.security.profileSelect.noneHint') : t('routers.security.profileSelect.hint')}
             </p>
-            {assignedProfile && (
-              <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {(assignedProfile.guardrails.rules ?? []).map((r, i) => (
+            <div className="form-label" style={{ marginTop: 16 }}>{t('routers.security.effective.title')}</div>
+            {effectiveErr ? (
+              <div className="form-error">{effectiveErr}</div>
+            ) : !effective ? (
+              <span className="spinner" aria-label={t('routers.security.effective.loading')} />
+            ) : effective.guardrails.rules.length === 0 && effective.pii.policies.length === 0 ? (
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>{t('routers.security.effective.empty')}</p>
+            ) : (
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                {effective.guardrails.rules.map((r, i) => (
                   <li key={`rule-${i}`}>
                     {RULE_TYPE_LABELS[r.type] ?? r.type} ({r.target})
                     {r.block === true ? t('routers.security.profileSelect.blockingSuffix') : ''}
+                    {r.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}
                   </li>
                 ))}
-                {(assignedProfile.pii.policies ?? []).map((p, i) => (
+                {effective.pii.policies.map((p, i) => (
                   <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: p.target })}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
                 ))}
               </ul>

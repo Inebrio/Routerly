@@ -29,8 +29,7 @@
       "settings": "设置",
       "connectApp": "连接应用",
       "help": "帮助",
-      "signOut": "登出",
-      "timeline": "Timeline"
+      "signOut": "登出"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -154,6 +153,9 @@
       "routed": "路由: {{value}}",
       "saved": "节省: {{value}}",
       "usdThisPeriod": "美元本期",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
       "in": "进: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "已下载",
       "thisStepRunsOn": "此步骤运行于",
-      "defaultCheckpoint": "默认检查点"
+      "defaultCheckpoint": "默认检查点",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -228,6 +234,10 @@
         "compactScore": "压缩得分",
         "ratioInvalid": "可行性比率必须大于1。",
         "scoreInvalid": "压缩得分必须介于0和1之间。"
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -387,6 +397,7 @@
       "technicalDetails": "技术详情",
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
+      "capturedText": "捕获的文本",
       "responseJson": "响应JSON",
       "cacheEmbeddingCall": "缓存嵌入调用",
       "fallbackAttempt": "备用#{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "策略失败，未计入排名",
       "rankingAlgorithm": "排名算法",
       "orchestratorRecap": "ORCHESTRATOR 排名",
-      "capturedText": "捕获的文本",
       "compactor": {
         "check": "压缩器检查",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "未能加载设置",
         "loadFailedPeriod": "未能加载设置。",
         "saveFailed": "未能保存",
-        "saveSettingsFailed": "未能保存设置"
+        "saveSettingsFailed": "未能保存设置",
+        "checkFields": "未保存：请检查标为红色的字段。"
       },
       "savedSuccess": "设置已成功保存。",
       "saving": "保存中...",
@@ -812,9 +823,9 @@
         "noLimit": "无限制",
         "maxAgeDays": "最大年龄(天)",
         "maxSizeMb": "最大大小(MB)",
-        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
         "traceContentRetention": "捕获文本保留时间（小时）",
-        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。"
+        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。",
+        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。"
       },
       "internationalization": {
         "heading": "国际化",
@@ -902,7 +913,10 @@
         "systemStartup": "系统 - 启动",
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
-        "systemPermissionsUnsafe": "系统 – 不安全的文件权限"
+        "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -1225,6 +1239,8 @@
       "noPermission": "您无权查看集成。"
     },
     "catalog": {
+      "moveUp": "上移",
+      "moveDown": "下移",
       "errors": {
         "loadFailed": "未能加载设置",
         "duplicateUrl": "此URL已在列表中。",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "已更新",
         "lastCheck": "最后检查",
-        "status": "状态"
+        "status": "状态",
+        "channel": "渠道"
       },
       "empty": "未配置任何存储库。将使用默认Routerly公共目录。",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "添加存储库",
       "checking": "检查中...",
       "add": "添加",
-      "removeConfirm": "删除存储库\"{{url}}\"？"
+      "removeConfirm": "删除存储库\"{{url}}\"？",
+      "channelDefault": "仓库默认"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用",
+        "usage": "使用",
         "test": "测试",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
-        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutLocalWarning": "本地模型（Ollama、custom）：冷启动可能超过较短的超时时间，并以 \"Upstream provider error\" 失败。建议：{{recommended}} 毫秒或更高。",
         "traceContent": "跟踪内容",
         "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，仅对拥有 trace:read 权限的用户可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
+        "moderationFallback": "审核拒绝时的回退",
+        "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
+        "moderationFallbackToggle": "审核拒绝时切换模型",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
         "createRouter": "创建路由器",
         "createOrchestrator": "创建编排器",
-        "createPassthrough": "创建直通",
-        "moderationFallback": "审核拒绝时的回退",
-        "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
-        "moderationFallbackToggle": "审核拒绝时切换模型"
+        "createPassthrough": "创建直通"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "优化器配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "步骤来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
-        "disabledSuffix": "(已禁用)",
-        "thresholdSuffix": ", 阈值 {{threshold}}",
         "none": "无配置文件",
-        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
+        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。",
+        "disabledSuffix": "(已禁用)",
+        "thresholdSuffix": ", 阈值 {{threshold}}"
       },
       "customHint": "拖动以重新排序，切换以启用。某些优化器使用阈值来控制它们修剪的激进程度。",
       "saveButton": "保存优化器",
@@ -1790,62 +1809,6 @@
         "removeFailed": "删除成员出错"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "关闭"
-      },
-      "autoRefreshOff": "自动刷新已禁用",
-      "autoRefreshEvery": "自动刷新每 {{interval}}",
-      "lastUpdated": "最后更新: {{time}}",
-      "refresh": "刷新",
-      "refreshNowTitle": "立即刷新",
-      "refreshNowButton": "↻ 现在",
-      "filters": {
-        "period": "周期",
-        "model": "模型",
-        "allModels": "所有模型",
-        "type": "类型",
-        "all": "全部",
-        "completion": "完成",
-        "router": "路由器",
-        "status": "状态",
-        "success": "成功",
-        "blocked": "已阻止",
-        "error": "错误",
-        "resetButton": "重置过滤器",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "总成本",
-        "totalCalls": "总调用",
-        "completionCalls": "完成调用",
-        "routerCalls": "路由器调用",
-        "errors": "错误"
-      },
-      "requestLogs": "请求日志",
-      "emptyNoRequests": "所选周期内此路由器无请求。",
-      "emptyNoMatches": "没有记录与活跃过滤器匹配。",
-      "columns": {
-        "time": "时间",
-        "model": "模型",
-        "type": "类型",
-        "in": "进",
-        "out": "出",
-        "cost": "成本",
-        "latency": "延迟",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "状态"
-      },
-      "typeRouter": "路由器",
-      "typeCompletion": "完成",
-      "pagination": {
-        "previous": "← 前一个",
-        "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
-        "totalRecords": "({{count}} 总记录)"
-      }
-    },
     "security": {
       "title": "安全",
       "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "安全配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "防护栏和个人身份信息策略来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
+        "none": "无配置文件",
+        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。",
         "blockingSuffix": ", 阻止",
         "disabledSuffix": ", 已禁用",
-        "piiRedaction": "个人身份信息编辑({{target}})",
-        "none": "无配置文件",
-        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
+        "piiRedaction": "个人身份信息编辑({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "保存安全设置",
       "saved": "已保存!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "未保存更改：此路由器将使用其自定义设置。保存前无效。",
+      "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。",
       "pendingProfile": "未保存更改：此路由器将使用配置文件“{{label}}”。保存前无效。",
       "discard": "放弃更改",
       "startFromAria": "从配置文件开始自定义设置",
       "startFromPlaceholder": "从配置文件开始…",
       "startFromButton": "复制到自定义",
       "replaceConfirm": "这将用配置文件的副本替换编辑器中当前的自定义设置。仅在保存时更改存储的设置。",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。"
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "保留最后一个",
         "keepAuto": "auto",
-        "moveUp": "上移",
-        "moveDown": "下移",
         "remove": "Remove {{label}}",
         "add": "+ 添加策略"
       },
@@ -2058,6 +2025,16 @@
         "label": "从目录加载模型",
         "hint": "将提供者目录模型添加到此连接，默认禁用。启用所需路由的模型。"
       }
+    },
+    "tree": {
+      "toggle": "显示或隐藏 {{label}} 的模型",
+      "modelCount": "{{count}} 个模型",
+      "modelCount_other": "{{count}} 个模型",
+      "noModels": "此连接上暂无模型。",
+      "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
+      "addModel": "添加模型",
+      "discover": "发现模型",
+      "orphans": "无连接的模型（{{count}}）"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "此模型的使用限制。多个规则可以合并。",
         "metric": "指标",
         "type": "类型",
-        "addLimit": "添加限制"
+        "addLimit": "添加限制",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "总调用",
         "completionCalls": "完成调用",
         "routerCalls": "路由器调用",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
         "errors": "错误"
@@ -2743,6 +2741,10 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "摘要成本",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "事件类型",
+      "allKinds": "所有类型"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "压缩",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "预算超支"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "没有请求符合这些筛选条件。",
+      "loadFailedPrefix": "加载时间线失败：",
+      "retry": "Retry",
+      "expand": "显示事件",
+      "collapse": "隐藏事件",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "未关联",
+      "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
+      "unknownCost": "成本未知",
+      "noRouter": "无路由器",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} 输入 / {{out}} 输出",
+      "blockedBy": "被 {{rule}} 阻止",
+      "openRecord": "打开使用记录"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "排除",
       "none": "无",
       "call": "调用"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "每个客户端请求作为一个序列：路由、守护规则、尝试、MCP 工具调用和代理路由",
-    "noPermission": "您无权查看时间线。",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "所有路由器",
-      "token": "Token",
-      "allTokens": "所有令牌",
-      "sessionId": "会话ID",
-      "sessionIdPlaceholder": "精确会话ID",
-      "endUser": "最终用户",
-      "endUserPlaceholder": "精确最终用户ID",
-      "kind": "事件类型",
-      "allKinds": "所有类型",
-      "outcome": "Outcome",
-      "allOutcomes": "所有结果",
-      "reset": "重置筛选器"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "压缩",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "预算超支"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "没有请求符合这些筛选条件。",
-      "loadFailedPrefix": "加载时间线失败：",
-      "retry": "Retry",
-      "expand": "显示事件",
-      "collapse": "隐藏事件",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "未关联",
-      "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
-      "unknownCost": "成本未知",
-      "noRouter": "无路由器",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} 输入 / {{out}} 输出",
-      "blockedBy": "被 {{rule}} 阻止",
-      "openRecord": "打开使用记录"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

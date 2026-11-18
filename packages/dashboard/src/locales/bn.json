@@ -29,8 +29,7 @@
       "settings": "সেটিংস",
       "connectApp": "অ্যাপ সংযোগ করুন",
       "help": "সহায়তা",
-      "signOut": "সাইন আউট",
-      "timeline": "Timeline"
+      "signOut": "সাইন আউট"
     },
     "banner": {
       "permissionWarning": "কিছু কনফিগারেশন ফাইলের অনুমতিসুলভ অ্যাক্সেস রয়েছে ({{files}})। স্টার্টআপ এবং অনুরোধগুলি এখনও কাজ করে। এটি সেটিংস → নিরাপত্তা থেকে ঠিক করুন, বা সুবিধাজনক সময়ে হোস্ট ফাইলসিস্টেম থেকে ঠিক করুন।",
@@ -154,6 +153,9 @@
       "routed": "রাউট করা: {{value}}",
       "saved": "সংরক্ষিত: {{value}}",
       "usdThisPeriod": "এই সময়কালে USD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} সংরক্ষিত ({{percent}}%) বনাম সর্বদা {{model}}",
       "tokens": "টোকেন",
       "in": "ইনপুট: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
       "thisStepRunsOn": "এই ধাপ চলে",
-      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট"
+      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "রাউটিং নীতি",
@@ -228,6 +234,10 @@
         "compactScore": "সংকুচনের স্কোর",
         "ratioInvalid": "কার্যকারিতার অনুপাত অবশ্যই 1 এর বেশি হতে হবে।",
         "scoreInvalid": "সংকুচনের স্কোর 0 এবং 1 এর মধ্যে হতে হবে।"
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "ফলব্যাক মডেল",
@@ -387,6 +397,7 @@
       "technicalDetails": "প্রযুক্তিগত বিবরণ",
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
+      "capturedText": "গ্রহন করা পাঠ্য",
       "responseJson": "প্রতিক্রিয়া JSON",
       "cacheEmbeddingCall": "ক্যাশ এম্বেডিং কল",
       "fallbackAttempt": "ফলব্যাক #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "নীতিগুলির ব্যর্থতা এবং তারা র্যাঙ্কিং থেকে বাদ পড়েছে",
       "rankingAlgorithm": "র্যাঙ্কিং অ্যালগরিদম",
       "orchestratorRecap": "ORCHESTRATOR র্যাঙ্কিং",
-      "capturedText": "গ্রহন করা পাঠ্য",
       "compactor": {
         "check": "কম্প্যাক্টর পরীক্ষা",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "loadFailedPeriod": "সেটিংস লোড করতে ব্যর্থ।",
         "saveFailed": "সংরক্ষণ করতে ব্যর্থ",
-        "saveSettingsFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ"
+        "saveSettingsFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ",
+        "checkFields": "সংরক্ষিত হয়নি: লাল চিহ্নিত ঘরগুলি দেখুন।"
       },
       "savedSuccess": "সেটিংস সফলভাবে সংরক্ষিত।",
       "saving": "সংরক্ষণ করা হচ্ছে...",
@@ -812,9 +823,9 @@
         "noLimit": "কোন সীমা নেই",
         "maxAgeDays": "সর্বাধিক বয়স (দিন)",
         "maxSizeMb": "সর্বাধিক আকার (MB)",
-        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।",
         "traceContentRetention": "ধরা পড়া টেক্সট সংরক্ষণ (ঘন্টা)",
-        "traceContentRetentionHint": "কতক্ষণ ধরে ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট ট্রেসে রাখা হয় তারপরে স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়। ডিফল্ট ২৪। ০ = কখনো সংরক্ষণ করা হয় না। যখন আপনি এটি কমাবেন, পুরাতন টেক্সট এক মিনিটের মধ্যে মুছে ফেলা হবে।"
+        "traceContentRetentionHint": "কতক্ষণ ধরে ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট ট্রেসে রাখা হয় তারপরে স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়। ডিফল্ট ২৪। ০ = কখনো সংরক্ষণ করা হয় না। যখন আপনি এটি কমাবেন, পুরাতন টেক্সট এক মিনিটের মধ্যে মুছে ফেলা হবে।",
+        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।"
       },
       "internationalization": {
         "heading": "আন্তর্জাতিকীকরণ",
@@ -902,7 +913,10 @@
         "systemStartup": "সিস্টেম - স্টার্টআপ",
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
-        "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি"
+        "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -1225,6 +1239,8 @@
       "noPermission": "আপনার ইন্টিগ্রেশনগুলি দেখার অনুমতি নেই।"
     },
     "catalog": {
+      "moveUp": "উপরে সরান",
+      "moveDown": "নিচে সরান",
       "errors": {
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "duplicateUrl": "এই URL ইতিমধ্যে তালিকায় আছে।",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "আপডেট করা",
         "lastCheck": "সর্বশেষ চেক",
-        "status": "অবস্থা"
+        "status": "অবস্থা",
+        "channel": "চ্যানেল"
       },
       "empty": "কোন সংগ্রহস্থল কনফিগার করা হয়নি। ডিফল্ট Routerly সর্বজনীন ক্যাটালগ ব্যবহার করা হবে।",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "সংগ্রহস্থল যোগ করুন",
       "checking": "পরীক্ষা করা হচ্ছে...",
       "add": "যোগ করুন",
-      "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?"
+      "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
+      "channelDefault": "রিপোজিটরির ডিফল্ট"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "logs": "ব্যবহার",
+        "usage": "ব্যবহার",
         "test": "পরীক্ষা",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "ক্লায়েন্টরা যে URL কল করে তার অংশ হয়ে ওঠে: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "উন্নত সেটিংস",
         "ttftTimeout": "TTFT টাইম আউট (ms)",
-        "ttftTimeoutHint": "যদি একটি মডেল এই সময়ে প্রথম প্রতিক্রিয়া বাইট পাঠায় না, Routerly এটি বাদ দেয় এবং পরবর্তী প্রার্থী চেষ্টা করে। মোট প্রতিক্রিয়া সময় সীমিত করে না। 0 এ সেট করুন প্রদানকারী নেয় পর্যন্ত অপেক্ষা করতে।",
+        "ttftTimeoutHint": "যদি একটি মডেল এই সময়ে প্রথম প্রতিক্রিয়া বাইট পাঠায় না, Routerly এটি বাদ দেয় এবং পরবর্তী প্রার্থী চেষ্টা করে। স্ট্রিমিং-এ এটি প্রথম অংশের অপেক্ষা সীমিত করে; স্ট্রিমিং ছাড়া পুরো প্রতিক্রিয়ার অপেক্ষা সীমিত করে। 0 এ সেট করুন প্রদানকারী নেয় পর্যন্ত অপেক্ষা করতে।",
+        "ttftTimeoutLocalWarning": "লোকাল মডেল (Ollama, custom): কোল্ড স্টার্ট ছোট টাইমআউট ছাড়িয়ে যেতে পারে এবং \"Upstream provider error\" ত্রুটিতে ব্যর্থ হতে পারে। প্রস্তাবিত: {{recommended}} ms বা তার বেশি।",
         "traceContent": "ট্রেস সামগ্রী",
         "traceContentHint": "ট্রেসগুলি সর্বদা মেটাডেটা রেকর্ড করে (মডেল, স্কোর, টোকেন, খরচ, বিলম্ব)। ব্যবহার লগ করা প্রম্পট এবং উত্তর রেকর্ড করতেও এটি চালু করুন। এগুলো ব্যবহার রেকর্ডের সাথে সংরক্ষিত হয় এবং শুধুমাত্র trace:read অনুমতিপ্রাপ্ত ব্যবহারকারীরা দেখতে পারেন।",
         "capturePromptsAndAnswers": "প্রম্পট এবং উত্তর ক্যাপচার করুন",
+        "moderationFallback": "মডারেশনে বিকল্প মডেল",
+        "moderationFallbackHint": "যখন কোনো প্রদানকারী কনটেন্ট নীতির কারণে একটি অনুরোধ প্রত্যাখ্যান করে (একটি ত্রুটি বা উত্তরে প্রত্যাখ্যান চিহ্ন দিয়ে), তখন এই রাউটারের অন্য একটি মডেল ভিন্ন প্রদানকারীতে চেষ্টা করা হয় (সর্বোচ্চ দুটি)। বন্ধ: ক্লায়েন্ট মূল প্রত্যাখ্যানটি পায়। প্রত্যাখ্যাত প্রম্পট বিকল্প মডেলে পাঠানো হয়।",
+        "moderationFallbackToggle": "মডারেশন প্রত্যাখ্যানে মডেল বদলান",
         "notificationChannels": "বিজ্ঞপ্তি চ্যানেলসমূহ",
         "notificationChannelsHint": "গ্লোবালি মেলানো চ্যানেল ছাড়াও এই রাউটারের ইভেন্টগুলো এই চ্যানেলগুলিতেও পাঠান।",
         "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
         "createRouter": "রাউটার তৈরি করুন",
         "createOrchestrator": "অর্কেস্ট্রেটর তৈরি করুন",
-        "createPassthrough": "পাস-থ্রু তৈরি করুন",
-        "moderationFallback": "মডারেশনে বিকল্প মডেল",
-        "moderationFallbackHint": "যখন কোনো প্রদানকারী কনটেন্ট নীতির কারণে একটি অনুরোধ প্রত্যাখ্যান করে (একটি ত্রুটি বা উত্তরে প্রত্যাখ্যান চিহ্ন দিয়ে), তখন এই রাউটারের অন্য একটি মডেল ভিন্ন প্রদানকারীতে চেষ্টা করা হয় (সর্বোচ্চ দুটি)। বন্ধ: ক্লায়েন্ট মূল প্রত্যাখ্যানটি পায়। প্রত্যাখ্যাত প্রম্পট বিকল্প মডেলে পাঠানো হয়।",
-        "moderationFallbackToggle": "মডারেশন প্রত্যাখ্যানে মডেল বদলান"
+        "createPassthrough": "পাস-থ্রু তৈরি করুন"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "অপ্টিমাইজার প্রোফাইল",
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "ধাপগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
-        "disabledSuffix": "(অক্ষম)",
-        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}",
         "none": "কোনো প্রোফাইল নেই",
-        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। Custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
+        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। Custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।",
+        "disabledSuffix": "(অক্ষম)",
+        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}"
       },
       "customHint": "পুনরায় অর্ডার করতে টেনে আনুন, সক্ষম করতে টগল করুন। কিছু অপ্টিমাইজার আক্রমণাত্মকভাবে তারা ট্রিম নিয়ন্ত্রণ করার জন্য একটি থ্রেশহোল্ড ব্যবহার করে।",
       "saveButton": "অপ্টিমাইজার সংরক্ষণ করুন",
@@ -1790,62 +1809,6 @@
         "removeFailed": "সদস্য সরাতে ত্রুটি"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "বন্ধ"
-      },
-      "autoRefreshOff": "স্বয়ংক্রিয় রিফ্রেশ অক্ষম",
-      "autoRefreshEvery": "প্রতি {{interval}} স্বয়ংক্রিয় রিফ্রেশ করুন",
-      "lastUpdated": "সর্বশেষ আপডেট: {{time}}",
-      "refresh": "রিফ্রেশ করুন",
-      "refreshNowTitle": "এখনই রিফ্রেশ করুন",
-      "refreshNowButton": "↻ এখনই",
-      "filters": {
-        "period": "সময়কাল",
-        "model": "মডেল",
-        "allModels": "সমস্ত মডেল",
-        "type": "প্রকার",
-        "all": "সব",
-        "completion": "সমাপ্তি",
-        "router": "রাউটার",
-        "status": "অবস্থা",
-        "success": "সাফল্য",
-        "blocked": "ব্লক করা",
-        "error": "ত্রুটি",
-        "resetButton": "ফিল্টার রিসেট করুন",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "মোট খরচ",
-        "totalCalls": "মোট কল",
-        "completionCalls": "সমাপ্তি কল",
-        "routerCalls": "রাউটার কল",
-        "errors": "ত্রুটি"
-      },
-      "requestLogs": "অনুরোধ লগ",
-      "emptyNoRequests": "নির্বাচিত সময়কালে এই রাউটারের জন্য কোন অনুরোধ নেই।",
-      "emptyNoMatches": "কোন রেকর্ড সক্রিয় ফিল্টারগুলি ম্যাচ করে না।",
-      "columns": {
-        "time": "সময়",
-        "model": "মডেল",
-        "type": "প্রকার",
-        "in": "ইনপুট",
-        "out": "আউটপুট",
-        "cost": "খরচ",
-        "latency": "বিলম্ব",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "অবস্থা"
-      },
-      "typeRouter": "রাউটার",
-      "typeCompletion": "সমাপ্তি",
-      "pagination": {
-        "previous": "← আগেরটি",
-        "next": "পরবর্তী →",
-        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-        "totalRecords": "({{count}} মোট রেকর্ড)"
-      }
-    },
     "security": {
       "title": "নিরাপত্তা",
       "description": "একটি শেয়ার করা নিরাপত্তা প্রোফাইল ব্যবহার করুন, বা এই রাউটারের নিজস্ব গার্ডরেইল এবং PII নীতি সংজ্ঞায়িত করুন।",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "নিরাপত্তা প্রোফাইল",
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "গার্ডরেইল এবং PII নীতিগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
+        "none": "কোনো প্রোফাইল নেই",
+        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। Custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।",
         "blockingSuffix": ", ব্লকিং",
         "disabledSuffix": ", অক্ষম",
-        "piiRedaction": "PII সম্পাদনা ({{target}})",
-        "none": "কোনো প্রোফাইল নেই",
-        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। Custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
+        "piiRedaction": "PII সম্পাদনা ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "নিরাপত্তা সেটিংস সংরক্ষণ করুন",
       "saved": "সংরক্ষিত!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "নতুন পরিবর্তন সংরক্ষিত হয়নি: এই রাউটার তার নিজস্ব কাস্টম সেটিংস ব্যবহার করবে। সংরক্ষণ না করা পর্যন্ত কিছু প্রয়োগ করা হয়নি।",
+      "pendingNone": "সংরক্ষিত নয় এমন পরিবর্তন: এই Routerly কোনো প্রোফাইল ব্যবহার করবে না। আপনি সংরক্ষণ না করা পর্যন্ত কিছুই প্রয়োগ হয় না।",
       "pendingProfile": "নতুন পরিবর্তন সংরক্ষিত হয়নি: এই রাউটার প্রোফাইল “{{label}}” ব্যবহার করবে। সংরক্ষণ না করা পর্যন্ত কিছু প্রয়োগ করা হয়নি।",
       "discard": "পরিবর্তন বাতিল করুন",
       "startFromAria": "একটি প্রোফাইল থেকে কাস্টম সেটিংস শুরু করুন",
       "startFromPlaceholder": "একটি প্রোফাইল থেকে শুরু করুন…",
       "startFromButton": "কাস্টমে কপি করুন",
       "replaceConfirm": "এটি বর্তমানে সম্পাদক মধ্যে থাকা কাস্টম সেটিংস প্রতিস্থাপন করবে একটি প্রোফাইল কপি দিয়ে। সংরক্ষণের সময় হিস্টোরিক সেটিংস পরিবর্তিত হবে।",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "সংরক্ষিত নয় এমন পরিবর্তন: এই Routerly কোনো প্রোফাইল ব্যবহার করবে না। আপনি সংরক্ষণ না করা পর্যন্ত কিছুই প্রয়োগ হয় না।"
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "শেষটি রাখুন",
         "keepAuto": "auto",
-        "moveUp": "উপর উঠান",
-        "moveDown": "নিচে নামান",
         "remove": "Remove {{label}}",
         "add": "+ নীতি যোগ করুন"
       },
@@ -2058,6 +2025,16 @@
         "label": "ক্যাটালগ থেকে মডেল লোড করুন",
         "hint": "প্রদানকারীর ক্যাটালগ মডেলগুলো এই সংযোগে যোগ করে, নিষ্ক্রিয়। যেগুলো আপনি রাউট করতে চান সেগুলো চালু করুন।"
       }
+    },
+    "tree": {
+      "toggle": "{{label}}-এর মডেলগুলো দেখান বা লুকান",
+      "modelCount": "{{count}}টি মডেল",
+      "modelCount_other": "{{count}}টি মডেল",
+      "noModels": "এই সংযোগে এখনো কোনো মডেল নেই।",
+      "price": "প্রতি 1M-এ ${{input}} ইন / ${{output}} আউট",
+      "addModel": "মডেল যোগ করুন",
+      "discover": "মডেল খুঁজুন",
+      "orphans": "সংযোগহীন মডেল ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "এই মডেলের জন্য ব্যবহার সীমা। একাধিক নিয়ম একত্রিত করা যায়।",
         "metric": "মেট্রিক",
         "type": "প্রকার",
-        "addLimit": "সীমা যোগ করুন"
+        "addLimit": "সীমা যোগ করুন",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"
@@ -2743,6 +2741,10 @@
         "next": "পরবর্তী",
         "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
         "totalRecords": "({{count}} মোট রেকর্ড)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "সারাংশ খরচ",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "ইভেন্টের ধরন",
+      "allKinds": "সব ধরনের"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "সংকোচন",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "বাজেট অতিক্রম করেছে"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
+      "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
+      "retry": "Retry",
+      "expand": "ইভেন্ট দেখাও",
+      "collapse": "ইভেন্ট লুকাও",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "সম্পর্কহীন",
+      "uncorrelatedHint": "এই ইভেন্টে কোনো ট্রেইস আইডি নেই, তাই এটি একলা দেখানো হয় এবং অন্য কোনো অনুরোধের সাথে একত্রিত হয় না।",
+      "unknownCost": "ব্যয় অজানা",
+      "noRouter": "রাউটার নেই",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} ইন / {{out}} আউট",
+      "blockedBy": "বাঁধা দিয়েছে {{rule}}",
+      "openRecord": "ব্যবহারের রেকর্ড খুলুন"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "বর্জিত",
       "none": "কিছু নেই",
       "call": "কল"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "প্রতি ক্লায়েন্ট অনুরোধ একটি ধারাবাহিক: রাউটিং, গার্ডরেইলস, চেষ্টা, MCP টুল কল এবং প্রক্সি রুট",
-    "noPermission": "আপনার টাইমলাইনের অভিগম্যতা নেই।",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "সব রাউটার",
-      "token": "Token",
-      "allTokens": "সব টোকেন",
-      "sessionId": "সেশন আইডি",
-      "sessionIdPlaceholder": "সঠিক সেশন আইডি",
-      "endUser": "শেষ ব্যবহারকারী",
-      "endUserPlaceholder": "সঠিক শেষ ব্যবহারকারী আইডি",
-      "kind": "ইভেন্টের ধরন",
-      "allKinds": "সব ধরনের",
-      "outcome": "Outcome",
-      "allOutcomes": "সব ফলাফল",
-      "reset": "ফিল্টার রিসেট করুন"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "সংকোচন",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "বাজেট অতিক্রম করেছে"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
-      "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
-      "retry": "Retry",
-      "expand": "ইভেন্ট দেখাও",
-      "collapse": "ইভেন্ট লুকাও",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "সম্পর্কহীন",
-      "uncorrelatedHint": "এই ইভেন্টে কোনো ট্রেইস আইডি নেই, তাই এটি একলা দেখানো হয় এবং অন্য কোনো অনুরোধের সাথে একত্রিত হয় না।",
-      "unknownCost": "ব্যয় অজানা",
-      "noRouter": "রাউটার নেই",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} ইন / {{out}} আউট",
-      "blockedBy": "বাঁধা দিয়েছে {{rule}}",
-      "openRecord": "ব্যবহারের রেকর্ড খুলুন"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

@@ -13,6 +13,17 @@ describe('buildRecap', () => {
     expect(recap.details).toMatchObject({ outcome: 'incomplete', durationMs: 5, attempts: 0 })
   })
 
+  it('takes the outcome of the raw passthrough lane from passthrough:outcome (ROUT-667)', () => {
+    const recap = (outcome: string) => buildRecap([
+      e('passthrough', 'passthrough:request', { method: 'POST' }),
+      e('passthrough', 'passthrough:upstream', { status: 401, modelId: 'gpt-4.1-nano' }),
+      e('passthrough', 'passthrough:outcome', { outcome, modelId: 'gpt-4.1-nano' }),
+    ], 3).details
+    expect(recap('error')).toMatchObject({ outcome: 'error', model: 'gpt-4.1-nano' })
+    expect(recap('success')).toMatchObject({ outcome: 'ok', model: 'gpt-4.1-nano' })
+    expect(recap('blocked')).toMatchObject({ outcome: 'blocked' })
+  })
+
   it('sums the completion calls and keeps the router overhead apart', () => {
     const recap = buildRecap(
       [

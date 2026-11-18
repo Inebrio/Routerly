@@ -29,8 +29,7 @@
       "settings": "הגדרות",
       "connectApp": "חבר אפליקציה",
       "help": "עזרה",
-      "signOut": "התנתקות",
-      "timeline": "Timeline"
+      "signOut": "התנתקות"
     },
     "banner": {
       "permissionWarning": "לכמה קובצי הגדרות יש גישה מתירנית ({{files}}). ההפעלה והבקשות עדיין פועלות. תקן זאת מ-הגדרות → אבטחה, או מה-filesystem של המארח כשזה נוח.",
@@ -154,6 +153,9 @@
       "routed": "נותב: {{value}}",
       "saved": "נחסך: {{value}}",
       "usdThisPeriod": "דולר בתקופה זו",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "נחסכו {{value}} ({{percent}}%) בהשוואה לשליחה תמידית ל{{model}}",
       "tokens": "טוקנים",
       "in": "קלט: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "הורד",
       "thisStepRunsOn": "שלב זה רץ על",
-      "defaultCheckpoint": "נקודת בדיקה מוגדרת כברירת מחדל"
+      "defaultCheckpoint": "נקודת בדיקה מוגדרת כברירת מחדל",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "מדיניות ניתוב",
@@ -228,6 +234,10 @@
         "compactScore": "ציון דחיסה",
         "ratioInvalid": "יחס הישימות חייב להיות גדול מ-1.",
         "scoreInvalid": "ציון הדחיסה חייב להיות בין 0 ל-1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "מודלי גיבוי",
@@ -387,6 +397,7 @@
       "technicalDetails": "פרטים טכניים",
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
+      "capturedText": "טקסט שנתפס",
       "responseJson": "JSON של התגובה",
       "cacheEmbeddingCall": "קריאת הטמעה מהמטמון",
       "fallbackAttempt": "ניסיון גיבוי #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "מדיניות נכשלה ונשמטה מדירוג",
       "rankingAlgorithm": "אלגוריתם דירוג",
       "orchestratorRecap": "דירוג ORCHESTRATOR",
-      "capturedText": "טקסט שנתפס",
       "compactor": {
         "check": "בדיקת מכווץ",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "טעינת ההגדרות נכשלה",
         "loadFailedPeriod": "טעינת ההגדרות נכשלה.",
         "saveFailed": "השמירה נכשלה",
-        "saveSettingsFailed": "שמירת ההגדרות נכשלה"
+        "saveSettingsFailed": "שמירת ההגדרות נכשלה",
+        "checkFields": "לא נשמר: בדקו את השדות המסומנים באדום."
       },
       "savedSuccess": "ההגדרות נשמרו בהצלחה.",
       "saving": "שומר…",
@@ -812,9 +823,9 @@
         "noLimit": "אין מגבלה",
         "maxAgeDays": "גיל מקסימלי (ימים)",
         "maxSizeMb": "גודל מקסימלי (MB)",
-        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה.",
         "traceContentRetention": "שמירת טקסט מהודגם (בשעות)",
-        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה."
+        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה.",
+        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה."
       },
       "internationalization": {
         "heading": "בינלאומיות",
@@ -902,7 +913,10 @@
         "systemStartup": "מערכת – הפעלה",
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
-        "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות"
+        "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -1225,6 +1239,8 @@
       "noPermission": "אין לך הרשאה לצפות בשילובים."
     },
     "catalog": {
+      "moveUp": "הזז למעלה",
+      "moveDown": "הזז למטה",
       "errors": {
         "loadFailed": "טעינת ההגדרות נכשלה",
         "duplicateUrl": "כתובת URL זו כבר נמצאת ברשימה.",
@@ -1242,7 +1258,8 @@
         "url": "כתובת URL",
         "updated": "עודכן",
         "lastCheck": "בדיקה אחרונה",
-        "status": "סטטוס"
+        "status": "סטטוס",
+        "channel": "ערוץ"
       },
       "empty": "לא הוגדרו מאגרים. ישמש קטלוג Routerly הציבורי כברירת מחדל.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "הוסף מאגר",
       "checking": "בודק…",
       "add": "הוסף",
-      "removeConfirm": "להסיר את המאגר \"{{url}}\"?"
+      "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
+      "channelDefault": "ברירת המחדל של המאגר"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "שימוש",
+        "usage": "שימוש",
         "test": "בדיקה",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "הופך לחלק מ-URL שלקוחות קוראים אליו: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "הגדרות מתקדמות",
         "ttftTimeout": "זמן פסק (TTFT) (מ״ש)",
-        "ttftTimeoutHint": "אם מודל לא שולח את בייט התגובה הראשון בפרק זמן זה, Routerly מבטל אותו ומנסה את המועמד הבא. לא מגביל את משך התגובה הכולל. הגדר ל-0 להמתין כל זמן שהספק דורש.",
+        "ttftTimeoutHint": "אם מודל לא שולח את בייט התגובה הראשון בפרק זמן זה, Routerly מבטל אותו ומנסה את המועמד הבא. בסטרימינג הוא מגביל את ההמתנה לחלק הראשון; בלי סטרימינג את ההמתנה לתגובה המלאה. הגדר ל-0 להמתין כל זמן שהספק דורש.",
+        "ttftTimeoutLocalWarning": "מודלים מקומיים (Ollama, custom): הפעלה קרה עלולה לחרוג ממגבלת זמן קצרה ולהיכשל עם \"Upstream provider error\". מומלץ: {{recommended}} מ\"ש ומעלה.",
         "traceContent": "תוכן עקבה",
         "traceContentHint": "עקבות תמיד רושמות מטא-דאטה (מודלים, ניקודים, טוקנים, עלות, זמן תגובה). הפעל זאת כדי לרשום גם את הפרומפטים שנשלחו והתשובות שהתקבלו. הם נשמרים עם רשומת השימוש וגלויים רק למשתמשים עם ההרשאה trace:read.",
         "capturePromptsAndAnswers": "לכוד פרומפטים ותשובות",
+        "moderationFallback": "חלופה בדחיית מודרציה",
+        "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
+        "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
         "createRouter": "צור נתב",
         "createOrchestrator": "צור אורקסטרטור",
-        "createPassthrough": "צור Passthrough",
-        "moderationFallback": "חלופה בדחיית מודרציה",
-        "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
-        "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה"
+        "createPassthrough": "צור Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "פרופיל מאופטם",
         "builtinLabel": "{{label}} (מובנה)",
         "hint": "השלבים מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
-        "disabledSuffix": "(מכובה)",
-        "thresholdSuffix": ", סף {{threshold}}",
         "none": "אין פרופיל",
-        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש."
+        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש.",
+        "disabledSuffix": "(מכובה)",
+        "thresholdSuffix": ", סף {{threshold}}"
       },
       "customHint": "גרור לסידור מחדש, החלף להפעלה. חלק מהמאופטמים משתמשים בסף לשליטה על עוצמת הקיצוץ.",
       "saveButton": "שמור מאופטמים",
@@ -1790,62 +1809,6 @@
         "removeFailed": "שגיאה בהסרת חבר"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "כבוי"
-      },
-      "autoRefreshOff": "רענון אוטומטי מכובה",
-      "autoRefreshEvery": "רענון אוטומטי כל {{interval}}",
-      "lastUpdated": "עדכון אחרון: {{time}}",
-      "refresh": "רענן",
-      "refreshNowTitle": "רענן כעת",
-      "refreshNowButton": "↻ כעת",
-      "filters": {
-        "period": "תקופה",
-        "model": "מודל",
-        "allModels": "כל המודלים",
-        "type": "סוג",
-        "all": "הכל",
-        "completion": "השלמה",
-        "router": "נתב",
-        "status": "סטטוס",
-        "success": "הצלחה",
-        "blocked": "חסום",
-        "error": "שגיאה",
-        "resetButton": "אפס מסננים",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "עלות כוללת",
-        "totalCalls": "סך הקריאות",
-        "completionCalls": "קריאות השלמה",
-        "routerCalls": "קריאות נתב",
-        "errors": "שגיאות"
-      },
-      "requestLogs": "יומני בקשות",
-      "emptyNoRequests": "אין בקשות עבור נתב זה בתקופה הנבחרת.",
-      "emptyNoMatches": "אין רשומות המתאימות למסננים הפעילים.",
-      "columns": {
-        "time": "זמן",
-        "model": "מודל",
-        "type": "סוג",
-        "in": "קלט",
-        "out": "פלט",
-        "cost": "עלות",
-        "latency": "זמן תגובה",
-        "ttft": "TTFT",
-        "tokPerSec": "טוק/ש",
-        "status": "סטטוס"
-      },
-      "typeRouter": "נתב",
-      "typeCompletion": "השלמה",
-      "pagination": {
-        "previous": "← הקודם",
-        "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-        "totalRecords": "(סה״כ {{count}} רשומות)"
-      }
-    },
     "security": {
       "title": "אבטחה",
       "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "פרופיל אבטחה",
         "builtinLabel": "{{label}} (מובנה)",
         "hint": "המעקות ומדיניות המידע המזהה מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
+        "none": "אין פרופיל",
+        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש.",
         "blockingSuffix": ", חוסם",
         "disabledSuffix": ", מכובה",
-        "piiRedaction": "צנזור מידע מזהה ({{target}})",
-        "none": "אין פרופיל",
-        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש."
+        "piiRedaction": "צנזור מידע מזהה ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "שמור הגדרות אבטחה",
       "saved": "נשמר!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "שינוי לא שמור: נתב זה ישתמש בהגדרות מותאמות אישית משלו. לא ייושם דבר עד שתשמור.",
+      "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה.",
       "pendingProfile": "שינוי לא שמור: נתב זה ישתמש בפרופיל \"{{label}}\". לא ייושם דבר עד שתשמור.",
       "discard": "בטל שינוי",
       "startFromAria": "התחל הגדרות מותאמות מפרופיל",
       "startFromPlaceholder": "התחל מפרופיל…",
       "startFromButton": "העתק להתאמה אישית",
       "replaceConfirm": "פעולה זו תח替 את ההגדרות המותאמות הנוכחיות בעורך בהעתק של הפרופיל. ההגדרות המאוחסנות משתנות רק כאשר תשמור.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "השאר אחרון",
         "keepAuto": "auto",
-        "moveUp": "העבר למעלה",
-        "moveDown": "העבר למטה",
         "remove": "Remove {{label}}",
         "add": "+ הוסף מדיניות"
       },
@@ -2058,6 +2025,16 @@
         "label": "טען דגמים מהקטלוג",
         "hint": "מוסיף את דגמי הקטלוג של הספק לחיבור זה, כבוי. הפעל את אלה שברצונך לנתב אליהם."
       }
+    },
+    "tree": {
+      "toggle": "הצג או הסתר מודלים של {{label}}",
+      "modelCount": "מודל {{count}}",
+      "modelCount_other": "{{count}} מודלים",
+      "noModels": "אין עדיין מודלים בחיבור זה.",
+      "price": "${{input}} קלט / ${{output}} פלט לכל 1M",
+      "addModel": "הוסף מודל",
+      "discover": "גלה מודלים",
+      "orphans": "מודלים ללא חיבור ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "מגבלות שימוש עבור מודל זה. ניתן לשלב מספר כללים.",
         "metric": "מדד",
         "type": "סוג",
-        "addLimit": "הוסף מגבלה"
+        "addLimit": "הוסף מגבלה",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "סך הקריאות",
         "completionCalls": "קריאות השלמה",
         "routerCalls": "קריאות נתב",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
         "errors": "שגיאות"
@@ -2743,6 +2741,10 @@
         "next": "הבא",
         "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "totalRecords": "(סה״כ {{count}} רשומות)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "עלות סיכום",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "סוג אירוע",
+      "allKinds": "כל הסוגים"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "כיווץ",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "התקציב חרג"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "אין בקשות שתואמות למסננים האלה.",
+      "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
+      "retry": "Retry",
+      "expand": "הצג אירועים",
+      "collapse": "הסתר אירועים",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "לא מקושר",
+      "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
+      "unknownCost": "עלות לא ידועה",
+      "noRouter": "אין Router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} פנימה / {{out}} החוצה",
+      "blockedBy": "חסום על ידי {{rule}}",
+      "openRecord": "פתח רשומת שימוש"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "מנותק",
       "none": "אין",
       "call": "שיחה"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "כל בקשת לקוח כרצף אחד: ניתוב, חוטי הגנה, ניסיונות, קריאות כלי MCP וניתובים מועתקים",
-    "noPermission": "אין לך הרשאה לצפות בקו הזמן.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "כל הראוטרים",
-      "token": "Token",
-      "allTokens": "כל הטוקנים",
-      "sessionId": "מזהה סשן",
-      "sessionIdPlaceholder": "מזהה סשן מדויק",
-      "endUser": "משתמש קצה",
-      "endUserPlaceholder": "מזהה משתמש קצה מדויק",
-      "kind": "סוג אירוע",
-      "allKinds": "כל הסוגים",
-      "outcome": "Outcome",
-      "allOutcomes": "כל התוצאות",
-      "reset": "אפס מסננים"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "כיווץ",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "התקציב חרג"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "אין בקשות שתואמות למסננים האלה.",
-      "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
-      "retry": "Retry",
-      "expand": "הצג אירועים",
-      "collapse": "הסתר אירועים",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "לא מקושר",
-      "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
-      "unknownCost": "עלות לא ידועה",
-      "noRouter": "אין Router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} פנימה / {{out}} החוצה",
-      "blockedBy": "חסום על ידי {{rule}}",
-      "openRecord": "פתח רשומת שימוש"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

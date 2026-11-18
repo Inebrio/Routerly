@@ -36,6 +36,7 @@ const request: Processor<ProxyContext> = {
       if (!(err instanceof BudgetExceededError)) throw err
       // Over-limit guardrail judge call: fail like an over-limit completion (matches routes/*.ts today).
       const message = 'Usage limit exceeded by content-guardrail check.'
+      ctx.blockedBy = 'budget' // recorded by usage.finalize (ROUT-532)
       ctx.result = ctx.protocol === 'anthropic'
         ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message } } }
         : { kind: 'block', status: 429, body: { error: { message, type: 'insufficient_quota' } } }

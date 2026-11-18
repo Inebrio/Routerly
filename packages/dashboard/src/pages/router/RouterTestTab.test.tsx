@@ -642,7 +642,7 @@ describe('RouterTestTab — image attachment', () => {
     Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
     fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 
-    await waitFor(() => document.querySelector('img[alt="Attachment"]'));
+    await waitFor(() => expect(document.querySelector('img[alt="Attachment"]')).not.toBeNull());
 
     await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-mykey');
     await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'describe');
@@ -968,7 +968,7 @@ describe('RouterTestTab — additional branch coverage', () => {
     vi.stubGlobal('FileReader', MockFileReader);
     Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
     fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-    await waitFor(() => document.querySelector('img[alt="Attachment"]'));
+    await waitFor(() => expect(document.querySelector('img[alt="Attachment"]')).not.toBeNull());
 
     await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-mykey');
     await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'describe');

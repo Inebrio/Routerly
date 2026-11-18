@@ -29,8 +29,7 @@
       "settings": "Mga Setting",
       "connectApp": "Ikonekta ang app",
       "help": "Tulong",
-      "signOut": "Mag-sign Out",
-      "timeline": "Timeline"
+      "signOut": "Mag-sign Out"
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
@@ -154,6 +153,9 @@
       "routed": "Nairuta: {{value}}",
       "saved": "Naitipid: {{value}}",
       "usdThisPeriod": "USD sa panahong ito",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} naitipid ({{percent}}%) laban sa palaging {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Na-download",
       "thisStepRunsOn": "Tumatakbo ang hakbang na ito sa",
-      "defaultCheckpoint": "Default na checkpoint"
+      "defaultCheckpoint": "Default na checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Mga Patakaran sa Routing",
@@ -228,6 +234,10 @@
         "compactScore": "Iskor ng pag-compact",
         "ratioInvalid": "Dapat mas malaki sa 1 ang ratio ng pagiging posible.",
         "scoreInvalid": "Dapat nasa pagitan ng 0 at 1 ang iskor ng pag-compact."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Mga fallback model",
@@ -387,6 +397,7 @@
       "technicalDetails": "detalye sa teknolohiya",
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
+      "capturedText": "Na-capture na teksto",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Nabigo ang mga patakaran at hindi isinama sa ranggo",
       "rankingAlgorithm": "Algorithm ng pagraranggo",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
-      "capturedText": "Na-capture na teksto",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Nabigong i-load ang mga setting",
         "loadFailedPeriod": "Nabigong i-load ang mga setting.",
         "saveFailed": "Nabigong i-save",
-        "saveSettingsFailed": "Nabigong i-save ang mga setting"
+        "saveSettingsFailed": "Nabigong i-save ang mga setting",
+        "checkFields": "Hindi na-save: suriin ang mga field na may pulang marka."
       },
       "savedSuccess": "Matagumpay na na-save ang mga setting.",
       "saving": "Sine-save…",
@@ -812,9 +823,9 @@
         "noLimit": "Walang limitasyon",
         "maxAgeDays": "Max na edad (araw)",
         "maxSizeMb": "Max na laki (MB)",
-        "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention.",
         "traceContentRetention": "Pagtagal ng pag-iingat ng nakuha na teksto (oras)",
-        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto."
+        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto.",
+        "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention."
       },
       "internationalization": {
         "heading": "Pandaigdigang Wika",
@@ -902,7 +913,10 @@
         "systemStartup": "Sistema – Pagsisimula",
         "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang Update",
-        "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga Pahintulot ng File"
+        "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga Pahintulot ng File",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon."
     },
     "catalog": {
+      "moveUp": "Ilipat pataas",
+      "moveDown": "Ilipat pababa",
       "errors": {
         "loadFailed": "Nabigong i-load ang mga setting",
         "duplicateUrl": "Ang URL na ito ay nasa listahan na.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Na-update",
         "lastCheck": "Huling Suri",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "Walang nakakonfigureng repository. Gagamitin ang default na pampublikong catalog ng Routerly.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Magdagdag ng Repository",
       "checking": "Sinusuri…",
       "add": "Idagdag",
-      "removeConfirm": "Alisin ang repository \"{{url}}\"?"
+      "removeConfirm": "Alisin ang repository \"{{url}}\"?",
+      "channelDefault": "Default ng repository"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Paggamit",
+        "usage": "Paggamit",
         "test": "Subukan",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Nagiging bahagi ng URL na tinatawag ng mga kliyente: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Mga advanced na setting",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
+        "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Kapag streaming, nililimitahan nito ang paghihintay sa unang bahagi; kapag hindi streaming, ang paghihintay sa buong response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
+        "ttftTimeoutLocalWarning": "Mga lokal na model (Ollama, custom): ang cold start ay maaaring lumampas sa maikling timeout at mabigo sa \"Upstream provider error\". Inirerekomenda: {{recommended}} ms o higit pa.",
         "traceContent": "Nilalaman ng trace",
         "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
+        "moderationFallback": "Fallback sa moderation",
+        "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
+        "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga Pagbabago",
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
-        "createPassthrough": "Lumikha ng Passthrough",
-        "moderationFallback": "Fallback sa moderation",
-        "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
-        "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation"
+        "createPassthrough": "Lumikha ng Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Optimizer Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang mga hakbang ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa Custom upang magsimula mula sa kopya nito.",
-        "disabledSuffix": "(naka-disable)",
-        "thresholdSuffix": ", threshold {{threshold}}",
         "none": "Walang profile",
-        "noneHint": "Walang optimizer na tumatakbo sa router na ito. Ang mga hakbang na nasa ilalim ng Custom ay nananatili pero hindi ginagamit."
+        "noneHint": "Walang optimizer na tumatakbo sa router na ito. Ang mga hakbang na nasa ilalim ng Custom ay nananatili pero hindi ginagamit.",
+        "disabledSuffix": "(naka-disable)",
+        "thresholdSuffix": ", threshold {{threshold}}"
       },
       "customHint": "I-drag upang ayusin ulit, i-toggle upang paganahin. May mga optimizer na gumagamit ng threshold upang kontrolin kung gaano agresibo ang pagbawas.",
       "saveButton": "I-save ang mga Optimizer",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Error sa pag-alis ng miyembro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Naka-disable ang auto-refresh",
-      "autoRefreshEvery": "Auto-refresh kada {{interval}}",
-      "lastUpdated": "huling na-update: {{time}}",
-      "refresh": "I-refresh",
-      "refreshNowTitle": "I-refresh ngayon",
-      "refreshNowButton": "↻ Ngayon",
-      "filters": {
-        "period": "Panahon",
-        "model": "Model",
-        "allModels": "Lahat ng Model",
-        "type": "Uri",
-        "all": "Lahat",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Tagumpay",
-        "blocked": "Nahadlangan",
-        "error": "Error",
-        "resetButton": "I-reset ang mga filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kabuuang Gastos",
-        "totalCalls": "Kabuuang Tawag",
-        "completionCalls": "Mga Completion Call",
-        "routerCalls": "Mga Router Call",
-        "errors": "Mga Error"
-      },
-      "requestLogs": "Mga Log ng Request",
-      "emptyNoRequests": "Walang request para sa router na ito sa napiling panahon.",
-      "emptyNoMatches": "Walang record na tumutugma sa aktibong filter.",
-      "columns": {
-        "time": "Oras",
-        "model": "Model",
-        "type": "Uri",
-        "in": "In",
-        "out": "Out",
-        "cost": "Gastos",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Nauna",
-        "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "totalRecords": "({{count}} kabuuang record)"
-      }
-    },
     "security": {
       "title": "Seguridad",
       "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Security Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang guardrails at PII policies ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa Custom upang magsimula mula sa kopya nito.",
+        "none": "Walang profile",
+        "noneHint": "Walang guardrail at walang patakaran sa PII ang inilalapat sa router na ito. Ang mga panuntunan na naka-save sa ilalim ng Custom ay pinananatili ngunit hindi ginagamit.",
         "blockingSuffix": ", humaharang",
         "disabledSuffix": ", naka-disable",
-        "piiRedaction": "Pagtatanggal ng PII ({{target}})",
-        "none": "Walang profile",
-        "noneHint": "Walang guardrail at walang patakaran sa PII ang inilalapat sa router na ito. Ang mga panuntunan na naka-save sa ilalim ng Custom ay pinananatili ngunit hindi ginagamit."
+        "piiRedaction": "Pagtatanggal ng PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "I-save ang Mga Setting ng Seguridad",
       "saved": "Na-save!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Hindi na-save na pagbabago: gagamit ang router na ito ng sariling custom na mga setting. Walang mailalapat hangga't hindi mo sine-save.",
+      "pendingNone": "Hindi na-save na pagbabago: ang router na ito ay gagamit ng walang profile. Walang inilalapat hanggang sa iyong i-save.",
       "pendingProfile": "Hindi na-save na pagbabago: gagamit ang router na ito ng profile na “{{label}}”. Walang mailalapat hangga't hindi mo sine-save.",
       "discard": "Itapon ang pagbabago",
       "startFromAria": "Simulan ang custom na mga setting mula sa isang profile",
       "startFromPlaceholder": "Magsimula mula sa isang profile…",
       "startFromButton": "Kopyahin sa custom",
       "replaceConfirm": "Papalitan nito ang custom na mga setting na kasalukuyang nasa editor ng isang kopya ng profile. Nagbabago ang naka-store na mga setting lamang kapag nag-save ka.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Hindi na-save na pagbabago: ang router na ito ay gagamit ng walang profile. Walang inilalapat hanggang sa iyong i-save."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Panatilihin ang huli",
         "keepAuto": "auto",
-        "moveUp": "Ilipat pataas",
-        "moveDown": "Ilipat pababa",
         "remove": "Remove {{label}}",
         "add": "+ Magdagdag ng patakaran"
       },
@@ -2058,6 +2025,16 @@
         "label": "I-load ang mga modelo mula sa katalogo",
         "hint": "Idinadagdag ang mga modelo ng katalogo ng provider sa koneksyon na ito, naka-disable. Paganahin ang mga gusto mong i-route."
       }
+    },
+    "tree": {
+      "toggle": "Ipakita o itago ang mga modelo ng {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} (na) modelo",
+      "noModels": "Wala pang mga modelo sa koneksyong ito.",
+      "price": "${{input}} in / ${{output}} out kada 1M",
+      "addModel": "Magdagdag ng modelo",
+      "discover": "Tuklasin ang mga modelo",
+      "orphans": "Mga modelong walang koneksyon ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Mga limitasyon sa paggamit para sa model na ito. Maaaring pagsamahin ang maraming rule.",
         "metric": "Metric",
         "type": "Uri",
-        "addLimit": "Magdagdag ng limitasyon"
+        "addLimit": "Magdagdag ng limitasyon",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Kabuuang Tawag",
         "completionCalls": "Mga Completion Call",
         "routerCalls": "Mga Router Call",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Mga Guardrail Call",
         "blockedCalls": "Mga Nahadlangang Tawag",
         "errors": "Mga Error"
@@ -2743,6 +2741,10 @@
         "next": "Susunod",
         "pageOf": "Pahina {{page}} ng {{totalPages}}",
         "totalRecords": "({{count}} kabuuang record)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Summary cost",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Uri ng event",
+      "allKinds": "Lahat ng uri"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Compaction",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Lumabis ang budget"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Walang kahilingang tumutugma sa mga filter na ito.",
+      "loadFailedPrefix": "Nabigong i-load ang timeline:",
+      "retry": "Retry",
+      "expand": "Ipakita ang mga event",
+      "collapse": "Itago ang mga event",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Hindi magkakaugnay",
+      "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
+      "unknownCost": "Hindi alam ang halaga",
+      "noRouter": "Walang router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} papasok / {{out}} palabas",
+      "blockedBy": "Hinarang ng {{rule}}",
+      "openRecord": "Buksan ang talaan ng paggamit"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Pahina {{page}} ng {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Hindi kabilang",
       "none": "wala",
       "call": "Tawag"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Bawat kahilingan ng kliyente bilang isang pagkakasunod-sunod: routing, guardrails, mga pagsubok, tawag sa MCP tool at mga proxied na ruta",
-    "noPermission": "Wala kang pahintulot upang tingnan ang timeline.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Lahat ng router",
-      "token": "Token",
-      "allTokens": "Lahat ng token",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Eksaktong session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Eksaktong end user id",
-      "kind": "Uri ng event",
-      "allKinds": "Lahat ng uri",
-      "outcome": "Outcome",
-      "allOutcomes": "Lahat ng kinalabasan",
-      "reset": "I-reset ang mga filter"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Compaction",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Lumabis ang budget"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Walang kahilingang tumutugma sa mga filter na ito.",
-      "loadFailedPrefix": "Nabigong i-load ang timeline:",
-      "retry": "Retry",
-      "expand": "Ipakita ang mga event",
-      "collapse": "Itago ang mga event",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Hindi magkakaugnay",
-      "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
-      "unknownCost": "Hindi alam ang halaga",
-      "noRouter": "Walang router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} papasok / {{out}} palabas",
-      "blockedBy": "Hinarang ng {{rule}}",
-      "openRecord": "Buksan ang talaan ng paggamit"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pahina {{page}} ng {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

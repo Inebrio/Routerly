@@ -29,8 +29,7 @@
       "settings": "Indstillinger",
       "connectApp": "Tilslut app",
       "help": "Hjælp",
-      "signOut": "Log ud",
-      "timeline": "Timeline"
+      "signOut": "Log ud"
     },
     "banner": {
       "permissionWarning": "Nogle konfigurationsfiler har tilladende adgang ({{files}}). Start og anmodninger virker stadig. Fix det fra Indstillinger → Sikkerhed, eller fra værtsfilsystemet når det passer.",
@@ -154,6 +153,9 @@
       "routed": "Routet: {{value}}",
       "saved": "Sparet: {{value}}",
       "usdThisPeriod": "USD denne periode",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} sparet ({{percent}}%) mod altid {{model}}",
       "tokens": "Tokens",
       "in": "Ind: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Downloadet",
       "thisStepRunsOn": "Dette trin køres på",
-      "defaultCheckpoint": "Standard-checkpoint"
+      "defaultCheckpoint": "Standard-checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routingpolitikker",
@@ -228,6 +234,10 @@
         "compactScore": "Komprimeringsscore",
         "ratioInvalid": "Mulighedsforhold skal være større end 1.",
         "scoreInvalid": "Komprimeringsscore skal være mellem 0 og 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -387,6 +397,7 @@
       "technicalDetails": "tekniske detaljer",
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
+      "capturedText": "Indfanget tekst",
       "responseJson": "svar-JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING-KALD",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Politikker fejlede og blev udeladt fra rangeringen",
       "rankingAlgorithm": "Rangeringsalgoritme",
       "orchestratorRecap": "ORCHESTRATOR RANGERING",
-      "capturedText": "Indfanget tekst",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Kunne ikke indlæse indstillinger",
         "loadFailedPeriod": "Kunne ikke indlæse indstillinger.",
         "saveFailed": "Kunne ikke gemme",
-        "saveSettingsFailed": "Kunne ikke gemme indstillinger"
+        "saveSettingsFailed": "Kunne ikke gemme indstillinger",
+        "checkFields": "Ikke gemt: kontrollér de felter, der er markeret med rødt."
       },
       "savedSuccess": "Indstillinger gemt.",
       "saving": "Gemmer…",
@@ -812,9 +823,9 @@
         "noLimit": "Ingen grænse",
         "maxAgeDays": "Maks. alder (dage)",
         "maxSizeMb": "Maks. størrelse (MB)",
-        "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse.",
         "traceContentRetention": "Opbevaring af fanget tekst (timer)",
-        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut."
+        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut.",
+        "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -902,7 +913,10 @@
         "systemStartup": "System – Opstart",
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
-        "systemPermissionsUnsafe": "System – Usikre filrettigheder"
+        "systemPermissionsUnsafe": "System – Usikre filrettigheder",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Du har ikke tilladelse til at se integrationer."
     },
     "catalog": {
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned",
       "errors": {
         "loadFailed": "Kunne ikke indlæse indstillinger",
         "duplicateUrl": "Denne URL findes allerede på listen.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Opdateret",
         "lastCheck": "Sidste kontrol",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Ingen repositories konfigureret. Routerlys offentlige standardkatalog vil blive brugt.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Tilføj repository",
       "checking": "Kontrollerer…",
       "add": "Tilføj",
-      "removeConfirm": "Fjern repository \"{{url}}\"?"
+      "removeConfirm": "Fjern repository \"{{url}}\"?",
+      "channelDefault": "Repositoriets standard"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Sikkerhed",
         "token": "Token",
         "users": "Brugere",
-        "logs": "Forbrug",
+        "usage": "Forbrug",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Bliver en del af den URL som klienter kalder: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Avancerede indstillinger",
         "ttftTimeout": "TTFT-timeout (ms)",
-        "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Begrænser ikke den samlede svartid. Sæt den til 0 for at vente så længe, udbyderen tager.",
+        "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Med streaming begrænser den ventetiden på den første del; uden streaming begrænser den ventetiden på hele svaret. Sæt den til 0 for at vente så længe, udbyderen tager.",
+        "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en koldstart kan overskride en kort timeout og fejle med \"Upstream provider error\". Anbefalet: {{recommended}} ms eller mere.",
         "traceContent": "Trace-indhold",
         "traceContentHint": "Traces registrerer altid metadata (modeller, scorer, tokens, omkostning, svartid). Slå dette til for også at registrere de sendte prompts og de modtagne svar. De gemmes med forbrugsposten og er kun synlige for brugere med tilladelsen trace:read.",
         "capturePromptsAndAnswers": "Registrer prompts og svar",
+        "moderationFallback": "Fallback ved moderation",
+        "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
+        "moderationFallbackToggle": "Skift model ved moderationsafvisning",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
         "createRouter": "Opret router",
         "createOrchestrator": "Opret orkestrering",
-        "createPassthrough": "Opret passthrough",
-        "moderationFallback": "Fallback ved moderation",
-        "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
-        "moderationFallbackToggle": "Skift model ved moderationsafvisning"
+        "createPassthrough": "Opret passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Optimeringsprofil",
         "builtinLabel": "{{label}} (indbygget)",
         "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
-        "disabledSuffix": "(deaktiveret)",
-        "thresholdSuffix": ", tærskel {{threshold}}",
         "none": "Ingen profil",
-        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke."
+        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke.",
+        "disabledSuffix": "(deaktiveret)",
+        "thresholdSuffix": ", tærskel {{threshold}}"
       },
       "customHint": "Træk for at omarrangere, slå til/fra for at aktivere. Nogle optimeringer bruger en tærskel til at styre, hvor aggressivt de beskærer.",
       "saveButton": "Gem optimeringer",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Fejl ved fjernelse af medlem"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Fra"
-      },
-      "autoRefreshOff": "Automatisk opdatering deaktiveret",
-      "autoRefreshEvery": "Automatisk opdatering hver {{interval}}",
-      "lastUpdated": "sidst opdateret: {{time}}",
-      "refresh": "Opdater",
-      "refreshNowTitle": "Opdater nu",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Alle modeller",
-        "type": "Type",
-        "all": "Alle",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Succes",
-        "blocked": "Blokeret",
-        "error": "Fejl",
-        "resetButton": "Nulstil filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Samlet omkostning",
-        "totalCalls": "Opkald i alt",
-        "completionCalls": "Completion-opkald",
-        "routerCalls": "Router-opkald",
-        "errors": "Fejl"
-      },
-      "requestLogs": "Forespørgselslogs",
-      "emptyNoRequests": "Ingen forespørgsler for denne router i den valgte periode.",
-      "emptyNoMatches": "Ingen poster matcher de aktive filtre.",
-      "columns": {
-        "time": "Tidspunkt",
-        "model": "Model",
-        "type": "Type",
-        "in": "Ind",
-        "out": "Ud",
-        "cost": "Omkostning",
-        "latency": "Svartid",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Forrige",
-        "next": "Næste →",
-        "pageOf": "Side {{page}} af {{totalPages}}",
-        "totalRecords": "({{count}} poster i alt)"
-      }
-    },
     "security": {
       "title": "Sikkerhed",
       "description": "Brug en delt sikkerhedsprofil, eller definer routerens egne barrierer og PII-politikker.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Sikkerhedsprofil",
         "builtinLabel": "{{label}} (indbygget)",
         "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "none": "Ingen profil",
+        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke.",
         "blockingSuffix": ", blokerer",
         "disabledSuffix": ", deaktiveret",
-        "piiRedaction": "PII-skjulning ({{target}})",
-        "none": "Ingen profil",
-        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke."
+        "piiRedaction": "PII-skjulning ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Gem sikkerhedsindstillinger",
       "saved": "Gemt!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ugemt ændring: denne router vil bruge sine egne tilpassede indstillinger. Intet anvendes, før du gemmer.",
+      "pendingNone": "Ugemt ændring: denne router vil ikke bruge nogen profil. Intet anvendes før du gemmer.",
       "pendingProfile": "Ugemt ændring: denne router vil bruge profilen “{{label}}”. Intet anvendes, før du gemmer.",
       "discard": "Forkast ændring",
       "startFromAria": "Start tilpassede indstillinger fra en profil",
       "startFromPlaceholder": "Start fra en profil…",
       "startFromButton": "Kopier til tilpasset",
       "replaceConfirm": "Dette erstatter de brugerdefinerede indstillinger i editoren med en kopi af profilen. De gemte indstillinger ændres kun, når du gemmer.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Ugemt ændring: denne router vil ikke bruge nogen profil. Intet anvendes før du gemmer."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Behold sidste",
         "keepAuto": "auto",
-        "moveUp": "Flyt op",
-        "moveDown": "Flyt ned",
         "remove": "Remove {{label}}",
         "add": "+ Tilføj politik"
       },
@@ -2058,6 +2025,16 @@
         "label": "Indlæs modeller fra kataloget",
         "hint": "Tilføjer providerens katalogmodeller til denne forbindelse, deaktiveret. Aktivér dem, du ønsker at lede til."
       }
+    },
+    "tree": {
+      "toggle": "Vis eller skjul modeller for {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modeller",
+      "noModels": "Ingen modeller på denne forbindelse endnu.",
+      "price": "${{input}} ind / ${{output}} ud pr. 1M",
+      "addModel": "Tilføj model",
+      "discover": "Find modeller",
+      "orphans": "Modeller uden forbindelse ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Forbrugsgrænser for denne model. Flere regler kan kombineres.",
         "metric": "Måleenhed",
         "type": "Type",
-        "addLimit": "Tilføj grænse"
+        "addLimit": "Tilføj grænse",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Opkald i alt",
         "completionCalls": "Completion-opkald",
         "routerCalls": "Router-opkald",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
         "errors": "Fejl"
@@ -2743,6 +2741,10 @@
         "next": "Næste",
         "pageOf": "Side {{page}} af {{totalPages}}",
         "totalRecords": "({{count}} poster i alt)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Opsummeringsomkostning",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Hændelsestype",
+      "allKinds": "Alle typer"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Kompaktering",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Budget overskredet"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Ingen anmodninger matcher disse filtre.",
+      "loadFailedPrefix": "Indlæsning af tidslinjen mislykkedes:",
+      "retry": "Retry",
+      "expand": "Vis hændelser",
+      "collapse": "Skjul hændelser",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Ikke korreleret",
+      "uncorrelatedHint": "Denne hændelse har ikke noget trace-id, så den vises alene og bliver aldrig slået sammen med en anden anmodning.",
+      "unknownCost": "Omkostning ukendt",
+      "noRouter": "Ingen router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} ind / {{out}} ud",
+      "blockedBy": "Blokeret af {{rule}}",
+      "openRecord": "Åbn brugslog"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Side {{page}} af {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Udelukket",
       "none": "ingen",
       "call": "Kald"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Hver klientanmodning som én sekvens: routing, sikkerhedsregler, forsøg, MCP-værktøjskald og proxiede ruter",
-    "noPermission": "Du har ikke tilladelse til at se tidslinjen.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Alle routers",
-      "token": "Token",
-      "allTokens": "Alle tokens",
-      "sessionId": "Session-ID",
-      "sessionIdPlaceholder": "Præcist session-id",
-      "endUser": "Slutbruger",
-      "endUserPlaceholder": "Præcist slutbruger-id",
-      "kind": "Hændelsestype",
-      "allKinds": "Alle typer",
-      "outcome": "Outcome",
-      "allOutcomes": "Alle udfald",
-      "reset": "Nulstil filtre"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Kompaktering",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Budget overskredet"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Ingen anmodninger matcher disse filtre.",
-      "loadFailedPrefix": "Indlæsning af tidslinjen mislykkedes:",
-      "retry": "Retry",
-      "expand": "Vis hændelser",
-      "collapse": "Skjul hændelser",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Ikke korreleret",
-      "uncorrelatedHint": "Denne hændelse har ikke noget trace-id, så den vises alene og bliver aldrig slået sammen med en anden anmodning.",
-      "unknownCost": "Omkostning ukendt",
-      "noRouter": "Ingen router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} ind / {{out}} ud",
-      "blockedBy": "Blokeret af {{rule}}",
-      "openRecord": "Åbn brugslog"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Side {{page}} af {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

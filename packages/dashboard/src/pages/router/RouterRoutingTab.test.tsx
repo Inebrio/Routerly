@@ -498,7 +498,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => document.querySelector('#llm-model-row-0'));
+    await waitFor(() => expect(document.querySelector('#llm-model-row-0')).not.toBeNull());
     const modelSel = document.querySelectorAll('[data-testid="searchable-Select model"]')[0] as HTMLSelectElement;
     await userEvent.selectOptions(modelSel, 'openai/gpt-4o-mini');
     expect(modelSel.value).toBe('openai/gpt-4o-mini');
@@ -1119,7 +1119,7 @@ describe('RouterRoutingTab — save', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
     await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => screen.queryByText('Saved!'), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText('Saved!')).not.toBeNull(), { timeout: 4000 });
   });
 
   it('save payload includes policies with enabled=true and stripped internalId', async () => {

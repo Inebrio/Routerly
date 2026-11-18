@@ -42,6 +42,23 @@ export async function ensureFileExists(filePath: string): Promise<void> {
 }
 
 /**
+ * Startup hardening: an existing usage file left at 644 by an older build (or
+ * never written since) would trip the permission guard on every CLI command.
+ * Tightens to 600 only if the file exists; never creates it (creation stays
+ * on first write, see ensureFileExists).
+ */
+export async function secureUsageFile(filePath: string = CONFIG_PATHS.usage): Promise<void> {
+  try {
+    const { mode } = await stat(filePath);
+    if ((mode & 0o777) === 0o600) return;
+    await chmod(filePath, 0o600);
+    console.warn(`usage file ${filePath} had mode ${(mode & 0o777).toString(8)}; tightened to 600`);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+  }
+}
+
+/**
  * Parses a whole NDJSON text. A malformed *trailing* line — the only line a
  * mid-write crash can leave partial, since appends are lock-serialized one
  * write at a time (EC3) — is dropped with a warning instead of failing the

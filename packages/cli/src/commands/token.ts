@@ -103,6 +103,7 @@ ${legacyMcp ? '' : '  routerly token create laptop --for mcp\n'}`)
         if (opts.expires) {
           const parsed = new Date(opts.expires);
           if (Number.isNaN(parsed.getTime())) fail(new Error('--expires must be a valid date, e.g. 2027-01-01.'));
+          if (parsed.getTime() <= Date.now()) fail(new Error('--expires must be in the future.'));
           expiresAt = parsed.toISOString();
         } else if (opts.days !== undefined || audience === 'api') {
           const days = Number(opts.days ?? 90);

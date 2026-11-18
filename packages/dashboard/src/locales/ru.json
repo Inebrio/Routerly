@@ -29,8 +29,7 @@
       "settings": "Параметры",
       "connectApp": "Подключить приложение",
       "help": "Справка",
-      "signOut": "Выход",
-      "timeline": "Timeline"
+      "signOut": "Выход"
     },
     "banner": {
       "permissionWarning": "Некоторые файлы конфигурации имеют открытый доступ ({{files}}). Запуск и запросы по-прежнему работают. Исправьте это в Параметры → Безопасность или в файловой системе хоста при необходимости.",
@@ -154,6 +153,9 @@
       "routed": "Маршрутизировано: {{value}}",
       "saved": "Сэкономлено: {{value}}",
       "usdThisPeriod": "USD за этот период",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} сэкономлено ({{percent}}%) vs всегда {{model}}",
       "tokens": "Токены",
       "in": "Вход: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Загружено",
       "thisStepRunsOn": "Этот шаг выполняется на",
-      "defaultCheckpoint": "Контрольная точка по умолчанию"
+      "defaultCheckpoint": "Контрольная точка по умолчанию",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Политики маршрутизации",
@@ -228,6 +234,10 @@
         "compactScore": "Оценка сжатия",
         "ratioInvalid": "Коэффициент осуществимости должен быть больше 1.",
         "scoreInvalid": "Оценка сжатия должна быть между 0 и 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервные модели",
@@ -387,6 +397,7 @@
       "technicalDetails": "технические детали",
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
+      "capturedText": "Захваченный текст",
       "responseJson": "JSON ответа",
       "cacheEmbeddingCall": "ВЫЗОВ КЭША ВНЕДРЕНИЯ",
       "fallbackAttempt": "попытка отката #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Некоторые политики не прошли и не учитывались в рейтинге",
       "rankingAlgorithm": "Алгоритм ранжирования",
       "orchestratorRecap": "РАНЖИРОВАНИЕ ОРКЕСТРАТОРА",
-      "capturedText": "Захваченный текст",
       "compactor": {
         "check": "ПРОВЕРКА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Не удалось загрузить параметры",
         "loadFailedPeriod": "Не удалось загрузить параметры.",
         "saveFailed": "Не удалось сохранить",
-        "saveSettingsFailed": "Не удалось сохранить параметры"
+        "saveSettingsFailed": "Не удалось сохранить параметры",
+        "checkFields": "Не сохранено: проверьте поля, отмеченные красным."
       },
       "savedSuccess": "Параметры успешно сохранены.",
       "saving": "Сохранение…",
@@ -812,9 +823,9 @@
         "noLimit": "Нет предела",
         "maxAgeDays": "Макс. возраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
-        "retentionHint": "История использования/выставления счётов старше этого количества дней или превышающая этот размер, удаляется из активного журнала. Оставьте оба пустыми для неограниченного удержания.",
         "traceContentRetention": "Хранение захваченного текста (часы)",
-        "traceContentRetentionHint": "Как долго сохраняется захваченный текст запроса и ответа в трассах перед автоматическим удалением. По умолчанию 24. 0 = не хранить. При уменьшении более старый текст удаляется в течение минуты."
+        "traceContentRetentionHint": "Как долго сохраняется захваченный текст запроса и ответа в трассах перед автоматическим удалением. По умолчанию 24. 0 = не хранить. При уменьшении более старый текст удаляется в течение минуты.",
+        "retentionHint": "История использования/выставления счётов старше этого количества дней или превышающая этот размер, удаляется из активного журнала. Оставьте оба пустыми для неограниченного удержания."
       },
       "internationalization": {
         "heading": "Интернационализация",
@@ -902,7 +913,10 @@
         "systemStartup": "Система – Запуск",
         "systemShutdown": "Система – Выключение",
         "systemUpdateAvailable": "Система – Обновление доступно",
-        "systemPermissionsUnsafe": "Система – небезопасные права на файлы"
+        "systemPermissionsUnsafe": "Система – небезопасные права на файлы",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Удалить канал",
       "removeChannelConfirm": "Удалить канал?",
@@ -1225,6 +1239,8 @@
       "noPermission": "У вас нет прав для просмотра интеграций."
     },
     "catalog": {
+      "moveUp": "Переместить вверх",
+      "moveDown": "Переместить вниз",
       "errors": {
         "loadFailed": "Не удалось загрузить параметры",
         "duplicateUrl": "Этот URL уже в списке.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Обновлено",
         "lastCheck": "Последняя проверка",
-        "status": "Статус"
+        "status": "Статус",
+        "channel": "Канал"
       },
       "empty": "Не настроены репозитории. Будет использоваться каталог Routerly по умолчанию.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Добавить репозиторий",
       "checking": "Проверка…",
       "add": "Добавить",
-      "removeConfirm": "Удалить репозиторий \"{{url}}\"?"
+      "removeConfirm": "Удалить репозиторий \"{{url}}\"?",
+      "channelDefault": "По умолчанию репозитория"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "logs": "Использование",
+        "usage": "Использование",
         "test": "Тест",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Становится частью URL, который вызывают клиенты: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Дополнительные параметры",
         "ttftTimeout": "Тайм-аут TTFT (мс)",
-        "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. Не ограничивает общую длительность ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
+        "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. При потоковой передаче ограничивает ожидание первого фрагмента; без неё — ожидание всего ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
+        "ttftTimeoutLocalWarning": "Локальные модели (Ollama, custom): холодный старт может превысить короткий тайм-аут и завершиться ошибкой \"Upstream provider error\". Рекомендуется: {{recommended}} мс или больше.",
         "traceContent": "Содержание трассировки",
         "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны только пользователям с разрешением trace:read.",
         "capturePromptsAndAnswers": "Захватить подсказки и ответы",
+        "moderationFallback": "Резервная модель при модерации",
+        "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
+        "moderationFallbackToggle": "Переключать модель при отказе модерации",
         "notificationChannels": "Каналы уведомлений",
         "notificationChannelsHint": "Также отправлять события этого маршрутизатора в эти каналы, кроме каналов, соответствующих глобально.",
         "saveChanges": "Сохранить изменения",
         "createRouter": "Создать маршрутизатор",
         "createOrchestrator": "Создать оркестратор",
-        "createPassthrough": "Создать passthrough",
-        "moderationFallback": "Резервная модель при модерации",
-        "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
-        "moderationFallbackToggle": "Переключать модель при отказе модерации"
+        "createPassthrough": "Создать passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Профиль оптимайзера",
         "builtinLabel": "{{label}} (встроенный)",
         "hint": "Шаги поступают из профиля и следуют его изменениям. Редактируйте их на странице профилей, или переключитесь на пользовательский, чтобы начать с их копии.",
-        "disabledSuffix": "(отключено)",
-        "thresholdSuffix": ", порог {{threshold}}",
         "none": "Нет профиля",
-        "noneHint": "Оптимизатор не запускается на этом Routerly. Шаги, сохранённые под Custom, сохраняются, но не используются."
+        "noneHint": "Оптимизатор не запускается на этом Routerly. Шаги, сохранённые под Custom, сохраняются, но не используются.",
+        "disabledSuffix": "(отключено)",
+        "thresholdSuffix": ", порог {{threshold}}"
       },
       "customHint": "Перетащите для переупорядочивания, переключайте для включения. Некоторые оптимайзеры используют порог для контроля того, как агрессивно они обрезают.",
       "saveButton": "Сохранить оптимайзеры",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Ошибка удаления члена"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Выкл"
-      },
-      "autoRefreshOff": "Автоматическое обновление отключено",
-      "autoRefreshEvery": "Автоматическое обновление каждый {{interval}}",
-      "lastUpdated": "последний раз обновлено: {{time}}",
-      "refresh": "Обновить",
-      "refreshNowTitle": "Обновить сейчас",
-      "refreshNowButton": "↻ Сейчас",
-      "filters": {
-        "period": "Период",
-        "model": "Модель",
-        "allModels": "Все модели",
-        "type": "Тип",
-        "all": "Все",
-        "completion": "Завершение",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Заблокировано",
-        "error": "Ошибка",
-        "resetButton": "Сбросить фильтры",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общая стоимость",
-        "totalCalls": "Всего вызовов",
-        "completionCalls": "Вызовы завершения",
-        "routerCalls": "Вызовы маршрутизатора",
-        "errors": "Ошибки"
-      },
-      "requestLogs": "Логи запросов",
-      "emptyNoRequests": "Нет запросов для этого маршрутизатора в выбранном периоде.",
-      "emptyNoMatches": "Ни одна запись не соответствует активным фильтрам.",
-      "columns": {
-        "time": "Время",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Выход",
-        "cost": "Стоимость",
-        "latency": "Задержка",
-        "ttft": "TTFT",
-        "tokPerSec": "Тек/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершение",
-      "pagination": {
-        "previous": "← Предыдущая",
-        "next": "Следующая →",
-        "pageOf": "Страница {{page}} из {{totalPages}}",
-        "totalRecords": "({{count}} всего записей)"
-      }
-    },
     "security": {
       "title": "Безопасность",
       "description": "Используйте общий профиль безопасности или определите собственные защиты и политики PII этого маршрутизатора.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Профиль безопасности",
         "builtinLabel": "{{label}} (встроенный)",
         "hint": "Защиты и политики PII поступают из профиля и следуют его изменениям. Редактируйте их на странице профилей, или переключитесь на пользовательский, чтобы начать с их копии.",
+        "none": "Без профиля",
+        "noneHint": "На этот роутер не распространяются защиты и политика в отношении ПДН. Правила, сохранённые в разделе «Пользовательские», сохраняются, но не применяются.",
         "blockingSuffix": ", блокирует",
         "disabledSuffix": ", отключено",
-        "piiRedaction": "Редактирование PII ({{target}})",
-        "none": "Без профиля",
-        "noneHint": "На этот роутер не распространяются защиты и политика в отношении ПДН. Правила, сохранённые в разделе «Пользовательские», сохраняются, но не применяются."
+        "piiRedaction": "Редактирование PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Сохранить параметры безопасности",
       "saved": "Сохранено!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Несохранённое изменение: этот маршрутизатор будет использовать собственные настройки. Ничего не применяется, пока вы не сохраните.",
+      "pendingNone": "Несохранённые изменения: этот роутер будет использоваться без профиля. Ничего не применяется до сохранения.",
       "pendingProfile": "Несохранённое изменение: этот маршрутизатор будет использовать профиль «{{label}}». Ничего не применяется, пока вы не сохраните.",
       "discard": "Отменить изменение",
       "startFromAria": "Начать пользовательские настройки с профиля",
       "startFromPlaceholder": "Начать с профиля…",
       "startFromButton": "Скопировать в пользовательские",
       "replaceConfirm": "Это заменит текущие пользовательские настройки в редакторе копией профиля. Сохранённые настройки изменяются только при сохранении.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Несохранённые изменения: этот роутер будет использоваться без профиля. Ничего не применяется до сохранения."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Сохранить последние",
         "keepAuto": "auto",
-        "moveUp": "Переместить вверх",
-        "moveDown": "Переместить вниз",
         "remove": "Remove {{label}}",
         "add": "+ Добавить политику"
       },
@@ -2058,6 +2025,16 @@
         "label": "Загрузить модели из каталога",
         "hint": "Добавляет модели каталога провайдера к этому подключению, отключено. Включите нужные для маршрутизации."
       }
+    },
+    "tree": {
+      "toggle": "Показать или скрыть модели {{label}}",
+      "modelCount": "{{count}} модель",
+      "modelCount_other": "{{count}} моделей",
+      "noModels": "На этом подключении пока нет моделей.",
+      "price": "${{input}} вход / ${{output}} выход за 1M",
+      "addModel": "Добавить модель",
+      "discover": "Обнаружить модели",
+      "orphans": "Модели без подключения ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Ограничения использования для этой модели. Несколько правил могут быть объединены.",
         "metric": "Метрика",
         "type": "Тип",
-        "addLimit": "Добавить лимит"
+        "addLimit": "Добавить лимит",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max подписка)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Всего вызовов",
         "completionCalls": "Вызовы завершения",
         "routerCalls": "Вызовы маршрутизатора",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
         "errors": "Ошибки"
@@ -2743,6 +2741,10 @@
         "next": "Следующая",
         "pageOf": "Страница {{page}} из {{totalPages}}",
         "totalRecords": "({{count}} всего записей)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Стоимость сводки",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Тип события",
+      "allKinds": "Все типы"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Уплотнение",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Превышен бюджет"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Запросы, соответствующие этим фильтрам, отсутствуют.",
+      "loadFailedPrefix": "Не удалось загрузить временную шкалу:",
+      "retry": "Retry",
+      "expand": "Показать события",
+      "collapse": "Скрыть события",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Без корреляции",
+      "uncorrelatedHint": "Это событие не содержит trace id, поэтому показывается отдельно и не объединяется с другим запросом.",
+      "unknownCost": "Стоимость неизвестна",
+      "noRouter": "Роутер отсутствует",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} входящих / {{out}} исходящих",
+      "blockedBy": "Заблокировано правилом {{rule}}",
+      "openRecord": "Открыть запись использования"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Страница {{page}} из {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Исключено",
       "none": "нет",
       "call": "Вызов"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Каждый клиентский запрос как одна последовательность: маршрутизация, ограничения, попытки, вызовы инструментов MCP и проксируемые маршруты",
-    "noPermission": "У вас нет разрешения просматривать временную шкалу.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Все роутеры",
-      "token": "Token",
-      "allTokens": "Все токены",
-      "sessionId": "ID сессии",
-      "sessionIdPlaceholder": "Точный ID сессии",
-      "endUser": "Конечный пользователь",
-      "endUserPlaceholder": "Точный ID конечного пользователя",
-      "kind": "Тип события",
-      "allKinds": "Все типы",
-      "outcome": "Outcome",
-      "allOutcomes": "Все результаты",
-      "reset": "Сбросить фильтры"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Уплотнение",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Превышен бюджет"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Запросы, соответствующие этим фильтрам, отсутствуют.",
-      "loadFailedPrefix": "Не удалось загрузить временную шкалу:",
-      "retry": "Retry",
-      "expand": "Показать события",
-      "collapse": "Скрыть события",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Без корреляции",
-      "uncorrelatedHint": "Это событие не содержит trace id, поэтому показывается отдельно и не объединяется с другим запросом.",
-      "unknownCost": "Стоимость неизвестна",
-      "noRouter": "Роутер отсутствует",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} входящих / {{out}} исходящих",
-      "blockedBy": "Заблокировано правилом {{rule}}",
-      "openRecord": "Открыть запись использования"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} из {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

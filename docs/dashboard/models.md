@@ -162,7 +162,7 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 - **Enabled** / **Disabled** - routing on or off.
 - **New** - loaded from the catalog, not yet reviewed. Enabling or disabling the model clears the mark.
-- **Unavailable (removed / deprecated)** - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
+- **Unavailable**, with the reason (removed / deprecated) next to the badge - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
@@ -181,6 +181,8 @@ Removing a model that is assigned to active router routing configurations will c
 ## Model Discovery
 
 Navigate to `/dashboard/models/discover` (or click **Discover** on the Models page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
+
+The page needs the `model:read` permission; without it the page shows a no-permission message and does not load the catalog.
 
 ![Model Discovery catalog showing provider filter and per-model Add buttons](../assets/screenshot-models-discover.png)
 

@@ -55,7 +55,7 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     Buffer.from(JSON.stringify(ctx.original)),
     ctx.reply,
     ctx.log,
-    ctx.emit,
+    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
   )
   ctx.result = { kind: 'block' }
 }
@@ -184,6 +184,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
         const text = 'Usage limit exceeded for every model of this router.'
+        ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
         ctx.result = ctx.protocol === 'anthropic'
           ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }
           : { kind: 'block', status: 429, body: { error: { message: text, type: 'insufficient_quota' } } }

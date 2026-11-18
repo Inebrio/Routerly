@@ -121,6 +121,16 @@ describe('routerly update check', () => {
     await run('check', '--json');
     spy.mockRestore();
     expect(JSON.parse(lines.join('\n')).status).toBe('disabled');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+
+  it('--json exits 0 when the check completed', async () => {
+    mockApi.mockResolvedValue(upToDateInfo);
+    const { spy } = captureConsole();
+    await run('check', '--json');
+    spy.mockRestore();
+    expect(process.exitCode).toBeUndefined();
   });
 
   it('prints update available message when newer version exists', async () => {

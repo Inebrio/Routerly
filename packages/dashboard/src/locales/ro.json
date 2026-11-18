@@ -29,8 +29,7 @@
       "settings": "Setări",
       "connectApp": "Conectează aplicație",
       "help": "Ajutor",
-      "signOut": "Ieșire",
-      "timeline": "Timeline"
+      "signOut": "Ieșire"
     },
     "banner": {
       "permissionWarning": "Unele fișiere de configurare au acces permisiv ({{files}}). Pornirea și cererile continuă să funcționeze. Remediați din Setări → Securitate, sau din sistemul de fișiere al gazdei când este convenabil.",
@@ -154,6 +153,9 @@
       "routed": "Rutat: {{value}}",
       "saved": "Salvat: {{value}}",
       "usdThisPeriod": "USD această perioadă",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} salvat ({{percent}}%) vs întotdeauna {{model}}",
       "tokens": "Jetoane",
       "in": "Intrare: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Descărcat",
       "thisStepRunsOn": "Acest pas rulează pe",
-      "defaultCheckpoint": "Punct de control implicit"
+      "defaultCheckpoint": "Punct de control implicit",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -228,6 +234,10 @@
         "compactScore": "Scor de compactare",
         "ratioInvalid": "Raportul de fezabilitate trebuie să fie mai mare decât 1.",
         "scoreInvalid": "Scorul de compactare trebuie să fie între 0 și 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modele de rezervă",
@@ -387,6 +397,7 @@
       "technicalDetails": "detalii tehnice",
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
+      "capturedText": "Text capturat",
       "responseJson": "JSON răspuns",
       "cacheEmbeddingCall": "APEL DE ÎNCORPORARE CACHE",
       "fallbackAttempt": "rezervă #{{attempt}}",
@@ -450,7 +461,6 @@
       "policiesFailed": "Politicile au eșuat și au fost excluse din clasament",
       "rankingAlgorithm": "Algoritmul de clasificare",
       "orchestratorRecap": "CLASAMENT ORCHESTRATOR",
-      "capturedText": "Text capturat",
       "compactor": {
         "check": "VERIFICARE COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -783,7 +793,8 @@
         "loadFailed": "Nu s-a putut încărca setările",
         "loadFailedPeriod": "Nu s-a putut încărca setările.",
         "saveFailed": "Nu s-a putut salva",
-        "saveSettingsFailed": "Nu s-a putut salva setările"
+        "saveSettingsFailed": "Nu s-a putut salva setările",
+        "checkFields": "Nesalvat: verificați câmpurile marcate cu roșu."
       },
       "savedSuccess": "Setări salvate cu succes.",
       "saving": "Se salvează…",
@@ -812,9 +823,9 @@
         "noLimit": "Fără limită",
         "maxAgeDays": "Vârstă maximă (zile)",
         "maxSizeMb": "Dimensiune maximă (MB)",
-        "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție.",
         "traceContentRetention": "Păstrare text capturat (ore)",
-        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut."
+        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut.",
+        "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție."
       },
       "internationalization": {
         "heading": "Internaționalizare",
@@ -902,7 +913,10 @@
         "systemStartup": "Sistem – Pornire",
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
-        "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure"
+        "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -1225,6 +1239,8 @@
       "noPermission": "Nu aveți permisiunea de a vizualiza integrările."
     },
     "catalog": {
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
       "errors": {
         "loadFailed": "Nu s-a putut încărca setările",
         "duplicateUrl": "Acest URL este deja în listă.",
@@ -1242,7 +1258,8 @@
         "url": "URL",
         "updated": "Actualizat",
         "lastCheck": "Ultima verificare",
-        "status": "Stare"
+        "status": "Stare",
+        "channel": "Canal"
       },
       "empty": "Niciun depozit configurat. Catalogul public Routerly implicit va fi utilizat.",
       "status": {
@@ -1255,7 +1272,8 @@
       "addRepository": "Adaugă depozit",
       "checking": "Se verifică…",
       "add": "Adaugă",
-      "removeConfirm": "Elimini depozitul \"{{url}}\"?"
+      "removeConfirm": "Elimini depozitul \"{{url}}\"?",
+      "channelDefault": "Implicit al depozitului"
     },
     "about": {
       "headings": {
@@ -1358,7 +1376,7 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "logs": "Utilizare",
+        "usage": "Utilizare",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1493,19 +1511,20 @@
         "passthroughPathHint": "Devine parte din URL-ul pe care îl apelează clienții: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Setări avansate",
         "ttftTimeout": "Timeout TTFT (ms)",
-        "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Nu limitează durata răspunsului total. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Cu streaming limitează așteptarea primului fragment; fără streaming limitează așteptarea întregului răspuns. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutLocalWarning": "Modele locale (Ollama, custom): o pornire la rece poate depăși un timeout scurt și poate eșua cu \"Upstream provider error\". Recomandat: {{recommended}} ms sau mai mult.",
         "traceContent": "Trasare conținut",
         "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și sunt vizibile doar utilizatorilor cu permisiunea trace:read.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",
+        "moderationFallback": "Rezervă la moderare",
+        "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
+        "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
         "createRouter": "Creează router",
         "createOrchestrator": "Creează Orchestrator",
-        "createPassthrough": "Creează Passthrough",
-        "moderationFallback": "Rezervă la moderare",
-        "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
-        "moderationFallbackToggle": "Schimbă modelul la refuzul moderării"
+        "createPassthrough": "Creează Passthrough"
       }
     },
     "orchestrator": {
@@ -1602,10 +1621,10 @@
         "ariaLabel": "Profil optimizer",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Pașii vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
-        "disabledSuffix": "(dezactivat)",
-        "thresholdSuffix": ", prag {{threshold}}",
         "none": "Fără profil",
-        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub Custom se păstrează, dar nu sunt utilizați."
+        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub Custom se păstrează, dar nu sunt utilizați.",
+        "disabledSuffix": "(dezactivat)",
+        "thresholdSuffix": ", prag {{threshold}}"
       },
       "customHint": "Trage pentru a reordona, comută pentru a activa. Unii optimizatori folosesc un prag pentru a controla cum apasă agresiv.",
       "saveButton": "Salvează optimizatori",
@@ -1790,62 +1809,6 @@
         "removeFailed": "Eroare la eliminarea membru"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Oprit"
-      },
-      "autoRefreshOff": "Reîmprospătare automată dezactivată",
-      "autoRefreshEvery": "Reîmprospătare automată fiecare {{interval}}",
-      "lastUpdated": "ultima actualizare: {{time}}",
-      "refresh": "Reîmprospătează",
-      "refreshNowTitle": "Reîmprospătează acum",
-      "refreshNowButton": "↻ Acum",
-      "filters": {
-        "period": "Perioadă",
-        "model": "Model",
-        "allModels": "Toate modelele",
-        "type": "Tip",
-        "all": "Toate",
-        "completion": "Completare",
-        "router": "Router",
-        "status": "Stare",
-        "success": "Succes",
-        "blocked": "Blocat",
-        "error": "Eroare",
-        "resetButton": "Resetează filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Cost total",
-        "totalCalls": "Apeluri totale",
-        "completionCalls": "Apeluri completare",
-        "routerCalls": "Apeluri router",
-        "errors": "Erori"
-      },
-      "requestLogs": "Jurnale cereri",
-      "emptyNoRequests": "Nicio cerere pentru acest router în perioada selectată.",
-      "emptyNoMatches": "Nicio înregistrare nu se potrivește cu filtrele active.",
-      "columns": {
-        "time": "Timp",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Intrare",
-        "out": "Ieșire",
-        "cost": "Cost",
-        "latency": "Latență",
-        "ttft": "TTFT",
-        "tokPerSec": "Jet/s",
-        "status": "Stare"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completare",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
-        "totalRecords": "({{count}} înregistrări totale)"
-      }
-    },
     "security": {
       "title": "Securitate",
       "description": "Utilizează un profil de securitate partajat, sau definește propriile protecții și politici PII pentru acest router.",
@@ -1857,11 +1820,17 @@
         "ariaLabel": "Profil securitate",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Protecții și politici PII vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
+        "none": "Niciun profil",
+        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub Personalizat sunt păstrate, dar nu utilizate.",
         "blockingSuffix": ", blocare",
         "disabledSuffix": ", dezactivat",
-        "piiRedaction": "Redactare PII ({{target}})",
-        "none": "Niciun profil",
-        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub Personalizat sunt păstrate, dar nu utilizate."
+        "piiRedaction": "Redactare PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Salvează setări securitate",
       "saved": "Salvat!",
@@ -1902,14 +1871,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Modificare nesalvată: acest router va utiliza setările sale personalizate. Nimic nu este aplicat până nu salvați.",
+      "pendingNone": "Modificare nesalvată: acest router nu va folosi niciun profil. Nimic nu se aplică până nu salvezi.",
       "pendingProfile": "Modificare nesalvată: acest router va utiliza profilul „{{label}}”. Nimic nu este aplicat până nu salvați.",
       "discard": "Renunță la modificare",
       "startFromAria": "Pornește setările personalizate de la un profil",
       "startFromPlaceholder": "Pornește de la un profil…",
       "startFromButton": "Copiază în personalizat",
       "replaceConfirm": "Aceasta înlocuiește setările personalizate din editor cu o copie a profilului. Setările stocate se schimbă doar când salvați.",
-      "replaceConfirmButton": "Replace",
-      "pendingNone": "Modificare nesalvată: acest router nu va folosi niciun profil. Nimic nu se aplică până nu salvezi."
+      "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
@@ -1946,8 +1915,6 @@
         "enableAria": "Enable {{label}}",
         "keep": "Păstrează ultima",
         "keepAuto": "auto",
-        "moveUp": "Mută în sus",
-        "moveDown": "Mută în jos",
         "remove": "Remove {{label}}",
         "add": "+ Adaugă politică"
       },
@@ -2058,6 +2025,16 @@
         "label": "Încarcă modelele din catalog",
         "hint": "Adaugă modelele din catalogul providerului în această conexiune, dezactivate. Activează pe cele către care vrei să faci rutarea."
       }
+    },
+    "tree": {
+      "toggle": "Arată sau ascunde modelele pentru {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modele",
+      "noModels": "Niciun model pe această conexiune încă.",
+      "price": "${{input}} intrare / ${{output}} ieșire per 1M",
+      "addModel": "Adaugă model",
+      "discover": "Descoperă modele",
+      "orphans": "Modele fără conexiune ({{count}})"
     }
   },
   "models": {
@@ -2232,7 +2209,27 @@
         "description": "Limite de utilizare pentru acest model. Se pot combina mai multe reguli.",
         "metric": "Metrică",
         "type": "Tip",
-        "addLimit": "Adaugă limită"
+        "addLimit": "Adaugă limită",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonament Pro/Max)",
@@ -2696,6 +2693,7 @@
         "totalCalls": "Apeluri totale",
         "completionCalls": "Apeluri completare",
         "routerCalls": "Apeluri router",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Apeluri protecție",
         "blockedCalls": "Apeluri blocate",
         "errors": "Erori"
@@ -2743,6 +2741,10 @@
         "next": "Următor",
         "pageOf": "Pagina {{page}} din {{totalPages}}",
         "totalRecords": "({{count}} înregistrări totale)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2802,6 +2804,63 @@
         "summaryCost": "Cost rezumat",
         "summaryCached": "cached"
       }
+    }
+  },
+  "timeline": {
+    "filters": {
+      "kind": "Tip eveniment",
+      "allKinds": "Toate tipurile"
+    },
+    "kinds": {
+      "attempt": "Attempt",
+      "routing": "Routing",
+      "guardrail": "Guardrail",
+      "judge": "Judge",
+      "compaction": "Compactare",
+      "mcp": "MCP",
+      "proxy": "Proxy"
+    },
+    "outcomes": {
+      "success": "Success",
+      "error": "Error",
+      "blocked": "Blocked",
+      "timeout": "Timeout",
+      "budget_exceeded": "Buget depășit"
+    },
+    "summary": {
+      "requests": "Requests",
+      "events": "Events",
+      "cost": "Cost"
+    },
+    "list": {
+      "title": "Requests",
+      "empty": "Nici o cerere nu corespunde acestor filtre.",
+      "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
+      "retry": "Retry",
+      "expand": "Arată evenimente",
+      "collapse": "Ascunde evenimente",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "fallback": "Fallback",
+      "uncorrelated": "Necorelat",
+      "uncorrelatedHint": "Acest eveniment nu are ID de trace, așadar este afișat singur și nu este combinat cu altă cerere.",
+      "unknownCost": "Cost necunoscut",
+      "noRouter": "Fără router",
+      "cost": "Cost"
+    },
+    "event": {
+      "attemptN": "Attempt {{n}}",
+      "final": "Final",
+      "ttft": "TTFT {{ms}}",
+      "tokens": "{{in}} intrări / {{out}} ieșiri",
+      "blockedBy": "Blocată de {{rule}}",
+      "openRecord": "Deschide înregistrare de utilizare"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Pagina {{page}} din {{totalPages}}",
+      "total": "{{count}} requests"
     }
   },
   "playground": {
@@ -3382,79 +3441,6 @@
       "excluded": "Exclus",
       "none": "niciunul",
       "call": "Apel"
-    }
-  },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Fiecare cerere client ca o secvență: rutare, reguli, încercări, apeluri MCP și rute proxiate",
-    "noPermission": "Nu aveți permisiunea să vizualizați cronologia.",
-    "refresh": "Refresh",
-    "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "Toate routerele",
-      "token": "Token",
-      "allTokens": "Toate tokenurile",
-      "sessionId": "ID sesiune",
-      "sessionIdPlaceholder": "ID sesiune exact",
-      "endUser": "Utilizator final",
-      "endUserPlaceholder": "ID utilizator final exact",
-      "kind": "Tip eveniment",
-      "allKinds": "Toate tipurile",
-      "outcome": "Outcome",
-      "allOutcomes": "Toate rezultatele",
-      "reset": "Resetează filtrele"
-    },
-    "kinds": {
-      "attempt": "Attempt",
-      "routing": "Routing",
-      "guardrail": "Guardrail",
-      "judge": "Judge",
-      "compaction": "Compactare",
-      "mcp": "MCP",
-      "proxy": "Proxy"
-    },
-    "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
-      "timeout": "Timeout",
-      "budget_exceeded": "Buget depășit"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
-    "list": {
-      "title": "Requests",
-      "empty": "Nici o cerere nu corespunde acestor filtre.",
-      "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
-      "retry": "Retry",
-      "expand": "Arată evenimente",
-      "collapse": "Ascunde evenimente",
-      "attempts_one": "{{count}} attempt",
-      "attempts_other": "{{count}} attempts",
-      "fallback": "Fallback",
-      "uncorrelated": "Necorelat",
-      "uncorrelatedHint": "Acest eveniment nu are ID de trace, așadar este afișat singur și nu este combinat cu altă cerere.",
-      "unknownCost": "Cost necunoscut",
-      "noRouter": "Fără router",
-      "cost": "Cost"
-    },
-    "event": {
-      "attemptN": "Attempt {{n}}",
-      "final": "Final",
-      "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} intrări / {{out}} ieșiri",
-      "blockedBy": "Blocată de {{rule}}",
-      "openRecord": "Deschide înregistrare de utilizare"
-    },
-    "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pagina {{page}} din {{totalPages}}",
-      "total": "{{count}} requests"
     }
   },
   "permissionPicker": {

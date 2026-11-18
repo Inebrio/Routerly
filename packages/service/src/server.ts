@@ -16,6 +16,7 @@ import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
+import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
 import { pingTelemetry } from './modules/telemetry/telemetry.js';
 import { warnExpiringTokens } from './modules/tokens/tokens.js';
@@ -161,6 +162,7 @@ export async function buildServer() {
 export async function startServer() {
   if (isMcpStdio()) console.log = console.error;
   await initConfigDirs();
+  await secureUsageFile();
 
   // Permission guard runs first, before anything else reads or writes a
   // config file (including both migrations below) — an unsafe secrets file
