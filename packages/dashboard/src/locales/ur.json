@@ -291,7 +291,12 @@
       "injectionWarningTitle": "انجیکشن کے ذریعے درخواست کے پے لوڈ میں ترمیم",
       "injectionWarningBody": "ایک یا زیادہ اصول اپنی ہدایت کو باہر جانے والی درخواست کے سسٹم پروموٹ میں انجیکٹ کرتے ہیں، لہذا فراہم کنندہ کو بھیجا گیا پے لوڈ ترمیم شدہ ہے۔ کوئی اضافی ماڈل کال نہیں بنائیا جاتا اور کچھ حجب نہیں کیا جاتا؛ ماڈل خود ہدایت کو لاگو کرتا ہے۔",
       "streamingDisabledWarningTitle": "اس روٹر کے لیے سٹریمنگ غیر فعال ہے",
-      "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔"
+      "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure وسائل کا نام",
@@ -472,7 +477,8 @@
         "summaryModel": "خلاصہ ماڈل",
         "summaryCost": "خلاصہ قیمت",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "درجہ بندی الگورتھم",

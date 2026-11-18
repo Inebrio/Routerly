@@ -291,7 +291,12 @@
       "injectionWarningTitle": "요청 페이로드가 주입으로 수정됨",
       "injectionWarningBody": "하나 이상의 규칙이 나가는 요청의 시스템 프롬프트에 지침을 주입하므로 제공업체에 전송되는 페이로드가 수정됩니다. 추가 모델 호출이 없으며 아무것도 차단되지 않습니다. 제공 모델은 지침을 자체 시행합니다.",
       "streamingDisabledWarningTitle": "이 라우터의 스트리밍이 비활성화됨",
-      "streamingDisabledWarningBody": "하나 이상의 규칙이 응답을 차단하도록 구성되어 있으면(대상: 응답 또는 둘 다) 차단 결정을 내리기 전에 전체 응답을 검사해야 하므로 Routerly은 응답을 완전히 보유한 후 클라이언트에 반환합니다. 응답 차단 규칙이 활성 상태인 동안 스트리밍을 사용할 수 없습니다. 클라이언트는 증분 청크 대신 한 번에 전체 응답을 받습니다."
+      "streamingDisabledWarningBody": "하나 이상의 규칙이 응답을 차단하도록 구성되어 있으면(대상: 응답 또는 둘 다) 차단 결정을 내리기 전에 전체 응답을 검사해야 하므로 Routerly은 응답을 완전히 보유한 후 클라이언트에 반환합니다. 응답 차단 규칙이 활성 상태인 동안 스트리밍을 사용할 수 없습니다. 클라이언트는 증분 청크 대신 한 번에 전체 응답을 받습니다.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure 리소스 이름",
@@ -472,7 +477,8 @@
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",

@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Forespørgselsdata ændret af injektion",
       "injectionWarningBody": "En eller flere regler injicerer deres instruktion i den udgående forespørgsels systemprompt, så de data, der sendes til udbyderen, ændres. Der foretages intet yderligere modelkald, og intet blokeres; den betjenende model efterlever selv instruktionen.",
       "streamingDisabledWarningTitle": "Streaming deaktiveret for denne router",
-      "streamingDisabledWarningBody": "En eller flere regler er konfigureret til at blokere svar (mål: svar eller begge). Da hele svaret skal inspiceres, før en blokeringsbeslutning kan træffes, holder Routerly svaret tilbage i sin helhed, før det returneres til klienten. Streaming er ikke tilgængelig, mens en svarblokerende regel er aktiv; klienter modtager hele svaret på én gang i stedet for i inkrementelle bidder."
+      "streamingDisabledWarningBody": "En eller flere regler er konfigureret til at blokere svar (mål: svar eller begge). Da hele svaret skal inspiceres, før en blokeringsbeslutning kan træffes, holder Routerly svaret tilbage i sin helhed, før det returneres til klienten. Streaming er ikke tilgængelig, mens en svarblokerende regel er aktiv; klienter modtager hele svaret på én gang i stedet for i inkrementelle bidder.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure ressourcenavn",
@@ -472,7 +477,8 @@
         "summaryModel": "resumé model",
         "summaryCost": "resumé pris",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",

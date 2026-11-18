@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Tovar požiadavky upravený vstrieknutím",
       "injectionWarningBody": "Jedno alebo viac pravidiel vstrieknu svoju inštrukciu do systémovej výzvy odchádzajúcej požiadavky, takže tovar odoslaný poskytovateľovi je upravený. Neuskutočňuje sa žiadne ďalšie volanie modelu a nič sa nezablokuje; podávajúci model sám si vynucuje inštrukciu.",
       "streamingDisabledWarningTitle": "Streamovanie je zakázané pre tento smerovací modul",
-      "streamingDisabledWarningBody": "Jedno alebo viac pravidiel je nakonfigurované na zablokovaní odpovedí (cieľ: odpoveď alebo oboje). Pretože musí byť celá odpoveď skontrolovaná pred rozhodnutím o blokovani, Routerly zadržiava odpoveď v plnom rozsahu pred vrátením klientovi. Streamovanie nie je dostupné, pokiaľ je aktívne pravidlo blokujúce odpoveď; klienti budú namiesto inkrementálnych kúskov dostávať úplnú odpoveď naraz."
+      "streamingDisabledWarningBody": "Jedno alebo viac pravidiel je nakonfigurované na zablokovaní odpovedí (cieľ: odpoveď alebo oboje). Pretože musí byť celá odpoveď skontrolovaná pred rozhodnutím o blokovani, Routerly zadržiava odpoveď v plnom rozsahu pred vrátením klientovi. Streamovanie nie je dostupné, pokiaľ je aktívne pravidlo blokujúce odpoveď; klienti budú namiesto inkrementálnych kúskov dostávať úplnú odpoveď naraz.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Názov zdroja Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "model zhrnutia",
         "summaryCost": "náklady na zhrnutie",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",

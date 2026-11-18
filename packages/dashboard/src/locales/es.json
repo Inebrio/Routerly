@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Payload de la solicitud modificado por inyección",
       "injectionWarningBody": "Una o más reglas inyectan su instrucción en el system prompt de la solicitud saliente, por lo que el payload enviado al proveedor se modifica. No se realiza ninguna llamada adicional al modelo y nada se bloquea; el modelo que atiende la solicitud aplica la instrucción por sí mismo.",
       "streamingDisabledWarningTitle": "Streaming deshabilitado para este router",
-      "streamingDisabledWarningBody": "Una o más reglas están configuradas para bloquear respuestas (destino: respuesta o ambos). Como la respuesta completa debe inspeccionarse antes de poder tomar una decisión de bloqueo, Routerly retiene la respuesta completa antes de devolverla al cliente. El streaming no está disponible mientras haya una regla de bloqueo de respuesta activa; los clientes recibirán la respuesta completa de una sola vez en lugar de en fragmentos incrementales."
+      "streamingDisabledWarningBody": "Una o más reglas están configuradas para bloquear respuestas (destino: respuesta o ambos). Como la respuesta completa debe inspeccionarse antes de poder tomar una decisión de bloqueo, Routerly retiene la respuesta completa antes de devolverla al cliente. El streaming no está disponible mientras haya una regla de bloqueo de respuesta activa; los clientes recibirán la respuesta completa de una sola vez en lugar de en fragmentos incrementales.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "modelo resumen",
         "summaryCost": "coste resumen",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",

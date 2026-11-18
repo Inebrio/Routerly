@@ -291,7 +291,12 @@
       "injectionWarningTitle": "İstek yükü enjeksiyon tarafından değiştirildi",
       "injectionWarningBody": "Bir veya daha fazla kural, talimatlı giden isteğin sistem istemine enjekte eder, bu nedenle sağlayıcıya gönderilen yük değiştirilir. Ek model çağrısı yapılmaz ve hiçbir şey engellenmez; servis modeli talimatı kendi uygular.",
       "streamingDisabledWarningTitle": "Bu yönlendirici için akış devre dışı bırakıldı",
-      "streamingDisabledWarningBody": "Bir veya daha fazla kural yanıtları bloklayacak şekilde yapılandırılmıştır (hedef: yanıt veya her ikisi). Tüm yanıtın engelleme kararından önce denetlenmesi gerektiğinden, Routerly, istemciye döndürmeden önce yanıtı tam olarak tutar. Yanıt bloklayan bir kural etkin olsa da akış kullanılamaz; istemciler tam yanıtı tek seferde almak yerine artımlı parçalar halinde alırlar."
+      "streamingDisabledWarningBody": "Bir veya daha fazla kural yanıtları bloklayacak şekilde yapılandırılmıştır (hedef: yanıt veya her ikisi). Tüm yanıtın engelleme kararından önce denetlenmesi gerektiğinden, Routerly, istemciye döndürmeden önce yanıtı tam olarak tutar. Yanıt bloklayan bir kural etkin olsa da akış kullanılamaz; istemciler tam yanıtı tek seferde almak yerine artımlı parçalar halinde alırlar.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Kaynak Adı",
@@ -472,7 +477,8 @@
         "summaryModel": "özet modeli",
         "summaryCost": "özet maliyeti",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",

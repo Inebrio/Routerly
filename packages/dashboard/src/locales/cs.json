@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Payload požadavku upraven injekcí",
       "injectionWarningBody": "Jedno nebo více pravidel vkládá svou instrukci do systémového promptu odchozího požadavku, takže payload odeslaný poskytovateli je upraven. Nedochází k žádnému dalšímu volání modelu a nic se neblokuje; obsluhující model instrukci vynucuje sám.",
       "streamingDisabledWarningTitle": "Streamování pro tento router zakázáno",
-      "streamingDisabledWarningBody": "Jedno nebo více pravidel je nastaveno na blokování odpovědí (cíl: odpověď nebo obojí). Protože celá odpověď musí být zkontrolována před rozhodnutím o blokování, Routerly zadrží odpověď v plném rozsahu, než ji vrátí klientovi. Streamování není k dispozici, dokud je aktivní pravidlo blokující odpovědi; klienti obdrží kompletní odpověď najednou, nikoli v postupných blocích."
+      "streamingDisabledWarningBody": "Jedno nebo více pravidel je nastaveno na blokování odpovědí (cíl: odpověď nebo obojí). Protože celá odpověď musí být zkontrolována před rozhodnutím o blokování, Routerly zadrží odpověď v plném rozsahu, než ji vrátí klientovi. Streamování není k dispozici, dokud je aktivní pravidlo blokující odpovědi; klienti obdrží kompletní odpověď najednou, nikoli v postupných blocích.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Název prostředku Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "souhrnný model",
         "summaryCost": "náklady na souhrn",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus řazení",

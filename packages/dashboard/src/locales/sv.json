@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Förfrågningslast modifierad av injektion",
       "injectionWarningBody": "En eller flera regler injicerar sin instruktion i den utgående förfrågningens systemprompt, så lasten som skickas till providern modifieras. Inget ytterligare modellsamtal görs och ingenting blockeras; servingsmodellen tillämpar instruktionen själv.",
       "streamingDisabledWarningTitle": "Streaming inaktiverad för denna router",
-      "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar."
+      "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",
@@ -472,7 +477,8 @@
         "summaryModel": "sammanfattningsmodell",
         "summaryCost": "sammanfattningskostnad",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",

@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Verzoekpayload gewijzigd door injectie",
       "injectionWarningBody": "Een of meer regels injecteren hun instructie in de uitgaande systeem-prompt van het verzoek, dus de naar de provider verzonden payload wordt gewijzigd. Er wordt geen extra model-oproep gedaan en niets wordt geblokkeerd; het serveermodel handhaaft zelf de instructie.",
       "streamingDisabledWarningTitle": "Streaming uitgeschakeld voor deze router",
-      "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken."
+      "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -472,7 +477,8 @@
         "summaryModel": "samenvattingsmodel",
         "summaryCost": "samenvattingskosten",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",

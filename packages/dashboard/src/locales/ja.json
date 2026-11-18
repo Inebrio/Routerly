@@ -291,7 +291,12 @@
       "injectionWarningTitle": "インジェクションによってリクエストペイロードが変更されました",
       "injectionWarningBody": "1つ以上のルールが発信リクエストのシステムプロンプトに指示をインジェクトするため、プロバイダーに送信されるペイロードが変更されます。追加のモデル呼び出しは行われず、何もブロックされません。提供するモデルは指示を自己実行します。",
       "streamingDisabledWarningTitle": "このルーターではストリーミングが無効化されています",
-      "streamingDisabledWarningBody": "1つ以上のルールがレスポンスをブロックするように構成されている場合(ターゲット: レスポンスまたは両方)。ブロッキング決定がなされる前に全レスポンスを検査する必要があるため、Routerlyはレスポンスを完全に保持してからクライアントに返します。レスポンスをブロックするルールが有効な間、ストリーミングは利用できません。クライアントは増分チャンクではなく、一度に完全なレスポンスを受け取ります。"
+      "streamingDisabledWarningBody": "1つ以上のルールがレスポンスをブロックするように構成されている場合(ターゲット: レスポンスまたは両方)。ブロッキング決定がなされる前に全レスポンスを検査する必要があるため、Routerlyはレスポンスを完全に保持してからクライアントに返します。レスポンスをブロックするルールが有効な間、ストリーミングは利用できません。クライアントは増分チャンクではなく、一度に完全なレスポンスを受け取ります。",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",
@@ -472,7 +477,8 @@
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",

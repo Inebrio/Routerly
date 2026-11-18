@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Binago ng injection ang request payload",
       "injectionWarningBody": "Isa o higit pang rule ang nagtuturok ng kanilang tagubilin sa system prompt ng papalabas na request, kaya binago ang payload na ipinapadala sa provider. Walang karagdagang model call ang gagawin at walang hinaharang; ang naghahatid na model ang mismong nagpapatupad ng tagubilin.",
       "streamingDisabledWarningTitle": "Naka-disable ang streaming para sa router na ito",
-      "streamingDisabledWarningBody": "Isa o higit pang rule ang nakakonfigure upang hadlangan ang mga response (target: response o pareho). Dahil kailangang suriin nang buo ang buong response bago gumawa ng desisyon sa pagharang, hinahawakan ng Routerly ang response sa kabuuan bago ito ibalik sa client. Hindi available ang streaming habang aktibo ang isang rule na humaharang sa response; makakatanggap ang mga client ng kumpletong response nang sabay-sabay sa halip na paunti-unti."
+      "streamingDisabledWarningBody": "Isa o higit pang rule ang nakakonfigure upang hadlangan ang mga response (target: response o pareho). Dahil kailangang suriin nang buo ang buong response bago gumawa ng desisyon sa pagharang, hinahawakan ng Routerly ang response sa kabuuan bago ito ibalik sa client. Hindi available ang streaming habang aktibo ang isang rule na humaharang sa response; makakatanggap ang mga client ng kumpletong response nang sabay-sabay sa halip na paunti-unti.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure Resource",
@@ -472,7 +477,8 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",

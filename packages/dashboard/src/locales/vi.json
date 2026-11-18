@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Tải trọng yêu cầu được sửa đổi bằng cách tiêm",
       "injectionWarningBody": "Một hoặc nhiều quy tắc tiêm hướng dẫn của họ vào nhắc hệ thống của yêu cầu đi, vì vậy tải trọng được gửi đến nhà cung cấp được sửa đổi. Không thực hiện cuộc gọi mô hình bổ sung và không có gì bị chặn; mô hình phục vụ tự thực thi hướng dẫn.",
       "streamingDisabledWarningTitle": "Truyền phát bị vô hiệu hóa cho bộ định tuyến này",
-      "streamingDisabledWarningBody": "Một hoặc nhiều quy tắc được cấu hình để chặn phản hồi (mục tiêu: phản hồi hoặc cả hai). Vì toàn bộ phản hồi phải được kiểm tra trước khi có thể đưa ra quyết định chặn, Routerly giữ phản hồi đầy đủ trước khi trả về cho khách hàng. Truyền phát không khả dụng trong khi một quy tắc chặn phản hồi hoạt động; các khách hàng sẽ nhận được phản hồi hoàn chỉnh cùng một lúc thay vì ở các khúc liên tiếp."
+      "streamingDisabledWarningBody": "Một hoặc nhiều quy tắc được cấu hình để chặn phản hồi (mục tiêu: phản hồi hoặc cả hai). Vì toàn bộ phản hồi phải được kiểm tra trước khi có thể đưa ra quyết định chặn, Routerly giữ phản hồi đầy đủ trước khi trả về cho khách hàng. Truyền phát không khả dụng trong khi một quy tắc chặn phản hồi hoạt động; các khách hàng sẽ nhận được phản hồi hoàn chỉnh cùng một lúc thay vì ở các khúc liên tiếp.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "mô hình tóm tắt",
         "summaryCost": "chi phí tóm tắt",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",

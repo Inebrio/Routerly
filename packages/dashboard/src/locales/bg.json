@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Заявката е модифицирана чрез инжекция",
       "injectionWarningBody": "Едно или повече правила инжектират инструкцията си в системния промпт на изходящата заявка, така че съдържанието, изпратено до доставчика, е модифицирано. Не се прави допълнителен модел на извикване и нищо не се блокира; обслужващият модел сам изпълнява инструкцията.",
       "streamingDisabledWarningTitle": "Поточното предаване е деактивирано за този рутер",
-      "streamingDisabledWarningBody": "Едно или повече правила са конфигурирани да блокират отговори (цел: отговор или и двете). Тъй като целият отговор трябва да бъде проверен, преди да се вземе решение за блокиране, Routerly задържа целия отговор, преди да го върне на клиента. Поточно предаване не е налично, докато е активно правило за блокиране на отговори; клиентите ще получат пълния отговор наведнъж, вместо на постепенни части."
+      "streamingDisabledWarningBody": "Едно или повече правила са конфигурирани да блокират отговори (цел: отговор или и двете). Тъй като целият отговор трябва да бъде проверен, преди да се вземе решение за блокиране, Routerly задържа целия отговор, преди да го върне на клиента. Поточно предаване не е налично, докато е активно правило за блокиране на отговори; клиентите ще получат пълния отговор наведнъж, вместо на постепенни части.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Име на Azure ресурс",
@@ -472,7 +477,8 @@
         "summaryModel": "резюмиращ модел",
         "summaryCost": "резюмираща цена",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Алгоритъм за класиране",

@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Sorğu yükü inyeksiya ilə dəyişdirilib",
       "injectionWarningBody": "Bir və ya bir neçə qayda öz təlimatını gedən sorğunun sistem sorğusuna yeridir, buna görə provayderə göndərilən yük dəyişdirilir. Əlavə model çağırışı edilmir və heç nə bloklanmır; xidmət göstərən model təlimatı özü tətbiq edir.",
       "streamingDisabledWarningTitle": "Bu router üçün axın deaktiv edilib",
-      "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq."
+      "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs Adı",
@@ -472,7 +477,8 @@
         "summaryModel": "xülasə modeli",
         "summaryCost": "xülasə xərci",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",

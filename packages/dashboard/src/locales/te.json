@@ -291,7 +291,12 @@
       "injectionWarningTitle": "ఇంజెక్షన్ ద్వారా అభ్యర్థన పేలోడ్ సవరించారు",
       "injectionWarningBody": "ఒకటి లేదా అంతకంటే ఎక్కువ నియమాలు వెలుపలకు అభ్యర్థన యొక్క సిస్టమ్ ప్రాంప్ట్ కు పంపిన పేలోడ్ సవరించారు ఇంజెక్ట్ చేస్తాయి. అదనపు మోడల్ కాల్ చేయబడదు, ఖచ్చితమైన నిషేధం ఉండదు; సేవ చేస్తోన్న మోడల్ సూచనను ఖుద-సంపాదకం చేస్తుంది.",
       "streamingDisabledWarningTitle": "ఈ రౌటర్ కోసం స్ట్రీమింగ్ నిష్క్రియం చేయబడింది",
-      "streamingDisabledWarningBody": "ఒకటి లేదా అంతకంటే ఎక్కువ నియమాలు ప్రతిస్పందనలను బ్లాక్ చేయడానికి కాన్ఫిగర్ చేయబడ్డాయి (లక్ష్య: ప్రతిస్పందన లేదా రెండు). మొత్తం ప్రతిస్పందన ఫిరిబాటు ముందు తనిఖీ చేయాల్సిన కారణంగా, Routerly ఫిరిబాటు నిర్ణయం ముందు సమూహం నుండి ప్రతిస్పందన కలిగి ఉంటుంది. స్ట్రీమింగ్ ప్రతిస్పందన-బ్లాకింగ్ నియమం క్రియాశీలం అయ్యాయ్ సమయంలో అందుబాటులో లేదు; క్లయింట్‌లు సంపూర్ణ ప్రతిస్పందన చిన్నపాటిపోతుంది స్థానంలో ఇంక్రిమెంటల్ చంక్‌లలో చేరుకోదు."
+      "streamingDisabledWarningBody": "ఒకటి లేదా అంతకంటే ఎక్కువ నియమాలు ప్రతిస్పందనలను బ్లాక్ చేయడానికి కాన్ఫిగర్ చేయబడ్డాయి (లక్ష్య: ప్రతిస్పందన లేదా రెండు). మొత్తం ప్రతిస్పందన ఫిరిబాటు ముందు తనిఖీ చేయాల్సిన కారణంగా, Routerly ఫిరిబాటు నిర్ణయం ముందు సమూహం నుండి ప్రతిస్పందన కలిగి ఉంటుంది. స్ట్రీమింగ్ ప్రతిస్పందన-బ్లాకింగ్ నియమం క్రియాశీలం అయ్యాయ్ సమయంలో అందుబాటులో లేదు; క్లయింట్‌లు సంపూర్ణ ప్రతిస్పందన చిన్నపాటిపోతుంది స్థానంలో ఇంక్రిమెంటల్ చంక్‌లలో చేరుకోదు.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure రిసోర్స్ నామం",
@@ -472,7 +477,8 @@
         "summaryModel": "సారాంశ మోడల్",
         "summaryCost": "సారాంశ ఖర్చు",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "ర్యాంకింగ్ అల్గోరిథమ్",

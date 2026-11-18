@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Payload de solicitação modificado por injeção",
       "injectionWarningBody": "Uma ou mais regras injetam sua instrução no prompt do sistema da solicitação enviada, portanto o payload enviado ao provedor é modificado. Nenhuma chamada de modelo adicional é feita e nada é bloqueado; o modelo de serviço auto-aplica a instrução.",
       "streamingDisabledWarningTitle": "Streaming desabilitado para este roteador",
-      "streamingDisabledWarningBody": "Uma ou mais regras estão configuradas para bloquear respostas (destino: resposta ou ambos). Como toda a resposta deve ser inspecionada antes que uma decisão de bloqueio possa ser tomada, Routerly segura a resposta completa antes de devolvê-la ao cliente. O streaming não está disponível enquanto uma regra de bloqueio de resposta está ativa; os clientes receberão a resposta completa de uma vez em vez de em fragmentos incrementais."
+      "streamingDisabledWarningBody": "Uma ou mais regras estão configuradas para bloquear respostas (destino: resposta ou ambos). Como toda a resposta deve ser inspecionada antes que uma decisão de bloqueio possa ser tomada, Routerly segura a resposta completa antes de devolvê-la ao cliente. O streaming não está disponível enquanto uma regra de bloqueio de resposta está ativa; os clientes receberão a resposta completa de uma vez em vez de em fragmentos incrementais.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Nome do Recurso do Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "modelo de resumo",
         "summaryCost": "custo do resumo",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de ranking",

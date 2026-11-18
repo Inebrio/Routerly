@@ -291,7 +291,12 @@
       "injectionWarningTitle": "অনুরোধ পেলোড ইনজেকশন দ্বারা পরিবর্তিত",
       "injectionWarningBody": "এক বা একাধিক নিয়ম বহিরাগত অনুরোধের সিস্টেম প্রম্পটে তাদের নির্দেশ ইনজেক্ট করে, তাই প্রদানকারীর কাছে পাঠানো পেলোড পরিবর্তিত হয়। কোন অতিরিক্ত মডেল কল করা হয় না এবং কিছু ব্লক করা হয় না; পরিবেশন মডেল নিজে নির্দেশ প্রয়োগ করে।",
       "streamingDisabledWarningTitle": "এই রাউটারের জন্য স্ট্রিমিং অক্ষম",
-      "streamingDisabledWarningBody": "এক বা একাধিক নিয়ম প্রতিক্রিয়াগুলি ব্লক করার জন্য কনফিগার করা হয়েছে (লক্ষ্য: প্রতিক্রিয়া বা উভয়)। সম্পূর্ণ প্রতিক্রিয়া একটি ব্লকিং সিদ্ধান্তের আগে পরিদর্শন করা হবে বলে, Routerly সম্পূর্ণ প্রতিক্রিয়া ধরে রাখে তারপর এটি ক্লায়েন্টের কাছে ফেরত দেয়। স্ট্রিমিং একটি প্রতিক্রিয়া-ব্লকিং নিয়ম সক্রিয় থাকাকালীন উপলব্ধ নয়; ক্লায়েন্টরা বর্ধিত খণ্ডগুলির পরিবর্তে একবারে সম্পূর্ণ প্রতিক্রিয়া পাবে।"
+      "streamingDisabledWarningBody": "এক বা একাধিক নিয়ম প্রতিক্রিয়াগুলি ব্লক করার জন্য কনফিগার করা হয়েছে (লক্ষ্য: প্রতিক্রিয়া বা উভয়)। সম্পূর্ণ প্রতিক্রিয়া একটি ব্লকিং সিদ্ধান্তের আগে পরিদর্শন করা হবে বলে, Routerly সম্পূর্ণ প্রতিক্রিয়া ধরে রাখে তারপর এটি ক্লায়েন্টের কাছে ফেরত দেয়। স্ট্রিমিং একটি প্রতিক্রিয়া-ব্লকিং নিয়ম সক্রিয় থাকাকালীন উপলব্ধ নয়; ক্লায়েন্টরা বর্ধিত খণ্ডগুলির পরিবর্তে একবারে সম্পূর্ণ প্রতিক্রিয়া পাবে।",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure সম্পদ নাম",
@@ -472,7 +477,8 @@
         "summaryModel": "সারসংক্ষেপ মডেল",
         "summaryCost": "সারসংক্ষেপ খরচ",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "র্যাঙ্কিং অ্যালগরিদম",

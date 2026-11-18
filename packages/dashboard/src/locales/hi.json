@@ -291,7 +291,12 @@
       "injectionWarningTitle": "इंजेक्शन द्वारा अनुरोध पेलोड संशोधित किया गया",
       "injectionWarningBody": "एक या अधिक नियम आउटगोइंग अनुरोध के सिस्टम प्रॉम्प्ट में अपना निर्देश इंजेक्ट करते हैं, इसलिए प्रदाता को भेजा गया पेलोड संशोधित होता है। कोई अतिरिक्त मॉडल कॉल नहीं किया जाता है और कुछ भी अवरुद्ध नहीं है; सेवा प्रदान करने वाला मॉडल स्वयं निर्देश को लागू करता है।",
       "streamingDisabledWarningTitle": "इस राउटर के लिए स्ट्रीमिंग अक्षम है",
-      "streamingDisabledWarningBody": "एक या अधिक नियम प्रतिक्रियाओं (लक्ष्य: प्रतिक्रिया या दोनों) को ब्लॉक करने के लिए कॉन्फ़िगर किए गए हैं। पूर्ण प्रतिक्रिया का निरीक्षण करने से पहले एक अवरोधन निर्णय किया जा सकता है, Routerly प्रतिक्रिया को पूर्ण रूप में रखता है इससे पहले कि इसे क्लाइंट को वापस करे। जब तक कोई प्रतिक्रिया-अवरोधन नियम सक्रिय है, स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट को पूर्ण प्रतिक्रिया बजाय वर्धमान चंक्स के बजाय एक बार में प्राप्त होगी।"
+      "streamingDisabledWarningBody": "एक या अधिक नियम प्रतिक्रियाओं (लक्ष्य: प्रतिक्रिया या दोनों) को ब्लॉक करने के लिए कॉन्फ़िगर किए गए हैं। पूर्ण प्रतिक्रिया का निरीक्षण करने से पहले एक अवरोधन निर्णय किया जा सकता है, Routerly प्रतिक्रिया को पूर्ण रूप में रखता है इससे पहले कि इसे क्लाइंट को वापस करे। जब तक कोई प्रतिक्रिया-अवरोधन नियम सक्रिय है, स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट को पूर्ण प्रतिक्रिया बजाय वर्धमान चंक्स के बजाय एक बार में प्राप्त होगी।",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",
@@ -472,7 +477,8 @@
         "summaryModel": "सारांश मॉडल",
         "summaryCost": "सारांश लागत",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "रैंकिंग एल्गोरिथ्म",

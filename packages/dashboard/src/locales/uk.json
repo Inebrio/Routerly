@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Корисне навантаження запиту змінено впорскуванням",
       "injectionWarningBody": "Одне або більше правил впорскують свою інструкцію в системну підказку вихідного запиту, тому корисне навантаження, надіслане постачальнику, змінено. Додатковий виклик моделі не здійснюється, і ніщо не блокується; модель, яка обслуговує, самостійно застосовує інструкцію.",
       "streamingDisabledWarningTitle": "Потокова передача відключена для цього маршрутизатора",
-      "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів."
+      "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Назва ресурсу Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "модель підсумку",
         "summaryCost": "вартість підсумку",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Алгоритм ранжування",

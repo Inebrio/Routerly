@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Kérés teteje módosítva injektálás útján",
       "injectionWarningBody": "Egy vagy több szabály injektálja az utasítást a kimenő kérés rendszerüzenetébe, így az szervezethez küldött teteje módosul. Nincs további modellhívás, és semmi sem kerül letiltásra; a kiszolgáló modell az utasítást önkényes végzi.",
       "streamingDisabledWarningTitle": "Streaming letiltva ehhez az útválasztóhoz",
-      "streamingDisabledWarningBody": "Egy vagy több szabály úgy van konfigurálva, hogy blokkolja a válaszokat (cél: válasz vagy mindkettő). Mivel a teljes választ meg kell vizsgálni a blokkolási döntés előtt, Routerly teljes körűen megtartja a választ az ügyfélnek való visszaküldés előtt. Streaming nem érhető el, amíg egy válaszblokkoló szabály aktív; az ügyfelek a teljes választ egyetlen lépésben kapják meg, nem növekményes darabokban."
+      "streamingDisabledWarningBody": "Egy vagy több szabály úgy van konfigurálva, hogy blokkolja a válaszokat (cél: válasz vagy mindkettő). Mivel a teljes választ meg kell vizsgálni a blokkolási döntés előtt, Routerly teljes körűen megtartja a választ az ügyfélnek való visszaküldés előtt. Streaming nem érhető el, amíg egy válaszblokkoló szabály aktív; az ügyfelek a teljes választ egyetlen lépésben kapják meg, nem növekményes darabokban.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Erőforrás Neve",
@@ -472,7 +477,8 @@
         "summaryModel": "összefoglaló modell",
         "summaryCost": "összefoglaló költség",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",

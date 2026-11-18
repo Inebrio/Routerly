@@ -291,7 +291,12 @@
       "injectionWarningTitle": "تم تعديل حمولة الطلب عبر الحقن",
       "injectionWarningBody": "تحقن قاعدة واحدة أو أكثر تعليماتها في موجّه النظام الخاص بالطلب الصادر، لذا يتم تعديل الحمولة المرسلة إلى المزوّد. لا يتم إجراء أي استدعاء نموذج إضافي ولا يُحظر أي شيء؛ النموذج الذي يخدم الطلب يفرض التعليمة ذاتياً.",
       "streamingDisabledWarningTitle": "البث معطّل لهذا الموجِّه",
-      "streamingDisabledWarningBody": "تم تهيئة قاعدة واحدة أو أكثر لحظر الردود (الهدف: الرد أو كلاهما). ولأنه يجب فحص الرد بالكامل قبل اتخاذ قرار الحظر، تحتفظ Routerly بالرد كاملاً قبل إعادته إلى العميل. البث غير متاح أثناء تفعيل قاعدة حظر تستهدف الرد؛ سيستلم العملاء الرد الكامل دفعة واحدة بدلاً من أجزاء تدريجية."
+      "streamingDisabledWarningBody": "تم تهيئة قاعدة واحدة أو أكثر لحظر الردود (الهدف: الرد أو كلاهما). ولأنه يجب فحص الرد بالكامل قبل اتخاذ قرار الحظر، تحتفظ Routerly بالرد كاملاً قبل إعادته إلى العميل. البث غير متاح أثناء تفعيل قاعدة حظر تستهدف الرد؛ سيستلم العملاء الرد الكامل دفعة واحدة بدلاً من أجزاء تدريجية.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "اسم مورد Azure",
@@ -472,7 +477,8 @@
         "summaryModel": "نموذج الملخص",
         "summaryCost": "تكلفة الملخص",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "خوارزمية الترتيب",
