@@ -90,6 +90,8 @@ client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", 
 
 Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md); OpenAI-compatible endpoints such as OmniRoute connect as a custom provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md).
 
+**Comparing prices.** To compare offers of the same model across providers use **Models › Discover** (search, provider filter, sort by price), `routerly model discover` or the API; Routerly does not group offers automatically. How to read catalog, custom and effective prices, and when two offers are not the same: [Compare prices across providers](docs/guides/compare-model-prices.md).
+
 ---
 
 ## Who it is for
