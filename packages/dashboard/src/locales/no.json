@@ -640,7 +640,8 @@
         "loadFailed": "Kunne ikke laste innstillinger",
         "loadFailedPeriod": "Kunne ikke laste innstillinger.",
         "saveFailed": "Kunne ikke lagre",
-        "saveSettingsFailed": "Kunne ikke lagre innstillinger"
+        "saveSettingsFailed": "Kunne ikke lagre innstillinger",
+        "checkFields": "Ikke lagret: kontroller feltene som er merket med rødt."
       },
       "savedSuccess": "Innstillinger lagret.",
       "saving": "Lagrer…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Oppdatert",
         "lastCheck": "Siste sjekk",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Ingen repositorier konfigurert. Standardkatalogen Routerly offentlig vil bli brukt.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Legg til repository",
       "checking": "Sjekker…",
       "add": "Legg til",
-      "removeConfirm": "Fjern repository \"{{url}}\"?"
+      "removeConfirm": "Fjern repository \"{{url}}\"?",
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned",
+      "channelDefault": "Repositoriets standard"
     },
     "about": {
       "headings": {

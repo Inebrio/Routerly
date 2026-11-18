@@ -4,9 +4,9 @@ import i18n from './i18n';
 
 const auth = vi.hoisted(() => ({ user: null as { language?: string } | null, updateUser: vi.fn(), can: (_p: string): boolean => true }));
 vi.mock('./AuthContext', () => ({ useAuth: () => auth }));
-vi.mock('./api', () => ({ getMe: vi.fn(), getSettings: vi.fn(), updateMyLanguage: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('./api', () => ({ getMe: vi.fn(), updateMyLanguage: vi.fn().mockResolvedValue(undefined) }));
 
-import { getMe, getSettings } from './api';
+import { getMe } from './api';
 import { LanguageProvider, useLanguage } from './LanguageContext';
 import { updateMyLanguage } from './api';
 
@@ -23,8 +23,7 @@ beforeEach(() => {
   auth.user = null;
   auth.can = () => true;
   localStorage.setItem('lr_token', 't');
-  vi.mocked(getSettings).mockResolvedValue({ defaultLanguage: 'fr' } as never);
-  vi.mocked(getMe).mockResolvedValue({} as never);
+  vi.mocked(getMe).mockResolvedValue({ defaultLanguage: 'fr' } as never);
   browser(['en-US']);
 });
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
@@ -35,13 +34,14 @@ describe('LanguageProvider resolution', () => {
     browser(['de']);
     mount();
     await waitFor(() => expect(i18n.language).toBe('ja'));
-    expect(getSettings).not.toHaveBeenCalled();
+    expect(getMe).not.toHaveBeenCalled();
   });
   it('AC5 browser language wins over instance default', async () => {
+    auth.user = { id: 'u1' } as never;
     browser(['de-DE']);
     mount();
     await waitFor(() => expect(i18n.language).toBe('de'));
-    expect(getSettings).not.toHaveBeenCalled();
+    expect(getMe).not.toHaveBeenCalled();
   });
   it('AC6 unsupported browser -> instance default', async () => {
     browser(['xx']);
@@ -50,16 +50,16 @@ describe('LanguageProvider resolution', () => {
   });
   it('AC7 unsupported browser and no default -> en', async () => {
     browser(['xx']);
-    vi.mocked(getSettings).mockResolvedValue({} as never);
+    vi.mocked(getMe).mockResolvedValue({} as never);
     mount();
-    await waitFor(() => expect(getSettings).toHaveBeenCalled());
+    await waitFor(() => expect(getMe).toHaveBeenCalled());
     await waitFor(() => expect(i18n.language).toBe('en'));
   });
   it('UAT-18-06 instance default applies after login without reload', async () => {
     browser(['xx']);
     localStorage.removeItem('lr_token');
     const view = mount();
-    expect(getSettings).not.toHaveBeenCalled();
+    expect(getMe).not.toHaveBeenCalled();
     localStorage.setItem('lr_token', 't');
     auth.user = { id: 'u1' } as never;
     view.rerender(<LanguageProvider><Probe /></LanguageProvider>);
@@ -67,31 +67,30 @@ describe('LanguageProvider resolution', () => {
   });
   it('unsupported instance default is ignored', async () => {
     browser(['xx']);
-    vi.mocked(getSettings).mockResolvedValue({ defaultLanguage: 'zz' } as never);
+    vi.mocked(getMe).mockResolvedValue({ defaultLanguage: 'zz' } as never);
     mount();
-    await waitFor(() => expect(getSettings).toHaveBeenCalled());
+    await waitFor(() => expect(getMe).toHaveBeenCalled());
     expect(i18n.language).toBe('en');
   });
-  it('does not read instance default without settings:read', async () => {
+  it('ROUT-633 instance default applies also without settings:read (read from /me)', async () => {
     browser(['xx']);
     auth.can = () => false;
+    auth.user = { id: 'u1' } as never;
     mount();
-    await new Promise(r => setTimeout(r, 20));
-    expect(getSettings).not.toHaveBeenCalled();
+    await waitFor(() => expect(i18n.language).toBe('fr'));
   });
-  it('EC5 settings read failure continues silently', async () => {
+  it('EC5 /me read failure continues silently', async () => {
     browser(['xx']);
-    vi.mocked(getSettings).mockRejectedValue(new Error('403'));
+    vi.mocked(getMe).mockRejectedValue(new Error('network'));
     mount();
-    await waitFor(() => expect(getSettings).toHaveBeenCalled());
+    await waitFor(() => expect(getMe).toHaveBeenCalled());
     expect(i18n.language).toBe('en');
   });
-  it('no token: no settings call', async () => {
+  it('no token: no /me call', async () => {
     localStorage.removeItem('lr_token');
     browser(['xx']);
     mount();
     await waitFor(() => expect(i18n.language).toBe('en'));
-    expect(getSettings).not.toHaveBeenCalled();
     expect(getMe).not.toHaveBeenCalled();
   });
   it('AC8 pt-BR browser', async () => {

@@ -640,7 +640,8 @@
         "loadFailed": "تعذّر تحميل الإعدادات",
         "loadFailedPeriod": "تعذّر تحميل الإعدادات.",
         "saveFailed": "فشل الحفظ",
-        "saveSettingsFailed": "تعذّر حفظ الإعدادات"
+        "saveSettingsFailed": "تعذّر حفظ الإعدادات",
+        "checkFields": "لم يتم الحفظ: تحقق من الحقول المميزة باللون الأحمر."
       },
       "savedSuccess": "تم حفظ الإعدادات بنجاح.",
       "saving": "جارٍ الحفظ…",
@@ -1095,7 +1096,8 @@
         "url": "الرابط",
         "updated": "تاريخ التحديث",
         "lastCheck": "آخر فحص",
-        "status": "الحالة"
+        "status": "الحالة",
+        "channel": "القناة"
       },
       "empty": "لا توجد مستودعات مُعدّة. سيُستخدم كتالوج Routerly العام الافتراضي.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "إضافة مستودع",
       "checking": "جارٍ الفحص…",
       "add": "إضافة",
-      "removeConfirm": "هل تريد إزالة المستودع \"{{url}}\"؟"
+      "removeConfirm": "هل تريد إزالة المستودع \"{{url}}\"؟",
+      "moveUp": "نقل لأعلى",
+      "moveDown": "نقل لأسفل",
+      "channelDefault": "افتراضي المستودع"
     },
     "about": {
       "headings": {

@@ -159,6 +159,9 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
+    // requireMfa: any refused call tells App to send the user to 2FA enrolment, also for
+    // roles that cannot read the settings (ROUT-633).
+    if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
@@ -989,6 +992,8 @@ export interface Me {
   roleId: string;
   permissions?: string[];
   language?: string;
+  /** Instance default language (Settings › General), sent to every role. */
+  defaultLanguage?: string;
 }
 
 // AuthProvider and LanguageProvider both ask for /me when a session is restored: share one request.

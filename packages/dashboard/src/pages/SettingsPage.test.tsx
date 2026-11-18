@@ -206,6 +206,30 @@ describe('SettingsGeneralTab', () => {
     await screen.findByText('Invalid language');
   });
 
+  it('ROUT-633 a validation_failed answer marks the field it names, editing the field clears it', async () => {
+    mockUpdateSettings.mockRejectedValue(Object.assign(new Error('publicUrl must be an http:// or https:// URL (or empty to clear)'), {
+      status: 400, code: 'validation_failed',
+      fields: [{ path: 'publicUrl', message: 'Must be an http:// or https:// URL' }, { path: 'usageRetention.maxAgeDays', message: 'Must be a positive integer' }],
+    }));
+    renderGeneral();
+    await screen.findByText('Internationalization');
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+    await screen.findByText('Must be an http:// or https:// URL');
+    // The summary points at the fields instead of repeating the server sentence.
+    expect(screen.getByText('Not saved: check the fields marked in red.')).toBeTruthy();
+    expect(screen.queryByText(/publicUrl must be/)).toBeNull();
+    const url = document.getElementById('s-publicurl')!;
+    expect(url.getAttribute('aria-invalid')).toBe('true');
+    expect(url.getAttribute('aria-describedby')).toBe('err-publicUrl');
+    expect(document.getElementById('err-publicUrl')!.textContent).toBe('Must be an http:// or https:// URL');
+    expect(screen.getByText('Must be a positive integer')).toBeTruthy();
+    expect(document.getElementById('s-usage-retention-days')!.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.change(url, { target: { value: 'https://gw.example.com' } });
+    expect(screen.queryByText('Must be an http:// or https:// URL')).toBeNull();
+    expect(url.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.getByText('Must be a positive integer')).toBeTruthy();
+  });
+
   it('EC4 the default language is not editable without settings:write', async () => {
     mockCan = p => p !== 'settings:write';
     renderGeneral();
@@ -271,6 +295,13 @@ describe('SettingsGeneralTab', () => {
     expect(screen.getByText('This machine')).toBeInTheDocument();
     expect(screen.getByText('Host and port')).toBeInTheDocument();
     expect(screen.getByText('0.0.0.0:3000')).toBeInTheDocument();
+  });
+
+  it('ROUT-633 host and port shows the port the service listens on (ROUTERLY_PORT), not the stored one', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, listeningAddresses: ['http://localhost:3933'] } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByText('Host and port'));
+    expect(screen.getByText('0.0.0.0:3933')).toBeInTheDocument();
   });
 
   it('falls back to host:port when the service reports no listening addresses', async () => {
@@ -1664,6 +1695,20 @@ describe('SettingsCatalogTab', () => {
     mockProbeRepo.mockResolvedValue({ ok: true });
   });
 
+  it('ROUT-633 shows the channel of each repository, "Repository default" when none is set', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo, { url: 'https://x.example/', channel: 'beta', enabled: true }] } as never);
+    renderCatalog();
+    await screen.findByText('Channel');
+    expect(screen.getByText('Repository default')).toBeTruthy();
+    expect(screen.getByText('beta')).toBeTruthy();
+  });
+
+  it('ROUT-633 the remove button has an accessible name', async () => {
+    renderCatalog();
+    await screen.findByText(/Routerly-Providers/);
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+
   it('viewer without settings:write: write controls are disabled', async () => {
     mockCan = p => p !== 'settings:write';
     renderCatalog();
@@ -1677,7 +1722,7 @@ describe('SettingsCatalogTab', () => {
     const url = await screen.findByText(/Routerly-Providers/);
     const scroller = url.closest('div[style*="overflow-x: auto"]') as HTMLElement | null;
     expect(scroller).not.toBeNull();
-    expect(scroller!.firstElementChild!.getAttribute('style')).toContain('min-width: 720px');
+    expect(scroller!.firstElementChild!.getAttribute('style')).toContain('min-width: 870px');
   });
 
   it('shows spinner while loading', () => {

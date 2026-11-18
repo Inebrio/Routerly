@@ -640,7 +640,8 @@
         "loadFailed": "Không thể tải cài đặt",
         "loadFailedPeriod": "Không thể tải cài đặt.",
         "saveFailed": "Không thể lưu",
-        "saveSettingsFailed": "Không thể lưu cài đặt"
+        "saveSettingsFailed": "Không thể lưu cài đặt",
+        "checkFields": "Chưa lưu: hãy kiểm tra các trường được đánh dấu đỏ."
       },
       "savedSuccess": "Cài đặt đã được lưu thành công.",
       "saving": "Đang lưu…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Được cập nhật",
         "lastCheck": "Lần kiểm tra cuối",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "channel": "Kênh"
       },
       "empty": "Không có kho lưu trữ nào được cấu hình. Danh mục công khai Routerly mặc định sẽ được sử dụng.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Thêm kho lưu trữ",
       "checking": "Đang kiểm tra…",
       "add": "Thêm",
-      "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?"
+      "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống",
+      "channelDefault": "Mặc định của kho"
     },
     "about": {
       "headings": {

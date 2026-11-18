@@ -742,7 +742,8 @@
         "loadFailed": "Failed to load settings",
         "loadFailedPeriod": "Failed to load settings.",
         "saveFailed": "Failed to save",
-        "saveSettingsFailed": "Failed to save settings"
+        "saveSettingsFailed": "Failed to save settings",
+        "checkFields": "Not saved: check the fields marked in red."
       },
       "savedSuccess": "Settings saved successfully.",
       "saving": "Saving…",
@@ -1206,7 +1207,8 @@
         "url": "URL",
         "updated": "Updated",
         "lastCheck": "Last Check",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "No repositories configured. The default Routerly public catalog will be used.",
       "status": {
@@ -1219,7 +1221,8 @@
       "addRepository": "Add Repository",
       "checking": "Checking…",
       "add": "Add",
-      "removeConfirm": "Remove repository \"{{url}}\"?"
+      "removeConfirm": "Remove repository \"{{url}}\"?",
+      "channelDefault": "Repository default"
     },
     "about": {
       "headings": {

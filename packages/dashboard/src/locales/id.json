@@ -640,7 +640,8 @@
         "loadFailed": "Gagal memuat pengaturan",
         "loadFailedPeriod": "Gagal memuat pengaturan.",
         "saveFailed": "Gagal menyimpan",
-        "saveSettingsFailed": "Gagal menyimpan pengaturan"
+        "saveSettingsFailed": "Gagal menyimpan pengaturan",
+        "checkFields": "Tidak tersimpan: periksa kolom yang ditandai merah."
       },
       "savedSuccess": "Pengaturan berhasil disimpan.",
       "saving": "Menyimpan…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Diperbarui",
         "lastCheck": "Pemeriksaan Terakhir",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Tidak ada repositori yang dikonfigurasi. Katalog publik Routerly default akan digunakan.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Tambah Repositori",
       "checking": "Memeriksa…",
       "add": "Tambah",
-      "removeConfirm": "Hapus repositori \"{{url}}\"?"
+      "removeConfirm": "Hapus repositori \"{{url}}\"?",
+      "moveUp": "Pindah ke atas",
+      "moveDown": "Pindah ke bawah",
+      "channelDefault": "Bawaan repositori"
     },
     "about": {
       "headings": {

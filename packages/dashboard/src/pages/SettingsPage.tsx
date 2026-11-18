@@ -5,7 +5,7 @@ import { Save, Plus, Trash2, Mail, Search, ChevronDown, ChevronRight, ChevronUp,
 import { NavLink, Outlet } from 'react-router-dom';
 import { getSettings, updateSettings, getSystemInfo, testNotificationChannel, checkForUpdates, triggerUpdate, getAvailableReleases, getRoles, getUsers, ALL_PERMISSIONS, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import type { Settings, SystemInfo, UpdateInfo, AvailableReleases, Role, User, Permission, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
+import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, Role, User, Permission, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { MultiSelect } from '../components/MultiSelect';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -106,6 +106,9 @@ function addressScope(address: string, t: (k: string) => string): string {
 }
 
 
+/** Fields of the General form that show a server validation message under themselves. */
+const GENERAL_FIELD_PATHS = ['logLevel', 'publicUrl', 'usageRetention.maxAgeDays', 'usageRetention.maxSizeMb', 'traceContentRetentionHours', 'defaultLanguage'];
+
 export function SettingsGeneralTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -117,6 +120,8 @@ export function SettingsGeneralTab() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState('');
+  // Per-field messages from the error contract (`fields[].path`), shown under the field (ROUT-633).
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const canRead = can('settings:read');
 
@@ -151,6 +156,7 @@ export function SettingsGeneralTab() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setSaving(true);
     setSaved(false);
     try {
@@ -159,18 +165,38 @@ export function SettingsGeneralTab() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
+      const fields = (e as ApiError).fields ?? [];
+      setFieldErrors(Object.fromEntries(fields.map(f => [f.path, f.message])));
+      // Every message already sits under its field: the summary only points there instead of repeating it.
+      const allInline = fields.length > 0 && fields.every(f => GENERAL_FIELD_PATHS.includes(f.path));
+      setError(allInline ? t('settings.general.errors.checkFields') : e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
     } finally {
       setSaving(false);
     }
   }
 
+  /** Editing a field clears the server message attached to it (and to its sub-fields). */
+  function clearFieldError(path: string) {
+    setFieldErrors(prev => Object.fromEntries(Object.entries(prev).filter(([p]) => p !== path && !p.startsWith(`${path}.`))));
+  }
+
   function field<K extends keyof Settings>(key: K, value: Settings[K]) {
+    clearFieldError(key);
     setForm((f: Partial<Settings>) => ({ ...f, [key]: value }));
+  }
+
+  /** aria wiring + message for a field the service rejected. */
+  function invalid(path: string) {
+    return fieldErrors[path] ? { 'aria-invalid': true as const, 'aria-describedby': `err-${path}` } : {};
+  }
+  function fieldError(path: string) {
+    const message = fieldErrors[path];
+    return message ? <div id={`err-${path}`} className="form-error" style={{ marginTop: 4 }}>{message}</div> : null;
   }
 
   /** Empty input clears that sub-field (omits it from `usageRetention`); a valid number sets it. */
   function retentionField(key: keyof UsageRetentionConfig, raw: string) {
+    clearFieldError(`usageRetention.${key}`);
     const value = raw === '' ? undefined : Number(raw);
     setForm((f: Partial<Settings>) => {
       const next = { ...f.usageRetention };
@@ -189,6 +215,9 @@ export function SettingsGeneralTab() {
   const listenAddresses = settings.listeningAddresses?.length
     ? settings.listeningAddresses
     : [`http://${settings.host}:${settings.port}`];
+  // ROUTERLY_PORT overrides settings.port: show the port the service really listens on (same rule as `routerly status`).
+  let listenPort: string | number = settings.port;
+  try { listenPort = new URL(listenAddresses[0]!).port || settings.port; } catch { /* keep the stored port */ }
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
@@ -226,7 +255,7 @@ export function SettingsGeneralTab() {
         ))}
 
         <div style={{ marginTop: 14 }}>
-          <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${settings.port}`} mono />
+          <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${listenPort}`} mono />
           {info && <InfoRow label={t('settings.general.serverInfo.version')} value={info.version} mono />}
           {info && <InfoRow label={t('settings.general.serverInfo.uptime')} value={formatUptime(info.uptimeSeconds)} />}
         </div>
@@ -247,6 +276,7 @@ export function SettingsGeneralTab() {
             onChange={v => field('logLevel', v as Settings['logLevel'])}
             disabled={!can('settings:write')}
           />
+          {fieldError('logLevel')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.logLevelHint')}
           </p>
@@ -262,7 +292,9 @@ export function SettingsGeneralTab() {
             value={form.publicUrl ?? ''}
             onChange={e => field('publicUrl', e.target.value)}
             disabled={!can('settings:write')}
+            {...invalid('publicUrl')}
           />
+          {fieldError('publicUrl')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             <Trans
               i18nKey="settings.general.runtime.publicUrlHint"
@@ -285,6 +317,7 @@ export function SettingsGeneralTab() {
               value={form.usageRetention?.maxAgeDays ?? ''}
               onChange={e => retentionField('maxAgeDays', e.target.value)}
               disabled={!can('settings:write')}
+              {...invalid('usageRetention.maxAgeDays')}
             />
             <input
               id="s-usage-retention-size"
@@ -297,12 +330,15 @@ export function SettingsGeneralTab() {
               value={form.usageRetention?.maxSizeMb ?? ''}
               onChange={e => retentionField('maxSizeMb', e.target.value)}
               disabled={!can('settings:write')}
+              {...invalid('usageRetention.maxSizeMb')}
             />
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
             <p style={{ flex: 1, fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{t('settings.general.runtime.maxAgeDays')}</p>
             <p style={{ flex: 1, fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{t('settings.general.runtime.maxSizeMb')}</p>
           </div>
+          {fieldError('usageRetention.maxAgeDays')}
+          {fieldError('usageRetention.maxSizeMb')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.retentionHint')}
           </p>
@@ -320,7 +356,9 @@ export function SettingsGeneralTab() {
             value={form.traceContentRetentionHours ?? settings?.traceContentRetentionHours ?? 24}
             onChange={e => field('traceContentRetentionHours', e.target.value === '' ? 24 : Math.max(0, Math.floor(Number(e.target.value))))}
             disabled={!can('settings:write') || !can('trace:capture')}
+            {...invalid('traceContentRetentionHours')}
           />
+          {fieldError('traceContentRetentionHours')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.traceContentRetentionHint')}
           </p>
@@ -360,6 +398,7 @@ export function SettingsGeneralTab() {
             onChange={v => field('defaultLanguage', v)}
             disabled={!can('settings:write')}
           />
+          {fieldError('defaultLanguage')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.internationalization.defaultLanguageHint')}
           </p>
@@ -1844,7 +1883,7 @@ export function SettingsCatalogTab() {
     ? new Date(new Date(latestChecked).getTime() + 6 * 60 * 60 * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : null;
 
-  const COL = '40px 1fr 130px 130px 72px 90px';
+  const COL = '40px 1fr 150px 130px 130px 72px 90px';
 
   if (!canRead) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.general.noPermission')}</p></div>;
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
@@ -1881,10 +1920,10 @@ export function SettingsCatalogTab() {
       )}
 
       <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflowX: 'auto', marginBottom: 20 }}>
-        <div style={{ minWidth: 720 }}>
+        <div style={{ minWidth: 870 }}>
         {/* Header */}
         <div style={{ display: 'grid', gridTemplateColumns: COL, gap: 0, background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border)', padding: '6px 14px' }}>
-          {[t('settings.catalog.columns.priority'), t('settings.catalog.columns.url'), t('settings.catalog.columns.updated'), t('settings.catalog.columns.lastCheck'), t('settings.catalog.columns.status'), ''].map(h => (
+          {[t('settings.catalog.columns.priority'), t('settings.catalog.columns.url'), t('settings.catalog.columns.channel'), t('settings.catalog.columns.updated'), t('settings.catalog.columns.lastCheck'), t('settings.catalog.columns.status'), ''].map(h => (
             <span key={h} style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</span>
           ))}
         </div>
@@ -1932,6 +1971,8 @@ export function SettingsCatalogTab() {
                   </div>
                   {/* URL */}
                   <span style={{ fontSize: '0.78rem', fontFamily: 'monospace', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 8 }} title={repo.url}>{repo.url}</span>
+                  {/* Channel: the one set with `routerly catalog repos add --channel`, else the repository default */}
+                  <span style={{ fontSize: '0.75rem', color: repo.channel ? 'var(--text-secondary)' : 'var(--text-muted)', fontFamily: repo.channel ? 'monospace' : undefined }}>{repo.channel ?? t('settings.catalog.channelDefault')}</span>
                   {/* Updated at */}
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{fmtDate(st?.updatedAt ?? null)}</span>
                   {/* Last checked */}
@@ -1944,7 +1985,7 @@ export function SettingsCatalogTab() {
                   {/* Actions */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <button type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 8px' }} disabled={!canWrite} title={noWriteTitle} onClick={() => startEdit(idx)}>{t('settings.catalog.edit')}</button>
-                    <button type="button" onClick={() => setConfirmRemoveIdx(idx)} disabled={!canWrite} title={noWriteTitle ?? t('settings.catalog.removeTooltip')}
+                    <button type="button" onClick={() => setConfirmRemoveIdx(idx)} disabled={!canWrite} title={noWriteTitle ?? t('settings.catalog.removeTooltip')} aria-label={t('settings.catalog.removeTooltip')}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center' }}>
                       <Trash2 size={14} />
                     </button>

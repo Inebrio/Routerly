@@ -640,7 +640,8 @@
         "loadFailed": "설정 로드 실패",
         "loadFailedPeriod": "설정 로드 실패.",
         "saveFailed": "저장 실패",
-        "saveSettingsFailed": "설정 저장 실패"
+        "saveSettingsFailed": "설정 저장 실패",
+        "checkFields": "저장되지 않았습니다: 빨간색으로 표시된 필드를 확인하세요."
       },
       "savedSuccess": "설정이 성공적으로 저장되었습니다.",
       "saving": "저장 중…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "업데이트됨",
         "lastCheck": "마지막 확인",
-        "status": "상태"
+        "status": "상태",
+        "channel": "채널"
       },
       "empty": "구성된 저장소가 없습니다. 기본 Routerly 공개 카탈로그가 사용됩니다.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "저장소 추가",
       "checking": "확인 중…",
       "add": "추가",
-      "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?"
+      "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "channelDefault": "저장소 기본값"
     },
     "about": {
       "headings": {
