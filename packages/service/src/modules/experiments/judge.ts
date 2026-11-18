@@ -141,8 +141,6 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
           content: `<<<BEGIN_QUESTION>>>\n${excerpt(question)}\n<<<END_QUESTION>>>\n<<<BEGIN_ANSWER>>>\n${excerpt(answer)}\n<<<END_ANSWER>>>`,
         },
       ],
-      // A number plus one sentence of justification fits well inside 300.
-      max_tokens: 300,
       ...judgeSampling(model),
     },
     model,

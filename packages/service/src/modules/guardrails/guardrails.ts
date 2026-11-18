@@ -356,8 +356,6 @@ async function checkRule(
               },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
             ...judgeSampling(model),
           },
           model,
@@ -424,8 +422,6 @@ async function checkRule(
               { role: 'system', content: systemContent },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
             ...judgeSampling(model),
           },
           model,
