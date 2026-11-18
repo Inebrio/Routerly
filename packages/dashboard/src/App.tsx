@@ -362,6 +362,13 @@ function ProtectedShell() {
       });
   }, [user, canReadSettings]);
 
+  // Any call refused with mfa_required (api.ts) means the instance requires 2FA for this user.
+  useEffect(() => {
+    const onMfaRequired = () => setRequireMfa(true);
+    window.addEventListener('lr-mfa-required', onMfaRequired);
+    return () => window.removeEventListener('lr-mfa-required', onMfaRequired);
+  }, []);
+
   useEffect(() => {
     if (!isLoading && requireMfa && !user?.totpEnabled && !location.pathname.startsWith('/dashboard/profile')) {
       /* v8 ignore next */

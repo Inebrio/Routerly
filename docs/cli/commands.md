@@ -19,15 +19,14 @@ Manage the provider catalog repositories and cache.
 routerly catalog repos list [--json]
 ```
 
-List all configured provider repositories with their status.
+List the configured provider repositories in priority order (first = checked first). With no repository configured the built-in default Routerly catalog is used, and the command says so. `--json` prints the configured list as stored in the settings (`url`, `channel`, `enabled`).
 
 **Columns:**
-- **#** - priority (1 = checked first)
 - **URL** - repository endpoint
-- **File** - name of the last successfully resolved catalog file
-- **Updated** - timestamp from the catalog (when the snapshot was created)
-- **Last Check** - when Routerly last fetched from this repo
-- **Status** - Active / Disabled / Error (with error details on hover or in JSON)
+- **Channel** - catalog channel set with `--channel`; empty = the repository default
+- **Enabled** - whether the repository is fetched
+
+The fetch status of each repository (resolved file, last check, error) is printed by `routerly catalog refresh`.
 
 The default repo (Inebrio) is always present. Additional repos are appended at lower priority.
 
@@ -74,10 +73,10 @@ Disable a repository without removing it from the list. Disabled repos are not f
 ### `routerly catalog refresh`
 
 ```
-routerly catalog refresh
+routerly catalog refresh [--json]
 ```
 
-Invalidate the in-memory catalog cache and fetch all enabled repositories immediately. Useful after adding a new repo or when you know the catalog has been updated.
+Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error`). Useful after adding a new repo or when you know the catalog has been updated.
 
 ---
 
@@ -178,7 +177,7 @@ created on that connection is addressed as `<provider-name>/<model>`, e.g.
 ### `routerly connections edit`
 
 ```
-routerly connections edit <id> [options]
+routerly connections edit <id|label> [options]
 ```
 
 Update a connection; only the fields passed are changed. Accepts the same
@@ -214,7 +213,7 @@ List the models the connection's upstream offers (`GET <endpoint>/models`, needs
 ### `routerly connections show`
 
 ```
-routerly connections show <id> [--json]
+routerly connections show <id|label> [--json]
 ```
 
 Show one connection. Credentials are never printed. `Provider name` appears only when the
@@ -228,10 +227,10 @@ routerly connections show c1 --json
 ### `routerly connections remove`
 
 ```
-routerly connections remove <id>
+routerly connections remove <id|label>
 ```
 
-Remove a provider connection by ID.
+Remove a provider connection by ID or label.
 
 ```bash
 routerly connections remove c1
@@ -263,7 +262,9 @@ routerly auth login [options]
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
-If the email is already saved, you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`.
+| `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
+
+With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
 
@@ -3438,7 +3439,7 @@ routerly update check [--json]
 |--------|-------------|
 | `--json` | Print output as JSON for scripting |
 
-Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the exit code stays `0` and the `status` field (`ok`, `disabled` or `error`) tells which case applies.
+Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the full JSON is printed and the exit code is also `1` for `disabled` or `error` (the `status` field tells which). A missing channel pointer (GitHub answers 404 or 403) and an unreachable GitHub each get a single clear message.
 
 ```bash
 routerly update check
@@ -3889,5 +3890,5 @@ routerly notification cooldowns delete provider.degraded
 routerly status [--json]
 ```
 
-Check whether the active Routerly service is reachable. Prints URL, version, and uptime. Exit code `0` if the service is up, `1` otherwise.
+Check whether the active Routerly service is reachable. Prints URL, version, uptime, the address the service actually listens on (it follows `ROUTERLY_PORT`, not only `settings.json`), the Public URL (only when set) and the dashboard address. Exit code `0` if the service is up, `1` otherwise.
 

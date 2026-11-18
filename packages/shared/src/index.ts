@@ -187,6 +187,7 @@ export type {
 // Synthetic preview conversations. Routerly never records real prompts, so these
 // are the only sample material the dashboard and the CLI offer.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
+export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 export type {
@@ -209,6 +210,7 @@ export {
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
 export type { CatalogSyncSummary } from './types/config.js';
+export { PROVIDERS } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {

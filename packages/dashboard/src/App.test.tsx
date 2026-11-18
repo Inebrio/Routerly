@@ -224,6 +224,24 @@ describe('ProtectedLayout — MFA banner', () => {
     await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy(), { timeout: 3000 });
   });
 
+  it('shows MFA banner for a role without settings:read when any call is refused with mfa_required (ROUT-633)', async () => {
+    mockUseAuth.mockReturnValue({
+      user: adminUser,
+      isLoading: false,
+      login: vi.fn(),
+      loginDirect: vi.fn(),
+      logout: vi.fn(),
+      updateUser: vi.fn(),
+      can: vi.fn((p: string) => p !== 'settings:read'),
+    });
+    renderApp();
+    await waitFor(() => expect(document.querySelector('.app-shell')).toBeTruthy());
+    expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
+    expect(mockGetSettings).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new CustomEvent('lr-mfa-required')); });
+    await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy());
+  });
+
   it('does not show MFA banner when user has 2FA enabled', async () => {
     mockGetSettings.mockResolvedValue({ telemetry: true, requireMfa: true });
     mockUseAuth.mockReturnValue({

@@ -640,7 +640,8 @@
         "loadFailed": "Nu s-a putut încărca setările",
         "loadFailedPeriod": "Nu s-a putut încărca setările.",
         "saveFailed": "Nu s-a putut salva",
-        "saveSettingsFailed": "Nu s-a putut salva setările"
+        "saveSettingsFailed": "Nu s-a putut salva setările",
+        "checkFields": "Nesalvat: verificați câmpurile marcate cu roșu."
       },
       "savedSuccess": "Setări salvate cu succes.",
       "saving": "Se salvează…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Actualizat",
         "lastCheck": "Ultima verificare",
-        "status": "Stare"
+        "status": "Stare",
+        "channel": "Canal"
       },
       "empty": "Niciun depozit configurat. Catalogul public Routerly implicit va fi utilizat.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Adaugă depozit",
       "checking": "Se verifică…",
       "add": "Adaugă",
-      "removeConfirm": "Elimini depozitul \"{{url}}\"?"
+      "removeConfirm": "Elimini depozitul \"{{url}}\"?",
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
+      "channelDefault": "Implicit al depozitului"
     },
     "about": {
       "headings": {

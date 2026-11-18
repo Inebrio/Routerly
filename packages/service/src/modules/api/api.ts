@@ -19,7 +19,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
@@ -2381,7 +2381,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const users = await readConfig('users');
     const user = users.find(u => u.id === userId);
     if (!user) return reply.status(404).send({ error: 'User not found' });
-    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.tokenExpiresAt ? { tokenExpiresAt: req.tokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}) });
+    // The instance default language is not sensitive: every user needs it to pick the UI
+    // language when they have no personal choice, also without settings:read (ROUT-633).
+    const defaultLanguage = (await readConfig('settings'))?.defaultLanguage;
+    return reply.send({ id: user.id, email: user.email, roleId: user.roleId, permissions: req.dashUser!.permissions, ...(req.tokenExpiresAt ? { tokenExpiresAt: req.tokenExpiresAt } : {}), ...(user.language ? { language: user.language } : {}), ...(defaultLanguage ? { defaultLanguage } : {}) });
   });
 
   // Dashboard-owned language list — server only checks length, never the ~40-language catalog.
@@ -2865,6 +2868,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       uptimeSeconds: Math.floor(process.uptime()),
       channel,
       rawChannel: settings.channel ?? 'latest',
+      host: settings.host,
+      port: effectivePort(settings),
       isDocker: process.env['ROUTERLY_DOCKER'] === '1',
       updateInfo: updateChecker.getLastResult(),
     });
@@ -2982,19 +2987,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (notifPatch !== undefined) {
       const parsed = notificationsConfigSchema.safeParse(notifPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'notifications'));
       }
     }
     const providerReposPatch = (req.body as Partial<Settings>).providerRepos;
     if (providerReposPatch !== undefined) {
       const repoSchema = z.array(z.object({
-        url: z.string().url(),
+        // Same rule as the dashboard and `routerly catalog repos add`: only http(s) sources.
+        url: z.string().url().refine(u => /^https?:\/\//i.test(u), { message: 'Repository URL must start with http:// or https://' }),
         channel: z.string().optional(),
         enabled: z.boolean(),
       }));
       const parsed = repoSchema.safeParse(providerReposPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'providerRepos'));
       }
     }
     // RTR-06: usageRetention — both sub-fields optional/independent; `{}` is
@@ -3008,14 +3014,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }).strict();
       const parsed = usageRetentionSchema.safeParse(usageRetentionPatch);
       if (!parsed.success) {
-        return reply.status(400).send({ error: parsed.error.issues[0]!.message });
+        return reply.status(400).send(validationFailedBody(parsed.error.issues[0]!.message, parsed.error, 'usageRetention'));
       }
     }
     // ROUT-439: how long captured text is kept. Changing it needs the capture permission.
     const traceRetentionPatch = (req.body as Partial<Settings>).traceContentRetentionHours;
     if (traceRetentionPatch !== undefined) {
       if (!Number.isInteger(traceRetentionPatch) || traceRetentionPatch < 0 || traceRetentionPatch > 8760) {
-        return reply.status(400).send({ error: 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)' });
+        const message = 'traceContentRetentionHours must be an integer between 0 and 8760 (0 = captured text is never stored)';
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'traceContentRetentionHours', message }] });
       }
       if (!requirePerm(req, 'trace:capture', reply)) return;
       audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
@@ -3035,13 +3042,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
       }
       if (normalized === undefined) {
-        return reply.status(400).send({ error: 'publicUrl must be an http:// or https:// URL (or empty to clear)' });
+        const message = 'publicUrl must be an http:// or https:// URL (or empty to clear)';
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'publicUrl', message }] });
       }
       (req.body as Partial<Settings>).publicUrl = normalized;
     }
+    let clearDefaultLanguage = false;
     const defaultLanguagePatch = (req.body as Partial<Settings>).defaultLanguage;
-    if (defaultLanguagePatch !== undefined && !z.string().min(1).max(10).safeParse(defaultLanguagePatch).success) {
-      return reply.status(400).send({ error: 'defaultLanguage must be a non-empty string of at most 10 characters' });
+    // null or '' clears the instance default (users fall back to the browser language, then English).
+    if (defaultLanguagePatch === null || (defaultLanguagePatch as unknown) === '') {
+      clearDefaultLanguage = true;
+    } else if (defaultLanguagePatch !== undefined && !(SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(defaultLanguagePatch)) {
+      return reply.status(400).send({ error: 'validation_failed', message: `defaultLanguage must be one of the supported languages: ${SUPPORTED_LANGUAGE_CODES.join(', ')}`, fields: [{ path: 'defaultLanguage', message: `Unsupported language "${defaultLanguagePatch}"` }] });
     }
     // Validate/normalise channel before persisting — what gets written and what
     // updateChecker.updateChannel() receives below.
@@ -3066,7 +3078,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     const netParsed = netSchema.safeParse(netPatch);
     if (!netParsed.success) {
-      return reply.status(400).send({ error: netParsed.error.issues[0]!.message });
+      return reply.status(400).send(validationFailedBody(netParsed.error.issues[0]!.message, netParsed.error));
     }
     // GET masks the /metrics token: a client echoing the marker back means "unchanged".
     if (netPatch.prometheusAuthToken === REDACT_MARKER) delete netPatch.prometheusAuthToken;
@@ -3093,6 +3105,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         (updated as any)[key] = (req.body as Partial<Settings>)[key];
       }
     }
+    if (clearDefaultLanguage) delete updated.defaultLanguage;
     // An empty usageRetention (both limits cleared) removes the key.
     if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".

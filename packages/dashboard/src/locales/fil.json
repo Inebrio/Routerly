@@ -640,7 +640,8 @@
         "loadFailed": "Nabigong i-load ang mga setting",
         "loadFailedPeriod": "Nabigong i-load ang mga setting.",
         "saveFailed": "Nabigong i-save",
-        "saveSettingsFailed": "Nabigong i-save ang mga setting"
+        "saveSettingsFailed": "Nabigong i-save ang mga setting",
+        "checkFields": "Hindi na-save: suriin ang mga field na may pulang marka."
       },
       "savedSuccess": "Matagumpay na na-save ang mga setting.",
       "saving": "Sine-save…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Na-update",
         "lastCheck": "Huling Suri",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "Walang nakakonfigureng repository. Gagamitin ang default na pampublikong catalog ng Routerly.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Magdagdag ng Repository",
       "checking": "Sinusuri…",
       "add": "Idagdag",
-      "removeConfirm": "Alisin ang repository \"{{url}}\"?"
+      "removeConfirm": "Alisin ang repository \"{{url}}\"?",
+      "moveUp": "Ilipat pataas",
+      "moveDown": "Ilipat pababa",
+      "channelDefault": "Default ng repository"
     },
     "about": {
       "headings": {

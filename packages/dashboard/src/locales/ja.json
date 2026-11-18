@@ -640,7 +640,8 @@
         "loadFailed": "設定の読み込みに失敗しました",
         "loadFailedPeriod": "設定の読み込みに失敗しました。",
         "saveFailed": "保存に失敗しました",
-        "saveSettingsFailed": "設定の保存に失敗しました"
+        "saveSettingsFailed": "設定の保存に失敗しました",
+        "checkFields": "保存されませんでした: 赤で示された項目を確認してください。"
       },
       "savedSuccess": "設定が正常に保存されました。",
       "saving": "保存中...",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "更新日時",
         "lastCheck": "最終確認",
-        "status": "ステータス"
+        "status": "ステータス",
+        "channel": "チャネル"
       },
       "empty": "リポジトリが構成されていません。デフォルトのRouterly公開カタログが使用されます。",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "リポジトリを追加",
       "checking": "確認中...",
       "add": "追加",
-      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?"
+      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "channelDefault": "リポジトリの既定"
     },
     "about": {
       "headings": {

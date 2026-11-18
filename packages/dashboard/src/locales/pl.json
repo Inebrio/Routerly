@@ -640,7 +640,8 @@
         "loadFailed": "Nie udało się załadować ustawień",
         "loadFailedPeriod": "Nie udało się załadować ustawień.",
         "saveFailed": "Nie udało się zapisać",
-        "saveSettingsFailed": "Nie udało się zapisać ustawień"
+        "saveSettingsFailed": "Nie udało się zapisać ustawień",
+        "checkFields": "Nie zapisano: sprawdź pola oznaczone na czerwono."
       },
       "savedSuccess": "Ustawienia zapisane pomyślnie.",
       "saving": "Zapisywanie…",
@@ -1095,7 +1096,8 @@
         "url": "Adres URL",
         "updated": "Zaktualizowano",
         "lastCheck": "Ostatnia kontrola",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanał"
       },
       "empty": "Nie skonfigurowano repozytoriów. Będzie użyty domyślny publiczny katalog Routerly.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Dodaj repozytorium",
       "checking": "Sprawdzanie…",
       "add": "Dodaj",
-      "removeConfirm": "Usunąć repozytorium \"{{url}}\"?"
+      "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
+      "moveUp": "Przenieś wyżej",
+      "moveDown": "Przenieś niżej",
+      "channelDefault": "Domyślny repozytorium"
     },
     "about": {
       "headings": {

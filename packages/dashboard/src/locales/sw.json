@@ -640,7 +640,8 @@
         "loadFailed": "Kushindwa kupakia mipangilio",
         "loadFailedPeriod": "Kushindwa kupakia mipangilio.",
         "saveFailed": "Kushindwa kuhifadhi",
-        "saveSettingsFailed": "Kushindwa kuhifadhi mipangilio"
+        "saveSettingsFailed": "Kushindwa kuhifadhi mipangilio",
+        "checkFields": "Haijahifadhiwa: kagua sehemu zilizowekwa alama nyekundu."
       },
       "savedSuccess": "Mipangilio kutunzwa kwa mafanikio.",
       "saving": "Inakuhifadhi…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Kuboreshwa",
         "lastCheck": "Kuchukuza Mwisho",
-        "status": "Hali"
+        "status": "Hali",
+        "channel": "Kituo"
       },
       "empty": "Hakuna ambae lozewa yenye msanidi. Katalogi ya hadharani ya Routerly chaguo ya kawaida itakuwa inakufa.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Ongeza Ambae",
       "checking": "Inakuchukuza…",
       "add": "Ongeza",
-      "removeConfirm": "Ondoa ambae \"{{url}}\"?"
+      "removeConfirm": "Ondoa ambae \"{{url}}\"?",
+      "moveUp": "Sogeza juu",
+      "moveDown": "Sogeza chini",
+      "channelDefault": "Chaguo-msingi la hazina"
     },
     "about": {
       "headings": {

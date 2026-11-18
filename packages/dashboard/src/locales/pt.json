@@ -640,7 +640,8 @@
         "loadFailed": "Falha ao carregar as definições",
         "loadFailedPeriod": "Falha ao carregar as definições.",
         "saveFailed": "Falha ao guardar",
-        "saveSettingsFailed": "Falha ao guardar as definições"
+        "saveSettingsFailed": "Falha ao guardar as definições",
+        "checkFields": "Não guardado: verifique os campos assinalados a vermelho."
       },
       "savedSuccess": "Definições guardadas com sucesso.",
       "saving": "A guardar…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Atualizado",
         "lastCheck": "Última Verificação",
-        "status": "Estado"
+        "status": "Estado",
+        "channel": "Canal"
       },
       "empty": "Nenhum repositório configurado. O catálogo público Routerly padrão será utilizado.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Adicionar Repositório",
       "checking": "A verificar…",
       "add": "Adicionar",
-      "removeConfirm": "Remover repositório \"{{url}}\"?"
+      "removeConfirm": "Remover repositório \"{{url}}\"?",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "channelDefault": "Predefinição do repositório"
     },
     "about": {
       "headings": {

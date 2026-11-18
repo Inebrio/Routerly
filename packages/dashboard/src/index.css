@@ -1472,3 +1472,14 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .tree-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .tree-orphans { margin-top: 20px; }
 .tree-orphans h3 { font-size: 0.9rem; }
+
+/* ─── Disabled buttons ───────────────────────────────────────────────────────
+   A disabled action must not look actionable: no full color, no hover lift or
+   glow (ROUT-633). Last in the file so it wins over the theme hover rules. */
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

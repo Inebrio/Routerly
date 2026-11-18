@@ -267,6 +267,11 @@ Examples:
     .description('Show Prometheus metrics summary')
     .option('--raw', 'Print raw Prometheus text output')
     .option('--token <token>', 'Prometheus Bearer token (default: $ROUTERLY_METRICS_TOKEN, else the account token)')
+    .addHelpText('after', `
+Examples:
+  # Raw Prometheus text, authenticated with the metrics token (as a scraper would)
+  routerly service metrics --raw --token "$ROUTERLY_METRICS_TOKEN"
+`)
     .action(async (opts: { raw?: boolean; token?: string }) => {
       try {
         const account = await requireAccount();

@@ -56,6 +56,17 @@ function trySilentRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
+/** fetch() that names the host and the cause instead of the browser's bare "Failed to fetch" / "fetch failed". */
+async function fetchService(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    const cause = (err as { cause?: { message?: string } }).cause?.message ?? (err instanceof Error ? err.message : String(err));
+    throw new Error(`Cannot reach the service at ${window.location.host} (${cause})`);
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   // Proactive refresh: if token expires within 5 minutes, refresh before the call
   const FIVE_MIN = 5 * 60 * 1000;
@@ -66,7 +77,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetchService(`${BASE}${path}`, {
     ...init,
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -148,6 +159,9 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     const body = data as { error?: string | { message?: string }; message?: string; fields?: ApiError['fields'] };
     const code = typeof body.error === 'string' ? body.error : undefined;
     const nested = typeof body.error === 'object' ? body.error?.message : undefined;
+    // requireMfa: any refused call tells App to send the user to 2FA enrolment, also for
+    // roles that cannot read the settings (ROUT-633).
+    if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
   }
   return data as T;
@@ -892,6 +906,9 @@ export interface SystemInfo {
   rawChannel: string;
   isDocker: boolean;
   updateInfo: UpdateInfo | null;
+  /** Effective bind address (ROUTERLY_PORT wins over settings.json); absent on older services. */
+  host?: string;
+  port?: number;
 }
 
 export const getSystemInfo = () => request<SystemInfo>('/system/info');
@@ -978,6 +995,8 @@ export interface Me {
   roleId: string;
   permissions?: string[];
   language?: string;
+  /** Instance default language (Settings › General), sent to every role. */
+  defaultLanguage?: string;
 }
 
 // AuthProvider and LanguageProvider both ask for /me when a session is restored: share one request.

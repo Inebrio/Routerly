@@ -640,7 +640,8 @@
         "loadFailed": "सेटिंग्ज लोड करणे अपयशी",
         "loadFailedPeriod": "सेटिंग्ज लोड करणे अपयशी.",
         "saveFailed": "सेव्ह करणे अपयशी",
-        "saveSettingsFailed": "सेटिंग्ज सेव्ह करणे अपयशी"
+        "saveSettingsFailed": "सेटिंग्ज सेव्ह करणे अपयशी",
+        "checkFields": "जतन झाले नाही: लाल रंगात चिन्हांकित फील्ड तपासा."
       },
       "savedSuccess": "सेटिंग्ज यशस्वीरित्या सेव्ह केल्या.",
       "saving": "Saving…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Updated",
         "lastCheck": "शेवटची तपासणी",
-        "status": "Status"
+        "status": "Status",
+        "channel": "चॅनेल"
       },
       "empty": "कोणतेही संग्रह कॉन्फिगर नाही. डिफॉल्ट Routerly सार्वजनिक कॅटलॉग वापरले जाईल.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "संग्रह जोडा",
       "checking": "Checking…",
       "add": "Add",
-      "removeConfirm": "\"{{url}}\" संग्रह काढून टाका?"
+      "removeConfirm": "\"{{url}}\" संग्रह काढून टाका?",
+      "moveUp": "वर हलवा",
+      "moveDown": "खाली हलवा",
+      "channelDefault": "रिपॉझिटरी डीफॉल्ट"
     },
     "about": {
       "headings": {
