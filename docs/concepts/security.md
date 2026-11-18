@@ -116,6 +116,15 @@ The Playground and dashboard Security tab clearly indicate when streaming will b
 
 Rules can be disabled individually via the `enabled` field. Disabled rules are skipped during evaluation and do not trigger block or log actions.
 
+### Status of the capabilities
+
+| Capability | State | Evidence |
+|------------|-------|----------|
+| Redaction of 5 entity types and custom regex, request / response / both | Released in 0.6.0 | `packages/service/src/modules/pii/piiScrubber.ts`, tests in `piiScrubber.test.ts` |
+| Streaming scrub with suffix buffer (OpenAI and Anthropic) | Released in 0.6.0 | `StreamingScrubber`, `wrapWithStreamingScrubber`, `anthropicScrub.ts` |
+| Trace events `pii:evaluated` / `pii:scrubbed` and `usage.piiRedacted` | Released in 0.6.0 | `modules/pii/index.ts` |
+| Reversible masking (`mode: "reversible"`): numbered placeholders, restore in the answer, streaming included | On `release/0.6.1`, not in a published release yet (ROUT-565) | `modules/pii/reversible.ts`, tests in `reversible.test.ts` |
+
 ### Reversible mode
 
 A policy with `mode: "reversible"` (CLI `--mode reversible`, dashboard Router > Security > Mode) does not destroy the value: the model never sees it, but the answer you receive has it back.
@@ -152,20 +161,68 @@ All enabled policies are merged per-direction at scrub time:
 
 ### Entity Types
 
-Built-in entity types (detected via heuristic patterns):
-- **EMAIL**: replaced with `[EMAIL]`
-- **PHONE**: replaced with `[PHONE_NUMBER]`
-- **CREDIT_CARD**: replaced with `[CREDIT_CARD]`
-- **SSN**: replaced with `[SSN]`
-- **IBAN**: replaced with `[IBAN]`
+Built-in entity types (detected via heuristic patterns, case and format as shown):
+
+| Entity | Replaced with | Matches (examples) |
+|--------|---------------|--------------------|
+| `EMAIL` | `[EMAIL]` | `jane.doe@example.com` |
+| `PHONE` | `[PHONE_NUMBER]` | `+39 333 1234567`, `(415) 555-2671`, `415.555.2671` |
+| `CREDIT_CARD` | `[CREDIT_CARD]` | 16 digits, plain or in groups of four: `4111 1111 1111 1111`, `4111-1111-1111-1111` |
+| `SSN` | `[SSN]` | `123-45-6789` |
+| `IBAN` | `[IBAN]` | `DE89370400440532013000` (see the spaced form below) |
+
+A policy without `entities` covers all five.
 
 ### Custom Patterns
 
-Each policy can include additional regex patterns (case-insensitive). Matched text is replaced with `[REDACTED]` and is logged in the usage record under `piiRedacted`.
+Each policy can include additional regex patterns (case-insensitive). Matched text is replaced with `[REDACTED]` and is logged in the usage record under `piiRedacted` (entity `CUSTOM`). An invalid regex is skipped silently.
+
+### Before and after
+
+The text below was run through the scrubber with all five entities and the custom pattern `ORD-\d+` (synthetic data only).
+
+| Before | After |
+|--------|-------|
+| `Write to jane.doe@example.com or call +39 333 1234567.` | `Write to [EMAIL] or call [PHONE_NUMBER].` |
+| `Card 4111 1111 1111 1111, SSN 123-45-6789.` | `Card [CREDIT_CARD], SSN [SSN].` |
+| `Order ORD-4411` | `Order [REDACTED]` |
+| `{"email":"bob@example.com","ssn":"123-45-6789"}` (streamed in 3-character chunks) | `{"email":"[EMAIL]","ssn":"[SSN]"}` |
+
+The default mode, `redact`, is **one-way**: the placeholders are fixed strings, Routerly keeps no mapping and nothing is restored in the response. Restoring the value in the answer is a different mode, [reversible](#reversible-mode), with its own numbered placeholders (see [Status](#status-of-the-capabilities)).
+
+### Coverage
+
+What is scanned in `redact` mode, by direction and protocol (the [reversible mode](#reversible-mode) lists its own fields). "Covered" means the text is checked against the policy; the examples in the [PII protection guide](../guides/pii-protection.md) show each row.
+
+| Direction | Field | OpenAI-compatible | Anthropic Messages |
+|-----------|-------|-------------------|--------------------|
+| Request | `messages[].content` as a string (including `system`/`developer` role messages) | Covered | Covered |
+| Request | `messages[].content` as an array of parts (multimodal, content blocks) | **Not scanned** | **Not scanned** |
+| Request | top-level `system` field | n/a | **Not scanned** |
+| Request | tool call arguments, tool results, function definitions | **Not scanned** | **Not scanned** |
+| Response, non-streaming | first choice `message.content` | Covered | n/a |
+| Response, non-streaming | `text` content blocks | n/a | Covered |
+| Response, non-streaming | other choices (`n > 1`), `tool_calls`, reasoning/thinking blocks | **Not scanned** | **Not scanned** |
+| Response, streaming | `choices[0].delta.content` | Covered (suffix buffer) | n/a |
+| Response, streaming | `text_delta` events, one buffer per content block | n/a | Covered (suffix buffer) |
+| Response, streaming | tool call argument deltas, thinking deltas | **Not scanned** | **Not scanned** |
+
+Router pass-through endpoints apply the same request and response policies to their OpenAI-compatible bodies; the Anthropic pass-through lanes scrub `text` blocks and `text_delta` events and forward every other byte unchanged.
+
+### Detection limits
+
+Found by running the detectors on synthetic data (branch `release/0.6.1`); they are tracked in the quality register.
+
+- **Multi-label domains.** The e-mail pattern stops at the first `.tld`: `bob@mail.example.co.uk` becomes `[EMAIL].co.uk`. The address is masked, a domain tail stays visible.
+- **IBAN written with spaces.** `DE89 3704 0044 0532 0130 00` is partly taken by the card pattern when `CREDIT_CARD` is also active (`DE89 [CREDIT_CARD] 00`). Compact IBANs are matched whole. The IBAN pattern also swallows the whitespace that follows the number.
+- **Digits only.** `123456789` is not an SSN, and a 10-digit number with no separators is read as a phone number.
+- **Heuristics, not validation.** No checksum (Luhn, IBAN mod 97) is computed: a number shaped like a card is masked even if it is not one, and one that does not match the shape is missed.
 
 ### Streaming Buffer
 
 Response scrubbing must buffer the final N characters of each chunk to catch patterns spanning chunk boundaries. The `outputBufferSize` field (10-500 characters, default 30) controls this buffer per policy. When multiple response policies are active, the largest buffer size is used.
+
+The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
 
 ### Direction Merge
 
@@ -178,6 +235,15 @@ The merged effective policy combines all entity types and custom patterns. Dupli
 ### Enabled Flag
 
 Policies can be disabled via the `enabled` field. Disabled policies are skipped and do not participate in scrubbing.
+
+### Status of the capabilities
+
+| Capability | State | Evidence |
+|------------|-------|----------|
+| Redaction of 5 entity types and custom regex, request / response / both | Released in 0.6.0 | `packages/service/src/modules/pii/piiScrubber.ts`, tests in `piiScrubber.test.ts` |
+| Streaming scrub with suffix buffer (OpenAI and Anthropic) | Released in 0.6.0 | `StreamingScrubber`, `wrapWithStreamingScrubber`, `anthropicScrub.ts` |
+| Trace events `pii:evaluated` / `pii:scrubbed` and `usage.piiRedacted` | Released in 0.6.0 | `modules/pii/index.ts` |
+| Reversible masking (placeholder mapping and restore in the response) | **Planned, not in the code** | no mapping is stored anywhere |
 
 ### Usage Attribution
 
