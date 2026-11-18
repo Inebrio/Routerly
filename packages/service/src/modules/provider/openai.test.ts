@@ -136,6 +136,32 @@ describe('OpenAIAdapter.chatCompletion', () => {
     }
   });
 
+  it('capabilities.reasoningEffort overrides the id rule for the client-sent reasoning_effort (ROUT-753)', async () => {
+    const adapter = new OpenAIAdapter();
+    const cases = [
+      ['deepseek-reasoner', true, true],   // non-o-series id, declared true: forwarded
+      ['deepseek-reasoner', undefined, false], // undeclared: legacy strip
+      ['o3-mini', false, false],           // declared false on o-series: stripped
+      ['o3-mini', undefined, true],        // undeclared: legacy keep
+    ] as const;
+    for (const [id, declared, kept] of cases) {
+      create.mockResolvedValue(makeResponse());
+      await adapter.chatCompletion(
+        { model: id, messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'high' } as ChatCompletionRequest,
+        makeModel({ id, endpoint: 'https://compat.example/v1', ...(declared === undefined ? {} : { capabilities: { reasoningEffort: declared } }) }),
+      );
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect('reasoning_effort' in calledWith, `${id}/${declared}`).toBe(kept);
+    }
+    // streaming path
+    create.mockResolvedValue((async function* () { /* empty */ })());
+    for await (const _ of adapter.streamCompletion(
+      { model: 'x', messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'low', stream: true } as ChatCompletionRequest,
+      makeModel({ id: 'deepseek-reasoner', capabilities: { reasoningEffort: true } }),
+    )) { /* drain */ }
+    expect((create.mock.calls.at(-1)?.[0] as Record<string, unknown>).reasoning_effort).toBe('low');
+  });
+
   it('applies the same reasoning_effort rule on the streaming path', async () => {
     const adapter = new OpenAIAdapter();
     for (const [id, kept] of [['gpt-5', true], ['gpt-5.1', true], ['o3', true], ['gpt-5-chat-latest', false], ['gpt-4o-mini', false]] as const) {

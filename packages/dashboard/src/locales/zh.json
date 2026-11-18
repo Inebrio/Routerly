@@ -25,7 +25,6 @@
       "routers": "路由器",
       "experiments": "实验",
       "usage": "使用",
-      "timeline": "Timeline",
       "playground": "测试台",
       "settings": "设置",
       "connectApp": "连接应用",
@@ -154,6 +153,9 @@
       "routed": "路由: {{value}}",
       "saved": "节省: {{value}}",
       "usdThisPeriod": "美元本期",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
       "in": "进: {{value}}",
@@ -167,12 +169,17 @@
     "optimizerSteps": {
       "downloaded": "已下载",
       "thisStepRunsOn": "此步骤运行于",
-      "defaultCheckpoint": "默认检查点"
+      "defaultCheckpoint": "默认检查点",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "路由策略",
       "subtitle": "策略决定了如何路由请求。它们按从上到下的顺序执行。",
       "removePolicy": "删除策略",
+      "disabledBadge": "Disabled",
       "removeIntent": "删除意图",
       "removeExample": "删除示例",
       "routingModels": "路由模型",
@@ -220,7 +227,6 @@
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。"
       },
       "selectModel": "选择模型",
-      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -228,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -387,6 +397,7 @@
       "technicalDetails": "技术详情",
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
+      "capturedText": "Captured text",
       "responseJson": "响应JSON",
       "cacheEmbeddingCall": "缓存嵌入调用",
       "fallbackAttempt": "备用#{{attempt}}",
@@ -491,7 +502,8 @@
     "tabs": {
       "profile": "配置文件",
       "notifications": "通知",
-      "preferences": "偏好"
+      "preferences": "偏好",
+      "tokens": "Access tokens"
     },
     "notifications": {
       "close": "关闭",
@@ -633,6 +645,95 @@
       "languageLabel": "语言",
       "saved": "语言偏好已保存。",
       "saveError": "无法保存您的语言偏好设置。已恢复到之前的偏好设置。"
+    },
+    "tokens": {
+      "heading": "Access tokens",
+      "newToken": "New token",
+      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
+      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
+      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "table": {
+        "name": "Name",
+        "use": "Use",
+        "scope": "Scope",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "use": {
+        "api": "Management API and CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permission",
+      "scopeCount_other": "{{count}} permissions",
+      "scopeAll": "All your permissions",
+      "neverUsed": "Never used",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "revokeTitle": "Revoke token",
+      "revokeLabel": "Revoke token {{name}}",
+      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "errors": {
+        "loadFailed": "Failed to load your tokens",
+        "revokeFailed": "Failed to revoke the token",
+        "createFailed": "Failed to create the token",
+        "validation_error": "Check the name, the expiry date and the permissions.",
+        "token_expiry_required": "An API token needs an expiry date.",
+        "token_expiry_past": "The expiry date must be in the future.",
+        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
+        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
+        "token_scope_not_allowed": "This permission cannot be given to a token.",
+        "token_name_taken": "You already have a token with this name.",
+        "token_not_found": "Token not found: it may already be revoked.",
+        "user_not_found": "Your user was not found. Sign in again.",
+        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+      },
+      "new": {
+        "back": "Back to tokens",
+        "title": "New access token",
+        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
+        "useLabel": "Use",
+        "useHint": {
+          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
+          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "clearExpiry": "No expiry",
+        "expiryHint": {
+          "api": "Mandatory. At most {{days}} days from today.",
+          "mcp": "Optional. With no date the token never expires, until you revoke it."
+        },
+        "scopeLabel": "Permissions",
+        "limitScope": "Limit to some of my permissions",
+        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
+        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+        },
+        "connectSection": {
+          "title": "Connect a client",
+          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+        },
+        "bridgeSection": {
+          "title": "Bridge over stdio",
+          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+        }
+      }
     }
   },
   "settings": {
@@ -641,7 +742,8 @@
         "loadFailed": "未能加载设置",
         "loadFailedPeriod": "未能加载设置。",
         "saveFailed": "未能保存",
-        "saveSettingsFailed": "未能保存设置"
+        "saveSettingsFailed": "未能保存设置",
+        "checkFields": "未保存：请检查标为红色的字段。"
       },
       "savedSuccess": "设置已成功保存。",
       "saving": "保存中...",
@@ -670,6 +772,8 @@
         "noLimit": "无限制",
         "maxAgeDays": "最大年龄(天)",
         "maxSizeMb": "最大大小(MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。"
       },
       "internationalization": {
@@ -758,7 +862,10 @@
         "systemStartup": "系统 - 启动",
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -790,7 +897,9 @@
         "optimizersRead": "优化器 - 读",
         "optimizersManage": "优化器 - 管理",
         "experimentsRead": "实验 - 读",
-        "experimentsManage": "实验 - 管理"
+        "experimentsManage": "实验 - 管理",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -1079,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "上移",
+      "moveDown": "下移",
       "errors": {
         "loadFailed": "未能加载设置",
         "duplicateUrl": "此URL已在列表中。",
@@ -1096,7 +1207,8 @@
         "url": "URL",
         "updated": "已更新",
         "lastCheck": "最后检查",
-        "status": "状态"
+        "status": "状态",
+        "channel": "渠道"
       },
       "empty": "未配置任何存储库。将使用默认Routerly公共目录。",
       "status": {
@@ -1109,7 +1221,8 @@
       "addRepository": "添加存储库",
       "checking": "检查中...",
       "add": "添加",
-      "removeConfirm": "删除存储库\"{{url}}\"？"
+      "removeConfirm": "删除存储库\"{{url}}\"？",
+      "channelDefault": "仓库默认"
     },
     "about": {
       "headings": {
@@ -1212,7 +1325,7 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用",
+        "usage": "使用",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1460,8 @@
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
-        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutLocalWarning": "本地模型（Ollama、custom）：冷启动可能超过较短的超时时间，并以 \"Upstream provider error\" 失败。建议：{{recommended}} 毫秒或更高。",
         "traceContent": "跟踪内容",
         "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，仅对拥有 trace:read 权限的用户可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
@@ -1456,6 +1570,8 @@
         "ariaLabel": "优化器配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "步骤来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(已禁用)",
         "thresholdSuffix": ", 阈值 {{threshold}}"
       },
@@ -1641,62 +1757,6 @@
         "removeFailed": "删除成员出错"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "关闭"
-      },
-      "autoRefreshOff": "自动刷新已禁用",
-      "autoRefreshEvery": "自动刷新每 {{interval}}",
-      "lastUpdated": "最后更新: {{time}}",
-      "refresh": "刷新",
-      "refreshNowTitle": "立即刷新",
-      "refreshNowButton": "↻ 现在",
-      "filters": {
-        "period": "周期",
-        "model": "模型",
-        "allModels": "所有模型",
-        "type": "类型",
-        "all": "全部",
-        "completion": "完成",
-        "router": "路由器",
-        "status": "状态",
-        "success": "成功",
-        "blocked": "已阻止",
-        "error": "错误",
-        "resetButton": "重置过滤器",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "总成本",
-        "totalCalls": "总调用",
-        "completionCalls": "完成调用",
-        "routerCalls": "路由器调用",
-        "errors": "错误"
-      },
-      "requestLogs": "请求日志",
-      "emptyNoRequests": "所选周期内此路由器无请求。",
-      "emptyNoMatches": "没有记录与活跃过滤器匹配。",
-      "columns": {
-        "time": "时间",
-        "model": "模型",
-        "type": "类型",
-        "in": "进",
-        "out": "出",
-        "cost": "成本",
-        "latency": "延迟",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "状态"
-      },
-      "typeRouter": "路由器",
-      "typeCompletion": "完成",
-      "pagination": {
-        "previous": "← 前一个",
-        "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
-        "totalRecords": "({{count}} 总记录)"
-      }
-    },
     "security": {
       "title": "安全",
       "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。",
@@ -1708,9 +1768,17 @@
         "ariaLabel": "安全配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "防护栏和个人身份信息策略来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", 阻止",
         "disabledSuffix": ", 已禁用",
         "piiRedaction": "个人身份信息编辑({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "保存安全设置",
       "saved": "已保存!",
@@ -1750,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -1788,13 +1857,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1972,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "显示或隐藏 {{label}} 的模型",
+      "modelCount": "{{count}} 个模型",
+      "modelCount_other": "{{count}} 个模型",
+      "noModels": "此连接上暂无模型。",
+      "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
+      "addModel": "添加模型",
+      "discover": "发现模型",
+      "orphans": "无连接的模型（{{count}}）"
     }
   },
   "models": {
@@ -2018,7 +2095,14 @@
         "upstreamModelDesc": "发送到上游API端点的模型标识符。",
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
-        "customModelPlaceholder": "例如my-fine-tuned-model"
+        "customModelPlaceholder": "例如my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "连接详情",
@@ -2053,7 +2137,9 @@
         "contextWindow": "上下文窗口",
         "contextWindowHint": "(令牌，可选)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -2070,7 +2156,27 @@
         "description": "此模型的使用限制。多个规则可以合并。",
         "metric": "指标",
         "type": "类型",
-        "addLimit": "添加限制"
+        "addLimit": "添加限制",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",
@@ -2115,8 +2221,8 @@
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",
         "context": "上下文大小",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "测试",
@@ -2180,15 +2286,6 @@
           "lockout": "锁定 {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2216,6 +2313,15 @@
         "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
         "dismiss": "Dismiss",
         "failed": "Failed to update models"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2516,13 +2622,15 @@
         "completion": "完成",
         "routing": "路由器",
         "guardrail": "防护栏",
-        "judge": "判断"
+        "judge": "判断",
+        "compaction": "Compaction"
       },
       "callerBadge": {
         "completion": "完成",
         "routing": "路由器",
         "guardrail": "防护栏",
-        "judge": "判断"
+        "judge": "判断",
+        "compaction": "compaction"
       },
       "errors": {
         "loadFailedPrefix": "未能加载使用数据:",
@@ -2532,6 +2640,7 @@
         "totalCalls": "总调用",
         "completionCalls": "完成调用",
         "routerCalls": "路由器调用",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
         "errors": "错误"
@@ -2579,6 +2688,10 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,31 +2754,16 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2691,6 +2789,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Not correlated",
       "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
       "unknownCost": "Cost unknown",
@@ -2943,7 +3043,9 @@
       "optimizersRead": "优化器 - 读",
       "optimizersManage": "优化器 - 管理",
       "experimentsRead": "实验 - 读",
-      "experimentsManage": "实验 - 管理"
+      "experimentsManage": "实验 - 管理",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -3013,6 +3115,11 @@
         "weightedRandom": "加权随机",
         "argmaxHint": "始终选择得分最高的模型。",
         "weightedRandomHint": "按得分加权随机选择：得分越高的模型被选中的概率越大。"
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3162,5 +3269,20 @@
       "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
       "invalid_thresholds": "中等阈值必须低于高阈值。"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Read only",
+    "all": "All my permissions",
+    "clear": "Clear"
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }

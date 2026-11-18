@@ -58,8 +58,11 @@ Examples:
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string }) => {
+    .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; overwrite?: boolean }) => {
       let { email, password } = opts;
+      // With both --email and --password the command never prompts (scripts, CI).
+      const scripted = Boolean(email && password);
       const defaultUrl = opts.url ?? (await getDefaultServiceUrl()) ?? 'http://localhost:3000';
       const serverUrl = defaultUrl.replace(/\/$/, '');
 
@@ -127,7 +130,17 @@ Examples:
         let alias: string;
 
         // Step 1: check if this email is already in use (regardless of --alias)
-        if (sameEmail) {
+        if (scripted && !opts.overwrite && (sameEmail || (opts.alias && existing.has(opts.alias)))) {
+          const clash = sameEmail
+            ? `email "${email}" is already saved as account "${sameEmail.alias}"`
+            : `alias "${opts.alias}" is already in use`;
+          console.error(chalk.red(`Login failed: ${clash}. Re-run with --overwrite to replace it, or choose a different --alias.`));
+          process.exit(1);
+        }
+
+        if (sameEmail && scripted) {
+          alias = opts.alias && !existing.has(opts.alias) ? opts.alias : sameEmail.alias;
+        } else if (sameEmail) {
           const { action } = await ask([{
             type: 'select',
             name: 'action',
@@ -151,7 +164,7 @@ Examples:
           alias = 'default';
         } else if (opts.alias) {
           // New email, --alias provided: check alias conflict
-          if (existing.has(opts.alias)) {
+          if (existing.has(opts.alias) && !scripted) {
             const { action } = await ask([{
               type: 'select',
               name: 'action',
@@ -171,6 +184,7 @@ Examples:
         }
 
         await saveAccount({ alias, serverUrl, email: email!, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
+        await switchAccount(alias);
 
         console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role})`));
         console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));

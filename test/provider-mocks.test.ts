@@ -7,6 +7,8 @@ import { OpenAIWebAdapter } from '../packages/service/src/modules/provider/opena
 import { AzureOpenAIAdapter } from '../packages/service/src/modules/provider/azure-openai.js';
 import { BedrockAdapter } from '../packages/service/src/modules/provider/bedrock.js';
 import { VertexAdapter } from '../packages/service/src/modules/provider/vertex.js';
+import { recordProviderQuota, clearProviderQuota } from '../packages/service/src/modules/budget/provider-quota.js';
+import { snapshotLimits } from '../packages/service/src/modules/budget/budget.js';
 import type { ProviderAdapter } from '../packages/service/src/modules/provider/types.js';
 
 const TEXT = 'Hello from the provider mock';
@@ -159,5 +161,18 @@ describe('provider mock: moderation refusals (ROUT-630)', () => {
     }
     expect(text).toBe('');
     expect(finishes).toContain('content_filter');
+  });
+});
+
+describe('provider mock: quota headers feed the provider source of a model limit', () => {
+  afterAll(() => clearProviderQuota());
+  it('mock-quota: limit with providerWindow reports source provider, then estimated without data', async () => {
+    const m = cases[2]!.model('mock-quota');
+    const lim = { metric: 'calls' as const, windowType: 'session' as const, sessionHours: 5, value: 100, providerWindow: 'requests' };
+    expect(snapshotLimits([lim], [], new Date(), { modelId: m.id })[0]!.source).toBe('estimated');
+    await cases[2]!.adapter.chatCompletion(req, m, { onResponseHeaders: h => recordProviderQuota(m.id, h) });
+    const [s] = snapshotLimits([lim], [], new Date(), { modelId: m.id });
+    expect(s).toMatchObject({ source: 'provider', current: 75, remaining: 25 });
+    expect(new Date(s!.resetsAt!).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
   });
 });

@@ -11,6 +11,7 @@ import type {
   UsageInfo,
 } from '@routerly/shared'
 import type { EffectivePii } from '../pii/piiScrubber.js'
+import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
@@ -105,6 +106,8 @@ export interface ProxyContext {
   // middleware state (built in request.preprocess by Plan 5)
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
+  /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
+  piiMap?: PlaceholderMap
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 
@@ -112,7 +115,7 @@ export interface ProxyContext {
   result?: ProxyResult
   usage?: UsageInfo
   error?: unknown
-  blockedBy?: string          // guardrail rule id that HARD-BLOCKED; consumed by usage.finalize (Plan 5)
+  blockedBy?: string          // guardrail rule id that HARD-BLOCKED, or 'budget' for a limit 429; consumed by usage.finalize (Plan 5)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution
   optimizerStats?: OptimizerCallStat[] // what each optimizer step removed from this prompt; threaded into the usage record (T63)

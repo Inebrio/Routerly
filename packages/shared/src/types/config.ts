@@ -5,7 +5,9 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
-export type Provider = 'openai' | 'anthropic' | 'anthropic-oauth' | 'openai-oauth' | 'gemini' | 'mistral' | 'cohere' | 'xai' | 'ollama' | 'custom' | 'openai-web' | 'anthropic-web' | 'deepseek' | 'groq' | 'together' | 'perplexity' | 'azure-openai' | 'bedrock' | 'vertex' | 'typesafe';
+/** Providers the service can talk to; single source for the type and the CLI help. */
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
+export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
 
@@ -191,10 +193,12 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
+  limits?: Limit[];
 }
 
-/** What dimension is being measured for a limit */
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+/** What dimension is being measured for a limit. `provider_units`: provider-defined units (e.g. premium requests), calls x `unitsPerCall`. */
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 
 /**
  * How a limit override at a given level interacts with parent limits.
@@ -230,7 +234,13 @@ export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed boundary, 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': fixed duration in hours, starting at the first use after the previous session ended (e.g. 5) */
+  sessionHours?: number;
+  /** 'days': length in days of each period (e.g. 7, 30) */
+  periodDays?: number;
+  /** 'days': ISO date the first period starts at; periods repeat every `periodDays` from here */
+  anchorDate?: string;
   /** Calendar period — used when windowType === 'period' */
   period?: LimitPeriod;
   /** Number of units for rolling window — used when windowType === 'rolling' */
@@ -238,6 +248,14 @@ export interface Limit {
   /** Time unit for rolling window — used when windowType === 'rolling' */
   rollingUnit?: RollingUnit;
   value: number;
+  /** 'provider_units': units one call consumes (e.g. a premium-request multiplier). Default 1. */
+  unitsPerCall?: number;
+  /** 'global': usage counted across every router (a provider quota is shared). Default: per router. */
+  scope?: 'router' | 'global';
+  /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
+  providerWindow?: string;
+  /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
+  reference?: string;
 }
 
 /** @deprecated Use Limit[] instead */
@@ -409,7 +427,8 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export type RoutingPolicyType = 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference'] as const;
+export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;
@@ -769,6 +788,9 @@ export interface GuardrailConfig {
   rules: GuardrailRule[];
 }
 
+/** How a PII policy treats a match (ROUT-565). */
+export type PiiMode = 'redact' | 'reversible';
+
 /** PII entity types detected and scrubbed before forwarding (#76). */
 export type PiiEntity = 'EMAIL' | 'PHONE' | 'CREDIT_CARD' | 'SSN' | 'IBAN';
 
@@ -783,6 +805,14 @@ export interface PiiPolicy {
   customPatterns?: string[];
   /** Which side(s) to scrub: request input, model response, or both. */
   target: GuardrailTarget;
+  /**
+   * `redact` (default when absent): matches are replaced with a fixed label and are gone.
+   * `reversible`: matches are replaced with numbered placeholders (`[EMAIL_1]`) that the
+   * answer returned to the client gets swapped back to the original values. The map lives
+   * in memory for one request only. A reversible policy masks the request (`target`
+   * `request` or `both`); it has no response-side redaction.
+   */
+  mode?: PiiMode;
   /**
    * Suffix buffer size (chars) for streaming response scrubbing. The last N chars
    * are held back until the next chunk arrives, so patterns spanning chunk
@@ -849,10 +879,31 @@ export interface PlaygroundPreset {
 }
 
 
-/** Default TTFT timeout per model attempt (ms) for a new router. Low on purpose:
- *  it is time-to-first-byte, not total duration, so a provider that has not started
- *  answering within two seconds is better replaced by the next candidate. */
-export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
+/** Default TTFT timeout per model attempt (ms) for a new router. Single source for CLI,
+ *  service and dashboard. 30 s stays above typical first-token latency (small models 1-2 s,
+ *  reasoning models more) so healthy providers are not failed over spuriously. */
+export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
+
+/** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+/** Timeout suggested to routers that include a local provider. */
+export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
+
+/** True when a TTFT timeout is set (0 = off) but below what a cold local model needs. */
+export function isLowTimeoutMs(timeoutMs: number | undefined): boolean {
+  const t = timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS;
+  return t > 0 && t < 10000;
+}
+
+/** True when `modelId` (`provider/model`) runs on a local/slow provider. */
+export function isLocalSlowModel(modelId: string): boolean {
+  return LOCAL_SLOW_PROVIDERS.includes(modelId.split('/')[0] ?? '');
+}
+
+/** True when the TTFT timeout is low and the router has a model on a local provider. */
+export function slowProviderTimeoutWarning(timeoutMs: number | undefined, modelIds: string[]): boolean {
+  return isLowTimeoutMs(timeoutMs) && modelIds.some(isLocalSlowModel);
+}
 
 /** A passthrough router rule: requests whose body `model` matches go to one of the router's own models. */
 export interface PassthroughException {
@@ -1427,6 +1478,9 @@ export const NOTIFICATION_EVENTS = [
   'budget.threshold_reached',
   'budget.exceeded',
   'budget.reset',
+  'budget.quota_threshold_reached',
+  'budget.quota_exhausted',
+  'budget.quota_reset',
   'system.startup',
   'system.shutdown',
   'system.update_available',
@@ -1563,6 +1617,12 @@ export interface UsageRecord {
    * model fault: health scoring and the health report do not count it as an error (ROUT-630).
    */
   moderationRefusal?: true;
+  /**
+   * Streaming only: the client dropped its connection before the stream ended. The upstream call
+   * still completed and was billed, so `outcome` stays what the provider did; this says the client
+   * never got all of it (ROUT-563).
+   */
+  clientAborted?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */
@@ -1633,7 +1693,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
-  cost: number;
+  /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
+  cost: number | null;
   errors: number;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;

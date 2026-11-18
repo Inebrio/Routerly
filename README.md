@@ -36,6 +36,8 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
 
 The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace Log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
+Optional llmlingua-2 optimizer: needs a glibc host (its `onnxruntime-node` backend does not load on the Alpine-based Docker image; Routerly then reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
+
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
 
 If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps other people find the project.
@@ -110,7 +112,7 @@ Routerly sits between your applications and your providers.
 4. The provider's response goes back unchanged. Routerly adds no header and no field.
 5. The call, its cost and its trace are stored.
 
-Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers. Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote.
+Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers, context compaction (the compactor). Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote. See [Compactor](docs/concepts/compactor.md).
 
 Details: [Architecture](docs/concepts/architecture.md), [Routers](docs/concepts/routers.md), [Budgets](docs/concepts/budgets-and-limits.md), [Security policies](docs/concepts/security.md), [Dashboard](docs/dashboard/overview.md), [CLI](docs/cli/commands.md), [API](docs/api/overview.md).
 

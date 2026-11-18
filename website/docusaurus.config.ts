@@ -42,6 +42,17 @@ const config: Config = {
       {
         docs: {
           path: '../docs',
+          // uat (catalogo UAT, non versionato), analysis e analisi (analisi interne) non sono pubblicati e contengono < e { che MDX leggerebbe come JSX.
+          // exclude sostituisce i default di Docusaurus, quindi li ripetiamo.
+          exclude: [
+            '**/_*.{js,jsx,ts,tsx,md,mdx}',
+            '**/_*/**',
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/__tests__/**',
+            'uat/**',
+            'analysis/**',
+            'analisi/**',
+          ],
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/Inebrio/Routerly/edit/main/',

@@ -588,7 +588,7 @@ describe('routerly model add', () => {
     mockApi.mockImplementation((m: string, path: string) =>
       Promise.resolve(path === '/api/connections' ? [{ id: 'conn-abc123', label: 'dev-openai' }] : {}));
     const { err } = await run('add', '--id', 'gpt-4o', '--provider', 'openai', '--connection', 'nope');
-    expect(err.join('\n')).toContain("Connection 'nope' not found");
+    expect(err.join('\n')).toContain('Error: Connection "nope" not found. Run `routerly connections list`');
     expect(mockApi.mock.calls.some(c => c[0] === 'POST')).toBe(false);
   });
 
@@ -799,6 +799,17 @@ describe('routerly model edit', () => {
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
     const cost = putBody as { cachePerMillion?: number };
     expect(cost.cachePerMillion).toBe(0.5);
+  });
+
+  it('--cache-price "" resets cachePerMillion to the catalog value', async () => {
+    mockApi.mockResolvedValueOnce([{
+      ...baseModel,
+      cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5 },
+    }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-price', '');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cachePerMillion']).toBeUndefined();
+    expect((putBody['fieldOverrides'] as Record<string, boolean>)['cachePerMillion']).toBe(false);
   });
 
   it('preserves existing cache price when not provided and existing has it', async () => {
@@ -1510,6 +1521,49 @@ describe('model conformance', () => {
     const text = out.join('\n');
     expect(text).toContain('unverified');
     expect(text).toContain('limited 2026-11-11');
+  });
+});
+
+describe('model limits (ROUT-683)', () => {
+  it('prints remaining quota, reset time and source', async () => {
+    mockApi.mockResolvedValueOnce([{ metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, resetsAt: '2026-01-01T14:00:00.000Z', source: 'estimated' }]);
+    const { out } = await run('limits', 'claude');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/models/claude/limits');
+    const text = out.join('\n');
+    expect(text).toContain('session 5h');
+    expect(text).toContain('2026-01-01T14:00:00.000Z');
+    expect(text).toContain('estimated');
+  });
+
+  it('distinguishes provider data from estimates and shows the catalog reference', async () => {
+    mockApi.mockResolvedValueOnce([
+      { metric: 'calls', window: 'session 5h (unified-5h)', value: 100, current: 42, remaining: 58, resetsAt: '2026-01-01T14:00:00.000Z', source: 'provider', scope: 'global' },
+      { metric: 'provider_units', window: 'monthly', value: 300, current: 20, remaining: 280, source: 'estimated', reference: 'https://docs.example/plans' },
+    ]);
+    const { out } = await run('limits', 'claude');
+    const text = out.join('\n');
+    expect(text).toContain('provider');
+    expect(text).toContain('estimated');
+    expect(text).toContain('https://docs.example/plans');
+  });
+
+  it('wizard: provider_units session limit asks units, sharing and provider window', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    vi.doMock('inquirer', () => ({
+      default: {
+        prompt: vi.fn()
+          .mockResolvedValueOnce({ action: 'add' })
+          .mockResolvedValueOnce({ metric: 'provider_units', windowType: 'session' })
+          .mockResolvedValueOnce({ sessionHours: '5', value: '45' })
+          .mockResolvedValueOnce({ unitsPerCall: '2', global: true, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ action: 'done' })
+          .mockResolvedValueOnce({ action: 'done' }),
+      },
+    }));
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--interactive']);
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['limits']).toEqual(expect.arrayContaining([{ metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 45, unitsPerCall: 2, scope: 'global', providerWindow: 'unified-5h' }]));
+    vi.doUnmock('inquirer');
   });
 });
 

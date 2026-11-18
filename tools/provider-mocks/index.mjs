@@ -205,8 +205,15 @@ function azure(req, res, url, body) {
   const dep = /^\/openai\/deployments\/([^/]+)\/chat\/completions$/.exec(url.pathname);
   if (req.method !== 'POST' || !dep) return json(res, 404, { error: { code: 'DeploymentNotFound', message: 'Not found (provider-mock)' } });
   if (!url.searchParams.get('api-version')) return json(res, 400, { error: { code: 'BadRequest', message: 'Missing required query parameter api-version' } });
-  const m = mode(req.headers['api-key'] ?? '');
+  const cred = req.headers['api-key'] ?? '';
+  const m = mode(cred);
   if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+  // `mock-quota`: success with provider quota headers (25 of 100 requests left, window resets in 1h)
+  if (String(cred).includes('mock-quota')) {
+    res.setHeader('x-ratelimit-limit-requests', '100');
+    res.setHeader('x-ratelimit-remaining-requests', '25');
+    res.setHeader('x-ratelimit-reset-requests', '1h');
+  }
   openAIChat(res, body, m, dep[1]);
 }
 
