@@ -165,6 +165,14 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         setCallDecision(ctx, callDecision)
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
+        if (message.startsWith('model_not_available')) {
+          // The client named a model this router does not serve: the protocol's own not-found error.
+          const text = `The model \`${ctx.request.model}\` is not available on this router.`
+          ctx.result = ctx.protocol === 'anthropic'
+            ? { kind: 'block', status: 404, body: { type: 'error', error: { type: 'not_found_error', message: text } } }
+            : { kind: 'block', status: 404, body: { error: { message: text, type: 'invalid_request_error', code: 'model_not_found' } } }
+          return shortCircuit(ctx.result)
+        }
         if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {

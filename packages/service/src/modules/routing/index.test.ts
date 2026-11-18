@@ -149,6 +149,19 @@ describe('routing module', () => {
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
     })
 
+    it.each([
+      ['openai', { error: { message: 'The model `openai/no-such-model` is not available on this router.', type: 'invalid_request_error', code: 'model_not_found' } }],
+      ['anthropic', { type: 'error', error: { type: 'not_found_error', message: 'The model `openai/no-such-model` is not available on this router.' } }],
+    ] as const)('returns a provider-shaped 404 for a model the router does not serve (%s, honorRequestedModel)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('model_not_available: openai/no-such-model'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol, request: { model: 'openai/no-such-model', messages: [] } as any })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 404, body })
+    })
+
     it('rethrows other routing errors', async () => {
       routeRequestMock.mockRejectedValue(new Error('boom'))
       const { container, events, pipeline } = harness()

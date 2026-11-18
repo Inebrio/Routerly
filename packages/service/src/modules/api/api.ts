@@ -1773,6 +1773,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
       moderationFallback?: boolean;
+      honorRequestedModel?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
@@ -1819,6 +1820,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     if (req.body.moderationFallback !== undefined && typeof req.body.moderationFallback !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid moderationFallback', fields: [{ path: 'moderationFallback', message: 'expected a boolean' }] });
+    }
+    if (req.body.honorRequestedModel !== undefined && typeof req.body.honorRequestedModel !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid honorRequestedModel', fields: [{ path: 'honorRequestedModel', message: 'expected a boolean' }] });
     }
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -2001,6 +2005,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         // Absent = leave as is; the flag gates prompt/answer capture in traces.
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
         ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
+        ...(req.body.honorRequestedModel !== undefined ? { honorRequestedModel: req.body.honorRequestedModel } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,

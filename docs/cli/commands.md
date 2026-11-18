@@ -618,6 +618,8 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
+| `--honor-requested-model` | Serve the model named in the request when it is a model of the router (id `provider/model`); any other name gets a 404 (for clients with a model picker, e.g. Claude Desktop Cowork) |
+| `--no-honor-requested-model` | Let the routing policies choose; the requested name is only a preference (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -638,6 +640,7 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
+routerly router edit my-api --honor-requested-model
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2767,7 +2770,7 @@ routerly clients list
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ claude-code       │ Claude Code           │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
-│ claude-desktop    │ Claude Desktop        │ documented        │ mcp      │
+│ claude-desktop    │ Claude Desktop        │ documented        │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ codex             │ Codex                 │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
@@ -2964,35 +2967,6 @@ Docs: https://doc.routerly.ai/next/integrations/clients/cline
 Clients with a config file print the path plus the block to paste (Zed,
 `~/.config/zed/settings.json`); clients configured through environment
 variables print the variables (`generic-openai`, `generic-anthropic`).
-
-**MCP-only clients** print the `mcpServers` block and the command that mints
-the token. No router token is involved, so `--router` is not needed:
-
-```bash
-routerly clients configure claude-desktop
-```
-```
-Claude Desktop: connects over MCP only
-  Config file: ~/Library/Application Support/Claude/claude_desktop_config.json
-
-{
-  "mcpServers": {
-    "routerly": {
-      "command": "routerly",
-      "args": [
-        "mcp",
-        "serve"
-      ],
-      "env": {
-        "ROUTERLY_MCP_TOKEN": "<YOUR_MCP_TOKEN>"
-      }
-    }
-  }
-}
-
-Docs: https://doc.routerly.ai/next/integrations/clients/claude-desktop
-Create the token with `routerly token create claude-desktop --for mcp`.
-```
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
 

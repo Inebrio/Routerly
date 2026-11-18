@@ -179,7 +179,7 @@ describe('clients list', () => {
     const parsed = JSON.parse(lines.join('\n'));
     expect(parsed).toEqual([
       { id: 'claude-code', label: 'Claude Code', supportState: 'auto-configurable', modes: ['llm', 'mcp'] },
-      { id: 'claude-desktop', label: 'Claude Desktop', supportState: 'documented', modes: ['mcp'] },
+      { id: 'claude-desktop', label: 'Claude Desktop', supportState: 'documented', modes: ['llm', 'mcp'] },
       { id: 'cline', label: 'Cline', supportState: 'documented', modes: ['llm', 'mcp'] },
     ]);
   });
@@ -609,15 +609,15 @@ describe('clients configure', () => {
     expect(parsed.steps).toContain('http://localhost:3000/v1');
   });
 
-  it('MCP-only client prints the MCP wiring and never mints a router token', async () => {
+  it('claude-desktop: prints the Cowork 3P gateway steps with a minted router token', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
     mockRequireAccount.mockResolvedValueOnce(account);
+    mockAcquireToken.mockResolvedValueOnce('sk-rt-cowork');
     const lines = collectLog();
-    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-desktop', '--yes']);
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-desktop', '--router', 'my-api', '--yes']);
     const out = lines.join('\n');
-    expect(mockApi).not.toHaveBeenCalled();
-    expect(mockAcquireToken).not.toHaveBeenCalled();
-    expect(out).toContain('<YOUR_MCP_TOKEN>');
-    expect(out).toContain('mcpServers');
-    expect(out).toContain('routerly token create');
+    expect(out).toContain('Gateway base URL: http://localhost:3000');
+    expect(out).toContain('sk-rt-cowork');
+    expect(out).not.toContain('Config file:');
   });
 });

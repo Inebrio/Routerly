@@ -18,6 +18,11 @@ the change itself — never reconstructed after the fact. See
 - **One-provider routing guide.** New `docs/guides/single-provider-routing.md` (README entry, links from the routing concept page): automatic routing, `model-preference`, fallback and no-candidate behaviour inside a pool made of one provider's models, with the limits of the static pool (ROUT-569).
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
 ### Changed
+- Claude Desktop (ROUT-693): now a `llm` + `mcp` client. Cowork third-party inference can use Routerly as gateway (`routerly clients configure claude-desktop`, dashboard Connect, docs); `GET /v1/models` and `/v1/models/*` answer in Anthropic shape (`type`, `display_name`, `created_at`, `has_more`, `first_id`, `last_id`, `not_found_error`) only when the request carries `anthropic-version`, OpenAI clients are unchanged. `clients configure` no longer has an MCP-only branch.
+### Added
+- Requested model (ROUT-693): per-router `honorRequestedModel` (off by default). On: the model named in the request (for example the one picked in the Claude Desktop Cowork picker) is served as named, on this router's models only; a name that is not a model of the router answers `404` (`not_found_error` on `/v1/messages`, `model_not_found` on OpenAI endpoints). Dashboard router › General, `routerly router edit --honor-requested-model`, `PUT /api/routers/:id`. Other routers and clients are unchanged.
+### Fixed
+- `GET /v1/models` without a valid token now answers a 401 in Anthropic shape when the request carries `anthropic-version` (it was OpenAI-shaped while `/v1/messages` was Anthropic-shaped) (ROUT-693).
 
 - The Timeline is now the second tab of Usage (`/dashboard/usage?tab=timeline`) and shares its Period, Router, Token, Session ID and End user filters; the separate Timeline page and sidebar entry are gone and `/dashboard/timeline` redirects to the tab. Stored `timeline-filters-*` values are dropped. `GET /api/timeline` also accepts `routerIds` (comma-separated), like `/api/usage` (ROUT-778).
 
