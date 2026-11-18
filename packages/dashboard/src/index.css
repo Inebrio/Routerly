@@ -512,9 +512,12 @@ thead th {
 
 /* Dense tables with many columns (Models Health) must fit a 1280px viewport without clipping. */
 table.table-compact thead th,
-table.table-compact tbody td { padding-inline: 8px; }
+table.table-compact tbody td { padding-inline: 6px; }
 table.table-compact thead th { white-space: normal; }
 table.table-compact .mono { overflow-wrap: anywhere; }
+/* Status badges of a dense row wrap inside their cell instead of widening the table (ROUT-471). */
+.badge-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.badge-note { font-size: 0.7rem; color: var(--text-muted); }
 
 tbody tr {
   border-top: 1px solid var(--border);
@@ -629,10 +632,20 @@ td .badge {
 /* ─── Toolbar ────────────────────────────────────────────────────────────── */
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
   gap: 12px;
+}
+
+/* Filters and actions of a toolbar wrap instead of pushing the page wider than the viewport. */
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
 
 .toolbar-title {

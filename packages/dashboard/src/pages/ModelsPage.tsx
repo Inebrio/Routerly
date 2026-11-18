@@ -521,7 +521,7 @@ export function ModelsPage() {
                   ? t('models.page.toolbar.filteredCount', { filtered: filtered.length, count: models.length })
                   : t('models.page.toolbar.count', { count: models.length })}
               </span>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div className="toolbar-actions">
                 <SearchableSelect
                   options={[{ value: '', label: t('models.page.filters.allProviders') }, ...providerOptions.map(p => ({ value: p, label: providerLabel(p) }))]}
                   value={providerFilter}
@@ -648,22 +648,21 @@ export function ModelsPage() {
                                 <input type="checkbox" aria-label={t('models.page.state.selectRow', { id: m.id })} checked={selected.has(m.id)} onChange={() => toggleSelected(m.id)} />
                               </td>
                             )}
-                            <td style={{ minWidth: 110 }}><span className="mono">{m.id}</span></td>
+                            <td style={{ minWidth: 100 }}><span className="mono">{m.id}</span></td>
                             <td><span className={`badge badge-${m.provider}`}>{providerLabel(m.provider)}</span></td>
                             <td><span className="mono" title={m.endpoint} style={{ display: 'inline-block', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom', fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
-                            <td style={{ whiteSpace: 'nowrap' }}>
-                              {(() => {
-                                const st = modelStatus(m);
-                                const reason = st === 'unavailable' && m.unavailable ? ` (${t(`models.page.status.reason.${m.unavailable}`)})` : '';
-                                return (
-                                  <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedByTitle(m) : undefined}>
-                                    {t(`models.page.status.${st}`)}{reason}
-                                  </span>
-                                );
-                              })()}
-                              {m.isNew && m.enabled === false && m.unavailable && (
-                                <span className="badge badge-completion" style={{ marginLeft: 4 }}>{t('models.page.status.new')}</span>
-                              )}
+                            <td>
+                              <div className="badge-stack">
+                                <span className={`badge ${MODEL_STATUS_BADGE[modelStatus(m)]}`} title={modelStatus(m) === 'unavailable' ? usedByTitle(m) : undefined}>
+                                  {t(`models.page.status.${modelStatus(m)}`)}
+                                </span>
+                                {modelStatus(m) === 'unavailable' && m.unavailable && (
+                                  <span className="badge-note">{t(`models.page.status.reason.${m.unavailable}`)}</span>
+                                )}
+                                {m.isNew && m.enabled === false && m.unavailable && (
+                                  <span className="badge badge-completion">{t('models.page.status.new')}</span>
+                                )}
+                              </div>
                             </td>
                             <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
                             <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
@@ -691,7 +690,7 @@ export function ModelsPage() {
                                 const tr = testResults[m.id];
                                 if (tr === 'loading') return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>…</span>;
                                 if (tr) return (
-                                  <span style={{ fontSize: '0.7rem', color: tr.ok ? 'var(--success)' : 'var(--danger)', whiteSpace: 'nowrap' }} title={tr.error}>
+                                  <span style={{ fontSize: '0.7rem', color: tr.ok ? 'var(--success)' : 'var(--danger)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={tr.error}>
                                     {tr.ok ? `✓ ${tr.latencyMs}ms` : `✗ ${tr.error?.slice(0, 30)}`}
                                   </span>
                                 );
@@ -764,7 +763,7 @@ export function ModelsPage() {
                     ? t('models.page.toolbar.filteredCount', { filtered: hFiltered.length, count: models.length })
                     : t('models.page.toolbar.count', { count: models.length })}
                 </span>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div className="toolbar-actions">
                   {canManage && (
                     <button className="btn btn-secondary" disabled={resetBusy !== null} onClick={confirmResetAll} title={t('models.page.health.resetAllTitle')}>
                       {resetBusy === 'all' ? <span className="spinner" /> : <><RotateCcw size={14} /> {t('models.page.health.resetAll')}</>}
