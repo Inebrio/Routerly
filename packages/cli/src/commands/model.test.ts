@@ -588,7 +588,7 @@ describe('routerly model add', () => {
     mockApi.mockImplementation((m: string, path: string) =>
       Promise.resolve(path === '/api/connections' ? [{ id: 'conn-abc123', label: 'dev-openai' }] : {}));
     const { err } = await run('add', '--id', 'gpt-4o', '--provider', 'openai', '--connection', 'nope');
-    expect(err.join('\n')).toContain("Connection 'nope' not found");
+    expect(err.join('\n')).toContain('Error: Connection "nope" not found. Run `routerly connections list`');
     expect(mockApi.mock.calls.some(c => c[0] === 'POST')).toBe(false);
   });
 

@@ -2868,6 +2868,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       uptimeSeconds: Math.floor(process.uptime()),
       channel,
       rawChannel: settings.channel ?? 'latest',
+      host: settings.host,
+      port: effectivePort(settings),
       isDocker: process.env['ROUTERLY_DOCKER'] === '1',
       updateInfo: updateChecker.getLastResult(),
     });

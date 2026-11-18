@@ -177,7 +177,7 @@ created on that connection is addressed as `<provider-name>/<model>`, e.g.
 ### `routerly connections edit`
 
 ```
-routerly connections edit <id> [options]
+routerly connections edit <id|label> [options]
 ```
 
 Update a connection; only the fields passed are changed. Accepts the same
@@ -213,7 +213,7 @@ List the models the connection's upstream offers (`GET <endpoint>/models`, needs
 ### `routerly connections show`
 
 ```
-routerly connections show <id> [--json]
+routerly connections show <id|label> [--json]
 ```
 
 Show one connection. Credentials are never printed. `Provider name` appears only when the
@@ -227,10 +227,10 @@ routerly connections show c1 --json
 ### `routerly connections remove`
 
 ```
-routerly connections remove <id>
+routerly connections remove <id|label>
 ```
 
-Remove a provider connection by ID.
+Remove a provider connection by ID or label.
 
 ```bash
 routerly connections remove c1
@@ -3890,5 +3890,5 @@ routerly notification cooldowns delete provider.degraded
 routerly status [--json]
 ```
 
-Check whether the active Routerly service is reachable. Prints URL, version, uptime, the listening address, the Public URL (only when set) and the dashboard address. Exit code `0` if the service is up, `1` otherwise.
+Check whether the active Routerly service is reachable. Prints URL, version, uptime, the address the service actually listens on (it follows `ROUTERLY_PORT`, not only `settings.json`), the Public URL (only when set) and the dashboard address. Exit code `0` if the service is up, `1` otherwise.
 
