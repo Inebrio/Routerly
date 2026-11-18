@@ -406,7 +406,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { memory: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Memory
+                                {t('common.routingPolicies.settings.memory')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: (policy.config?.memory ?? false) ? 8 : 0 }}>
                                 If enabled, the last N messages from the conversation history are included in the routing prompt to give the AI router additional context.
@@ -437,7 +437,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { thinking: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Thinking
+                                {t('common.routingPolicies.settings.thinking')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
                                 If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly.
@@ -452,7 +452,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { includeReason: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Include Reason
+                                {t('common.routingPolicies.settings.includeReason')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
                                 If enabled, the routing model adds a brief explanation for each score. Useful for debugging but increases output tokens.
@@ -944,7 +944,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                   {policy.type === 'fairness' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Window (minutes)</label>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
                         <input
                           type="number" min={1} max={1440}
                           className="form-input"
@@ -958,7 +958,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                   {policy.type === 'model-preference' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Bonus (0.0 – 1.0)</label>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0.0 – 1.0)</label>
                         <input
                           type="number" min={0} max={1} step={0.1}
                           className="form-input"
@@ -969,11 +969,39 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       </div>
                     </div>
                   )}
+                  {policy.type === 'budget-remaining' && policy.enabled && (
+                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.nearLimit')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.nearLimit')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="none"
+                          value={policy.config?.nearLimit ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { nearLimit: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.penalty')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.penalty')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="0"
+                          value={policy.config?.penalty ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  )}
                   {policy.type === 'rate-limit' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Window (minutes)</label>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
                           <input
                             type="number" min={1} max={60}
                             className="form-input"

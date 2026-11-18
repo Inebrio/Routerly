@@ -240,6 +240,21 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
   });
 
+  it('shows the local-provider timeout warning only for ollama models with low timeout', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('30000'));
+  });
+
+  it('no timeout warning for cloud models', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000 });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => screen.getByText('TTFT Timeout (ms)'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('clicking Advanced settings again hides the section', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
@@ -316,7 +331,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
     await waitFor(() => {
       const inputs = document.querySelectorAll('input[type="number"]') as NodeListOf<HTMLInputElement>;
-      expect(inputs[0]?.value).toBe('2000');
+      expect(inputs[0]?.value).toBe('30000');
     });
   });
 
@@ -336,7 +351,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => screen.queryByText('TTFT Timeout (ms)'));
+    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
     const inputs = document.querySelectorAll('input[type="number"]');
     await userEvent.clear(inputs[0]!);
     await userEvent.type(inputs[0]!, '10000');

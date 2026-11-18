@@ -122,6 +122,7 @@ describe('token create', () => {
     ['--days out of range', ['--scope', 'model:read', '--days', '400']],
     ['--days with --expires', ['--scope', 'model:read', '--days', '3', '--expires', '2027-01-01']],
     ['unparseable --expires', ['--scope', 'model:read', '--expires', 'someday']],
+    ['past --expires', ['--scope', 'model:read', '--expires', '2020-01-01']],
     ['api token without --scope', []],
     ['unknown --for', ['--for', 'x', '--scope', 'model:read']],
   ])('rejects %s before calling the API', async (_n, args) => {

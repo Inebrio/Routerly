@@ -95,31 +95,60 @@ const req = createRequire(import.meta.url)
 /** Native inference backend @huggingface/transformers loads on Node. */
 const NATIVE_MODULE = 'onnxruntime-node'
 
-let runtimeProbe: string | null | undefined
+export interface RuntimeFailure {
+  /** not_installed: package absent. load_failed: present but a native library will not load (e.g. glibc-only binary on musl). */
+  reason: 'not_installed' | 'load_failed'
+  /** Raw technical text (error code and message), for diagnosis only. */
+  detail: string
+}
+
+/** The one place that tells "absent" from "present but cannot load". */
+export function classifyRuntimeFailure(err: unknown): RuntimeFailure {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code
+  if (code === 'MODULE_NOT_FOUND' || code === 'ERR_MODULE_NOT_FOUND') {
+    return { reason: 'not_installed', detail: `${code}: ${err instanceof Error ? err.message : String(err)}` }
+  }
+  return { reason: 'load_failed', detail: `${code ?? 'error'}: ${err instanceof Error ? err.message : String(err)}` }
+}
+
+/** Human sentence for a failure; shared by trace, preview and the import error. */
+export function describeRuntimeFailure(f: RuntimeFailure): string {
+  return f.reason === 'not_installed'
+    ? `${RUNTIME_MODULE} is not installed; install the optional dependency to enable llmlingua-2.`
+    : `${RUNTIME_MODULE} is installed but its native runtime cannot be loaded on this host (${f.detail}); llmlingua-2 is unavailable.`
+}
+
+/** Loads the runtime and its native backend synchronously; throws what the loader throws. */
+function loadNative(): void {
+  const path = req.resolve(RUNTIME_MODULE)
+  try {
+    createRequire(path)(NATIVE_MODULE)
+  } catch (err) {
+    // Absent native backend is the library's own concern; only a load failure is ours.
+    if ((err as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') throw err
+  }
+}
+
+let runtimeProbe: RuntimeFailure | null | undefined
+
+/** Test seam: probe with a given loader and cache nothing. */
+export function probeRuntime(load: () => void = loadNative): RuntimeFailure | null {
+  try {
+    load()
+    return null
+  } catch (err) {
+    return classifyRuntimeFailure(err)
+  }
+}
 
 /**
  * Why the runtime cannot be used on this host, or null when it can. Synchronous
- * and cached (a restart is needed to change either answer): resolving the
- * package is not enough, because onnxruntime-node ships a glibc-only native
- * library that fails to dlopen on musl (Alpine) with the package fully present.
+ * and cached (a restart is needed to change the answer): resolving the package
+ * is not enough, because onnxruntime-node ships a glibc-only native library
+ * that fails to dlopen on musl (Alpine) with the package fully present.
  */
-export function runtimeProblem(): string | null {
-  if (runtimeProbe !== undefined) return runtimeProbe
-  try {
-    const path = req.resolve(RUNTIME_MODULE)
-    runtimeProbe = null
-    try {
-      createRequire(path)(NATIVE_MODULE)
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException).code
-      // Absent native backend is the library's own concern; only a load failure is ours.
-      if (code !== 'MODULE_NOT_FOUND') {
-        runtimeProbe = `${NATIVE_MODULE} cannot be loaded on this host (${code ?? 'error'}: ${err instanceof Error ? err.message : String(err)})`
-      }
-    }
-  } catch {
-    runtimeProbe = '@huggingface/transformers is not installed on the service host'
-  }
+export function runtimeProblem(): RuntimeFailure | null {
+  if (runtimeProbe === undefined) runtimeProbe = probeRuntime()
   return runtimeProbe
 }
 
@@ -169,12 +198,7 @@ const loaded = new Map<string, { tok: Tokenizer; model: Classifier }>()
 
 /** Turn a failed runtime import into an error that keeps the real cause. */
 export function runtimeImportError(err: unknown): Error {
-  const code = (err as NodeJS.ErrnoException).code
-  const missing = code === 'MODULE_NOT_FOUND' || code === 'ERR_MODULE_NOT_FOUND'
-  const reason = missing
-    ? '@huggingface/transformers is not installed; install the optional dependency to enable it.'
-    : `@huggingface/transformers failed to load (${code ?? 'error'}: ${err instanceof Error ? err.message : String(err)})`
-  return new Error(`${reason} The llmlingua-2 optimizer is unavailable.`, { cause: err })
+  return new Error(describeRuntimeFailure(classifyRuntimeFailure(err)), { cause: err })
 }
 
 async function importRuntime(): Promise<Lib> {

@@ -25,7 +25,6 @@
       "routers": "Router",
       "experiments": "Esperimenti",
       "usage": "Utilizzo",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Impostazioni",
       "connectApp": "Connetti app",
@@ -154,6 +153,9 @@
       "routed": "Instradato: {{value}}",
       "saved": "Risparmiato: {{value}}",
       "usdThisPeriod": "USD in questo periodo",
+      "unpriced_one": "{{count}} chiamata senza prezzo esclusa",
+      "unpriced_other": "{{count}} chiamate senza prezzo escluse",
+      "unknownCost": "Nessun prezzo noto per queste chiamate",
       "savedVsAlways": "{{value}} risparmiati ({{percent}}%) rispetto a usare sempre {{model}}",
       "tokens": "Token",
       "in": "In: {{value}}",
@@ -165,9 +167,13 @@
       "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
-      "downloaded": "Scarica",
+      "downloaded": "Scaricato",
       "thisStepRunsOn": "Questo passaggio viene eseguito su",
-      "defaultCheckpoint": "Checkpoint predefinito"
+      "defaultCheckpoint": "Checkpoint predefinito",
+      "runtime": {
+        "notInstalled": "La dipendenza opzionale @huggingface/transformers non è installata sull'host del servizio. Il passaggio non è disponibile finché non la installi e riavvii il servizio.",
+        "loadFailed": "La dipendenza opzionale è installata, ma la sua libreria nativa non si carica sull'host del servizio (ad esempio un binario solo glibc su un'immagine Alpine). Il passaggio non è disponibile su questo host."
+      }
     },
     "routingPolicies": {
       "title": "Politiche di routing",
@@ -228,6 +234,25 @@
         "compactScore": "Punteggio con compattazione",
         "ratioInvalid": "Il rapporto di fattibilità deve essere maggiore di 1.",
         "scoreInvalid": "Il punteggio di compattazione deve essere tra 0 e 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Vicino al limite da (quota usata 0–1)",
+        "penalty": "Penalità vicino al limite (0–1)"
+      },
+      "settings": {
+        "fallbackModelIds": "Modelli di riserva",
+        "embeddingProvider": "Provider di embedding",
+        "memory": "Memoria",
+        "thinking": "Ragionamento",
+        "includeReason": "Includi motivazione",
+        "windowMinutes": "Finestra (minuti)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Interruttore di sicurezza",
+        "halfLifeMinutes": "Emivita (minuti)",
+        "minSamples": "Campioni minimi",
+        "pseudoCounts": "Pseudo-conteggi",
+        "yes": "sì",
+        "no": "no"
       }
     },
     "securityRules": {
@@ -717,7 +742,8 @@
         "loadFailed": "Impossibile caricare le impostazioni",
         "loadFailedPeriod": "Impossibile caricare le impostazioni.",
         "saveFailed": "Salvataggio non riuscito",
-        "saveSettingsFailed": "Impossibile salvare le impostazioni"
+        "saveSettingsFailed": "Impossibile salvare le impostazioni",
+        "checkFields": "Non salvato: controlla i campi segnalati in rosso."
       },
       "savedSuccess": "Impostazioni salvate con successo.",
       "saving": "Salvataggio in corso…",
@@ -768,7 +794,7 @@
         "enable": "Attiva",
         "disable": "Disattiva"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Non hai il permesso di visualizzare le impostazioni."
     },
     "notifications": {
       "providers": {
@@ -836,7 +862,10 @@
         "systemStartup": "Sistema – Avvio",
         "systemShutdown": "Sistema – Arresto",
         "systemUpdateAvailable": "Sistema – Aggiornamento disponibile",
-        "systemPermissionsUnsafe": "Sistema – Permessi file non sicuri"
+        "systemPermissionsUnsafe": "Sistema – Permessi file non sicuri",
+        "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
+        "quotaExhausted": "Budget – Quota del modello esaurita",
+        "quotaReset": "Budget – Quota del modello azzerata"
       },
       "removeChannelTooltip": "Rimuovi canale",
       "removeChannelConfirm": "Rimuovere il canale?",
@@ -1159,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
       "errors": {
         "loadFailed": "Impossibile caricare le impostazioni",
         "duplicateUrl": "Questo URL è già presente nell'elenco.",
@@ -1176,7 +1207,8 @@
         "url": "URL",
         "updated": "Aggiornato",
         "lastCheck": "Ultimo controllo",
-        "status": "Stato"
+        "status": "Stato",
+        "channel": "Canale"
       },
       "empty": "Nessun repository configurato. Viene usato il catalogo predefinito di Routerly.",
       "status": {
@@ -1189,7 +1221,8 @@
       "addRepository": "Aggiungi repository",
       "checking": "Verifica in corso…",
       "add": "Aggiungi",
-      "removeConfirm": "Rimuovere il repository \"{{url}}\"?"
+      "removeConfirm": "Rimuovere il repository \"{{url}}\"?",
+      "channelDefault": "Predefinito del repository"
     },
     "about": {
       "headings": {
@@ -1292,7 +1325,7 @@
         "security": "Sicurezza",
         "token": "Token",
         "users": "Utenti",
-        "logs": "Utilizzo",
+        "usage": "Utilizzo",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1460,8 @@
         "passthroughPathHint": "Diventa parte dell'URL che i client chiamano: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Impostazioni avanzate",
         "ttftTimeout": "Timeout TTFT (ms)",
-        "ttftTimeoutHint": "Se un modello non invia il primo byte di risposta entro questo tempo, Routerly interrompe e prova il candidato successivo. Non limita la durata totale della risposta. Imposta a 0 per attendere quanto necessario.",
+        "ttftTimeoutHint": "Se un modello non invia il primo byte di risposta entro questo tempo, Routerly interrompe e prova il candidato successivo. Con lo streaming limita l'attesa del primo frammento; senza streaming limita l'attesa della risposta completa. Imposta a 0 per attendere quanto necessario.",
+        "ttftTimeoutLocalWarning": "Modelli locali (Ollama, custom): un avvio a freddo può superare un timeout breve e fallire con \"Upstream provider error\". Consigliato: {{recommended}} ms o più.",
         "traceContent": "Contenuto della traccia",
         "traceContentHint": "Le tracce catturano sempre i metadati (modelli, punteggi, token, costi, latenza). Attiva questa opzione per catturare anche i prompt inviati e le risposte ricevute. Vengono salvati con il record di utilizzo e sono visibili solo a chi ha il permesso trace:read.",
         "capturePromptsAndAnswers": "Cattura prompt e risposte",
@@ -1536,6 +1570,8 @@
         "ariaLabel": "Profilo optimizer",
         "builtinLabel": "{{label}} (integrato)",
         "hint": "I passaggi provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "none": "Nessun profilo",
+        "noneHint": "Su questo router non gira nessun optimizer. Gli step salvati in Custom restano memorizzati ma non vengono usati.",
         "disabledSuffix": "(disattivato)",
         "thresholdSuffix": ", soglia {{threshold}}"
       },
@@ -1580,8 +1616,7 @@
       "errors": {
         "assignFailed": "Assegnazione del profilo optimizer non riuscita",
         "saveFailed": "Errore durante il salvataggio degli optimizer",
-        "previewFailed": "Errore durante l'esecuzione dell'anteprima",
-        "noProfileAvailable": "Nessun profilo optimizer disponibile. Creane uno nella pagina Profili."
+        "previewFailed": "Errore durante l'esecuzione dell'anteprima"
       }
     },
     "token": {
@@ -1722,62 +1757,6 @@
         "removeFailed": "Errore durante la rimozione del membro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Aggiornamento automatico disattivato",
-      "autoRefreshEvery": "Aggiornamento automatico ogni {{interval}}",
-      "lastUpdated": "ultimo aggiornamento: {{time}}",
-      "refresh": "Aggiorna",
-      "refreshNowTitle": "Aggiorna ora",
-      "refreshNowButton": "↻ Ora",
-      "filters": {
-        "period": "Periodo",
-        "model": "Modello",
-        "allModels": "Tutti i modelli",
-        "type": "Tipo",
-        "all": "Tutti",
-        "completion": "Completamento",
-        "router": "Router",
-        "status": "Stato",
-        "success": "Successo",
-        "blocked": "Bloccato",
-        "error": "Errore",
-        "resetButton": "Reimposta filtri",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Costo totale",
-        "totalCalls": "Chiamate totali",
-        "completionCalls": "Chiamate di completamento",
-        "routerCalls": "Chiamate router",
-        "errors": "Errori"
-      },
-      "requestLogs": "Log delle richieste",
-      "emptyNoRequests": "Nessuna richiesta per questo router nel periodo selezionato.",
-      "emptyNoMatches": "Nessuna voce corrisponde ai filtri attivi.",
-      "columns": {
-        "time": "Ora",
-        "model": "Modello",
-        "type": "Tipo",
-        "in": "In",
-        "out": "Out",
-        "cost": "Costo",
-        "latency": "Latenza",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stato"
-      },
-      "typeRouter": "Router",
-      "typeCompletion": "Completamento",
-      "pagination": {
-        "previous": "← Precedente",
-        "next": "Successivo →",
-        "pageOf": "Pagina {{page}} di {{totalPages}}",
-        "totalRecords": "({{count}} record totali)"
-      }
-    },
     "security": {
       "title": "Sicurezza",
       "description": "Usa un profilo di sicurezza condiviso o definisci guardrail e politiche PII personalizzate per questo router.",
@@ -1789,16 +1768,23 @@
         "ariaLabel": "Profilo di sicurezza",
         "builtinLabel": "{{label}} (integrato)",
         "hint": "Guardrail e politiche PII provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "none": "Nessun profilo",
+        "noneHint": "Su questo router non si applica nessun guardrail né politica PII. Le regole salvate in Custom restano memorizzate ma non vengono usate.",
         "blockingSuffix": ", bloccante",
         "disabledSuffix": ", disattivato",
         "piiRedaction": "Oscuramento PII ({{target}})"
+      },
+      "effective": {
+        "title": "Si applica su questo router",
+        "empty": "Niente: nessun guardrail e nessuna redazione PII.",
+        "loading": "Caricamento di ciò che si applica",
+        "failed": "Impossibile caricare ciò che si applica su questo router"
       },
       "saveButton": "Salva impostazioni di sicurezza",
       "saved": "Salvato!",
       "errors": {
         "assignFailed": "Assegnazione del profilo di sicurezza non riuscita",
-        "saveFailed": "Errore durante il salvataggio delle impostazioni di sicurezza",
-        "noProfileAvailable": "Nessun profilo di sicurezza disponibile. Creane uno nella pagina Profili."
+        "saveFailed": "Errore durante il salvataggio delle impostazioni di sicurezza"
       }
     },
     "test": {
@@ -1832,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Modifica non salvata: questo router non userà alcun profilo. Nulla viene applicato finché non salvi.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -1870,13 +1857,11 @@
       },
       "policies": {
         "title": "Policy",
-        "subtitle": "(dalla meno alla più distruttiva, si ferma sotto il target)",
+        "subtitle": "Trascina per riordinare, attiva/disattiva per abilitare. Vengono eseguite dall'alto in basso, dalla meno alla più distruttiva, e si fermano appena la richiesta è sotto il target.",
         "empty": "Nessuna policy. Aggiungine una sotto.",
         "enableAria": "Abilita {{label}}",
         "keep": "Mantieni ultimi",
         "keepAuto": "auto",
-        "moveUp": "Sposta su",
-        "moveDown": "Sposta giù",
         "remove": "Rimuovi {{label}}",
         "add": "+ Aggiungi policy"
       },
@@ -1889,6 +1874,12 @@
         "targetRange": "Il target deve essere un intero da 10 a 100.",
         "summaryModelRequired": "Scegli un modello per il riassunto: la policy LLM summary è attiva."
       }
+    },
+    "effective": {
+      "routingProfile": "Profilo di routing",
+      "optimizerProfile": "Profilo optimizer",
+      "unresolved": "{{id}} (non trovato, valgono le policy predefinite)",
+      "noPolicies": "Nessuna policy"
     }
   },
   "connections": {
@@ -1981,6 +1972,16 @@
         "label": "Carica i modelli dal catalogo",
         "hint": "Aggiunge alla connessione i modelli del catalogo del provider, disabilitati. Abilita quelli su cui vuoi instradare."
       }
+    },
+    "tree": {
+      "toggle": "Mostra o nascondi i modelli di {{label}}",
+      "modelCount": "{{count}} modello",
+      "modelCount_other": "{{count}} modelli",
+      "noModels": "Ancora nessun modello su questa connessione.",
+      "price": "${{input}} ingresso / ${{output}} uscita per 1M",
+      "addModel": "Aggiungi modello",
+      "discover": "Scopri modelli",
+      "orphans": "Modelli senza connessione ({{count}})"
     }
   },
   "models": {
@@ -2153,7 +2154,27 @@
         "description": "Limiti di utilizzo per questo modello. Più regole possono essere combinate.",
         "metric": "Metrica",
         "type": "Tipo",
-        "addLimit": "Aggiungi limite"
+        "addLimit": "Aggiungi limite",
+        "windowSession": "Sessione (ore dal primo uso)",
+        "windowDays": "N giorni da una data di inizio",
+        "sessionHours": "Durata sessione (ore)",
+        "periodDays": "Giorni / data di inizio",
+        "anchorDate": "Inizio del primo periodo",
+        "status": {
+          "window": "Finestra",
+          "used": "Usato",
+          "remaining": "Residuo",
+          "resetsAt": "Si azzera il",
+          "source": "Fonte",
+          "source_estimated": "Stimato da Routerly",
+          "source_provider": "Letto dal provider"
+        },
+        "providerUnits": "Unità del provider",
+        "unitsPerCall": "Unità per chiamata",
+        "globalScope": "Condiviso da tutti i router (quota del provider)",
+        "global": "tutti i router",
+        "providerWindow": "Finestra del provider (dati reali)",
+        "reference": "Fonte"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abbonamento Pro/Max)",
@@ -2617,6 +2638,7 @@
         "totalCalls": "Chiamate totali",
         "completionCalls": "Chiamate di completamento",
         "routerCalls": "Chiamate router",
+        "routerCallsHint": "Chiamate di decisione della policy di routing (llm, semantic-intent), non le richieste instradate",
         "guardrailCalls": "Chiamate guardrail",
         "blockedCalls": "Chiamate bloccate",
         "errors": "Errori"
@@ -2664,6 +2686,10 @@
         "next": "Successivo",
         "pageOf": "Pagina {{page}} di {{totalPages}}",
         "totalRecords": "({{count}} record totali)"
+      },
+      "tabs": {
+        "calls": "Chiamate",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2726,25 +2752,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

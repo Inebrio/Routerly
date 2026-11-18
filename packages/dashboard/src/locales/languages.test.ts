@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { matchBrowserLanguage, isSupportedLanguage } from './languages';
+import { matchBrowserLanguage, isSupportedLanguage, SUPPORTED_LANGUAGES } from './languages';
+import { SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 
 describe('matchBrowserLanguage', () => {
   it('AC5 supported primary subtag', () => {
@@ -75,5 +76,11 @@ describe('call configuration strings (ROUT-306)', () => {
     expect(Object.keys(en).filter((k) => !(k in loc))).toEqual([]);
     const copied = Object.keys(en).filter((k) => loc[k] === en[k]);
     expect(copied.length).toBeLessThan(Object.keys(en).length * 0.5);
+  });
+});
+
+describe('SUPPORTED_LANGUAGES and the service (ROUT-633)', () => {
+  it('lists exactly the codes the service accepts as defaultLanguage', () => {
+    expect(SUPPORTED_LANGUAGES.map(l => l.code).sort()).toEqual([...SUPPORTED_LANGUAGE_CODES].sort());
   });
 });

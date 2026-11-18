@@ -25,7 +25,6 @@
       "routers": "Маршрутизаторы",
       "experiments": "Эксперименты",
       "usage": "Использование",
-      "timeline": "Timeline",
       "playground": "Песочница",
       "settings": "Параметры",
       "connectApp": "Подключить приложение",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервные модели",
+        "embeddingProvider": "Поставщик эмбеддингов",
+        "memory": "Память",
+        "thinking": "Рассуждение",
+        "includeReason": "Включать причину",
+        "windowMinutes": "Окно (минуты)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Автоматический выключатель",
+        "halfLifeMinutes": "Период полураспада (минуты)",
+        "minSamples": "Минимум выборок",
+        "pseudoCounts": "Псевдосчётчики",
+        "yes": "да",
+        "no": "нет"
       }
     },
     "securityRules": {
@@ -626,7 +640,8 @@
         "loadFailed": "Не удалось загрузить параметры",
         "loadFailedPeriod": "Не удалось загрузить параметры.",
         "saveFailed": "Не удалось сохранить",
-        "saveSettingsFailed": "Не удалось сохранить параметры"
+        "saveSettingsFailed": "Не удалось сохранить параметры",
+        "checkFields": "Не сохранено: проверьте поля, отмеченные красным."
       },
       "savedSuccess": "Параметры успешно сохранены.",
       "saving": "Сохранение…",
@@ -1081,7 +1096,8 @@
         "url": "URL",
         "updated": "Обновлено",
         "lastCheck": "Последняя проверка",
-        "status": "Статус"
+        "status": "Статус",
+        "channel": "Канал"
       },
       "empty": "Не настроены репозитории. Будет использоваться каталог Routerly по умолчанию.",
       "status": {
@@ -1094,7 +1110,10 @@
       "addRepository": "Добавить репозиторий",
       "checking": "Проверка…",
       "add": "Добавить",
-      "removeConfirm": "Удалить репозиторий \"{{url}}\"?"
+      "removeConfirm": "Удалить репозиторий \"{{url}}\"?",
+      "moveUp": "Переместить вверх",
+      "moveDown": "Переместить вниз",
+      "channelDefault": "По умолчанию репозитория"
     },
     "about": {
       "headings": {
@@ -1197,7 +1216,7 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "logs": "Использование",
+        "usage": "Использование",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1351,8 @@
         "passthroughPathHint": "Становится частью URL, который вызывают клиенты: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Дополнительные параметры",
         "ttftTimeout": "Тайм-аут TTFT (мс)",
-        "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. Не ограничивает общую длительность ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
+        "ttftTimeoutHint": "Если модель не отправляет первый байт ответа в течение этого времени, Routerly прерывает его и пробует следующего кандидата. При потоковой передаче ограничивает ожидание первого фрагмента; без неё — ожидание всего ответа. Установите на 0, чтобы ждать столько, сколько требует провайдер.",
+        "ttftTimeoutLocalWarning": "Локальные модели (Ollama, custom): холодный старт может превысить короткий тайм-аут и завершиться ошибкой \"Upstream provider error\". Рекомендуется: {{recommended}} мс или больше.",
         "traceContent": "Содержание трассировки",
         "traceContentHint": "Трассировки всегда записывают метаданные (модели, оценки, токены, стоимость, задержка). Включите это, чтобы также записывать отправленные подсказки и полученные ответы. Они хранятся с записью об использовании и видны только пользователям с разрешением trace:read.",
         "capturePromptsAndAnswers": "Захватить подсказки и ответы",
@@ -1485,8 +1505,7 @@
       "errors": {
         "assignFailed": "Не удалось присвоить профиль оптимайзера",
         "saveFailed": "Ошибка сохранения оптимайзеров",
-        "previewFailed": "Ошибка запуска просмотра",
-        "noProfileAvailable": "Нет доступного профиля оптимайзера. Создайте один на странице профилей."
+        "previewFailed": "Ошибка запуска просмотра"
       }
     },
     "token": {
@@ -1627,62 +1646,6 @@
         "removeFailed": "Ошибка удаления члена"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Выкл"
-      },
-      "autoRefreshOff": "Автоматическое обновление отключено",
-      "autoRefreshEvery": "Автоматическое обновление каждый {{interval}}",
-      "lastUpdated": "последний раз обновлено: {{time}}",
-      "refresh": "Обновить",
-      "refreshNowTitle": "Обновить сейчас",
-      "refreshNowButton": "↻ Сейчас",
-      "filters": {
-        "period": "Период",
-        "model": "Модель",
-        "allModels": "Все модели",
-        "type": "Тип",
-        "all": "Все",
-        "completion": "Завершение",
-        "router": "Маршрутизатор",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Заблокировано",
-        "error": "Ошибка",
-        "resetButton": "Сбросить фильтры",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общая стоимость",
-        "totalCalls": "Всего вызовов",
-        "completionCalls": "Вызовы завершения",
-        "routerCalls": "Вызовы маршрутизатора",
-        "errors": "Ошибки"
-      },
-      "requestLogs": "Логи запросов",
-      "emptyNoRequests": "Нет запросов для этого маршрутизатора в выбранном периоде.",
-      "emptyNoMatches": "Ни одна запись не соответствует активным фильтрам.",
-      "columns": {
-        "time": "Время",
-        "model": "Модель",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Выход",
-        "cost": "Стоимость",
-        "latency": "Задержка",
-        "ttft": "TTFT",
-        "tokPerSec": "Тек/с",
-        "status": "Статус"
-      },
-      "typeRouter": "маршрутизатор",
-      "typeCompletion": "завершение",
-      "pagination": {
-        "previous": "← Предыдущая",
-        "next": "Следующая →",
-        "pageOf": "Страница {{page}} из {{totalPages}}",
-        "totalRecords": "({{count}} всего записей)"
-      }
-    },
     "security": {
       "title": "Безопасность",
       "description": "Используйте общий профиль безопасности или определите собственные защиты и политики PII этого маршрутизатора.",
@@ -1702,8 +1665,7 @@
       "saved": "Сохранено!",
       "errors": {
         "assignFailed": "Не удалось присвоить профиль безопасности",
-        "saveFailed": "Ошибка сохранения параметров безопасности",
-        "noProfileAvailable": "Нет доступного профиля безопасности. Создайте один на странице профилей."
+        "saveFailed": "Ошибка сохранения параметров безопасности"
       }
     },
     "test": {
@@ -1775,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1754,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профиль маршрутизации",
+      "optimizerProfile": "Профиль оптимайзера",
+      "unresolved": "{{id}} (не найден, действуют политики по умолчанию)",
+      "noPolicies": "Нет политик"
     }
   },
   "connections": {
@@ -1886,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Показать или скрыть модели {{label}}",
+      "modelCount": "{{count}} модель",
+      "modelCount_other": "{{count}} моделей",
+      "noModels": "На этом подключении пока нет моделей.",
+      "price": "${{input}} вход / ${{output}} выход за 1M",
+      "addModel": "Добавить модель",
+      "discover": "Обнаружить модели",
+      "orphans": "Модели без подключения ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2536,10 @@
         "next": "Следующая",
         "pageOf": "Страница {{page}} из {{totalPages}}",
         "totalRecords": "({{count}} всего записей)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

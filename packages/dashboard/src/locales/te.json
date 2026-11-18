@@ -25,7 +25,6 @@
       "routers": "రౌటర్‌లు",
       "experiments": "ప్రయోగాలు",
       "usage": "ఉపయోగం",
-      "timeline": "Timeline",
       "playground": "ప్లేగ్రౌండ్",
       "settings": "సెట్టింగ్‌లు",
       "connectApp": "యాప్‌ను కనెక్ట్ చేయండి",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "ఫాల్‌బ్యాక్ మోడల్‌లు",
+        "embeddingProvider": "ఎంబెడింగ్ ప్రొవైడర్",
+        "memory": "మెమరీ",
+        "thinking": "ఆలోచన",
+        "includeReason": "కారణాన్ని చేర్చు",
+        "windowMinutes": "విండో (నిమిషాలు)",
+        "bonus": "బోనస్",
+        "circuitBreaker": "సర్క్యూట్ బ్రేకర్",
+        "halfLifeMinutes": "అర్ధ-జీవితం (నిమిషాలు)",
+        "minSamples": "కనీస నమూనాలు",
+        "pseudoCounts": "కృత్రిమ గణనలు",
+        "yes": "అవును",
+        "no": "కాదు"
       }
     },
     "securityRules": {
@@ -626,7 +640,8 @@
         "loadFailed": "సెట్టింగ్‌లను లోడ్ చేయడం విఫలమైంది",
         "loadFailedPeriod": "సెట్టింగ్‌లను లోడ్ చేయడం విఫలమైంది.",
         "saveFailed": "సేవ చేయడం విఫలమైంది",
-        "saveSettingsFailed": "సెట్టింగ్‌లను సేవ చేయడం విఫలమైంది"
+        "saveSettingsFailed": "సెట్టింగ్‌లను సేవ చేయడం విఫలమైంది",
+        "checkFields": "సేవ్ కాలేదు: ఎరుపుతో గుర్తించిన ఫీల్డ్‌లను తనిఖీ చేయండి."
       },
       "savedSuccess": "సెట్టింగ్‌లు విజయవంతంగా సేవ్ చేయబడ్డాయి.",
       "saving": "సేవ చేస్తోంది…",
@@ -1081,7 +1096,8 @@
         "url": "URL",
         "updated": "నవీకరించారు",
         "lastCheck": "చివరి తనిఖీ",
-        "status": "స్థితి"
+        "status": "స్థితి",
+        "channel": "ఛానెల్"
       },
       "empty": "ఎటువంటి భాండారాలు ఆర్డర చేయబడలేదు. డిఫాల్ట్ Routerly పబ్లిక్ కటలాగ్ ఉపయోగించబడుతుంది.",
       "status": {
@@ -1094,7 +1110,10 @@
       "addRepository": "భాండారం జోడించండి",
       "checking": "తనిఖీ చేస్తోంది…",
       "add": "జోడించండి",
-      "removeConfirm": "భాండారం \"{{url}}\" తీసివేయండి?"
+      "removeConfirm": "భాండారం \"{{url}}\" తీసివేయండి?",
+      "moveUp": "పైకి జరుపు",
+      "moveDown": "కిందికి జరుపు",
+      "channelDefault": "రిపోజిటరీ డిఫాల్ట్"
     },
     "about": {
       "headings": {
@@ -1197,7 +1216,7 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "logs": "ఉపయోగం",
+        "usage": "ఉపయోగం",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1351,8 @@
         "passthroughPathHint": "క్లైంట్‌లు పిలిచే URL యొక్క భాగం చేస్తుంది: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "ఆధునిక సెట్టింగ్‌లు",
         "ttftTimeout": "TTFT సమయపాలన (ms)",
-        "ttftTimeoutHint": "ఒక మోడల్ ఈ సమయంలో మొదటి ప్రతిస్పందన బైట్‌ను పంపకపోతే, Routerly ఆ రద్దు చేస్తుంది మరియు తదుపరి అభ్యర్థిని ప్రయత్నిస్తుంది. సంపూర్ణ ప్రతిస్పందన వ్యవధిని సీమితం చేయదు. ఇది 0 కు సెట్ చేయండి ప్రదాత తీసుకోవడానికి సమయానికి చేరుకోవటానికి.",
+        "ttftTimeoutHint": "ఒక మోడల్ ఈ సమయంలో మొదటి ప్రతిస్పందన బైట్‌ను పంపకపోతే, Routerly ఆ రద్దు చేస్తుంది మరియు తదుపరి అభ్యర్థిని ప్రయత్నిస్తుంది. స్ట్రీమింగ్‌లో మొదటి భాగం కోసం వేచి ఉండటాన్ని పరిమితం చేస్తుంది; స్ట్రీమింగ్ లేకుండా పూర్తి ప్రతిస్పందన కోసం వేచి ఉండటాన్ని పరిమితం చేస్తుంది. ఇది 0 కు సెట్ చేయండి ప్రదాత తీసుకోవడానికి సమయానికి చేరుకోవటానికి.",
+        "ttftTimeoutLocalWarning": "స్థానిక మోడళ్లు (Ollama, custom): కోల్డ్ స్టార్ట్ చిన్న టైమ్‌అవుట్‌ను మించి \"Upstream provider error\" తో విఫలమవ్వవచ్చు. సిఫార్సు: {{recommended}} ms లేదా అంతకంటే ఎక్కువ.",
         "traceContent": "ట్రేస్ కంటెంట్",
         "traceContentHint": "ట్రేస్‌లు ఎప్పుడూ సమాచారం రికార్డ్ చేస్తాయి (మోడల్‌లు, స్కోర్‌లు, టోకెన్‌లు, ధర, లేటెన్సీ). ఈ ప్రాంప్ట్‌లను పంపిన మరియు చేరుకున్న ప్రతిస్పందనలను రికార్డ్ చేయుటకు దీనిని ఆన్ చేయండి. అవి వినియోగ రికార్డుతో నిల్వ చేయబడతాయి మరియు trace:read అనుమతి ఉన్న వినియోగదారులు మాత్రమే చూడగలరు.",
         "capturePromptsAndAnswers": "ప్రాంప్ట్‌లు మరియు చేరుకున్న సందేశాలను సంగ్రహించండి",
@@ -1485,8 +1505,7 @@
       "errors": {
         "assignFailed": "ఆప్టిమైజర్ ప్రొఫైల్‌ను కేటాయించటం విఫలమైంది",
         "saveFailed": "ఆప్టిమైజర్‌లను సేవ చేయటంలో ఉద్దాటన",
-        "previewFailed": "సూచన చూడటం విఫలమైంది",
-        "noProfileAvailable": "ఆర్డర ప్రొఫైల్ అందుబాటులో లేదు. ప్రొఫైల్‌లు పేజీ నుండి ఒకటి సృష్టించండి."
+        "previewFailed": "సూచన చూడటం విఫలమైంది"
       }
     },
     "token": {
@@ -1627,62 +1646,6 @@
         "removeFailed": "సభ్యుని తీసివేయటంలో ఉద్దాటన"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "బయటకు"
-      },
-      "autoRefreshOff": "స్వయం-రిఫ్రెష్ నిష్క్రియం చేయబడింది",
-      "autoRefreshEvery": "స్వయం-రిఫ్రెష్ ప్రతి {{interval}}",
-      "lastUpdated": "చివరిసారి నవీకరించారు: {{time}}",
-      "refresh": "రిఫ్రెష్ చేయండి",
-      "refreshNowTitle": "ఈ సమయంలో రిఫ్రెష్ చేయండి",
-      "refreshNowButton": "↻ ఇప్పుడు",
-      "filters": {
-        "period": "కాలం",
-        "model": "మోడల్",
-        "allModels": "అన్ని మోడల్‌లు",
-        "type": "రకం",
-        "all": "అంతటా",
-        "completion": "సంపూర్ణం",
-        "router": "రౌటర్",
-        "status": "స్థితి",
-        "success": "విజయం",
-        "blocked": "బ్లాక్ చేసారు",
-        "error": "ఉద్దాటన",
-        "resetButton": "ఫిల్టర్‌లను రీసెట్ చేయండి",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "మొత్తం ధర",
-        "totalCalls": "మొత్తం కాల్‌లు",
-        "completionCalls": "సంపూర్ణం కాల్‌లు",
-        "routerCalls": "రౌటర్ కాల్‌లు",
-        "errors": "ఉద్దాటనలు"
-      },
-      "requestLogs": "అభ్యర్థన లాగ్‌లు",
-      "emptyNoRequests": "ఎంచుకున్న కాలంలో ఈ రౌటర్‌కు అభ్యర్థనలు లేవు.",
-      "emptyNoMatches": "కనిపించిన ఫిల్టర్‌లకు రికార్డ్‌లు సరిపోవు.",
-      "columns": {
-        "time": "సమయం",
-        "model": "మోడల్",
-        "type": "రకం",
-        "in": "ఇన్",
-        "out": "బయటకు",
-        "cost": "ధర",
-        "latency": "లేటెన్సీ",
-        "ttft": "TTFT",
-        "tokPerSec": "టోక్/సె",
-        "status": "స్థితి"
-      },
-      "typeRouter": "రౌటర్",
-      "typeCompletion": "సంపూర్ణం",
-      "pagination": {
-        "previous": "← మునుపటి",
-        "next": "తదుపరి →",
-        "pageOf": "{{totalPages}} నుండి {{page}} పేజీ",
-        "totalRecords": "({{count}} మొత్తం రికార్డ్‌లు)"
-      }
-    },
     "security": {
       "title": "భద్రత",
       "description": "భాగస్వామ్య భద్రత ప్రొఫైల్‌ను ఉపయోగించండి, లేదా ఈ రౌటర్ యొక్క తన గార్డ్‌రెయిల్‌లు మరియు PII విధానాలను నిర్వచించండి.",
@@ -1702,8 +1665,7 @@
       "saved": "సేవ చేసారు!",
       "errors": {
         "assignFailed": "భద్రత ప్రొఫైల్‌ను కేటాయించటం విఫలమైంది",
-        "saveFailed": "భద్రత సెట్టింగ్‌లను సేవ చేయటంలో ఉద్దాటన",
-        "noProfileAvailable": "ఆర్డర ప్రొఫైల్ అందుబాటులో లేదు. ప్రొఫైల్‌లు పేజీ నుండి ఒకటి సృష్టించండి."
+        "saveFailed": "భద్రత సెట్టింగ్‌లను సేవ చేయటంలో ఉద్దాటన"
       }
     },
     "test": {
@@ -1775,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1754,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "రూటింగ్ ప్రొఫైల్",
+      "optimizerProfile": "ఆప్టిమైజర్ ప్రొఫైల్",
+      "unresolved": "{{id}} (కనుగొనబడలేదు, డిఫాల్ట్ విధానాలు వర్తిస్తాయి)",
+      "noPolicies": "విధానాలు లేవు"
     }
   },
   "connections": {
@@ -1886,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} యొక్క మోడల్‌లను చూపించు లేదా దాచు",
+      "modelCount": "{{count}} మోడల్",
+      "modelCount_other": "{{count}} మోడల్‌లు",
+      "noModels": "ఈ కనెక్షన్‌పై ఇంకా మోడల్‌లు లేవు.",
+      "price": "1M కి ${{input}} ఇన్ / ${{output}} అవుట్",
+      "addModel": "మోడల్ జోడించు",
+      "discover": "మోడల్‌లను కనుగొను",
+      "orphans": "కనెక్షన్ లేని మోడల్‌లు ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2536,10 @@
         "next": "తదుపరి",
         "pageOf": "{{totalPages}} నుండి {{page}} పేజీ",
         "totalRecords": "({{count}} మొత్తం రికార్డ్‌లు)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

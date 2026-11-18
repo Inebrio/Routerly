@@ -11,6 +11,7 @@ vi.mock('node:fs/promises', () => ({
   rename: vi.fn().mockResolvedValue(undefined),
   unlink: vi.fn().mockResolvedValue(undefined),
   access: vi.fn(),
+  chmod: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../lib/paths.js', () => ({
@@ -37,7 +38,7 @@ import {
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
-import { readFile, writeFile, rename, unlink, access } from 'node:fs/promises';
+import { readFile, writeFile, rename, unlink, access, chmod } from 'node:fs/promises';
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
@@ -920,6 +921,15 @@ describe('migrateUsageToNdjson', () => {
     await migrateUsageToNdjson();
 
     expect(mockWriteFile).toHaveBeenCalledWith(expect.stringContaining('.migrate-tmp'), '', expect.objectContaining({ mode: 0o600 }));
+  });
+
+  it('restricts the retired usage.json.migrated to mode 600', async () => {
+    mockAccess.mockRejectedValue(enoent());
+    mockReadFile.mockResolvedValueOnce('[]').mockResolvedValue('');
+
+    await migrateUsageToNdjson();
+
+    expect(vi.mocked(chmod)).toHaveBeenCalledWith('/test/data/usage.json.migrated', 0o600);
   });
 
   it('returns 0 when there is no legacy usage.json (fresh install)', async () => {

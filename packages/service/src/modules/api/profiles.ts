@@ -135,10 +135,17 @@ const ROUTER_FIELD = {
   security: 'securityProfileId',
 } as const;
 
+/**
+ * One meaning per value, for every kind: a string assigns that profile,
+ * `{ "mode": "custom" }` goes back to the router's own inline config, and
+ * `null` means profile mode with no profile (optimizer and security only: a
+ * routing profile always applies).
+ */
+const customMode = z.object({ mode: z.literal('custom') });
 const assignSchema = z.object({
-  routing: z.string().nullable().optional(),
-  optimizer: z.string().nullable().optional(),
-  security: z.string().nullable().optional(),
+  routing: z.union([z.string(), customMode]).optional(),
+  optimizer: z.union([z.string(), z.null(), customMode]).optional(),
+  security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
@@ -287,6 +294,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (value === undefined) continue;
       const field = ROUTER_FIELD[kind];
       if (value === null) {
+        (next as Record<string, unknown>)[field] = null;
+        continue;
+      }
+      if (typeof value === 'object') {
         delete next[field];
         continue;
       }

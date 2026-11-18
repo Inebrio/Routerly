@@ -87,4 +87,38 @@ describe('cheapestPolicy', () => {
     const priceyScore = result.routing.find(r => r.model === 'pricey')!.point
     expect(priceyScore).toBeCloseTo(0.1, 5)
   })
+
+  it('price not configured (missing/NaN/negative/half) is unknown, not free: neutral 0.5, flagged (ROUT-510)', async () => {
+    const noCost = { ...makeModel('nocost', 0, 0), cost: undefined } as unknown as ModelConfig
+    const noOutput = { ...makeModel('noout', 1, 1), cost: { inputPerMillion: 1 } } as unknown as ModelConfig
+    const result = await cheapestPolicy(makeInput([
+      { model: noCost }, { model: noOutput }, { model: makeModel('nan', NaN, NaN) },
+      { model: makeModel('neg', -1, -1) }, { model: makeModel('paid', 2, 2) },
+    ]))
+    const e = (id: string) => result.routing.find(r => r.model === id)!
+    for (const id of ['nocost', 'noout', 'nan', 'neg']) {
+      expect(e(id).point).toBe(0.5)
+      expect(e(id).priceUnknown).toBe(true)
+    }
+    expect(e('paid').point).toBe(1.0)          // unknown models do not count as free: no 0.5 ceiling
+    expect(e('paid').priceUnknown).toBeUndefined()
+  })
+
+  it('declared 0 stays free next to an unknown price (ROUT-510)', async () => {
+    const unknown = { ...makeModel('unknown', 0, 0), cost: {} } as unknown as ModelConfig
+    const result = await cheapestPolicy(makeInput([
+      { model: makeModel('ollama', 0, 0) }, { model: unknown }, { model: makeModel('paid', 2, 2) },
+    ]))
+    const pt = (id: string) => result.routing.find(r => r.model === id)!.point
+    expect(pt('ollama')).toBe(1.0)
+    expect(pt('unknown')).toBe(0.5)
+    expect(pt('paid')).toBe(0.5)
+  })
+
+  it('only unknown prices: all neutral, no division by zero', async () => {
+    const result = await cheapestPolicy(makeInput([
+      { model: makeModel('a', NaN, 1) }, { model: makeModel('b', 1, NaN) },
+    ]))
+    expect(result.routing.map(r => r.point)).toEqual([0.5, 0.5])
+  })
 })
