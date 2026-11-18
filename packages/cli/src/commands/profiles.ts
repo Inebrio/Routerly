@@ -119,7 +119,7 @@ function printDetails(profile: Profile): void {
   if (profile.pii.policies.length === 0) console.log(chalk.gray('  (none)'));
   for (const p of profile.pii.policies) {
     const entities = p.entities?.length ? p.entities.join(', ') : 'all';
-    console.log(`  - ${entities} (${p.target}, ${p.enabled === false ? 'disabled' : 'enabled'})`);
+    console.log(`  - ${entities} (${p.mode ?? 'redact'}, ${p.target}, ${p.enabled === false ? 'disabled' : 'enabled'})`);
   }
 }
 

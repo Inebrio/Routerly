@@ -865,6 +865,9 @@ export interface GuardrailConfig {
   rules: GuardrailRule[];
 }
 
+/** How a PII policy treats a match (ROUT-565). */
+export type PiiMode = 'redact' | 'reversible';
+
 /** PII entity types detected and scrubbed before forwarding (#76). */
 export type PiiEntity = 'EMAIL' | 'PHONE' | 'CREDIT_CARD' | 'SSN' | 'IBAN';
 
@@ -879,6 +882,14 @@ export interface PiiPolicy {
   customPatterns?: string[];
   /** Which side(s) to scrub: request input, model response, or both. */
   target: GuardrailTarget;
+  /**
+   * `redact` (default when absent): matches are replaced with a fixed label and are gone.
+   * `reversible`: matches are replaced with numbered placeholders (`[EMAIL_1]`) that the
+   * answer returned to the client gets swapped back to the original values. The map lives
+   * in memory for one request only. A reversible policy masks the request (`target`
+   * `request` or `both`); it has no response-side redaction.
+   */
+  mode?: PiiMode;
   /**
    * Suffix buffer size (chars) for streaming response scrubbing. The last N chars
    * are held back until the next chunk arrives, so patterns spanning chunk

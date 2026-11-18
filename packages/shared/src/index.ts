@@ -38,6 +38,7 @@ export type {
   PiiConfig,
   PiiEntity,
   PiiPolicy,
+  PiiMode,
   TokenModelRef,
   RoutingPolicy,
   RoutingPolicyType,

@@ -600,7 +600,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isPiiScrubbed ? (
         <div style={{ background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.35)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.piiScrubbed')}</span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t(e.details?.mode === 'reversible' ? 'common.trace.piiMasked' : 'common.trace.piiScrubbed')}</span>
           {Array.isArray(e.details?.entities) && e.details.entities.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(e.details.entities as string[]).map((entity: string, i: number) => (

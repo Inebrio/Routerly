@@ -849,7 +849,7 @@ describe('router show', () => {
            .mockResolvedValueOnce({
              pipeline: { kind: 'profile', profileId: 'sec-1', label: 'Strict' },
              guardrails: { rules: [{ type: 'regex', target: 'input', block: true }, { type: 'topic', target: 'both', enabled: false }] },
-             pii: { policies: [{ target: 'input' }] },
+             pii: { policies: [{ target: 'input' }, { target: 'both', mode: 'reversible' }] },
            });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
@@ -857,7 +857,7 @@ describe('router show', () => {
     const out = lines.join('\n');
     expect(out).toContain('Strict (sec-1)');
     expect(out).toContain('regex (input, blocking), topic (both, disabled)');
-    expect(out).toContain('redaction (input)');
+    expect(out).toContain('redaction (input), reversible masking (both)');
   });
 
   it('security section says not readable when the preview fails', async () => {
@@ -4519,5 +4519,33 @@ describe('router compactor', () => {
     await expect(run('show', 'nope')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('nope');
+  });
+});
+
+// ─── pii add --mode reversible (ROUT-565) ────────────────────────────────────
+describe('pii add --mode', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('--mode reversible stores mode, skips the target and buffer prompts', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [] } }]).mockResolvedValueOnce(undefined);
+    const prompt = vi.fn().mockResolvedValueOnce({ entities: 'EMAIL', customPatterns: '' });
+    vi.doMock('inquirer', () => ({ default: { prompt } }));
+    await makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'reversible']);
+    const patch = mockApi.mock.calls.find((c) => c[0] === 'PATCH');
+    const policy = (patch![2] as { pii: { policies: Array<{ mode?: string; target?: string }> } }).pii.policies[0]!;
+    expect(policy).toMatchObject({ mode: 'reversible', target: 'request' });
+    // No target question: reversible always masks the request and restores the answer.
+    expect((prompt.mock.calls[0]![0] as Array<{ name: string }>).map((q) => q.name)).toEqual(['entities', 'customPatterns']);
+    vi.doUnmock('inquirer');
+  });
+
+  it('rejects an unknown --mode without calling the API', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'nope'])).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.find((c) => c[0] === 'PATCH')).toBeUndefined();
+    exit.mockRestore();
   });
 });
