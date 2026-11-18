@@ -16,6 +16,7 @@ import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
+import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import {
   anthropicToChatRequest, openAIToAnthropicResponse, openAIChunksToAnthropicSSE,
@@ -129,6 +130,12 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         // Prompt: dropped by publishTrace unless the router opted in.
         content: { ...(system ? { systemPrompt: system } : {}), messages: body.messages },
       })
+    }
+    // Verbatim bytes cannot be masked and restored: with a reversible policy active, fail closed.
+    if (ctx.piiMap && (model.provider === 'anthropic-oauth' || model.provider === 'anthropic')) {
+      ctx.attemptError = new Error(REVERSIBLE_UNSUPPORTED_MESSAGE)
+      ctx.attemptResponse = { status: 422, body: { type: 'error', error: { type: 'invalid_request_error', message: REVERSIBLE_UNSUPPORTED_MESSAGE } } }
+      return
     }
     if (model.provider === 'anthropic-oauth') {
       ctx.passthrough = true

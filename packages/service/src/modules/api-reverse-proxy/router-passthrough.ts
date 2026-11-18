@@ -10,6 +10,7 @@ import { appendActivity } from '../usage/activity.js';
 import { checkGuardrails } from '../guardrails/guardrails.js';
 import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
+import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../pii/reversible.js';
 import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
@@ -181,6 +182,13 @@ export async function forwardPassthroughRaw(
       // guardrails feature too, deliberately not wired here — Task 3 scope named
       // checkGuardrails/scrubMessages/StreamingScrubber only. Add if Passthrough
       // needs injection parity.
+      if (router.pii?.policies?.length) {
+        const rev = mergePolicies(router.pii.policies, 'input', 'reversible');
+        if (rev.entities?.length || rev.customPatterns?.length) {
+          reply.code(422).send({ error: 'pii_reversible_unsupported', message: REVERSIBLE_UNSUPPORTED_MESSAGE });
+          return;
+        }
+      }
       if (!blockedBy && router.pii?.policies?.length) {
         const effective = mergePolicies(router.pii.policies, 'input');
         if (effective.entities?.length || effective.customPatterns?.length) {

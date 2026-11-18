@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
+
 ### Changed
 
 - The Timeline is now the second tab of Usage (`/dashboard/usage?tab=timeline`) and shares its Period, Router, Token, Session ID and End user filters; the separate Timeline page and sidebar entry are gone and `/dashboard/timeline` redirects to the tab. Stored `timeline-filters-*` values are dropped. `GET /api/timeline` also accepts `routerIds` (comma-separated), like `/api/usage` (ROUT-778).
