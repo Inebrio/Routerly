@@ -25,7 +25,6 @@
       "routers": "Bộ định tuyến",
       "experiments": "Thí nghiệm",
       "usage": "Mức sử dụng",
-      "timeline": "Timeline",
       "playground": "Sân chơi",
       "settings": "Cài đặt",
       "connectApp": "Kết nối ứng dụng",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Mô hình dự phòng",
+        "embeddingProvider": "Nhà cung cấp nhúng",
+        "memory": "Bộ nhớ",
+        "thinking": "Suy luận",
+        "includeReason": "Bao gồm lý do",
+        "windowMinutes": "Cửa sổ (phút)",
+        "bonus": "Điểm thưởng",
+        "circuitBreaker": "Bộ ngắt mạch",
+        "halfLifeMinutes": "Chu kỳ bán rã (phút)",
+        "minSamples": "Số mẫu tối thiểu",
+        "pseudoCounts": "Số đếm giả",
+        "yes": "có",
+        "no": "không"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "Không thể tải cài đặt",
         "loadFailedPeriod": "Không thể tải cài đặt.",
         "saveFailed": "Không thể lưu",
-        "saveSettingsFailed": "Không thể lưu cài đặt"
+        "saveSettingsFailed": "Không thể lưu cài đặt",
+        "checkFields": "Chưa lưu: hãy kiểm tra các trường được đánh dấu đỏ."
       },
       "savedSuccess": "Cài đặt đã được lưu thành công.",
       "saving": "Đang lưu…",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "Được cập nhật",
         "lastCheck": "Lần kiểm tra cuối",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "channel": "Kênh"
       },
       "empty": "Không có kho lưu trữ nào được cấu hình. Danh mục công khai Routerly mặc định sẽ được sử dụng.",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "Thêm kho lưu trữ",
       "checking": "Đang kiểm tra…",
       "add": "Thêm",
-      "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?"
+      "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống",
+      "channelDefault": "Mặc định của kho"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "Bảo mật",
         "token": "Token",
         "users": "Người dùng",
-        "logs": "Mức sử dụng",
+        "usage": "Mức sử dụng",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "Trở thành một phần của URL mà các khách hàng gọi: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Cài đặt nâng cao",
         "ttftTimeout": "Hết giờ TTFT (ms)",
-        "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Không giới hạn tổng thời lượng phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
+        "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Khi streaming, giới hạn thời gian chờ phần đầu tiên; khi không streaming, giới hạn thời gian chờ toàn bộ phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
+        "ttftTimeoutLocalWarning": "Mô hình cục bộ (Ollama, custom): khởi động nguội có thể vượt quá thời gian chờ ngắn và thất bại với \"Upstream provider error\". Khuyến nghị: {{recommended}} ms trở lên.",
         "traceContent": "Vết nội dung",
         "traceContentHint": "Vết luôn ghi lại siêu dữ liệu (mô hình, điểm, token, chi phí, độ trễ). Bật điều này để cũng ghi lại các nhắc được gửi và câu trả lời nhận được. Chúng được lưu trữ với bản ghi sử dụng và chỉ hiển thị cho người dùng có quyền trace:read.",
         "capturePromptsAndAnswers": "Nắm bắt nhắc nhở và câu trả lời",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",
         "saveFailed": "Lỗi khi lưu trình tối ưu hóa",
-        "previewFailed": "Lỗi khi chạy xem trước",
-        "noProfileAvailable": "Không có hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang Hồ sơ."
+        "previewFailed": "Lỗi khi chạy xem trước"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "Lỗi khi xóa thành viên"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Tắt"
-      },
-      "autoRefreshOff": "Tự động làm mới bị tắt",
-      "autoRefreshEvery": "Tự động làm mới mỗi {{interval}}",
-      "lastUpdated": "cập nhật cuối cùng: {{time}}",
-      "refresh": "Làm mới",
-      "refreshNowTitle": "Làm mới ngay bây giờ",
-      "refreshNowButton": "↻ Bây giờ",
-      "filters": {
-        "period": "Khoảng thời gian",
-        "model": "Mô hình",
-        "allModels": "Tất cả mô hình",
-        "type": "Loại",
-        "all": "Tất cả",
-        "completion": "Hoàn thành",
-        "router": "Bộ định tuyến",
-        "status": "Trạng thái",
-        "success": "Thành công",
-        "blocked": "Bị chặn",
-        "error": "Lỗi",
-        "resetButton": "Đặt lại bộ lọc",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Tổng chi phí",
-        "totalCalls": "Tổng cuộc gọi",
-        "completionCalls": "Cuộc gọi hoàn thành",
-        "routerCalls": "Cuộc gọi bộ định tuyến",
-        "errors": "Lỗi"
-      },
-      "requestLogs": "Nhật ký yêu cầu",
-      "emptyNoRequests": "Không có yêu cầu cho bộ định tuyến này trong khoảng thời gian được chọn.",
-      "emptyNoMatches": "Không có bản ghi nào phù hợp với các bộ lọc hoạt động.",
-      "columns": {
-        "time": "Thời gian",
-        "model": "Mô hình",
-        "type": "Loại",
-        "in": "Vào",
-        "out": "Ra",
-        "cost": "Chi phí",
-        "latency": "Độ trễ",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Trạng thái"
-      },
-      "typeRouter": "bộ định tuyến",
-      "typeCompletion": "hoàn thành",
-      "pagination": {
-        "previous": "← Trước",
-        "next": "Tiếp theo →",
-        "pageOf": "Trang {{page}} của {{totalPages}}",
-        "totalRecords": "({{count}} bản ghi tổng cộng)"
-      }
-    },
     "security": {
       "title": "Bảo mật",
       "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này.",
@@ -1797,8 +1760,7 @@
       "saved": "Đã lưu!",
       "errors": {
         "assignFailed": "Không thể gán hồ sơ bảo mật",
-        "saveFailed": "Lỗi khi lưu cài đặt bảo mật",
-        "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
+        "saveFailed": "Lỗi khi lưu cài đặt bảo mật"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Hồ sơ định tuyến",
+      "optimizerProfile": "Hồ sơ trình tối ưu hóa",
+      "unresolved": "{{id}} (không tìm thấy, áp dụng chính sách mặc định)",
+      "noPolicies": "Không có chính sách"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Hiện hoặc ẩn các model của {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Chưa có model nào trên kết nối này.",
+      "price": "${{input}} vào / ${{output}} ra mỗi 1M",
+      "addModel": "Thêm model",
+      "discover": "Khám phá model",
+      "orphans": "Các model không có kết nối ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "Tiếp theo",
         "pageOf": "Trang {{page}} của {{totalPages}}",
         "totalRecords": "({{count}} bản ghi tổng cộng)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

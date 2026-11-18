@@ -25,7 +25,6 @@
       "routers": "राउटर",
       "experiments": "प्रयोग",
       "usage": "उपयोग",
-      "timeline": "Timeline",
       "playground": "परीक्षण क्षेत्र",
       "settings": "सेटिंग्स",
       "connectApp": "ऐप को कनेक्ट करें",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "फ़ॉलबैक मॉडल",
+        "embeddingProvider": "एम्बेडिंग प्रदाता",
+        "memory": "मेमोरी",
+        "thinking": "चिंतन",
+        "includeReason": "कारण शामिल करें",
+        "windowMinutes": "विंडो (मिनट)",
+        "bonus": "बोनस",
+        "circuitBreaker": "सर्किट ब्रेकर",
+        "halfLifeMinutes": "अर्ध-आयु (मिनट)",
+        "minSamples": "न्यूनतम नमूने",
+        "pseudoCounts": "छद्म-गणना",
+        "yes": "हाँ",
+        "no": "नहीं"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "सेटिंग्स लोड करने में विफल",
         "loadFailedPeriod": "सेटिंग्स लोड करने में विफल।",
         "saveFailed": "सहेजने में विफल",
-        "saveSettingsFailed": "सेटिंग्स सहेजने में विफल"
+        "saveSettingsFailed": "सेटिंग्स सहेजने में विफल",
+        "checkFields": "सहेजा नहीं गया: लाल रंग से चिह्नित फ़ील्ड जाँचें।"
       },
       "savedSuccess": "सेटिंग्स सफलतापूर्वक सहेजी गईं।",
       "saving": "बचत हो रही है...",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "अपडेट किया गया",
         "lastCheck": "अंतिम जांच",
-        "status": "स्थिति"
+        "status": "स्थिति",
+        "channel": "चैनल"
       },
       "empty": "कोई भंडार कॉन्फ़िगर नहीं किए गए। डिफ़ॉल्ट Routerly सार्वजनिक कैटलॉग का उपयोग किया जाएगा।",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "भंडार जोड़ें",
       "checking": "जांच हो रही है...",
       "add": "जोड़ें",
-      "removeConfirm": "भंडार \"{{url}}\" हटाएं?"
+      "removeConfirm": "भंडार \"{{url}}\" हटाएं?",
+      "moveUp": "ऊपर ले जाएँ",
+      "moveDown": "नीचे ले जाएँ",
+      "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "सुरक्षा",
         "token": "टोकन",
         "users": "उपयोगकर्ता",
-        "logs": "उपयोग",
+        "usage": "उपयोग",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "उन क्लाइंट्स द्वारा बुलाए जाने वाले URL का हिस्सा बन जाता है: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "उन्नत सेटिंग्स",
         "ttftTimeout": "TTFT टाइमआउट (ms)",
-        "ttftTimeoutHint": "यदि कोई मॉडल इस समय के भीतर पहली प्रतिक्रिया बाइट नहीं भेजता, तो Routerly इसे त्याग देता है और अगले उम्मीदवार को कोशिश करता है। कुल प्रतिक्रिया अवधि को सीमित नहीं करता। इसे 0 पर सेट करें जब तक प्रदाता चाहे प्रतीक्षा करने के लिए।",
+        "ttftTimeoutHint": "यदि कोई मॉडल इस समय के भीतर पहली प्रतिक्रिया बाइट नहीं भेजता, तो Routerly इसे त्याग देता है और अगले उम्मीदवार को कोशिश करता है। स्ट्रीमिंग में यह पहले हिस्से की प्रतीक्षा सीमित करता है; स्ट्रीमिंग के बिना पूरी प्रतिक्रिया की प्रतीक्षा सीमित करता है। इसे 0 पर सेट करें जब तक प्रदाता चाहे प्रतीक्षा करने के लिए।",
+        "ttftTimeoutLocalWarning": "लोकल मॉडल (Ollama, custom): कोल्ड स्टार्ट छोटे टाइमआउट से अधिक समय ले सकता है और \"Upstream provider error\" के साथ विफल हो सकता है। अनुशंसित: {{recommended}} ms या अधिक।",
         "traceContent": "ट्रेस सामग्री",
         "traceContentHint": "ट्रेस हमेशा मेटाडेटा (मॉडल, स्कोर, टोकन, लागत, विलंबता) रिकॉर्ड करते हैं। भेजे गए प्रॉम्प्ट और प्राप्त उत्तर भी रिकॉर्ड करने के लिए इसे चालू करें। इन्हें उपयोग रिकॉर्ड के साथ संग्रहीत किया जाता है और केवल trace:read अनुमति वाले उपयोगकर्ता ही इन्हें देख सकते हैं।",
         "capturePromptsAndAnswers": "प्रॉम्प्ट और उत्तर कैप्चर करें",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "ऑप्टिमाइज़र प्रोफाइल असाइन करने में विफल",
         "saveFailed": "ऑप्टिमाइज़र सहेजने में त्रुटि",
-        "previewFailed": "पूर्वावलोकन चलाने में त्रुटि",
-        "noProfileAvailable": "कोई ऑप्टिमाइज़र प्रोफाइल उपलब्ध नहीं। प्रोफाइल पृष्ठ से एक बनाएं।"
+        "previewFailed": "पूर्वावलोकन चलाने में त्रुटि"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "सदस्य हटाने में त्रुटि"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "बंद"
-      },
-      "autoRefreshOff": "ऑटो-रीफ्रेश अक्षम",
-      "autoRefreshEvery": "हर {{interval}} ऑटो-रीफ्रेश करें",
-      "lastUpdated": "अंतिम अपडेट: {{time}}",
-      "refresh": "ताज़ा करें",
-      "refreshNowTitle": "अभी ताज़ा करें",
-      "refreshNowButton": "↻ अभी",
-      "filters": {
-        "period": "अवधि",
-        "model": "मॉडल",
-        "allModels": "सभी मॉडल",
-        "type": "प्रकार",
-        "all": "सभी",
-        "completion": "पूर्णता",
-        "router": "राउटर",
-        "status": "स्थिति",
-        "success": "सफलता",
-        "blocked": "अवरुद्ध",
-        "error": "त्रुटि",
-        "resetButton": "फ़िल्टर रीसेट करें",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "कुल लागत",
-        "totalCalls": "कुल कॉल",
-        "completionCalls": "पूर्णता कॉल",
-        "routerCalls": "राउटर कॉल",
-        "errors": "त्रुटियां"
-      },
-      "requestLogs": "अनुरोध लॉग",
-      "emptyNoRequests": "चुनी गई अवधि में इस राउटर के लिए कोई अनुरोध नहीं।",
-      "emptyNoMatches": "कोई रिकॉर्ड सक्रिय फ़िल्टर से मेल नहीं खाते।",
-      "columns": {
-        "time": "समय",
-        "model": "मॉडल",
-        "type": "प्रकार",
-        "in": "में",
-        "out": "आउट",
-        "cost": "लागत",
-        "latency": "विलंबता",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "स्थिति"
-      },
-      "typeRouter": "राउटर",
-      "typeCompletion": "पूर्णता",
-      "pagination": {
-        "previous": "← पिछला",
-        "next": "अगला →",
-        "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
-        "totalRecords": "({{count}} कुल रिकॉर्ड)"
-      }
-    },
     "security": {
       "title": "सुरक्षा",
       "description": "एक साझा सुरक्षा प्रोफाइल का उपयोग करें, या इस राउटर की अपनी गार्डरेल और PII नीतियों को परिभाषित करें।",
@@ -1797,8 +1760,7 @@
       "saved": "सहेजा गया!",
       "errors": {
         "assignFailed": "सुरक्षा प्रोफाइल असाइन करने में विफल",
-        "saveFailed": "सुरक्षा सेटिंग्स सहेजने में त्रुटि",
-        "noProfileAvailable": "कोई सुरक्षा प्रोफाइल उपलब्ध नहीं। प्रोफाइल पृष्ठ से एक बनाएं।"
+        "saveFailed": "सुरक्षा सेटिंग्स सहेजने में त्रुटि"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "राउटिंग प्रोफाइल",
+      "optimizerProfile": "ऑप्टिमाइज़र प्रोफाइल",
+      "unresolved": "{{id}} (नहीं मिला, डिफ़ॉल्ट नीतियाँ लागू होती हैं)",
+      "noPolicies": "कोई नीति नहीं"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} के मॉडल दिखाएँ या छिपाएँ",
+      "modelCount": "{{count}} मॉडल",
+      "modelCount_other": "{{count}} मॉडल",
+      "noModels": "इस कनेक्शन पर अभी कोई मॉडल नहीं है।",
+      "price": "${{input}} इन / ${{output}} आउट प्रति 1M",
+      "addModel": "मॉडल जोड़ें",
+      "discover": "मॉडल खोजें",
+      "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "अगला",
         "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

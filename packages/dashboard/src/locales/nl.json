@@ -25,7 +25,6 @@
       "routers": "Routers",
       "experiments": "Experimenten",
       "usage": "Gebruik",
-      "timeline": "Timeline",
       "playground": "Speeltuin",
       "settings": "Instellingen",
       "connectApp": "App verbinden",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Terugvalmodellen",
+        "embeddingProvider": "Embeddingprovider",
+        "memory": "Geheugen",
+        "thinking": "Denken",
+        "includeReason": "Reden opnemen",
+        "windowMinutes": "Venster (minuten)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Stroomonderbreker",
+        "halfLifeMinutes": "Halfwaardetijd (minuten)",
+        "minSamples": "Minimum aantal steekproeven",
+        "pseudoCounts": "Pseudotellingen",
+        "yes": "ja",
+        "no": "nee"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "Kan instellingen niet laden",
         "loadFailedPeriod": "Kan instellingen niet laden.",
         "saveFailed": "Opslaan mislukt",
-        "saveSettingsFailed": "Kan instellingen niet opslaan"
+        "saveSettingsFailed": "Kan instellingen niet opslaan",
+        "checkFields": "Niet opgeslagen: controleer de rood gemarkeerde velden."
       },
       "savedSuccess": "Instellingen succesvol opgeslagen.",
       "saving": "Opslaan...",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "Bijgewerkt",
         "lastCheck": "Laatst gecontroleerd",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanaal"
       },
       "empty": "Geen repository's geconfigureerd. De standaard openbare Routerly-catalogus wordt gebruikt.",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "Repository toevoegen",
       "checking": "Controleren...",
       "add": "Toevoegen",
-      "removeConfirm": "Repository \"{{url}}\" verwijderen?"
+      "removeConfirm": "Repository \"{{url}}\" verwijderen?",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "channelDefault": "Standaard van de repository"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "logs": "Gebruik",
+        "usage": "Gebruik",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "Wordt onderdeel van de URL die clients aanroepen: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Geavanceerde instellingen",
         "ttftTimeout": "TTFT-time-out (ms)",
-        "ttftTimeoutHint": "Als een model niet de eerste responsebyte binnen deze tijd verzendt, zet Routerly het af en probeert de volgende kandidaat. Beperkt niet de totale antwoordduur. Stel het op 0 in om zo lang te wachten als de provider duurt.",
+        "ttftTimeoutHint": "Als een model niet de eerste responsebyte binnen deze tijd verzendt, zet Routerly het af en probeert de volgende kandidaat. Met streaming beperkt het de wachttijd op het eerste deel; zonder streaming de wachttijd op het volledige antwoord. Stel het op 0 in om zo lang te wachten als de provider duurt.",
+        "ttftTimeoutLocalWarning": "Lokale modellen (Ollama, custom): een koude start kan een korte timeout overschrijden en mislukken met \"Upstream provider error\". Aanbevolen: {{recommended}} ms of meer.",
         "traceContent": "Content traceren",
         "traceContentHint": "Traces registreren altijd metagegevens (modellen, scores, tokens, kosten, latentie). Schakel dit in om ook de verzonden prompts en ontvangen antwoorden op te slaan. Ze worden opgeslagen met het gebruiksrecord en zijn alleen zichtbaar voor gebruikers met de machtiging trace:read.",
         "capturePromptsAndAnswers": "Prompts en antwoorden vastleggen",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "Kan optimizerprofiel niet toewijzen",
         "saveFailed": "Fout bij het opslaan van optimizers",
-        "previewFailed": "Fout bij het uitvoeren van voorvertoning",
-        "noProfileAvailable": "Geen optimizerprofiel beschikbaar. Maak een op de profielenpagina."
+        "previewFailed": "Fout bij het uitvoeren van voorvertoning"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "Fout bij het verwijderen van lid"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Uit"
-      },
-      "autoRefreshOff": "Automatisch vernieuwen uitgeschakeld",
-      "autoRefreshEvery": "Automatisch vernieuwen elke {{interval}}",
-      "lastUpdated": "laatst bijgewerkt: {{time}}",
-      "refresh": "Vernieuwen",
-      "refreshNowTitle": "Nu vernieuwen",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Periode",
-        "model": "Model",
-        "allModels": "Alle modellen",
-        "type": "Type",
-        "all": "Alles",
-        "completion": "Voltooiing",
-        "router": "Router",
-        "status": "Status",
-        "success": "Succes",
-        "blocked": "Geblokkeerd",
-        "error": "Fout",
-        "resetButton": "Filters opnieuw instellen",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Totale kosten",
-        "totalCalls": "Totale oproepen",
-        "completionCalls": "Voltooiingsoproepen",
-        "routerCalls": "Routeroproepen",
-        "errors": "Fouten"
-      },
-      "requestLogs": "Verzoeklogboeken",
-      "emptyNoRequests": "Geen verzoeken voor deze router in de geselecteerde periode.",
-      "emptyNoMatches": "Geen records passen bij de actieve filters.",
-      "columns": {
-        "time": "Tijd",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Uit",
-        "cost": "Kosten",
-        "latency": "Latentie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "voltooiing",
-      "pagination": {
-        "previous": "← Vorige",
-        "next": "Volgende →",
-        "pageOf": "Pagina {{page}} van {{totalPages}}",
-        "totalRecords": "({{count}} totale records)"
-      }
-    },
     "security": {
       "title": "Beveiliging",
       "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid.",
@@ -1797,8 +1760,7 @@
       "saved": "Opgeslagen!",
       "errors": {
         "assignFailed": "Kan veiligheidsprofiel niet toewijzen",
-        "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen",
-        "noProfileAvailable": "Geen veiligheidsprofiel beschikbaar. Maak een op de profielenpagina."
+        "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routeringsprofiel",
+      "optimizerProfile": "Optimizerprofiel",
+      "unresolved": "{{id}} (niet gevonden, standaardbeleid geldt)",
+      "noPolicies": "Geen beleid"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Modellen van {{label}} tonen of verbergen",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modellen",
+      "noModels": "Nog geen modellen op deze verbinding.",
+      "price": "${{input}} in / ${{output}} uit per 1M",
+      "addModel": "Model toevoegen",
+      "discover": "Modellen ontdekken",
+      "orphans": "Modellen zonder verbinding ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "Volgende",
         "pageOf": "Pagina {{page}} van {{totalPages}}",
         "totalRecords": "({{count}} totale records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

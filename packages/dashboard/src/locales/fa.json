@@ -25,7 +25,6 @@
       "routers": "روترها",
       "experiments": "آزمایش‌ها",
       "usage": "مصرف",
-      "timeline": "Timeline",
       "playground": "محیط آزمایش",
       "settings": "تنظیمات",
       "connectApp": "اتصال برنامه",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "مدل‌های جایگزین",
+        "embeddingProvider": "ارائه‌دهنده امبدینگ",
+        "memory": "حافظه",
+        "thinking": "تفکر",
+        "includeReason": "درج دلیل",
+        "windowMinutes": "پنجره (دقیقه)",
+        "bonus": "پاداش",
+        "circuitBreaker": "قطع‌کننده مدار",
+        "halfLifeMinutes": "نیمه‌عمر (دقیقه)",
+        "minSamples": "حداقل نمونه‌ها",
+        "pseudoCounts": "شمارش‌های کاذب",
+        "yes": "بله",
+        "no": "خیر"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "بارگذاری تنظیمات ناموفق بود",
         "loadFailedPeriod": "بارگذاری تنظیمات ناموفق بود.",
         "saveFailed": "ذخیره ناموفق بود",
-        "saveSettingsFailed": "ذخیره تنظیمات ناموفق بود"
+        "saveSettingsFailed": "ذخیره تنظیمات ناموفق بود",
+        "checkFields": "ذخیره نشد: فیلدهای قرمزشده را بررسی کنید."
       },
       "savedSuccess": "تنظیمات با موفقیت ذخیره شد.",
       "saving": "در حال ذخیره…",
@@ -1176,7 +1191,8 @@
         "url": "نشانی",
         "updated": "به‌روزشده",
         "lastCheck": "آخرین بررسی",
-        "status": "وضعیت"
+        "status": "وضعیت",
+        "channel": "کانال"
       },
       "empty": "هیچ مخزنی پیکربندی نشده است. از کاتالوگ عمومی پیش‌فرض روترلی استفاده خواهد شد.",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "افزودن مخزن",
       "checking": "در حال بررسی…",
       "add": "افزودن",
-      "removeConfirm": "مخزن «{{url}}» حذف شود؟"
+      "removeConfirm": "مخزن «{{url}}» حذف شود؟",
+      "moveUp": "انتقال به بالا",
+      "moveDown": "انتقال به پایین",
+      "channelDefault": "پیش‌فرض مخزن"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "امنیت",
         "token": "توکن",
         "users": "کاربران",
-        "logs": "مصرف",
+        "usage": "مصرف",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "بخشی از URL شود که مشتریان فراخوانی می‌کنند: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "تنظیمات پیشرفته",
         "ttftTimeout": "زمان‌سنج TTFT (میلی‌ثانیه)",
-        "ttftTimeoutHint": "اگر یک مدل بایت پاسخ اول را در این زمان ارسال نکند، روترلی آن را لغو می‌کند و گزینه بعدی را امتحان می‌کند. مدت کل پاسخ را محدود نمی‌کند. برای انتظار به هر مدتی که ارائه‌دهنده طول می‌کشد، آن را روی ۰ تنظیم کنید.",
+        "ttftTimeoutHint": "اگر یک مدل بایت پاسخ اول را در این زمان ارسال نکند، روترلی آن را لغو می‌کند و گزینه بعدی را امتحان می‌کند. با استریم، انتظار برای اولین بخش را محدود می‌کند؛ بدون استریم، انتظار برای کل پاسخ را محدود می‌کند. برای انتظار به هر مدتی که ارائه‌دهنده طول می‌کشد، آن را روی ۰ تنظیم کنید.",
+        "ttftTimeoutLocalWarning": "مدل‌های محلی (Ollama، custom): راه‌اندازی سرد ممکن است از یک مهلت کوتاه فراتر رود و با خطای \"Upstream provider error\" شکست بخورد. پیشنهاد: {{recommended}} میلی‌ثانیه یا بیشتر.",
         "traceContent": "محتوای ردیابی",
         "traceContentHint": "ردیابی‌ها همیشه فراداده (مدل‌ها، امتیازها، توکن‌ها، هزینه، تأخیر) را ثبت می‌کنند. این را فعال کنید تا پرامپت‌های ارسال‌شده و پاسخ‌های دریافت‌شده نیز ثبت شوند. آن‌ها با رکورد مصرف ذخیره می‌شوند و فقط برای کاربرانی با مجوز trace:read قابل مشاهده هستند.",
         "capturePromptsAndAnswers": "ثبت پرامپت‌ها و پاسخ‌ها",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "تخصیص پروفایل بهینه‌ساز ناموفق بود",
         "saveFailed": "خطا در ذخیره بهینه‌سازها",
-        "previewFailed": "خطا در اجرای پیش‌نمایش",
-        "noProfileAvailable": "پروفایل بهینه‌ساز موجود نیست. یکی از صفحه پروفایل‌ها بسازید."
+        "previewFailed": "خطا در اجرای پیش‌نمایش"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "خطا در حذف عضو"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "خاموش"
-      },
-      "autoRefreshOff": "بازخوانی خودکار غیرفعال است",
-      "autoRefreshEvery": "بازخوانی خودکار هر {{interval}}",
-      "lastUpdated": "آخرین به‌روزرسانی: {{time}}",
-      "refresh": "بازخوانی",
-      "refreshNowTitle": "اکنون بازخوانی شود",
-      "refreshNowButton": "↻ اکنون",
-      "filters": {
-        "period": "دوره",
-        "model": "مدل",
-        "allModels": "همه مدل‌ها",
-        "type": "نوع",
-        "all": "همه",
-        "completion": "تکمیل",
-        "router": "روتر",
-        "status": "وضعیت",
-        "success": "موفق",
-        "blocked": "مسدود",
-        "error": "خطا",
-        "resetButton": "بازنشانی فیلترها",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "هزینه کل",
-        "totalCalls": "کل فراخوانی‌ها",
-        "completionCalls": "فراخوانی‌های تکمیل",
-        "routerCalls": "فراخوانی‌های روتر",
-        "errors": "خطاها"
-      },
-      "requestLogs": "گزارش درخواست‌ها",
-      "emptyNoRequests": "هیچ درخواستی برای این روتر در دوره انتخاب‌شده وجود ندارد.",
-      "emptyNoMatches": "هیچ رکوردی با فیلترهای فعال مطابقت ندارد.",
-      "columns": {
-        "time": "زمان",
-        "model": "مدل",
-        "type": "نوع",
-        "in": "ورودی",
-        "out": "خروجی",
-        "cost": "هزینه",
-        "latency": "تأخیر",
-        "ttft": "TTFT",
-        "tokPerSec": "توکن/ثانیه",
-        "status": "وضعیت"
-      },
-      "typeRouter": "روتر",
-      "typeCompletion": "تکمیل",
-      "pagination": {
-        "previous": "← قبلی",
-        "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
-        "totalRecords": "({{count}} رکورد)"
-      }
-    },
     "security": {
       "title": "امنیت",
       "description": "از یک پروفایل امنیتی مشترک استفاده کنید، یا محافظ‌ها و سیاست‌های اطلاعات شخصی خاص این روتر را تعریف کنید.",
@@ -1797,8 +1760,7 @@
       "saved": "ذخیره شد!",
       "errors": {
         "assignFailed": "تخصیص پروفایل امنیتی ناموفق بود",
-        "saveFailed": "خطا در ذخیره تنظیمات امنیتی",
-        "noProfileAvailable": "پروفایل امنیتی موجود نیست. یکی از صفحه پروفایل‌ها بسازید."
+        "saveFailed": "خطا در ذخیره تنظیمات امنیتی"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "پروفایل مسیریابی",
+      "optimizerProfile": "پروفایل بهینه‌ساز",
+      "unresolved": "{{id}} (یافت نشد، سیاست‌های پیش‌فرض اعمال می‌شوند)",
+      "noPolicies": "هیچ سیاستی وجود ندارد"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "نمایش یا پنهان کردن مدل‌های {{label}}",
+      "modelCount": "{{count}} مدل",
+      "modelCount_other": "{{count}} مدل",
+      "noModels": "هنوز مدلی روی این اتصال وجود ندارد.",
+      "price": "${{input}} ورودی / ${{output}} خروجی به‌ازای هر ۱ میلیون",
+      "addModel": "افزودن مدل",
+      "discover": "کشف مدل‌ها",
+      "orphans": "مدل‌های بدون اتصال ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "بعدی",
         "pageOf": "صفحه {{page}} از {{totalPages}}",
         "totalRecords": "({{count}} رکورد)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

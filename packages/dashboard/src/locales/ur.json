@@ -25,7 +25,6 @@
       "routers": "روٹرز",
       "experiments": "تجربات",
       "usage": "استعمال",
-      "timeline": "Timeline",
       "playground": "کھیل کا میدان",
       "settings": "سیٹنگز",
       "connectApp": "ایپ کو منسلک کریں",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "متبادل ماڈلز",
+        "embeddingProvider": "ایمبیڈنگ فراہم کنندہ",
+        "memory": "میموری",
+        "thinking": "سوچ",
+        "includeReason": "وجہ شامل کریں",
+        "windowMinutes": "ونڈو (منٹ)",
+        "bonus": "بونس",
+        "circuitBreaker": "سرکٹ بریکر",
+        "halfLifeMinutes": "نصف عمر (منٹ)",
+        "minSamples": "کم از کم نمونے",
+        "pseudoCounts": "مصنوعی گنتی",
+        "yes": "ہاں",
+        "no": "نہیں"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "سیٹنگز لوڈ کرنے میں ناکام",
         "loadFailedPeriod": "سیٹنگز لوڈ کرنے میں ناکام۔",
         "saveFailed": "محفوظ کرنے میں ناکام",
-        "saveSettingsFailed": "سیٹنگز محفوظ کرنے میں ناکام"
+        "saveSettingsFailed": "سیٹنگز محفوظ کرنے میں ناکام",
+        "checkFields": "محفوظ نہیں ہوا: سرخ نشان والے خانے دیکھیں۔"
       },
       "savedSuccess": "سیٹنگز کامیابی سے محفوظ۔",
       "saving": "محفوظ کیا جا رہا ہے...",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "اپ ڈیٹ شدہ",
         "lastCheck": "آخری چیک",
-        "status": "حالت"
+        "status": "حالت",
+        "channel": "چینل"
       },
       "empty": "کوئی ریپوزٹری کنفیگر شدہ نہیں۔ ڈیفالٹ Routerly عوامی کتالاگ استعمال کیا جائے گا۔",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "ریپوزٹری شامل کریں",
       "checking": "چیک کیا جا رہا ہے...",
       "add": "شامل کریں",
-      "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟"
+      "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
+      "moveUp": "اوپر منتقل کریں",
+      "moveDown": "نیچے منتقل کریں",
+      "channelDefault": "ریپوزیٹری کا ڈیفالٹ"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "logs": "استعمال",
+        "usage": "استعمال",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "جو URL کلائنٹ کال کرتے ہیں اس کا حصہ بن جاتا ہے: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "اعلیٰ سیٹنگز",
         "ttftTimeout": "TTFT ٹائم آؤٹ (ms)",
-        "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ کل ردعمل کی مدت محدود نہیں۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
+        "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ اسٹریمنگ میں یہ پہلے حصے کے انتظار کو محدود کرتا ہے؛ اسٹریمنگ کے بغیر پورے ردعمل کے انتظار کو۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
+        "ttftTimeoutLocalWarning": "مقامی ماڈلز (Ollama، custom): کولڈ اسٹارٹ مختصر ٹائم آؤٹ سے تجاوز کر سکتا ہے اور \"Upstream provider error\" کے ساتھ ناکام ہو سکتا ہے۔ تجویز کردہ: {{recommended}} ms یا اس سے زیادہ۔",
         "traceContent": "مواد کا نشان",
         "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ یہ استعمال کے ریکارڈ کے ساتھ محفوظ ہوتے ہیں اور صرف trace:read اجازت رکھنے والے صارفین انہیں دیکھ سکتے ہیں۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "optimizer پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
-        "previewFailed": "پیش نظارہ چلانے میں خرابی",
-        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "previewFailed": "پیش نظارہ چلانے میں خرابی"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "رکن ہٹانے میں خرابی"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "بند"
-      },
-      "autoRefreshOff": "خودکار تازہ کریں غیر فعال",
-      "autoRefreshEvery": "خودکار تازہ کریں ہر {{interval}}",
-      "lastUpdated": "آخری اپ ڈیٹ: {{time}}",
-      "refresh": "تازہ کریں",
-      "refreshNowTitle": "اب تازہ کریں",
-      "refreshNowButton": "↻ اب",
-      "filters": {
-        "period": "مدت",
-        "model": "ماڈل",
-        "allModels": "تمام ماڈلز",
-        "type": "قسم",
-        "all": "تمام",
-        "completion": "مکمل",
-        "router": "روٹر",
-        "status": "حالت",
-        "success": "کامیابی",
-        "blocked": "حجب شدہ",
-        "error": "خرابی",
-        "resetButton": "فلٹرز ری سیٹ کریں",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "کل لاگت",
-        "totalCalls": "کل کالیں",
-        "completionCalls": "مکمل کالیں",
-        "routerCalls": "روٹر کالیں",
-        "errors": "خرابیاں"
-      },
-      "requestLogs": "درخواست لاگز",
-      "emptyNoRequests": "منتخب شدہ مدت میں اس روٹر کے لیے کوئی درخواستیں نہیں۔",
-      "emptyNoMatches": "کوئی ریکارڈ فعال فلٹرز سے مطابقت نہیں رکھتے۔",
-      "columns": {
-        "time": "وقت",
-        "model": "ماڈل",
-        "type": "قسم",
-        "in": "اندر",
-        "out": "باہر",
-        "cost": "لاگت",
-        "latency": "لیٹنسی",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "حالت"
-      },
-      "typeRouter": "روٹر",
-      "typeCompletion": "مکمل",
-      "pagination": {
-        "previous": "← پچھلا",
-        "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "totalRecords": "({{count}} کل ریکارڈز)"
-      }
-    },
     "security": {
       "title": "سیکیورٹی",
       "description": "ایک ہی سیکیورٹی پروفائل استعمال کریں، یا اس روٹر کی اپنی حفاظات اور PII پالیسیز کی تعریف کریں۔",
@@ -1797,8 +1760,7 @@
       "saved": "محفوظ!",
       "errors": {
         "assignFailed": "سیکیورٹی پروفائل تفویض کرنے میں ناکام",
-        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "روٹنگ پروفائل",
+      "optimizerProfile": "Optimizer پروفائل",
+      "unresolved": "{{id}} (نہیں ملا، طے شدہ پالیسیاں لاگو ہیں)",
+      "noPolicies": "کوئی پالیسی نہیں"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} کے ماڈلز دکھائیں یا چھپائیں",
+      "modelCount": "{{count}} ماڈل",
+      "modelCount_other": "{{count}} ماڈلز",
+      "noModels": "اس کنکشن پر ابھی تک کوئی ماڈل نہیں ہے۔",
+      "price": "فی 1M ${{input}} اندر / ${{output}} باہر",
+      "addModel": "ماڈل شامل کریں",
+      "discover": "ماڈلز دریافت کریں",
+      "orphans": "بغیر کنکشن کے ماڈلز ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "اگلا",
         "pageOf": "صفحہ {{page}} میں {{totalPages}}",
         "totalRecords": "({{count}} کل ریکارڈز)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

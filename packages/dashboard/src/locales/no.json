@@ -25,7 +25,6 @@
       "routers": "Rutere",
       "experiments": "Eksperimenter",
       "usage": "Bruk",
-      "timeline": "Timeline",
       "playground": "Testlekeplass",
       "settings": "Innstillinger",
       "connectApp": "Koble til app",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Reservemodeller",
+        "embeddingProvider": "Innbyggingsleverandør",
+        "memory": "Minne",
+        "thinking": "Tenkning",
+        "includeReason": "Ta med begrunnelse",
+        "windowMinutes": "Vindu (minutter)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Kretsbryter",
+        "halfLifeMinutes": "Halveringstid (minutter)",
+        "minSamples": "Minste antall prøver",
+        "pseudoCounts": "Pseudotellinger",
+        "yes": "ja",
+        "no": "nei"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "Kunne ikke laste innstillinger",
         "loadFailedPeriod": "Kunne ikke laste innstillinger.",
         "saveFailed": "Kunne ikke lagre",
-        "saveSettingsFailed": "Kunne ikke lagre innstillinger"
+        "saveSettingsFailed": "Kunne ikke lagre innstillinger",
+        "checkFields": "Ikke lagret: kontroller feltene som er merket med rødt."
       },
       "savedSuccess": "Innstillinger lagret.",
       "saving": "Lagrer…",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "Oppdatert",
         "lastCheck": "Siste sjekk",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Ingen repositorier konfigurert. Standardkatalogen Routerly offentlig vil bli brukt.",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "Legg til repository",
       "checking": "Sjekker…",
       "add": "Legg til",
-      "removeConfirm": "Fjern repository \"{{url}}\"?"
+      "removeConfirm": "Fjern repository \"{{url}}\"?",
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned",
+      "channelDefault": "Repositoriets standard"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "Sikkerhet",
         "token": "Token",
         "users": "Brukere",
-        "logs": "Bruk",
+        "usage": "Bruk",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "Blir del av URL-en som klienter kaller: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Avanserte innstillinger",
         "ttftTimeout": "TTFT tidsavbrudd (ms)",
-        "ttftTimeoutHint": "Hvis en modell ikke sender den første svarbyten innen denne tiden, avbryter Routerly den og prøver neste kandidat. Begrenser ikke total responsvarighet. Sett det til 0 for å vente så lenge leverandøren tar.",
+        "ttftTimeoutHint": "Hvis en modell ikke sender den første svarbyten innen denne tiden, avbryter Routerly den og prøver neste kandidat. Med strømming begrenser den ventetiden på den første delen; uten strømming ventetiden på hele svaret. Sett det til 0 for å vente så lenge leverandøren tar.",
+        "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en kaldstart kan overskride en kort tidsavbrudd og feile med \"Upstream provider error\". Anbefalt: {{recommended}} ms eller mer.",
         "traceContent": "Sporinnhold",
         "traceContentHint": "Spor registrerer alltid metadata (modeller, poengsum, tokens, kostnad, latens). Slå dette på for å også registrere meldingene som sendes og svarene som mottas. De lagres med bruksposten og er bare synlige for brukere med tillatelsen trace:read.",
         "capturePromptsAndAnswers": "Fang meldinger og svar",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
         "saveFailed": "Feil ved lagring av optimisatorer",
-        "previewFailed": "Feil ved kjøring av forhåndsvisning",
-        "noProfileAvailable": "Ingen optimisator-profil tilgjengelig. Opprett en fra Profiler-siden."
+        "previewFailed": "Feil ved kjøring av forhåndsvisning"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "Feil ved fjerning av medlem"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Av"
-      },
-      "autoRefreshOff": "Automatisk oppfrisking deaktivert",
-      "autoRefreshEvery": "Oppfrisk automatisk hver {{interval}}",
-      "lastUpdated": "sist oppdatert: {{time}}",
-      "refresh": "Oppfrisk",
-      "refreshNowTitle": "Oppfrisk nå",
-      "refreshNowButton": "↻ Nå",
-      "filters": {
-        "period": "Periode",
-        "model": "Modell",
-        "allModels": "Alle modeller",
-        "type": "Type",
-        "all": "Alle",
-        "completion": "Ferdigstillelse",
-        "router": "Ruter",
-        "status": "Status",
-        "success": "Suksess",
-        "blocked": "Blokkert",
-        "error": "Feil",
-        "resetButton": "Tilbakestill filtrer",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Samlet kostnad",
-        "totalCalls": "Totalt anrop",
-        "completionCalls": "Ferdigstillelsesanrop",
-        "routerCalls": "Ruter-anrop",
-        "errors": "Feil"
-      },
-      "requestLogs": "Forespørselslogger",
-      "emptyNoRequests": "Ingen forespørsler for denne ruteren i den valgte perioden.",
-      "emptyNoMatches": "Ingen poster samsvarer med de aktive filtrene.",
-      "columns": {
-        "time": "Tid",
-        "model": "Modell",
-        "type": "Type",
-        "in": "Inn",
-        "out": "Ut",
-        "cost": "Kostnad",
-        "latency": "Latens",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/sek",
-        "status": "Status"
-      },
-      "typeRouter": "ruter",
-      "typeCompletion": "ferdigstillelse",
-      "pagination": {
-        "previous": "← Forrige",
-        "next": "Neste →",
-        "pageOf": "Side {{page}} av {{totalPages}}",
-        "totalRecords": "({{count}} total poster)"
-      }
-    },
     "security": {
       "title": "Sikkerhet",
       "description": "Bruk en delt sikkerhetsprofil, eller definer denne ruterens egne sikringer og PII-policyer.",
@@ -1797,8 +1760,7 @@
       "saved": "Lagret!",
       "errors": {
         "assignFailed": "Kunne ikke tildele sikkerhetsprofil",
-        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger",
-        "noProfileAvailable": "Ingen sikkerhetsprofil tilgjengelig. Opprett en fra Profiler-siden."
+        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Rutingprofil",
+      "optimizerProfile": "Optimisator-profil",
+      "unresolved": "{{id}} (ikke funnet, standardpolicyer gjelder)",
+      "noPolicies": "Ingen policyer"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Vis eller skjul modeller for {{label}}",
+      "modelCount": "{{count}} modell",
+      "modelCount_other": "{{count}} modeller",
+      "noModels": "Ingen modeller på denne tilkoblingen ennå.",
+      "price": "${{input}} inn / ${{output}} ut per 1M",
+      "addModel": "Legg til modell",
+      "discover": "Oppdag modeller",
+      "orphans": "Modeller uten tilkobling ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "Neste",
         "pageOf": "Side {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} total poster)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -16,7 +16,7 @@ vi.mock('../notifications/emitter.js', () => ({
   emitEvent: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { UpdateChecker } from './update-checker.js';
+import { UpdateChecker, describeCheckError } from './update-checker.js';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 
@@ -217,7 +217,7 @@ describe('UpdateChecker.check()', () => {
     const result = await checker.check();
 
     expect(result.status).toBe('error');
-    expect(result.error).toBe('Network failure');
+    expect(result.error).toBe('Cannot reach GitHub (api.github.com): Network failure');
     expect(result.available).toBe(false);
     expect(result.currentVersion).toBe('0.1.5');
     expect(result.latestVersion).toBe('');
@@ -837,5 +837,17 @@ describe('UpdateChecker — system.update_available announcement (RA-15)', () =>
     partial.stop();
 
     warnSpy.mockRestore();
+  });
+});
+
+describe('describeCheckError', () => {
+  it('uses one message for a missing channel pointer (404 and 403)', () => {
+    const a = describeCheckError(new Error('GitHub API returned 404 for channel "stable"'), 'stable');
+    const b = describeCheckError(new Error('GitHub API returned 403 for channel "stable"'), 'stable');
+    expect(a).toContain('No release is published for channel "stable"');
+    expect(b).toContain('No release is published for channel "stable"');
+  });
+  it('names the host when GitHub is unreachable', () => {
+    expect(describeCheckError(new Error('getaddrinfo ENOTFOUND api.github.com'), 'latest')).toBe('Cannot reach GitHub (api.github.com): getaddrinfo ENOTFOUND api.github.com');
   });
 });

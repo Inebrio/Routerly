@@ -25,7 +25,6 @@
       "routers": "Рутери",
       "experiments": "Експерименти",
       "usage": "Използване",
-      "timeline": "Timeline",
       "playground": "Тестова среда",
       "settings": "Настройки",
       "connectApp": "Свързване на приложение",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Резервни модели",
+        "embeddingProvider": "Доставчик на вграждания",
+        "memory": "Памет",
+        "thinking": "Разсъждение",
+        "includeReason": "Включи причината",
+        "windowMinutes": "Прозорец (минути)",
+        "bonus": "Бонус",
+        "circuitBreaker": "Прекъсвач",
+        "halfLifeMinutes": "Период на полуразпад (минути)",
+        "minSamples": "Минимален брой проби",
+        "pseudoCounts": "Псевдоброения",
+        "yes": "да",
+        "no": "не"
       }
     },
     "securityRules": {
@@ -717,7 +731,8 @@
         "loadFailed": "Зареждането на настройките е неуспешно",
         "loadFailedPeriod": "Зареждането на настройките е неуспешно.",
         "saveFailed": "Запазването е неуспешно",
-        "saveSettingsFailed": "Запазването на настройките е неуспешно"
+        "saveSettingsFailed": "Запазването на настройките е неуспешно",
+        "checkFields": "Не е запазено: проверете полетата, отбелязани в червено."
       },
       "savedSuccess": "Настройките са запазени успешно.",
       "saving": "Запазване…",
@@ -1176,7 +1191,8 @@
         "url": "URL",
         "updated": "Актуализирано",
         "lastCheck": "Последна проверка",
-        "status": "Статус"
+        "status": "Статус",
+        "channel": "Канал"
       },
       "empty": "Няма конфигурирани хранилища. Ще се използва стандартният публичен каталог на Routerly.",
       "status": {
@@ -1189,7 +1205,10 @@
       "addRepository": "Добавяне на хранилище",
       "checking": "Проверка…",
       "add": "Добавяне",
-      "removeConfirm": "Премахване на хранилището „{{url}}“?"
+      "removeConfirm": "Премахване на хранилището „{{url}}“?",
+      "moveUp": "Премести нагоре",
+      "moveDown": "Премести надолу",
+      "channelDefault": "По подразбиране на хранилището"
     },
     "about": {
       "headings": {
@@ -1292,7 +1311,7 @@
         "security": "Сигурност",
         "token": "Токен",
         "users": "Потребители",
-        "logs": "Използване",
+        "usage": "Използване",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1427,7 +1446,8 @@
         "passthroughPathHint": "Става част от URL адреса, който клиентите викат: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Разширени настройки",
         "ttftTimeout": "TTFT изчакване (ms)",
-        "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. Не ограничава общата продължителност на отговора. Задайте 0, за да изчакате, колкото е нужно доставчику.",
+        "ttftTimeoutHint": "Ако модел не изпрати първия байт от отговора в рамките на това време, Routerly прекъсва и опитва следващия кандидат. При стрийминг ограничава чакането на първата част; без стрийминг ограничава чакането на целия отговор. Задайте 0, за да изчакате, колкото е нужно доставчику.",
+        "ttftTimeoutLocalWarning": "Локални модели (Ollama, custom): студеният старт може да надхвърли кратък таймаут и да завърши с грешка \"Upstream provider error\". Препоръчително: {{recommended}} ms или повече.",
         "traceContent": "Съдържание на трасето",
         "traceContentHint": "Трасетата винаги записват метаданни (модели, оценки, токени, разходи, латентност). Активирайте това, за да записвате и изпратените промптове и получените отговори. Съхраняват се със записа за използване и са видими само за потребители с разрешение trace:read.",
         "capturePromptsAndAnswers": "Записване на промптове и отговори",
@@ -1580,8 +1600,7 @@
       "errors": {
         "assignFailed": "Присвояването на профила на оптимизатора е неуспешно",
         "saveFailed": "Грешка при запазване на оптимизаторите",
-        "previewFailed": "Грешка при изпълнение на прегледа",
-        "noProfileAvailable": "Няма наличен профил на оптимизатор. Създайте един от страницата Профили."
+        "previewFailed": "Грешка при изпълнение на прегледа"
       }
     },
     "token": {
@@ -1722,62 +1741,6 @@
         "removeFailed": "Грешка при премахване на член"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Изкл."
-      },
-      "autoRefreshOff": "Автоматичното обновяване е деактивирано",
-      "autoRefreshEvery": "Автоматично обновяване на всеки {{interval}}",
-      "lastUpdated": "последно обновено: {{time}}",
-      "refresh": "Обновяване",
-      "refreshNowTitle": "Обновяване сега",
-      "refreshNowButton": "↻ Сега",
-      "filters": {
-        "period": "Период",
-        "model": "Модел",
-        "allModels": "Всички модели",
-        "type": "Тип",
-        "all": "Всички",
-        "completion": "Завършване",
-        "router": "Рутер",
-        "status": "Статус",
-        "success": "Успех",
-        "blocked": "Блокирано",
-        "error": "Грешка",
-        "resetButton": "Нулиране на филтрите",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Общ разход",
-        "totalCalls": "Общо заявки",
-        "completionCalls": "Заявки за завършване",
-        "routerCalls": "Заявки на рутера",
-        "errors": "Грешки"
-      },
-      "requestLogs": "Логове на заявките",
-      "emptyNoRequests": "Няма заявки за този рутер в избрания период.",
-      "emptyNoMatches": "Няма записи, отговарящи на активните филтри.",
-      "columns": {
-        "time": "Час",
-        "model": "Модел",
-        "type": "Тип",
-        "in": "Вход",
-        "out": "Изход",
-        "cost": "Разход",
-        "latency": "Латентност",
-        "ttft": "TTFT",
-        "tokPerSec": "Токени/сек",
-        "status": "Статус"
-      },
-      "typeRouter": "рутер",
-      "typeCompletion": "завършване",
-      "pagination": {
-        "previous": "← Предишна",
-        "next": "Следваща →",
-        "pageOf": "Страница {{page}} от {{totalPages}}",
-        "totalRecords": "({{count}} общо записа)"
-      }
-    },
     "security": {
       "title": "Сигурност",
       "description": "Използвайте общ профил за сигурност или дефинирайте собствени ограничители и политики за лични данни за този рутер.",
@@ -1797,8 +1760,7 @@
       "saved": "Запазено!",
       "errors": {
         "assignFailed": "Присвояването на профила за сигурност е неуспешно",
-        "saveFailed": "Грешка при запазване на настройките за сигурност",
-        "noProfileAvailable": "Няма наличен профил за сигурност. Създайте един от страницата Профили."
+        "saveFailed": "Грешка при запазване на настройките за сигурност"
       }
     },
     "test": {
@@ -1870,13 +1832,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1889,6 +1849,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Профил за маршрутизиране",
+      "optimizerProfile": "Профил на оптимизатора",
+      "unresolved": "{{id}} (не е намерен, прилагат се политиките по подразбиране)",
+      "noPolicies": "Няма политики"
     }
   },
   "connections": {
@@ -1981,6 +1947,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Показване или скриване на моделите на {{label}}",
+      "modelCount": "{{count}} модел",
+      "modelCount_other": "{{count}} модела",
+      "noModels": "Все още няма модели за тази връзка.",
+      "price": "${{input}} вход. / ${{output}} изход. за 1M",
+      "addModel": "Добавяне на модел",
+      "discover": "Откриване на модели",
+      "orphans": "Модели без връзка ({{count}})"
     }
   },
   "models": {
@@ -2666,6 +2642,10 @@
         "next": "Следваща",
         "pageOf": "Страница {{page}} от {{totalPages}}",
         "totalRecords": "({{count}} общо записа)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2728,25 +2708,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
-import { api, ApiError } from '../api.js';
+import { api, ApiError, trySilentRefresh } from '../api.js';
 import { getCurrentAccount } from '../store.js';
 import type { Settings } from '@routerly/shared';
 
@@ -16,6 +16,9 @@ interface SystemInfo {
   version: string;
   uptimeSeconds: number;
   nodeVersion: string;
+  /** Effective bind address (ROUTERLY_PORT wins over settings.json); absent on older services. */
+  host?: string;
+  port?: number;
 }
 
 export function makeStatusCommand(): Command {
@@ -31,7 +34,9 @@ Examples:
   routerly status --json
 `)
     .action(async (opts: { json?: boolean }) => {
-      const account = await getCurrentAccount();
+      // Renew an expired/expiring access token first, as every other command does (ROUT-500).
+      const stored = await getCurrentAccount();
+      const account = stored ? await trySilentRefresh(stored) : stored;
 
       // ── JSON output path ────────────────────────────────────────────────
       if (opts.json) {
@@ -67,11 +72,12 @@ Examples:
               reachable: info !== null,
               version: info?.version ?? null,
               uptimeSeconds: info?.uptimeSeconds ?? null,
-              host: settings?.host ?? null,
-              port: settings?.port ?? null,
-              listeningAddr: settings ? `${settings.host ?? '0.0.0.0'}:${settings.port ?? 3000}` : null,
+              host: info?.host ?? null,
+              port: info?.port ?? null,
+              listeningAddr: info?.port ? `${info.host ?? '0.0.0.0'}:${info.port}` : null,
               dashboardEnabled: settings?.dashboardEnabled ?? null,
               dashboardUrl: settings?.dashboardEnabled ? `${account.serverUrl}/dashboard/` : null,
+              publicUrl: settings?.publicUrl ?? null,
               logLevel: settings?.logLevel ?? null,
               modelCount: models?.length ?? null,
               routerCount: routers?.length ?? null,
@@ -127,10 +133,9 @@ Examples:
           console.log(`  ${chalk.cyan('Uptime:')}        ${uptimeStr}`);
         }
 
-        if (settings) {
-          const listenAddr = `${settings.host ?? '0.0.0.0'}:${settings.port ?? 3000}`;
-          console.log(`  ${chalk.cyan('Listening:')}     ${listenAddr}`);
+        console.log(`  ${chalk.cyan('Listening:')}     ${info?.port ? `${info.host ?? '0.0.0.0'}:${info.port}` : '-'}`);
 
+        if (settings) {
           if (settings.dashboardEnabled) {
             const dashboardUrl = `${account.serverUrl}/dashboard/`;
             console.log(`  ${chalk.cyan('Dashboard:')}     ${chalk.green(dashboardUrl)}`);
@@ -138,6 +143,7 @@ Examples:
             console.log(`  ${chalk.cyan('Dashboard:')}     ${chalk.gray('disabled')}`);
           }
 
+          if (settings.publicUrl) console.log(`  ${chalk.cyan('Public URL:')}    ${settings.publicUrl}`);
           console.log(`  ${chalk.cyan('Log level:')}     ${settings.logLevel}`);
         }
 

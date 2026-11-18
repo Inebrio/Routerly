@@ -4,6 +4,7 @@ import type { Permission, ResilienceKey } from '@routerly/shared';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { getResilienceStore } from './index.js';
+import { markHealthReset } from './health-reset.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -64,6 +65,7 @@ export async function resetResilienceHandler(request: unknown, reply: unknown): 
   const { level, id } = parsed.data;
   const key: ResilienceKey | undefined = level !== undefined && id !== undefined ? { level, id } : undefined;
   store.reset(key);
+  markHealthReset(key);
   audit(req, 'resilience:reset', 'success', key ? { key } : { key: 'all' });
   return rep.send({ ok: true });
 }
