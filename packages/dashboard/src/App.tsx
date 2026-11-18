@@ -158,7 +158,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
-    { to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') },
+    ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
   ];
 
