@@ -20,11 +20,16 @@ the change itself — never reconstructed after the fact. See
 - Dashboard test suite (ROUT-492): `npm test -w packages/dashboard` no longer stalls under load (threads pool, 2 workers, explicit timeouts: a hung test fails with `Test timed out` and its file name), and the model form tests wait for the async catalog before choosing a model or provider, so they pass under the threads pool. `waitFor` calls that returned a value instead of asserting (and so waited for nothing) now assert, which removes the load-dependent failures of the full run.
 - Usage: records with missing fields (legacy or malformed, e.g. `model` instead of `modelId`) no longer show `undefined` in the per-model and record tables: missing token counts show `0` and an unknown model shows `—`; `GET /api/usage` no longer groups them under an `undefined` key (ROUT-461).
 - **The router Logs tab is gone: the router's Usage entry opens the Usage page filtered on that router.** One view of the calls instead of two. `/dashboard/usage?router=<id>` applies the router filter (then stays as a normal stored filter), the entry is hidden without `report:read`, and the old `/dashboard/routers/<id>/logs` URL redirects. Usage rows now carry a real link on the time cell: middle click and Ctrl/Cmd+click open the record in a new tab.
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
+- Docs (ROUT-629): `routerly model edit` section lists the options `--help` really accepts; budgets on a model are set with `--limits-json` (no `--daily-budget`/`--monthly-budget`), also corrected in the routing concept page.
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.
 - Debug capture (ROUT-439): with `traceContentRetentionHours: 0` captured text is no longer written to the usage record (it only reaches `trace:read` viewers on the live trace stream), so "0 = never stored" is true; the Settings hint, CLI help and docs also say that lowering the retention deletes older text within a minute.
 
+- **Docs: quick-start and `routerly start`.** Quick Start now pins v0.6.0, verifies the service with `routerly status` and covers Windows; the non-existent `routerly start` is gone from README and the architecture page (ROUT-597).
+- **llmlingua-2 availability.** The optimizer no longer reports `@huggingface/transformers is not installed` when the package is present but `onnxruntime-node` cannot load (musl/Alpine, the official Docker image): the real cause (e.g. `ERR_DLOPEN_FAILED`) is kept in the trace, and the management API (`runtimeError`), CLI and dashboard show llmlingua-2 as unavailable on that host instead of offering a download (ROUT-715).
+- **Provider catalog.** A failed catalog fetch (network down, 5xx, checksum mismatch) is no longer cached for 6 hours: it is retried after 1 minute, previous data keeps being served, and each fetch times out after 10 seconds (ROUT-644).
 - Usage, router Logs, Overview, the Timeline tab and `routerly report usage|timeline` no longer show an unknown cost as `$0`: `GET /api/usage` `summary.totalCost`, the per-caller costs and `byModel[].cost` are `null` when no call has a known price (as `GET /api/timeline` `totals.cost`), and a partial total reports the calls it leaves out (`unpricedCalls`). The Router Calls card says it counts routing-policy decision calls, not routed requests; the CLI breakdown calls them `routing decisions` (ROUT-778, closes ROUT-746 and ROUT-747).
 - **Call configuration: supported settings are declared per model.** Models have two new optional capabilities, `reasoningEffort` and `verbosity` (`true` / `false`; absent = not declared, the built-in list applies as before). Declared values win over the model-name list in both directions, so a custom or local reasoning model can receive `effort` and a model can be excluded. They use the existing capability mechanism: Models > Capabilities, `routerly model add|edit --capabilities` and the API. Existing models and configurations behave exactly as before.
 - **Call configuration editor.** Rewritten on shared controls: a switch instead of a raw checkbox, selects with a clear button instead of a fake «Unset» option, one switch per setting for «Replace the client's value», one card per complexity that adapts to narrow widths, theme tokens for the hard-cap warning, a link to the profile when the configuration is inherited. Validation is a single shared rule set (`validateCallConfig`) used by the API, CLI and dashboard.
@@ -32,6 +37,7 @@ the change itself — never reconstructed after the fact. See
 - **Call configuration in reports.** Usage > Recent calls has a **Call config** column and `routerly report calls` a *Call config* column plus `--json` (with `callConfig`), so cost differences on the same model can be explained from the list.
 - **Translations.** The call configuration texts are now translated in every dashboard language (35 languages had the English text).
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 - **Reasoning effort sent by the client survives the OpenAI↔Anthropic conversion.** An OpenAI client's `reasoning_effort` routed to a Claude model that supports it now reaches the provider as `output_config.effort` (it was dropped), and an Anthropic client's `output_config.effort` routed to an OpenAI reasoning model reaches it as `reasoning_effort`. Models that do not support the setting still never receive it (ROUT-306).
 - Verbatim pass-through lanes (anthropic-oauth, anthropic API key, openai-oauth) now feed the provider circuit breaker and `provider.*` events like the adapter lane (a 429/5xx/401 opens it, a success closes it); the openai-oauth trace also carries the prompt when `traceContent` is on (ROUT-710).
 
@@ -71,6 +77,9 @@ the change itself — never reconstructed after the fact. See
 - Installer: an update that cannot read or parse the existing `settings.json` (e.g. system install owned by root, run as non-root) now stops with a clear error instead of silently dropping the dashboard; pinned installs write channel `latest` instead of the invalid `custom` (ROUT-555).
 - Router default TTFT timeout is now 30000 ms everywhere (CLI, API, dashboard), up from 2000 ms (ROUT-555).
 - Anthropic lane (`/v1/messages`): the `context`, `capability`, `semantic-intent` and `llm` routing policies now read the raw Anthropic body through one shared reader (`routing/request-content.ts`): the context estimate counts `system`, `tools`, `tool_use` and `tool_result`, `image` blocks exclude models without vision, intent and llm routing use the real user text and the `system` field (ROUT-672).
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
+
+- **Router timeout on non-streaming requests.** The router `timeoutMs` now bounds each non-streaming attempt too (error `Response timeout after Nms`, outcome `timeout`, then fallback), where before only streaming honoured it and a dead endpoint kept the client waiting 10 to 60 s. A non-streaming generation longer than the timeout now falls back, so raise `--timeout` or set 0 for slow models (ROUT-599).
 
 - **Docs: budgets and limits match 0.6.0.** Budget exhaustion is documented as HTTP 429 (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) instead of 503 `budget_exceeded`; `model edit` examples use `--limits-json` (the `--daily/--monthly-budget` shorthands exist on `model add` only); `roles.json` lists the real permission names (ROUT-595).
 - **`resilience reset` also clears the `health` policy exclusion.** After a few TTFT timeouts the `health` routing policy excluded every model for the 20-minute window and `routerly resilience reset` (or `POST /api/resilience/reset`) did not lift it, because the policy reads the usage records, not the resilience store. The reset now records a timestamp (global, or per provider/connection/model) and `health` ignores the records before it; the mark is in memory, so a service restart reads the window again. Docs aligned with the real behaviour: 429 (not 503 `budget_exceeded`) when every model is over a limit, in `docs/service/endpoints.md` and `docs/api/overview.md`; the 503 row names the real `overloaded_error` / `server_error` types; ties between equal scores are broken at random, not by position; a cost cap is checked as `spent >= cap`, with no margin or projection (ROUT-582).
@@ -135,6 +144,7 @@ the change itself — never reconstructed after the fact. See
 - **Version 0.6.0.** The next release is numbered 0.6.0: while the major is 0, `release.config.mjs` maps a BREAKING CHANGE to a minor bump instead of 1.0.0. The breaking change in this release is that `develop` is now its own channel instead of an alias for `next` (ROUT-539).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 - **Catalog sync removes dropped fields.** When the catalog no longer carries `cache`, `cacheWrite`, `pricingTiers`, `contextWindow` (reset to 0 = unknown) or `capabilities` for a model, the sync now removes them from the model unless the field is overridden, so cost and `catalogDefaults` no longer diverge (ROUT-645).
 
 - **Router assignment now restricts the management API.** A user assigned to specific routers (`routerIds`) no longer lists other routers, cannot call `/api/routers/:id/*` on them (403, including token create) and sees only their usage records in reports, sessions and leaderboard, timeline, traces (stream included) and optimizer preview; the 403 body is `{error:"router_not_assigned"}`. Unassigned users are unchanged (ROUT-596).
@@ -184,6 +194,7 @@ the change itself — never reconstructed after the fact. See
 - **OpenCode doc: model selection.** `docs/integrations/clients/opencode.md` now shows `opencode run -m routerly/routerly/ada` and where to pick the model in the TUI (ROUT-528).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -243,6 +254,7 @@ the change itself — never reconstructed after the fact. See
 - **`azure-openai`, `bedrock` and `vertex` connections now honour `endpoint`** when set (empty keeps the cloud host, no change to default requests).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -281,6 +293,7 @@ the change itself — never reconstructed after the fact. See
 - **README and docs introduction refreshed for 0.5.x.** Positioning as the decision and control layer, all 11 routing policies, current quick start (`router create`, `auth login`), update channels, providers and capabilities, and a dated comparison with LiteLLM, Bifrost, Portkey and OpenRouter (cells sourced from each project's public documentation). A consistency test now keeps the README, the docs introduction and the routing page aligned on policy names and count. Install commands pin `--version v0.5.3` until the default channel resolves to a 0.5.x release. Docker examples use the `v0.5.3` image tag (`latest` still points at 0.2.0).
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 
@@ -368,6 +381,7 @@ the change itself — never reconstructed after the fact. See
 - Dashboard sidebar shows the running Routerly version (small, low contrast) under the sign-out link, so it is visible without opening Settings → About.
 
 ### Fixed
+- Startup (ROUT-608): an existing `usage.ndjson` left at mode 644 by an older build is tightened to 600 at service start, so `routerly` commands no longer print the unsafe-permissions warning on it.
 
 
 

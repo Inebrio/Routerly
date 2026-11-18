@@ -115,6 +115,16 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ errorMessage: 'budget_exceeded' }))
   })
 
+  it('router timeoutMs aborts a hanging non-stream attempt with outcome timeout', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn(() => new Promise(() => {})) } as any)
+    const ctx = makeCtx({ router: { ...makeRouter(), timeoutMs: 50 } })
+    const t0 = Date.now()
+    await expect(llmChat({ messages: [] } as any, makeModel(), ctx)).rejects.toThrow('Response timeout after 50ms')
+    expect(Date.now() - t0).toBeLessThan(1000)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
+  })
+
   it('tracks outcome timeout when the SDK request timeout fires', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const timeoutErr = Object.assign(new Error('Request timed out.'), { name: 'APIConnectionTimeoutError' })

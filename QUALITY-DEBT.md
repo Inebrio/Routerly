@@ -98,3 +98,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-491 (upstream model name, 16/11/2026)
 - Upstream model name derivation — `upstreamModelName` (`provider/compat/normalize.ts`) now serves the chat normalizer and the passthrough body rewrite; `provider/openai.ts` and `oauthForward.ts` keep their own variants (oauthForward has its own semantics: anthropic namespace, full id as fallback). Unify after checking each with its test. Status: open.
+
+## Added by ROUT-599 (router timeout on non-streaming requests, 18/11/2026)
+- Router timeout does not cancel the upstream call — `llmChat` and `llmStream` enforce `router.timeoutMs` with `Promise.race`; on timeout Routerly moves to the next candidate, but the losing fetch keeps running until the model `timeout` (default 60 s) or the provider answers, holding a socket and possibly billing tokens. Good looks like: an `AbortSignal` in `CallOptions` passed to every adapter and aborted on timeout. Where: `packages/service/src/modules/reverse-proxy/execute.ts` (`routerTimeoutMs`, `llmChat`, `llmStream`). Status: open.

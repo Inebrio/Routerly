@@ -420,7 +420,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
-| `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` (`add` only) |
+| `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` |
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
@@ -449,10 +449,34 @@ routerly model add --id gpt-4o-mini --provider openai --connection conn-abc123
 routerly model edit <id> [field options]
 ```
 
-Same field options as `add`, except `--connection` and the `--daily-budget` / `--monthly-budget` shorthands (use `--limits-json` to change limits). Rebinding a model to a
-different preconfigured connection is not available from the CLI: use the
-dashboard model form, or the API's `PUT /api/models/:id` with a
-`connectionId` body field. Only specified fields are updated.
+| Option | Description |
+|--------|-------------|
+| `--new-id <id>` | Change the model ID |
+| `--provider <provider>` | Change provider |
+| `--endpoint <url>` | Change API endpoint |
+| `--api-key <key>` | Update API key |
+| `--input-price <usd>` | Cost per 1M input tokens in USD |
+| `--output-price <usd>` | Cost per 1M output tokens in USD |
+| `--cache-price <usd>` | Cache cost per 1M tokens in USD |
+| `--context-window <tokens>` | Context window size in tokens |
+| `--capabilities <list>` | Declared capabilities (same syntax as `add`); an empty string clears them |
+| `--timeout <ms>` | Upstream request timeout in ms (default 60000; `0` resets to default) |
+| `--limits-json <json>` | Limits array as JSON string (**replaces** the existing limits) |
+| `--pricing-tiers-json <json>` | Pricing tiers as JSON string (**replaces** the existing tiers) |
+| `--interactive` | Open the interactive wizard for limits and pricing tiers |
+| `--reset <fields>` | Return catalog-tracked fields to the catalog value (comma-separated) |
+
+Only specified fields are updated. `model edit` does **not** accept
+`--daily-budget`/`--monthly-budget`, `--connection` or the provider-specific
+flags of `add`. Budgets are set with `--limits-json`, which replaces the whole
+limits array, so include the limits you want to keep:
+
+```bash
+routerly model edit gpt-4o --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":50}]'
+```
+
+To rebind a model to a different connection use the dashboard model form, or
+the API's `PUT /api/models/:id` with a `connectionId` body field.
 
 ### `routerly model enable` / `routerly model disable`
 
@@ -536,7 +560,7 @@ routerly router create [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | Router display name (required) |
-| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `30000`, `0` disables it) |
+| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `30000`, `0` disables it). Without streaming it bounds the whole response |
 | `--routing-model <id>` | Model ID used for routing decisions |
 | `--kind <kind>` | Router kind: `router` (default), `orchestrator`, or `passthrough`. Budgets/limits do not apply to a passthrough router's fixed pass-through entry, but do apply to any real target model added to it, exactly like on a `router`-kind router. |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable). Order of repetition sets priority: the first `--candidate` given is highest priority. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
@@ -568,7 +592,7 @@ routerly router edit <router> [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | New display name |
-| `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it) |
+| `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |

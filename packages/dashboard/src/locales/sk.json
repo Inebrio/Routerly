@@ -1346,7 +1346,7 @@
         "passthroughPathHint": "Stáva sa súčasťou URL adresy, ktorú volajú klienti: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Pokročilé nastavenia",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Neobmedzuje trvanie celkovej odpovede. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
+        "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Pri streamovaní obmedzuje čakanie na prvú časť; bez streamovania čakanie na celú odpoveď. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
         "ttftTimeoutLocalWarning": "Lokálne modely (Ollama, custom): studený štart môže prekročiť krátky časový limit a skončiť chybou \"Upstream provider error\". Odporúčané: {{recommended}} ms alebo viac.",
         "traceContent": "Obsah stopy",
         "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a vidia ich iba používatelia s oprávnením trace:read.",
