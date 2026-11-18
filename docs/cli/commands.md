@@ -618,7 +618,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration.
+List all routing policies with their priority order, enabled status, and configuration. When the router is bound to a routing profile, the command prints `Routing profile: <label> (<id>, v<n>) - effective policies below` and lists the profile's policies, which are the ones actually applied. Without a profile the output is the router's own policy stack.
 
 #### `routerly router routing policy enable <router> <type>`
 
@@ -632,15 +632,21 @@ routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```
 
+With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
+
 The `context` policy accepts `allowCompaction` (boolean), `feasibilityRatio` (number greater than 1) and `compactScore` (number from 0 to 1); see [Compactor](../concepts/compactor.md#context-routing-policy-soft-mode). An invalid value is rejected on stderr with exit code 1, for example `Error: Invalid context policy config: feasibilityRatio: Too small: expected number to be >1`.
 
 #### `routerly router routing policy disable <router> <type>`
 
 Disable a policy without removing it from the stack.
 
+If the router is bound to a routing profile, the command still saves the router's own stack and prints `warning: router uses routing profile "<label>" (<id>); its policies apply, the router's own policies are ignored. Edit the profile instead.` to stderr. The exit code does not change.
+
 #### `routerly router routing policy reorder <router> <types>`
 
 Reorder the policy stack. Provide a comma-separated list of types in the desired evaluation order; any unlisted policies are appended at the end.
+
+If the router is bound to a routing profile, the command still saves the router's own stack and prints `warning: router uses routing profile "<label>" (<id>); its policies apply, the router's own policies are ignored. Edit the profile instead.` to stderr. The exit code does not change.
 
 ```bash
 routerly router routing policy reorder my-api health,context,budget-remaining,llm,cheapest
