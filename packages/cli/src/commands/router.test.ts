@@ -4529,12 +4529,16 @@ describe('pii add --mode', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('--mode reversible stores mode on the policy and skips the buffer prompt', async () => {
+  it('--mode reversible stores mode, skips the target and buffer prompts', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [] } }]).mockResolvedValueOnce(undefined);
-    vi.doMock('inquirer', () => ({ default: { prompt: vi.fn().mockResolvedValueOnce({ target: 'both', entities: 'EMAIL', customPatterns: '' }) } }));
+    const prompt = vi.fn().mockResolvedValueOnce({ entities: 'EMAIL', customPatterns: '' });
+    vi.doMock('inquirer', () => ({ default: { prompt } }));
     await makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'reversible']);
     const patch = mockApi.mock.calls.find((c) => c[0] === 'PATCH');
-    expect((patch![2] as { pii: { policies: Array<{ mode?: string }> } }).pii.policies[0]!.mode).toBe('reversible');
+    const policy = (patch![2] as { pii: { policies: Array<{ mode?: string; target?: string }> } }).pii.policies[0]!;
+    expect(policy).toMatchObject({ mode: 'reversible', target: 'request' });
+    // No target question: reversible always masks the request and restores the answer.
+    expect((prompt.mock.calls[0]![0] as Array<{ name: string }>).map((q) => q.name)).toEqual(['entities', 'customPatterns']);
     vi.doUnmock('inquirer');
   });
 

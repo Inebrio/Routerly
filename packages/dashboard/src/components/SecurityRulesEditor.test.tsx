@@ -23,10 +23,11 @@ describe('SecurityRulesEditor PII mode (ROUT-565)', () => {
     expect(s.get().target).toBe('request');
   });
 
-  it('reversible: explains the limits, hides the streaming buffer and disables the response target', () => {
+  it('reversible: explains the limits, hides the streaming buffer and the target choice (always request in, answer restored)', () => {
     setup({ enabled: true, target: 'both', mode: 'reversible', entities: ['EMAIL'] });
     expect(screen.getByText(/in memory for one request only/)).toBeInTheDocument();
     expect(screen.queryByText('Streaming buffer size (characters)')).toBeNull();
-    expect(screen.getByLabelText('response')).toBeDisabled();
+    expect(screen.queryByLabelText('response')).toBeNull();
+    expect(screen.queryByLabelText('request')).toBeNull();
   });
 });

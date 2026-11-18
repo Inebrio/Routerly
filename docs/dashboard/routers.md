@@ -527,7 +527,7 @@ Enable PII scrubbing to automatically detect and replace sensitive data in reque
 PII configuration uses a list of policies. Click **+ Add policy** to create a new policy. Each policy is displayed as "Policy 1", "Policy 2", etc. (1-based numbering). Each policy has:
 
 - **Enabled** toggle: when off, this policy is skipped
-- **Mode**: *Redact* (default, fixed labels as below) or *Reversible*: numbered placeholders (`[EMAIL_1]`) go upstream and the original values are put back in the answer returned to the caller, streaming included. Reversible applies to request or both (not response-only). See [Reversible mode](../concepts/security.md#reversible-mode).
+- **Mode**: *Redact* (default, fixed labels as below) or *Reversible*: numbered placeholders (`[EMAIL_1]`) go upstream and the original values are put back in the answer returned to the caller, streaming included. In Reversible mode the *Apply to* and streaming buffer fields are hidden: the request is always masked and the answer always restored (for response-side redaction add a separate Redact policy). See [Reversible mode](../concepts/security.md#reversible-mode).
 - **Target**: request, response, or both (which side(s) to scrub)
 - **Entity types**: checkboxes for EMAIL, PHONE, CREDIT_CARD, SSN, IBAN. All types are selected by default. Uncheck any type to exclude it from scrubbing.
 - **Custom patterns**: optional regex patterns in addition to entity detection

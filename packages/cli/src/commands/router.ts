@@ -2186,8 +2186,8 @@ Examples:
   routerly router pii add my-api --mode reversible
 
 Reversible mode masks the request with [EMAIL_1]-style placeholders and restores the
-original values in the answer returned to you. The mapping lives in memory for one
-request only. It needs target request or both, and is not available on verbatim
+original values in the answer returned to you; the wizard does not ask for a target.
+The mapping lives in memory for one request only. It is not available on verbatim
 pass-through routes (those answer 422 instead of sending the value).
 `)
     .action(async (nameOrId: string, opts: { mode?: string }) => {
@@ -2202,7 +2202,8 @@ pass-through routes (those answer 422 instead of sending the value).
 
         const reversible = opts.mode === 'reversible';
         const ans = await ask([
-          { type: 'select', name: 'target', message: 'Apply to:', choices: reversible ? ['request', 'both'] : ['request', 'response', 'both'] },
+          // Reversible has no side to pick: the request is always masked and the answer always restored.
+          ...(reversible ? [] : [{ type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] }]),
           { type: 'input', name: 'entities', message: 'Entity types to detect (comma-separated, e.g. EMAIL,PHONE,SSN — leave empty for none):', default: '' },
           { type: 'input', name: 'customPatterns', message: 'Custom regex patterns (comma-separated — leave empty for none):', default: '' },
         ]) as { target: 'request' | 'response' | 'both'; entities: string; customPatterns: string };
@@ -2220,7 +2221,7 @@ pass-through routes (those answer 422 instead of sending the value).
           if (n !== 30) outputBufferSize = n;
         }
 
-        const policy: PiiPolicy = { enabled: true, target: ans.target };
+        const policy: PiiPolicy = { enabled: true, target: reversible ? 'request' : ans.target };
         if (reversible) policy.mode = 'reversible';
         const entities = ans.entities.split(',').map((s: string) => s.trim()).filter(Boolean) as PiiPolicy['entities'];
         if (entities?.length) policy.entities = entities;

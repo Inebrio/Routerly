@@ -114,7 +114,6 @@ function PiiPolicyCard({
     const newReq = side === 'request' ? !reqChecked : reqChecked;
     const newRes = side === 'response' ? !resChecked : resChecked;
     if (!newReq && !newRes) return;
-    if (reversible && !newReq) return;
     let next: GuardrailTarget;
     if (newReq && newRes) next = 'both';
     else if (newReq) next = 'request';
@@ -172,8 +171,9 @@ function PiiPolicyCard({
         </div>
       </div>
 
-      {/* Target selector (reuses the same checkbox pattern as TargetSelector) */}
-      <div className="form-group" style={{ marginBottom: 10 }}>
+      {/* Target selector (reuses the same checkbox pattern as TargetSelector). Hidden in reversible
+          mode: the request is always masked and the answer always restored, so there is no choice. */}
+      {!reversible && <div className="form-group" style={{ marginBottom: 10 }}>
         <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.applyTo')}</label>
         <div style={{ display: 'flex', gap: 16 }}>
           {(['request', 'response'] as const).map(side => (
@@ -182,14 +182,13 @@ function PiiPolicyCard({
                 type="checkbox"
                 checked={side === 'request' ? (policy.target === 'request' || policy.target === 'both') : (policy.target === 'response' || policy.target === 'both')}
                 onChange={() => handleTargetToggle(side)}
-                disabled={reversible && side === 'response'}
                 style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
               />
               {side}
             </label>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Streaming buffer — only when response is targeted */}
       {showsResponse && (
