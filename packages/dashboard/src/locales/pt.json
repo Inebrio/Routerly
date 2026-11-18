@@ -1346,7 +1346,7 @@
         "passthroughPathHint": "Torna-se parte da URL chamada pelos clientes: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Definições avançadas",
         "ttftTimeout": "Tempo limite TTFT (ms)",
-        "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly aborta-o e tenta o próximo candidato. Não limita a duração total da resposta. Defina para 0 para esperar o tempo que o fornecedor levar.",
+        "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly aborta-o e tenta o próximo candidato. Com streaming limita a espera pelo primeiro fragmento; sem streaming limita a espera pela resposta completa. Defina para 0 para esperar o tempo que o fornecedor levar.",
         "ttftTimeoutLocalWarning": "Modelos locais (Ollama, custom): um arranque a frio pode exceder um tempo limite curto e falhar com \"Upstream provider error\". Recomendado: {{recommended}} ms ou mais.",
         "traceContent": "Conteúdo do rastreamento",
         "traceContentHint": "Os rastreamentos sempre registam metadados (modelos, pontuações, tokens, custo, latência). Ative isto também para registar os prompts enviados e as respostas recebidas. São armazenados com o registo de utilização e visíveis apenas para utilizadores com a permissão trace:read.",

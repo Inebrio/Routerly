@@ -1863,7 +1863,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .requiredOption('--name <name>', 'Router name')
-    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first response byte does not arrive in time; 0 disables it.`)
+    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first chunk (streaming) or the full response (non-streaming) does not arrive in time; 0 disables it.`)
     .option('--routing-model <id>', 'Model ID for routing decisions')
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
@@ -1955,7 +1955,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .option('--name <name>', 'New router name')
-    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds (0 disables it)')
+    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds; without streaming it bounds the full response (0 disables it)')
     .option('--trace-content', 'Record prompts and answers in traces (off by default: metadata only)')
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')

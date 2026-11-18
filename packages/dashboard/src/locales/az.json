@@ -1346,7 +1346,7 @@
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Əlavə parametrlər",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Ümumi cavab müddətini məhdudlaşdırmır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
+        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Axınla ilk hissənin gözləməsini, axınsız isə bütün cavabın gözləməsini məhdudlaşdırır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
         "ttftTimeoutLocalWarning": "Lokal modellər (Ollama, custom): soyuq başlanğıc qısa vaxt aşımını keçə və \"Upstream provider error\" xətası ilə uğursuz ola bilər. Tövsiyə olunur: {{recommended}} ms və ya daha çox.",
         "traceContent": "Məzmun izi",
         "traceContentHint": "İzlər həmişə metadatanı qeyd edir (modellər, ballar, tokenlər, dəyər, gecikmə). Göndərilən sorğuları və alınan cavabları da qeyd etmək üçün bunu aktivləşdirin. Onlar istifadə qeydi ilə birgə saxlanılır və yalnız trace:read icazəsi olanlara görünür.",
