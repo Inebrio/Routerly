@@ -295,7 +295,7 @@ describe('connections edit', () => {
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'edit', 'missing', '--label', 'X'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(`Error: Connection "missing" not found. Run \`routerly connections list\``));
   });
 
   it('--credentials-json invalid JSON exits 1', async () => {
@@ -363,7 +363,7 @@ describe('connections show', () => {
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'show', 'missing'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(`Error: Connection "missing" not found. Run \`routerly connections list\``));
   });
 });
 
@@ -395,7 +395,7 @@ describe('connections remove', () => {
     const cmd = makeConnectionsCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'remove', 'missing-id'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(`Error: Connection "missing-id" not found. Run \`routerly connections list\``));
   });
 
   it('exits 1 with generic error on non-404 failure', async () => {

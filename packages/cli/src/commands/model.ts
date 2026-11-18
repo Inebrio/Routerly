@@ -5,7 +5,7 @@ import { api, ApiError } from '../api.js';
 import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
-import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
@@ -546,7 +546,7 @@ Examples:
         if (Array.isArray(conns)) {
           const match = conns.find(c => c.id === connectionId) ?? conns.find(c => c.label === connectionId);
           if (!match) {
-            console.error(chalk.red(`Connection '${connectionId}' not found, see \`routerly connections list\``));
+            console.error(chalk.red(`Error: ${connectionNotFound(connectionId)}`));
             process.exit(1);
           }
           connectionId = match.id;

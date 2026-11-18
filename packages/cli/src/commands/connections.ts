@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import type { ProviderConnection, CatalogSyncSummary } from '@routerly/shared';
-import { resolveConnection } from '../lib/model-status.js';
+import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
 // Canonical flat credential field set the server understands (all optional strings).
 // Keys are the camelCase Commander produces from the corresponding `--kebab` flags,
@@ -231,7 +231,7 @@ Examples:
         printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${idOrLabel}" not found.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
         } else if (err instanceof ApiError) {
           console.error(chalk.red(`API error ${err.status}: ${err.message}`));
         } else {
@@ -255,7 +255,7 @@ Examples:
         const connections = await api<ProviderConnection[]>('GET', '/api/connections');
         const found = connections.find(c => c.id === idOrLabel) ?? connections.find(c => c.label === idOrLabel);
         if (!found) {
-          console.error(chalk.red(`Connection "${idOrLabel}" not found, see \`routerly connections list\`.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
           process.exit(1);
           return;
         }
@@ -369,7 +369,7 @@ Examples:
         console.log(chalk.green(`✓ Connection "${idOrLabel}" removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${idOrLabel}" not found.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
