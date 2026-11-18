@@ -1321,7 +1321,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Router name |
-| `timeoutMs` | number | Upstream timeout for this router's requests |
+| `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |

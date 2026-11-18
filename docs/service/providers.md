@@ -182,7 +182,7 @@ Credentials are encrypted at rest (`encryptCredential`/`decryptCredential`, AES-
 
 ## Timeout Handling
 
-Two separate timeouts apply. The model `timeout` field (ms, default `60000`) is the total-duration cap of one upstream call, for streaming and non-streaming requests alike; the SDK clients never retry on their own (`maxRetries: 0`), so the cap is not multiplied — retry and failover are Routerly's job. The router `timeoutMs` (default `2000` ms, `0` disables it) is a time-to-first-token budget for streaming requests only. A timed-out attempt fails over to the next candidate and is recorded as `outcome: "timeout"` in usage records; the `health` policy penalises the model accordingly. When every candidate fails before any byte is sent, streaming and non-streaming requests both get HTTP 503 (`server_error`).
+Two separate timeouts apply. The model `timeout` field (ms, default `60000`) is the total-duration cap of one upstream call, for streaming and non-streaming requests alike; the SDK clients never retry on their own (`maxRetries: 0`), so the cap is not multiplied — retry and failover are Routerly's job. The router `timeoutMs` (default `2000` ms, `0` disables it) is a per-attempt budget: with streaming it bounds the wait for the first chunk, without streaming it bounds the wait for the whole response, since there the first byte is the full answer. The shorter of the two timeouts wins. A timed-out attempt fails over to the next candidate and is recorded as `outcome: "timeout"` in usage records; the `health` policy penalises the model accordingly. When every candidate fails before any byte is sent, streaming and non-streaming requests both get HTTP 503 (`server_error`).
 
 ---
 

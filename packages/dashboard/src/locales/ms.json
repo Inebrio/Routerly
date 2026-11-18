@@ -1425,7 +1425,7 @@
         "passthroughPathHint": "Menjadi sebahagian daripada URL yang dipanggil pelanggan: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Timeout TTFT (ms)",
-        "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly menghentikannya dan mencoba kandidat berikutnya. Tidak membatasi durasi respons total. Atur ke 0 untuk menunggu selama penyedia.",
+        "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly menghentikannya dan mencoba kandidat berikutnya. Dengan penstriman ia mengehadkan masa menunggu bahagian pertama; tanpa penstriman ia mengehadkan masa menunggu keseluruhan respons. Atur ke 0 untuk menunggu selama penyedia.",
         "traceContent": "Konten jejak",
         "traceContentHint": "Jejak selalu mencatat metadata (model, skor, token, biaya, latensi). Aktifkan ini untuk juga merekam prompt yang dikirim dan jawaban yang diterima. Mereka disimpan dengan catatan penggunaan dan terlihat oleh siapa pun yang dapat membaca laporan.",
         "capturePromptsAndAnswers": "Tangkap prompt dan jawaban",

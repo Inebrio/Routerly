@@ -1425,7 +1425,7 @@
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Əlavə parametrlər",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Ümumi cavab müddətini məhdudlaşdırmır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
+        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Axınla ilk hissənin gözləməsini, axınsız isə bütün cavabın gözləməsini məhdudlaşdırır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
         "traceContent": "Məzmun izi",
         "traceContentHint": "İzlər həmişə metadatanı qeyd edir (modellər, ballar, tokenlər, dəyər, gecikmə). Göndərilən sorğuları və alınan cavabları da qeyd etmək üçün bunu aktivləşdirin. Onlar istifadə qeydi ilə birgə saxlanılır və hesabatları oxuya bilən hər kəsə görünür.",
         "capturePromptsAndAnswers": "Sorğuları və cavabları qeyd et",

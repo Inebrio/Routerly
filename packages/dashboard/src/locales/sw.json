@@ -1425,7 +1425,7 @@
         "passthroughPathHint": "Inakuwa sehemu ya URL inayoitwa na wateja: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Mipangilio ya zamani",
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
-        "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
+        "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Kwa utiririshaji hupunguza muda wa kusubiri sehemu ya kwanza; bila utiririshaji hupunguza muda wa kusubiri jibu zima. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "traceContent": "Kuchukuza maudhui",
         "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Husambaza na kukamatia matumizi na kuonekana kwa kila mtu anaweza kusoma ripoti.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",

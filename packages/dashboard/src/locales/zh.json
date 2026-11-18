@@ -1425,7 +1425,7 @@
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
-        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
         "traceContent": "跟踪内容",
         "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，对任何可以读取报告的人可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
