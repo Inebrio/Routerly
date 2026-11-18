@@ -667,7 +667,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration. When the router is bound to a routing profile, the command prints `Routing profile: <label> (<id>, v<n>) - effective policies below` and lists the profile's policies, which are the ones actually applied. Without a profile the output is the router's own policy stack.
+List all routing policies with their priority order, enabled status, and configuration. When the router is bound to a routing profile, the command prints `Routing profile:   <label> (<id>, v<n>)` and lists the profile's policies, which are the ones actually applied. Without a profile the output is the router's own policy stack.
 
 #### `routerly router routing policy enable <router> <type>`
 
