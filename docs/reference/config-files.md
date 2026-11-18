@@ -242,7 +242,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 [
   {
     "name": "billing-viewer",
-    "permissions": ["usage:read"]
+    "permissions": ["report:read"]
   }
 ]
 ```
@@ -252,7 +252,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `models:write`, `routers:write`, `users:write`, `roles:write`, `settings:write`, `usage:read`, `proxy:use`.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `modules:manage`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
 
 ---
 
