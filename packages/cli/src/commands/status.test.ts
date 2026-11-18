@@ -6,6 +6,7 @@ const { mockGetCurrentAccount } = vi.hoisted(() => ({
 
 vi.mock('../api.js', () => ({
   api: vi.fn(),
+  trySilentRefresh: vi.fn(async (a: unknown) => a),
   ApiError: class ApiError extends Error {
     status: number;
     constructor(status: number, message: string) {
@@ -66,7 +67,7 @@ describe('status --json', () => {
     mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
     // Promise.all: info, settings, models, routers
     mockApi
-      .mockResolvedValueOnce({ version: '1.2.3', uptimeSeconds: 3661, nodeVersion: 'v22.0.0' })
+      .mockResolvedValueOnce({ version: '1.2.3', uptimeSeconds: 3661, nodeVersion: 'v22.0.0', host: '0.0.0.0', port: 3000 })
       .mockResolvedValueOnce({ host: '0.0.0.0', port: 3000, dashboardEnabled: true, logLevel: 'info' })
       .mockResolvedValueOnce([{}, {}])
       .mockResolvedValueOnce([{}, {}, {}]);
@@ -100,7 +101,19 @@ describe('status --json', () => {
     expect(out.service.reachable).toBe(false);
     expect(out.service.version).toBeNull();
     expect(out.service.dashboardUrl).toBeNull();
-    expect(out.service.listeningAddr).toBe('0.0.0.0:3000');
+    expect(out.service.listeningAddr).toBeNull();
+  });
+
+  it('reports the effective port from the service, not settings.json (ROUT-421)', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
+    mockApi
+      .mockResolvedValueOnce({ version: '1.0.0', uptimeSeconds: 1, host: '0.0.0.0', port: 3099 })
+      .mockResolvedValueOnce({ host: '0.0.0.0', port: 3000, dashboardEnabled: true, logLevel: 'info' })
+      .mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'status', '--json']);
+    expect(JSON.parse(lines.join('\n')).service.listeningAddr).toBe('0.0.0.0:3099');
   });
 
   it('sets service.reachable:false when expired token (no API calls)', async () => {
@@ -208,7 +221,7 @@ describe('status (human-readable)', () => {
   it('shows full account and service info', async () => {
     mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
     mockApi
-      .mockResolvedValueOnce({ version: '2.0.0', uptimeSeconds: 7200, nodeVersion: 'v22.0.0' })
+      .mockResolvedValueOnce({ version: '2.0.0', uptimeSeconds: 7200, nodeVersion: 'v22.0.0', host: '127.0.0.1', port: 8080 })
       .mockResolvedValueOnce({ host: '127.0.0.1', port: 8080, dashboardEnabled: true, logLevel: 'warn' })
       .mockResolvedValueOnce([{}, {}])
       .mockResolvedValueOnce([{}]);

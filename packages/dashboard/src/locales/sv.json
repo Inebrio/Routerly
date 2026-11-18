@@ -25,7 +25,6 @@
       "routers": "Routrar",
       "experiments": "Experiment",
       "usage": "Användning",
-      "timeline": "Timeline",
       "playground": "Lekplats",
       "settings": "Inställningar",
       "connectApp": "Anslut app",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Reservmodeller",
+        "embeddingProvider": "Inbäddningsleverantör",
+        "memory": "Minne",
+        "thinking": "Tänkande",
+        "includeReason": "Inkludera motivering",
+        "windowMinutes": "Fönster (minuter)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Kretsbrytare",
+        "halfLifeMinutes": "Halveringstid (minuter)",
+        "minSamples": "Minsta antal prover",
+        "pseudoCounts": "Pseudoräkningar",
+        "yes": "ja",
+        "no": "nej"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "Säkerhet",
         "token": "Token",
         "users": "Användare",
-        "logs": "Användning",
+        "usage": "Användning",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "Blir del av URL:en som klienter anropar: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Avancerade inställningar",
         "ttftTimeout": "TTFT-timeout (ms)",
-        "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Begränsar inte total svarslängd. Ställ på 0 för att vänta så länge providern tar.",
+        "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Med strömning begränsar den väntan på den första delen; utan strömning väntan på hela svaret. Ställ på 0 för att vänta så länge providern tar.",
+        "ttftTimeoutLocalWarning": "Lokala modeller (Ollama, custom): en kallstart kan överskrida en kort timeout och misslyckas med \"Upstream provider error\". Rekommenderat: {{recommended}} ms eller mer.",
         "traceContent": "Spårinnehål",
         "traceContentHint": "Spår registrerar alltid metadata (modeller, poäng, tokens, kostnad, latens). Slå på detta för att också registrera instruktionerna som skickats och svar som mottagits. De lagras med användningsposten och är bara synliga för användare med behörigheten trace:read.",
         "capturePromptsAndAnswers": "Fånga instruktioner och svar",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "Misslyckades att tilldela optimerarprofil",
         "saveFailed": "Fel vid sparande av optimerare",
-        "previewFailed": "Fel vid körning av förhandsvisning",
-        "noProfileAvailable": "Ingen optimerarprofil tillgänglig. Skapa en från profilsidan."
+        "previewFailed": "Fel vid körning av förhandsvisning"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "Fel vid borttagning av medlem"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Av"
-      },
-      "autoRefreshOff": "Automatisk uppdatering inaktiverad",
-      "autoRefreshEvery": "Automatisk uppdatering varje {{interval}}",
-      "lastUpdated": "senast uppdaterad: {{time}}",
-      "refresh": "Uppdatera",
-      "refreshNowTitle": "Uppdatera nu",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Period",
-        "model": "Modell",
-        "allModels": "Alla modeller",
-        "type": "Typ",
-        "all": "Alla",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Framgång",
-        "blocked": "Blockerad",
-        "error": "Fel",
-        "resetButton": "Återställ filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total kostnad",
-        "totalCalls": "Totalt samtal",
-        "completionCalls": "Completion-samtal",
-        "routerCalls": "Routersamtal",
-        "errors": "Fel"
-      },
-      "requestLogs": "Begärandeloggar",
-      "emptyNoRequests": "Inga förfrågningar för denna router i den valda perioden.",
-      "emptyNoMatches": "Inga poster matchar de aktiva filtren.",
-      "columns": {
-        "time": "Tid",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "In",
-        "out": "Ut",
-        "cost": "Kostnad",
-        "latency": "Latens",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Föregående",
-        "next": "Nästa →",
-        "pageOf": "Sida {{page}} av {{totalPages}}",
-        "totalRecords": "({{count}} totalt records)"
-      }
-    },
     "security": {
       "title": "Säkerhet",
       "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer.",
@@ -1702,8 +1660,7 @@
       "saved": "Sparad!",
       "errors": {
         "assignFailed": "Misslyckades att tilldela säkerhetsprofil",
-        "saveFailed": "Fel vid sparande av säkerhetsinställningar",
-        "noProfileAvailable": "Ingen säkerhetsprofil tillgänglig. Skapa en från profilsidan."
+        "saveFailed": "Fel vid sparande av säkerhetsinställningar"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routningsprofil",
+      "optimizerProfile": "Optimerarprofil",
+      "unresolved": "{{id}} (hittades inte, standardprinciper gäller)",
+      "noPolicies": "Inga principer"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Visa eller dölj modeller för {{label}}",
+      "modelCount": "{{count}} modell",
+      "modelCount_other": "{{count}} modeller",
+      "noModels": "Inga modeller på den här anslutningen ännu.",
+      "price": "${{input}} in / ${{output}} ut per 1M",
+      "addModel": "Lägg till modell",
+      "discover": "Upptäck modeller",
+      "orphans": "Modeller utan anslutning ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "Nästa",
         "pageOf": "Sida {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} totalt records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

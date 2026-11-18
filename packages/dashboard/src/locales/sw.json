@@ -25,7 +25,6 @@
       "routers": "Njia",
       "experiments": "Majaribio",
       "usage": "Matumizi",
-      "timeline": "Timeline",
       "playground": "Uwanja wa michezo",
       "settings": "Mipangilio",
       "connectApp": "Unganisha programu",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modeli mbadala",
+        "embeddingProvider": "Mtoa huduma wa kuingiza",
+        "memory": "Kumbukumbu",
+        "thinking": "Kufikiri",
+        "includeReason": "Jumuisha sababu",
+        "windowMinutes": "Dirisha (dakika)",
+        "bonus": "Bonasi",
+        "circuitBreaker": "Kivunja mzunguko",
+        "halfLifeMinutes": "Nusu-maisha (dakika)",
+        "minSamples": "Sampuli za chini",
+        "pseudoCounts": "Hesabu bandia",
+        "yes": "ndiyo",
+        "no": "hapana"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "Usalama",
         "token": "Ishara",
         "users": "Watumiaji",
-        "logs": "Matumizi",
+        "usage": "Matumizi",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "Inakuwa sehemu ya URL inayoitwa na wateja: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Mipangilio ya zamani",
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
-        "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Hauzui muda wa jibu wa jumla. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
+        "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Kwa utiririshaji hupunguza muda wa kusubiri sehemu ya kwanza; bila utiririshaji hupunguza muda wa kusubiri jibu zima. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
+        "ttftTimeoutLocalWarning": "Miundo ya ndani (Ollama, custom): uanzishaji baridi unaweza kuzidi muda mfupi wa kusubiri na kushindwa kwa \"Upstream provider error\". Inapendekezwa: {{recommended}} ms au zaidi.",
         "traceContent": "Kuchukuza maudhui",
         "traceContentHint": "Kuchukuza daima kuandika metadata (modeli, alama, tokens, gharama, kabila). Weza hii pia kuandika onyo zilizotumwa na majibu yalipata. Huhifadhiwa pamoja na rekodi ya matumizi na huonekana tu kwa watumiaji wenye ruhusa ya trace:read.",
         "capturePromptsAndAnswers": "Kamatia onyo na majibu",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
-        "previewFailed": "Hitilafu kuendesha muhtasari",
-        "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "previewFailed": "Hitilafu kuendesha muhtasari"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "Hitilafu kuondoa mjumbe"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Juu"
-      },
-      "autoRefreshOff": "Autorefresh imezuiliwa",
-      "autoRefreshEvery": "Autorefresh kila {{interval}}",
-      "lastUpdated": "kuboreshwa mwisho: {{time}}",
-      "refresh": "Kutengeneza Upya",
-      "refreshNowTitle": "Kutengeneza upya sasa",
-      "refreshNowButton": "↻ Sasa",
-      "filters": {
-        "period": "Kipindi",
-        "model": "Modeli",
-        "allModels": "Modeli Zote",
-        "type": "Aina",
-        "all": "Zote",
-        "completion": "Kamatafu",
-        "router": "Njia",
-        "status": "Hali",
-        "success": "Mafanikio",
-        "blocked": "Imedhibitiwa",
-        "error": "Hitilafu",
-        "resetButton": "Sezesha Vyombo",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Gharama ya Jumla",
-        "totalCalls": "Simu za Jumla",
-        "completionCalls": "Simu za Kamatafu",
-        "routerCalls": "Simu za Njia",
-        "errors": "Hitilafu"
-      },
-      "requestLogs": "Kasia la Ombi",
-      "emptyNoRequests": "Hakuna maombi kwa njia hii katika kipindi kinachochaguliwa.",
-      "emptyNoMatches": "Hakuna kukamatia inayolingana na vyombo vya viasishwa.",
-      "columns": {
-        "time": "Saa",
-        "model": "Modeli",
-        "type": "Aina",
-        "in": "Ndani",
-        "out": "Nje",
-        "cost": "Gharama",
-        "latency": "Kabila",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Hali"
-      },
-      "typeRouter": "njia",
-      "typeCompletion": "kamatafu",
-      "pagination": {
-        "previous": "← Ililopita",
-        "next": "Ijayo →",
-        "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
-        "totalRecords": "({{count}} kukamatia kwa jumla)"
-      }
-    },
     "security": {
       "title": "Usalama",
       "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII.",
@@ -1702,8 +1660,7 @@
       "saved": "Kutunzwa!",
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
-        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
-        "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Wasifu wa Njia",
+      "optimizerProfile": "Wasifu wa Mboreshaji",
+      "unresolved": "{{id}} (haikupatikana, sera za chaguo-msingi zinatumika)",
+      "noPolicies": "Hakuna sera"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Onyesha au ficha modeli za {{label}}",
+      "modelCount": "Modeli {{count}}",
+      "modelCount_other": "Modeli {{count}}",
+      "noModels": "Bado hakuna modeli kwenye muunganisho huu.",
+      "price": "${{input}} ndani / ${{output}} nje kwa kila milioni 1",
+      "addModel": "Ongeza modeli",
+      "discover": "Gundua modeli",
+      "orphans": "Modeli zisizo na muunganisho ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "Ijayo",
         "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
         "totalRecords": "({{count}} kukamatia kwa jumla)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } from '@routerly/shared';
 import { protocolError } from '../../../lib/protocol-errors.js';
-import { buildUpstreamUrl } from '../../api-reverse-proxy/passthrough.js';
+import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
@@ -440,6 +440,3 @@ export async function forwardAnthropicApiKey(
   record({ inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 });
   return reply.send();
 }
-
-/** Upstream response headers anthropic-web forwards (everything else is claude.ai/Cloudflare noise). */
-const WEB_RESPONSE_HEADERS = new Set(['content-type', 'cache-control', 'retry-after', 'request-id']);

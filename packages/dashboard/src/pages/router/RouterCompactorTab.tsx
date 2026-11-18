@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Check, ShieldOff, X } from 'lucide-react';
+import { Check, ShieldOff, X } from 'lucide-react';
 import {
   COMPACTOR_CATALOG,
   COMPACTOR_POLICY_IDS,
@@ -15,6 +15,7 @@ import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { SortableList } from '../../components/SortableList';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 const CLASSES: OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
@@ -35,9 +36,6 @@ const STARTER_POLICIES: CompactorPolicyStep[] = COMPACTOR_POLICY_IDS.map(id => (
 
 const fieldLabel = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' } as const;
 const hint = { fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.45 } as const;
-const card = {
-  border: '1px solid var(--border)', borderRadius: 8, padding: 16, marginBottom: 16, background: 'var(--surface)',
-} as const;
 
 export function RouterCompactorTab() {
   const { t } = useTranslation();
@@ -115,13 +113,6 @@ export function RouterCompactorTab() {
       const { keep: _keep, ...rest } = p;
       return value === '' ? rest : { ...rest, keep: Number(value) };
     }));
-  const move = (idx: number, by: number) =>
-    setPolicies(prev => {
-      const copy = [...prev];
-      const [item] = copy.splice(idx, 1);
-      copy.splice(idx + by, 0, item!);
-      return copy;
-    });
   const toggleClass = (k: OptimizerClass) =>
     setClasses(prev => (prev.includes(k) ? prev.filter(c => c !== k) : [...prev, k]));
 
@@ -161,16 +152,16 @@ export function RouterCompactorTab() {
     <form onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      <div style={card}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 }}>
-          <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>{t('routers.compactor.title')}</span>
+      <div className="form-group">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <label className="form-label">{t('routers.compactor.title')}</label>
           {canManage && enabled && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEnabled(false)}>
               {t('routers.compactor.turnOff')}
             </button>
           )}
         </div>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 14px', lineHeight: 1.45 }}>
+        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
           {t('routers.compactor.description')}
         </p>
 
@@ -231,8 +222,10 @@ export function RouterCompactorTab() {
                 ariaLabel={t('routers.compactor.summaryModel')}
                 value={summaryModelId}
                 onChange={setSummaryModelId}
+                clearable
+                placeholder={t('routers.compactor.noSummaryModel')}
                 disabled={disabled || !summaryOn}
-                options={[{ value: '', label: t('routers.compactor.noSummaryModel') }, ...summaryOptions]}
+                options={summaryOptions}
               />
               {summaryMissing && <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.summaryModelRequired')}</div>}
             </div>
@@ -258,27 +251,24 @@ export function RouterCompactorTab() {
       </div>
 
       {enabled && (
-        <div style={card}>
-          <div style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: 12 }}>
-            {t('routers.compactor.policies.title')}{' '}
-            <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-secondary)' }}>{t('routers.compactor.policies.subtitle')}</span>
-          </div>
+        <div className="form-group">
+          <label className="form-label">{t('routers.compactor.policies.title')}</label>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
+            {t('routers.compactor.policies.subtitle')}
+          </p>
           {policies.length === 0 && (
             <div className="empty-state" style={{ padding: '12px 0' }}><p>{t('routers.compactor.policies.empty')}</p></div>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {policies.map((p, idx) => {
+          <SortableList
+            items={policies}
+            getKey={p => p.id}
+            onChange={setPolicies}
+            disabled={disabled}
+            ariaLabel={t('routers.compactor.policies.title')}
+            renderItem={(p, idx) => {
               const meta = COMPACTOR_CATALOG[p.id];
               return (
-                <div
-                  key={p.id}
-                  data-testid={`compactor-policy-${p.id}`}
-                  style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 12, padding: 12, borderRadius: 8,
-                    background: 'var(--surface-active)', border: '1px solid var(--border)',
-                  }}
-                >
-                  <span style={{ width: 16, color: 'var(--text-muted)', fontSize: '0.8rem', paddingTop: 1 }}>{idx + 1}</span>
+                <div data-testid={`compactor-policy-${p.id}`} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                   <input
                     type="checkbox"
                     aria-label={t('routers.compactor.policies.enableAria', { label: meta.label })}
@@ -313,17 +303,18 @@ export function RouterCompactorTab() {
                       />
                     </div>
                   </div>
-                  {!disabled && (
-                    <div style={{ display: 'flex', gap: 2 }}>
-                      <button type="button" className="btn-icon" aria-label={t('routers.compactor.policies.moveUp')} disabled={idx === 0} onClick={() => move(idx, -1)}><ArrowUp size={15} /></button>
-                      <button type="button" className="btn-icon" aria-label={t('routers.compactor.policies.moveDown')} disabled={idx === policies.length - 1} onClick={() => move(idx, 1)}><ArrowDown size={15} /></button>
-                      <button type="button" className="btn-icon" aria-label={t('routers.compactor.policies.remove', { label: meta.label })} onClick={() => setPolicies(prev => prev.filter((_, i) => i !== idx))}><X size={15} /></button>
-                    </div>
-                  )}
                 </div>
               );
-            })}
-          </div>
+            }}
+            renderActions={(p, idx) => !disabled && (
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label={t('routers.compactor.policies.remove', { label: COMPACTOR_CATALOG[p.id].label })}
+                onClick={() => setPolicies(prev => prev.filter((_, i) => i !== idx))}
+              ><X size={15} /></button>
+            )}
+          />
           {!disabled && missing.length > 0 && (
             <div style={{ marginTop: 12, maxWidth: 280 }}>
               <SearchableSelect

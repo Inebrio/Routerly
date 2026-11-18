@@ -153,7 +153,7 @@ describe('RolesPage — loaded roles', () => {
   it('does not show Edit/Delete buttons for builtin roles', async () => {
     mockGetRoles.mockResolvedValue([makeRole({ builtin: true, name: 'Admin' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('Admin'));
+    await waitFor(() => expect(screen.queryByText('Admin')).not.toBeNull());
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe('RolesPage — create role', () => {
     renderPage();
     await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
     await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
-    await waitFor(() => screen.queryByPlaceholderText('e.g. operator'));
+    await waitFor(() => expect(screen.queryByPlaceholderText('e.g. operator')).not.toBeNull());
     expect(screen.queryByRole('button', { name: /New Role/ })).toBeNull();
   });
 
@@ -380,7 +380,7 @@ describe('RolesPage — delete role', () => {
   it('cancels delete on cancel', async () => {
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -391,7 +391,7 @@ describe('RolesPage — delete role', () => {
   it('removes role from list after confirmed delete', async () => {
     mockGetRoles.mockResolvedValue([makeRole({ id: 'r1', name: 'Operator' })]);
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
@@ -403,7 +403,7 @@ describe('RolesPage — delete role', () => {
     mockGetRoles.mockResolvedValue([makeRole()]);
     mockDeleteRole.mockRejectedValue(new Error('Role in use'));
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
@@ -414,7 +414,7 @@ describe('RolesPage — delete role', () => {
     mockGetRoles.mockResolvedValue([makeRole()]);
     mockDeleteRole.mockRejectedValue('boom');
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));

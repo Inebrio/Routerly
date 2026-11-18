@@ -273,6 +273,16 @@ describe('SettingsGeneralTab', () => {
     expect(screen.getByText('0.0.0.0:3000')).toBeInTheDocument();
   });
 
+  it('shows the effective port from system info, not the settings.json one (ROUT-421)', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
+    mockGetSystemInfo.mockResolvedValue({ ...baseSystemInfo, host: '0.0.0.0', port: 3099 } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByText('0.0.0.0:3099'));
+    expect(screen.getByText('http://0.0.0.0:3099')).toBeInTheDocument();
+    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://localhost:3099');
+    expect(screen.queryByText('0.0.0.0:3000')).toBeNull();
+  });
+
   it('falls back to host:port when the service reports no listening addresses', async () => {
     renderGeneral();
     await waitFor(() => screen.getByText('http://0.0.0.0:3000'));
@@ -4206,7 +4216,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
     // Existing channel starts collapsed → need to expand it
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All roles (everyone)'));
     // Channel is expanded → roles MultiSelect uses ch.targets?.roles ?? [] → [] fallback
@@ -4220,7 +4230,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
       notifications: { channels: [{ id: 'ch1', provider: 'dashboard' as const }] },
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All permissions (everyone)'));
     const permsSel = screen.getByTestId('multiselect-All permissions (everyone)') as HTMLSelectElement;
@@ -4233,7 +4243,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
       notifications: { channels: [{ id: 'ch1', provider: 'dashboard' as const }] },
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All users (everyone)'));
     const usersSel = screen.getByTestId('multiselect-All users (everyone)') as HTMLSelectElement;
