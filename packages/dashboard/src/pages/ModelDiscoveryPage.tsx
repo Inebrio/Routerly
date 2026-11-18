@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
 import { getModelCatalog, type CatalogEntry } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
-import { FilterLabel } from '../components/FilterLabel';
+import { useAuth } from '../AuthContext';
 
 const PAGE_SIZE = 25;
 
@@ -12,6 +12,14 @@ type CtxFilter = 'all' | 'small' | 'medium' | 'large' | 'xl';
 type PriceFilter = 'all' | 'free' | 'low' | 'mid' | 'high';
 type SortCol = 'model' | 'provider' | 'context' | 'input' | 'output';
 type SortDir = 'asc' | 'desc';
+
+function FilterLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+      {children}
+    </span>
+  );
+}
 
 function fmtPricePer1M(per1kTokens: number): string {
   if (per1kTokens === 0) return 'free';
@@ -47,6 +55,7 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const canRead = useAuth().can('model:read');
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +70,7 @@ export function ModelDiscoveryPage() {
   const [sortDir, setSortDir] = useState<SortDir>('asc');
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     getModelCatalog()
       .then(setEntries)
       .catch(e => setError((e as Error).message))
@@ -114,6 +124,20 @@ export function ModelDiscoveryPage() {
   function resetFilters() {
     setSelectedProviders([]); setCtxFilter('all'); setPriceFilter('all');
     setOnlyConfigured(false); setOnlyEmbedding(false); setSearch('');
+  }
+
+  if (!canRead) {
+    return (
+      <>
+        <div className="page-header">
+          <h1>{t('models.discovery.title')}</h1>
+          <p>{t('models.discovery.subtitle')}</p>
+        </div>
+        <div className="page-body">
+          <div className="empty-state"><ShieldOff size={40} /><p>{t('models.page.noPermission')}</p></div>
+        </div>
+      </>
+    );
   }
 
   return (

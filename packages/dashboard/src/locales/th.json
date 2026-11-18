@@ -25,7 +25,6 @@
       "routers": "เราเตอร์",
       "experiments": "การทดลอง",
       "usage": "การใช้งาน",
-      "timeline": "Timeline",
       "playground": "สนามเด็กเล่น",
       "settings": "การตั้งค่า",
       "connectApp": "เชื่อมต่ออ่านเป็น",
@@ -641,7 +640,8 @@
         "loadFailed": "ไม่สามารถโหลดการตั้งค่า",
         "loadFailedPeriod": "ไม่สามารถโหลดการตั้งค่า",
         "saveFailed": "ไม่สามารถบันทึก",
-        "saveSettingsFailed": "ไม่สามารถบันทึกการตั้งค่า"
+        "saveSettingsFailed": "ไม่สามารถบันทึกการตั้งค่า",
+        "checkFields": "ไม่ได้บันทึก: ตรวจสอบช่องที่ทำเครื่องหมายสีแดง"
       },
       "savedSuccess": "การตั้งค่าถูกบันทึกเรียบร้อยแล้ว",
       "saving": "กำลังบันทึก…",
@@ -1096,7 +1096,8 @@
         "url": "URL",
         "updated": "อัปเดต",
         "lastCheck": "ตรวจสอบล่าสุด",
-        "status": "สถานะ"
+        "status": "สถานะ",
+        "channel": "ช่อง"
       },
       "empty": "ไม่มีที่เก็บรายชื่อที่ตั้งค่าไว้ รายชื่อสาธารณะ Routerly จะใช้ค่าเริ่มต้น",
       "status": {
@@ -1109,7 +1110,10 @@
       "addRepository": "เพิ่มที่เก็บ",
       "checking": "กำลังตรวจสอบ…",
       "add": "เพิ่ม",
-      "removeConfirm": "ลบที่เก็บ \"{{url}}\"?"
+      "removeConfirm": "ลบที่เก็บ \"{{url}}\"?",
+      "moveUp": "ย้ายขึ้น",
+      "moveDown": "ย้ายลง",
+      "channelDefault": "ค่าเริ่มต้นของที่เก็บ"
     },
     "about": {
       "headings": {
@@ -1212,7 +1216,7 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "logs": "การใช้งาน",
+        "usage": "การใช้งาน",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1351,8 @@
         "passthroughPathHint": "กลายเป็นส่วนหนึ่งของ URL ที่ไคลเอนต์เรียก: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "การตั้งค่าขั้นสูง",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "หากรุ่นไม่ส่งไบต์การตอบสนองแรกภายในเวลานี้ Routerly ยกเลิกและลองผู้สมัครรายถัดไป ไม่ จำกัด ระยะเวลารวม ตั้งค่าเป็น 0 เพื่อรอตราบใจผู้ให้บริการจนถึง",
+        "ttftTimeoutHint": "หากรุ่นไม่ส่งไบต์การตอบสนองแรกภายในเวลานี้ Routerly ยกเลิกและลองผู้สมัครรายถัดไป เมื่อสตรีมจะจำกัดเวลารอส่วนแรก เมื่อไม่สตรีมจะจำกัดเวลารอคำตอบทั้งหมด ตั้งค่าเป็น 0 เพื่อรอตราบใจผู้ให้บริการจนถึง",
+        "ttftTimeoutLocalWarning": "โมเดลภายในเครื่อง (Ollama, custom): การเริ่มแบบเย็นอาจเกินกว่าระยะหมดเวลาที่สั้นและล้มเหลวด้วย \"Upstream provider error\" แนะนำ: {{recommended}} ms ขึ้นไป",
         "traceContent": "ติดตามเนื้อหา",
         "traceContentHint": "ร่องรอยบันทึกข้อมูลมูลค่า (รุ่น คะแนน โทเค็น ต้นทุน ความล่าช้า) เปิดนี้ให้บันทึกพรอมต์ที่ส่งและคำตอบที่ได้รับเช่นกัน ข้อมูลนี้จัดเก็บพร้อมเรกคอร์ดการใช้งานและมองเห็นได้เฉพาะผู้ใช้ที่มีสิทธิ์ trace:read",
         "capturePromptsAndAnswers": "เก็บพรอมต์และคำตอบ",
@@ -1641,62 +1646,6 @@
         "removeFailed": "ข้อผิดพลาดในการลบสมาชิก"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "ปิด"
-      },
-      "autoRefreshOff": "ปิดใช้งานการรีเฟรชอัตโนมัติ",
-      "autoRefreshEvery": "รีเฟรชอัตโนมัติทุก {{interval}}",
-      "lastUpdated": "อัปเดตล่าสุด: {{time}}",
-      "refresh": "รีเฟรช",
-      "refreshNowTitle": "รีเฟรชตอนนี้",
-      "refreshNowButton": "↻ ตอนนี้",
-      "filters": {
-        "period": "ช่วงเวลา",
-        "model": "รุ่น",
-        "allModels": "รุ่นทั้งหมด",
-        "type": "ประเภท",
-        "all": "ทั้งหมด",
-        "completion": "การเติมเต็ม",
-        "router": "เราเตอร์",
-        "status": "สถานะ",
-        "success": "สำเร็จ",
-        "blocked": "ถูกบล็อก",
-        "error": "ข้อผิดพลาด",
-        "resetButton": "รีเซ็ตตัวกรอง",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "ต้นทุนรวม",
-        "totalCalls": "รวมการโทร",
-        "completionCalls": "การโทรเติมเต็ม",
-        "routerCalls": "การโทรเราเตอร์",
-        "errors": "ข้อผิดพลาด"
-      },
-      "requestLogs": "บันทึกคำขอ",
-      "emptyNoRequests": "ไม่มีคำขอสำหรับเราเตอร์นี้ในช่วงเวลาที่เลือก",
-      "emptyNoMatches": "ไม่มีเรกคอร์ดตรงกับตัวกรองที่ใช้งาน",
-      "columns": {
-        "time": "เวลา",
-        "model": "รุ่น",
-        "type": "ประเภท",
-        "in": "ใน",
-        "out": "ออก",
-        "cost": "ต้นทุน",
-        "latency": "ความล่าช้า",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "สถานะ"
-      },
-      "typeRouter": "เราเตอร์",
-      "typeCompletion": "การเติมเต็ม",
-      "pagination": {
-        "previous": "← ก่อนหน้า",
-        "next": "ถัดไป →",
-        "pageOf": "หน้า {{page}} ของ {{totalPages}}",
-        "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
-      }
-    },
     "security": {
       "title": "ความปลอดภัย",
       "description": "ใช้โปรไฟล์ความปลอดภัยร่วมกันหรือกำหนด guardrails และนโยบาย PII ของเราเตอร์นี้เอง",
@@ -1788,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "แสดงหรือซ่อนโมเดลของ {{label}}",
+      "modelCount": "{{count}} โมเดล",
+      "modelCount_other": "{{count}} โมเดล",
+      "noModels": "ยังไม่มีโมเดลในการเชื่อมต่อนี้",
+      "price": "${{input}} ขาเข้า / ${{output}} ขาออก ต่อ 1M",
+      "addModel": "เพิ่มโมเดล",
+      "discover": "ค้นหาโมเดล",
+      "orphans": "โมเดลที่ไม่มีการเชื่อมต่อ ({{count}})"
     }
   },
   "models": {
@@ -2579,6 +2536,10 @@
         "next": "ถัดไป",
         "pageOf": "หน้า {{page}} ของ {{totalPages}}",
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

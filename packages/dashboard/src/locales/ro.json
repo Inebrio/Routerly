@@ -25,7 +25,6 @@
       "routers": "Rutere",
       "experiments": "Experimente",
       "usage": "Utilizare",
-      "timeline": "Timeline",
       "playground": "Teren de joacă",
       "settings": "Setări",
       "connectApp": "Conectează aplicație",
@@ -641,7 +640,8 @@
         "loadFailed": "Nu s-a putut încărca setările",
         "loadFailedPeriod": "Nu s-a putut încărca setările.",
         "saveFailed": "Nu s-a putut salva",
-        "saveSettingsFailed": "Nu s-a putut salva setările"
+        "saveSettingsFailed": "Nu s-a putut salva setările",
+        "checkFields": "Nesalvat: verificați câmpurile marcate cu roșu."
       },
       "savedSuccess": "Setări salvate cu succes.",
       "saving": "Se salvează…",
@@ -1096,7 +1096,8 @@
         "url": "URL",
         "updated": "Actualizat",
         "lastCheck": "Ultima verificare",
-        "status": "Stare"
+        "status": "Stare",
+        "channel": "Canal"
       },
       "empty": "Niciun depozit configurat. Catalogul public Routerly implicit va fi utilizat.",
       "status": {
@@ -1109,7 +1110,10 @@
       "addRepository": "Adaugă depozit",
       "checking": "Se verifică…",
       "add": "Adaugă",
-      "removeConfirm": "Elimini depozitul \"{{url}}\"?"
+      "removeConfirm": "Elimini depozitul \"{{url}}\"?",
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
+      "channelDefault": "Implicit al depozitului"
     },
     "about": {
       "headings": {
@@ -1212,7 +1216,7 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "logs": "Utilizare",
+        "usage": "Utilizare",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1351,8 @@
         "passthroughPathHint": "Devine parte din URL-ul pe care îl apelează clienții: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Setări avansate",
         "ttftTimeout": "Timeout TTFT (ms)",
-        "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Nu limitează durata răspunsului total. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Cu streaming limitează așteptarea primului fragment; fără streaming limitează așteptarea întregului răspuns. Setează la 0 pentru a aștepta cât ia furnizorul.",
+        "ttftTimeoutLocalWarning": "Modele locale (Ollama, custom): o pornire la rece poate depăși un timeout scurt și poate eșua cu \"Upstream provider error\". Recomandat: {{recommended}} ms sau mai mult.",
         "traceContent": "Trasare conținut",
         "traceContentHint": "Trasatele înregistrează întotdeauna metadate (modele, scoruri, jetoane, cost, latență). Activează asta pentru a înregistra și instrucțiunile trimise și răspunsurile primite. Sunt stocate cu înregistrarea de utilizare și sunt vizibile doar utilizatorilor cu permisiunea trace:read.",
         "capturePromptsAndAnswers": "Captură instrucțiuni și răspunsuri",
@@ -1641,62 +1646,6 @@
         "removeFailed": "Eroare la eliminarea membru"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Oprit"
-      },
-      "autoRefreshOff": "Reîmprospătare automată dezactivată",
-      "autoRefreshEvery": "Reîmprospătare automată fiecare {{interval}}",
-      "lastUpdated": "ultima actualizare: {{time}}",
-      "refresh": "Reîmprospătează",
-      "refreshNowTitle": "Reîmprospătează acum",
-      "refreshNowButton": "↻ Acum",
-      "filters": {
-        "period": "Perioadă",
-        "model": "Model",
-        "allModels": "Toate modelele",
-        "type": "Tip",
-        "all": "Toate",
-        "completion": "Completare",
-        "router": "Router",
-        "status": "Stare",
-        "success": "Succes",
-        "blocked": "Blocat",
-        "error": "Eroare",
-        "resetButton": "Resetează filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Cost total",
-        "totalCalls": "Apeluri totale",
-        "completionCalls": "Apeluri completare",
-        "routerCalls": "Apeluri router",
-        "errors": "Erori"
-      },
-      "requestLogs": "Jurnale cereri",
-      "emptyNoRequests": "Nicio cerere pentru acest router în perioada selectată.",
-      "emptyNoMatches": "Nicio înregistrare nu se potrivește cu filtrele active.",
-      "columns": {
-        "time": "Timp",
-        "model": "Model",
-        "type": "Tip",
-        "in": "Intrare",
-        "out": "Ieșire",
-        "cost": "Cost",
-        "latency": "Latență",
-        "ttft": "TTFT",
-        "tokPerSec": "Jet/s",
-        "status": "Stare"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completare",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
-        "totalRecords": "({{count}} înregistrări totale)"
-      }
-    },
     "security": {
       "title": "Securitate",
       "description": "Utilizează un profil de securitate partajat, sau definește propriile protecții și politici PII pentru acest router.",
@@ -1788,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Arată sau ascunde modelele pentru {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modele",
+      "noModels": "Niciun model pe această conexiune încă.",
+      "price": "${{input}} intrare / ${{output}} ieșire per 1M",
+      "addModel": "Adaugă model",
+      "discover": "Descoperă modele",
+      "orphans": "Modele fără conexiune ({{count}})"
     }
   },
   "models": {
@@ -2579,6 +2536,10 @@
         "next": "Următor",
         "pageOf": "Pagina {{page}} din {{totalPages}}",
         "totalRecords": "({{count}} înregistrări totale)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

@@ -25,7 +25,6 @@
       "routers": "נתבים",
       "experiments": "ניסויים",
       "usage": "שימוש",
-      "timeline": "Timeline",
       "playground": "מגרש משחקים",
       "settings": "הגדרות",
       "connectApp": "חבר אפליקציה",
@@ -641,7 +640,8 @@
         "loadFailed": "טעינת ההגדרות נכשלה",
         "loadFailedPeriod": "טעינת ההגדרות נכשלה.",
         "saveFailed": "השמירה נכשלה",
-        "saveSettingsFailed": "שמירת ההגדרות נכשלה"
+        "saveSettingsFailed": "שמירת ההגדרות נכשלה",
+        "checkFields": "לא נשמר: בדקו את השדות המסומנים באדום."
       },
       "savedSuccess": "ההגדרות נשמרו בהצלחה.",
       "saving": "שומר…",
@@ -1096,7 +1096,8 @@
         "url": "כתובת URL",
         "updated": "עודכן",
         "lastCheck": "בדיקה אחרונה",
-        "status": "סטטוס"
+        "status": "סטטוס",
+        "channel": "ערוץ"
       },
       "empty": "לא הוגדרו מאגרים. ישמש קטלוג Routerly הציבורי כברירת מחדל.",
       "status": {
@@ -1109,7 +1110,10 @@
       "addRepository": "הוסף מאגר",
       "checking": "בודק…",
       "add": "הוסף",
-      "removeConfirm": "להסיר את המאגר \"{{url}}\"?"
+      "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
+      "moveUp": "הזז למעלה",
+      "moveDown": "הזז למטה",
+      "channelDefault": "ברירת המחדל של המאגר"
     },
     "about": {
       "headings": {
@@ -1212,7 +1216,7 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "logs": "שימוש",
+        "usage": "שימוש",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1351,8 @@
         "passthroughPathHint": "הופך לחלק מ-URL שלקוחות קוראים אליו: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "הגדרות מתקדמות",
         "ttftTimeout": "זמן פסק (TTFT) (מ״ש)",
-        "ttftTimeoutHint": "אם מודל לא שולח את בייט התגובה הראשון בפרק זמן זה, Routerly מבטל אותו ומנסה את המועמד הבא. לא מגביל את משך התגובה הכולל. הגדר ל-0 להמתין כל זמן שהספק דורש.",
+        "ttftTimeoutHint": "אם מודל לא שולח את בייט התגובה הראשון בפרק זמן זה, Routerly מבטל אותו ומנסה את המועמד הבא. בסטרימינג הוא מגביל את ההמתנה לחלק הראשון; בלי סטרימינג את ההמתנה לתגובה המלאה. הגדר ל-0 להמתין כל זמן שהספק דורש.",
+        "ttftTimeoutLocalWarning": "מודלים מקומיים (Ollama, custom): הפעלה קרה עלולה לחרוג ממגבלת זמן קצרה ולהיכשל עם \"Upstream provider error\". מומלץ: {{recommended}} מ\"ש ומעלה.",
         "traceContent": "תוכן עקבה",
         "traceContentHint": "עקבות תמיד רושמות מטא-דאטה (מודלים, ניקודים, טוקנים, עלות, זמן תגובה). הפעל זאת כדי לרשום גם את הפרומפטים שנשלחו והתשובות שהתקבלו. הם נשמרים עם רשומת השימוש וגלויים רק למשתמשים עם ההרשאה trace:read.",
         "capturePromptsAndAnswers": "לכוד פרומפטים ותשובות",
@@ -1641,62 +1646,6 @@
         "removeFailed": "שגיאה בהסרת חבר"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "כבוי"
-      },
-      "autoRefreshOff": "רענון אוטומטי מכובה",
-      "autoRefreshEvery": "רענון אוטומטי כל {{interval}}",
-      "lastUpdated": "עדכון אחרון: {{time}}",
-      "refresh": "רענן",
-      "refreshNowTitle": "רענן כעת",
-      "refreshNowButton": "↻ כעת",
-      "filters": {
-        "period": "תקופה",
-        "model": "מודל",
-        "allModels": "כל המודלים",
-        "type": "סוג",
-        "all": "הכל",
-        "completion": "השלמה",
-        "router": "נתב",
-        "status": "סטטוס",
-        "success": "הצלחה",
-        "blocked": "חסום",
-        "error": "שגיאה",
-        "resetButton": "אפס מסננים",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "עלות כוללת",
-        "totalCalls": "סך הקריאות",
-        "completionCalls": "קריאות השלמה",
-        "routerCalls": "קריאות נתב",
-        "errors": "שגיאות"
-      },
-      "requestLogs": "יומני בקשות",
-      "emptyNoRequests": "אין בקשות עבור נתב זה בתקופה הנבחרת.",
-      "emptyNoMatches": "אין רשומות המתאימות למסננים הפעילים.",
-      "columns": {
-        "time": "זמן",
-        "model": "מודל",
-        "type": "סוג",
-        "in": "קלט",
-        "out": "פלט",
-        "cost": "עלות",
-        "latency": "זמן תגובה",
-        "ttft": "TTFT",
-        "tokPerSec": "טוק/ש",
-        "status": "סטטוס"
-      },
-      "typeRouter": "נתב",
-      "typeCompletion": "השלמה",
-      "pagination": {
-        "previous": "← הקודם",
-        "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-        "totalRecords": "(סה״כ {{count}} רשומות)"
-      }
-    },
     "security": {
       "title": "אבטחה",
       "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה.",
@@ -1788,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "הצג או הסתר מודלים של {{label}}",
+      "modelCount": "מודל {{count}}",
+      "modelCount_other": "{{count}} מודלים",
+      "noModels": "אין עדיין מודלים בחיבור זה.",
+      "price": "${{input}} קלט / ${{output}} פלט לכל 1M",
+      "addModel": "הוסף מודל",
+      "discover": "גלה מודלים",
+      "orphans": "מודלים ללא חיבור ({{count}})"
     }
   },
   "models": {
@@ -2579,6 +2536,10 @@
         "next": "הבא",
         "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "totalRecords": "(סה״כ {{count}} רשומות)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

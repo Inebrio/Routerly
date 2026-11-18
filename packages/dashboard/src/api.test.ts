@@ -81,6 +81,26 @@ describe('processResponse — 204', () => {
   });
 });
 
+describe('network failure', () => {
+  it('names the host and the cause instead of "Failed to fetch"', async () => {
+    const { getModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(getModels()).rejects.toThrow(`Cannot reach the service at ${window.location.host} (Failed to fetch)`);
+  });
+});
+
+describe('403 mfa_required', () => {
+  it('announces lr-mfa-required so App can redirect to 2FA enrolment (ROUT-633)', async () => {
+    const { getModels } = await api();
+    const seen = vi.fn();
+    window.addEventListener('lr-mfa-required', seen);
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 403, ok: false, text: vi.fn().mockResolvedValue(JSON.stringify({ error: 'mfa_required', message: 'Two-factor authentication is required' })) } as unknown as Response);
+    await expect(getModels()).rejects.toMatchObject({ status: 403, code: 'mfa_required' });
+    window.removeEventListener('lr-mfa-required', seen);
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('processResponse — empty body', () => {
   it('returns undefined when body is empty and ok', async () => {
     const { checkSetupStatus } = await api();

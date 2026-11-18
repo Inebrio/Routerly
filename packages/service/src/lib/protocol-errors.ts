@@ -68,6 +68,9 @@ export function upstreamErrorBody(protocol: ErrorProtocol, status: number, body:
   if (protocol === 'openai' && inner === undefined && typeof b?.['message'] === 'string') return { error: b };
   const isAnthropicShape = b?.['type'] === 'error' && inner !== undefined;
   if (inner !== undefined && (protocol === 'anthropic') === isAnthropicShape) return b;
-  const msg = typeof inner?.['message'] === 'string' ? inner['message'] : typeof b?.['message'] === 'string' ? b['message'] : typeof b?.['detail'] === 'string' ? b['detail'] : typeof body === 'string' ? body : `Upstream provider returned HTTP ${status} with no error body`;
-  return protocolError(protocol, status, msg);
+  // OAuth2 token endpoints (Google for Vertex, RFC 6749 5.2) answer a flat {error: code, error_description}.
+  const oauthCode = typeof b?.['error'] === 'string' ? b['error'] : undefined;
+  const oauthText = typeof b?.['error_description'] === 'string' ? b['error_description'] : oauthCode;
+  const msg = typeof inner?.['message'] === 'string' ? inner['message'] : typeof b?.['message'] === 'string' ? b['message'] : typeof b?.['detail'] === 'string' ? b['detail'] : oauthText ?? (typeof body === 'string' ? body : `Upstream provider returned HTTP ${status} with no error body`);
+  return protocolError(protocol, status, msg, oauthCode);
 }

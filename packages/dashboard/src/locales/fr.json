@@ -25,7 +25,6 @@
       "routers": "Routeurs",
       "experiments": "Expériences",
       "usage": "Utilisation",
-      "timeline": "Timeline",
       "playground": "Terrain de jeu",
       "settings": "Paramètres",
       "connectApp": "Connecter une app",
@@ -641,7 +640,8 @@
         "loadFailed": "Impossible de charger les paramètres",
         "loadFailedPeriod": "Impossible de charger les paramètres.",
         "saveFailed": "Impossible d'enregistrer",
-        "saveSettingsFailed": "Impossible d'enregistrer les paramètres"
+        "saveSettingsFailed": "Impossible d'enregistrer les paramètres",
+        "checkFields": "Non enregistré : vérifiez les champs signalés en rouge."
       },
       "savedSuccess": "Paramètres enregistrés avec succès.",
       "saving": "Enregistrement...",
@@ -1096,7 +1096,8 @@
         "url": "URL",
         "updated": "Mis à jour",
         "lastCheck": "Dernier contrôle",
-        "status": "Statut"
+        "status": "Statut",
+        "channel": "Canal"
       },
       "empty": "Aucun référentiel configuré. Le catalogue public Routerly par défaut sera utilisé.",
       "status": {
@@ -1109,7 +1110,10 @@
       "addRepository": "Ajouter un référentiel",
       "checking": "Vérification en cours...",
       "add": "Ajouter",
-      "removeConfirm": "Supprimer le référentiel \"{{url}}\" ?"
+      "removeConfirm": "Supprimer le référentiel \"{{url}}\" ?",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "channelDefault": "Par défaut du dépôt"
     },
     "about": {
       "headings": {
@@ -1212,7 +1216,7 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "logs": "Utilisation",
+        "usage": "Utilisation",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1347,7 +1351,8 @@
         "passthroughPathHint": "Devient partie de l'URL appelée par les clients : <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Paramètres avancés",
         "ttftTimeout": "Délai d'attente TTFT (ms)",
-        "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. Ne limite pas la durée totale de la réponse. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
+        "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. En streaming, il limite l'attente du premier fragment ; sans streaming, l'attente de la réponse complète. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
+        "ttftTimeoutLocalWarning": "Modèles locaux (Ollama, custom) : un démarrage à froid peut dépasser un délai court et échouer avec \"Upstream provider error\". Recommandé : {{recommended}} ms ou plus.",
         "traceContent": "Contenu de la trace",
         "traceContentHint": "Les traces enregistrent toujours les métadonnées (modèles, scores, jetons, coût, latence). Activez ceci pour aussi enregistrer les prompts envoyés et les réponses reçues. Elles sont stockées avec l'enregistrement d'utilisation et visibles uniquement par les utilisateurs disposant de la permission trace:read.",
         "capturePromptsAndAnswers": "Capturer les prompts et les réponses",
@@ -1641,62 +1646,6 @@
         "removeFailed": "Erreur lors de la suppression du membre"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Désactivé"
-      },
-      "autoRefreshOff": "Rafraîchissement automatique désactivé",
-      "autoRefreshEvery": "Rafraîchissement automatique chaque {{interval}}",
-      "lastUpdated": "dernière mise à jour : {{time}}",
-      "refresh": "Rafraîchir",
-      "refreshNowTitle": "Rafraîchir maintenant",
-      "refreshNowButton": "↻ Maintenant",
-      "filters": {
-        "period": "Période",
-        "model": "Modèle",
-        "allModels": "Tous les modèles",
-        "type": "Type",
-        "all": "Tous",
-        "completion": "Complétion",
-        "router": "Routeur",
-        "status": "Statut",
-        "success": "Succès",
-        "blocked": "Bloqué",
-        "error": "Erreur",
-        "resetButton": "Réinitialiser les filtres",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Coût total",
-        "totalCalls": "Appels totaux",
-        "completionCalls": "Appels de complétion",
-        "routerCalls": "Appels du routeur",
-        "errors": "Erreurs"
-      },
-      "requestLogs": "Journaux de requête",
-      "emptyNoRequests": "Aucune requête pour ce routeur dans la période sélectionnée.",
-      "emptyNoMatches": "Aucun enregistrement ne correspond aux filtres actifs.",
-      "columns": {
-        "time": "Heure",
-        "model": "Modèle",
-        "type": "Type",
-        "in": "Entrée",
-        "out": "Sortie",
-        "cost": "Coût",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Statut"
-      },
-      "typeRouter": "routeur",
-      "typeCompletion": "complétion",
-      "pagination": {
-        "previous": "← Précédent",
-        "next": "Suivant →",
-        "pageOf": "Page {{page}} sur {{totalPages}}",
-        "totalRecords": "({{count}} enregistrements au total)"
-      }
-    },
     "security": {
       "title": "Sécurité",
       "description": "Utilisez un profil de sécurité partagé, ou définissez les propres garde-fous et politiques PII de ce routeur.",
@@ -1788,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1905,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Afficher ou masquer les modèles de {{label}}",
+      "modelCount": "{{count}} modèle",
+      "modelCount_other": "{{count}} modèles",
+      "noModels": "Aucun modèle sur cette connexion pour l'instant.",
+      "price": "${{input}} en entrée / ${{output}} en sortie par 1M",
+      "addModel": "Ajouter un modèle",
+      "discover": "Découvrir les modèles",
+      "orphans": "Modèles sans connexion ({{count}})"
     }
   },
   "models": {
@@ -2579,6 +2536,10 @@
         "next": "Suivant",
         "pageOf": "Page {{page}} sur {{totalPages}}",
         "totalRecords": "({{count}} enregistrements au total)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2641,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

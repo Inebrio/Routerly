@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import i18n from './i18n';
 import { SUPPORTED_LANGUAGES, isSupportedLanguage, matchBrowserLanguage } from './locales/languages';
 import { useAuth } from './AuthContext';
-import { getMe, getSettings, updateMyLanguage } from './api';
+import { getMe, updateMyLanguage } from './api';
 
 interface LanguageContextValue {
   language: string;
@@ -30,10 +30,11 @@ function savedLanguage(code: string | null | undefined): string | null {
 function applyDirection(code: string) {
   const lang = SUPPORTED_LANGUAGES.find(l => l.code === code);
   document.documentElement.dir = lang?.rtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = code;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const { user, updateUser, can } = useAuth();
+  const { user, updateUser } = useAuth();
   const [language, setLanguageState] = useState<string>(() => savedLanguage(user?.language) ?? detectBrowserLanguage() ?? 'en');
   const [saving, setSaving] = useState(false);
 
@@ -54,20 +55,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Fallback tier: no personal pick and the browser locale isn't one we ship a
-  // catalog for → ask the instance-wide default before settling on English.
-  // Best-effort only: a viewer without settings:read (custom role) just keeps 'en'.
+  // catalog for → the instance-wide default, read from /api/me so every role gets
+  // it (no settings:read needed, ROUT-633), before settling on English.
   useEffect(() => {
     if (savedLanguage(user?.language) || detectBrowserLanguage()) return;
-    const token = localStorage.getItem('lr_token');
-    if (!token || !can('settings:read')) return;
-    getSettings()
-      .then(settings => {
-        const code = settings.defaultLanguage;
+    if (!localStorage.getItem('lr_token')) return;
+    getMe()
+      .then(me => {
+        const code = me.defaultLanguage;
         if (code && isSupportedLanguage(code)) {
           setLanguageState(current => (current === 'en' ? code : current));
         }
       })
-      .catch(/* v8 ignore next */ () => { /* no settings:read or unreachable — 'en' stays */ });
+      .catch(/* v8 ignore next */ () => { /* unreachable or session gone — 'en' stays */ });
      
   }, [user?.id]);
 

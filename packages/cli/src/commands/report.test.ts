@@ -84,6 +84,25 @@ describe('report usage', () => {
     expect(out.join('\n')).toMatch(/gpt-4o/);
   });
 
+  it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, totalCost: null, completionCost: null },
+      byModel: Object.fromEntries(Object.entries(usageFixture.byModel).map(([k, v]) => [k, { ...v, cost: null }])),
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('Total: cost unknown');
+    expect(text).toMatch(/completion: \d+ calls \/ -/);
+    expect(text).toContain('routing decisions:');
+    expect(text).not.toContain('Total: $0');
+  });
+
+  it('a partial total names the unpriced calls it leaves out (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, unpricedCalls: 2 } });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (2 unpriced calls not included)');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -748,7 +767,7 @@ const timelineGroup = {
 };
 const timelineFixture = {
   groups: [timelineGroup],
-  totals: { groups: 1, events: 3, cost: 0.0123, costUnknown: 1, eventsByKind: { routing: 1, attempt: 2 } },
+  totals: { groups: 1, events: 3, cost: 0.0123, eventsByKind: { routing: 1, attempt: 2 } },
   pagination: { page: 1, pageSize: 20, totalRecords: 1, totalPages: 1 },
 };
 
@@ -763,13 +782,12 @@ describe('report timeline', () => {
     expect(text).toContain('routing, attempt x2');
     expect(text).toContain('2 (fallback)');
     expect(text).toContain('1 requests, 3 events');
-    expect(text).toContain('1 successful calls with unknown cost excluded');
   });
 
-  it('prints a dash, not $0, when no cost is known', async () => {
-    mockApi.mockResolvedValue({ ...timelineFixture, totals: { ...timelineFixture.totals, cost: null, costUnknown: 2 } });
-    const { out } = await run('timeline');
-    expect(stripAnsi(out.join('\n'))).toContain('cost -');
+  it('prints "cost unknown" in the totals when the cost is null (ROUT-778)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, totals: { ...timelineFixture.totals, cost: null } });
+    const text = stripAnsi((await run('timeline')).out.join('\n'));
+    expect(text).toContain('1 requests, 3 events, cost unknown');
   });
 
   it('prints parseable JSON with --json', async () => {
@@ -784,7 +802,7 @@ describe('report timeline', () => {
     const url = mockApi.mock.calls.map(c => c[1] as string).find(u => u.startsWith('/api/timeline'))!;
     const q = new URLSearchParams(url.split('?')[1]);
     expect(Object.fromEntries(q)).toEqual({
-      period: 'all', pageSize: '5', routerIds: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', kind: 'mcp', outcome: 'error',
+      period: 'all', pageSize: '5', routerId: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', kind: 'mcp', outcome: 'error',
     });
   });
 

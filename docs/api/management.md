@@ -100,7 +100,7 @@ Only available when `configured: false`.
 GET /api/me
 ```
 
-Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call) and `language` when set. The dashboard reads it when restoring a session so a role change applies after a reload.
+Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call), `language` when set and `defaultLanguage` (the instance default language from the settings) when set. `defaultLanguage` needs no permission: every user needs it to pick the dashboard language when they have no personal choice and the browser language is not supported. The dashboard reads this route when restoring a session so a role change applies after a reload.
 
 ### Set Language
 
@@ -244,6 +244,14 @@ DELETE /api/models/:id
 **Errors**: `404` model not found · `409` `{ error, usedBy }` the model is still referenced by a router or router token (`usedBy` = router ids; nothing is deleted) · `403` insufficient permissions
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
+
+### Model Limit Status
+
+```
+GET /api/models/:id/limits
+```
+
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
 
 ### Run Model Conformance
 
@@ -851,6 +859,46 @@ Returns `[]` if the optimizer modules were not bootstrapped.
 
 **Errors**: `403` insufficient permissions
 
+### Preview Security
+
+```
+POST /api/security/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`; the router must
+be in the caller's scope, `403 router_not_assigned` otherwise)
+
+Read-only: returns the guardrail rules and PII policies a request on the router
+would run, resolved by the same code as the request pipeline. **No guardrail
+runs, no model is called and nothing is written.**
+
+```json
+{ "routerId": "proj-uuid", "security": null }
+```
+
+**Fields:**
+- `routerId`: the router (required); `404` if unknown
+- `security`: optional, same values as in
+  [`PUT /api/routers/:id/profiles`](#assign-router-profiles): omitted = what
+  the router runs now; a profile id = that profile (`404 profile_not_found` if
+  unknown); `null` = profile mode with no profile; `{ "mode": "custom" }` = the
+  router's saved Custom rules. Use it to preview a choice before saving it
+
+**Response `200`** (`pipeline` has the same shape as in the optimizer preview):
+```json
+{
+  "pipeline": { "kind": "none", "label": "None" },
+  "guardrails": { "rules": [] },
+  "pii": { "policies": [] }
+}
+```
+
+With `pipeline.kind: "none"` the lists are always empty: the rules saved under
+Custom are kept on the router but not applied.
+
+**Errors**: `400` invalid body, `403` insufficient permissions or router not
+assigned, `404` router or profile not found
+
 ### Preview Optimizers
 
 ```
@@ -891,7 +939,7 @@ written.**
   skip reason instead of trimming, exactly as it would on a request naming a
   model Routerly has no window for
 
-**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `custom` otherwise):
+**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `none` when the router is in profile mode with no profile (zero steps run); `custom` otherwise):
 ```json
 {
   "estimatedTokensBefore": 55,
@@ -952,6 +1000,7 @@ every router that names one. Carries no prompt content.
 ```json
 {
   "runtimeInstalled": true,
+  "runtimeUsable": true,
   "checkpoints": [
     {
       "key": "bert-multilingual-q8",
@@ -984,7 +1033,10 @@ every router that names one. Carries no prompt content.
 
 | Field | Description |
 |-------|-------------|
-| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present. `false` means no checkpoint can be downloaded or used |
+| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present |
+| `runtimeUsable` | Present **and** its native backend (`onnxruntime-node`, glibc-only) loads on this host. `false` means no checkpoint can be downloaded or used |
+| `runtimeReason` | When not usable: `not_installed` (package absent) or `load_failed` (present, native library will not load, e.g. the Alpine/musl Docker image) |
+| `runtimeDetail` | Raw technical error (e.g. `ERR_DLOPEN_FAILED: ...`), for diagnosis only |
 | `checkpoints[].key` | The value a step's `model` field takes ([`optimizers` router field](#optimizers-router-field)) |
 | `checkpoints[].isDefault` | The checkpoint a step with no `model` runs on. Reported rather than derived, because `ROUTERLY_LLMLINGUA_MODEL` can move it |
 | `checkpoints[].state` | `absent`, `downloading` or `ready` |
@@ -998,6 +1050,9 @@ POST /api/optimizers/llmlingua2/model
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `optimizers:manage`)
+
+Refused with `409` `{ "error": "optimizer_runtime_unavailable", "message": ... }`
+when the runtime is not usable on this host (see `runtimeUsable` above).
 
 Starts one checkpoint's download on the service host and returns
 immediately: it is hundreds of megabytes, so the caller polls the `GET`
@@ -1313,7 +1368,7 @@ POST /api/routers
 ```json
 {
   "name": "My App",
-  "timeoutMs": 2000,
+  "timeoutMs": 30000,
   "models": [{ "modelId": "gpt-5-mini", "prompt": "Short factual answers" }],
   "autoRouting": true,
   "routingModelId": "ollama/qwen3.5:9b"
@@ -1354,7 +1409,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Router name |
-| `timeoutMs` | number | Upstream timeout for this router's requests |
+| `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
@@ -1991,13 +2046,15 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | Field | Description |
 |-------|-------------|
 | `completionCalls` / `completionCost` | Main model inference calls |
-| `routingCalls` / `routingCost` | LLM policy routing calls (e.g. the `llm` routing policy) |
+| `routingCalls` / `routingCost` | Model calls a routing policy makes to pick the model (`llm` decision call, `semantic-intent` embedding). Not the client requests that went through a router: those are `completionCalls` |
 | `guardrailCalls` / `guardrailCost` | Model calls made by security rules (semantic embedding, topic judge, moderation judge) |
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
+
+`totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
 
@@ -2006,7 +2063,7 @@ Each `byModel` entry includes:
 | Field | Description |
 |-------|-------------|
 | `calls` | Total requests for this model in the period |
-| `cost` | Total cost in USD |
+| `cost` | Total cost in USD; `null` when none of the model's calls has a known price |
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
@@ -2292,14 +2349,13 @@ Requires `report:read`. Newest request first.
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
-| `routerId` / `routerIds` | One router id, or a comma-separated list |
-| `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, totals: { groups, events, cost, costUnknown, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown; `totals.cost` is `null` (not 0) when no successful call has a known cost, and `totals.costUnknown` counts the successful model calls left out of it (`/api/usage` reports the same count as `summary.costUnknownCalls`; its `totalCost` still adds them as 0). Errors use the standard shape `{ error, message, fields }`: `400 validation_error` for an unknown `kind` or `outcome`, `404 timeline_entry_not_found`. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+Response: `{ groups, totals: { groups, events, cost, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
 
 ### Get a Timeline Entry
 
@@ -2351,7 +2407,7 @@ GET /api/settings
 PUT /api/settings
 ```
 
-`defaultLanguage` (1-10 characters) sets the instance default dashboard language; other values return `400`. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
+`defaultLanguage` sets the instance default dashboard language and must be one of the supported language codes (otherwise `400` with `fields[]`); send `null` or `""` to clear it. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
 
 ```json
 {
@@ -2374,9 +2430,9 @@ PUT /api/settings
 
 **Fields:**
 - `logLevel` must be one of `fatal`, `error`, `warn`, `info`, `debug`, `trace`; anything else answers `400`.
-- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
+- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. Every invalid field of this route (`logLevel`, `port`, `host`, `publicUrl`, `usageRetention.*`, `traceContentRetentionHours`, `defaultLanguage`, `providerRepos[i].url`, `notifications.*`) answers `400 {"error":"validation_failed","message":"...","fields":[{"path":"publicUrl","message":"..."}]}`; the dashboard shows each message under its field. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
 - `channel` - update channel: `latest`, `current`, `next`, `stable`, `develop`, or a version tag such as `v0.4.0` (optional)
-- `providerRepos` - array of provider repository objects (optional)
+- `providerRepos` - array of provider repository objects (optional); each `url` must be an `http://` or `https://` URL. An empty array means the built-in default repository.
 
 **ProviderRepo object:**
 - `url` - repository endpoint (required)
@@ -3308,6 +3364,8 @@ No authentication required, but the response has two levels. Without a valid `Au
   "uptimeSeconds": 3600,
   "channel": "current",
   "rawChannel": "current",
+  "host": "0.0.0.0",
+  "port": 3000,
   "isDocker": false,
   "updateInfo": {
     "available": true,
@@ -3320,7 +3378,7 @@ No authentication required, but the response has two levels. Without a valid `Au
 }
 ```
 
-`updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
+`host` and `port` are the address the service listens on: `port` follows `ROUTERLY_PORT` when set, so it can differ from `port` in `GET /api/settings` (the persisted value). `updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
 
 ---
 

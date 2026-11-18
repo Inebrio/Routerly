@@ -72,7 +72,7 @@ describe('budget module', () => {
   it('says which limit dropped a candidate, instead of dropping it silently', async () => {
     mockIsAllowed.mockResolvedValue(false)
     mockGetViolatedLimits.mockResolvedValue([
-      { metric: 'cost', window: 'daily', value: 10, current: 12.5, remaining: -2.5 },
+      { metric: 'cost', window: 'daily', value: 10, current: 12.5, remaining: -2.5, source: 'estimated' as const },
     ])
     const proc = await upstreamProcessor()
     const emit = vi.fn()
