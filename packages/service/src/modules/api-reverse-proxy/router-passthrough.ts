@@ -109,7 +109,13 @@ export async function forwardPassthroughRaw(
     // Metadata only: the query string, headers and body never enter the trace.
     const emit = (message: string, details: Record<string, unknown>): void =>
       trace?.emit({ panel: 'passthrough', message, details });
+    // `passthrough:outcome` repeats the usage record's verdict in the trace, so the
+    // recap reports the same ok/error/blocked the usage shows (ROUT-667).
     const track = (params: Parameters<typeof trackUsage>[0]): void => {
+      emit('passthrough:outcome', {
+        outcome: params.outcome, modelId: params.modelId,
+        ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
+      });
       void trackUsage(trace ? { ...params, traceId: trace.traceId } : params)
         .catch(() => {})
         .finally(() => trace?.finish?.());
@@ -123,6 +129,7 @@ export async function forwardPassthroughRaw(
         routerId: router.id, errorMessage: 'unrecognized_wire_format',
       }).catch(() => {});
       emit('passthrough:error', { error: 'unrecognized_wire_format', status: 400 });
+      emit('passthrough:outcome', { outcome: 'error' });
       trace?.finish?.();
       reply.code(400).send({
         error: 'unrecognized_wire_format',

@@ -324,6 +324,8 @@ describe('routerPassthroughRoutes', () => {
 
 // ROUT-667: the slug lane never enters the pipeline, so it opens its own trace.
 describe('routerPassthroughRoutes tracing', () => {
+  const recapOf = (c: TraceCompletedEvent) => c.entries.find((e) => e.message === 'trace:recap')?.details;
+
   async function tracedApp(routers: RouterConfig[]) {
     resetTraceStore();
     const events = new EventBus();
@@ -359,6 +361,21 @@ describe('routerPassthroughRoutes tracing', () => {
     // metadata only: no query string, no prompt text
     expect(JSON.stringify(completed[0]!.entries)).not.toMatch(/secret/);
     expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ traceId: completed[0]!.traceId, outcome: 'success' });
+    expect(recapOf(completed[0]!)).toMatchObject({ outcome: 'ok', model: 'gpt-4o' });
+  });
+
+  it('closes the recap with the same outcome as the usage record on an upstream 401', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"error":"bad key"}', { status: 401, headers: { 'content-type': 'application/json' } }),
+    ));
+    const { app, completed } = await tracedApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { 'content-type': 'application/json' }, payload: '{"model":"gpt-4.1-nano","messages":[]}',
+    });
+    await app.close();
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ outcome: 'error' });
+    expect(recapOf(completed[0]!)).toMatchObject({ outcome: 'error' });
   });
 
   it('traces an upstream failure and an unrecognized path too', async () => {
@@ -373,6 +390,7 @@ describe('routerPassthroughRoutes tracing', () => {
     expect(completed).toHaveLength(2);
     expect(completed[0]!.entries.map((e) => e.message)).toContain('passthrough:error');
     expect(completed[1]!.entries.map((e) => e.message)).toContain('passthrough:error');
+    expect(completed.map((c) => recapOf(c)?.outcome)).toEqual(['error', 'error']);
   });
 
   it('closes the trace only after a streamed body is drained', async () => {
