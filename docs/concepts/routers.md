@@ -18,6 +18,7 @@ A `router`-kind Router has:
 - Its own **routing configuration** (which models to use and in what order)
 - Its own **budget limits** (optional)
 - An optional [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity
+- Optional [privacy requirements](./privacy.md): only destinations that declare the retention, training and region you need serve it
 - Its own **usage logs**
 - A set of **members** with specific roles (for dashboard access)
 
@@ -34,6 +35,8 @@ routerly router model add "My App" claude-haiku-4-5
 ```
 
 A Router is created empty. Target models are attached one at a time, so each one can carry its own routing guidance (read by the LLM routing policy, never sent upstream).
+
+To keep a router on one provider's models, see [Route automatically within one provider](../guides/single-provider-routing.md).
 
 ### Dashboard
 

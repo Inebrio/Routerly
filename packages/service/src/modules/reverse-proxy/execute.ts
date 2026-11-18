@@ -37,12 +37,13 @@ import { calculateCost } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
 import { resolveEffectiveModel } from '../provider/resolve.js';
+import { evaluatePrivacy, isActive, mergeRequirements, PrivacyIneligibleError, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js';
 import { resolveOpenAIOAuthCredential } from '../provider/openai-oauth.js';
 import { resolveAnthropicWebCredential } from '../provider/anthropic-web.js';
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js';
-import type { AppliedCallConfig, TraceEntry } from '@routerly/shared';
+import type { AppliedCallConfig, PrivacyRequirements, TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
@@ -89,6 +90,8 @@ export interface LLMCallContext {
   experiment?: { id: string; variantId: string };
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
+  /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */
+  privacyExtra?: PrivacyRequirements;
   /** Set when a passthrough exception rule picked this model. */
   routedBy?: 'exception';
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
@@ -342,6 +345,25 @@ function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
 }
 
 /**
+ * Privacy gate of every call that sends content to a model (completion, routing, guardrail judge,
+ * embeddings, experiment judge): the router's effective requirements must be satisfied by the
+ * model's declared privacy. Nothing is sent when they are not: the callers' existing "skip this
+ * model, try the fallback" handling applies. No active requirement: no effect, no trace.
+ */
+async function checkPrivacy(model: ModelConfig, ctx: LLMCallContext): Promise<void> {
+  const requirements = mergeRequirements(await resolvePrivacyRequirements(ctx.router, ctx.orchestratorId), ctx.privacyExtra);
+  if (!isActive(requirements)) return;
+  const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
+  if (eligible) return;
+  ctx.emit?.({
+    panel: getPanels(ctx.callType).res,
+    message: 'privacy:blocked',
+    details: { modelId: model.id, callType: ctx.callType, reasons },
+  });
+  throw new PrivacyIneligibleError(model.id, reasons);
+}
+
+/**
  * Verifica il budget per `model` nel contesto dato.
  * Se il modello è tra i candidati del progetto usa isAllowed (gerarchia completa),
  * altrimenti usa isAllowedForRoutingModel (solo globalThresholds).
@@ -349,6 +371,7 @@ function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
  * BudgetExceededError.
  */
 export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Promise<void> {
+  await checkPrivacy(model, ctx);
   const { router, token, routerId, callType, traceId, emit } = ctx;
   const { res } = getPanels(callType);
 

@@ -80,6 +80,8 @@ export interface ProxyContext {
    * plain Router.
    */
   orchestratorId?: string
+  /** Internal: this routing pass found no destination satisfying the privacy requirements (never reaches a client or trace). */
+  privacyBlocked?: boolean
   /** Set by routing.prepare when a passthrough exception rule picked the target; read into usage records. */
   routedBy?: 'exception'
 

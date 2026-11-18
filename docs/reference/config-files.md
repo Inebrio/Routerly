@@ -154,6 +154,10 @@ Never edit `apiKey` values manually. Use the dashboard or CLI to manage API keys
 
 ---
 
+## Privacy metadata
+
+`connections.json` (a connection) and `instances.json` (a model instance) may carry an optional `privacy` object: `{ retention?, training?, region? }`, each a claim `{ value, source, verifiedAt, expiresAt?, reference? }`. A missing property is unknown. A model's own claim wins over its connection's, property by property. See [Concepts: Privacy](../concepts/privacy.md#claims).
+
 ## routers.json
 
 Array of Router configurations: routers, Orchestrators, and Passthrough Routers alike (see [Concepts: Routers](../concepts/routers.md) and [Concepts: Architecture](../concepts/architecture.md#router-orchestrator-passthrough) for the three kinds). Migrated automatically and idempotently from the pre-rename `projects.json` on first start.
@@ -192,6 +196,8 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
+| `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
+| `privacyRequirements` | `object` | Optional [privacy requirements](../concepts/privacy.md): `{ zeroRetention?, noTraining?, regions?, verifiedOnly? }`. Merged with a bound routing profile's |
 | `slug` | `string` | Only on `kind: "passthrough"`: the URL path segment at `/passthrough/<slug>/*` |
 
 Budgets are not a top-level array on the Router: they live as `limits` on a model entry or on a token (see Token Fields below), not on the Router record itself.

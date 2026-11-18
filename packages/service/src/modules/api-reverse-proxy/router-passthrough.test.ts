@@ -407,3 +407,60 @@ describe('routerPassthroughRoutes tracing', () => {
     expect(completed).toHaveLength(1);
   });
 });
+
+describe('routerPassthroughRoutes privacy requirements', () => {
+  it('refuses raw-forward (503, family error shape) and never calls fetch under active requirements', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: { zeroRetention: true } }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error.type).toBe('server_error');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('slug route traces privacy:blocked passthrough_unverifiable with the caller correlation id', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    resetTraceStore();
+    const events = new EventBus();
+    const container = new ServiceContainer();
+    container.register(PROXY_PIPELINE, new ProcessorRegistry());
+    await traceModule.register({ container, events });
+    const completed: TraceCompletedEvent[] = [];
+    events.subscribe(TRACE_COMPLETED_TOPIC, (_t, p) => { completed.push(p as TraceCompletedEvent); });
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'routers' ? [{ ...plainRouter, privacyRequirements: { noTraining: true } }] : []) as never);
+    const app = Fastify({ logger: false });
+    app.decorate('kernel', { events } as never);
+    await app.register(routerPassthroughRoutes);
+    await app.ready();
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json', 'x-routerly-trace': 'corr-ac11' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(completed).toHaveLength(1);
+    expect(completed[0]).toMatchObject({ routerId: 'pr-1', correlationId: 'corr-ac11' });
+    expect(completed[0]!.entries).toContainEqual(expect.objectContaining({
+      message: 'privacy:blocked', details: expect.objectContaining({ reasons: ['passthrough_unverifiable'] }),
+    }));
+  });
+
+  it('a requirements object that requests nothing ({}) does not block', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })));
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: {} }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(200);
+  });
+});

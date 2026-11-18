@@ -57,6 +57,11 @@ The same configuration is available in the dashboard (**Routers › single-opena
 (`POST /api/routers`, `PUT /api/routers/:id`; see the
 [API reference](../api/management.md)).
 
+A router created without `--timeout` gets the default TTFT timeout of 30000 ms
+(time to the first response byte, per model attempt). That is enough for the
+reasoning models used here; lower it only on purpose with `--timeout <ms>`
+(`0` disables it). See [Routers](../concepts/routers.md).
+
 What each policy contributes here (see [Routing](../concepts/routing.md)):
 
 | Policy | Role in a one-provider pool |
@@ -156,6 +161,9 @@ Usage page and the Playground in the dashboard. The entries used above are
 - The pool is static. A newly released model is used only after you add it to
   the registry (`routerly model add`, or `routerly model discover`) **and**
   attach it to the router.
+- The TTFT timeout (default 30000 ms) applies to every attempt. Keep it above
+  the start-up time of the slowest model in the pool, or that model fails with
+  `TTFT timeout after <n>ms` and is skipped and excluded.
 - Retries follow the routing profile's fallback strategy: `next-best` (default)
   goes to the next ranked candidate, as shown above; `retry-after-cooldown`
   first retries the same model; `abort` returns the first provider error. See

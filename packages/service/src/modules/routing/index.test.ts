@@ -77,12 +77,12 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined, undefined,
       )
       expect(ctx.candidates).toEqual([{ model: 'm1', weight: 1 }])
     })
 
-    it('resolves and forwards the container-registered resilience store as the 8th argument', async () => {
+    it('resolves and forwards the container-registered resilience store as the 8th argument (privacy extra is the 9th)', async () => {
       routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [] })
       const fakeStore = { isAvailable: vi.fn() } as unknown as ResilienceStore
       const { container, events, pipeline } = harness()
@@ -92,7 +92,7 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore, undefined,
       )
     })
   })

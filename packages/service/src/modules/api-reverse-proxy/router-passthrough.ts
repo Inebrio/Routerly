@@ -2,7 +2,7 @@ import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastif
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import type { RouterConfig, TraceEntry } from '@routerly/shared';
-import { requestTypeFromPath } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, requestTypeFromPath } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
@@ -13,6 +13,7 @@ import { mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
 import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../pii/reversible.js';
 import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
+import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
 
 /** Where the raw forward reports what it did. `finish` is set only when the caller owns the trace (slug lane). */
@@ -139,6 +140,18 @@ export async function forwardPassthroughRaw(
       return;
     }
     const { family, base, requestType } = match;
+
+    // The client's own credential goes straight to the real endpoint: Routerly cannot see its plan,
+    // region or retention, so under active privacy requirements this destination is never eligible.
+    if (isActive(await resolvePrivacyRequirements(router))) {
+      log.warn({ routerId: router.id }, 'passthrough refused: router has privacy requirements');
+      trace?.emit({ panel: 'router-request', message: 'privacy:blocked', details: { modelId: PASSTHROUGH_MODEL_ID, reasons: ['passthrough_unverifiable'] } });
+      emit('passthrough:outcome', { outcome: 'blocked', blockedBy: 'privacy' });
+      trace?.finish?.();
+      const refusal = privacyRefusal(family);
+      reply.code(refusal.status).send(refusal.body);
+      return;
+    }
 
     const targetUrl = base + path;
 

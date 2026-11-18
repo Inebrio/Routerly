@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
+import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 
 /**
  * TraceEntryRenderer
@@ -181,10 +182,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isCompactorStep = e.message === 'compactor:step';
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
+  const isPrivacyRouter  = e.message === 'router:privacy';
+  const isPrivacyChecked = e.message === 'privacy:checked';
+  const isPrivacyBlocked = e.message === 'privacy:blocked';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isCompactorCheck || isCompactorStep || isBudgetChecked || isEgressSent || isCallConfig;
+    || isOptimizerStep || isCompactorCheck || isCompactorStep || isBudgetChecked || isEgressSent || isCallConfig
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -780,6 +785,43 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <CallSkippedText skipped={m.skipped} />
             </div>
           ))}
+        </Box>
+
+      ) : isPrivacyRouter ? (
+        <Box color="#0d9488" title={t('privacy.trace.routerTitle')}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t('privacy.trace.required')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{privacyRequirementsText(t, e.details?.requirements)}</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('privacy.trace.eligible')}</span>
+            {Array.isArray(e.details?.eligible) && e.details.eligible.length > 0
+              ? (e.details.eligible as string[]).map(m => <Pill key={m} text={m} color="#4ade80" />)
+              : <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('privacy.trace.none')}</span>}
+          </div>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {Array.isArray(e.details?.excluded) && (e.details.excluded as any[]).map((x: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={String(x.model)} color="#ef4444" />
+              <span style={{ color: 'var(--text-muted)' }}>{(Array.isArray(x.reasons) ? x.reasons : []).map((r: string) => t(`privacy.reason.${r}`)).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isPrivacyChecked || isPrivacyBlocked ? (
+        <Box
+          color={isPrivacyBlocked || e.details?.eligible === false ? '#ef4444' : '#0d9488'}
+          title={t(isPrivacyBlocked ? 'privacy.trace.blockedTitle' : 'privacy.trace.checkedTitle')}
+          badge={<>
+            <Pill text={String((isPrivacyBlocked ? e.details?.modelId : e.details?.model) ?? '—')} color={isPrivacyBlocked || e.details?.eligible === false ? '#ef4444' : '#4ade80'} />
+            {isPrivacyChecked && <Pill text={t(e.details?.eligible ? 'privacy.eligibility.eligible' : 'privacy.eligibility.excluded')} color={e.details?.eligible ? '#4ade80' : '#ef4444'} />}
+            {isPrivacyBlocked && e.details?.callType && <Pill text={String(e.details.callType)} color="#94a3b8" />}
+          </>}
+        >
+          {Array.isArray(e.details?.reasons) && e.details.reasons.length > 0 && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              {(e.details.reasons as string[]).map(r => t(`privacy.reason.${r}`)).join(', ')}
+            </div>
+          )}
         </Box>
 
       ) : isEgressSent ? (

@@ -14,6 +14,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { privacyMetadataSchema } from '../routing/privacy.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -211,6 +212,8 @@ const connectionSchema = z.object({
   credentials: credentialFieldsSchema,
   endpoint: z.string().optional(),
   enabled: z.boolean(),
+  // null clears the stored declaration (PATCH); on create it means "none".
+  privacy: privacyMetadataSchema.nullable().optional(),
   catalogSync: z.boolean().optional(),
 });
 
@@ -261,6 +264,7 @@ const instanceSchema = z.object({
   contextWindow: z.number(),
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
+  privacy: privacyMetadataSchema.nullable().optional(),
   capabilities: capabilitiesSchema.nullable().optional(),
 });
 
@@ -352,6 +356,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       credentials,
       catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
     } as ProviderConnection;
+    if (parsed.data.privacy === null) delete connection.privacy;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
@@ -387,6 +392,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    if (parsed.data.privacy === null) delete updated.privacy;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);
@@ -450,6 +456,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const { capabilities, ...data } = parsed.data;
     const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
     const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
+    if (parsed.data.privacy === null) delete instance.privacy;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -468,6 +475,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     // `capabilities: null` or `{}` clears them.
     const { capabilities, ...data } = parsed.data;
     const updated = { ...instances[index]!, ...data } as ModelInstance;
+    if (parsed.data.privacy === null) delete updated.privacy;
     if (capabilities !== undefined) {
       const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
       if (stored) updated.capabilities = stored; else delete updated.capabilities;

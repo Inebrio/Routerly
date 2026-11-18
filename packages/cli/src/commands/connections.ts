@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import type { ProviderConnection, CatalogSyncSummary } from '@routerly/shared';
+import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
 // Canonical flat credential field set the server understands (all optional strings).
@@ -117,7 +118,8 @@ Examples:
       .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, bedrock, typesafe)')
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
-      .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)'),
+      .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
+      .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path'),
   )
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
@@ -135,9 +137,11 @@ Examples:
     --credentials-json '{"apiKey":"sk-ant-..."}'
   routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \\
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
+  routerly connections add --provider-id openai --api-key sk-... \\
+    --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
     .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; json?: boolean;
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -151,6 +155,17 @@ Examples:
         return;
       }
 
+      let privacy: unknown;
+      if (opts.privacy !== undefined) {
+        try {
+          privacy = readPrivacyArg(opts.privacy);
+        } catch (err) {
+          console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
+
       const body = {
         providerId: opts.providerId,
         ...(opts.providerName ? { providerName: opts.providerName } : {}),
@@ -159,6 +174,7 @@ Examples:
         credentials,
         ...(opts.endpoint ? { endpoint: opts.endpoint } : {}),
         enabled,
+        ...(privacy !== undefined ? { privacy } : {}),
         // Omitted when not given: the server picks the default for the provider.
         ...(opts.catalogSync !== undefined ? { catalogSync: opts.catalogSync } : {}),
       };
@@ -185,7 +201,9 @@ Examples:
       .description('Edit a provider connection (only the fields you pass are changed)')
       .option('--label <label>', 'Display label for this connection')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek)')
-      .option('--endpoint <url>', 'Custom API endpoint'),
+      .option('--endpoint <url>', 'Custom API endpoint')
+      .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
+      .option('--clear-privacy', 'Remove the privacy metadata'),
   )
     .option('--enabled', 'Enable the connection')
     .option('--no-enabled', 'Disable the connection')
@@ -198,11 +216,28 @@ Examples:
   routerly connections edit c1 --no-enabled
   routerly connections edit c1 --catalog-sync
   routerly connections edit c1 --aws-region us-west-2 --aws-access-key-id AKIA...
+  routerly connections edit c1 --privacy @privacy.json
+  routerly connections edit c1 --clear-privacy
 `)
     .action(async (idOrLabel: string, opts: CredentialOpts & {
-      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean;
+      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      if (opts.privacy !== undefined && opts.clearPrivacy) {
+        console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearPrivacy) body['privacy'] = null;
+      else if (opts.privacy !== undefined) {
+        try {
+          body['privacy'] = readPrivacyArg(opts.privacy);
+        } catch (err) {
+          console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
       if (opts.label !== undefined) body['label'] = opts.label;
       if (opts.providerName !== undefined) body['providerName'] = opts.providerName;
       if (opts.endpoint !== undefined) body['endpoint'] = opts.endpoint;
@@ -276,6 +311,8 @@ Examples:
           { [chalk.cyan('Catalog sync')]: catalogSyncLabel(safe as ProviderConnection) },
         );
         console.log(table.toString());
+        console.log(chalk.bold('\nPrivacy:'));
+        printPrivacy(safe.privacy);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

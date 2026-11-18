@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Noen konfigurasjonsfiler har tillatende tilgang ({{files}}). Oppstart og forespørsler fungerer fortsatt. Fiks det fra Innstillinger → Sikkerhet, eller fra vertsfilsystemet når det passer.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Noen data er midlertidig utilgjengelige. En administrator har blitt varslet.",
       "dismiss": "Avvis",
       "updateAvailable": "Routerly v{{latest}} er tilgjengelig. Du bruker v{{current}}.",
       "updateLink": "Oppdater i Innstillinger",
@@ -164,7 +164,7 @@
       "tokenSub": "{{in}} inn · {{out}} ut",
       "cutByOptimizers": "{{value}} kutt av optimisatorer",
       "fewerThanAlways": "{{value}} færre enn alltid {{model}}, estimert",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} redusert av kompaktoren"
     },
     "optimizerSteps": {
       "downloaded": "Lastet ned",
@@ -179,7 +179,7 @@
       "title": "Rutingpolicyer",
       "subtitle": "Policyer bestemmer hvordan forespørsler blir rutert. De utføres i rekkefølge fra topp til bunn.",
       "removePolicy": "Fjern policy",
-      "disabledBadge": "Disabled",
+      "disabledBadge": "Deaktivert",
       "removeIntent": "Fjern intensjon",
       "removeExample": "Fjern eksempel",
       "routingModels": "Rutingmodeller",
@@ -228,12 +228,12 @@
       },
       "selectModel": "Velg modell",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Tillat kompaktering",
+        "allowCompactionHint": "I stedet for å ekskludere en modell med for liten kontekstvindu, la Kompaktoren krympe forespørselen for å få plass. Virker bare når routerens Kompaktor er aktiv.",
+        "feasibilityRatio": "Mulighetsforhold",
+        "compactScore": "Kompakteringspoeng",
+        "ratioInvalid": "Mulighetsforhold må være større enn 1.",
+        "scoreInvalid": "Kompakteringspoeng må være mellom 0 og 1."
       },
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
@@ -402,7 +402,7 @@
       "technicalDetails": "tekniske detaljer",
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
-      "capturedText": "Captured text",
+      "capturedText": "Opptatt tekst",
       "responseJson": "svarJSON",
       "cacheEmbeddingCall": "HURTIGLAGRING INNBYGGINGSANROP",
       "fallbackAttempt": "reserveforsøk #{{attempt}}",
@@ -463,41 +463,41 @@
       "encoding": "koding",
       "frames": "rammer",
       "bytes": "byte",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Policyer mislyktes og ble utelatt fra rangeringen",
+      "rankingAlgorithm": "Rangeringsalgoritme",
+      "orchestratorRecap": "ORKESTRATOR RANGERING",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "KOMPAKTOR KONTROLL",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "tanke fjernet",
+        "summaryModel": "sammendrag modell",
+        "summaryCost": "sammendrag kostnad",
         "cached": "cached"
       },
       "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Rangeringsalgoritme",
+      "hint": "Hvordan policynes resultater omgjøres til rekkefølgen modellene prøves i.",
+      "fromProfile": "fra profil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Vektet gjennomsnitt av policypoeng, beste poeng først.",
+          "orchestratorDescription": "Vektet gjennomsnitt av policykvalitetspoeng ordner kandidatrouterne."
         }
-      }
+      },
+      "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden."
     },
     "clear": "Tøm",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Dra for å omorganisere",
+      "moveUp": "Flytt element {{n}} opp",
+      "moveDown": "Flytt element {{n}} ned"
     }
   },
   "profile": {
@@ -508,8 +508,9 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Varsler",
+      "mcp": "MCP",
       "preferences": "Preferanser",
-      "tokens": "Access tokens"
+      "tokens": "Tilgangstokener"
     },
     "notifications": {
       "close": "Lukk",
@@ -622,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "Kunne ikke laste MCP-flaten",
+        "revokeFailed": "Kunne ikke tilbakekalle tokenet"
+      },
+      "revokeConfirm": "Tilbakekalle MCP-token \"{{name}}\"? Klienter som bruker den slutter å fungere umiddelbart.",
+      "tokens": {
+        "heading": "MCP-tokener",
+        "newToken": "Nytt token",
+        "description": "Hvert token fungerer som deg: det eksponerer nøyaktig verktøyene som rollen din tillater. Full verdi vises en gang, på siden som oppretter det.",
+        "empty": "Ingen MCP-tokener ennå. Opprett en for å koble til en MCP-klient.",
+        "created": "Opprettet",
+        "lastUsed": "Sist brukt",
+        "expires": "Utløper",
+        "never": "Aldri",
+        "revokeTitle": "Tilbakekall token"
+      },
       "tools": {
         "heading": "Verktøy som tokener dine eksponerer",
         "empty": "Rollen din gir intet MCP-verktøy. Be en administrator om tillatelsene du trenger.",
@@ -643,6 +660,40 @@
         "stdioInstructionsPre": "Over stdio, CLI-en bygger det og sender tokenet ditt gjennom. Kjører tjenesten direkte i stedet? Sett",
         "stdioInstructionsAnd": "og",
         "stdioInstructionsPost": "selv."
+      },
+      "newToken": {
+        "backToMcp": "Tilbake til MCP",
+        "title": "Nytt MCP-token",
+        "subtitle": "Tokenet fungerer som deg: det eksponerer nøyaktig verktøyene som rollen din tillater.",
+        "nameLabel": "Navn",
+        "namePlaceholder": "laptop",
+        "nameHint": "Hvor dette tokenet brukes, for eksempel \"laptop\" eller \"claude-desktop\".",
+        "expiryLabel": "Utløper på",
+        "expiryHint": "Valgfritt. La det stå tomt og tokenet utløper aldri, inntil du tilbakekaller det.",
+        "createButton": "Opprett token",
+        "creatingButton": "Oppretter…",
+        "cancelButton": "Avbryt",
+        "tokenSection": {
+          "title": "Ditt token",
+          "hint": "Kopier det nå. Det vises ikke igjen, og et tapt token kan bare erstattes.",
+          "copyButton": "Kopier",
+          "copiedButton": "Kopiert!",
+          "copyTitle": "Kopier token",
+          "copiedTitle": "Kopiert!"
+        },
+        "connectSection": {
+          "title": "Koble til en klient",
+          "hint": "Velg klienten du kobler til. Utdraget bærer allerede dette tokenet."
+        },
+        "bridgeSection": {
+          "title": "Eller bruk den lokale broen",
+          "hint": "For en klient som bare snakker stdio, CLI-en bygger det og sender tokenet ditt gjennom."
+        },
+        "doneButton": "Ferdig",
+        "errors": {
+          "createFailed": "Kunne ikke opprette tokenet",
+          "copyFailed": "Kopiering mislyktes, velg og kopier tokenet manuelt."
+        }
       }
     },
     "preferences": {
@@ -653,91 +704,91 @@
       "saveError": "Kunne ikke lagre språkinnstillingene dine. Tilbakestilt til forrige."
     },
     "tokens": {
-      "heading": "Access tokens",
-      "newToken": "New token",
-      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
-      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
-      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "heading": "Tilgangstokener",
+      "newToken": "Ny token",
+      "description": "En token lar en automatisering, CLI eller MCP-klient handle på dine vegne uten passordet ditt. Den er begrenset til tillatelsene du velger, utløper på valgt dato og kan tilbakekalles når som helst. Hver bruk registreres i revisjonsloggen under tokenets navn.",
+      "empty": "Ingen tokens ennå. Opprett en for å la en automatisering kalle management API eller for å koble til en MCP-klient.",
+      "attention": "{{count}} token(er) utløpt eller utløper innen en uke: {{names}}. Opprett en erstatning og tilbakekall den gamle.",
       "table": {
-        "name": "Name",
-        "use": "Use",
-        "scope": "Scope",
-        "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires",
-        "actions": "Actions"
+        "name": "Navn",
+        "use": "Bruk",
+        "scope": "Omfang",
+        "created": "Opprettet",
+        "lastUsed": "Sist brukt",
+        "expires": "Utløper",
+        "actions": "Handlinger"
       },
       "use": {
-        "api": "Management API and CLI",
+        "api": "Management API og CLI",
         "mcp": "MCP"
       },
-      "scopeCount_one": "{{count}} permission",
-      "scopeCount_other": "{{count}} permissions",
-      "scopeAll": "All your permissions",
-      "neverUsed": "Never used",
-      "noExpiry": "No expiry",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "revokeTitle": "Revoke token",
-      "revokeLabel": "Revoke token {{name}}",
-      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "scopeCount_one": "{{count}} tillatelse",
+      "scopeCount_other": "{{count}} tillatelser",
+      "scopeAll": "Alle dine tillatelser",
+      "neverUsed": "Aldri brukt",
+      "noExpiry": "Ingen utløpsdato",
+      "expired": "Utløpt",
+      "expiringSoon": "Utgår snart",
+      "revokeTitle": "Tilbakekall token",
+      "revokeLabel": "Tilbakekall token {{name}}",
+      "revokeConfirm": "Tilbakekall token \"{{name}}\"? Alt som bruker det slutter å virke umiddelbart.",
       "errors": {
-        "loadFailed": "Failed to load your tokens",
-        "revokeFailed": "Failed to revoke the token",
-        "createFailed": "Failed to create the token",
-        "validation_error": "Check the name, the expiry date and the permissions.",
-        "token_expiry_required": "An API token needs an expiry date.",
-        "token_expiry_past": "The expiry date must be in the future.",
-        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
-        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
-        "token_scope_not_allowed": "This permission cannot be given to a token.",
-        "token_name_taken": "You already have a token with this name.",
-        "token_not_found": "Token not found: it may already be revoked.",
-        "user_not_found": "Your user was not found. Sign in again.",
-        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+        "loadFailed": "Kunne ikke laste inn tokenene dine",
+        "revokeFailed": "Kunne ikke tilbakekalle tokenet",
+        "createFailed": "Kunne ikke opprette tokenet",
+        "validation_error": "Sjekk navnet, utløpsdatoen og tillatelsene.",
+        "token_expiry_required": "Et API-token trenger en utløpsdato.",
+        "token_expiry_past": "Utløpsdatoen må være i fremtiden.",
+        "token_expiry_too_far": "Utløpsdatoen kan være maksimalt {{days}} dager fra i dag.",
+        "token_scope_exceeds_owner": "Du kan kun gi tillatelser du selv har.",
+        "token_scope_not_allowed": "Denne tillatelsen kan ikke gis til et token.",
+        "token_name_taken": "Du har allerede et token med dette navnet.",
+        "token_not_found": "Token ikke funnet: det kan allerede være tilbakekalt.",
+        "user_not_found": "Brukeren din ble ikke funnet. Logg inn igjen.",
+        "token_forbidden_for_api_token": "Et token kan ikke administrere token, legitimasjon eller tofaktorautentisering."
       },
       "new": {
-        "back": "Back to tokens",
-        "title": "New access token",
-        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
-        "useLabel": "Use",
+        "back": "Tilbake til tokens",
+        "title": "Nytt tilgangstoken",
+        "subtitle": "Gi en automatisering, CLI eller MCP-klient tilgang uten passordet ditt.",
+        "useLabel": "Bruk",
         "useHint": {
-          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
-          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+          "api": "Kaller management API og logger inn CLI. Trenger utløpsdato og tillatelsesområde.",
+          "mcp": "Kobler en MCP-klient til /mcp-endepunktet. Utløp og omfang er valgfrie."
         },
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "clearExpiry": "No expiry",
+        "nameLabel": "Navn",
+        "namePlaceholder": "f.eks. nightly-ci",
+        "nameHint": "Vises i revisjonsloggen for hver forespørsel som gjøres med dette tokenet.",
+        "expiryLabel": "Utløper",
+        "clearExpiry": "Ingen utløpsdato",
         "expiryHint": {
-          "api": "Mandatory. At most {{days}} days from today.",
-          "mcp": "Optional. With no date the token never expires, until you revoke it."
+          "api": "Obligatorisk. Maks {{days}} dager fra i dag.",
+          "mcp": "Valgfritt. Uten dato utløper ikke tokenet før du tilbakekaller det."
         },
-        "scopeLabel": "Permissions",
-        "limitScope": "Limit to some of my permissions",
-        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
-        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
+        "scopeLabel": "Tillatelser",
+        "limitScope": "Begrens til noen av mine tillatelser",
+        "scopeHint": "Velg minst én. Tokenet kan aldri gjøre mer enn deg, og mister en tillatelse så snart du mister den.",
+        "scopeAllHint": "Tokenet har alle tillatelsene til rollen din, og følger med når den endres.",
+        "noPermissions": "Rollen din har ingen tillatelser å gi videre til et token. Kontakt en administrator.",
+        "creatingButton": "Oppretter…",
+        "createButton": "Opprett token",
+        "cancelButton": "Avbryt",
+        "doneButton": "Ferdig",
         "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+          "title": "Ditt token",
+          "hint": "Kopier det nå. Det vises kun én gang og kan ikke gjenopprettes; en tapt token kan kun erstattes."
         },
         "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+          "title": "Bruk det med CLI",
+          "hint": "Logg inn i CLI med tokenet, eller send det som en Bearer-token til administrasjons-API-et."
         },
         "connectSection": {
-          "title": "Connect a client",
-          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+          "title": "Koble til en klient",
+          "hint": "Velg klienten du kobler til. Kodesnutten inneholder allerede denne token."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+          "title": "Bro over stdio",
+          "hint": "For klienter som kun bruker stdio, fungerer CLI som bro til tjenesten og sender tokenet videre."
         }
       }
     }
@@ -778,8 +829,8 @@
         "noLimit": "Ingen grense",
         "maxAgeDays": "Maksimal alder (dager)",
         "maxSizeMb": "Maksimal størrelse (MB)",
-        "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "traceContentRetention": "Bevaring av fanget tekst (timer)",
+        "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt.",
         "retentionHint": "Bruk/faktureringhistorikk som er eldre enn så mange dager, eller som overstiger denne størrelsen, slippes fra den aktive loggen. La begge være tomme for ingen oppbevaringsgrense."
       },
       "internationalization": {
@@ -800,7 +851,7 @@
         "enable": "Aktiver",
         "disable": "Deaktiver"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Du har ikke tillatelse til å se innstillinger."
     },
     "notifications": {
       "providers": {
@@ -868,7 +919,7 @@
         "systemStartup": "System - Oppstart",
         "systemShutdown": "System - Avslutning",
         "systemUpdateAvailable": "System - Oppdatering tilgjengelig",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "systemPermissionsUnsafe": "System – Usikre filrettigheter",
         "quotaThresholdReached": "Budget – Model Quota Near Limit",
         "quotaExhausted": "Budget – Model Quota Exhausted",
         "quotaReset": "Budget – Model Quota Reset"
@@ -904,8 +955,8 @@
         "optimizersManage": "Optimisatorer - Administrere",
         "experimentsRead": "Eksperimenter - Les",
         "experimentsManage": "Eksperimenter - Administrere",
-        "traceCapture": "Trace content – Enable and delete",
-        "traceRead": "Trace content – View"
+        "traceCapture": "Sporinnhold – Slå på og slett",
+        "traceRead": "Sporinnhold – Vis"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -923,7 +974,7 @@
         "userCount": "{{count}} bruker",
         "userCount_other": "{{count}} brukere",
         "everyone": "Alle",
-        "noEvents": "No events (silent)"
+        "noEvents": "Ingen hendelser (stille)"
       },
       "errors": {
         "loadFailed": "Kunne ikke laste"
@@ -962,9 +1013,9 @@
         },
         "optional": "(valgfritt)",
         "keepCurrentPlaceholder": "La stå tomt for å beholde gjeldende",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Fjern hemmelighet",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Fjernes ved lagring",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -991,8 +1042,8 @@
           "cooldownHeading": "Avkjøling",
           "cooldownSuffix": "sekunder (0 = ingen avkjøling)",
           "cooldownHint": "Minimumintervall før denne kanalen kan utløses igjen for samme hendelse.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Ingen hendelser valgt: denne kanalen mottar ingenting (la stå tomt for å deaktivere).",
+          "eventsHintExternal": "Ingen hendelser valgt: denne kanalen forblir stille. Velg hendelsene den skal motta."
         },
         "recipients": {
           "heading": "Mottakere / mål",
@@ -1031,7 +1082,7 @@
         "addSearchPlaceholder": "Søk kanaler…",
         "noResults": "Ingen resultater",
         "emptyTitle": "Ingen varselkanaler konfigurert ennå.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Du har ikke tillatelse til å se varslingskanaler.",
         "noMatch": "Ingen kanaler samsvarer med de aktive filtrene.",
         "nameInlinePlaceholder": "Etikett (valgfritt)",
         "columns": {
@@ -1191,7 +1242,7 @@
       "saving": "Lagrer…",
       "save": "Lagre",
       "addButton": "Legg til integrasjon",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Du har ikke tillatelse til å se integrasjoner."
     },
     "catalog": {
       "moveUp": "Flytt opp",
@@ -1250,8 +1301,8 @@
         "lastChecked": "Sist sjekket"
       },
       "noCheckPerformed": "Ingen oppdateringssjekk gjennomført ennå.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Oppdateringssjekk er deaktivert på denne instansen.",
+      "updateCheckFailed": "Oppdateringssjekk mislyktes: {{error}}",
       "checkForUpdates": "Se etter oppdateringer",
       "checking": "Sjekker…",
       "updateTo": "Oppdater til v{{version}}",
@@ -1402,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Hva komprimatoren gjorde",
+        "empty": "Komprimatoren har ikke krympet noen forespørsler i denne perioden.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Forespørsler komprimert",
+          "tokensSaved": "Tokens spart",
+          "summaryCost": "Sammendragskostnad"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Tokens fjernet fra forespørsler som ikke passet i modellens vindu. Sammendragskostnaden er hva komprimatorens egne oppsummeringskall kostet; en bufret oppsummering koster ingenting."
       }
     },
     "general": {
@@ -1477,8 +1528,8 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Varslingskanaler",
+        "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
         "createRouter": "Opprett ruter",
         "createOrchestrator": "Opprett orkestrator",
@@ -1556,15 +1607,15 @@
           "matchRequired": "Hvert unntak trenger et mønster.",
           "duplicateMatch": "Duplisert treff \"{{match}}\".",
           "targetMissing": "Målet for unntaket \"{{match}}\" er ikke en modell i denne ruteren.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Denne modellen er ikke lenger i routeren: velg en annen.",
+          "targetRequired": "Velg modellen som skal svare.",
+          "fix": "Rett opp de fremhevede unntakene før lagring."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Eksakt modellnavn, eller bruk * for vilkårlige tegn (gpt-4o, claude-*).",
+        "kindExact": "Eksakt navn",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Regel {{n}} av {{total}}",
+        "readOnly": "Du kan se disse reglene, men ikke endre dem: det krever router:write-tillatelse."
       }
     },
     "optimizer": {
@@ -1579,8 +1630,8 @@
         "ariaLabel": "Optimisator-profil",
         "builtinLabel": "{{label}} (innebygd)",
         "hint": "Trinn kommer fra profilen og følger endringene. Rediger dem på Profiler-siden, eller bytt til Egendefinert for å starte fra en kopi av dem.",
-        "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
+        "none": "Ingen profil",
+        "noneHint": "Ingen optimizer kjører på denne ruteren. Stegene lagret under Egendefinert beholdes, men brukes ikke.",
         "disabledSuffix": "(deaktivert)",
         "thresholdSuffix": ", terskel {{threshold}}"
       },
@@ -1589,7 +1640,7 @@
       "saving": "Lagrer...",
       "saved": "Lagret",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Pipeline-kjøring: {{name}}",
         "title": "Forhåndsvis token-besparelser",
         "description": "Kjør gjeldende (ulagret) rørledning over en melding for å se hva hvert trinn fjerner og hva det koster. Velg en av eksempelkonversasjonene, eller skriv din egen melding.",
         "promptLabel": "Melding",
@@ -1625,7 +1676,8 @@
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
         "saveFailed": "Feil ved lagring av optimisatorer",
-        "previewFailed": "Feil ved kjøring av forhåndsvisning"
+        "previewFailed": "Feil ved kjøring av forhåndsvisning",
+        "noProfileAvailable": "Ingen optimisator-profil tilgjengelig. Opprett en fra Profiler-siden."
       }
     },
     "token": {
@@ -1680,11 +1732,6 @@
         "perModelLimitsHint": "Overstyr globale og ruter-nivå grenser for forespørsler som bruker dette tokenet.",
         "noTargetModels": "Legg til målmodeller i Ruting-fanen først.",
         "noOverride": "ingen overstyr",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Ingen grenser",
         "noLimitsSet": "Ingen grenser angitt - arver fra overordnet. Legg til en grense nedenfor for overstyring.",
         "metric": "Metrikk",
@@ -1733,7 +1780,12 @@
         "errors": {
           "saveFailed": "Feil ved lagring av token"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Begrensningsmodus",
+        "limitsModeHint": "Erstatt: bare denne token har begrensninger. Utvid: ruterens begrensninger gjelder også, og den strengeste vinner. Deaktiver: denne modellen har ingen begrensninger.",
+        "limitsModeReplace": "Erstatt ruterbegrensninger",
+        "limitsModeExtend": "Legg til på ruterbegrensninger",
+        "limitsModeDisable": "Ingen begrensninger i det hele tatt",
+        "readOnly": "Du kan se denne token, men ikke endre den: det krever router:write eller token:write-tillatelse."
       }
     },
     "users": {
@@ -1777,8 +1829,8 @@
         "ariaLabel": "Sikkerhetsprofil",
         "builtinLabel": "{{label}} (innebygd)",
         "hint": "Sikringer og PII-policyer kommer fra profilen og følger endringene. Rediger dem på Profiler-siden, eller bytt til Egendefinert for å starte fra en kopi av dem.",
-        "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
+        "none": "Ingen profil",
+        "noneHint": "Ingen sikkerhetsregler eller PII-policy gjelder for denne ruteren. Reglene lagret under Egendefinert beholdes, men brukes ikke.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", deaktivert",
         "piiRedaction": "PII-redigering ({{target}})"
@@ -1793,7 +1845,8 @@
       "saved": "Lagret!",
       "errors": {
         "assignFailed": "Kunne ikke tildele sikkerhetsprofil",
-        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger"
+        "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger",
+        "noProfileAvailable": "Ingen sikkerhetsprofil tilgjengelig. Opprett en fra Profiler-siden."
       }
     },
     "test": {
@@ -1826,39 +1879,39 @@
       "turnTraceLog_other": "Tur #{{turn}} sporingslogg · {{count}} hendelser"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Ulagret endring: denne routeren vil bruke sine egne tilpassede innstillinger. Ingenting gjøres før du lagrer.",
+      "pendingNone": "Ulagret endring: denne ruteren vil ikke bruke noen profil. Ingenting brukes før du lagrer.",
+      "pendingProfile": "Ulagret endring: denne routeren vil bruke profilen \"{{label}}\". Ingenting gjøres før du lagrer.",
+      "discard": "Forkast endring",
+      "startFromAria": "Start med tilpassede innstillinger fra en profil",
+      "startFromPlaceholder": "Start fra en profil…",
+      "startFromButton": "Kopier til tilpasset",
+      "replaceConfirm": "Dette erstatter de tilpassede innstillingene som er i editoren med en kopi av profilen. De lagrede innstillingene endres kun når du lagrer.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Tilpasser forespørselen slik at den passer inn i kontekstvinduet til modellen som er valgt for hvert forsøk. Kjører etter ruting, separat fra optimizere.",
+      "noPermission": "Du har ikke tillatelse til å se kompakten.",
+      "off": "Kompaktor av",
+      "offHint": "Forespørsler sendes som de er. Aktiver for å komprimere forespørsler som ikke passer inn i kontekstvinduet til valgt modell.",
+      "enable": "Aktiver kompakten",
+      "turnOff": "Slå av",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Kontekstsjekk",
+        "hint": "Hopp over et alternativ som ikke får plass i vinduet (ingen tilbyder-kall)"
       },
-      "mode": "When to compact",
+      "mode": "Når skal det komprimeres",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Bare om nødvendig",
+        "over-threshold": "Over målet",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Mål (% av valgt modells vindu)",
+      "summaryModel": "Sammendragsmodell",
+      "noSummaryModel": "Ingen sammendragsmodell",
+      "classes": "Tillatte tapstyper",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1866,22 +1919,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(minst til mest destruktiv, stopper når under mål)",
+        "empty": "Ingen policyer. Legg til en nedenfor.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Behold siste",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Legg til policy"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Kunne ikke laste inn modeller",
+        "saveFailed": "Feil ved lagring av kompaktor",
+        "targetRange": "Målet må være et helt tall fra 10 til 100.",
+        "summaryModelRequired": "Velg en sammendragsmodell: LLM sammendrags-policy er aktivert."
       }
     },
     "effective": {
@@ -1920,8 +1973,8 @@
         "models": "Modeller",
         "edit": "Rediger",
         "remove": "Fjern",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Synkroniser modeller fra katalogen",
+        "syncOff": "Katalogsynkronisering er deaktivert for denne tilkoblingen. Aktiver den i tilkoblingsinnstillingene."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1930,9 +1983,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} synkronisert: {{added}} lagt til, {{unavailable}} utilgjengelig, {{restored}} gjenopprettet, {{skipped}} hoppet over.",
+        "catalogUnavailable": "{{label}}: katalogen er ikke tilgjengelig nå, ingenting er endret.",
+        "failed": "Synkronisering av katalog mislyktes"
       }
     },
     "form": {
@@ -1978,8 +2031,8 @@
         "createFailed": "Kunne ikke opprette forbindelse"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Last inn modeller fra katalogen",
+        "hint": "Legger til leverandørens katalogmodeller til denne forbindelsen, deaktivert. Aktiver de du vil rute til."
       }
     },
     "tree": {
@@ -2037,8 +2090,8 @@
         "model": "Modell",
         "provider": "Leverandør",
         "context": "Kontekst",
-        "input": "Input / 1M",
-        "output": "Output / 1M"
+        "input": "Inndata / 1M",
+        "output": "Utdata / 1M"
       },
       "badges": {
         "configured": "Konfigurert",
@@ -2105,13 +2158,13 @@
         "modelPreset": "Modellforhåndsinnstilling",
         "customModelOption": "- egendefinert modellnavn -",
         "customModelPlaceholder": "f.eks. min-finjustert-modell",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "upstreamLoading": "Laster modellene til denne forbindelsen…",
+        "upstreamSelectPlaceholder": "Velg en modell fra forbindelsen",
+        "upstreamRegistered": "allerede registrert",
+        "upstreamEmpty": "Tilkoblingen har ingen modeller: skriv inn modellnavnet.",
+        "upstreamError": "Kunne ikke liste modellene til denne forbindelsen: {{message}}",
+        "upstreamRetry": "Prøv igjen",
+        "upstreamPriceNote": "Modeller uten publisert pris (som aliaser) kan registreres med prisen 0: deres kostnad spores da ikke."
       },
       "connection": {
         "title": "Forbindelsedetaljer",
@@ -2128,8 +2181,8 @@
         "description": "Angi type og evner for denne modellen.",
         "embeddingModel": "Innbyggingsmodell",
         "embeddingModelHint": "Denne modellen genererer vektorinnbygginger (ikke chat-fullfølgelser)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Beslutningsmodell",
+        "decisionModelHint": "Denne modellen svarer på spørsmål med forhåndsdefinerte valg (den genererer ikke tekst). Den kan ikke brukes til chatteforespørsler og er utelukket fra chattemodellister.",
         "notDeclared": "Ikke oppgitt",
         "yes": "Ja",
         "no": "Nei",
@@ -2138,17 +2191,17 @@
       "pricing": {
         "title": "Prising og kontekst",
         "description": "Kostnadsparametere og behandlingsgrenser som brukes for fakturering og ruting.",
-        "inputPerMillion": "Input $/1M",
-        "outputPerMillion": "Output $/1M",
+        "inputPerMillion": "Inndata $/1M",
+        "outputPerMillion": "Utdata $/1M",
         "cachePerMillion": "Hurtiglagring lese $/1M",
         "cacheWritePerMillion": "Hurtiglagring skriv $/1M",
         "optional": "(valg.)",
         "contextWindow": "Kontekstvindu",
         "contextWindowHint": "(tokens, valgfritt)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)",
-        "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "timeoutHint": "(ms, valgfritt — standard 60000)",
+        "notSet": "Ikke satt",
+        "decisionHint": "Prisen for denne leverandøren er ikke publisert, derfor er feltene valgfrie. Hvis tomme tilskrives ingen kostnad til kallene (lagret som 0, ikke en faktisk pris)."
       },
       "tiers": {
         "title": "Avansert - prisnivåer",
@@ -2198,7 +2251,7 @@
     "page": {
       "title": "Modeller",
       "subtitle": "LLM-leverandører registrert med Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Du har ikke tillatelse til å se modeller.",
       "tabs": {
         "models": "Modeller",
         "health": "Helse"
@@ -2213,7 +2266,7 @@
         "allProviders": "Alle leverandører",
         "allConnections": "Alle forbindelser",
         "searchPlaceholder": "Filtrer modeller…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Alle statuser"
       },
       "discover": "Oppdag",
       "addModel": "Legg til modell",
@@ -2226,8 +2279,8 @@
         "id": "ID",
         "provider": "Leverandør",
         "endpoint": "Sluttpunkt",
-        "input": "Input $/1M",
-        "output": "Output $/1M",
+        "input": "Inndata $/1M",
+        "output": "Utdata $/1M",
         "cache": "Hurtiglagring $/1M",
         "context": "Kontekststørrelse",
         "status": "Status",
@@ -2238,7 +2291,7 @@
         "clone": "Klon",
         "edit": "Rediger",
         "remove": "Fjern",
-        "verify": "Run conformance check"
+        "verify": "Kjør samsvarssjekk"
       },
       "pagination": {
         "previous": "← Forrige",
@@ -2304,24 +2357,24 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Brukes av: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Fjern valg",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Massetiltak",
+        "enableAllNew": "Aktiver alle nye ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Velg alle modeller på denne siden",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} modell lastet inn fra katalogen, deaktivert. Aktiver de du vil rute til.",
+        "loaded_other": "{{count}} modeller lastet inn fra katalogen, deaktivert. Aktiver de du vil rute til.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Oppdatering av modeller mislyktes"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2329,8 +2382,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "Ikke verifisert ennå: kjør samsvarssjekken for å bevise modellens egenskaper.",
+        "error": "Samsvarssjekk mislyktes: {{error}}"
       }
     }
   },
@@ -2580,7 +2633,7 @@
       "page": "Side {{page}} av {{totalPages}}",
       "total": "({{count}} totalt)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Du har ikke tillatelse til å se revisjonsloggen."
   },
   "usage": {
     "page": {
@@ -2632,14 +2685,14 @@
         "routing": "Ruter",
         "guardrail": "Sikring",
         "judge": "Dommer",
-        "compaction": "Compaction"
+        "compaction": "Kompaktering"
       },
       "callerBadge": {
         "completion": "ferdigstillelse",
         "routing": "ruter",
         "guardrail": "sikring",
         "judge": "dommer",
-        "compaction": "compaction"
+        "compaction": "komprimering"
       },
       "errors": {
         "loadFailedPrefix": "Kunne ikke laste bruksdata:",
@@ -2751,28 +2804,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Kontekstvindu",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Tokens før → etter",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Ingen komprimeringssteg ble utført.",
+        "summaryModel": "Oppsummeringsmodell",
+        "summaryCost": "Oppsummeringskostnad",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
     "filters": {
-      "kind": "Event kind",
-      "allKinds": "All kinds"
+      "kind": "Hendelsestype",
+      "allKinds": "Alle typer"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
-      "compaction": "Compaction",
+      "compaction": "Komprimering",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2781,7 +2834,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Budsjett overskredet"
     },
     "summary": {
       "requests": "Requests",
@@ -2790,34 +2843,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Ingen forespørsler tilsvarer disse filtrene.",
+      "loadFailedPrefix": "Kunne ikke laste tidslinjen:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Vis hendelser",
+      "collapse": "Skjul hendelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
       "clientAborted": "Client disconnected",
       "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Ikke korrelert",
+      "uncorrelatedHint": "Denne hendelsen har ingen sporings-ID, så den vises alene og blir aldri slått sammen med en annen forespørsel.",
+      "unknownCost": "Kostnad ukjent",
+      "noRouter": "Ingen Router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} inn / {{out}} ut",
+      "blockedBy": "Blokkert av {{rule}}",
+      "openRecord": "Åpne bruksregistrering"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Side {{page}} av {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3053,8 +3106,8 @@
       "optimizersManage": "Optimisatorer - Administrere",
       "experimentsRead": "Eksperimenter - Les",
       "experimentsManage": "Eksperimenter - Administrere",
-      "traceCapture": "Trace content – Enable and delete",
-      "traceRead": "Trace content – View"
+      "traceCapture": "Sporingsinnhold – Aktiver og slett",
+      "traceRead": "Sporingsinnhold – Vis"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",
@@ -3062,7 +3115,7 @@
       "createFailed": "Kunne ikke opprette rolle",
       "deleteFailed": "Kunne ikke slette rolle"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Du har ikke tillatelse til å se roller."
   },
   "profiles": {
     "list": {
@@ -3126,26 +3179,26 @@
         "weightedRandomHint": "Velger tilfeldig vektet etter score: modeller med høyere score velges oftere."
       },
       "traceContent": {
-        "label": "Trace content",
-        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
-        "toggle": "Capture routing and judge text"
+        "label": "Sporingsinnhold",
+        "hint": "Fang opp prompts og svar i routing- og judge-anrop gjort med denne profilen. Av som standard; aktiverer ikke fangst for routerne som bruker den.",
+        "toggle": "Fang opp routing- og judge-tekst"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Fallback-strategi",
+        "hint": "Hva som skjer når den valgte modellen feiler før svar.",
+        "abortWarning": "Abort avslutter forespørselen ved første leverandørfeil, uten å prøve noen annen modell. Bruk kun når svar fra en annen modell ikke er akseptabelt.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Neste beste modell",
+            "description": "Prøv neste modell i rangeringen. Standard."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Prøv igjen etter nedkjølingsperiode",
+            "description": "Vent 2 sekunder og prøv samme modell på nytt, maks to ganger per forespørsel, og deretter neste modell. Modeller som helsepolitikken har satt i nedkjøling prøves ikke på nytt."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Stopp ved første feil og returner leverandørfeilen."
           }
         }
       }
@@ -3227,50 +3280,54 @@
     }
   },
   "callConfig": {
-    "title": "Kallkonfigurasjon",
-    "hint": "La ruteren sette innsats, maks. outputtokens og detaljnivå for hver forespørsel, basert på estimert kompleksitet. Av som standard: når den er av, endres ikke kallet til upstream.",
-    "fromProfileHint": "Viser konfigurasjonen til den tildelte rutingprofilen. Rediger den på profilsiden.",
-    "enable": "Aktiver kallkonfigurasjon",
-    "disabled": "Kallkonfigurasjon er av. Forespørsler videresendes med parameterne klienten sendte.",
+    "title": "Samtalekonfigurasjon",
+    "hint": "La routeren sette innsats, maks output-tokens og utførlighet for hver forespørsel basert på estimert kompleksitet. Standard er av: når av, endres ikke kallene til upstream.",
+    "fromProfileHint": "Viser konfigurasjonen til den tildelte ruteprofilen. Rediger den på profilsiden.",
+    "enable": "Aktiver samtalekonfigurasjon",
+    "disabled": "Samtalekonfigurasjon er av. Forespørsler videresendes med parametrene som klienten sendte.",
     "fromProfile": "Fra profil",
-    "tierColumn": "Kompleksitet",
+    "tierColumn": "Complexity",
     "unset": "Ikke satt",
     "clientPolicy": "Erstatt klientens verdi for",
-    "mediumFromTokens": "Middels fra (inputtokens)",
-    "highFromTokens": "Høy fra (inputtokens)",
-    "thresholdsHint": "Estimerte inputtokens under middels-grensen gir lav kompleksitet; fra høy-grensen gir de høy kompleksitet. La feltet stå tomt for standardverdiene (2000 og 16000).",
+    "keep": "Behold klientverdi",
+    "override": "Overskriv med router-verdi",
+    "mediumFromTokens": "Medium fra (inngangstokener)",
+    "highFromTokens": "Høy fra (inngangstokener)",
+    "thresholdsHint": "Estimert inndata-tokens under medium terskel er lav kompleksitet; fra høy terskel er de høye. La stå tomt for standardverdiene (2000 og 16000).",
     "hardCapWarning": "Maks. outputtokens er en hard grense: svar som er lengre enn grensen, avkortes (finish_reason length / stop_reason max_tokens). Hos Anthropic begrenser den også thinking.",
+    "invalidMax": "Maks utdata-tokens må være et heltall mellom {{min}} og {{max}}.",
+    "invalidThresholds": "Medium terskel må være lavere enn høy terskel.",
     "tier": {
-      "low": "Lav",
-      "medium": "Middels",
-      "high": "Høy"
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
     "setting": {
-      "effort": "Innsats",
-      "maxOutputTokens": "Maks. outputtokens",
-      "verbosity": "Detaljnivå"
+      "effort": "Effort",
+      "maxOutputTokens": "Maks utdata-tokens",
+      "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "klientens verdi beholdt",
-      "unsupported": "støttes ikke av modellen",
+      "client_kept": "klientverdi beholdt",
+      "unsupported": "ikke støttet av modellen",
       "invalid": "ugyldig verdi"
     },
     "trace": {
-      "title": "KALLKONFIGURASJON",
-      "tier": "nivå",
+      "title": "KALL KONFIGURASJON",
+      "tier": "tier",
       "source": {
-        "router": "ruter",
-        "profile": "profil"
+        "router": "router",
+        "profile": "profile"
       },
-      "inputTokens": "Inputtokens (est.)",
-      "tools": "Verktøy",
-      "messages": "Meldinger",
-      "thresholds": "Grenser",
-      "desired": "Konfigurert",
-      "skipped": "hoppet over",
+      "inputTokens": "Inngangstokener (est.)",
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
       "none": "ingen innstillinger",
-      "yes": "ja",
-      "no": "nei"
+      "yes": "yes",
+      "no": "no"
     },
     "editProfile": "Rediger profil",
     "clientPolicyHint": "Av: en verdi klienten allerede sender, beholdes. På: ruterens verdi erstatter den.",
@@ -3279,19 +3336,137 @@
       "invalid_thresholds": "Middels-grensen må være lavere enn høy-grensen."
     }
   },
+  "privacy": {
+    "title": "Personvern",
+    "disclaimer": "Kvalifikasjon er et valg basert på metadata erklært her. Det er ikke en juridisk sertifisering, og Routerly verifiserer det ikke mot leverandøren.",
+    "property": {
+      "retention": "Lagring",
+      "training": "Trening",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Ukjent",
+      "retention": {
+        "zero": "Ingen lagring",
+        "retained": "Lagring"
+      },
+      "training": {
+        "excluded": "Ekskludert fra trening",
+        "used": "Kan brukes til trening"
+      }
+    },
+    "source": {
+      "verified": "Bekreftet",
+      "operator": "Operatør"
+    },
+    "field": {
+      "value": "Verdi",
+      "source": "Kilde",
+      "verifiedAt": "Bekreftet den",
+      "expiresAt": "Utløper den",
+      "reference": "Referanse",
+      "regionPlaceholder": "f.eks. eu, us, eu-west-1",
+      "referencePlaceholder": "URL eller notat (aldri en hemmelighet)",
+      "expiresPlaceholder": "standard: 365 dager etter bekreftelse"
+    },
+    "metadata": {
+      "hint": "Hva leverandøren forplikter seg til for denne tilkoblingen. En udefinert egenskap er ukjent og tilfredsstiller aldri et krav.",
+      "inherited": "Arvet fra tilkoblingen: {{value}}",
+      "inheritedNone": "Ikke erklært på tilkoblingen (ukjent)",
+      "ownHint": "Å erklære en verdi her overstyrer tilkoblingen for denne modellen."
+    },
+    "errors": {
+      "invalid": "Rett opp personvernmetadatafeilene før lagring.",
+      "verifiedAtRequired": "Bekreftelsesdato må fylles ut",
+      "verifiedAtInvalid": "Ugyldig dato",
+      "expiresAtInvalid": "Ugyldig dato",
+      "region": "Bruk 2-32 tegn: små bokstaver, sifre og bindestreker",
+      "referenceTooLong": "Maks 500 tegn",
+      "regionInvalid": "Ugyldig regionskode: små bokstaver, sifre og bindestreker, 2-32 tegn",
+      "loadFailed": "Kunne ikke laste inn personvern-diagnostikk."
+    },
+    "requirements": {
+      "title": "Personvernkrav",
+      "hint": "Destinasjoner som ikke oppfyller hvert krav ekskluderes fra ruting og interne kall. Ukjente, utløpte eller uverifiserte metadata oppfyller aldri kravene.",
+      "zeroRetention": "Null lagring",
+      "zeroRetentionHint": "Leverandøren må ikke lagre forespørsler eller svar.",
+      "noTraining": "Ingen trening",
+      "noTrainingHint": "Leverandøren må ikke bruke forespørsler eller svar til trening.",
+      "regions": "Tillatte regioner",
+      "regionsHint": "Eksakt samsvar med angitt regionskode (eu-west-1 er ikke eu). Trykk Enter for å legge til.",
+      "regionsPlaceholder": "Legg til en regionskode",
+      "addRegion": "Legg til",
+      "removeRegion": "Fjern {{region}}",
+      "verifiedOnly": "Kun verifiserte påstander",
+      "verifiedOnlyHint": "Operatør-oppgitte påstander oppfyller ikke kravene.",
+      "none": "Ingen krav: alle destinasjoner er kvalifisert.",
+      "fromProfile": "Fra profil",
+      "fromProfileHint": "Den tilknyttede profilen \"{{label}}\" legger til disse kravene. De flettes med routerens egne: strengeste kombinasjon gjelder.",
+      "mergeNote": "Krav fra routeren og den tilknyttede profilen flettes; strengeste gjelder."
+    },
+    "eligibility": {
+      "title": "Destinasjonskvalifisering",
+      "inactive": "Ingen personvernkrav er aktive, så alle destinasjoner er kvalifisert.",
+      "effective": "Gjeldende krav",
+      "destination": "Destinasjon",
+      "roleCol": "Rolle",
+      "status": "Status",
+      "reasons": "Årsaker",
+      "claims": "Oppgitte påstander",
+      "eligible": "Kvalifisert",
+      "excluded": "Ekskludert",
+      "unknownClaim": "ukjent",
+      "expired": "utløpt",
+      "expires": "til {{date}}",
+      "empty": "Denne routeren har ingen destinasjoner.",
+      "loading": "Laster kvalifisering...",
+      "role": {
+        "candidate": "Kandidat",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Semantisk intensjon"
+      },
+      "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert."
+    },
+    "reason": {
+      "retention_unknown": "Lagring ukjent",
+      "retention_expired": "Lagringspåstand utløpt",
+      "retention_unverified": "Lagring kun operatørerklært",
+      "retention_mismatch": "Lagring ikke null",
+      "training_unknown": "Opplæring ukjent",
+      "training_expired": "Opplæringspåstand utløpt",
+      "training_unverified": "Opplæring kun operatørerklært",
+      "training_mismatch": "Kan brukes til opplæring",
+      "region_unknown": "Region ukjent",
+      "region_expired": "Regionpåstand utløpt",
+      "region_unverified": "Region kun operatørerklært",
+      "region_mismatch": "Region ikke tillatt",
+      "passthrough_unverifiable": "Passthrough kan ikke verifiseres"
+    },
+    "trace": {
+      "routerTitle": "Personvernfilter",
+      "checkedTitle": "Personvernsjekk",
+      "blockedTitle": "Personvern blokkert",
+      "required": "Nødvendig",
+      "eligible": "Kvalifisert",
+      "excluded": "Ekskludert",
+      "none": "ingen",
+      "call": "Anrop"
+    }
+  },
   "permissionPicker": {
-    "readOnly": "Read only",
-    "all": "All my permissions",
-    "clear": "Clear"
+    "readOnly": "Skrivebeskyttet",
+    "all": "Alle mine tillatelser",
+    "clear": "Tøm"
   },
   "traceContent": {
-    "noPermission": "You need the trace:capture permission to change this.",
-    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
-    "deleted": "Captured text deleted from {{count}} record(s).",
-    "deleteRouter": "Delete captured text of this router",
-    "deleteAll": "Delete all captured text"
+    "noPermission": "Du trenger tillatelsen trace:capture for å endre dette.",
+    "deleteConfirm": "Slett den fangede prompten og responsteksten? Dette kan ikke angres.",
+    "deleted": "Fanget tekst slettet fra {{count}} oppføring(er).",
+    "deleteRouter": "Slett fanget tekst for denne Router",
+    "deleteAll": "Slett all fanget tekst"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "Denne leverandøren svarer på spørsmål om innhold, så teksten i forespørsler og svar som en funksjon sender til den, deles med tredjeparten. Bruk den kun hvis dataprivacy-policyen din tillater det."
   }
 }
