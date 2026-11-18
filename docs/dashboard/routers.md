@@ -55,7 +55,7 @@ Shows and lets you edit:
 
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
-- **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Defaults to `2000`; `0` waits as long as the provider takes
+- **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Requested model** — off by default (router kind only). On: the model named by the client (for example the one picked in Claude Desktop Cowork) is served as named, among this router's models only; any other name gets a 404, `routerly/ada` keeps automatic routing. Off: the routing policies choose. CLI equivalent: `routerly router edit <router> --honor-requested-model`
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
@@ -110,7 +110,7 @@ persists it. A routing profile does not apply to an Orchestrator. Without
 
 ### Adding Models
 
-Use the **+ Add Model** button to pick from registered models. Models appear in a numbered list — their order determines the default routing priority (position 0 is highest).
+Use the **+ Add Model** button to pick from registered models. Models appear in a numbered list. The order is only a display order: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)).
 
 Drag and drop to reorder.
 
@@ -176,7 +176,7 @@ The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier,
 
 ---
 
-**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Logs tab type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 
@@ -264,9 +264,11 @@ one is downloaded; leaving it on **Default checkpoint** uses the one the host
 marks `default`. Picking a checkpoint that is not downloaded warns that the
 step will be skipped on every request until it is.
 
-When the optional `@huggingface/transformers` dependency is missing on the
-host, the row says so instead of offering a download: there is nothing to run
-a checkpoint with. See [Concepts: Optimizers,
+When the runtime cannot be used on the host, the row says why instead of
+offering a download, and the step cannot be turned on: either the optional
+`@huggingface/transformers` dependency is not installed, or it is installed but
+its native library does not load (the glibc-only `onnxruntime-node` on the
+Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the
@@ -412,24 +414,17 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ---
 
-## Logs Tab
+## Usage
 
-A live log of recent requests routed through this router.
+The **Usage** entry in the router's tab bar is a link, not a tab of its own: it opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The entry appears only to users with the `report:read` permission and is disabled while a router is still being created.
 
-| Column | Description |
-|--------|-------------|
-| Timestamp | When the request arrived |
-| Model | Provider model that handled the request |
-| Status | `success` (green), `blocked` (amber), `error` / `budget_exceeded` etc. (red) |
-| Input Tokens | Number of input tokens |
-| Output Tokens | Number of output tokens generated |
-| Cost | Estimated USD cost |
+The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 
-A `blocked` status means a guardrail rule rejected the request before it reached any model. Zero tokens and zero cost are recorded.
+On the Usage page:
 
-Click any row to open the **Trace view** which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen.
-
-The table auto-refreshes at a configurable interval. Use the interval selector (5 s / 15 s / 30 s / 1 min / 5 min / Off) to control polling.
+- The [Usage Table](./usage.md#usage-table) lists each call: time, router and token, model, type, caller, tokens, cost, latency and status. A `blocked` status means a guardrail rule rejected the request before it reached any model: zero tokens and zero cost are recorded.
+- Each row is a link to the call's [Trace view](./usage.md#trace-view), which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen. Middle-click or Ctrl/Cmd+click opens it in a new browser tab.
+- The list refreshes on its own, see [Live Polling](./usage.md#live-polling); a refresh keeps the filters, including the router filter.
 
 ---
 
@@ -533,6 +528,7 @@ Enable PII scrubbing to automatically detect and replace sensitive data in reque
 PII configuration uses a list of policies. Click **+ Add policy** to create a new policy. Each policy is displayed as "Policy 1", "Policy 2", etc. (1-based numbering). Each policy has:
 
 - **Enabled** toggle: when off, this policy is skipped
+- **Mode**: *Redact* (default, fixed labels as below) or *Reversible*: numbered placeholders (`[EMAIL_1]`) go upstream and the original values are put back in the answer returned to the caller, streaming included. In Reversible mode the *Apply to* and streaming buffer fields are hidden: the request is always masked and the answer always restored (for response-side redaction add a separate Redact policy). See [Reversible mode](../concepts/security.md#reversible-mode).
 - **Target**: request, response, or both (which side(s) to scrub)
 - **Entity types**: checkboxes for EMAIL, PHONE, CREDIT_CARD, SSN, IBAN. All types are selected by default. Uncheck any type to exclude it from scrubbing.
 - **Custom patterns**: optional regex patterns in addition to entity detection
@@ -552,7 +548,7 @@ Matched values are replaced with typed placeholders:
 
 #### Consumer impact
 
-PII scrubbing modifies message content before it reaches the model and/or before responses are returned to the caller. Original sensitive values are replaced with typed placeholders. The model receives and responds based on the modified version and cannot reference the original values.
+PII scrubbing modifies message content before it reaches the model and/or before responses are returned to the caller. Original sensitive values are replaced with typed placeholders. The model receives and responds based on the modified version and cannot reference the original values. With **Reversible** mode the caller gets the original values back where the model repeats a placeholder; the model itself still never sees them.
 
 API consumers calling this router's endpoint should be aware that their messages will be modified in-flight. If your application logic requires the model to see exact credit card numbers, email addresses, or phone numbers, disable scrubbing for those entity types. The usage record will include a `piiRedacted` field listing which entity types were detected and scrubbed.
 

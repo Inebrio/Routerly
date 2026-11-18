@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastify';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import type { RouterConfig } from '@routerly/shared';
+import type { RouterConfig, TraceEntry } from '@routerly/shared';
 import { requestTypeFromPath } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
@@ -10,8 +10,17 @@ import { appendActivity } from '../usage/activity.js';
 import { checkGuardrails } from '../guardrails/guardrails.js';
 import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
+import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../pii/reversible.js';
 import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
+import { startTrace, correlationIdFrom } from '../trace/index.js';
+
+/** Where the raw forward reports what it did. `finish` is set only when the caller owns the trace (slug lane). */
+export interface PassthroughTrace {
+  traceId: string;
+  emit: (entry: TraceEntry) => void;
+  finish?: () => void;
+}
 
 /**
  * RTR-03 Passthrough: forwards the client's own upstream credential
@@ -92,9 +101,27 @@ export async function forwardPassthroughRaw(
   body: Buffer | undefined,
   reply: FastifyReply,
   log: FastifyBaseLogger,
+  trace?: PassthroughTrace,
 ): Promise<void> {
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
+    // Every outcome ends in `track`: the usage record carries the trace id, and the
+    // trace (when this lane owns it) closes only once the record is handed over.
+    // Metadata only: the query string, headers and body never enter the trace.
+    const emit = (message: string, details: Record<string, unknown>): void =>
+      trace?.emit({ panel: 'passthrough', message, details });
+    // `passthrough:outcome` repeats the usage record's verdict in the trace, so the
+    // recap reports the same ok/error/blocked the usage shows (ROUT-667).
+    const track = (params: Parameters<typeof trackUsage>[0]): void => {
+      emit('passthrough:outcome', {
+        outcome: params.outcome, modelId: params.modelId,
+        ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
+      });
+      void trackUsage(trace ? { ...params, traceId: trace.traceId } : params)
+        .catch(() => {})
+        .finally(() => trace?.finish?.());
+    };
+    emit('passthrough:request', { method, path: pathOnly, family: match?.family ?? 'unknown' });
     if (!match) {
       // Not a model call: no usage record, but the attempt shows up in the timeline
       // (method + path only — no query string, headers or body; ROUT-563).
@@ -102,6 +129,9 @@ export async function forwardPassthroughRaw(
         kind: 'proxy', outcome: 'error', durationMs: 0, name: `${method} ${pathOnly}`, status: 400,
         routerId: router.id, errorMessage: 'unrecognized_wire_format',
       }).catch(() => {});
+      emit('passthrough:error', { error: 'unrecognized_wire_format', status: 400 });
+      emit('passthrough:outcome', { outcome: 'error' });
+      trace?.finish?.();
       reply.code(400).send({
         error: 'unrecognized_wire_format',
         message: 'Could not match this request to a known upstream wire format',
@@ -152,6 +182,13 @@ export async function forwardPassthroughRaw(
       // guardrails feature too, deliberately not wired here — Task 3 scope named
       // checkGuardrails/scrubMessages/StreamingScrubber only. Add if Passthrough
       // needs injection parity.
+      if (router.pii?.policies?.length) {
+        const rev = mergePolicies(router.pii.policies, 'input', 'reversible');
+        if (rev.entities?.length || rev.customPatterns?.length) {
+          reply.code(422).send({ error: 'pii_reversible_unsupported', message: REVERSIBLE_UNSUPPORTED_MESSAGE });
+          return;
+        }
+      }
       if (!blockedBy && router.pii?.policies?.length) {
         const effective = mergePolicies(router.pii.policies, 'input');
         if (effective.entities?.length || effective.customPatterns?.length) {
@@ -177,11 +214,12 @@ export async function forwardPassthroughRaw(
           choices: [{ index: 0, message: { role: 'assistant', content: '' }, finish_reason: 'content_filter' }],
           usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
         };
-      void trackUsage({
+      emit('passthrough:blocked', { modelId, blockedBy });
+      track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0, latencyMs: 0,
         outcome: 'blocked', blockedBy, requestType,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
-      }).catch(() => {});
+      });
       reply.code(200).send(blockedBody);
       return;
     }
@@ -197,11 +235,12 @@ export async function forwardPassthroughRaw(
     } catch (err) {
       const message = err instanceof Error ? err.message : 'upstream request failed';
       log.error({ err, url: targetUrl }, 'passthrough upstream error');
-      void trackUsage({
+      emit('passthrough:error', { error: 'upstream_error', status: 502, durationMs: Date.now() - startedAt });
+      track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
         latencyMs: Date.now() - startedAt, outcome: 'error', errorMessage: message, requestType,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
-      }).catch(() => {});
+      });
       reply.code(502).send({ error: 'upstream_error', message });
       return;
     }
@@ -210,6 +249,7 @@ export async function forwardPassthroughRaw(
       if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
     });
     reply.code(upstream.status);
+    emit('passthrough:upstream', { status: upstream.status, durationMs: Date.now() - startedAt, modelId, stream: isStream });
 
     // Response-side guardrails/PII: OpenAI-lane only, matching the plain-Router
     // asymmetry (modules/guardrails/index.ts, modules/pii/index.ts — Anthropic
@@ -221,7 +261,7 @@ export async function forwardPassthroughRaw(
     const contentType = upstream.headers.get('content-type') ?? '';
 
     const finalizeUsage = (outcome: 'success' | 'error' | 'blocked', extra?: { redacted?: string[]; blockedBy?: string }) => {
-      void trackUsage({
+      track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
         latencyMs: Date.now() - startedAt, outcome, requestType,
         ...(extra?.blockedBy ? { blockedBy: extra.blockedBy } : {}),
@@ -229,7 +269,7 @@ export async function forwardPassthroughRaw(
         ...((piiRedactedRequest.length || extra?.redacted?.length)
           ? { piiRedacted: [...new Set([...piiRedactedRequest, ...(extra?.redacted ?? [])])] }
           : {}),
-      }).catch(() => {});
+      });
     };
 
     if (!upstream.body) {
@@ -336,7 +376,12 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const rawBody = Buffer.isBuffer(request.body) ? request.body : undefined;
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD' && rawBody !== undefined && rawBody.length > 0;
 
-    await forwardPassthroughRaw(router, path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log);
+    // This lane never enters the pipeline, so it opens (and closes) its own trace;
+    // without a kernel bus (bare test apps) it simply runs untraced.
+    const events = fastify.kernel?.events;
+    const correlationId = correlationIdFrom(request.headers);
+    const trace = events ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) }) : undefined;
+    await forwardPassthroughRaw(router, path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, trace);
     return reply;
   });
 };

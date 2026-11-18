@@ -724,6 +724,22 @@ describe('router show', () => {
     expect(out).toContain('health');
   });
 
+  it('warns on a low timeout with a local provider model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
+  });
+
+  it('no local-timeout warning with a cloud model or high timeout', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 30000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Upstream provider error');
+  });
+
   it('shows empty states for no models/tokens/members', async () => {
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce([]);
@@ -833,7 +849,7 @@ describe('router show', () => {
            .mockResolvedValueOnce({
              pipeline: { kind: 'profile', profileId: 'sec-1', label: 'Strict' },
              guardrails: { rules: [{ type: 'regex', target: 'input', block: true }, { type: 'topic', target: 'both', enabled: false }] },
-             pii: { policies: [{ target: 'input' }] },
+             pii: { policies: [{ target: 'input' }, { target: 'both', mode: 'reversible' }] },
            });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
@@ -841,7 +857,7 @@ describe('router show', () => {
     const out = lines.join('\n');
     expect(out).toContain('Strict (sec-1)');
     expect(out).toContain('regex (input, blocking), topic (both, disabled)');
-    expect(out).toContain('redaction (input)');
+    expect(out).toContain('redaction (input), reversible masking (both)');
   });
 
   it('security section says not readable when the preview fails', async () => {
@@ -872,6 +888,16 @@ describe('router create', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
+  it('create notes the local-model timeout advice when the timeout is low, not when it is high', async () => {
+    for (const [t, expected] of [['2000', true], ['30000', false]] as const) {
+      mockApi.mockResolvedValueOnce({ ...baseRouter, token: 'sk-rt-abc123' });
+      const lines: string[] = [];
+      vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+      await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api', '--timeout', t]);
+      expect(lines.join('\n').includes('Upstream provider error')).toBe(expected);
+    }
+  });
+
   it('creates router with defaults and shows token', async () => {
     const resp = { ...baseRouter, token: 'sk-rt-abc123' };
     mockApi.mockResolvedValueOnce(resp);
@@ -882,7 +908,7 @@ describe('router create', () => {
     expect(out).toContain('my-api');
     expect(out).toContain('sk-rt-abc123');
     const postCall = mockApi.mock.calls.find(c => c[0] === 'POST');
-    expect(postCall![2]).toMatchObject({ name: 'my-api', timeoutMs: 2000, autoRouting: true });
+    expect(postCall![2]).toMatchObject({ name: 'my-api', timeoutMs: 30000, autoRouting: true });
   });
 
   it('creates router with routing model and custom timeout', async () => {
@@ -1138,6 +1164,14 @@ describe('router edit', () => {
     const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
     expect(putCall![2]).toMatchObject({ name: 'new-name' });
     expect(lines.join('\n')).toContain('updated');
+  });
+
+  it('edit warns on a low timeout with a local model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--timeout', '2000']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
   });
 
   it('updates router timeout', async () => {
@@ -1453,6 +1487,48 @@ describe('ranking algorithm (ROUT-298)', () => {
     expect(lines.join('\n')).not.toContain('Routing profile');
   });
 
+  it('routing policy list shows the bound profile and its policies (ROUT-674)', async () => {
+    mockApi.mockResolvedValueOnce([boundRouter]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Fast (prof-1, v1)');
+    expect(out).toContain('health');
+    expect(out).not.toContain('No routing policies');
+  });
+
+  it('routing policy list names an empty profile and an unreadable one (ROUT-674)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...boundRouter, effectiveRouting: { ...effectiveRouting, policies: [] } }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('Routing profile Fast has no policies.');
+    lines.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, routingProfileId: 'prof-1', effectiveRouting: { ...effectiveRouting, routingProfile: null, unresolvedProfileId: 'prof-1' } }]);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('not found');
+  });
+
+  it('routing policy enable/disable/reorder warn when a profile is bound (ROUT-674)', async () => {
+    const err: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => err.push(a.join(' ')));
+    const withPolicy = { ...boundRouter, policies: [{ type: 'health' as const, enabled: true }] };
+    for (const args of [['enable', 'my-api', 'health'], ['disable', 'my-api', 'health'], ['reorder', 'my-api', 'health']]) {
+      mockApi.mockResolvedValueOnce([withPolicy]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', ...args]);
+    }
+    expect(err.filter(l => l.includes('router uses routing profile "Fast" (prof-1)'))).toHaveLength(3);
+  });
+
+  it('routing policy enable does not warn without a profile (ROUT-674)', async () => {
+    const err: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => err.push(a.join(' ')));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'health']);
+    expect(err).toHaveLength(0);
+  });
+
   it('routing show prints the bound profile and its policies (ROUT-685)', async () => {
     mockApi.mockResolvedValueOnce([boundRouter]);
     const lines: string[] = [];
@@ -1609,6 +1685,15 @@ describe('routing policy enable', () => {
     expect(body.policies).toHaveLength(1);
     expect(body.policies[0]).toMatchObject({ type: 'health', enabled: true });
     expect(lines.join('\n')).toContain('enabled');
+  });
+
+  it('rejects an unknown policy type before calling the API (ROUT-553)', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'nonexistent']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('enables existing disabled policy', async () => {
@@ -1843,6 +1928,22 @@ describe('model add', () => {
     expect(body.models).toHaveLength(1);
     expect(body.models[0]).toEqual({ modelId: 'openai/gpt-4' });
     expect(lines.join('\n')).toContain('added');
+  });
+
+  it('warns when adding a local model to a router with a low timeout', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'ollama/llama3']);
+    expect(lines.join('\n')).toContain('Upstream provider error');
+  });
+
+  it('no timeout warning when adding a cloud model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/gpt-4']);
+    expect(lines.join('\n')).not.toContain('Upstream provider error');
   });
 
   it('adds model with prompt', async () => {
@@ -3233,7 +3334,7 @@ describe('branch coverage extras', () => {
     await makeCmd().parseAsync(['node', 'router', 'list']);
     const out = lines.join('\n');
     expect(out).toContain('my-api');
-    expect(out).toContain('2s'); // timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS
+    expect(out).toContain('30s'); // timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS
   });
 
   // routing show: policies absent → ?? [] right side; routing show without fallbackRoutingModelIds
@@ -3772,7 +3873,7 @@ describe('branch coverage extras', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
     const out = lines.join('\n');
-    expect(out).toContain('2s');
+    expect(out).toContain('30s');
   });
 
   it('router show: timeoutMs 0 prints "off"', async () => {
@@ -4432,5 +4533,33 @@ describe('router compactor', () => {
     await expect(run('show', 'nope')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('nope');
+  });
+});
+
+// ─── pii add --mode reversible (ROUT-565) ────────────────────────────────────
+describe('pii add --mode', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('--mode reversible stores mode, skips the target and buffer prompts', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, pii: { policies: [] } }]).mockResolvedValueOnce(undefined);
+    const prompt = vi.fn().mockResolvedValueOnce({ entities: 'EMAIL', customPatterns: '' });
+    vi.doMock('inquirer', () => ({ default: { prompt } }));
+    await makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'reversible']);
+    const patch = mockApi.mock.calls.find((c) => c[0] === 'PATCH');
+    const policy = (patch![2] as { pii: { policies: Array<{ mode?: string; target?: string }> } }).pii.policies[0]!;
+    expect(policy).toMatchObject({ mode: 'reversible', target: 'request' });
+    // No target question: reversible always masks the request and restores the answer.
+    expect((prompt.mock.calls[0]![0] as Array<{ name: string }>).map((q) => q.name)).toEqual(['entities', 'customPatterns']);
+    vi.doUnmock('inquirer');
+  });
+
+  it('rejects an unknown --mode without calling the API', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'nope'])).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.find((c) => c[0] === 'PATCH')).toBeUndefined();
+    exit.mockRestore();
   });
 });

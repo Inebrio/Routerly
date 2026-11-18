@@ -30,7 +30,8 @@ import type {
 } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
-import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot } from '../budget/budget.js';
+import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
+import { recordProviderQuota } from '../budget/provider-quota.js';
 import { trackUsage } from '../usage/tracker.js';
 import { calculateCost } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
@@ -92,6 +93,8 @@ export interface LLMCallContext {
   routedBy?: 'exception';
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
   forwardHeaders?: Record<string, string>;
+  /** True once the client has dropped its connection; lets a stream's usage record say it was cut (ROUT-563). */
+  clientGone?: () => boolean;
   /** Receives the provider's response headers for the call that answered. */
   onUpstreamHeaders?: (headers: Record<string, string>) => void;
   /**
@@ -120,10 +123,17 @@ export class BudgetExceededError extends Error {
 const WEB_PROVIDERS = new Set<string>(['openai-web', 'anthropic-web']);
 const WEB_PROVIDER_MIN_TTFT_MS = 30_000;
 
-function callOptions(ctx: LLMCallContext): CallOptions {
+/** Router timeout for one completion attempt (0/undefined = disabled); web providers keep their 30 s floor. */
+function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | undefined {
+  const ms = ctx.callType === 'completion' ? ctx.router.timeoutMs : undefined;
+  return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
+}
+
+function callOptions(ctx: LLMCallContext, modelId: string): CallOptions {
   return {
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
-    ...(ctx.onUpstreamHeaders ? { onResponseHeaders: ctx.onUpstreamHeaders } : {}),
+    // Quota headers are read on every call (provider-reported limits), then forwarded as before.
+    onResponseHeaders: (h) => { recordProviderQuota(modelId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
   };
 }
@@ -150,10 +160,47 @@ const providerDegraded   = new Set<string>();          // currently degraded mod
 // Budget notification deduplication
 const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}" — awaiting reset
 const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:${window}" — threshold already fired
+const quotaState = new Map<string, 'warned' | 'exhausted'>(); // "${modelId}:${metric}:${window}" — model quota alert already sent
+
+/** Share of a model quota that triggers `budget.quota_threshold_reached`. */
+const QUOTA_WARN_AT = 0.8;
+
+/**
+ * Alerts on a model's own limits (counted across routers, or read from the provider):
+ * threshold, exhaustion and reset, each once per window. Only numbers go out: no
+ * request content, no credential.
+ */
+export async function checkModelQuotaAlerts(model: ModelConfig, log?: LLMCallContext['log']): Promise<void> {
+  const snaps = await getModelLimitStatus(model);
+  for (const s of snaps) {
+    const key = `${model.id}:${s.metric}:${s.window}`;
+    const prev = quotaState.get(key);
+    const used = s.value > 0 ? s.current / s.value : 1;
+    const details = {
+      modelId: model.id, metric: s.metric, window: s.window, current: s.current, limit: s.value,
+      pct: Math.round(used * 100), source: s.source, ...(s.resetsAt ? { resetsAt: s.resetsAt } : {}),
+    };
+    const opts = log ? { log } : {};
+    if (s.remaining <= 0) {
+      if (prev !== 'exhausted') { quotaState.set(key, 'exhausted'); await emitEvent('budget.quota_exhausted', 'critical', details, opts); }
+    } else if (used >= QUOTA_WARN_AT) {
+      if (prev === 'exhausted') await emitEvent('budget.quota_reset', 'info', details, opts);
+      if (prev !== 'warned') { quotaState.set(key, 'warned'); if (prev !== 'exhausted') await emitEvent('budget.quota_threshold_reached', 'warning', details, opts); }
+    } else if (prev) {
+      quotaState.delete(key);
+      if (prev === 'exhausted') await emitEvent('budget.quota_reset', 'info', details, opts);
+    }
+  }
+}
+
+/** Test helper. */
+export function resetQuotaAlertState(): void {
+  quotaState.clear();
+}
 
 /** True for the SDK's own request-timeout error (model `timeout` elapsed, APIConnectionTimeoutError). */
 function isUpstreamTimeout(err: unknown): boolean {
-  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message));
+  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message) || /^response timeout after/i.test(err.message));
 }
 
 function isRateLimitError(err: unknown): boolean {
@@ -347,6 +394,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
     emitEvent('budget.reset', 'info', { routerId, modelId: model.id, ...(traceId !== undefined ? { traceId } : {}) }, ctx.log ? { log: ctx.log } : {}).catch(() => {});
   }
 
+
   // Check if usage is near threshold (≥80%) — only for user-facing completion calls
   if (callType === 'completion' && isCandidate) {
     getLimitUsageSnapshot(model, router, token).then(snapshots => {
@@ -426,8 +474,20 @@ export async function llmChat(
       : {}),
   });
 
+  // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
+  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  const chatTimeoutMs = routerTimeoutMs(model, ctx);
+  let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const response = await adapter.chatCompletion(request, model, callOptions(ctx));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, model.id));
+    const response = chatTimeoutMs
+      ? await Promise.race([
+          call,
+          new Promise<never>((_, reject) => {
+            chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
+          }),
+        ]).finally(() => clearTimeout(chatTimer))
+      : await call;
     const latencyMs = Date.now() - t0;
     const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
@@ -508,6 +568,7 @@ export async function llmChat(
     }).catch(() => {});
 
     handleProviderResult(model, true, undefined, routerId, log);
+    checkModelQuotaAlerts(model, log).catch(() => {});
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
@@ -612,14 +673,11 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx))[Symbol.asyncIterator]();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id))[Symbol.asyncIterator]();
 
-  const routerTtftMs = callType === 'completion' ? ctx.router.timeoutMs : undefined;
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
-  const ttftTimeoutMs = routerTtftMs && WEB_PROVIDERS.has(model.provider)
-    ? Math.max(routerTtftMs, WEB_PROVIDER_MIN_TTFT_MS)
-    : routerTtftMs;
+  const ttftTimeoutMs = routerTimeoutMs(model, ctx);
 
   // Attende il primo chunk per poter misurare il TTFT.
   // Se fallisce qui il chiamante può tentare il candidato successivo.
@@ -788,6 +846,7 @@ export async function llmStream(
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
+        ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
         ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),
@@ -800,6 +859,7 @@ export async function llmStream(
         ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
+      if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
     }
   }
 

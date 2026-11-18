@@ -50,7 +50,14 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const piiRequest = of('pii:evaluated', 'request')[0]
   const piiResponse = of('pii:evaluated', 'response')[0]
 
-  const outcome = blockedBy ? 'blocked' : served.length > 0 ? 'ok' : failed.length > 0 ? 'error' : 'incomplete'
+  // The raw passthrough lane has no model:* entries: its verdict is the usage
+  // outcome it records (success | error | blocked), mirrored in passthrough:outcome.
+  const passthrough = of('passthrough:outcome').at(-1)
+  const passthroughOutcome = passthrough
+    ? passthrough.details.outcome === 'success' ? 'ok' : text(passthrough.details.outcome) ?? 'error'
+    : undefined
+
+  const outcome = blockedBy ? 'blocked' : served.length > 0 ? 'ok' : failed.length > 0 ? 'error' : passthroughOutcome ?? 'incomplete'
 
   return {
     panel: 'router-response',
@@ -58,7 +65,9 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
     details: {
       outcome,
       durationMs,
-      ...(text(last?.details.modelId) ? { model: text(last?.details.modelId) } : {}),
+      ...(text(last?.details.modelId ?? passthrough?.details.modelId)
+        ? { model: text(last?.details.modelId ?? passthrough?.details.modelId) }
+        : {}),
       ...(text(attempts[attempts.length - 1]?.details.provider)
         ? { provider: text(attempts[attempts.length - 1]?.details.provider) }
         : {}),

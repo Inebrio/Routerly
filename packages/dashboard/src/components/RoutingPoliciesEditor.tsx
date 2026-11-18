@@ -969,6 +969,34 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       </div>
                     </div>
                   )}
+                  {policy.type === 'budget-remaining' && policy.enabled && (
+                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.nearLimit')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.nearLimit')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="none"
+                          value={policy.config?.nearLimit ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { nearLimit: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.penalty')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.penalty')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="0"
+                          value={policy.config?.penalty ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  )}
                   {policy.type === 'rate-limit' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>

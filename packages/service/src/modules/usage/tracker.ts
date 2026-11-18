@@ -24,6 +24,8 @@ export interface TrackUsageParams {
   errorMessage?: string;
   /** Provider refused the request for content policy (see UsageRecord.moderationRefusal). */
   moderationRefusal?: true;
+  /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
+  clientAborted?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
@@ -101,6 +103,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: params.errorMessage } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
+    ...(params.clientAborted ? { clientAborted: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
