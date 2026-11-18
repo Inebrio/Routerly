@@ -984,6 +984,63 @@ describe('DELETE /api/instances/:id', () => {
     await app.close()
     expect(res.statusCode).toBe(404)
   })
+
+  // ROUT-675 AC2: same router guard as DELETE /api/models/:id
+  it('refuses with 409 when a router uses the model', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'instances') return [{ id: 'i1', connectionId: 'c1', upstreamModelId: 'x', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 1 }]
+      if (type === 'routers') return [{ id: 'r1', name: 'R', models: [{ modelId: 'i1' }] }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({ method: 'DELETE', url: '/api/instances/i1', headers: { authorization: 'Bearer valid-jwt-token' } })
+    await app.close()
+    expect(res.statusCode).toBe(409)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
+// ─── ROUT-675: orphan models (connection missing) ────────────────────────────
+
+describe('orphan models', () => {
+  const orphan = { id: 'anthropic-oauth/claude-opus-4-6', connectionId: 'gone', upstreamModelId: 'claude-opus-4-6', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 1 }
+  async function setup() {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['model:read', 'model:write'] }]
+      if (type === 'instances') return [orphan]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    return app
+  }
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+
+  it('GET /api/models lists the orphan with orphan:true', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers })
+    await app.close()
+    expect(res.json()).toEqual([expect.objectContaining({ id: orphan.id, provider: 'anthropic-oauth', orphan: true, enabled: false })])
+  })
+
+  it('POST test answers ok:false with a clear message', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'POST', url: `/api/models/${encodeURIComponent(orphan.id)}/test`, headers })
+    await app.close()
+    expect(res.json()).toMatchObject({ ok: false, error: expect.stringContaining('no longer exists') })
+  })
+
+  it('DELETE /api/models/:id removes it', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'DELETE', url: `/api/models/${encodeURIComponent(orphan.id)}`, headers })
+    await app.close()
+    expect(res.statusCode).toBe(204)
+    expect(mockWriteConfig).toHaveBeenCalledWith('instances', [])
+  })
 })
 
 

@@ -2357,7 +2357,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Digunakan oleh: {{routers}}"
+        "usedBy": "Digunakan oleh: {{routers}}",
+        "orphan": "Orphan",
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
       },
       "state": {
         "enable": "Enable",

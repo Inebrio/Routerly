@@ -445,6 +445,8 @@ export interface ModelConfig {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: 'removed' | 'deprecated';
+  /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
+  orphan?: true;
 }
 
 /** Effective model computed from ModelInstance + ProviderConnection. Carries connectionId so resilience keys can target the real connection. */

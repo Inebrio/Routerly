@@ -15,7 +15,7 @@ type SortKey = 'id' | 'provider' | 'endpoint' | 'input' | 'output' | 'cache' | '
 type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
-const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable'];
+const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'];
 
 // Filter semantics differ from the display status: `new` matches every isNew model,
 // `unavailable` any unavailable one, `enabled` the routable ones.
@@ -23,7 +23,8 @@ function matchesStatus(m: Model, f: ModelStatus): boolean {
   switch (f) {
     case 'new': return m.isNew === true;
     case 'unavailable': return !!m.unavailable;
-    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable;
+    case 'orphan': return m.orphan === true;
+    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable && !m.orphan;
     case 'enabled': return isModelRoutable(m);
   }
 }
@@ -653,7 +654,7 @@ export function ModelsPage() {
                             <td><span className="mono" title={m.endpoint} style={{ display: 'inline-block', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom', fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
                             <td>
                               <div className="badge-stack">
-                                <span className={`badge ${MODEL_STATUS_BADGE[modelStatus(m)]}`} title={modelStatus(m) === 'unavailable' ? usedByTitle(m) : undefined}>
+                                <span className={`badge ${MODEL_STATUS_BADGE[modelStatus(m)]}`} title={modelStatus(m) === 'unavailable' ? usedByTitle(m) : modelStatus(m) === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
                                   {t(`models.page.status.${modelStatus(m)}`)}
                                 </span>
                                 {modelStatus(m) === 'unavailable' && m.unavailable && (
@@ -699,7 +700,12 @@ export function ModelsPage() {
                               <button className="btn-icon" onClick={() => handleTest(m.id)} title={t('models.page.actions.test')}>
                                 <FlaskConical size={15} />
                               </button>
-                              {canWriteModels && (
+                              {canWriteModels && m.orphan && (
+                                <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')}>
+                                  <Trash2 size={15} />
+                                </button>
+                              )}
+                              {canWriteModels && !m.orphan && (
                                 <>
                                   <button
                                     className="btn-icon" disabled={stateBusy}

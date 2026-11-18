@@ -23,6 +23,7 @@ the change itself — never reconstructed after the fact. See
 ### Added
 - Requested model (ROUT-693): per-router `honorRequestedModel` (off by default). On: the model named in the request (for example the one picked in the Claude Desktop Cowork picker) is served as named, on this router's models only; a name that is not a model of the router answers `404` (`not_found_error` on `/v1/messages`, `model_not_found` on OpenAI endpoints). Dashboard router › General, `routerly router edit --honor-requested-model`, `PUT /api/routers/:id`. Other routers and clients are unchanged.
 ### Fixed
+- Orphan models (ROUT-675): models whose connection no longer exists are now listed by `GET /api/models`, `routerly model list` (status `orphan`, filter `--status orphan`) and the dashboard Models page (Orphan badge, remove only); test answers with a clear message; `DELETE /api/instances/:id` now refuses (409) a model used by a router, like `DELETE /api/models/:id`.
 - `GET /v1/models` without a valid token now answers a 401 in Anthropic shape when the request carries `anthropic-version` (it was OpenAI-shaped while `/v1/messages` was Anthropic-shaped) (ROUT-693).
 
 - The Timeline is now the second tab of Usage (`/dashboard/usage?tab=timeline`) and shares its Period, Router, Token, Session ID and End user filters; the separate Timeline page and sidebar entry are gone and `/dashboard/timeline` redirects to the tab. Stored `timeline-filters-*` values are dropped. `GET /api/timeline` also accepts `routerIds` (comma-separated), like `/api/usage` (ROUT-778).

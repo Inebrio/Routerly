@@ -35,7 +35,10 @@ import { decide } from '../decision/dispatch.js';
 import { loadEffectiveModel } from '../reverse-proxy/execute.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
-import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
+import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
+import { deleteInstance } from './instance-delete.js';
+
+const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
@@ -179,7 +182,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'orphan', 'conformance',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -950,8 +953,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/models', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
     const models = await listEffectiveModelsIncludingDisabled();
+    // Orphans (connection gone) are listed too, so they can be seen and removed.
+    const orphans = await listOrphanModels();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
-    return reply.send(models.map(redactModelSecrets));
+    return reply.send([...models, ...orphans].map(redactModelSecrets));
   });
 
   // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
@@ -1388,7 +1393,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
       const model = await loadEffectiveModel(req.params.id);
-      if (!model) return reply.status(404).send({ error: 'Not found' });
+      if (!model) {
+        if (!(await listOrphanModels()).some(m => m.id === req.params.id)) return reply.status(404).send({ error: 'Not found' });
+        return reply.send({ ok: false, latencyMs: Date.now() - t0, error: ORPHAN_MESSAGE });
+      }
       if (model.provider === 'openai-oauth') {
         // Same call as the chat lane (Codex backend, same credential), so Test and traffic agree.
         const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
@@ -1431,7 +1439,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Params: { id: string } }>('/api/models/:id/conformance', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const model = await loadEffectiveModel(req.params.id);
-    if (!model) return reply.status(404).send({ error: 'Not found' });
+    if (!model) {
+      const orphan = (await listOrphanModels()).some(m => m.id === req.params.id);
+      return reply.status(orphan ? 409 : 404).send({ error: orphan ? ORPHAN_MESSAGE : 'Not found' });
+    }
     if (model.capabilities?.embedding === true || isDecisionModel(model)) {
       return reply.status(400).send({ error: 'Conformance runs only on chat models' });
     }
@@ -1443,26 +1454,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.delete<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
-    const instances = await readConfig('instances');
-    const target = instances.find(i => i.id === req.params.id);
-    if (!target) return reply.status(404).send({ error: 'Not found' });
-    const usedBy = (await readConfig('routers')).filter(r => routerUsesModel(r, req.params.id));
-    if (usedBy.length) {
-      return reply.status(409).send({ error: `Model "${req.params.id}" is used by router(s): ${usedBy.map(r => r.name ?? r.id).join(', ')}. Remove it from them first.`, usedBy: usedBy.map(r => r.id) });
-    }
-    const filtered = instances.filter(i => i.id !== req.params.id);
-    await writeConfig('instances', filtered);
-
-    // If the deleted instance owned its dedicated conn-for-<id> connection and no other
-    // instance references it, remove the connection too.
-    const dedicatedId = `conn-for-${req.params.id}`;
-    if (target.connectionId === dedicatedId && !filtered.some(i => i.connectionId === dedicatedId)) {
-      const connections = await readConfig('connections');
-      const filteredConnections = connections.filter(c => c.id !== dedicatedId);
-      if (filteredConnections.length !== connections.length) {
-        await writeConfig('connections', filteredConnections);
-      }
-    }
+    const res = await deleteInstance(req.params.id);
+    if (!res.ok) return reply.status(res.status).send(res.body);
 
     void emitEvent('config.model_deleted', 'info', { modelId: req.params.id }, { log: req.log });
     audit(req, 'model:delete', 'success', { id: req.params.id });

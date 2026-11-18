@@ -11,12 +11,13 @@ import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
 
-const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable'] as const;
+const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'] as const;
 type ModelStatusFilter = typeof MODEL_STATUS_FILTERS[number];
 
-function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown }, status: ModelStatusFilter): boolean {
+function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean }, status: ModelStatusFilter): boolean {
   switch (status) {
-    case 'enabled': return m.enabled !== false && !m.unavailable;
+    case 'enabled': return m.enabled !== false && !m.unavailable && !m.orphan;
+    case 'orphan': return m.orphan === true;
     case 'disabled': return m.enabled === false;
     case 'new': return m.isNew === true;
     case 'unavailable': return !!m.unavailable;

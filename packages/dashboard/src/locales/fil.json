@@ -2357,7 +2357,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Ginagamit ng: {{routers}}"
+        "usedBy": "Ginagamit ng: {{routers}}",
+        "orphan": "Orphan",
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
       },
       "state": {
         "enable": "Enable",

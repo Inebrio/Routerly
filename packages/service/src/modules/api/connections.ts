@@ -12,6 +12,7 @@ import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
+import { deleteInstance } from './instance-delete.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
@@ -488,10 +489,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.delete<{ Params: { id: string } }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const instances = await readConfig('instances');
-    const filtered = instances.filter(i => i.id !== req.params.id);
-    if (filtered.length === instances.length) return reply.status(404).send({ error: 'Not found' });
-    await writeConfig('instances', filtered);
+    const res = await deleteInstance(req.params.id);
+    if (!res.ok) return reply.status(res.status).send(res.body);
     audit(req, 'instance:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });
