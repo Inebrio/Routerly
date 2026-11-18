@@ -14,10 +14,12 @@ Routerly does not group offers automatically. Model ids differ per provider (`gp
 | Price | Where it comes from | Where you see it |
 |-------|--------------------|------------------|
 | **Published catalog price** | The provider catalog Routerly fetches at runtime. A snapshot of list prices, dated by the catalog, not a live quote. | **Models › Discover**, `routerly model discover`, `GET /api/models/catalog` |
-| **Custom price** | The price stored on a model you registered. Pre-filled from the catalog when you click **Add**, and editable (negotiated rates, regional or reserved pricing). | **Models** page (Input, Output, Cache columns), model edit form |
+| **Custom price** | The price stored on a model you registered. A field starts as the catalog value and is kept in sync with it (green **Auto** badge). When you edit it (negotiated rates, regional or reserved pricing) it becomes an **Override** and the catalog no longer changes it until you click **Reset**. | **Models** page (Input, Output, Cache columns), model edit form, `routerly model show` (section *Catalog tracking*), `routerly model edit <id> --reset <fields>` |
 | **Effective cost** | What Routerly records for each call: tokens actually used multiplied by the registered model's prices. | **Usage** page, usage reports |
 
-Only the effective cost reflects your real traffic. The catalog price is a starting point; the custom price is what Routerly uses for budgets and routing decisions.
+Only the effective cost reflects your real traffic. The catalog price is a starting point; the custom price (synced or overridden) is what Routerly uses for budgets and routing decisions.
+
+Registered model ids have the form `<connection slug>/<upstream id>` (for example `groq/openai/gpt-oss-120b`). The tables below use the **catalog** id, which is the upstream id; Discovery marks a catalog entry as configured when a registered model has that upstream id, whatever the connection.
 
 ## What Discovery shows
 
@@ -29,7 +31,7 @@ Open **Models**, then **Discover** (`/dashboard/models/discover`).
 - **Show › Configured only** limits the list to models you already registered.
 - **Context** and the **Price /1M** tier filters narrow further.
 
-Discovery shows input and output price and the context window. It does **not** show the cache price or the endpoint. The cache price is visible in the model form and on the Models page once you add the model (see [Cache](#cache)).
+Discovery shows input and output price and the context window. It does **not** show the cache price or the endpoint. To read the cache price before you register anything, use `GET /api/providers` (see [Cache](#cache)); after you add the model it is also in the **Cache** column of the Models page.
 
 From the CLI and the API:
 
@@ -41,7 +43,7 @@ curl -s http://localhost:3000/api/models/catalog -H "Authorization: Bearer $TOKE
 
 Watch the units: the dashboard shows prices **per 1M tokens**, while the CLI table and the JSON of the API use **per 1K tokens** (`inputPer1kTokens`, `outputPer1kTokens`). Multiply by 1000 to compare with the dashboard.
 
-All three require the `model:read` permission. A user without it gets `403 Required permission: model:read`.
+All of them, and `GET /api/providers`, require the `model:read` permission. A user without it gets `403 Required permission: model:read`.
 
 ## Decide whether two offers are the same
 
@@ -55,19 +57,21 @@ Similar names are not enough. Treat two offers as the same only when you can con
 
 Two more rules:
 
-- **Unknown stays unknown.** A context window shown as `—` in the dashboard (`0` in the CLI and API) means the catalog does not state it; it does not mean zero. A missing cache price means the catalog has no cache price, not that caching is free. Look it up before you compare.
+- **Unknown stays unknown.** A context window shown as `—` in the dashboard (`0` in the JSON of the CLI and the API, `0k` in the CLI table) means the catalog does not state it; it does not mean zero. A missing cache price means the catalog has no cache price, not that caching is free. Look it up before you compare.
 - **`$0` is not always free.** Subscription logins (`openai-oauth`, `anthropic-oauth`) appear in the catalog with zero price because usage is covered by a subscription, not billed per token. Do not compare them with per-token offers.
 
 ## Worked example: `gpt-oss-120b`
 
-Catalog snapshot **2026-10-26** (the `updatedAt` of the provider catalog index in [Routerly-Providers](https://github.com/Inebrio/Routerly-Providers)). Prices in USD per 1M tokens.
+Catalog file `providers.20261109050004.json` of [Routerly-Providers](https://github.com/Inebrio/Routerly-Providers), `updatedAt` **2026-11-16** in the catalog index; read again on 2026-11-17 and the four prices below are unchanged from the 2026-10-26 snapshot. Prices in USD per 1M tokens.
 
-| Provider | Model id in Routerly | Input | Output | Context |
-|----------|----------------------|-------|--------|---------|
-| groq | `openai/gpt-oss-120b` | 0.15 | 0.60 | 128k |
-| together | `gpt-oss-120b` | 0.15 | 0.60 | not stated |
-| fireworks | `accounts/fireworks/models/gpt-oss-120b` | 0.15 | 0.60 | not stated |
-| cerebras | `gpt-oss-120b` | 0.35 | 0.75 | 131k |
+| Provider | Catalog id | Input | Output | Cache | Context |
+|----------|------------|-------|--------|-------|---------|
+| groq | `openai/gpt-oss-120b` | 0.15 | 0.60 | 0.075 | 128,000 |
+| together | `gpt-oss-120b` | 0.15 | 0.60 | not stated | 131,072 |
+| fireworks | `accounts/fireworks/models/gpt-oss-120b` | 0.15 | 0.60 | 0.015 | not stated |
+| cerebras | `gpt-oss-120b` | 0.35 | 0.75 | not stated | 131,000 |
+
+The Cache column is not in Discovery: it comes from `GET /api/providers`. Whether the four entries are the same offer is **not** established by the table: that needs the checks in the previous section on each provider's page.
 
 To reproduce it: **Models › Discover**, search `gpt-oss-120b`, sort by **Input /1M**; or
 
@@ -94,7 +98,14 @@ This is arithmetic on list prices, not a measurement. It says nothing about spee
 
 ## Cache
 
-When a provider supports prompt caching, repeated input tokens are billed at a lower **cache** price. The catalog stores it, but Discovery does not display it. In the new-model form, the **Cache** field is pre-filled when the catalog has a cache price for that model, and is empty otherwise. Check it before you rely on it. The registered model shows it in the **Cache** column of the Models page, where it can be sorted and edited.
+When a provider supports prompt caching, repeated input tokens are billed at a lower **cache** price. The catalog stores it, but `GET /api/models/catalog` (and so Discovery and `routerly model discover`) does not return it. Two ways to read it:
+
+```bash
+curl -s http://localhost:3000/api/providers -H "Authorization: Bearer $TOKEN" \
+  | jq '.groq.models[] | select(.id | test("gpt-oss-120b")) | {id, input, output, cache}'
+```
+
+The response is the full catalog, per provider, in USD per 1M tokens, with `cache` and, where the provider has price bands, `pricingTiers`. Or register the model: the **Cache** field of the form is filled from the catalog when it has a cache price (empty otherwise), and the **Cache** column of the Models page shows it, sortable and editable.
 
 With a cache hit ratio `h` (fraction of input tokens served from cache):
 
@@ -110,5 +121,6 @@ Once two offers are registered as models, the `cheapest` routing policy and fall
 
 ## Sources and verification
 
-- Price figures: Routerly provider catalog, snapshot 2026-10-26, as returned by `GET /api/models/catalog` on Routerly 0.6.x. The catalog is community-maintained and can lag a provider's own pricing page.
+- Price figures: Routerly provider catalog file `providers.20261109050004.json` (index `updatedAt` 2026-11-16), read on 2026-11-17 through the catalog URL and checked against `GET /api/models/catalog` and `GET /api/providers` on Routerly 0.6.x. The catalog is community-maintained and can lag a provider's own pricing page.
+- The catalog does not carry a source URL or a check date for each price; the date above is the one of the whole file. Routerly does not show an official source per value (known gap, see `QUALITY-DEBT.md`, *Catalog capabilities*). Record the provider pricing page and the date you read it next to any figure you keep.
 - Before you decide, confirm the price, version and limits on each provider's official pricing page; prices change without a Routerly release.
