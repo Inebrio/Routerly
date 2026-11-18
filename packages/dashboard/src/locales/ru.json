@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Некоторые файлы конфигурации имеют открытый доступ ({{files}}). Запуск и запросы по-прежнему работают. Исправьте это в Параметры → Безопасность или в файловой системе хоста при необходимости.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Некоторые данные временно недоступны. Администратор был уведомлён.",
       "dismiss": "Закрыть",
       "updateAvailable": "Доступна Routerly v{{latest}}. Вы используете v{{current}}.",
       "updateLink": "Обновить в параметрах",
@@ -164,7 +164,7 @@
       "tokenSub": "{{in}} вход · {{out}} выход",
       "cutByOptimizers": "{{value}} обрезано оптимайзерами",
       "fewerThanAlways": "{{value}} меньше, чем всегда {{model}}, ориентировочно",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} уменьшено компактором"
     },
     "optimizerSteps": {
       "downloaded": "Загружено",
@@ -179,7 +179,7 @@
       "title": "Политики маршрутизации",
       "subtitle": "Политики определяют, как маршрутизируются запросы. Они выполняются по порядку сверху вниз.",
       "removePolicy": "Удалить политику",
-      "disabledBadge": "Disabled",
+      "disabledBadge": "Отключено",
       "removeIntent": "Удалить намерение",
       "removeExample": "Удалить пример",
       "routingModels": "Модели маршрутизации",
@@ -228,12 +228,12 @@
       },
       "selectModel": "Выбрать модель",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Разрешить сжатие",
+        "allowCompactionHint": "Вместо исключения модели с слишком маленьким контекстным окном, позвольте Компактору уменьшить запрос, чтобы он поместился. Работает только при активном Компакторе роутера.",
+        "feasibilityRatio": "Коэффициент осуществимости",
+        "compactScore": "Оценка сжатия",
+        "ratioInvalid": "Коэффициент осуществимости должен быть больше 1.",
+        "scoreInvalid": "Оценка сжатия должна быть между 0 и 1."
       },
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Полезная нагрузка запроса изменена путём инъекции",
       "injectionWarningBody": "Одно или несколько правил вводят свою инструкцию в системную подсказку исходящего запроса, поэтому полезная нагрузка, отправляемая провайдеру, изменяется. Не производится дополнительный вызов модели, и ничего не блокируется; обслуживающая модель самостоятельно применяет инструкцию.",
       "streamingDisabledWarningTitle": "Потоковая передача отключена для этого маршрутизатора",
-      "streamingDisabledWarningBody": "Одно или несколько правила настроены на блокирование ответов (цель: ответ или оба). Поскольку весь ответ должен быть проверен перед принятием решения о блокировке, Routerly удерживает ответ полностью перед его возвратом клиенту. Потоковая передача недоступна при активном правиле блокировки ответов; клиенты получат полный ответ сразу, а не постепенно."
+      "streamingDisabledWarningBody": "Одно или несколько правила настроены на блокирование ответов (цель: ответ или оба). Поскольку весь ответ должен быть проверен перед принятием решения о блокировке, Routerly удерживает ответ полностью перед его возвратом клиенту. Потоковая передача недоступна при активном правиле блокировки ответов; клиенты получат полный ответ сразу, а не постепенно.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Имя ресурса Azure",
@@ -313,7 +318,7 @@
       "awsSessionTokenLabel": "Токен сеанса",
       "awsSessionTokenOptionalHint": "(опционально, для временных учётных данных)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "ID проекта GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Местоположение",
       "gcpLocationDefaultHint": "(по умолчанию: us-central1)",
@@ -397,7 +402,7 @@
       "technicalDetails": "технические детали",
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
-      "capturedText": "Captured text",
+      "capturedText": "Захваченный текст",
       "responseJson": "JSON ответа",
       "cacheEmbeddingCall": "ВЫЗОВ КЭША ВНЕДРЕНИЯ",
       "fallbackAttempt": "попытка отката #{{attempt}}",
@@ -458,40 +463,41 @@
       "encoding": "кодировка",
       "frames": "фреймы",
       "bytes": "байты",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Некоторые политики не прошли и не учитывались в рейтинге",
+      "rankingAlgorithm": "Алгоритм ранжирования",
+      "orchestratorRecap": "РАНЖИРОВАНИЕ ОРКЕСТРАТОРА",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "ПРОВЕРКА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "устранено размышление",
+        "summaryModel": "модель сводки",
+        "summaryCost": "стоимость сводки",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Алгоритм ранжирования",
+      "hint": "Как результаты политики преобразуются в порядок, в котором модели пробуются.",
+      "fromProfile": "из профиля",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Взвешенное среднее значений политики, лучший результат первым.",
+          "orchestratorDescription": "Взвешенное среднее качественных оценок политики упорядочивает кандидатов в маршрутизаторы."
         }
-      }
+      },
+      "fromProfileHint": "Показано из назначенного профиля маршрутизации. Измените на странице профиля."
     },
     "clear": "Очистить",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Перетащите для изменения порядка",
+      "moveUp": "Переместить элемент {{n}} вверх",
+      "moveDown": "Переместить элемент {{n}} вниз"
     }
   },
   "profile": {
@@ -502,8 +508,9 @@
     "tabs": {
       "profile": "Профиль",
       "notifications": "Уведомления",
+      "mcp": "MCP",
       "preferences": "Предпочтения",
-      "tokens": "Access tokens"
+      "tokens": "Токены доступа"
     },
     "notifications": {
       "close": "Закрыть",
@@ -616,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "Не удалось загрузить поверхность MCP",
+        "revokeFailed": "Не удалось отозвать токен"
+      },
+      "revokeConfirm": "Отозвать токен MCP \"{{name}}\"? Клиенты, использующие его, перестанут работать немедленно.",
+      "tokens": {
+        "heading": "Токены MCP",
+        "newToken": "Новый токен",
+        "description": "Каждый токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль. Полное значение показано один раз на странице, которая его создаёт.",
+        "empty": "Ещё нет токенов MCP. Создайте один, чтобы подключить MCP клиента.",
+        "created": "Создано",
+        "lastUsed": "Последний раз использовано",
+        "expires": "Истекает",
+        "never": "Никогда",
+        "revokeTitle": "Отозвать токен"
+      },
       "tools": {
         "heading": "Инструменты, которые открывают ваши токены",
         "empty": "Ваша роль не предоставляет инструмент MCP. Попросите администратора разрешения, которые вам нужны.",
@@ -637,6 +660,40 @@
         "stdioInstructionsPre": "По stdio, CLI его соединяет и передаёт ваш токен. Запускаете сервис напрямую вместо этого? Установите",
         "stdioInstructionsAnd": "и",
         "stdioInstructionsPost": "сами."
+      },
+      "newToken": {
+        "backToMcp": "Вернуться к MCP",
+        "title": "Новый токен MCP",
+        "subtitle": "Токен действует как вы: он предоставляет ровно те инструменты, которые разрешает ваша роль.",
+        "nameLabel": "Имя",
+        "namePlaceholder": "ноутбук",
+        "nameHint": "Где используется этот токен, например \"ноутбук\" или \"claude-desktop\".",
+        "expiryLabel": "Истекает",
+        "expiryHint": "Опционально. Оставьте пустым, и токен никогда не истечёт, пока вы его не отозовёте.",
+        "createButton": "Создать токен",
+        "creatingButton": "Создание…",
+        "cancelButton": "Отмена",
+        "tokenSection": {
+          "title": "Ваш токен",
+          "hint": "Скопируйте его сейчас. Он больше не будет показан, и потерянный токен можно только заменить.",
+          "copyButton": "Копировать",
+          "copiedButton": "Скопировано!",
+          "copyTitle": "Копировать токен",
+          "copiedTitle": "Скопировано!"
+        },
+        "connectSection": {
+          "title": "Подключить клиента",
+          "hint": "Выберите клиента, который вы подключаете. Фрагмент уже содержит этот токен."
+        },
+        "bridgeSection": {
+          "title": "Или используйте локальный мост",
+          "hint": "Для клиента, который говорит только stdio, CLI его соединяет и передаёт ваш токен."
+        },
+        "doneButton": "Готово",
+        "errors": {
+          "createFailed": "Не удалось создать токен",
+          "copyFailed": "Копирование не удалось, выберите и скопируйте токен вручную."
+        }
       }
     },
     "preferences": {
@@ -647,91 +704,91 @@
       "saveError": "Не удалось сохранить предпочтение языка. Восстановлено предыдущее."
     },
     "tokens": {
-      "heading": "Access tokens",
-      "newToken": "New token",
-      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
-      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
-      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "heading": "Токены доступа",
+      "newToken": "Новый токен",
+      "description": "Токен позволяет автоматизации, CLI или клиенту MCP действовать от вашего имени без пароля. Он ограничен выбранными вами разрешениями, истекает в назначенный срок и может быть отозван в любой момент. Каждое использование фиксируется в журнале аудита под именем токена.",
+      "empty": "Токенов пока нет. Создайте токен, чтобы автоматизация могла вызывать API управления или для подключения клиента MCP.",
+      "attention": "{{count}} токен(ов) истекли или истекают в течение недели: {{names}}. Создайте замену и отзовите старый.",
       "table": {
-        "name": "Name",
-        "use": "Use",
-        "scope": "Scope",
-        "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires",
-        "actions": "Actions"
+        "name": "Имя",
+        "use": "Использование",
+        "scope": "Область",
+        "created": "Создан",
+        "lastUsed": "Последнее использование",
+        "expires": "Истекает",
+        "actions": "Действия"
       },
       "use": {
-        "api": "Management API and CLI",
+        "api": "API управления и CLI",
         "mcp": "MCP"
       },
-      "scopeCount_one": "{{count}} permission",
-      "scopeCount_other": "{{count}} permissions",
-      "scopeAll": "All your permissions",
-      "neverUsed": "Never used",
-      "noExpiry": "No expiry",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "revokeTitle": "Revoke token",
-      "revokeLabel": "Revoke token {{name}}",
-      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "scopeCount_one": "{{count}} разрешение",
+      "scopeCount_other": "{{count}} разрешений",
+      "scopeAll": "Все ваши разрешения",
+      "neverUsed": "Никогда не использовался",
+      "noExpiry": "Без срока истечения",
+      "expired": "Истек",
+      "expiringSoon": "Скоро истекает",
+      "revokeTitle": "Отозвать токен",
+      "revokeLabel": "Отозвать токен {{name}}",
+      "revokeConfirm": "Отменить токен «{{name}}»? Всё, что его использует, перестанет работать немедленно.",
       "errors": {
-        "loadFailed": "Failed to load your tokens",
-        "revokeFailed": "Failed to revoke the token",
-        "createFailed": "Failed to create the token",
-        "validation_error": "Check the name, the expiry date and the permissions.",
-        "token_expiry_required": "An API token needs an expiry date.",
-        "token_expiry_past": "The expiry date must be in the future.",
-        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
-        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
-        "token_scope_not_allowed": "This permission cannot be given to a token.",
-        "token_name_taken": "You already have a token with this name.",
-        "token_not_found": "Token not found: it may already be revoked.",
-        "user_not_found": "Your user was not found. Sign in again.",
-        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+        "loadFailed": "Не удалось загрузить ваши токены",
+        "revokeFailed": "Не удалось отменить токен",
+        "createFailed": "Не удалось создать токен",
+        "validation_error": "Проверьте имя, дату истечения и права доступа.",
+        "token_expiry_required": "Для API-токена нужна дата истечения.",
+        "token_expiry_past": "Дата истечения должна быть в будущем.",
+        "token_expiry_too_far": "Дата истечения может быть не позже, чем через {{days}} дней.",
+        "token_scope_exceeds_owner": "Можно выдавать только те права, которые у вас есть.",
+        "token_scope_not_allowed": "Это право нельзя выдать для токена.",
+        "token_name_taken": "Токен с таким именем уже существует.",
+        "token_not_found": "Токен не найден: возможно, он уже отменён.",
+        "user_not_found": "Ваш пользователь не найден. Войдите снова.",
+        "token_forbidden_for_api_token": "Токен не может управлять токенами, учётными данными или двухфакторной аутентификацией."
       },
       "new": {
-        "back": "Back to tokens",
-        "title": "New access token",
-        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
-        "useLabel": "Use",
+        "back": "Назад к токенам",
+        "title": "Новый токен доступа",
+        "subtitle": "Предоставьте доступ автоматизации, CLI или клиенту MCP без пароля.",
+        "useLabel": "Использовать",
         "useHint": {
-          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
-          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+          "api": "Вызывает management API и выполняет вход в CLI. Требуются дата истечения и область доступа.",
+          "mcp": "Подключает клиента MCP к эндпоинту /mcp. Дата истечения и область доступа необязательны."
         },
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "clearExpiry": "No expiry",
+        "nameLabel": "Имя",
+        "namePlaceholder": "например, nightly-ci",
+        "nameHint": "Отображается в аудите для каждого запроса с этим токеном.",
+        "expiryLabel": "Истекает",
+        "clearExpiry": "Без истечения",
         "expiryHint": {
-          "api": "Mandatory. At most {{days}} days from today.",
-          "mcp": "Optional. With no date the token never expires, until you revoke it."
+          "api": "Обязательно. Не позднее, чем через {{days}} дней.",
+          "mcp": "Опционально. Без даты токен не истекает, пока вы не отзовёте его."
         },
-        "scopeLabel": "Permissions",
-        "limitScope": "Limit to some of my permissions",
-        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
-        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
+        "scopeLabel": "Права",
+        "limitScope": "Ограничить некоторыми из моих прав",
+        "scopeHint": "Выберите хотя бы одно. Токен не может иметь прав больше, чем у вас, и теряет право, если вы его теряете.",
+        "scopeAllHint": "Токен имеет все права вашей роли и следует за ними при изменениях.",
+        "noPermissions": "У вашей роли нет прав для выдачи токену. Обратитесь к администратору.",
+        "creatingButton": "Создание…",
+        "createButton": "Создать токен",
+        "cancelButton": "Отмена",
+        "doneButton": "Готово",
         "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+          "title": "Ваш токен",
+          "hint": "Скопируйте его сейчас. Показывается только один раз и не восстанавливается; потерянный токен можно только заменить."
         },
         "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+          "title": "Используйте с CLI",
+          "hint": "Войдите в CLI с токеном или отправьте его как Bearer-токен в management API."
         },
         "connectSection": {
-          "title": "Connect a client",
-          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+          "title": "Подключить клиент",
+          "hint": "Выберите клиент, которого вы настраиваете. В сниппете уже используется этот токен."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+          "title": "Мост через stdio",
+          "hint": "Для клиентов, которые поддерживают только stdio, CLI соединяет сервис и передаёт токен."
         }
       }
     }
@@ -772,8 +829,8 @@
         "noLimit": "Нет предела",
         "maxAgeDays": "Макс. возраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
-        "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "traceContentRetention": "Хранение захваченного текста (часы)",
+        "traceContentRetentionHint": "Как долго сохраняется захваченный текст запроса и ответа в трассах перед автоматическим удалением. По умолчанию 24. 0 = не хранить. При уменьшении более старый текст удаляется в течение минуты.",
         "retentionHint": "История использования/выставления счётов старше этого количества дней или превышающая этот размер, удаляется из активного журнала. Оставьте оба пустыми для неограниченного удержания."
       },
       "internationalization": {
@@ -794,7 +851,7 @@
         "enable": "Включить",
         "disable": "Отключить"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "У вас нет прав для просмотра настроек."
     },
     "notifications": {
       "providers": {
@@ -862,7 +919,7 @@
         "systemStartup": "Система – Запуск",
         "systemShutdown": "Система – Выключение",
         "systemUpdateAvailable": "Система – Обновление доступно",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "systemPermissionsUnsafe": "Система – небезопасные права на файлы",
         "quotaThresholdReached": "Budget – Model Quota Near Limit",
         "quotaExhausted": "Budget – Model Quota Exhausted",
         "quotaReset": "Budget – Model Quota Reset"
@@ -898,8 +955,8 @@
         "optimizersManage": "Оптимайзеры – Управление",
         "experimentsRead": "Эксперименты – Чтение",
         "experimentsManage": "Эксперименты – Управление",
-        "traceCapture": "Trace content – Enable and delete",
-        "traceRead": "Trace content – View"
+        "traceCapture": "Содержание трасс – Включать и удалять",
+        "traceRead": "Содержание трасс – Просмотр"
       },
       "targetsHint": {
         "fixedEndpoint": "Для этого типа канала цели не влияют на доставку (конечная точка фиксирована). Они фильтруют, какие события регистрируются в журнале аудита для каждого получателя.",
@@ -917,7 +974,7 @@
         "userCount": "{{count}} пользователь",
         "userCount_other": "{{count}} пользователей",
         "everyone": "Все",
-        "noEvents": "No events (silent)"
+        "noEvents": "Событий нет (тихо)"
       },
       "errors": {
         "loadFailed": "Не удалось загрузить"
@@ -956,9 +1013,9 @@
         },
         "optional": "(опционально)",
         "keepCurrentPlaceholder": "Оставьте пустым, чтобы сохранить текущий",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Удалить секрет",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Будет удалён при сохранении",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -985,8 +1042,8 @@
           "cooldownHeading": "Охлаждение",
           "cooldownSuffix": "секунд (0 = без охлаждения)",
           "cooldownHint": "Минимальный интервал перед тем, как этот канал сможет снова срабатывать для одного и того же события.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "События не выбраны: этот канал ничего не получает (оставьте пустым для отключения).",
+          "eventsHintExternal": "События не выбраны: этот канал сохраняет тишину. Выберите события, которые он должен получать."
         },
         "recipients": {
           "heading": "Получатели / цели",
@@ -1025,7 +1082,7 @@
         "addSearchPlaceholder": "Поиск каналов…",
         "noResults": "Нет результатов",
         "emptyTitle": "Ещё не настроены каналы уведомлений.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "У вас нет прав для просмотра каналов уведомлений.",
         "noMatch": "Ни один канал не соответствует активным фильтрам.",
         "nameInlinePlaceholder": "Метка (опционально)",
         "columns": {
@@ -1185,7 +1242,7 @@
       "saving": "Сохранение…",
       "save": "Сохранить",
       "addButton": "Добавить интеграцию",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "У вас нет прав для просмотра интеграций."
     },
     "catalog": {
       "moveUp": "Переместить вверх",
@@ -1244,8 +1301,8 @@
         "lastChecked": "Последняя проверка"
       },
       "noCheckPerformed": "Проверка обновлений не выполнялась.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Проверка обновлений отключена на этом экземпляре.",
+      "updateCheckFailed": "Ошибка проверки обновлений: {{error}}",
       "checkForUpdates": "Проверить обновления",
       "checking": "Проверка…",
       "updateTo": "Обновить до v{{version}}",
@@ -1326,7 +1383,7 @@
         "token": "Токен",
         "users": "Пользователи",
         "usage": "Использование",
-        "test": "Test",
+        "test": "Тест",
         "compactor": "Compactor"
       },
       "backToRouters": "Вернуться к маршрутизаторам",
@@ -1396,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Что сделал уплотнитель",
+        "empty": "За этот период уплотнитель не уменьшил ни одного запроса.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Запросов уменьшено",
+          "tokensSaved": "Сохранено токенов",
+          "summaryCost": "Итоговая стоимость"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Токены, удалённые из запросов, которые не помещались в окно модели. Итоговая стоимость — это стоимость вызовов собственной сводки уплотнителя; кэшированная сводка ничего не стоит."
       }
     },
     "general": {
@@ -1468,8 +1525,8 @@
         "moderationFallback": "Резервная модель при модерации",
         "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
         "moderationFallbackToggle": "Переключать модель при отказе модерации",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Каналы уведомлений",
+        "notificationChannelsHint": "Также отправлять события этого маршрутизатора в эти каналы, кроме каналов, соответствующих глобально.",
         "saveChanges": "Сохранить изменения",
         "createRouter": "Создать маршрутизатор",
         "createOrchestrator": "Создать оркестратор",
@@ -1547,15 +1604,15 @@
           "matchRequired": "Каждому исключению нужен шаблон.",
           "duplicateMatch": "Повторяющееся совпадение \"{{match}}\".",
           "targetMissing": "Цель исключения \"{{match}}\" не является моделью этого роутера.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Эта модель больше не доступна в Routerly: выберите другую.",
+          "targetRequired": "Выберите модель, которая будет отвечать.",
+          "fix": "Исправьте выделенные исключения перед сохранением."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Точное имя модели или используйте * для любых символов (gpt-4o, claude-*).",
+        "kindExact": "Точное имя",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Правило {{n}} из {{total}}",
+        "readOnly": "Вы можете просматривать эти правила, но не изменять их: для этого требуется разрешение router:write."
       }
     },
     "optimizer": {
@@ -1570,8 +1627,8 @@
         "ariaLabel": "Профиль оптимайзера",
         "builtinLabel": "{{label}} (встроенный)",
         "hint": "Шаги поступают из профиля и следуют его изменениям. Редактируйте их на странице профилей, или переключитесь на пользовательский, чтобы начать с их копии.",
-        "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
+        "none": "Нет профиля",
+        "noneHint": "Оптимизатор не запускается на этом Routerly. Шаги, сохранённые под Custom, сохраняются, но не используются.",
         "disabledSuffix": "(отключено)",
         "thresholdSuffix": ", порог {{threshold}}"
       },
@@ -1580,7 +1637,7 @@
       "saving": "Сохранение...",
       "saved": "Сохранено",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Запуск конвейера: {{name}}",
         "title": "Просмотр сбережений токенов",
         "description": "Запустите текущий (несохранённый) конвейер над подсказкой, чтобы увидеть, что каждый шаг удаляет и что это стоит. Выберите один из примеров разговоров или введите свою подсказку.",
         "promptLabel": "Подсказка",
@@ -1616,7 +1673,8 @@
       "errors": {
         "assignFailed": "Не удалось присвоить профиль оптимайзера",
         "saveFailed": "Ошибка сохранения оптимайзеров",
-        "previewFailed": "Ошибка запуска просмотра"
+        "previewFailed": "Ошибка запуска просмотра",
+        "noProfileAvailable": "Нет доступного профиля оптимайзера. Создайте один на странице профилей."
       }
     },
     "token": {
@@ -1671,11 +1729,6 @@
         "perModelLimitsHint": "Переопределите глобальные и лимиты на уровне маршрутизатора для запросов с использованием этого токена.",
         "noTargetModels": "Сначала добавьте целевые модели на вкладку маршрутизации.",
         "noOverride": "нет переопределения",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Нет лимитов",
         "noLimitsSet": "Лимиты не установлены — наследуются от родителя. Добавьте лимит ниже для переопределения.",
         "metric": "Метрика",
@@ -1724,7 +1777,12 @@
         "errors": {
           "saveFailed": "Ошибка сохранения токена"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Режим ограничений",
+        "limitsModeHint": "Заменить: применяются только ограничения этого токена. Расширить: применяются также ограничения маршрутизатора, действует самое жёсткое. Отключить: у этой модели нет ограничений.",
+        "limitsModeReplace": "Заменить ограничения маршрутизатора",
+        "limitsModeExtend": "Наложить на ограничения маршрутизатора",
+        "limitsModeDisable": "Без ограничений",
+        "readOnly": "Вы можете просматривать этот токен, но не изменять его: требуется разрешение router:write или token:write."
       }
     },
     "users": {
@@ -1768,8 +1826,8 @@
         "ariaLabel": "Профиль безопасности",
         "builtinLabel": "{{label}} (встроенный)",
         "hint": "Защиты и политики PII поступают из профиля и следуют его изменениям. Редактируйте их на странице профилей, или переключитесь на пользовательский, чтобы начать с их копии.",
-        "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
+        "none": "Без профиля",
+        "noneHint": "На этот роутер не распространяются защиты и политика в отношении ПДН. Правила, сохранённые в разделе «Пользовательские», сохраняются, но не применяются.",
         "blockingSuffix": ", блокирует",
         "disabledSuffix": ", отключено",
         "piiRedaction": "Редактирование PII ({{target}})"
@@ -1784,7 +1842,8 @@
       "saved": "Сохранено!",
       "errors": {
         "assignFailed": "Не удалось присвоить профиль безопасности",
-        "saveFailed": "Ошибка сохранения параметров безопасности"
+        "saveFailed": "Ошибка сохранения параметров безопасности",
+        "noProfileAvailable": "Нет доступного профиля безопасности. Создайте один на странице профилей."
       }
     },
     "test": {
@@ -1817,39 +1876,39 @@
       "turnTraceLog_other": "Лог трассировки поворота #{{turn}} · {{count}} событий"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Несохранённое изменение: этот маршрутизатор будет использовать собственные настройки. Ничего не применяется, пока вы не сохраните.",
+      "pendingNone": "Несохранённые изменения: этот роутер будет использоваться без профиля. Ничего не применяется до сохранения.",
+      "pendingProfile": "Несохранённое изменение: этот маршрутизатор будет использовать профиль «{{label}}». Ничего не применяется, пока вы не сохраните.",
+      "discard": "Отменить изменение",
+      "startFromAria": "Начать пользовательские настройки с профиля",
+      "startFromPlaceholder": "Начать с профиля…",
+      "startFromButton": "Скопировать в пользовательские",
+      "replaceConfirm": "Это заменит текущие пользовательские настройки в редакторе копией профиля. Сохранённые настройки изменяются только при сохранении.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Умещает запрос в окно контекста выбранной модели для каждой попытки. Запускается после маршрутизации, отдельно от оптимизаторов.",
+      "noPermission": "У вас нет прав для просмотра компактора.",
+      "off": "Компактор выключен",
+      "offHint": "Запросы отправляются как есть. Включите его, чтобы сжимать запросы, не помещающиеся в окно контекста выбранной модели.",
+      "enable": "Включить компактор",
+      "turnOff": "Выключить",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Проверка контекста",
+        "hint": "Пропустить кандидата с окном, не вмещающим запрос (без вызова провайдера)"
       },
-      "mode": "When to compact",
+      "mode": "Когда сжимать",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Только при необходимости",
+        "over-threshold": "При превышении порога",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Цель (% окна выбранной модели)",
+      "summaryModel": "Модель для резюме",
+      "noSummaryModel": "Нет модели для резюме",
+      "classes": "Разрешённые классы потерь",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1857,22 +1916,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(от наименее до наиболее разрушительных, останавливается по достижении цели)",
+        "empty": "Нет политик. Добавьте ниже.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Сохранить последние",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Добавить политику"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Не удалось загрузить модели",
+        "saveFailed": "Ошибка при сохранении компактора",
+        "targetRange": "Цель должна быть целым числом от 10 до 100.",
+        "summaryModelRequired": "Выберите модель для резюме: включена политика свёртывания LLM."
       }
     },
     "effective": {
@@ -1911,8 +1970,8 @@
         "models": "Модели",
         "edit": "Редактировать",
         "remove": "Удалить",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Синхронизировать модели из каталога",
+        "syncOff": "Синхронизация каталога отключена для этого подключения. Включите в настройках подключения."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1921,9 +1980,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} синхронизирован: добавлено {{added}}, недоступно {{unavailable}}, восстановлено {{restored}}, пропущено {{skipped}}.",
+        "catalogUnavailable": "{{label}}: каталог сейчас недоступен, изменений нет.",
+        "failed": "Синхронизация каталога не удалась"
       }
     },
     "form": {
@@ -1969,8 +2028,8 @@
         "createFailed": "Не удалось создать соединение"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Загрузить модели из каталога",
+        "hint": "Добавляет модели каталога провайдера к этому подключению, отключено. Включите нужные для маршрутизации."
       }
     },
     "tree": {
@@ -2096,13 +2155,13 @@
         "modelPreset": "Предустановка модели",
         "customModelOption": "— пользовательское имя модели —",
         "customModelPlaceholder": "например my-fine-tuned-model",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "upstreamLoading": "Загрузка моделей этого подключения…",
+        "upstreamSelectPlaceholder": "Выберите модель подключения",
+        "upstreamRegistered": "уже зарегистрирована",
+        "upstreamEmpty": "В списке вверх по потоку нет моделей: введите название модели.",
+        "upstreamError": "Не удалось получить список моделей этого подключения: {{message}}",
+        "upstreamRetry": "Повторить попытку",
+        "upstreamPriceNote": "Модели без опубликованной цены (например, алиасы) можно зарегистрировать с ценой 0: их стоимость при этом не учитывается."
       },
       "connection": {
         "title": "Детали соединения",
@@ -2119,8 +2178,8 @@
         "description": "Укажите тип и возможности этой модели.",
         "embeddingModel": "Модель внедрения",
         "embeddingModelHint": "Эта модель генерирует векторные внедрения (не завершения чата)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Модель принятия решений",
+        "decisionModelHint": "Эта модель отвечает на вопросы с заранее определёнными вариантами (не генерирует текст). Она не может обслуживать чат-запросы и исключена из списка чат-моделей.",
         "notDeclared": "Не заявлено",
         "yes": "Да",
         "no": "Нет",
@@ -2136,10 +2195,10 @@
         "optional": "(опц.)",
         "contextWindow": "Окно контекста",
         "contextWindowHint": "(токены, опционально)",
-        "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)",
-        "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "timeout": "Таймаут",
+        "timeoutHint": "(мс, необязательно — по умолчанию 60000)",
+        "notSet": "Не установлено",
+        "decisionHint": "Цена этого провайдера не опубликована, поэтому поля необязательны. Если оставить пустыми, стоимость его вызовов не учитывается (сохраняется как 0, а не реальная цена)."
       },
       "tiers": {
         "title": "Дополнительно — Уровни цен",
@@ -2189,7 +2248,7 @@
     "page": {
       "title": "Модели",
       "subtitle": "Провайдеры LLM, зарегистрированные в Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "У вас нет разрешения на просмотр моделей.",
       "tabs": {
         "models": "Модели",
         "health": "Здоровье"
@@ -2204,7 +2263,7 @@
         "allProviders": "Все провайдеры",
         "allConnections": "Все соединения",
         "searchPlaceholder": "Фильтр моделей…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Все статусы"
       },
       "discover": "Обнаружить",
       "addModel": "Добавить модель",
@@ -2229,7 +2288,7 @@
         "clone": "Клон",
         "edit": "Редактировать",
         "remove": "Удалить",
-        "verify": "Run conformance check"
+        "verify": "Запустить проверку соответствия"
       },
       "pagination": {
         "previous": "← Предыдущая",
@@ -2280,7 +2339,7 @@
           "minutesAgo": "{{count}}m назад",
           "hoursAgo": "{{count}}h назад",
           "daysAgo": "{{count}}d назад",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}м {{sec}}с",
           "sec": "{{sec}}s",
           "cooldown": "охлаждение {{time}}",
           "lockout": "блокировка {{time}}"
@@ -2295,24 +2354,24 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Используют: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Сбросить выбор",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Массовые действия",
+        "enableAllNew": "Включить все новые ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Выбрать все модели на этой странице",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} модель загружена из каталога, отключена. Включите те, которые хотите маршрутизировать.",
+        "loaded_other": "{{count}} моделей загружено из каталога, отключены. Включите те, которые хотите маршрутизировать.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Не удалось обновить модели"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2320,8 +2379,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "Проверка соответствия не выполнена: запустите её, чтобы подтвердить возможности этой модели.",
+        "error": "Проверка соответствия не прошла: {{error}}"
       }
     }
   },
@@ -2571,7 +2630,7 @@
       "page": "Страница {{page}} из {{totalPages}}",
       "total": "({{count}} всего)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "У вас нет разрешения на просмотр журнала аудита."
   },
   "usage": {
     "page": {
@@ -2623,14 +2682,14 @@
         "routing": "Маршрутизатор",
         "guardrail": "Защита",
         "judge": "Судья",
-        "compaction": "Compaction"
+        "compaction": "Уплотнение"
       },
       "callerBadge": {
         "completion": "завершение",
         "routing": "маршрутизатор",
         "guardrail": "защита",
         "judge": "судья",
-        "compaction": "compaction"
+        "compaction": "уплотнение"
       },
       "errors": {
         "loadFailedPrefix": "Не удалось загрузить данные об использовании:",
@@ -2742,28 +2801,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Окно контекста",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Токены до → после",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Шаги уплотнения не выполнялись.",
+        "summaryModel": "Модель сводки",
+        "summaryCost": "Стоимость сводки",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
     "filters": {
-      "kind": "Event kind",
-      "allKinds": "All kinds"
+      "kind": "Тип события",
+      "allKinds": "Все типы"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
-      "compaction": "Compaction",
+      "compaction": "Уплотнение",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2772,7 +2831,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Превышен бюджет"
     },
     "summary": {
       "requests": "Requests",
@@ -2781,34 +2840,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Запросы, соответствующие этим фильтрам, отсутствуют.",
+      "loadFailedPrefix": "Не удалось загрузить временную шкалу:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Показать события",
+      "collapse": "Скрыть события",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
       "clientAborted": "Client disconnected",
       "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Без корреляции",
+      "uncorrelatedHint": "Это событие не содержит trace id, поэтому показывается отдельно и не объединяется с другим запросом.",
+      "unknownCost": "Стоимость неизвестна",
+      "noRouter": "Роутер отсутствует",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} входящих / {{out}} исходящих",
+      "blockedBy": "Заблокировано правилом {{rule}}",
+      "openRecord": "Открыть запись использования"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Страница {{page}} из {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3044,8 +3103,8 @@
       "optimizersManage": "Оптимайзеры – Управление",
       "experimentsRead": "Эксперименты – Чтение",
       "experimentsManage": "Эксперименты – Управление",
-      "traceCapture": "Trace content – Enable and delete",
-      "traceRead": "Trace content – View"
+      "traceCapture": "Содержание трассировки – Включение и удаление",
+      "traceRead": "Содержание трассировки – Просмотр"
     },
     "errors": {
       "loadFailed": "Не удалось загрузить роли",
@@ -3053,7 +3112,7 @@
       "createFailed": "Не удалось создать роль",
       "deleteFailed": "Не удалось удалить роль"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "У вас нет разрешения на просмотр ролей."
   },
   "profiles": {
     "list": {
@@ -3117,26 +3176,26 @@
         "weightedRandomHint": "Выбирает случайно с весом по баллу: модели с более высоким баллом выбираются чаще."
       },
       "traceContent": {
-        "label": "Trace content",
-        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
-        "toggle": "Capture routing and judge text"
+        "label": "Содержание трассировки",
+        "hint": "Сохранять подсказки и ответы маршрутизации и судейских вызовов с этим профилем. По умолчанию отключено; не включает захват для роутеров, которые его используют.",
+        "toggle": "Сохранять текст маршрутизации и судей"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Стратегия резервного варианта",
+        "hint": "Что происходит, когда выбранная модель не отвечает.",
+        "abortWarning": "Прекращение останавливает запрос при первой ошибке провайдера, не пытаясь использовать другую модель. Используйте только если ответ другой модели неприемлем.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Следующая лучшая модель",
+            "description": "Попробовать следующую модель в рейтинге. По умолчанию."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Повторить после паузы",
+            "description": "Подождать 2 секунды и повторить вызов той же модели, максимум два раза за запрос, затем перейти к следующей модели. Модели в режиме паузы по политике здоровья не повторяются."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Остановиться при первой ошибке и вернуть ошибку провайдера."
           }
         }
       }
@@ -3219,27 +3278,31 @@
   },
   "callConfig": {
     "title": "Конфигурация вызова",
-    "hint": "Позвольте маршрутизатору задавать усилие, максимум выходных токенов и многословность для каждого запроса исходя из его оценённой сложности. По умолчанию выключено: в этом случае вызов к провайдеру не изменяется.",
-    "fromProfileHint": "Показана конфигурация назначенного профиля маршрутизации. Измените её на странице профиля.",
+    "hint": "Позвольте Routerly установить уровень усилий, максимальное количество выходных токенов и подробность для каждого запроса, основываясь на ожидаемой сложности. По умолчанию отключено: когда выключено, параметры upstream вызова не меняются.",
+    "fromProfileHint": "Показана конфигурация назначенного маршрутизирующего профиля. Отредактируйте её на странице профиля.",
     "enable": "Включить конфигурацию вызова",
-    "disabled": "Конфигурация вызова выключена. Запросы пересылаются с параметрами, отправленными клиентом.",
+    "disabled": "Конфигурация вызова отключена. Запросы пересылаются с параметрами, которые отправил клиент.",
     "fromProfile": "Из профиля",
-    "tierColumn": "Сложность",
+    "tierColumn": "Complexity",
     "unset": "Не задано",
     "clientPolicy": "Заменять значение клиента для",
-    "mediumFromTokens": "Средняя от (входные токены)",
-    "highFromTokens": "Высокая от (входные токены)",
-    "thresholdsHint": "Оценённое число входных токенов ниже порога средней сложности означает низкую сложность; начиная с порога высокой — высокую. Оставьте пустым для значений по умолчанию (2000 и 16000).",
+    "keep": "Оставить значение клиента",
+    "override": "Переопределить значением Routerly",
+    "mediumFromTokens": "Средний от (входных токенов)",
+    "highFromTokens": "Высокий от (входных токенов)",
+    "thresholdsHint": "Оценка входных токенов ниже среднего порога означает низкую сложность; от высокого порога — высокую. Оставьте пустым для значений по умолчанию (2000 и 16000).",
     "hardCapWarning": "Максимум выходных токенов — жёсткий лимит: более длинные ответы обрезаются (finish_reason length / stop_reason max_tokens). В Anthropic он также ограничивает thinking.",
+    "invalidMax": "Максимальное количество выходных токенов должно быть целым числом от {{min}} до {{max}}.",
+    "invalidThresholds": "Средний порог должен быть меньше высокого порога.",
     "tier": {
-      "low": "Низкая",
-      "medium": "Средняя",
-      "high": "Высокая"
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
     "setting": {
-      "effort": "Усилие",
-      "maxOutputTokens": "Максимум выходных токенов",
-      "verbosity": "Многословность"
+      "effort": "Effort",
+      "maxOutputTokens": "Максимальное количество выходных токенов",
+      "verbosity": "Verbosity"
     },
     "reason": {
       "client_kept": "значение клиента сохранено",
@@ -3248,20 +3311,20 @@
     },
     "trace": {
       "title": "КОНФИГУРАЦИЯ ВЫЗОВА",
-      "tier": "уровень",
+      "tier": "tier",
       "source": {
-        "router": "маршрутизатор",
-        "profile": "профиль"
+        "router": "router",
+        "profile": "profile"
       },
       "inputTokens": "Входные токены (оценка)",
-      "tools": "Инструменты",
-      "messages": "Сообщения",
-      "thresholds": "Пороги",
-      "desired": "Настроено",
-      "skipped": "пропущено",
-      "none": "нет настроек",
-      "yes": "да",
-      "no": "нет"
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
+      "none": "настройки отсутствуют",
+      "yes": "yes",
+      "no": "no"
     },
     "editProfile": "Изменить профиль",
     "clientPolicyHint": "Выкл.: значение, которое клиент уже отправляет, сохраняется. Вкл.: его заменяет значение маршрутизатора.",
@@ -3270,19 +3333,137 @@
       "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой."
     }
   },
+  "privacy": {
+    "title": "Конфиденциальность",
+    "disclaimer": "Право на участие определяется выбором в метаданных, указанных здесь. Это не юридическая сертификация, и Routerly не проверяет её у провайдера.",
+    "property": {
+      "retention": "Хранение",
+      "training": "Обучение",
+      "region": "Регион"
+    },
+    "value": {
+      "unknown": "Неизвестно",
+      "retention": {
+        "zero": "Нулевая сохранность",
+        "retained": "Сохраняется"
+      },
+      "training": {
+        "excluded": "Исключено из обучения",
+        "used": "Может использоваться для обучения"
+      }
+    },
+    "source": {
+      "verified": "Проверено",
+      "operator": "Оператор"
+    },
+    "field": {
+      "value": "Значение",
+      "source": "Источник",
+      "verifiedAt": "Проверено",
+      "expiresAt": "Истекает",
+      "reference": "Ссылка",
+      "regionPlaceholder": "например, eu, us, eu-west-1",
+      "referencePlaceholder": "URL или заметка (никогда не секрет)",
+      "expiresPlaceholder": "по умолчанию: 365 дней после проверки"
+    },
+    "metadata": {
+      "hint": "Что провайдер гарантирует для этого соединения. Неустановленное свойство неизвестно и никогда не соответствует требованию.",
+      "inherited": "Наследуется из соединения: {{value}}",
+      "inheritedNone": "Не указано в соединении (неизвестно)",
+      "ownHint": "Объявление значения здесь переопределяет соединение для этой модели."
+    },
+    "errors": {
+      "invalid": "Исправьте ошибки метаданных конфиденциальности перед сохранением.",
+      "verifiedAtRequired": "Требуется дата проверки",
+      "verifiedAtInvalid": "Неверная дата",
+      "expiresAtInvalid": "Неверная дата",
+      "region": "Используйте 2-32 символа: строчные буквы, цифры и дефисы",
+      "referenceTooLong": "Максимум 500 символов",
+      "regionInvalid": "Неверный код региона: строчные буквы, цифры и дефисы, 2-32 символа",
+      "loadFailed": "Не удалось загрузить диагностику конфиденциальности."
+    },
+    "requirements": {
+      "title": "Требования к конфиденциальности",
+      "hint": "Назначения, не соответствующие всем требованиям, исключаются из маршрутизации и внутренних вызовов. Неизвестные, просроченные или непроверенные метаданные никогда не соответствуют требованиям.",
+      "zeroRetention": "Нулевая сохранность",
+      "zeroRetentionHint": "Провайдер не должен сохранять запросы или результаты.",
+      "noTraining": "Без использования для обучения",
+      "noTrainingHint": "Провайдер не должен использовать запросы или результаты для обучения.",
+      "regions": "Разрешённые регионы",
+      "regionsHint": "Точное совпадение с указанным кодом региона (eu-west-1 не равно eu). Нажмите Enter для добавления.",
+      "regionsPlaceholder": "Добавьте код региона",
+      "addRegion": "Добавить",
+      "removeRegion": "Удалить {{region}}",
+      "verifiedOnly": "Только проверенные данные",
+      "verifiedOnlyHint": "Заявления, объявленные оператором, не считаются удовлетворяющими.",
+      "none": "Без требований: каждый пункт назначения подходит.",
+      "fromProfile": "Из профиля",
+      "fromProfileHint": "Привязанный профиль \"{{label}}\" добавляет эти требования. Они объединяются с требованиями роутера: применяется самый строгий вариант.",
+      "mergeNote": "Требования роутера и привязанного профиля объединены; применяется самый строгий вариант."
+    },
+    "eligibility": {
+      "title": "Доступность назначения",
+      "inactive": "Активные требования к конфиденциальности отсутствуют, поэтому каждое назначение доступно.",
+      "effective": "Действующие требования",
+      "destination": "Назначение",
+      "roleCol": "Роль",
+      "status": "Статус",
+      "reasons": "Причины",
+      "claims": "Заявленные утверждения",
+      "eligible": "Доступно",
+      "excluded": "Исключено",
+      "unknownClaim": "неизвестно",
+      "expired": "истекло",
+      "expires": "до {{date}}",
+      "empty": "У этого роутера нет назначений.",
+      "loading": "Загрузка доступности...",
+      "role": {
+        "candidate": "Кандидат",
+        "routing-llm": "Роутинг LLM",
+        "guardrail": "Ограничитель",
+        "semantic-intent": "Семантический интент"
+      },
+      "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера."
+    },
+    "reason": {
+      "retention_unknown": "Период хранения неизвестен",
+      "retention_expired": "Срок хранения истёк",
+      "retention_unverified": "Хранение заявлено только оператором",
+      "retention_mismatch": "Период хранения не равен нулю",
+      "training_unknown": "Обучение неизвестно",
+      "training_expired": "Срок обучения истёк",
+      "training_unverified": "Обучение заявлено только оператором",
+      "training_mismatch": "Может использоваться для обучения",
+      "region_unknown": "Регион неизвестен",
+      "region_expired": "Срок действия региона истёк",
+      "region_unverified": "Регион заявлен только оператором",
+      "region_mismatch": "Регион не разрешён",
+      "passthrough_unverifiable": "Passthrough не может быть подтверждён"
+    },
+    "trace": {
+      "routerTitle": "Фильтр конфиденциальности",
+      "checkedTitle": "Проверка конфиденциальности",
+      "blockedTitle": "Конфиденциальность блокирована",
+      "required": "Обязательно",
+      "eligible": "Подходит",
+      "excluded": "Исключено",
+      "none": "нет",
+      "call": "Вызов"
+    }
+  },
   "permissionPicker": {
-    "readOnly": "Read only",
-    "all": "All my permissions",
-    "clear": "Clear"
+    "readOnly": "Только чтение",
+    "all": "Все мои разрешения",
+    "clear": "Очистить"
   },
   "traceContent": {
-    "noPermission": "You need the trace:capture permission to change this.",
-    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
-    "deleted": "Captured text deleted from {{count}} record(s).",
-    "deleteRouter": "Delete captured text of this router",
-    "deleteAll": "Delete all captured text"
+    "noPermission": "Для изменения требуется разрешение trace:capture.",
+    "deleteConfirm": "Удалить захваченный текст запроса и ответа? Это действие необратимо.",
+    "deleted": "Захваченный текст удалён из {{count}} записи(ей).",
+    "deleteRouter": "Удалить захваченный текст этого роутера",
+    "deleteAll": "Удалить весь захваченный текст"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "Этот провайдер отвечает на вопросы о содержимом, поэтому текст запросов и ответов, которые функция отправляет ему, передаётся третьей стороне. Используйте его только если ваша политика данных это допускает."
   }
 }

@@ -185,6 +185,10 @@ When PII is detected and redacted, the usage record gains a `piiRedacted` field 
 
 ---
 
+## Privacy of the judge and embedding models
+
+A guardrail judge or semantic embedding model receives your content. When the router has [privacy requirements](./privacy.md), a judge or embedding model that does not satisfy them is not called: the next fallback model is tried, then the rule is skipped, as when a judge fails.
+
 ## Combined Behavior
 
 When both guardrails and PII scrubbing are active, the processing order is:

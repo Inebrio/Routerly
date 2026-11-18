@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Algunos archivos de configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Algunos datos no están disponibles temporalmente. Se ha notificado a un administrador.",
       "dismiss": "Descartar",
       "updateAvailable": "Routerly v{{latest}} está disponible. Tienes la v{{current}}.",
       "updateLink": "Actualizar en Configuración",
@@ -164,7 +164,7 @@
       "tokenSub": "{{in}} entrada · {{out}} salida",
       "cutByOptimizers": "{{value}} reducido por los optimizadores",
       "fewerThanAlways": "{{value}} menos que usar siempre {{model}}, estimado",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} reducido por el compactador"
     },
     "optimizerSteps": {
       "downloaded": "Descargado",
@@ -179,7 +179,7 @@
       "title": "Políticas de enrutamiento",
       "subtitle": "Las políticas determinan cómo se enrutan las solicitudes. Se ejecutan en orden de arriba hacia abajo.",
       "removePolicy": "Eliminar política",
-      "disabledBadge": "Disabled",
+      "disabledBadge": "Desactivado",
       "removeIntent": "Eliminar intención",
       "removeExample": "Eliminar ejemplo",
       "routingModels": "Modelos de enrutamiento",
@@ -228,12 +228,12 @@
       },
       "selectModel": "Seleccionar modelo",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Permitir compactación",
+        "allowCompactionHint": "En lugar de excluir un modelo cuyo ventana de contexto es demasiado pequeña, permite que el Compactador reduzca la solicitud para ajustarla. Solo tiene efecto cuando el Compactador del router está activo.",
+        "feasibilityRatio": "Ratio de viabilidad",
+        "compactScore": "Puntuación de compactación",
+        "ratioInvalid": "El ratio de viabilidad debe ser mayor que 1.",
+        "scoreInvalid": "La puntuación de compactación debe estar entre 0 y 1."
       },
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Payload de la solicitud modificado por inyección",
       "injectionWarningBody": "Una o más reglas inyectan su instrucción en el system prompt de la solicitud saliente, por lo que el payload enviado al proveedor se modifica. No se realiza ninguna llamada adicional al modelo y nada se bloquea; el modelo que atiende la solicitud aplica la instrucción por sí mismo.",
       "streamingDisabledWarningTitle": "Streaming deshabilitado para este router",
-      "streamingDisabledWarningBody": "Una o más reglas están configuradas para bloquear respuestas (destino: respuesta o ambos). Como la respuesta completa debe inspeccionarse antes de poder tomar una decisión de bloqueo, Routerly retiene la respuesta completa antes de devolverla al cliente. El streaming no está disponible mientras haya una regla de bloqueo de respuesta activa; los clientes recibirán la respuesta completa de una sola vez en lugar de en fragmentos incrementales."
+      "streamingDisabledWarningBody": "Una o más reglas están configuradas para bloquear respuestas (destino: respuesta o ambos). Como la respuesta completa debe inspeccionarse antes de poder tomar una decisión de bloqueo, Routerly retiene la respuesta completa antes de devolverla al cliente. El streaming no está disponible mientras haya una regla de bloqueo de respuesta activa; los clientes recibirán la respuesta completa de una sola vez en lugar de en fragmentos incrementales.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",
@@ -313,7 +318,7 @@
       "awsSessionTokenLabel": "Token de sesión",
       "awsSessionTokenOptionalHint": "(opcional, para credenciales temporales)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "ID de proyecto GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Ubicación",
       "gcpLocationDefaultHint": "(por defecto: us-central1)",
@@ -397,7 +402,7 @@
       "technicalDetails": "detalles técnicos",
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
-      "capturedText": "Captured text",
+      "capturedText": "Texto capturado",
       "responseJson": "JSON de la respuesta",
       "cacheEmbeddingCall": "LLAMADA DE INCRUSTACIÓN EN CACHÉ",
       "fallbackAttempt": "respaldo n.º{{attempt}}",
@@ -458,40 +463,41 @@
       "encoding": "codificación",
       "frames": "fotogramas",
       "bytes": "bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Las políticas fallaron y se omitieron en la clasificación",
+      "rankingAlgorithm": "Algoritmo de clasificación",
+      "orchestratorRecap": "CLASIFICACIÓN DEL ORQUESTADOR",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "REVISION DEL COMPACTADOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "pensamiento reducido",
+        "summaryModel": "modelo resumen",
+        "summaryCost": "coste resumen",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Algoritmo de clasificación",
+      "hint": "Cómo los resultados de la política se convierten en el orden en que se prueban los modelos.",
+      "fromProfile": "del perfil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Media ponderada de las puntuaciones de la política, mejor puntuación primero.",
+          "orchestratorDescription": "La media ponderada de las puntuaciones de calidad de la política ordena los routers candidatos."
         }
-      }
+      },
+      "fromProfileHint": "Mostrado desde el perfil de enrutamiento asignado. Cámbialo en la página de perfiles."
     },
     "clear": "Borrar",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Arrastrar para reordenar",
+      "moveUp": "Mover elemento {{n}} hacia arriba",
+      "moveDown": "Mover elemento {{n}} hacia abajo"
     }
   },
   "profile": {
@@ -502,8 +508,9 @@
     "tabs": {
       "profile": "Perfil",
       "notifications": "Notificaciones",
+      "mcp": "MCP",
       "preferences": "Preferencias",
-      "tokens": "Access tokens"
+      "tokens": "Tokens de acceso"
     },
     "notifications": {
       "close": "Cerrar",
@@ -616,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "No se pudo cargar la superficie MCP",
+        "revokeFailed": "No se pudo revocar el token"
+      },
+      "revokeConfirm": "¿Revocar el token MCP \"{{name}}\"? Los clientes que lo usan dejarán de funcionar de inmediato.",
+      "tokens": {
+        "heading": "Tokens MCP",
+        "newToken": "Nuevo token",
+        "description": "Cada token actúa como tú: expone exactamente las herramientas que tu rol permite. El valor completo se muestra una sola vez, en la página que lo crea.",
+        "empty": "Aún no hay tokens MCP. Crea uno para conectar un cliente MCP.",
+        "created": "Creado",
+        "lastUsed": "Último uso",
+        "expires": "Caduca",
+        "never": "Nunca",
+        "revokeTitle": "Revocar token"
+      },
       "tools": {
         "heading": "Herramientas que exponen tus tokens",
         "empty": "Tu rol no concede ninguna herramienta MCP. Pide a un administrador los permisos que necesitas.",
@@ -637,6 +660,40 @@
         "stdioInstructionsPre": "Por stdio, la CLI hace de puente y pasa tu token automáticamente. ¿Ejecutas el servicio directamente en su lugar? Configura",
         "stdioInstructionsAnd": "y",
         "stdioInstructionsPost": "tú mismo."
+      },
+      "newToken": {
+        "backToMcp": "Volver a MCP",
+        "title": "Nuevo token MCP",
+        "subtitle": "El token actúa como tú: expone exactamente las herramientas que tu rol permite.",
+        "nameLabel": "Nombre",
+        "namePlaceholder": "portátil",
+        "nameHint": "Dónde se usa este token, por ejemplo \"portátil\" o \"claude-desktop\".",
+        "expiryLabel": "Caduca el",
+        "expiryHint": "Opcional. Déjalo vacío y el token nunca caducará, hasta que lo revoques.",
+        "createButton": "Crear token",
+        "creatingButton": "Creando…",
+        "cancelButton": "Cancelar",
+        "tokenSection": {
+          "title": "Tu token",
+          "hint": "Cópialo ahora. No se volverá a mostrar, y un token perdido solo se puede reemplazar.",
+          "copyButton": "Copiar",
+          "copiedButton": "¡Copiado!",
+          "copyTitle": "Copiar token",
+          "copiedTitle": "¡Copiado!"
+        },
+        "connectSection": {
+          "title": "Conectar un cliente",
+          "hint": "Elige el cliente que estás configurando. El fragmento ya incluye este token."
+        },
+        "bridgeSection": {
+          "title": "O usa el puente local",
+          "hint": "Para un cliente que solo habla stdio, la CLI hace de puente y pasa tu token automáticamente."
+        },
+        "doneButton": "Listo",
+        "errors": {
+          "createFailed": "No se pudo crear el token",
+          "copyFailed": "Error al copiar, selecciona y copia el token manualmente."
+        }
       }
     },
     "preferences": {
@@ -647,91 +704,91 @@
       "saveError": "No se pudo guardar su preferencia de idioma. Se revirtió a la anterior."
     },
     "tokens": {
-      "heading": "Access tokens",
-      "newToken": "New token",
-      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
-      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
-      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "heading": "Tokens de acceso",
+      "newToken": "Nuevo token",
+      "description": "Un token permite que una automatización, el CLI o un cliente MCP actúen como tú sin tu contraseña. Está limitado a los permisos que elijas, expira en la fecha que selecciones y puede revocarse en cualquier momento. Cada uso queda registrado en el registro de auditoría bajo el nombre del token.",
+      "empty": "Aún no hay tokens. Crea uno para que una automatización llame a la API de gestión o para conectar un cliente MCP.",
+      "attention": "{{count}} token(s) expirado(s) o que expirarán en una semana: {{names}}. Crea uno de reemplazo y revoca el anterior.",
       "table": {
-        "name": "Name",
-        "use": "Use",
-        "scope": "Scope",
-        "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires",
-        "actions": "Actions"
+        "name": "Nombre",
+        "use": "Uso",
+        "scope": "Alcance",
+        "created": "Creado",
+        "lastUsed": "Último uso",
+        "expires": "Expira",
+        "actions": "Acciones"
       },
       "use": {
-        "api": "Management API and CLI",
+        "api": "API de gestión y CLI",
         "mcp": "MCP"
       },
-      "scopeCount_one": "{{count}} permission",
-      "scopeCount_other": "{{count}} permissions",
-      "scopeAll": "All your permissions",
-      "neverUsed": "Never used",
-      "noExpiry": "No expiry",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "revokeTitle": "Revoke token",
-      "revokeLabel": "Revoke token {{name}}",
-      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "scopeCount_one": "{{count}} permiso",
+      "scopeCount_other": "{{count}} permisos",
+      "scopeAll": "Todos tus permisos",
+      "neverUsed": "Nunca usado",
+      "noExpiry": "Sin expiración",
+      "expired": "Expirado",
+      "expiringSoon": "Expira pronto",
+      "revokeTitle": "Revocar token",
+      "revokeLabel": "Revocar token {{name}}",
+      "revokeConfirm": "¿Revocar el token \"{{name}}\"? Todo lo que lo esté usando dejará de funcionar inmediatamente.",
       "errors": {
-        "loadFailed": "Failed to load your tokens",
-        "revokeFailed": "Failed to revoke the token",
-        "createFailed": "Failed to create the token",
-        "validation_error": "Check the name, the expiry date and the permissions.",
-        "token_expiry_required": "An API token needs an expiry date.",
-        "token_expiry_past": "The expiry date must be in the future.",
-        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
-        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
-        "token_scope_not_allowed": "This permission cannot be given to a token.",
-        "token_name_taken": "You already have a token with this name.",
-        "token_not_found": "Token not found: it may already be revoked.",
-        "user_not_found": "Your user was not found. Sign in again.",
-        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+        "loadFailed": "No se pudieron cargar tus tokens",
+        "revokeFailed": "No se pudo revocar el token",
+        "createFailed": "No se pudo crear el token",
+        "validation_error": "Revisa el nombre, la fecha de expiración y los permisos.",
+        "token_expiry_required": "Un token API necesita una fecha de expiración.",
+        "token_expiry_past": "La fecha de expiración debe ser en el futuro.",
+        "token_expiry_too_far": "La fecha de expiración puede ser como máximo a {{days}} días desde hoy.",
+        "token_scope_exceeds_owner": "Solo puedes otorgar permisos que tú mismo poseas.",
+        "token_scope_not_allowed": "Este permiso no puede darse a un token.",
+        "token_name_taken": "Ya tienes un token con este nombre.",
+        "token_not_found": "Token no encontrado: puede que ya esté revocado.",
+        "user_not_found": "No se encontró tu usuario. Inicia sesión de nuevo.",
+        "token_forbidden_for_api_token": "Un token no puede administrar tokens, credenciales o autenticación de dos factores."
       },
       "new": {
-        "back": "Back to tokens",
-        "title": "New access token",
-        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
-        "useLabel": "Use",
+        "back": "Volver a tokens",
+        "title": "Nuevo token de acceso",
+        "subtitle": "Da acceso a una automatización, el CLI o un cliente MCP sin tu contraseña.",
+        "useLabel": "Uso",
         "useHint": {
-          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
-          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+          "api": "Llama a la API de gestión y autentica el CLI. Necesita fecha de expiración y permisos.",
+          "mcp": "Conecta un cliente MCP al endpoint /mcp. Expiración y permisos son opcionales."
         },
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "clearExpiry": "No expiry",
+        "nameLabel": "Nombre",
+        "namePlaceholder": "p. ej. nightly-ci",
+        "nameHint": "Se muestra en el registro de auditoría para cada petición con este token.",
+        "expiryLabel": "Expira el",
+        "clearExpiry": "Sin expiración",
         "expiryHint": {
-          "api": "Mandatory. At most {{days}} days from today.",
-          "mcp": "Optional. With no date the token never expires, until you revoke it."
+          "api": "Obligatorio. Como máximo a {{days}} días desde hoy.",
+          "mcp": "Opcional. Sin fecha, el token nunca expira, hasta que lo revokes."
         },
-        "scopeLabel": "Permissions",
-        "limitScope": "Limit to some of my permissions",
-        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
-        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
+        "scopeLabel": "Permisos",
+        "limitScope": "Limitar a algunos de mis permisos",
+        "scopeHint": "Elige al menos uno. El token nunca puede hacer más de lo que tú puedes, y pierde un permiso tan pronto como tú lo pierdes.",
+        "scopeAllHint": "El token tiene todos los permisos de tu rol, y lo sigue cuando cambia.",
+        "noPermissions": "Tu rol no tiene permisos para dar a un token. Consulta a un administrador.",
+        "creatingButton": "Creando…",
+        "createButton": "Crear token",
+        "cancelButton": "Cancelar",
+        "doneButton": "Listo",
         "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+          "title": "Tu token",
+          "hint": "Cópialo ahora. Se muestra solo una vez y no puede recuperarse; un token perdido solo puede reemplazarse."
         },
         "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+          "title": "Usarlo con el CLI",
+          "hint": "Autentica el CLI con el token, o envíalo como un token Bearer a la API de gestión."
         },
         "connectSection": {
-          "title": "Connect a client",
-          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+          "title": "Conectar un cliente",
+          "hint": "Elija el cliente que está conectando. El fragmento ya incluye este token."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+          "title": "Puente sobre stdio",
+          "hint": "Para clientes que solo usan stdio, la CLI conecta con el servicio y pasa el token."
         }
       }
     }
@@ -772,8 +829,8 @@
         "noLimit": "Sin límite",
         "maxAgeDays": "Antigüedad máxima (días)",
         "maxSizeMb": "Tamaño máximo (MB)",
-        "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "traceContentRetention": "Retención de texto capturado (horas)",
+        "traceContentRetentionHint": "Cuánto tiempo se mantiene el texto capturado de prompts y respuestas en los rastros antes de eliminarse automáticamente. Por defecto 24. 0 = nunca se almacena. Al reducirlo, el texto antiguo se elimina en menos de un minuto.",
         "retentionHint": "El historial de uso/facturación con más antigüedad que estos días, o que supere este tamaño, se elimina del registro activo. Deja ambos vacíos para no aplicar límite de retención."
       },
       "internationalization": {
@@ -794,7 +851,7 @@
         "enable": "Activar",
         "disable": "Desactivar"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "No tienes permiso para ver la configuración."
     },
     "notifications": {
       "providers": {
@@ -862,7 +919,7 @@
         "systemStartup": "Sistema – Arranque",
         "systemShutdown": "Sistema – Apagado",
         "systemUpdateAvailable": "Sistema – Actualización disponible",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "systemPermissionsUnsafe": "Sistema – Permisos de archivo inseguros",
         "quotaThresholdReached": "Budget – Model Quota Near Limit",
         "quotaExhausted": "Budget – Model Quota Exhausted",
         "quotaReset": "Budget – Model Quota Reset"
@@ -898,8 +955,8 @@
         "optimizersManage": "Optimizadores – Gestión",
         "experimentsRead": "Experimentos – Lectura",
         "experimentsManage": "Experimentos – Gestión",
-        "traceCapture": "Trace content – Enable and delete",
-        "traceRead": "Trace content – View"
+        "traceCapture": "Contenido de rastros – Habilitar y eliminar",
+        "traceRead": "Contenido de rastros – Ver"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, los destinatarios no cambian la entrega (el endpoint es fijo). Filtran qué eventos se registran en el historial de auditoría por destinatario.",
@@ -917,7 +974,7 @@
         "userCount": "{{count}} usuario",
         "userCount_other": "{{count}} usuarios",
         "everyone": "Todos",
-        "noEvents": "No events (silent)"
+        "noEvents": "Sin eventos (silencioso)"
       },
       "errors": {
         "loadFailed": "Error al cargar"
@@ -956,9 +1013,9 @@
         },
         "optional": "(opcional)",
         "keepCurrentPlaceholder": "Dejar en blanco para mantener el actual",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Eliminar secreto",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Se eliminará al guardar",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -985,8 +1042,8 @@
           "cooldownHeading": "Tiempo de espera",
           "cooldownSuffix": "segundos (0 = sin espera)",
           "cooldownHint": "Intervalo mínimo antes de que este canal pueda dispararse de nuevo para el mismo evento.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Ningún evento seleccionado: este canal no recibe nada (dejar vacío para deshabilitar).",
+          "eventsHintExternal": "Ningún evento seleccionado: este canal permanece silencioso. Selecciona los eventos que debe recibir."
         },
         "recipients": {
           "heading": "Destinatarios / Objetivos",
@@ -1025,7 +1082,7 @@
         "addSearchPlaceholder": "Buscar canales…",
         "noResults": "Sin resultados",
         "emptyTitle": "Aún no hay canales de notificación configurados.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "No tienes permiso para ver los canales de notificación.",
         "noMatch": "Ningún canal coincide con los filtros activos.",
         "nameInlinePlaceholder": "Etiqueta (opcional)",
         "columns": {
@@ -1185,7 +1242,7 @@
       "saving": "Guardando…",
       "save": "Guardar",
       "addButton": "Añadir integración",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "No tienes permiso para ver las integraciones."
     },
     "catalog": {
       "moveUp": "Subir",
@@ -1244,8 +1301,8 @@
         "lastChecked": "Última comprobación"
       },
       "noCheckPerformed": "Aún no se ha realizado ninguna comprobación de actualizaciones.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "La comprobación de actualizaciones está deshabilitada en esta instancia.",
+      "updateCheckFailed": "Error en la comprobación de actualizaciones: {{error}}",
       "checkForUpdates": "Buscar actualizaciones",
       "checking": "Comprobando…",
       "updateTo": "Actualizar a v{{version}}",
@@ -1326,7 +1383,7 @@
         "token": "Token",
         "users": "Usuarios",
         "usage": "Uso",
-        "test": "Test",
+        "test": "Probar",
         "compactor": "Compactor"
       },
       "backToRouters": "Volver a Enrutadores",
@@ -1396,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Lo que hizo el compactador",
+        "empty": "El compactador no ha reducido ninguna solicitud en este periodo.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Llamadas compactadas",
+          "tokensSaved": "Tokens guardados",
+          "summaryCost": "Costo del resumen"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Tokens eliminados de solicitudes que no cabían en la ventana del modelo. El costo del resumen es lo que cobraron las propias llamadas de resumen del compactador; un resumen en caché no cuesta nada."
       }
     },
     "general": {
@@ -1468,8 +1525,8 @@
         "moderationFallback": "Alternativa por moderación",
         "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
         "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Canales de notificación",
+        "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
         "createRouter": "Crear enrutador",
         "createOrchestrator": "Crear orquestador",
@@ -1547,15 +1604,15 @@
           "matchRequired": "Cada excepción necesita un patrón.",
           "duplicateMatch": "Coincidencia duplicada \"{{match}}\".",
           "targetMissing": "El destino de la excepción \"{{match}}\" no es un modelo de este router.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Este modelo ya no está en el router: elija otro.",
+          "targetRequired": "Elija el modelo que responderá.",
+          "fix": "Corrija las excepciones resaltadas antes de guardar."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Nombre exacto del modelo, o use * para cualquier caracter (gpt-4o, claude-*).",
+        "kindExact": "Nombre exacto",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Regla {{n}} de {{total}}",
+        "readOnly": "Puede ver estas reglas pero no cambiarlas: se requiere el permiso router:write."
       }
     },
     "optimizer": {
@@ -1570,8 +1627,8 @@
         "ariaLabel": "Perfil de optimizador",
         "builtinLabel": "{{label}} (integrado)",
         "hint": "Los pasos provienen del perfil y siguen sus cambios. Edítalos en la página de Perfiles, o cambia a Personalizado para partir de una copia de ellos.",
-        "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
+        "none": "Sin perfil",
+        "noneHint": "No hay ejecuciones del optimizador en este router. Los pasos guardados bajo Personalizado se mantienen pero no se usan.",
         "disabledSuffix": "(desactivado)",
         "thresholdSuffix": ", umbral {{threshold}}"
       },
@@ -1616,7 +1673,8 @@
       "errors": {
         "assignFailed": "No se pudo asignar el perfil de optimizador",
         "saveFailed": "Error al guardar los optimizadores",
-        "previewFailed": "Error al ejecutar la vista previa"
+        "previewFailed": "Error al ejecutar la vista previa",
+        "noProfileAvailable": "No hay ningún perfil de optimizador disponible. Crea uno desde la página de Perfiles."
       }
     },
     "token": {
@@ -1671,11 +1729,6 @@
         "perModelLimitsHint": "Anula los límites globales y de nivel de enrutador para las solicitudes que usan este token.",
         "noTargetModels": "Añade modelos objetivo en la pestaña de Enrutamiento primero.",
         "noOverride": "sin anulación",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Sin límites",
         "noLimitsSet": "No hay límites configurados — se hereda del padre. Añade un límite abajo para anularlo.",
         "metric": "Métrica",
@@ -1724,7 +1777,12 @@
         "errors": {
           "saveFailed": "Error al guardar el token"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Modo de límites",
+        "limitsModeHint": "Reemplazar: solo aplican los límites de este token. Extender: aplican también los límites del router y gana el más restrictivo. Deshabilitar: este modelo no tiene límites.",
+        "limitsModeReplace": "Reemplazar límites del router",
+        "limitsModeExtend": "Acumular a límites del router",
+        "limitsModeDisable": "Sin límites",
+        "readOnly": "Puedes ver este token pero no cambiarlo: requiere el permiso router:write o token:write."
       }
     },
     "users": {
@@ -1768,8 +1826,8 @@
         "ariaLabel": "Perfil de seguridad",
         "builtinLabel": "{{label}} (integrado)",
         "hint": "Las barreras de protección y las políticas de PII provienen del perfil y siguen sus cambios. Edítalas en la página de Perfiles, o cambia a Personalizado para partir de una copia de ellas.",
-        "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
+        "none": "Sin perfil",
+        "noneHint": "No se aplican guardarraíles ni políticas de PII en este router. Las reglas guardadas en Personalizado se conservan pero no se usan.",
         "blockingSuffix": ", bloqueante",
         "disabledSuffix": ", desactivado",
         "piiRedaction": "Redacción de PII ({{target}})"
@@ -1784,7 +1842,8 @@
       "saved": "¡Guardado!",
       "errors": {
         "assignFailed": "No se pudo asignar el perfil de seguridad",
-        "saveFailed": "Error al guardar la configuración de seguridad"
+        "saveFailed": "Error al guardar la configuración de seguridad",
+        "noProfileAvailable": "No hay ningún perfil de seguridad disponible. Crea uno desde la página de Perfiles."
       }
     },
     "test": {
@@ -1817,39 +1876,39 @@
       "turnTraceLog_other": "Registro de traza del turno #{{turn}} · {{count}} eventos"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Cambio no guardado: este router usará su propia configuración personalizada. Nada se aplicará hasta que guardes.",
+      "pendingNone": "Cambio sin guardar: este router no usará ningún perfil. No se aplica nada hasta que guardes.",
+      "pendingProfile": "Cambio no guardado: este router usará el perfil “{{label}}”. Nada se aplicará hasta que guardes.",
+      "discard": "Descartar cambio",
+      "startFromAria": "Iniciar configuración personalizada desde un perfil",
+      "startFromPlaceholder": "Comenzar desde un perfil…",
+      "startFromButton": "Copiar a personalizado",
+      "replaceConfirm": "Esto reemplaza la configuración personalizada actualmente en el editor con una copia del perfil. La configuración almacenada solo cambia cuando guardas.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Ajusta la solicitud al tamaño del contexto del modelo elegido para cada intento. Se ejecuta tras el enrutamiento, separado de los optimizadores.",
+      "noPermission": "No tienes permiso para ver el compactador.",
+      "off": "Compactador desactivado",
+      "offHint": "Las solicitudes se envían tal cual. Actívalo para compactar solicitudes que no caben en la ventana de contexto del modelo elegido.",
+      "enable": "Activar compactador",
+      "turnOff": "Desactivar",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Verificación de contexto",
+        "hint": "Omitir un candidato cuyo contexto sea incapaz de albergar la solicitud (sin llamada al proveedor)"
       },
-      "mode": "When to compact",
+      "mode": "Cuándo compactar",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Solo si es necesario",
+        "over-threshold": "Por encima del objetivo",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Objetivo (% de la ventana del modelo elegido)",
+      "summaryModel": "Modelo de resumen",
+      "noSummaryModel": "Sin modelo de resumen",
+      "classes": "Clases de pérdida permitidas",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1857,22 +1916,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(de menos a más destructiva, se detiene cuando está bajo el objetivo)",
+        "empty": "No hay políticas. Añade una abajo.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Conservar última",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Añadir política"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Error al cargar modelos",
+        "saveFailed": "Error al guardar el compactador",
+        "targetRange": "El objetivo debe ser un número entero entre 10 y 100.",
+        "summaryModelRequired": "Elige un modelo de resumen: la política LLM summary está activada."
       }
     },
     "effective": {
@@ -1911,8 +1970,8 @@
         "models": "Modelos",
         "edit": "Editar",
         "remove": "Eliminar",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Sincronizar modelos desde el catálogo",
+        "syncOff": "La sincronización con el catálogo está desactivada para esta conexión. Actívala en la configuración de la conexión."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1921,9 +1980,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} sincronizado: {{added}} añadidos, {{unavailable}} no disponibles, {{restored}} restaurados, {{skipped}} omitidos.",
+        "catalogUnavailable": "{{label}}: el catálogo no está disponible en este momento, no se hicieron cambios.",
+        "failed": "Error al sincronizar el catálogo"
       }
     },
     "form": {
@@ -1969,8 +2028,8 @@
         "createFailed": "No se pudo crear la conexión"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Cargar modelos desde el catálogo",
+        "hint": "Añade los modelos del catálogo del proveedor a esta conexión, desactivados. Activa los que quieras enrutar."
       }
     },
     "tree": {
@@ -2096,13 +2155,13 @@
         "modelPreset": "Preajuste de modelo",
         "customModelOption": "— nombre de modelo personalizado —",
         "customModelPlaceholder": "p. ej. my-fine-tuned-model",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "upstreamLoading": "Cargando los modelos de esta conexión…",
+        "upstreamSelectPlaceholder": "Elige un modelo de la conexión",
+        "upstreamRegistered": "ya registrado",
+        "upstreamEmpty": "El upstream no lista modelos: escribe el nombre del modelo.",
+        "upstreamError": "No se pudo listar los modelos de esta conexión: {{message}}",
+        "upstreamRetry": "Reintentar",
+        "upstreamPriceNote": "Los modelos sin un precio publicado (como alias) pueden registrarse con precio 0: su costo no se rastrea."
       },
       "connection": {
         "title": "Detalles de la conexión",
@@ -2119,8 +2178,8 @@
         "description": "Especifica el tipo y las capacidades de este modelo.",
         "embeddingModel": "Modelo de embedding",
         "embeddingModelHint": "Este modelo genera embeddings vectoriales (no completions de chat)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Modelo de decisión",
+        "decisionModelHint": "Este modelo responde preguntas con opciones predefinidas (no genera texto). No puede atender solicitudes de chat y está excluido de las listas de modelos de chat.",
         "notDeclared": "No declarada",
         "yes": "Sí",
         "no": "No",
@@ -2136,10 +2195,10 @@
         "optional": "(opc.)",
         "contextWindow": "Ventana de contexto",
         "contextWindowHint": "(tokens, opcional)",
-        "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)",
-        "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "timeout": "Tiempo de espera",
+        "timeoutHint": "(ms, opcional — por defecto 60000)",
+        "notSet": "No establecido",
+        "decisionHint": "El precio de este proveedor no está publicado, por lo que los campos son opcionales. Si se dejan vacíos, no se atribuye costo a sus llamadas (se almacena como 0, no es un precio real)."
       },
       "tiers": {
         "title": "Avanzado — Niveles de precio",
@@ -2189,7 +2248,7 @@
     "page": {
       "title": "Modelos",
       "subtitle": "Proveedores LLM registrados en Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "No tienes permiso para ver modelos.",
       "tabs": {
         "models": "Modelos",
         "health": "Estado"
@@ -2204,7 +2263,7 @@
         "allProviders": "Todos los proveedores",
         "allConnections": "Todas las conexiones",
         "searchPlaceholder": "Filtrar modelos…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Todos los estados"
       },
       "discover": "Descubrir",
       "addModel": "Añadir modelo",
@@ -2229,7 +2288,7 @@
         "clone": "Clonar",
         "edit": "Editar",
         "remove": "Eliminar",
-        "verify": "Run conformance check"
+        "verify": "Ejecutar verificación de conformidad"
       },
       "pagination": {
         "previous": "← Anterior",
@@ -2295,24 +2354,24 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Usado por: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Limpiar selección",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Acciones masivas",
+        "enableAllNew": "Habilitar todos los nuevos ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Seleccionar todos los modelos en esta página",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} modelo cargado del catálogo, deshabilitado. Habilita los que quieras enrutar.",
+        "loaded_other": "{{count}} modelos cargados del catálogo, deshabilitados. Habilita los que quieras enrutar.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Error al actualizar modelos"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2320,8 +2379,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "Aún no verificado: ejecuta la verificación de conformidad para comprobar las capacidades de este modelo.",
+        "error": "Falló la verificación de conformidad: {{error}}"
       }
     }
   },
@@ -2571,7 +2630,7 @@
       "page": "Página {{page}} de {{totalPages}}",
       "total": "({{count}} en total)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "No tienes permiso para ver el registro de auditoría."
   },
   "usage": {
     "page": {
@@ -2623,14 +2682,14 @@
         "routing": "Enrutador",
         "guardrail": "Guardrail",
         "judge": "Juez",
-        "compaction": "Compaction"
+        "compaction": "Compactación"
       },
       "callerBadge": {
         "completion": "completion",
         "routing": "enrutador",
         "guardrail": "guardrail",
         "judge": "juez",
-        "compaction": "compaction"
+        "compaction": "compactación"
       },
       "errors": {
         "loadFailedPrefix": "No se pudieron cargar los datos de uso:",
@@ -2742,28 +2801,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Ventana de contexto",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Tokens antes → después",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "No se ejecutó ningún paso de compactación.",
+        "summaryModel": "Modelo de resumen",
+        "summaryCost": "Costo del resumen",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
     "filters": {
-      "kind": "Event kind",
-      "allKinds": "All kinds"
+      "kind": "Tipo de evento",
+      "allKinds": "Todos los tipos"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
-      "compaction": "Compaction",
+      "compaction": "Compactación",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2772,7 +2831,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Presupuesto excedido"
     },
     "summary": {
       "requests": "Requests",
@@ -2781,34 +2840,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Ninguna solicitud coincide con estos filtros.",
+      "loadFailedPrefix": "Error al cargar la línea de tiempo:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Mostrar eventos",
+      "collapse": "Ocultar eventos",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
       "clientAborted": "Client disconnected",
       "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "No correlacionado",
+      "uncorrelatedHint": "Este evento no tiene ID de traza, por lo que se muestra solo y nunca se combina con otra solicitud.",
+      "unknownCost": "Costo desconocido",
+      "noRouter": "Sin router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} entrada / {{out}} salida",
+      "blockedBy": "Bloqueado por {{rule}}",
+      "openRecord": "Abrir registro de uso"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Página {{page}} de {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3044,8 +3103,8 @@
       "optimizersManage": "Optimizadores – Gestión",
       "experimentsRead": "Experimentos – Lectura",
       "experimentsManage": "Experimentos – Gestión",
-      "traceCapture": "Trace content – Enable and delete",
-      "traceRead": "Trace content – View"
+      "traceCapture": "Contenido del rastro – Habilitar y eliminar",
+      "traceRead": "Contenido del rastro – Ver"
     },
     "errors": {
       "loadFailed": "No se pudieron cargar los roles",
@@ -3053,7 +3112,7 @@
       "createFailed": "No se pudo crear el rol",
       "deleteFailed": "No se pudo eliminar el rol"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "No tienes permiso para ver roles."
   },
   "profiles": {
     "list": {
@@ -3117,26 +3176,26 @@
         "weightedRandomHint": "Elige al azar ponderado por puntuación: los modelos con mayor puntuación se eligen más a menudo."
       },
       "traceContent": {
-        "label": "Trace content",
-        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
-        "toggle": "Capture routing and judge text"
+        "label": "Contenido del rastro",
+        "hint": "Captura los prompts y respuestas de las llamadas de routing y judge realizadas con este perfil. Apagado por defecto; no activa la captura para los routers que lo usan.",
+        "toggle": "Capturar texto de routing y judge"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Estrategia de respaldo",
+        "hint": "Qué sucede cuando el modelo elegido falla antes de responder.",
+        "abortWarning": "Abortar falla la solicitud en el primer error del proveedor, sin intentar ningún otro modelo. Úselo solo cuando no sea aceptable responder con un modelo diferente.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Siguiente mejor modelo",
+            "description": "Probar el siguiente modelo en el ranking. Por defecto."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Reintentar después del enfriamiento",
+            "description": "Esperar 2 segundos y reintentar el mismo modelo, como máximo dos veces por solicitud, luego pasar al siguiente modelo. No se reintentan los modelos que la política de salud ha puesto en enfriamiento."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Detenerse en el primer fallo y devolver el error del proveedor."
           }
         }
       }
@@ -3227,10 +3286,14 @@
     "tierColumn": "Complejidad",
     "unset": "No definido",
     "clientPolicy": "Reemplazar el valor del cliente para",
+    "keep": "Mantener el valor del cliente",
+    "override": "Sobrescribir con el valor del router",
     "mediumFromTokens": "Medio desde (tokens de entrada)",
     "highFromTokens": "Alto desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
     "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
+    "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
+    "invalidThresholds": "El umbral medio debe ser menor que el alto.",
     "tier": {
       "low": "Baja",
       "medium": "Media",
@@ -3250,7 +3313,7 @@
       "title": "CONFIGURACIÓN DE LLAMADA",
       "tier": "nivel",
       "source": {
-        "router": "enrutador",
+        "router": "router",
         "profile": "perfil"
       },
       "inputTokens": "Tokens de entrada (est.)",
@@ -3270,19 +3333,137 @@
       "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto."
     }
   },
+  "privacy": {
+    "title": "Privacidad",
+    "disclaimer": "La elegibilidad es una selección en los metadatos declarados aquí. No es una certificación legal, y Routerly no la verifica contra el proveedor.",
+    "property": {
+      "retention": "Retención",
+      "training": "Entrenamiento",
+      "region": "Región"
+    },
+    "value": {
+      "unknown": "Desconocido",
+      "retention": {
+        "zero": "Retención cero",
+        "retained": "Retenido"
+      },
+      "training": {
+        "excluded": "Excluido del entrenamiento",
+        "used": "Puede ser usado para entrenamiento"
+      }
+    },
+    "source": {
+      "verified": "Verificado",
+      "operator": "Operador"
+    },
+    "field": {
+      "value": "Valor",
+      "source": "Fuente",
+      "verifiedAt": "Verificado el",
+      "expiresAt": "Expira el",
+      "reference": "Referencia",
+      "regionPlaceholder": "ej. eu, us, eu-west-1",
+      "referencePlaceholder": "URL o nota (nunca un secreto)",
+      "expiresPlaceholder": "por defecto: 365 días después de la verificación"
+    },
+    "metadata": {
+      "hint": "Lo que el proveedor se compromete para esta conexión. Una propiedad no establecida es desconocida y nunca satisface un requisito.",
+      "inherited": "Hereda de la conexión: {{value}}",
+      "inheritedNone": "No declarado en la conexión (desconocido)",
+      "ownHint": "Declarar un valor aquí reemplaza la conexión para este modelo."
+    },
+    "errors": {
+      "invalid": "Corrija los errores de metadatos de privacidad antes de guardar.",
+      "verifiedAtRequired": "Se requiere la fecha de verificación",
+      "verifiedAtInvalid": "Fecha inválida",
+      "expiresAtInvalid": "Fecha inválida",
+      "region": "Use de 2 a 32 caracteres: letras minúsculas, dígitos y guiones",
+      "referenceTooLong": "Máximo 500 caracteres",
+      "regionInvalid": "Código de región inválido: letras minúsculas, dígitos y guiones, 2-32 caracteres",
+      "loadFailed": "No se pudo cargar el diagnóstico de privacidad."
+    },
+    "requirements": {
+      "title": "Requisitos de privacidad",
+      "hint": "Los destinos que no cumplan con todos los requisitos quedan excluidos de la ruta y de llamadas internas. Los metadatos desconocidos, expirados o no verificados nunca cumplen.",
+      "zeroRetention": "Retención cero",
+      "zeroRetentionHint": "El proveedor no debe retener prompts ni resultados.",
+      "noTraining": "Sin uso para entrenamiento",
+      "noTrainingHint": "El proveedor no debe usar prompts ni resultados para entrenamiento.",
+      "regions": "Regiones permitidas",
+      "regionsHint": "Coincidencia exacta con el código de región declarado (eu-west-1 no es eu). Presione Enter para agregar.",
+      "regionsPlaceholder": "Agregar un código de región",
+      "addRegion": "Agregar",
+      "removeRegion": "Eliminar {{region}}",
+      "verifiedOnly": "Sólo afirmaciones verificadas",
+      "verifiedOnlyHint": "Las afirmaciones declaradas por el operador no cumplen.",
+      "none": "Sin requisitos: todos los destinos son elegibles.",
+      "fromProfile": "Desde el perfil",
+      "fromProfileHint": "El perfil asociado \"{{label}}\" agrega estos requisitos. Se combinan con los propios del router: se aplica la combinación más estricta.",
+      "mergeNote": "Los requisitos del router y de su perfil asociado se combinan; se aplica el más estricto."
+    },
+    "eligibility": {
+      "title": "Elegibilidad del destino",
+      "inactive": "No hay requisitos de privacidad activos, por lo que todos los destinos son elegibles.",
+      "effective": "Requisitos efectivos",
+      "destination": "Destino",
+      "roleCol": "Rol",
+      "status": "Estado",
+      "reasons": "Razones",
+      "claims": "Afirmaciones declaradas",
+      "eligible": "Elegible",
+      "excluded": "Excluido",
+      "unknownClaim": "desconocido",
+      "expired": "expirado",
+      "expires": "hasta {{date}}",
+      "empty": "Este router no tiene destinos.",
+      "loading": "Cargando elegibilidad...",
+      "role": {
+        "candidate": "Candidato",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Intención semántica"
+      },
+      "passthrough": "El reenvío Passthrough nunca es elegible mientras los requisitos de privacidad están activos: usa las credenciales del cliente, por lo que Routerly no puede conocer su plan, región o retención. Solo los modelos propios de este router son elegibles."
+    },
+    "reason": {
+      "retention_unknown": "Retención desconocida",
+      "retention_expired": "Reclamo de retención expirado",
+      "retention_unverified": "Retención solo declarada por el operador",
+      "retention_mismatch": "Retención no es cero",
+      "training_unknown": "Entrenamiento desconocido",
+      "training_expired": "Reclamo de entrenamiento expirado",
+      "training_unverified": "Entrenamiento solo declarado por el operador",
+      "training_mismatch": "Puede usarse para entrenamiento",
+      "region_unknown": "Región desconocida",
+      "region_expired": "Reclamo de región expirado",
+      "region_unverified": "Región solo declarada por el operador",
+      "region_mismatch": "Región no permitida",
+      "passthrough_unverifiable": "No se puede verificar Passthrough"
+    },
+    "trace": {
+      "routerTitle": "Filtro de privacidad",
+      "checkedTitle": "Chequeo de privacidad",
+      "blockedTitle": "Privacidad bloqueada",
+      "required": "Requerido",
+      "eligible": "Elegible",
+      "excluded": "Excluido",
+      "none": "ninguno",
+      "call": "Llamada"
+    }
+  },
   "permissionPicker": {
-    "readOnly": "Read only",
-    "all": "All my permissions",
-    "clear": "Clear"
+    "readOnly": "Solo lectura",
+    "all": "Todos mis permisos",
+    "clear": "Borrar"
   },
   "traceContent": {
-    "noPermission": "You need the trace:capture permission to change this.",
-    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
-    "deleted": "Captured text deleted from {{count}} record(s).",
-    "deleteRouter": "Delete captured text of this router",
-    "deleteAll": "Delete all captured text"
+    "noPermission": "Necesitas el permiso trace:capture para cambiar esto.",
+    "deleteConfirm": "¿Eliminar el texto del prompt y respuesta capturados? Esto no se puede deshacer.",
+    "deleted": "Texto capturado eliminado de {{count}} registro(s).",
+    "deleteRouter": "Eliminar texto capturado de este router",
+    "deleteAll": "Eliminar todo el texto capturado"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "Este proveedor responde preguntas sobre contenido, por lo que el texto de las solicitudes y respuestas que una función le envía se comparte con ese tercero. Úselo solo si su política de datos lo permite."
   }
 }

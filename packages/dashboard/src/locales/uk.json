@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Деякі файли конфігурації мають дозвільний доступ ({{files}}). Запуск і запити все ще працюють. Виправте це в розділі Налаштування → Безпека, або в файловій системі хоста, коли це зручно.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Деякі дані тимчасово недоступні. Адміністратор повідомлений.",
       "dismiss": "Закрити",
       "updateAvailable": "Routerly v{{latest}} доступна. Ви використовуєте v{{current}}.",
       "updateLink": "Оновити в Налаштуваннях",
@@ -164,7 +164,7 @@
       "tokenSub": "{{in}} вхід · {{out}} вихід",
       "cutByOptimizers": "{{value}} зменшено оптимізаторами",
       "fewerThanAlways": "{{value}} менше, ніж завжди {{model}}, орієнтовно",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} скорочено компактором"
     },
     "optimizerSteps": {
       "downloaded": "Завантажено",
@@ -179,7 +179,7 @@
       "title": "Політики маршрутизації",
       "subtitle": "Політики визначають, як маршрутизуються запити. Вони виконуються послідовно зверху вниз.",
       "removePolicy": "Видалити політику",
-      "disabledBadge": "Disabled",
+      "disabledBadge": "Вимкнено",
       "removeIntent": "Видалити намір",
       "removeExample": "Видалити приклад",
       "routingModels": "Маршрутизація моделей",
@@ -228,12 +228,12 @@
       },
       "selectModel": "Вибрати модель",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Дозволити ущільнення",
+        "allowCompactionHint": "Замість виключення моделі з занадто малим вікном контексту, дозвольте Компактору звузити запит, щоб він помістився. Має ефект лише якщо активний Компактор роутера.",
+        "feasibilityRatio": "Коефіцієнт досяжності",
+        "compactScore": "Оцінка ущільнення",
+        "ratioInvalid": "Коефіцієнт досяжності повинен бути більшим за 1.",
+        "scoreInvalid": "Оцінка ущільнення має бути між 0 та 1."
       },
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Корисне навантаження запиту змінено впорскуванням",
       "injectionWarningBody": "Одне або більше правил впорскують свою інструкцію в системну підказку вихідного запиту, тому корисне навантаження, надіслане постачальнику, змінено. Додатковий виклик моделі не здійснюється, і ніщо не блокується; модель, яка обслуговує, самостійно застосовує інструкцію.",
       "streamingDisabledWarningTitle": "Потокова передача відключена для цього маршрутизатора",
-      "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів."
+      "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Назва ресурсу Azure",
@@ -313,7 +318,7 @@
       "awsSessionTokenLabel": "Токен сеансу",
       "awsSessionTokenOptionalHint": "(опціонально, для тимчасових облікових даних)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "Ідентифікатор проекту GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Місцезнаходження",
       "gcpLocationDefaultHint": "(за замовчуванням: us-central1)",
@@ -397,7 +402,7 @@
       "technicalDetails": "технічні деталі",
       "systemPrompt": "системна підказка",
       "responseText": "текст відповіді",
-      "capturedText": "Captured text",
+      "capturedText": "Захоплений текст",
       "responseJson": "JSON відповіді",
       "cacheEmbeddingCall": "ВИКЛИК ВБУДОВУВАННЯ КЕШУ",
       "fallbackAttempt": "резервна спроба #{{attempt}}",
@@ -458,40 +463,41 @@
       "encoding": "кодування",
       "frames": "кадри",
       "bytes": "байти",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Політики зазнали невдачі і були виключені з рейтингу",
+      "rankingAlgorithm": "Алгоритм ранжування",
+      "orchestratorRecap": "РАНЖУВАННЯ ОРКЕСТРАТОРА",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "ПЕРЕВІРКА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "думки видалено",
+        "summaryModel": "модель підсумку",
+        "summaryCost": "вартість підсумку",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Алгоритм ранжування",
+      "hint": "Як результати політик перетворюються в порядок, у якому моделі тестуються.",
+      "fromProfile": "зі схеми",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Зважене середнє оцінок політик, краща оцінка першою.",
+          "orchestratorDescription": "Зважене середнє якісних оцінок політик визначає порядок кандидатів Router."
         }
-      }
+      },
+      "fromProfileHint": "Показано відповідно до призначеного профілю маршрутизації. Змініть на сторінці профілю."
     },
     "clear": "Очистити",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Перетягніть для зміни порядку",
+      "moveUp": "Перемістити елемент {{n}} вверх",
+      "moveDown": "Перемістити елемент {{n}} вниз"
     }
   },
   "profile": {
@@ -502,8 +508,9 @@
     "tabs": {
       "profile": "Профіль",
       "notifications": "Сповіщення",
+      "mcp": "MCP",
       "preferences": "Переваги",
-      "tokens": "Access tokens"
+      "tokens": "Токени доступу"
     },
     "notifications": {
       "close": "Закрити",
@@ -616,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "Не вдалося завантажити поверхню MCP",
+        "revokeFailed": "Не вдалося відкликати токен"
+      },
+      "revokeConfirm": "Відкликати токен MCP \"{{name}}\"? Клієнти, які його використовують, перестануть працювати негайно.",
+      "tokens": {
+        "heading": "Токени MCP",
+        "newToken": "Новий токен",
+        "description": "Кожен токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль. Повне значення показується один раз, на сторінці, яка його створює.",
+        "empty": "Немає токенів MCP. Створіть один, щоб підключити клієнт MCP.",
+        "created": "Створено",
+        "lastUsed": "Останній раз використано",
+        "expires": "Закінчується",
+        "never": "Ніколи",
+        "revokeTitle": "Відкликати токен"
+      },
       "tools": {
         "heading": "Інструменти, які викривають ваші токени",
         "empty": "Ваша роль не надає інструменти MCP. Запитайте адміністратора про необхідні вам дозволи.",
@@ -637,6 +660,40 @@
         "stdioInstructionsPre": "По stdio, CLI з'єднує це і передає ваш токен. Запускаєте сервіс безпосередньо? Встановіть",
         "stdioInstructionsAnd": "та",
         "stdioInstructionsPost": "самі."
+      },
+      "newToken": {
+        "backToMcp": "Назад до MCP",
+        "title": "Новий токен MCP",
+        "subtitle": "Токен діє як ви: він викриває точно інструменти, які дозволяє ваша роль.",
+        "nameLabel": "Назва",
+        "namePlaceholder": "ноутбук",
+        "nameHint": "Де цей токен використовується, наприклад \"ноутбук\" або \"claude-desktop\".",
+        "expiryLabel": "Закінчується",
+        "expiryHint": "Опціонально. Залиште порожнім, і токен ніколи не закінчиться, поки ви його не відкличете.",
+        "createButton": "Створити токен",
+        "creatingButton": "Створення…",
+        "cancelButton": "Скасувати",
+        "tokenSection": {
+          "title": "Ваш токен",
+          "hint": "Скопіюйте його зараз. Він більше не буде показаний, і втрачений токен можна лише замінити.",
+          "copyButton": "Копіювати",
+          "copiedButton": "Скопійовано!",
+          "copyTitle": "Копіювати токен",
+          "copiedTitle": "Скопійовано!"
+        },
+        "connectSection": {
+          "title": "Підключити клієнт",
+          "hint": "Виберіть клієнт, який ви підключаєте. Фрагмент вже несе цей токен."
+        },
+        "bridgeSection": {
+          "title": "Або використовуйте локальний міст",
+          "hint": "Для клієнта, який говорить тільки stdio, CLI з'єднує це і передає ваш токен."
+        },
+        "doneButton": "Готово",
+        "errors": {
+          "createFailed": "Не вдалося створити токен",
+          "copyFailed": "Копіювання не вдалося, виберіть та скопіюйте токен вручну."
+        }
       }
     },
     "preferences": {
@@ -647,91 +704,91 @@
       "saveError": "Не вдалося зберегти ваші переваги мови. Повернено до попередніх."
     },
     "tokens": {
-      "heading": "Access tokens",
-      "newToken": "New token",
-      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
-      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
-      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "heading": "Токени доступу",
+      "newToken": "Новий токен",
+      "description": "Токен дозволяє автоматизації, CLI або клієнту MCP діяти від вашого імені без пароля. Він обмежений обраними вами дозволами, діє до зазначеної дати та може бути відкликаний у будь-який момент. Кожне використання реєструється у журналі аудиту під ім’ям токена.",
+      "empty": "Токенів ще немає. Створіть один, щоб автоматика могла викликати API управління або підключитися клієнтом MCP.",
+      "attention": "{{count}} токен(ів) прострочено або закінчується термін дії протягом тижня: {{names}}. Створіть заміну та відкликайте старий.",
       "table": {
-        "name": "Name",
-        "use": "Use",
-        "scope": "Scope",
-        "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires",
-        "actions": "Actions"
+        "name": "Ім’я",
+        "use": "Використання",
+        "scope": "Обсяг",
+        "created": "Створено",
+        "lastUsed": "Останнє використання",
+        "expires": "Закінчується",
+        "actions": "Дії"
       },
       "use": {
-        "api": "Management API and CLI",
+        "api": "API управління та CLI",
         "mcp": "MCP"
       },
-      "scopeCount_one": "{{count}} permission",
-      "scopeCount_other": "{{count}} permissions",
-      "scopeAll": "All your permissions",
-      "neverUsed": "Never used",
-      "noExpiry": "No expiry",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "revokeTitle": "Revoke token",
-      "revokeLabel": "Revoke token {{name}}",
-      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "scopeCount_one": "{{count}} дозвіл",
+      "scopeCount_other": "{{count}} дозволів",
+      "scopeAll": "Усі ваші дозволи",
+      "neverUsed": "Ніколи не використовувався",
+      "noExpiry": "Без терміну дії",
+      "expired": "Прострочено",
+      "expiringSoon": "Закінчується скоро",
+      "revokeTitle": "Відкликати токен",
+      "revokeLabel": "Відкликати токен {{name}}",
+      "revokeConfirm": "Відмінити токен «{{name}}»? Все, що його використовує, одразу припинить працювати.",
       "errors": {
-        "loadFailed": "Failed to load your tokens",
-        "revokeFailed": "Failed to revoke the token",
-        "createFailed": "Failed to create the token",
-        "validation_error": "Check the name, the expiry date and the permissions.",
-        "token_expiry_required": "An API token needs an expiry date.",
-        "token_expiry_past": "The expiry date must be in the future.",
-        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
-        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
-        "token_scope_not_allowed": "This permission cannot be given to a token.",
-        "token_name_taken": "You already have a token with this name.",
-        "token_not_found": "Token not found: it may already be revoked.",
-        "user_not_found": "Your user was not found. Sign in again.",
-        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+        "loadFailed": "Не вдалося завантажити ваші токени",
+        "revokeFailed": "Не вдалося відкликати токен",
+        "createFailed": "Не вдалося створити токен",
+        "validation_error": "Перевірте ім’я, дату закінчення терміну дії та дозволи.",
+        "token_expiry_required": "API-токен має мати дату закінчення терміну дії.",
+        "token_expiry_past": "Дата закінчення терміну дії має бути в майбутньому.",
+        "token_expiry_too_far": "Дата закінчення терміну дії може бути не більше ніж за {{days}} днів від сьогодні.",
+        "token_scope_exceeds_owner": "Ви можете надавати лише ті дозволи, які маєте самі.",
+        "token_scope_not_allowed": "Цей дозвіл не може бути наданий токену.",
+        "token_name_taken": "У вас уже є токен з цим ім’ям.",
+        "token_not_found": "Токен не знайдено: можливо, він уже відкликаний.",
+        "user_not_found": "Ваш користувач не знайдено. Увійдіть знову.",
+        "token_forbidden_for_api_token": "Токен не може керувати токенами, обліковими даними чи двофакторною автентифікацією."
       },
       "new": {
-        "back": "Back to tokens",
-        "title": "New access token",
-        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
-        "useLabel": "Use",
+        "back": "Повернутися до токенів",
+        "title": "Новий токен доступу",
+        "subtitle": "Дайте доступ автоматизації, CLI або клієнту MCP без пароля.",
+        "useLabel": "Використовувати",
         "useHint": {
-          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
-          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+          "api": "Виконує виклики management API та входить до CLI. Потрібні дата закінчення і область дозволів.",
+          "mcp": "Підключає клієнта MCP до енпоінта /mcp. Дата закінчення і область необов’язкові."
         },
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "clearExpiry": "No expiry",
+        "nameLabel": "Ім’я",
+        "namePlaceholder": "наприклад, nightly-ci",
+        "nameHint": "Показується в журналі аудиту для кожного запиту з цим токеном.",
+        "expiryLabel": "Закінчується",
+        "clearExpiry": "Без завершення терміну",
         "expiryHint": {
-          "api": "Mandatory. At most {{days}} days from today.",
-          "mcp": "Optional. With no date the token never expires, until you revoke it."
+          "api": "Обов’язково. Не більше ніж {{days}} днів від сьогодні.",
+          "mcp": "Необов’язково. Без дати токен ніколи не закінчується, доки ви його не відкликаєте."
         },
-        "scopeLabel": "Permissions",
-        "limitScope": "Limit to some of my permissions",
-        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
-        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
+        "scopeLabel": "Дозволи",
+        "limitScope": "Обмежити деякими моїми дозволами",
+        "scopeHint": "Виберіть щонайменше один. Токен ніколи не зможе робити більше за вас і втрачає дозвіл, щойно ви його втратите.",
+        "scopeAllHint": "Токен має всі дозволи вашої ролі й слідує за нею при зміні.",
+        "noPermissions": "Ваша роль не має дозволів, які можна надати токену. Зверніться до адміністратора.",
+        "creatingButton": "Створення…",
+        "createButton": "Створити токен",
+        "cancelButton": "Скасувати",
+        "doneButton": "Готово",
         "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+          "title": "Ваш токен",
+          "hint": "Скопіюйте його зараз. Показується тільки один раз і не відновлюється; загублений токен можна лише замінити."
         },
         "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+          "title": "Використовуйте з CLI",
+          "hint": "Увійдіть у CLI за допомогою токена або надішліть його як Bearer токен до management API."
         },
         "connectSection": {
-          "title": "Connect a client",
-          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+          "title": "Підключити клієнта",
+          "hint": "Обирайте клієнта, до якого підключаєтесь. Фрагмент коду вже містить цей токен."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+          "title": "Міст через stdio",
+          "hint": "Для клієнтів, які працюють лише через stdio, CLI створює міст до сервісу і передає токен."
         }
       }
     }
@@ -772,8 +829,8 @@
         "noLimit": "Немає обмеження",
         "maxAgeDays": "Макс. вік (дні)",
         "maxSizeMb": "Макс. розмір (МБ)",
-        "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "traceContentRetention": "Час зберігання захопленого тексту (години)",
+        "traceContentRetentionHint": "Як довго збережений текст запиту та відповіді зберігається у трасах перед автоматичним видаленням. За замовчуванням 24. 0 = ніколи не зберігається. При зниженні значення старий текст буде видалений протягом хвилини.",
         "retentionHint": "Історія використання/виставлення рахунків старше такої кількості днів або розміри, що перевищують цей розмір, видаляються з активного журналу. Залиште обидва порожніми для без обмежень на збереження."
       },
       "internationalization": {
@@ -794,7 +851,7 @@
         "enable": "Увімкнути",
         "disable": "Відключити"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "У вас немає прав для перегляду налаштувань."
     },
     "notifications": {
       "providers": {
@@ -862,7 +919,7 @@
         "systemStartup": "Система запуск",
         "systemShutdown": "Система вимикання",
         "systemUpdateAvailable": "Система оновлення доступно",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "systemPermissionsUnsafe": "Система – Небезпечні дозволи на файли",
         "quotaThresholdReached": "Budget – Model Quota Near Limit",
         "quotaExhausted": "Budget – Model Quota Exhausted",
         "quotaReset": "Budget – Model Quota Reset"
@@ -898,8 +955,8 @@
         "optimizersManage": "Оптимізатори керування",
         "experimentsRead": "Експерименти читання",
         "experimentsManage": "Експерименти керування",
-        "traceCapture": "Trace content – Enable and delete",
-        "traceRead": "Trace content – View"
+        "traceCapture": "Вміст трас – Увімкнення та видалення",
+        "traceRead": "Вміст трас – Перегляд"
       },
       "targetsHint": {
         "fixedEndpoint": "Для цього типу каналу цілі не змінюють доставку (кінцева точка закріплена). Вони фільтрують, які підії записуються у журнал аудиту на отримувача.",
@@ -917,7 +974,7 @@
         "userCount": "{{count}} користувач",
         "userCount_other": "{{count}} користувачів",
         "everyone": "Кожен",
-        "noEvents": "No events (silent)"
+        "noEvents": "Подій немає (тихо)"
       },
       "errors": {
         "loadFailed": "Не вдалося завантажити"
@@ -956,9 +1013,9 @@
         },
         "optional": "(опціонально)",
         "keepCurrentPlaceholder": "Залиште порожнім, щоб зберегти поточне",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Видалити секрет",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Буде видалено під час збереження",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -985,8 +1042,8 @@
           "cooldownHeading": "Період охолодження",
           "cooldownSuffix": "секунди (0 без період охолодження)",
           "cooldownHint": "Мінімальний інтервал перед тим, як цей канал зможе знову спрацювати для тієї ж подієї.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Події не вибрано: цей канал нічого не отримує (залиште порожнім для відключення).",
+          "eventsHintExternal": "Події не вибрано: цей канал залишається беззвучним. Виберіть події, які він повинен отримувати."
         },
         "recipients": {
           "heading": "Одержувачі / Цілі",
@@ -1025,7 +1082,7 @@
         "addSearchPlaceholder": "Пошук каналів…",
         "noResults": "Немає результатів",
         "emptyTitle": "Жоден канал сповіщення не налаштований.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "У вас немає прав для перегляду каналів сповіщень.",
         "noMatch": "Жоден канал не відповідає активним фільтрам.",
         "nameInlinePlaceholder": "Ярлик (опціонально)",
         "columns": {
@@ -1185,7 +1242,7 @@
       "saving": "Збереження…",
       "save": "Зберегти",
       "addButton": "Додати інтеграцію",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "У вас немає прав для перегляду інтеграцій."
     },
     "catalog": {
       "moveUp": "Перемістити вгору",
@@ -1244,8 +1301,8 @@
         "lastChecked": "Остання перевірка"
       },
       "noCheckPerformed": "Жоден чек оновлення не проводився.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Перевірка оновлень вимкнена на цьому інстансі.",
+      "updateCheckFailed": "Перевірка оновлень зазнала невдачі: {{error}}",
       "checkForUpdates": "Перевірити оновлення",
       "checking": "Перевірка…",
       "updateTo": "Оновити до v{{version}}",
@@ -1326,7 +1383,7 @@
         "token": "Токен",
         "users": "Користувачи",
         "usage": "Використання",
-        "test": "Test",
+        "test": "Тест",
         "compactor": "Compactor"
       },
       "backToRouters": "Назад до маршрутизаторів",
@@ -1396,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Що зробив компресор",
+        "empty": "Компресор не зменшував жодного запиту за цей період.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Запити стиснено",
+          "tokensSaved": "Збережено токенів",
+          "summaryCost": "Підсумкові витрати"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Токени вилучено з запитів, які не поміщалися у вікно моделі. Підсумкові витрати — це витрати на власні виклики компресора для узагальнення; кешоване узагальнення нічого не коштує."
       }
     },
     "general": {
@@ -1468,8 +1525,8 @@
         "moderationFallback": "Резервна модель при модерації",
         "moderationFallbackHint": "Коли провайдер відхиляє запит через політику щодо вмісту (помилкою або позначкою відмови у відповіді), пробується інша модель цього роутера в іншого провайдера (не більше двох). Вимкнено: клієнт отримує початкову відмову. Відхилений промпт надсилається замінній моделі.",
         "moderationFallbackToggle": "Перемикати модель при відмові модерації",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Канали сповіщень",
+        "notificationChannelsHint": "Надсилайте події цього Router також цим каналам, окрім каналів з глобальним співпадінням.",
         "saveChanges": "Зберегти зміни",
         "createRouter": "Створити маршрутизатор",
         "createOrchestrator": "Створити оркестратор",
@@ -1547,15 +1604,15 @@
           "matchRequired": "Кожен виняток потребує шаблону.",
           "duplicateMatch": "Дубльований збіг \"{{match}}\".",
           "targetMissing": "Ціль винятку \"{{match}}\" не є моделлю цього роутера.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Ця модель більше не в маршрутизаторі: оберіть іншу.",
+          "targetRequired": "Оберіть модель, яка відповідатиме.",
+          "fix": "Виправте виділені помилки перед збереженням."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Точна назва моделі, або використовуйте * для будь-яких символів (gpt-4o, claude-*).",
+        "kindExact": "Точна назва",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Правило {{n}} з {{total}}",
+        "readOnly": "Ви можете переглядати ці правила, але не змінювати їх: потрібен дозвіл router:write."
       }
     },
     "optimizer": {
@@ -1570,8 +1627,8 @@
         "ariaLabel": "Профіль оптимізатора",
         "builtinLabel": "{{label}} (вбудований)",
         "hint": "Кроки походять від профілю та дотримуються його змін. Редагуйте їх на сторінці Profiles, або переходьте на Custom, щоб почати з їхньої копії.",
-        "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
+        "none": "Без профілю",
+        "noneHint": "Оптимізатор не запускався для цього маршрутизатора. Кроки, збережені під Custom, зберігаються, але не використовуються.",
         "disabledSuffix": "(відключено)",
         "thresholdSuffix": ", поріг {{threshold}}"
       },
@@ -1580,7 +1637,7 @@
       "saving": "Збереження...",
       "saved": "Збережено",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Виконання пайплайну: {{name}}",
         "title": "Попередній перегляд заощадження токенів",
         "description": "Запустіть поточний (незбережений) конвеєр над підказкою, щоб побачити, що кожен крок видаляє та що це коштує. Виберіть один з вибірних розмов або введіть власну підказку.",
         "promptLabel": "Підказка",
@@ -1616,7 +1673,8 @@
       "errors": {
         "assignFailed": "Не вдалося призначити профіль оптимізатора",
         "saveFailed": "Помилка збереження оптимізаторів",
-        "previewFailed": "Помилка запуску попереднього перегляду"
+        "previewFailed": "Помилка запуску попереднього перегляду",
+        "noProfileAvailable": "Профіль оптимізатора недоступний. Створіть один на сторінці Profiles."
       }
     },
     "token": {
@@ -1671,11 +1729,6 @@
         "perModelLimitsHint": "Переозиру глобальні та обмеження рівня маршрутизатора для запитів за допомогою цього токена.",
         "noTargetModels": "Спочатку додайте цільові моделі на вкладці Routing.",
         "noOverride": "немає переозиру",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Без обмежень",
         "noLimitsSet": "Обмеження не встановлені спадає від батька. Додайте обмеження нижче, щоб переозиру.",
         "metric": "Метрика",
@@ -1724,7 +1777,12 @@
         "errors": {
           "saveFailed": "Помилка збереження токена"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Режим лімітів",
+        "limitsModeHint": "Замінити: застосовуються лише ліміти цього токена. Розширити: застосовуються також ліміти маршрутизатора, виграє найжорсткіший. Вимкнути: ця модель без лімітів.",
+        "limitsModeReplace": "Замінити ліміти маршрутизатора",
+        "limitsModeExtend": "Накласти на ліміти маршрутизатора",
+        "limitsModeDisable": "Без лімітів",
+        "readOnly": "Ви можете переглядати цей токен, але не змінювати його: потрібен дозвіл router:write або token:write."
       }
     },
     "users": {
@@ -1768,8 +1826,8 @@
         "ariaLabel": "Профіль безпеки",
         "builtinLabel": "{{label}} (вбудований)",
         "hint": "Охоронні системи та політики ПІД походять від профілю та дотримуються його змін. Редагуйте їх на сторінці Profiles, або переходьте на Custom, щоб почати з їхньої копії.",
-        "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
+        "none": "Без профілю",
+        "noneHint": "Для цього маршрутизатора не застосовується жоден захисний бар’єр і політика PII. Правила, збережені в розділі Custom, зберігаються, але не використовуються.",
         "blockingSuffix": ", блокування",
         "disabledSuffix": ", відключено",
         "piiRedaction": "Редагування ПІД ({{target}})"
@@ -1784,7 +1842,8 @@
       "saved": "Збережено!",
       "errors": {
         "assignFailed": "Не вдалося призначити профіль безпеки",
-        "saveFailed": "Помилка збереження параметрів безпеки"
+        "saveFailed": "Помилка збереження параметрів безпеки",
+        "noProfileAvailable": "Профіль безпеки недоступний. Створіть один на сторінці Profiles."
       }
     },
     "test": {
@@ -1817,39 +1876,39 @@
       "turnTraceLog_other": "Обернути #{{turn}} журнал трасування · {{count}} подій"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Незбережені зміни: цей Router використовуватиме власні налаштування. Ніякі зміни не застосовуються, поки ви не збережете.",
+      "pendingNone": "Збереження змін: цей маршрутизатор не буде використовувати профіль. Нічого не застосовується, доки ви не збережете.",
+      "pendingProfile": "Незбережені зміни: цей Router використовуватиме схему «{{label}}». Ніякі зміни не застосовуються, поки ви не збережете.",
+      "discard": "Відкинути зміну",
+      "startFromAria": "Почати власні налаштування з профілю",
+      "startFromPlaceholder": "Почати з профілю…",
+      "startFromButton": "Копіювати у власні",
+      "replaceConfirm": "Це замінить поточні власні налаштування у редакторі копією профілю. Збережені налаштування змінюються лише після збереження.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Прилаштовує запит під контекстне вікно обраної моделі для кожної спроби. Виконується після маршрутизації, окремо від оптимізаторів.",
+      "noPermission": "У вас немає дозволу для перегляду компактора.",
+      "off": "Компактор вимкнено",
+      "offHint": "Запити надсилаються як є. Увімкніть, щоб стискати запити, які не поміщаються у контекстне вікно обраної моделі.",
+      "enable": "Увімкнути компактор",
+      "turnOff": "Вимкнути",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Перевірка контексту",
+        "hint": "Пропустити кандидатуру, вікно якої не може вмістити запит (без виклику провайдера)"
       },
-      "mode": "When to compact",
+      "mode": "Коли стискати",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Тільки за потребою",
+        "over-threshold": "Понад цільове значення",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Ціль (% від вікна обраної моделі)",
+      "summaryModel": "Модель для узагальнення",
+      "noSummaryModel": "Без моделі узагальнення",
+      "classes": "Допустимі класи втрат",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1857,22 +1916,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(від найменш до найбільш руйнівних, припиняє при досягненні цілі)",
+        "empty": "Політик немає. Додайте нижче.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Залишити останню",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Додати політику"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Не вдалося завантажити моделі",
+        "saveFailed": "Помилка збереження компактора",
+        "targetRange": "Ціль має бути цілим числом від 10 до 100.",
+        "summaryModelRequired": "Виберіть модель узагальнення: увімкнено політику підсумовування LLM."
       }
     },
     "effective": {
@@ -1911,8 +1970,8 @@
         "models": "Моделі",
         "edit": "Редагувати",
         "remove": "Видалити",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Синхронізувати моделі з каталогу",
+        "syncOff": "Синхронізація каталогу вимкнена для цього підключення. Увімкніть у налаштуваннях підключення."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1921,9 +1980,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} синхронізовано: додано {{added}}, недоступно {{unavailable}}, відновлено {{restored}}, пропущено {{skipped}}.",
+        "catalogUnavailable": "{{label}}: каталог наразі недоступний, змін немає.",
+        "failed": "Синхронізація каталогу не вдалася"
       }
     },
     "form": {
@@ -1969,8 +2028,8 @@
         "createFailed": "Не вдалося створити підключення"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Завантажити моделі з каталогу",
+        "hint": "Додає моделі каталогу провайдера до цього підключення, вимкнено. Увімкніть ті, які хочете використовувати для маршрутизації."
       }
     },
     "tree": {
@@ -2096,13 +2155,13 @@
         "modelPreset": "Попередня настройка моделі",
         "customModelOption": "Користувацька назва моделі",
         "customModelPlaceholder": "наприклад моя тонко налаштована модель",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "upstreamLoading": "Завантаження моделей цього підключення…",
+        "upstreamSelectPlaceholder": "Оберіть модель підключення",
+        "upstreamRegistered": "вже зареєстровано",
+        "upstreamEmpty": "Верхній рівень не містить моделей: введіть назву моделі.",
+        "upstreamError": "Не вдалося отримати список моделей цього підключення: {{message}}",
+        "upstreamRetry": "Повторити",
+        "upstreamPriceNote": "Моделі без опублікованої ціни (наприклад, псевдоніми) можна зареєструвати з ціною 0: їх вартість тоді не відстежується."
       },
       "connection": {
         "title": "Деталі підключення",
@@ -2119,8 +2178,8 @@
         "description": "Вказати тип та можливості цієї моделі.",
         "embeddingModel": "Модель вбудовування",
         "embeddingModelHint": "Ця модель генерує вектор вбудовування (не завершення чату)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Модель прийняття рішень",
+        "decisionModelHint": "Ця модель відповідає на питання з визначеними варіантами (не генерує текст). Не може обслуговувати запити чату і виключена зі списків чат-моделей.",
         "notDeclared": "Не заявлено",
         "yes": "Так",
         "no": "Ні",
@@ -2136,10 +2195,10 @@
         "optional": "(опц.)",
         "contextWindow": "Вікно контексту",
         "contextWindowHint": "(токени, опціонально)",
-        "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)",
-        "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "timeout": "Тайм-аут",
+        "timeoutHint": "(мс, необов’язково — за замовчуванням 60000)",
+        "notSet": "Не встановлено",
+        "decisionHint": "Ціна цього постачальника не опублікована, тому поля необов’язкові. Якщо вони залишені порожніми, вартість його викликів не враховується (зберігається як 0, не справжня ціна)."
       },
       "tiers": {
         "title": "Просунуто цінові рівні",
@@ -2189,7 +2248,7 @@
     "page": {
       "title": "Моделі",
       "subtitle": "Постачальники LLM, зареєстровані з Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "У вас немає дозволу на перегляд моделей.",
       "tabs": {
         "models": "Моделі",
         "health": "Здоров'я"
@@ -2204,7 +2263,7 @@
         "allProviders": "Усі постачальники",
         "allConnections": "Усі підключення",
         "searchPlaceholder": "Фільтрувати моделі…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Всі статуси"
       },
       "discover": "Відкрити",
       "addModel": "Додати модель",
@@ -2229,7 +2288,7 @@
         "clone": "Клонувати",
         "edit": "Редагувати",
         "remove": "Видалити",
-        "verify": "Run conformance check"
+        "verify": "Запустити перевірку відповідності"
       },
       "pagination": {
         "previous": "← Попередня",
@@ -2295,24 +2354,24 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Використовують: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Очистити вибір",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Масові дії",
+        "enableAllNew": "Увімкнути всі нові ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Вибрати всі моделі на цій сторінці",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "{{count}} модель завантажена з каталогу, вимкнена. Увімкніть ті, які хочете маршрутизувати.",
+        "loaded_other": "{{count}} моделей завантажено з каталогу, вимкнено. Увімкніть ті, які хочете маршрутизувати.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Не вдалося оновити моделі"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2320,8 +2379,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "Ще не перевірено: запустіть перевірку відповідності, щоб підтвердити можливості цієї моделі.",
+        "error": "Перевірка відповідності не вдалася: {{error}}"
       }
     }
   },
@@ -2571,7 +2630,7 @@
       "page": "Сторінка {{page}} з {{totalPages}}",
       "total": "({{count}} всього)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "У вас немає дозволу на перегляд журналу аудиту."
   },
   "usage": {
     "page": {
@@ -2623,14 +2682,14 @@
         "routing": "Маршрутизатор",
         "guardrail": "Охоронна система",
         "judge": "Суддя",
-        "compaction": "Compaction"
+        "compaction": "Компація"
       },
       "callerBadge": {
         "completion": "завершення",
         "routing": "маршрутизатор",
         "guardrail": "охоронна система",
         "judge": "суддя",
-        "compaction": "compaction"
+        "compaction": "компація"
       },
       "errors": {
         "loadFailedPrefix": "Не вдалось завантажити дані про використання:",
@@ -2742,28 +2801,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Вікно контексту",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Токени до → після",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Кроки компакції не виконувалися.",
+        "summaryModel": "Модель резюме",
+        "summaryCost": "Вартість резюме",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
     "filters": {
-      "kind": "Event kind",
-      "allKinds": "All kinds"
+      "kind": "Тип події",
+      "allKinds": "Всі типи"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
-      "compaction": "Compaction",
+      "compaction": "Упакування",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2772,7 +2831,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Перевищено бюджет"
     },
     "summary": {
       "requests": "Requests",
@@ -2781,34 +2840,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Запити, що відповідають цим фільтрам, відсутні.",
+      "loadFailedPrefix": "Не вдалося завантажити хронологію:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Показати події",
+      "collapse": "Приховати події",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
       "clientAborted": "Client disconnected",
       "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Без кореляції",
+      "uncorrelatedHint": "Ця подія не містить ідентифікатора трасування, тому показується окремо і ніколи не об’єднується з іншим запитом.",
+      "unknownCost": "Вартість невідома",
+      "noRouter": "Немає маршрутизатора",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} вхід / {{out}} вихід",
+      "blockedBy": "Заблоковано правилом {{rule}}",
+      "openRecord": "Відкрити запис використання"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Сторінка {{page}} із {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3044,8 +3103,8 @@
       "optimizersManage": "Оптимізатори керування",
       "experimentsRead": "Експерименти читання",
       "experimentsManage": "Експерименти керування",
-      "traceCapture": "Trace content – Enable and delete",
-      "traceRead": "Trace content – View"
+      "traceCapture": "Захоплення трасування – Увімкнути та видалити",
+      "traceRead": "Трасування – Перегляд"
     },
     "errors": {
       "loadFailed": "Не вдалось завантажити ролі",
@@ -3053,7 +3112,7 @@
       "createFailed": "Не вдалось створити роль",
       "deleteFailed": "Не вдалось видалити роль"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "У вас немає дозволу на перегляд ролей."
   },
   "profiles": {
     "list": {
@@ -3117,26 +3176,26 @@
         "weightedRandomHint": "Вибирає випадково з вагою за балом: моделі з вищим балом обираються частіше."
       },
       "traceContent": {
-        "label": "Trace content",
-        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
-        "toggle": "Capture routing and judge text"
+        "label": "Вміст трасування",
+        "hint": "Захоплює підказки та відповіді викликів маршрутизації та оцінки, зроблених з цим профілем. За замовчуванням вимкнено; не вмикає захоплення для роутерів, які його використовують.",
+        "toggle": "Захоплення тексту маршрутизації та оцінки"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Стратегія резервування",
+        "hint": "Що відбувається, коли вибрана модель не відповідає успішно.",
+        "abortWarning": "Abort припиняє запит при першій помилці постачальника без спроб інших моделей. Використовуйте лише якщо відповідь іншої моделі недопустима.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Наступна найкраща модель",
+            "description": "Спробувати наступну модель у рейтингу. За замовчуванням."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Повторити після затримки",
+            "description": "Почекати 2 секунди і повторити ту ж модель, не більше двох разів на запит, потім перейти до наступної моделі. Моделі, які політика здоров'я поставила у затримку, не повторюються."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Зупинити при першій помилці та повернути помилку провайдера."
           }
         }
       }
@@ -3219,27 +3278,31 @@
   },
   "callConfig": {
     "title": "Конфігурація виклику",
-    "hint": "Дозвольте маршрутизатору встановлювати зусилля, максимум вихідних токенів і багатослівність для кожного запиту залежно від його оціненої складності. За замовчуванням вимкнено: коли вимкнено, виклик до провайдера не змінюється.",
-    "fromProfileHint": "Показано конфігурацію призначеного профілю маршрутизації. Редагуйте її на сторінці профілю.",
+    "hint": "Дозвольте Router встановлювати зусилля, максимальну кількість вихідних токенів та докладність для кожного запиту на основі його оціненої складності. За замовчуванням вимкнено: коли вимкнено, виклик до upstream не змінюється.",
+    "fromProfileHint": "Показано налаштування призначеного профілю маршрутизації. Змініть його на сторінці профілю.",
     "enable": "Увімкнути конфігурацію виклику",
-    "disabled": "Конфігурацію виклику вимкнено. Запити пересилаються з параметрами, надісланими клієнтом.",
+    "disabled": "Конфігурація виклику вимкнена. Запити пересилаються з параметрами, які надіслав клієнт.",
     "fromProfile": "З профілю",
-    "tierColumn": "Складність",
+    "tierColumn": "Complexity",
     "unset": "Не задано",
     "clientPolicy": "Замінювати значення клієнта для",
-    "mediumFromTokens": "Середня від (вхідні токени)",
-    "highFromTokens": "Висока від (вхідні токени)",
-    "thresholdsHint": "Оцінена кількість вхідних токенів нижче середнього порога означає низьку складність; від високого порога — високу. Залиште порожнім для значень за замовчуванням (2000 і 16000).",
+    "keep": "Зберегти значення клієнта",
+    "override": "Перевизначити значенням Router",
+    "mediumFromTokens": "Середній від (вхідні токени)",
+    "highFromTokens": "Високий від (вхідні токени)",
+    "thresholdsHint": "Оцінені вхідні токени нижче середнього порогу — це низька складність; з високого порогу — висока. Залиште порожнім для значень за замовчуванням (2000 і 16000).",
     "hardCapWarning": "Максимум вихідних токенів — жорстке обмеження: довші відповіді обрізаються (finish_reason length / stop_reason max_tokens). В Anthropic воно також обмежує міркування.",
+    "invalidMax": "Максимальна кількість вихідних токенів має бути цілим числом від {{min}} до {{max}}.",
+    "invalidThresholds": "Середній поріг має бути меншим за високий поріг.",
     "tier": {
-      "low": "Низька",
-      "medium": "Середня",
-      "high": "Висока"
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
     "setting": {
-      "effort": "Зусилля",
-      "maxOutputTokens": "Макс. вихідних токенів",
-      "verbosity": "Багатослівність"
+      "effort": "Effort",
+      "maxOutputTokens": "Максимальна кількість вихідних токенів",
+      "verbosity": "Verbosity"
     },
     "reason": {
       "client_kept": "значення клієнта збережено",
@@ -3248,20 +3311,20 @@
     },
     "trace": {
       "title": "КОНФІГУРАЦІЯ ВИКЛИКУ",
-      "tier": "рівень",
+      "tier": "tier",
       "source": {
-        "router": "маршрутизатор",
-        "profile": "профіль"
+        "router": "router",
+        "profile": "profile"
       },
       "inputTokens": "Вхідні токени (оцінка)",
-      "tools": "Інструменти",
-      "messages": "Повідомлення",
-      "thresholds": "Пороги",
-      "desired": "Налаштовано",
-      "skipped": "пропущено",
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
       "none": "немає налаштувань",
-      "yes": "так",
-      "no": "ні"
+      "yes": "yes",
+      "no": "no"
     },
     "editProfile": "Редагувати профіль",
     "clientPolicyHint": "Вимк.: значення, яке клієнт уже надсилає, зберігається. Увімк.: його замінює значення маршрутизатора.",
@@ -3270,19 +3333,137 @@
       "invalid_thresholds": "Середній поріг має бути нижчим за високий."
     }
   },
+  "privacy": {
+    "title": "Конфіденційність",
+    "disclaimer": "Право на застосування — це вибір за метаданими, що оголошені тут. Це не юридична сертифікація, і Routerly її не перевіряє стосовно провайдера.",
+    "property": {
+      "retention": "Збереження",
+      "training": "Навчання",
+      "region": "Регіон"
+    },
+    "value": {
+      "unknown": "Невідомо",
+      "retention": {
+        "zero": "Нульове зберігання",
+        "retained": "Збережено"
+      },
+      "training": {
+        "excluded": "Виключено з навчання",
+        "used": "Може використовуватися для навчання"
+      }
+    },
+    "source": {
+      "verified": "Підтверджено",
+      "operator": "Оператор"
+    },
+    "field": {
+      "value": "Значення",
+      "source": "Джерело",
+      "verifiedAt": "Підтверджено",
+      "expiresAt": "Закінчується",
+      "reference": "Посилання",
+      "regionPlaceholder": "наприклад eu, us, eu-west-1",
+      "referencePlaceholder": "URL або примітка (ніколи секрет)",
+      "expiresPlaceholder": "за замовчуванням: 365 днів після підтвердження"
+    },
+    "metadata": {
+      "hint": "Що постачальник обіцяє для цього з’єднання. Неназначене властивість невідоме і ніколи не задовольняє вимогам.",
+      "inherited": "Успадковано від підключення: {{value}}",
+      "inheritedNone": "Не задекларовано для підключення (невідомо)",
+      "ownHint": "Оголошення значення тут замінює з’єднання для цієї моделі."
+    },
+    "errors": {
+      "invalid": "Виправте помилки метаданих конфіденційності перед збереженням.",
+      "verifiedAtRequired": "Потрібна дата підтвердження",
+      "verifiedAtInvalid": "Невірна дата",
+      "expiresAtInvalid": "Невірна дата",
+      "region": "Використовуйте 2-32 символи: малі літери, цифри та дефіси",
+      "referenceTooLong": "Максимум 500 символів",
+      "regionInvalid": "Невірний код регіону: малі літери, цифри та дефіси, 2-32 символи",
+      "loadFailed": "Не вдалося завантажити діагностику конфіденційності."
+    },
+    "requirements": {
+      "title": "Вимоги до конфіденційності",
+      "hint": "Пункти призначення, які не відповідають усім вимогам, виключаються з маршрутизації та внутрішніх викликів. Невідомі, прострочені або непідтверджені метадані ніколи не задовольняють.",
+      "zeroRetention": "Нульове зберігання",
+      "zeroRetentionHint": "Постачальник не повинен зберігати підказки або результати.",
+      "noTraining": "Без використання для навчання",
+      "noTrainingHint": "Постачальник не повинен використовувати підказки або результати для навчання.",
+      "regions": "Дозволені регіони",
+      "regionsHint": "Точне співпадіння з декларативним кодом регіону (eu-west-1 не є eu). Натисніть Enter, щоб додати.",
+      "regionsPlaceholder": "Додати код регіону",
+      "addRegion": "Додати",
+      "removeRegion": "Видалити {{region}}",
+      "verifiedOnly": "Тільки підтверджені твердження",
+      "verifiedOnlyHint": "Твердження, оголошені оператором, не задовольняють.",
+      "none": "Відсутні вимоги: кожне призначення є допустимим.",
+      "fromProfile": "З профілю",
+      "fromProfileHint": "Пов’язаний профіль «{{label}}» додає ці вимоги. Вони об’єднуються з власними вимогами роутера: застосовується найсуворіше поєднання.",
+      "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша."
+    },
+    "eligibility": {
+      "title": "Право на призначення",
+      "inactive": "Жодні вимоги до конфіденційності не активні, тому всі призначення дозволені.",
+      "effective": "Діючі вимоги",
+      "destination": "Призначення",
+      "roleCol": "Роль",
+      "status": "Статус",
+      "reasons": "Причини",
+      "claims": "Заявлені атрибути",
+      "eligible": "Допустимо",
+      "excluded": "Виключено",
+      "unknownClaim": "невідомо",
+      "expired": "протерміновано",
+      "expires": "до {{date}}",
+      "empty": "У цього роутера немає призначень.",
+      "loading": "Завантаження прав доступу...",
+      "role": {
+        "candidate": "Кандидат",
+        "routing-llm": "Маршрутизуючий LLM",
+        "guardrail": "Обмежувач",
+        "semantic-intent": "Семантичний намір"
+      },
+      "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними."
+    },
+    "reason": {
+      "retention_unknown": "Зберігання невідоме",
+      "retention_expired": "Термін зберігання минув",
+      "retention_unverified": "Зберігання заявлено лише оператором",
+      "retention_mismatch": "Зберігання не дорівнює нулю",
+      "training_unknown": "Навчання невідоме",
+      "training_expired": "Термін навчання минув",
+      "training_unverified": "Навчання заявлено лише оператором",
+      "training_mismatch": "Може використовуватись для навчання",
+      "region_unknown": "Регіон невідомий",
+      "region_expired": "Термін дії регіону минув",
+      "region_unverified": "Регіон заявлено лише оператором",
+      "region_mismatch": "Регіон не дозволено",
+      "passthrough_unverifiable": "Переспрямування Passthrough не можна перевірити"
+    },
+    "trace": {
+      "routerTitle": "Фільтр конфіденційності",
+      "checkedTitle": "Перевірка конфіденційності",
+      "blockedTitle": "Конфіденційність заблоковано",
+      "required": "Обов’язково",
+      "eligible": "Придатний",
+      "excluded": "Виключено",
+      "none": "немає",
+      "call": "Виклик"
+    }
+  },
   "permissionPicker": {
-    "readOnly": "Read only",
-    "all": "All my permissions",
-    "clear": "Clear"
+    "readOnly": "Тільки для читання",
+    "all": "Усі мої дозволи",
+    "clear": "Очистити"
   },
   "traceContent": {
-    "noPermission": "You need the trace:capture permission to change this.",
-    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
-    "deleted": "Captured text deleted from {{count}} record(s).",
-    "deleteRouter": "Delete captured text of this router",
-    "deleteAll": "Delete all captured text"
+    "noPermission": "Щоб змінити це, потрібен дозвіл trace:capture.",
+    "deleteConfirm": "Видалити зафіксований текст підказки та відповіді? Цю дію не можна скасувати.",
+    "deleted": "Зафіксований текст видалено з {{count}} запису(ів).",
+    "deleteRouter": "Видалити зафіксований текст цього маршрутизатора",
+    "deleteAll": "Видалити весь зафіксований текст"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "Цей провайдер відповідає на питання про зміст, тому текст запитів і відповідей, які надсилає функція, надсилається цій третій стороні. Використовуйте його лише якщо ваша політика даних це дозволяє."
   }
 }

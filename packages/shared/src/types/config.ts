@@ -11,6 +11,73 @@ export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
 
+// ─── Privacy metadata (per-connection retention, training, region) ───────────
+
+export const PRIVACY_CLAIM_DEFAULT_VALIDITY_DAYS = 365;
+export type PrivacyProperty = 'retention' | 'training' | 'region';
+/** 'verified' = checked against the provider's published terms / contract / DPA for this plan+endpoint.
+ *  'operator' = the operator's own account setting or assertion (e.g. data controls toggled in the console). */
+export type PrivacySource = 'verified' | 'operator';
+export interface PrivacyClaim<T extends string> {
+  value: T;
+  source: PrivacySource;
+  /** ISO date (YYYY-MM-DD or full ISO), required. */
+  verifiedAt: string;
+  /** ISO date; absent = verifiedAt + PRIVACY_CLAIM_DEFAULT_VALIDITY_DAYS. */
+  expiresAt?: string;
+  /** URL or note, max 500 chars, never a secret. */
+  reference?: string;
+}
+/** Absent property = unknown. */
+export interface PrivacyMetadata {
+  retention?: PrivacyClaim<'zero' | 'retained'>;
+  training?: PrivacyClaim<'excluded' | 'used'>;
+  /** Processing region code, /^[a-z0-9-]{2,32}$/ */
+  region?: PrivacyClaim<string>;
+}
+export interface PrivacyRequirements {
+  /** retention must be 'zero' */
+  zeroRetention?: boolean;
+  /** training must be 'excluded' */
+  noTraining?: boolean;
+  /** Non-empty when present; region must be one of these (exact). Each /^[a-z0-9-]{2,32}$/ */
+  regions?: string[];
+  /** 'operator' claims do not satisfy */
+  verifiedOnly?: boolean;
+}
+export type PrivacyReason =
+  | `${PrivacyProperty}_${'unknown' | 'expired' | 'unverified' | 'mismatch'}`
+  | 'passthrough_unverifiable';
+
+export type PrivacyClaimView = PrivacyClaim<string> & { origin: 'connection' | 'model'; expired: boolean };
+
+/** Response of `GET /api/routers/:id/privacy`. */
+export interface RouterPrivacyDiagnostics {
+  requirements: {
+    /** Merged: router + bound routing profile + orchestrator when applicable. */
+    effective: PrivacyRequirements;
+    /** The router's own. */
+    router: PrivacyRequirements | null;
+    /** Only when a routing profile is bound. */
+    profile?: { id: string; label: string; value: PrivacyRequirements | null };
+    active: boolean;
+  };
+  destinations: Array<{
+    modelId: string;
+    /** Only for an orchestrator: the candidate router owning the model. */
+    routerId?: string;
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent';
+    /** Always true when requirements are not active. */
+    eligible: boolean;
+    /** Empty when eligible. */
+    reasons: PrivacyReason[];
+    /** Absent property = unknown. */
+    claims: { retention?: PrivacyClaimView; training?: PrivacyClaimView; region?: PrivacyClaimView };
+  }>;
+  /** Only for a passthrough-kind router with active requirements. */
+  passthrough?: { eligible: false; reason: 'passthrough_unverifiable' };
+}
+
 export interface ProviderConnection {
   id: string;
   providerId: ProviderId;
@@ -24,6 +91,8 @@ export interface ProviderConnection {
   credentials: Record<string, unknown>;
   endpoint?: string;
   enabled: boolean;
+  /** Declared privacy properties of this connection (plan/endpoint). */
+  privacy?: PrivacyMetadata;
   /** Load and track this provider's models from the catalog. Absent = off (existing connections never auto-load). */
   catalogSync?: boolean;
   /** Upstream model ids the catalog sync already offered on this connection; a deleted model is not re-added. */
@@ -138,6 +207,8 @@ export interface ModelInstance {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** Per-property override of the connection's privacy metadata. */
+  privacy?: PrivacyMetadata;
   /** Absent = enabled. A disabled model is never routed to. */
   enabled?: boolean;
   /** Created by catalog sync. Absent = created by hand. */
@@ -362,6 +433,10 @@ export interface ModelConfig {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** The instance's own privacy override (round-trips through the model edit forms). */
+  privacy?: PrivacyMetadata;
+  /** Per property: instance claim if present, else the connection's. Read-only, set by resolveEffectiveModel, never accepted on input. */
+  effectivePrivacy?: PrivacyMetadata;
   /** Absent = enabled. A disabled model is never routed to. */
   enabled?: boolean;
   /** Created by catalog sync. Absent = created by hand. */
@@ -594,6 +669,8 @@ export interface RoutingProfile extends ProfileBase {
   fallbackStrategy: FallbackStrategyType;
   /** Call configuration (effort / max output tokens / verbosity by complexity). */
   callConfig?: CallConfig;
+  /** Privacy requirements, merged (strictest) with the router's own. */
+  privacyRequirements?: PrivacyRequirements;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
   /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
@@ -987,6 +1064,8 @@ export interface RouterConfig {
   moderationFallback?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
+  /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */
+  privacyRequirements?: PrivacyRequirements;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
   exceptions?: PassthroughException[];
 }

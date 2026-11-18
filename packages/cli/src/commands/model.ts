@@ -5,6 +5,7 @@ import { api, ApiError } from '../api.js';
 import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
+import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
@@ -219,6 +220,22 @@ function parseTimeoutOpt(raw: string | undefined): number | undefined {
   return parseInt(raw, 10);
 }
 
+/** Resolves --privacy / --clear-privacy to the request value: undefined = unchanged, null = clear. */
+function parsePrivacyOpts(opts: { privacy?: string; clearPrivacy?: boolean }): unknown {
+  if (opts.privacy !== undefined && opts.clearPrivacy) {
+    console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
+    process.exit(1);
+  }
+  if (opts.clearPrivacy) return null;
+  if (opts.privacy === undefined) return undefined;
+  try {
+    return readPrivacyArg(opts.privacy);
+  } catch (err) {
+    console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+    process.exit(1);
+  }
+}
+
 export function makeModelCommand(): Command {
   const cmd = new Command('model').description('Manage LLM provider models');
 
@@ -366,6 +383,11 @@ Examples:
       const overriddenKeys = m.fieldOverrides
         ? (Object.entries(m.fieldOverrides) as [CatalogField, boolean | undefined][]).filter(([, v]) => v).map(([k]) => k)
         : [];
+
+      console.log(chalk.bold('\nPrivacy (own override):'));
+      printPrivacy(m.privacy);
+      console.log(chalk.bold('\nPrivacy (effective):'));
+      printPrivacy(m.effectivePrivacy);
 
       console.log(chalk.bold('\nCatalog tracking:'));
       if (overriddenKeys.length > 0) {
@@ -526,6 +548,7 @@ Examples:
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
+    .option('--privacy <json|@file>', 'Privacy metadata override (retention, training, region claims): inline JSON or @path')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
@@ -533,9 +556,10 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string; capabilities?: string;
+      cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const preset = PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
@@ -619,6 +643,7 @@ Examples:
         // The API reads flat price fields, not a nested `cost` object.
         ...cost,
         ...(timeout ? { timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
         ...(limits?.length ? { limits } : {}),
         ...(opts.connection
@@ -701,6 +726,10 @@ Examples:
 
   # Edit limits and pricing tiers interactively
   routerly model edit gpt-4o --interactive
+
+  # Override the connection's privacy claims, or go back to inheriting them
+  routerly model edit gpt-4o --privacy @privacy.json
+  routerly model edit gpt-4o --clear-privacy
 `)
     .option('--new-id <id>', 'Change the model ID')
     .option('--provider <provider>', 'Change provider')
@@ -715,13 +744,16 @@ Examples:
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
+    .option('--privacy <json|@file>', 'Replace the privacy metadata override (retention, training, region claims): inline JSON or @path')
+    .option('--clear-privacy', 'Remove the privacy metadata override (the connection claims apply again)')
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
+      const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       // --cache-price "" clears the override: back to the catalog value.
@@ -782,6 +814,7 @@ Examples:
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
         ...(timeout !== undefined ? { timeout: timeout === 0 ? null : timeout } : {}),
+        ...(privacy !== undefined ? { privacy } : {}),
         // Omitted keeps the stored declarations; `{}` clears them.
         ...(capabilities ? { capabilities } : {}),
         // Un-pin the fields: the service takes the catalog value right away.

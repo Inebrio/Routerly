@@ -12,7 +12,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException } from '@routerly/shared';
+import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -56,6 +56,8 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
+import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
+import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
@@ -177,7 +179,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'enabled', 'source', 'isNew', 'unavailable', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'conformance',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -995,6 +997,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       capabilities?: ModelCapabilities | null;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
+      /** Own privacy override of this model; PUT accepts null to clear it. */
+      privacy?: PrivacyMetadata | null;
       /** @deprecated use limits */ dailyBudget?: number;
       /** @deprecated use limits */ weeklyBudget?: number;
       /** @deprecated use limits */ monthlyBudget?: number;
@@ -1009,6 +1013,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    const parsedPrivacy = privacyMetadataSchema.nullable().optional().safeParse(req.body.privacy);
+    if (!parsedPrivacy.success) return reply.status(400).send({ error: 'Invalid privacy', details: parsedPrivacy.error.flatten() });
     const capsParsed = req.body.capabilities == null ? undefined : capabilitiesSchema.safeParse(req.body.capabilities);
     if (capsParsed && !capsParsed.success) {
       return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
@@ -1103,6 +1109,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(bodyCaps ? { capabilities: bodyCaps } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults ? { catalogDefaults: req.body.catalogDefaults } : {}),
+      ...(parsedPrivacy.data ? { privacy: parsedPrivacy.data as PrivacyMetadata } : {}),
     };
     instances.push(instance);
     await writeConfig('instances', instances);
@@ -1135,6 +1142,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       capabilities?: ModelCapabilities | null;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
+      /** Own privacy override of this model; PUT accepts null to clear it. */
+      privacy?: PrivacyMetadata | null;
       /** @deprecated use limits */ dailyBudget?: number;
       /** @deprecated use limits */ weeklyBudget?: number;
       /** @deprecated use limits */ monthlyBudget?: number;
@@ -1144,6 +1153,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
+    // undefined keeps the stored override, null clears it, an object replaces it.
+    const parsedPrivacy = privacyMetadataSchema.nullable().optional().safeParse(req.body.privacy);
+    if (!parsedPrivacy.success) return reply.status(400).send({ error: 'Invalid privacy', details: parsedPrivacy.error.flatten() });
     const capsParsed = req.body.capabilities == null ? undefined : capabilitiesSchema.safeParse(req.body.capabilities);
     if (capsParsed && !capsParsed.success) {
       return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
@@ -1275,6 +1287,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const overrides = inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined);
+    const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
     const instance: ModelInstance = {
       id: newId,
       connectionId,
@@ -1310,6 +1323,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.catalogDefaults
         ? { catalogDefaults: req.body.catalogDefaults }
         : existing.catalogDefaults !== undefined ? { catalogDefaults: existing.catalogDefaults } : {}),
+      ...(nextPrivacy ? { privacy: nextPrivacy as PrivacyMetadata } : {}),
       // Availability state is not editable here: keep it, or a price edit would enable a disabled model.
       ...(existing.enabled !== undefined ? { enabled: existing.enabled } : {}),
       ...(existing.source !== undefined ? { source: existing.source } : {}),
@@ -1576,12 +1590,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
       callConfig?: CallConfig | null;
+      privacyRequirements?: PrivacyRequirements | null;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    let privacyRequirements: PrivacyRequirements | undefined;
+    if (req.body.privacyRequirements != null) {
+      const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
+      if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+      privacyRequirements = parsed.data as PrivacyRequirements;
+    }
     // undefined = unset, null = nothing to store, an object is validated.
     let callConfig: CallConfig | undefined;
     if (req.body.callConfig != null) {
@@ -1683,6 +1704,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(optimizers ? { optimizers } : {}),
       ...(compactor ? { compactor } : {}),
       ...(callConfig ? { callConfig } : {}),
+      ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
     };
@@ -1747,6 +1769,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
       callConfig?: CallConfig | null;
+      privacyRequirements?: PrivacyRequirements | null;
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
       moderationFallback?: boolean;
@@ -1764,6 +1787,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = callConfigSchema.safeParse(req.body.callConfig);
       if (!parsed.success) return reply.status(400).send(invalidCallConfigBody(parsed.error));
       callConfigUpdate = parsed.data as CallConfig;
+    }
+    let privacyUpdate: PrivacyRequirements | null | undefined;
+    if (req.body.privacyRequirements === null) privacyUpdate = null;
+    else if (req.body.privacyRequirements !== undefined) {
+      const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
+      if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+      privacyUpdate = parsed.data as PrivacyRequirements;
     }
     // Routing a router's events to external channels is a privileged sub-operation.
     if (req.body.notifications !== undefined && !requirePerm(req, 'notification:write', reply)) return;
@@ -1952,8 +1982,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
         traceCaptureChange = req.body.traceContent;
       }
-      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
+      const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
         ...existing,
         name: trimmedName,
@@ -1975,6 +2006,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...optimizersUpdate,
         ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
+        ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}),
         ...notificationsUpdate,
         ...(kind !== 'router' ? { kind } : {}),
         ...(kind === 'orchestrator' ? candidatesUpdate : {}),
@@ -2324,6 +2356,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     return reply.status(204).send();
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/routers/:id/privacy', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const router = (await readConfig('routers')).find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'Router not found' });
+    return reply.send(await buildPrivacyDiagnostics(router));
   });
 
   // ── Playground presets (#99) ──────────────────────────────────────────────

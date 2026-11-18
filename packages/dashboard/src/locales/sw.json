@@ -33,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Baadhi ya faili za usanidi zina ufikiaji unaoruhusa ({{files}}). Kuanza na ombi bado zinafanya kazi. Malizisha kutoka kwa Mipangilio → Usalama, au kutoka kwa mfumo wa faili wa kompyuta wakati inapofaa.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Baadhi ya data haipatikani kwa sasa. Msimamizi amearifiwa.",
       "dismiss": "Ondoa",
       "updateAvailable": "Routerly v{{latest}} inapatikana. Uko kwenye v{{current}}.",
       "updateLink": "Sasisha katika Mipangilio",
@@ -164,7 +164,7 @@
       "tokenSub": "{{in}} ndani · {{out}} nje",
       "cutByOptimizers": "{{value}} lilikatwa na waboreshaji",
       "fewerThanAlways": "{{value}} chache kuliko kuwa na {{model}} daima, iliyokadiriwa",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} imepunguzwa na compactor"
     },
     "optimizerSteps": {
       "downloaded": "Ilijifunzwa",
@@ -179,7 +179,7 @@
       "title": "Sera za Njia",
       "subtitle": "Sera huamua jinsi maombi yanarutiwa. Zinatekelezwa kwa mpangilio kutoka juu hadi chini.",
       "removePolicy": "Ondoa sera",
-      "disabledBadge": "Disabled",
+      "disabledBadge": "Imezimwa",
       "removeIntent": "Ondoa mujibu",
       "removeExample": "Ondoa mfano",
       "routingModels": "Modeli za Njia",
@@ -228,12 +228,12 @@
       },
       "selectModel": "Chagua modeli",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Ruhusu kupanua",
+        "allowCompactionHint": "Badala ya kuacha mfano ambao dirisha lake la muktadha ni dogo sana, acha Compactor apunguze ombi ili lifaa. Inatumika tu wakati Compactor wa routeri anaendesha.",
+        "feasibilityRatio": "Kiwango cha uwezekano",
+        "compactScore": "Alama ya upanuzi",
+        "ratioInvalid": "Kiwango cha uwezekano lazima kiwe zaidi ya 1.",
+        "scoreInvalid": "Alama ya upanuzi lazima iwe kati ya 0 na 1."
       },
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
@@ -291,7 +291,12 @@
       "injectionWarningTitle": "Mzigo wa ombi ulibadilishwa na kuingiza",
       "injectionWarningBody": "Sera moja au zaidi kuingiza onyo yao kwa onyo ya mfumo wa ombi linalotoka, kwa sababu mzigo unaotumwa kwa mtoa huduma ulibadilishwa. Hakuna simu ya modeli ya ziada nayo hakuna kitu kinachozuiliwa; modeli inayohudhimia inajihimiza onyo.",
       "streamingDisabledWarningTitle": "Uenezaji umezuiliwa kwa njia hii",
-      "streamingDisabledWarningBody": "Sera moja au zaidi husanidiwa kuzuia majibu (lengwa: jibu au zote mbili). Kwa sababu jibu lote lazima likaguziwe kabla ya uamuzi wa kuzuia inaweza kutengenezwa, Routerly inahifadhi jibu kwa ujumla kabla ya kurudi kwa mteja. Uenezaji hauwezekani habari rauni nzuri-ya-kuharakati-niaba-kuzuia; wateja watapata jibu kwa ujumla badala ya katika sehemu chache."
+      "streamingDisabledWarningBody": "Sera moja au zaidi husanidiwa kuzuia majibu (lengwa: jibu au zote mbili). Kwa sababu jibu lote lazima likaguziwe kabla ya uamuzi wa kuzuia inaweza kutengenezwa, Routerly inahifadhi jibu kwa ujumla kabla ya kurudi kwa mteja. Uenezaji hauwezekani habari rauni nzuri-ya-kuharakati-niaba-kuzuia; wateja watapata jibu kwa ujumla badala ya katika sehemu chache.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Jina la Rasilimali ya Azure",
@@ -313,7 +318,7 @@
       "awsSessionTokenLabel": "Ishara ya Kikao",
       "awsSessionTokenOptionalHint": "(wa utakata, kwa shambulizi za muda)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "Kitambulisho cha Mradi wa GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Mahali",
       "gcpLocationDefaultHint": "(kawaida: us-central1)",
@@ -397,7 +402,7 @@
       "technicalDetails": "maelezo ya kiufundi",
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
-      "capturedText": "Captured text",
+      "capturedText": "Nakala ya maandishi",
       "responseJson": "JSON ya jibu",
       "cacheEmbeddingCall": "SIMU YA KUINGIZA KACHE",
       "fallbackAttempt": "jaribu la kubadilisha #{{attempt}}",
@@ -458,40 +463,41 @@
       "encoding": "ukodishaji",
       "frames": "fremu",
       "bytes": "bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Sera zimefeli na zaliachwa nje ya upangaji",
+      "rankingAlgorithm": "Algoriti ya upangaji",
+      "orchestratorRecap": "UPANGAJI WA ORCHESTRATOR",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "UKAGUZI WA COMPCTOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "kuondolewa kwa mawazo",
+        "summaryModel": "mfano wa muhtasari",
+        "summaryCost": "gharama ya muhtasari",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Algoriti ya upangaji",
+      "hint": "Jinsi matokeo ya sera yanavyobadilishwa kuwa mpangilio ambao mifano hujaribiwa.",
+      "fromProfile": "kutoka kwenye wasifu",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Madhari ya wastani yaliyozidiwa ya alama za sera, alama bora kwanza.",
+          "orchestratorDescription": "Madhari ya wastani yaliyozidiwa ya alama ubora wa sera hupanga routers wagombea."
         }
-      }
+      },
+      "fromProfileHint": "Inavyoonyeshwa kutoka kwenye wasifu wa routi uliopo. Badilisha kwenye ukurasa wa wasifu."
     },
     "clear": "Futa",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Vuta ili kuziweka upya",
+      "moveUp": "Hamisha kipengee {{n}} juu",
+      "moveDown": "Hamisha kipengee {{n}} chini"
     }
   },
   "profile": {
@@ -502,8 +508,9 @@
     "tabs": {
       "profile": "Wasifu",
       "notifications": "Arifa",
+      "mcp": "MCP",
       "preferences": "Upendeleo",
-      "tokens": "Access tokens"
+      "tokens": "Viashiria vya Ufikiaji"
     },
     "notifications": {
       "close": "Funga",
@@ -616,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "Kushindwa kupakia uso wa MCP",
+        "revokeFailed": "Kushindwa kutengeneza upya ishara"
+      },
+      "revokeConfirm": "Tengeneza upya ishara ya MCP \"{{name}}\"? Wateja wanaotumia ifanya kazi kiotomatiki.",
+      "tokens": {
+        "heading": "Ishara za MCP",
+        "newToken": "Ishara Jipya",
+        "description": "Kila ishara inafanya kazi yako: inaonyesha vikala vyote ambavyo jukumu lako linakubali. Thamani nzima inaonyeshwa mara moja, kwenye ukurasa unaoutengeneza.",
+        "empty": "Hakuna ishara za MCP bado. Tengeneza moja kuunganisha mteja wa MCP.",
+        "created": "Kutengenezwa",
+        "lastUsed": "Iliyotumika mwisho",
+        "expires": "Inaendesha",
+        "never": "Kamwe",
+        "revokeTitle": "Tengeneza upya ishara"
+      },
       "tools": {
         "heading": "Zana Ambazo Ishara Zako Ziko",
         "empty": "Jukumu lako halina zana ya MCP. Mwaliko msimamizi kwa ruhusa unayohitaji.",
@@ -637,6 +660,40 @@
         "stdioInstructionsPre": "Kupitia stdio, CLI inaingiza na kuota ishara yako kupitia. Endesha huduma moja kwa moja? Weka",
         "stdioInstructionsAnd": "na",
         "stdioInstructionsPost": "wewe."
+      },
+      "newToken": {
+        "backToMcp": "Kurudi kwenye MCP",
+        "title": "Ishara Jipya ya MCP",
+        "subtitle": "Ishara inafanya kazi yako: inaonyesha vikala vyote ambavyo jukumu lako linakubali.",
+        "nameLabel": "Jina",
+        "namePlaceholder": "laptop",
+        "nameHint": "Ambapo ishara hii inatumika, kwa mfano \"laptop\" au \"claude-desktop\".",
+        "expiryLabel": "Inaendesha",
+        "expiryHint": "Wa utakata. Acha tupu na ishara kamwe haitengenezi, hadi kutengeneza upya.",
+        "createButton": "Tengeneza ishara",
+        "creatingButton": "Inatengeneza…",
+        "cancelButton": "Ghairi",
+        "tokenSection": {
+          "title": "Ishara yako",
+          "hint": "Nakili sasa. Haionyeshwa tena, na ishara iliyopotea inaweza kubadilishwa tu.",
+          "copyButton": "Nakili",
+          "copiedButton": "Kunakiliwa!",
+          "copyTitle": "Nakili ishara",
+          "copiedTitle": "Kunakiliwa!"
+        },
+        "connectSection": {
+          "title": "Unganisha mteja",
+          "hint": "Chagua mteja unayeweka juu. Sehemu tayari ina ishara hii."
+        },
+        "bridgeSection": {
+          "title": "Au tumia mtaji wa ndani",
+          "hint": "Kwa mteja anayezungumza stdio tu, CLI inaingiza na kuota ishara yako kupitia."
+        },
+        "doneButton": "Kumaalizia",
+        "errors": {
+          "createFailed": "Kushindwa kutengeneza ishara",
+          "copyFailed": "Kunakili kushindwa, chagua na kunakili ishara kwa mikono."
+        }
       }
     },
     "preferences": {
@@ -647,91 +704,91 @@
       "saveError": "Haiwezi kuokoa mapendeleo ya lugha yako. Kurudi kwa hapo linalotangulia."
     },
     "tokens": {
-      "heading": "Access tokens",
-      "newToken": "New token",
-      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
-      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
-      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "heading": "Viashiria vya Ufikiaji",
+      "newToken": "Kipya tokeni",
+      "description": "Tokeni huruhusu automation, CLI au mteja wa MCP kutenda kama wewe bila nywila yako. Inakatazwa kwa ruhusa unazochagua, inaisha tarehe unayoamua na inaweza kukataliwa wakati wowote. Matumizi yote yanarekodiwa katika kumbukumbu ya ukaguzi chini ya jina la tokeni.",
+      "empty": "Hakuna tokeni mpaka sasa. Tengeneza moja kuruhusu automation kuitisha API ya usimamizi au kuunganisha mteja MCP.",
+      "attention": "Tokeni {{count}} zimekwisha muda au zitakwisha muda wa wiki moja: {{names}}. Tengeneza tokeni mpya na katilia zile za zamani.",
       "table": {
-        "name": "Name",
-        "use": "Use",
-        "scope": "Scope",
-        "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires",
-        "actions": "Actions"
+        "name": "Jina",
+        "use": "Matumizi",
+        "scope": "Upeo",
+        "created": "Imeundwa",
+        "lastUsed": "Imetumika mara ya mwisho",
+        "expires": "Inamalizika",
+        "actions": "Vitendo"
       },
       "use": {
-        "api": "Management API and CLI",
+        "api": "API ya Usimamizi na CLI",
         "mcp": "MCP"
       },
-      "scopeCount_one": "{{count}} permission",
-      "scopeCount_other": "{{count}} permissions",
-      "scopeAll": "All your permissions",
-      "neverUsed": "Never used",
-      "noExpiry": "No expiry",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "revokeTitle": "Revoke token",
-      "revokeLabel": "Revoke token {{name}}",
-      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "scopeCount_one": "ruksa {{count}}",
+      "scopeCount_other": "ruksa {{count}}",
+      "scopeAll": "Ruhusa zako zote",
+      "neverUsed": "Haijatumiwa kamwe",
+      "noExpiry": "Haikomi",
+      "expired": "Ilikomeshwa",
+      "expiringSoon": "Inamalizika hivi karibuni",
+      "revokeTitle": "Kata tokeni",
+      "revokeLabel": "Kata tokeni {{name}}",
+      "revokeConfirm": "Kufuta tokeni \"{{name}}\"? Kila kinachokitumia hutokatwa mara moja.",
       "errors": {
-        "loadFailed": "Failed to load your tokens",
-        "revokeFailed": "Failed to revoke the token",
-        "createFailed": "Failed to create the token",
-        "validation_error": "Check the name, the expiry date and the permissions.",
-        "token_expiry_required": "An API token needs an expiry date.",
-        "token_expiry_past": "The expiry date must be in the future.",
-        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
-        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
-        "token_scope_not_allowed": "This permission cannot be given to a token.",
-        "token_name_taken": "You already have a token with this name.",
-        "token_not_found": "Token not found: it may already be revoked.",
-        "user_not_found": "Your user was not found. Sign in again.",
-        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+        "loadFailed": "Imeshindwa kupakua tokeni zako",
+        "revokeFailed": "Imeshindwa kufuta tokeni",
+        "createFailed": "Imeshindwa kuunda tokeni",
+        "validation_error": "Kagua jina, tarehe ya kumalizika na ruhusa.",
+        "token_expiry_required": "Tokeni ya API inahitaji tarehe ya kumalizika.",
+        "token_expiry_past": "Tarehe ya kumalizika lazima iwe siku za mbele.",
+        "token_expiry_too_far": "Tarehe ya kumalizika inaweza kuwa hadi siku {{days}} kutoka leo.",
+        "token_scope_exceeds_owner": "Unaweza tu kutoa ruhusa unazozimiliki.",
+        "token_scope_not_allowed": "Ruhusa hii haiwezi kupewa tokeni.",
+        "token_name_taken": "Tayari una tokeni yenye jina hili.",
+        "token_not_found": "Tokeni haikuweza kupatikana: huenda tayari imefutwa.",
+        "user_not_found": "Mtumiaji wako hakupatikana. Ingia tena.",
+        "token_forbidden_for_api_token": "Tokeni haiwezi kusimamia tokeni, nywila au uthibitishaji wa vipengele viwili."
       },
       "new": {
-        "back": "Back to tokens",
-        "title": "New access token",
-        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
-        "useLabel": "Use",
+        "back": "Rudi kwenye tokeni",
+        "title": "Tokeni mpya ya upatikanaji",
+        "subtitle": "Toa ufikiaji kwa mchakato wa moja kwa moja, CLI au mteja MCP bila nywila yako.",
+        "useLabel": "Tumia",
         "useHint": {
-          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
-          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+          "api": "Inaitisha API ya usimamizi na kuingia CLI. Inahitaji tarehe ya kumalizika na wigo wa ruhusa.",
+          "mcp": "Inaunganisha mteja MCP kwenye mwisho wa /mcp. Tarehe ya kumalizika na wigo ni hiari."
         },
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "clearExpiry": "No expiry",
+        "nameLabel": "Jina",
+        "namePlaceholder": "mfano: nightly-ci",
+        "nameHint": "Inaonyeshwa kwenye kumbukumbu za ukaguzi kwa kila ombi lililotolewa na tokeni hii.",
+        "expiryLabel": "Inamalizika Tarehe",
+        "clearExpiry": "Hakuna kabla ya kumalizika",
         "expiryHint": {
-          "api": "Mandatory. At most {{days}} days from today.",
-          "mcp": "Optional. With no date the token never expires, until you revoke it."
+          "api": "Ilazimishwa. Siku zisizozidi {{days}} kuanzia leo.",
+          "mcp": "Hiari. Bila tarehe tokeni haimaliziki, mpaka uifute."
         },
-        "scopeLabel": "Permissions",
-        "limitScope": "Limit to some of my permissions",
-        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
-        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
+        "scopeLabel": "Ruhusa",
+        "limitScope": "Punguza kwa baadhi ya ruhusa zangu",
+        "scopeHint": "Chagua angalau moja. Tokeni haiwezi kufanya zaidi kuliko wewe, na hupoteza ruhusa mara unapopoteza wewe.",
+        "scopeAllHint": "Tokeni ina ruhusa zote za cheo chako, na hubadilika inapobadilika.",
+        "noPermissions": "Cheo chako hakina ruhusa za kutoa kwa tokeni. Muulize msimamizi.",
+        "creatingButton": "Inaundwa…",
+        "createButton": "Unda tokeni",
+        "cancelButton": "Ghairi",
+        "doneButton": "Imekamilika",
         "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+          "title": "Tokeni yako",
+          "hint": "Nakili sasa. Inaonyeshwa mara moja tu na haiwezi kurejeshwa; tokeni iliyopotea inaweza kubadilishwa tu."
         },
         "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+          "title": "Itumie na CLI",
+          "hint": "Ingia CLI kwa tokeni, au itume kama tokeni ya Bearer kwa API ya usimamizi."
         },
         "connectSection": {
-          "title": "Connect a client",
-          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+          "title": "Unganisha mteja",
+          "hint": "Chagua mteja unayemuunganisha. Kipande cha msimbo tayari kina tokeni hii."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+          "title": "Kujenga daraja kupitia stdio",
+          "hint": "Kwa wateja wanaoongea tu stdio, CLI huunganisha na huduma na hupitisha tokeni."
         }
       }
     }
@@ -772,8 +829,8 @@
         "noLimit": "Hakuna kiwango",
         "maxAgeDays": "Umri wa juu (siku)",
         "maxSizeMb": "Ukubwa wa juu (MB)",
-        "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "traceContentRetention": "Muda wa kuhifadhi maandishi yaliyogunduliwa (masaa)",
+        "traceContentRetentionHint": "Muda gani maandishi ya maelezo na majibu yaliyogunduliwa yanahifadhiwa katika nasibu kabla ya kufutwa moja kwa moja. Chaguo la asili ni 24. 0 = hayahifadhiwi kamwe. Ukishusha thamani hii, maandishi ya zamani hufutwa ndani ya dakika moja.",
         "retentionHint": "Matumizi/historia ya malipo ya zamani kuliko siku hii nyingi, au inayozidi ukubwa huu, iva kuanguka kutoka kwa goria lililotumiwa. Acha zote mbili tupu kwa hakuna kiwango cha kutengeneza."
       },
       "internationalization": {
@@ -794,7 +851,7 @@
         "enable": "Weza",
         "disable": "Zui"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Huna ruhusa ya kuona mipangilio."
     },
     "notifications": {
       "providers": {
@@ -862,7 +919,7 @@
         "systemStartup": "Mfumo – Kuanzisha",
         "systemShutdown": "Mfumo – Kufunga",
         "systemUpdateAvailable": "Mfumo – Kuboreshwa Kinapatikana",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "systemPermissionsUnsafe": "Mfumo – Ruhusa Hatari za Faili",
         "quotaThresholdReached": "Budget – Model Quota Near Limit",
         "quotaExhausted": "Budget – Model Quota Exhausted",
         "quotaReset": "Budget – Model Quota Reset"
@@ -898,8 +955,8 @@
         "optimizersManage": "Waboreshaji – Simamia",
         "experimentsRead": "Majaribio – Kusomwa",
         "experimentsManage": "Majaribio – Simamia",
-        "traceCapture": "Trace content – Enable and delete",
-        "traceRead": "Trace content – View"
+        "traceCapture": "Yaliyomo ya nasibu – Weka na futa",
+        "traceRead": "Yaliyomo ya nasibu – Angalia"
       },
       "targetsHint": {
         "fixedEndpoint": "Kwa aina hii ya njia, juhudi hazibadilishi utoaji (ncha imebadhi). Zinasala matukio anayoandikwa katika kuchukuza kwa mupokeaji.",
@@ -917,7 +974,7 @@
         "userCount": "{{count}} mtumiaji",
         "userCount_other": "{{count}} watumiaji",
         "everyone": "Kila mtu",
-        "noEvents": "No events (silent)"
+        "noEvents": "Hakuna matukio (kimya)"
       },
       "errors": {
         "loadFailed": "Kushindwa kupakia"
@@ -956,9 +1013,9 @@
         },
         "optional": "(wa utakata)",
         "keepCurrentPlaceholder": "Acha tupu kutengeneza sasa ya awali",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Ondoa siri",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Itatolewa unapohifadhi",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -985,8 +1042,8 @@
           "cooldownHeading": "Wakati wa burudani",
           "cooldownSuffix": "sekunde (0 = hakuna wakati wa burudani)",
           "cooldownHint": "Muda wa chini kabla njia hii inaweza kufa tena kwa tukio sawa.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Hakuna matukio yaliyochaguliwa: kituo hiki hakipokei chochote (acha tupu ili kuzima).",
+          "eventsHintExternal": "Hakuna matukio yaliyochaguliwa: kituo hiki kitabaki kimya. Chagua matukio yanayopaswa kupokelewa."
         },
         "recipients": {
           "heading": "Wapokeaji / Juhudi",
@@ -1025,7 +1082,7 @@
         "addSearchPlaceholder": "Tafuta njia…",
         "noResults": "Hakuna matokeo",
         "emptyTitle": "Hakuna njia za arifa zilizosanidiwa bado.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Huna ruhusa ya kuona vituo vya taarifa.",
         "noMatch": "Hakuna njia inayokabili vyombo vya viasishwa.",
         "nameInlinePlaceholder": "Lebo (wa utakata)",
         "columns": {
@@ -1185,7 +1242,7 @@
       "saving": "Inakuhifadhi…",
       "save": "Kutengeneza",
       "addButton": "Ongeza Muunganisho",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Huna ruhusa ya kuona muingiliano."
     },
     "catalog": {
       "moveUp": "Sogeza juu",
@@ -1244,8 +1301,8 @@
         "lastChecked": "Ilichukuliwa mwisho"
       },
       "noCheckPerformed": "Kuchukuza kuboreshwa hakutengenezwa bado.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Uhakiki wa sasisho umezimwa kwenye toleo hili.",
+      "updateCheckFailed": "Uhakiki wa sasisho ulifeli: {{error}}",
       "checkForUpdates": "Kuchukuza kwa kuboreshwa",
       "checking": "Inakuchukuza…",
       "updateTo": "Kuboreshwa kuwa v{{version}}",
@@ -1326,7 +1383,7 @@
         "token": "Ishara",
         "users": "Watumiaji",
         "usage": "Matumizi",
-        "test": "Test",
+        "test": "Jaribu",
         "compactor": "Compactor"
       },
       "backToRouters": "Kurudi kwenye Njia",
@@ -1396,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Kile compactor alichofanya",
+        "empty": "Compactor haijapunguza maombi yoyote kipindi hiki.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Mawaiti yaliyopunguzwa",
+          "tokensSaved": "Tokeni zilizohifadhiwa",
+          "summaryCost": "Gharama ya muhtasari"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Tokeni zilizotolewa kutoka kwa maombi ambayo hayakukidhi dirisha la mfano. Gharama ya muhtasari ni ile inayolipwa kwa miito ya muhtasari ya compactor; muhtasari ulihifadhiwa hakuna gharama."
       }
     },
     "general": {
@@ -1468,8 +1525,8 @@
         "moderationFallback": "Mbadala wakati wa udhibiti",
         "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
         "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "notificationChannels": "Vituo vya taarifa",
+        "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza Mabadiliko",
         "createRouter": "Tengeneza Njia",
         "createOrchestrator": "Tengeneza Mtandao",
@@ -1547,15 +1604,15 @@
           "matchRequired": "Kila kighairi kinahitaji muundo.",
           "duplicateMatch": "Mlinganisho unaorudiwa \"{{match}}\".",
           "targetMissing": "Lengo la kighairi \"{{match}}\" si modeli ya kipanga njia hiki.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Mfano huu haipo tena kwenye router: chagua mwingine.",
+          "targetRequired": "Chagua mfano utakao jibu.",
+          "fix": "Rekebisha makosa yaliyoangaziwa kabla ya kuhifadhi."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Jina kamili la mfano, au tumia * kwa herufi yoyote (gpt-4o, claude-*).",
+        "kindExact": "Jina kamili",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Krulela {{n}} ya {{total}}",
+        "readOnly": "Unaweza kuona sheria hizi lakini huwezi kuzibadilisha: inahitaji ruhusa ya router:write."
       }
     },
     "optimizer": {
@@ -1570,8 +1627,8 @@
         "ariaLabel": "Wasifu wa Mboreshaji",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Hatua zenyuma wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
-        "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
+        "none": "Hakuna wasifu",
+        "noneHint": "Hakuna uendeshaji wa optimizer kwenye router hii. Hatua zilizohifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi.",
         "disabledSuffix": "(imezuiliwa)",
         "thresholdSuffix": ", kizingiti {{threshold}}"
       },
@@ -1580,7 +1637,7 @@
       "saving": "Inakuhifadhi...",
       "saved": "Kutunzwa",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Uendeshaji wa bomba: {{name}}",
         "title": "Muhtasari wa akiba ya token",
         "description": "Endesha njia ya sasa (yasiyohifadhiwa) kupitia onyo kuona nini kila hatua huondoa na gharama yake. Chagua wagombea wa mazungumzo ya sampuli, au andika onyo lako.",
         "promptLabel": "Onyo",
@@ -1616,7 +1673,8 @@
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
-        "previewFailed": "Hitilafu kuendesha muhtasari"
+        "previewFailed": "Hitilafu kuendesha muhtasari",
+        "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       }
     },
     "token": {
@@ -1671,11 +1729,6 @@
         "perModelLimitsHint": "Kuboreshwa vikomo vya jumla na kiwango cha njia kwa maombi yaliyotumia ishara hii.",
         "noTargetModels": "Ongeza modeli za lengwa katika kichupo cha Njia kwanza.",
         "noOverride": "hakuna kuboreshwa",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Hakuna vikomo",
         "noLimitsSet": "Hakuna vikomo iliyowekwa — kurithi kutoka wazazi. Ongeza kiwango hapa chini kuboreshwa.",
         "metric": "Kiashiria",
@@ -1724,7 +1777,12 @@
         "errors": {
           "saveFailed": "Hitilafu kutengeneza ishara"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Hali za mipaka",
+        "limitsModeHint": "Badilisha: mipaka ya tokeni hii tu itatumika. Panua: mipaka ya router pia itatumika na pungufu itashinda. Zima: mfano huu hauna mipaka.",
+        "limitsModeReplace": "Badilisha mipaka ya router",
+        "limitsModeExtend": "Ongeza mipaka ya router",
+        "limitsModeDisable": "Hakuna mipaka kabisa",
+        "readOnly": "Unaweza kuona tokeni hii lakini huwezi kuibadilisha: inahitaji ruhusa ya router:write au token:write."
       }
     },
     "users": {
@@ -1768,8 +1826,8 @@
         "ariaLabel": "Wasifu wa Usalama",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Ngati za kuzuia na sera za PII kutoka wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
-        "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
+        "none": "Hakuna wasifu",
+        "noneHint": "Hakuna guardrail wala sera ya PII inayotumika kwenye router hii. Sheria zilizo hifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi.",
         "blockingSuffix": ", zuia",
         "disabledSuffix": ", imezuiliwa",
         "piiRedaction": "PII kuanisha ({{target}})"
@@ -1784,7 +1842,8 @@
       "saved": "Kutunzwa!",
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
-        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama"
+        "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
+        "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       }
     },
     "test": {
@@ -1817,39 +1876,39 @@
       "turnTraceLog_other": "Goria la kuchukuza la Zamu #{{turn}} · {{count}} matukio"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Marekebisho yasiyohifadhiwa: router hii itatumia mipangilio yake ya kawaida. Hakuna kinachotumika hadi uhifadhi.",
+      "pendingNone": "Mabadiliko ambayo hayajahifadhiwa: router hii haitatumia wasifu wowote. Hakuna kitu kinachotumika hadi uhifadhi.",
+      "pendingProfile": "Marekebisho yasiyohifadhiwa: router hii itatumia wasifu “{{label}}”. Hakuna kinachotumika hadi uhifadhi.",
+      "discard": "Tupa mabadiliko",
+      "startFromAria": "Anza mipangilio ya kawaida kutoka kwenye wasifu",
+      "startFromPlaceholder": "Anza kutoka wasifu…",
+      "startFromButton": "Nakili kwenye kawaida",
+      "replaceConfirm": "Hii inabadilisha mipangilio maalum ambayo sasa ipo kwenye mhariri kwa nakala ya wasifu. Mipangilio iliyohifadhiwa hubadilika tu unapohifadhi.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Inaingiza ombi ndani ya dirisha la muktadha wa mfano uliochaguliwa kwa kila jaribio. Inaendeshwa baada ya kupangilia maeneo, tofauti na wabunifu.",
+      "noPermission": "Huna ruhusa ya kuona kitenganishi.",
+      "off": "Kitenganishi kizimwa",
+      "offHint": "Maombi hutumwa kama yalivyo. Washa ili kutenganisha maombi ambayo hayafai ndani ya dirisha la muktadha la mfano uliochaguliwa.",
+      "enable": "Washa kitenganishi",
+      "turnOff": "Zima",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Kukagua muktadha",
+        "hint": "Ruka mgombea ambaye dirisha lake halina nafasi ya kuhifadhi ombi (hakuna wito kwa mtoa huduma)"
       },
-      "mode": "When to compact",
+      "mode": "Lini kutenganisha",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Ili kama inahitajika tu",
+        "over-threshold": "Zaidi ya lengo",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Lengo (% ya dirisha la mfano uliyochaguliwa)",
+      "summaryModel": "Mfano wa muhtasari",
+      "noSummaryModel": "Hakuna mfano wa muhtasari",
+      "classes": "Darasa za upotevu zinazoruhusiwa",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1857,22 +1916,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(kutoka kidogo hadi kibaya zaidi, hushindwa wakati iko chini ya lengo)",
+        "empty": "Hakuna sera. Ongeza moja hapa chini.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Hifadhi ya mwisho",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Ongeza sera"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Imeshindikana kupakia mifano",
+        "saveFailed": "Kosa la kuhifadhi kitenganishi",
+        "targetRange": "Lengo lazima liwe nambari kamili kutoka 10 hadi 100.",
+        "summaryModelRequired": "Chagua mfano wa muhtasari: sera ya muhtasari wa LLM imewashwa."
       }
     },
     "effective": {
@@ -1911,8 +1970,8 @@
         "models": "Modeli",
         "edit": "Hariri",
         "remove": "Ondoa",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Sasisha mifano kutoka kwenye katalogi",
+        "syncOff": "Usasishaji wa katalogi umezimwa kwa muunganisho huu. Uwashe katika mipangilio ya muunganisho."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1921,9 +1980,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} imesasishwa: {{added}} imeongezwa, {{unavailable}} haipatikani, {{restored}} imerejeshwa, {{skipped}} ilirukwa.",
+        "catalogUnavailable": "{{label}}: katalogi haipatikani kwa sasa, hakuna kilichobadilika.",
+        "failed": "Usasishaji wa katalogi umefanikiwa"
       }
     },
     "form": {
@@ -1969,8 +2028,8 @@
         "createFailed": "Kushindwa kutengeneza muunganisho"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Pakia mifano kutoka kwenye katalogi",
+        "hint": "Inaongeza mifano ya katalogi ya mtoa huduma kwa muunganisho huu, imezimwa. Washa zile unazotaka kupitisha."
       }
     },
     "tree": {
@@ -2096,13 +2155,13 @@
         "modelPreset": "Kuanzisha Modeli",
         "customModelOption": "— jina la modeli la kawaida —",
         "customModelPlaceholder": "mf. modeli-yangu-iliyoboreshwa",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "upstreamLoading": "Inapakia mifano ya muunganisho huu…",
+        "upstreamSelectPlaceholder": "Chagua mfano wa muunganisho",
+        "upstreamRegistered": "tayari imesajiliwa",
+        "upstreamEmpty": "Orodha za muunganisho hazina mifano: andika jina la mfano.",
+        "upstreamError": "Haiwezi kuorodhesha mifano ya muunganisho huu: {{message}}",
+        "upstreamRetry": "Jaribu tena",
+        "upstreamPriceNote": "Modeli zisizo na bei iliyochapishwa (kama aliases) zinaweza kusajiliwa na bei 0: gharama yao haifuatiwi kisha."
       },
       "connection": {
         "title": "Maelezo ya muunganisho",
@@ -2119,8 +2178,8 @@
         "description": "Weka aina na uwezo wa modeli hii.",
         "embeddingModel": "Modeli ya kuingiza",
         "embeddingModelHint": "Modeli hii inazoeza rakupishi za vekta (sio kamatafu za kezigombea)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Mfano wa uamuzi",
+        "decisionModelHint": "Mfano huu hujibu maswali kwa chaguo zilizowekwa (hauzalishi maandishi). Haughudumi maombi ya mazungumzo na haujumuishwi kwenye orodha za modeli za mazungumzo.",
         "notDeclared": "Haijatangazwa",
         "yes": "Ndiyo",
         "no": "Hapana",
@@ -2136,10 +2195,10 @@
         "optional": "(wa utakata)",
         "contextWindow": "Dirisha la Muktadha",
         "contextWindowHint": "(tokens, wa utakata)",
-        "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)",
-        "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "timeout": "Muda wa kusubiri",
+        "timeoutHint": "(ms, hiari — kutumia 60000 kama chaguo msingi)",
+        "notSet": "Haijapangwa",
+        "decisionHint": "Bei ya muuzaji huyu haijachapishwa, kwa hivyo sehemu hizi ni hiari. Ikiwa haijaandikwa, hakuna gharama inayotolewa kwa simu zake (inahifadhiwa kama 0, si bei halisi)."
       },
       "tiers": {
         "title": "Zamani — Tabaka la bei",
@@ -2189,7 +2248,7 @@
     "page": {
       "title": "Modeli",
       "subtitle": "Mtoa huduma wa LLM ajiifu kwenye Routerly",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Huna ruhusa ya kuona modeli.",
       "tabs": {
         "models": "Modeli",
         "health": "Afya"
@@ -2204,7 +2263,7 @@
         "allProviders": "Mtoa huduma wote",
         "allConnections": "Muunganisho wote",
         "searchPlaceholder": "Vyombo vya modeli…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Hali zote"
       },
       "discover": "Gundua",
       "addModel": "Ongeza Modeli",
@@ -2229,7 +2288,7 @@
         "clone": "Nakala",
         "edit": "Hariri",
         "remove": "Ondoa",
-        "verify": "Run conformance check"
+        "verify": "Endesha ukaguzi wa mzingiro"
       },
       "pagination": {
         "previous": "← Ililopita",
@@ -2295,24 +2354,24 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Imetumika na: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Ondoa uteuzi",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Vitendo vya kundi",
+        "enableAllNew": "Zima zote mpya ({{count}})",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Chagua modeli zote kwenye ukurasa huu",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "Modeli {{count}} zimeshawakilishwa kutoka kwenye katalogi, zimeshizimwa. Washa zile unazotaka kuziendesha.",
+        "loaded_other": "Modeli {{count}} zimeshawakilishwa kutoka kwenye katalogi, zimeshizimwa. Washa zile unazotaka kuziendesha.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Imeshindwa kusasisha modeli"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2320,8 +2379,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "Bado haijathibitishwa: endesha ukaguzi wa mzingiro kuthibitisha uwezo wa mfano huu.",
+        "error": "Ukaguzi wa mzingiro umefaulu: {{error}}"
       }
     }
   },
@@ -2571,7 +2630,7 @@
       "page": "Ukurasa {{page}} wa {{totalPages}}",
       "total": "({{count}} jumla)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Huna ruhusa ya kuona kumbukumbu ya ukaguzi."
   },
   "usage": {
     "page": {
@@ -2623,14 +2682,14 @@
         "routing": "Njia",
         "guardrail": "Ngiti",
         "judge": "Wadhamini",
-        "compaction": "Compaction"
+        "compaction": "Kukandamiza"
       },
       "callerBadge": {
         "completion": "kamatafu",
         "routing": "njia",
         "guardrail": "ngiti",
         "judge": "wadhamini",
-        "compaction": "compaction"
+        "compaction": "kukandamiza"
       },
       "errors": {
         "loadFailedPrefix": "Kushindwa kupakia data ya matumizi:",
@@ -2742,28 +2801,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Dirisha la muktadha",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Tokeni kabla → baada",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Hakuna hatua za kukandamiza zilizotekelezwa.",
+        "summaryModel": "Mfano wa muhtasari",
+        "summaryCost": "Gharama ya muhtasari",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
     "filters": {
-      "kind": "Event kind",
-      "allKinds": "All kinds"
+      "kind": "Aina ya tukio",
+      "allKinds": "Aina zote"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
-      "compaction": "Compaction",
+      "compaction": "Kupunguza",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2772,7 +2831,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Bajeti imetokomeza"
     },
     "summary": {
       "requests": "Requests",
@@ -2781,34 +2840,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Hakuna maombi yanayokubaliana na vigezo hivi.",
+      "loadFailedPrefix": "Imeshindikana kupakia mfululizo wa matukio:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Onyesha matukio",
+      "collapse": "Ficha matukio",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
       "clientAborted": "Client disconnected",
       "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "uncorrelated": "Haijalinganishwa",
+      "uncorrelatedHint": "Tukio hili halina kitambulisho cha ufuatiliaji, hivyo linaonyeshwa pekee na halichanganywi na ombi lingine.",
+      "unknownCost": "Gharama haijulikani",
+      "noRouter": "Hakuna router",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} ndani / {{out}} nje",
+      "blockedBy": "Imekataliwa na {{rule}}",
+      "openRecord": "Fungua rekodi ya matumizi"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "Ukurasa {{page}} ya {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -3044,8 +3103,8 @@
       "optimizersManage": "Waboreshaji – Simamia",
       "experimentsRead": "Majaribio – Kusomwa",
       "experimentsManage": "Majaribio – Simamia",
-      "traceCapture": "Trace content – Enable and delete",
-      "traceRead": "Trace content – View"
+      "traceCapture": "Yaliyomo ya ufuatiliaji – Wezesha na futa",
+      "traceRead": "Yaliyomo ya ufuatiliaji – Tazama"
     },
     "errors": {
       "loadFailed": "Kushindwa kupakia majukumu",
@@ -3053,7 +3112,7 @@
       "createFailed": "Kushindwa kutengeneza jukumu",
       "deleteFailed": "Kushindwa kufuta jukumu"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Huna ruhusa ya kuona majukumu."
   },
   "profiles": {
     "list": {
@@ -3117,26 +3176,26 @@
         "weightedRandomHint": "Huchagua kwa nasibu kulingana na alama: modeli zenye alama za juu huchaguliwa mara nyingi zaidi."
       },
       "traceContent": {
-        "label": "Trace content",
-        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
-        "toggle": "Capture routing and judge text"
+        "label": "Yaliyomo ya ufuatiliaji",
+        "hint": "Chukua maelekezo na majibu ya kupangilia na kupima simu zinazofanywa na wasifu huu. Zimezimwa kwa kawaida; haizimwi kwa router zinazotumia wasifu huu.",
+        "toggle": "Chukua maandishi ya kupangilia na kupima"
       },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Mbinu ya ziada",
+        "hint": "Kinachotokea wakati mfano ulioteuliwa unashindwa kabla ya kutoa jibu.",
+        "abortWarning": "Kukatiza kumezwa maombi kwa hitilafu ya muuzaji wa kwanza, bila kujaribu mfano mwingine. Tumia tu ukikataa jibu kutoka mfano mwingine.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Mfano bora unayefuata",
+            "description": "Jaribu mfano unaofuata katika orodha. Chaguo la asili."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Jaribu tena baada ya kupumzika",
+            "description": "Subiri sekunde 2 na jaribu tena mfano huo huo, mara mbili kwa maombi, kisha hamia kwenye mfano unaofuata. Modeli zilizo katika hatua ya kupumzika kwa sera ya afya hazijajaribiwa tena."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "Simama kwa hitilafu ya kwanza na rudi hitilafu ya muuzaji."
           }
         }
       }
@@ -3204,8 +3263,8 @@
     "endpoint": {
       "title": "Mahali mteja yeyote hapa",
       "description": "Kitu kinachojengwa kwenye SDK ya OpenAI au Anthropic kinafanya kazi kwa kubadilisha URL ya msingi na funguo. Hakuna kitu kingine kinabadilika: maombi na majibu kupitia Routerly kama wanavyo.",
-      "openaiBaseUrl": "OpenAI base URL",
-      "anthropicBaseUrl": "Anthropic base URL",
+      "openaiBaseUrl": "URL msingi ya OpenAI",
+      "anthropicBaseUrl": "URL msingi ya Anthropic",
       "apiKey": "Funguo la API",
       "model": "Modeli",
       "apiKeyDescription": "Ishara ya njia, kutumwa kama",
@@ -3219,49 +3278,53 @@
   },
   "callConfig": {
     "title": "Usanidi wa simu",
-    "hint": "Acha router iweke juhudi, tokeni za juu za pato na urefu wa maelezo kwa kila ombi, kulingana na ugumu unaokadiriwa. Imezimwa kwa chaguo-msingi: ikizimwa, simu ya upstream haibadilishwi.",
-    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa routing uliokabidhiwa. Uhariri kwenye ukurasa wa wasifu.",
+    "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
+    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa uelekezaji ulioteuliwa. Uhariri kwenye ukurasa wa wasifu.",
     "enable": "Washa usanidi wa simu",
-    "disabled": "Usanidi wa simu umezimwa. Maombi hupitishwa na vigezo alivyotuma mteja.",
-    "fromProfile": "Kutoka wasifuni",
-    "tierColumn": "Ugumu",
+    "disabled": "Usanidi wa simu umezimwa. Maombi yanapelekwa na vigezo vilivyopelekwa na mteja.",
+    "fromProfile": "Kutoka kwa wasifu",
+    "tierColumn": "Complexity",
     "unset": "Haijawekwa",
     "clientPolicy": "Badilisha thamani ya mteja kwa",
-    "mediumFromTokens": "Wastani kuanzia (tokeni za ingizo)",
+    "keep": "Hifadhi thamani ya mteja",
+    "override": "Vusha na thamani ya router",
+    "mediumFromTokens": "Kati kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
-    "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha wastani ni ugumu wa chini; kuanzia kizingiti cha juu ni ugumu wa juu. Acha wazi kwa chaguo-msingi (2000 na 16000).",
+    "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha kati ni ugumu mdogo; kuanzia kizingiti cha juu ni ugumu mkubwa. Acha tupu kwa chaguo la msingi (2000 na 16000).",
     "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason length / stop_reason max_tokens). Kwenye Anthropic pia hudhibiti kufikiri.",
+    "invalidMax": "Max tokeo la tokeni lazima liwe namba kamili kati ya {{min}} na {{max}}.",
+    "invalidThresholds": "Kizingiti cha kati lazima kiwe chini ya kizingiti cha juu.",
     "tier": {
-      "low": "Chini",
-      "medium": "Wastani",
-      "high": "Juu"
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
     "setting": {
-      "effort": "Juhudi",
-      "maxOutputTokens": "Tokeni za juu za pato",
-      "verbosity": "Urefu wa maelezo"
+      "effort": "Effort",
+      "maxOutputTokens": "Max tokeo la tokeni",
+      "verbosity": "Verbosity"
     },
     "reason": {
       "client_kept": "thamani ya mteja imehifadhiwa",
-      "unsupported": "haitumiki na modeli",
+      "unsupported": "haitekelezwi na modeli",
       "invalid": "thamani si sahihi"
     },
     "trace": {
       "title": "USANIDI WA SIMU",
-      "tier": "kiwango",
+      "tier": "tier",
       "source": {
         "router": "router",
-        "profile": "wasifu"
+        "profile": "profile"
       },
-      "inputTokens": "Tokeni za ingizo (makadirio)",
-      "tools": "Zana",
-      "messages": "Ujumbe",
-      "thresholds": "Vizingiti",
-      "desired": "Imesanidiwa",
-      "skipped": "imerukwa",
+      "inputTokens": "Tokeni za ingizo (kadiriwa)",
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
       "none": "hakuna mipangilio",
-      "yes": "ndiyo",
-      "no": "hapana"
+      "yes": "yes",
+      "no": "no"
     },
     "editProfile": "Hariri wasifu",
     "clientPolicyHint": "Imezimwa: thamani ambayo mteja tayari anatuma huhifadhiwa. Imewashwa: thamani ya router huichukua nafasi.",
@@ -3270,19 +3333,137 @@
       "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu."
     }
   },
+  "privacy": {
+    "title": "Faragha",
+    "disclaimer": "Ustahiki ni uteuzi juu ya metadata iliyoelezwa hapa. Haisi cheti cha kisheria, na Routerly haithibitishi dhidi ya mtoa huduma.",
+    "property": {
+      "retention": "Uhifadhi",
+      "training": "Mafunzo",
+      "region": "Eneo"
+    },
+    "value": {
+      "unknown": "Haijulikani",
+      "retention": {
+        "zero": "Hakuna uhifadhi",
+        "retained": "Imehifadhiwa"
+      },
+      "training": {
+        "excluded": "Haijumuishwi katika mafunzo",
+        "used": "Inaweza kutumika kwa mafunzo"
+      }
+    },
+    "source": {
+      "verified": "Imethibitishwa",
+      "operator": "Mendesha"
+    },
+    "field": {
+      "value": "Thamani",
+      "source": "Chanzo",
+      "verifiedAt": "Imethibitishwa tarehe",
+      "expiresAt": "Inaisha tarehe",
+      "reference": "Rejea",
+      "regionPlaceholder": "mfano: eu, us, eu-west-1",
+      "referencePlaceholder": "URL au maelezo (si siri kamwe)",
+      "expiresPlaceholder": "chaguo-msingi: siku 365 baada ya uthibitisho"
+    },
+    "metadata": {
+      "hint": "Kile mtoa huduma anachokiahidi kwa muunganisho huu. Mali isiyoamuliwa haijulikani na haikidhi mahitaji kamwe.",
+      "inherited": "Imepokelewa kutoka muunganisho: {{value}}",
+      "inheritedNone": "Haijatangazwa kwenye muunganisho (haijulikani)",
+      "ownHint": "Kutoa thamani hapa kunazidi muunganisho kwa mfano huu."
+    },
+    "errors": {
+      "invalid": "Rekebisha makosa ya metadata ya faragha kabla ya kuhifadhi.",
+      "verifiedAtRequired": "Tarehe ya kuthibitishwa inahitajika",
+      "verifiedAtInvalid": "Tarehe si sahihi",
+      "expiresAtInvalid": "Tarehe si sahihi",
+      "region": "Tumia herufi 2-32: herufi ndogo, nambari na viongezaji",
+      "referenceTooLong": "Angalau herufi 500",
+      "regionInvalid": "Msimbo wa eneo si sahihi: herufi ndogo, nambari na viongezaji, herufi 2-32",
+      "loadFailed": "Haiwezi kupakia uchambuzi wa faragha."
+    },
+    "requirements": {
+      "title": "Mahiriko ya faragha",
+      "hint": "Marudio yasiyotimiza kila mahitaji yanazuiwa kutoka kwa uelekezaji na simu za ndani. Metadata isiyojulikana, iliyopitwa au isiyothibitishwa haiwezi kutimiza mahitaji.",
+      "zeroRetention": "Hakuna uhifadhi",
+      "zeroRetentionHint": "Mtoa huduma hataruhusiwi kuhifadhi maagizo au matokeo.",
+      "noTraining": "Hakuna matumizi ya mafunzo",
+      "noTrainingHint": "Mtoa huduma hataruhusiwi kutumia maagizo au matokeo kwa mafunzo.",
+      "regions": "Mikoa inayoruhusiwa",
+      "regionsHint": "Lingana kikamilifu na msimbo wa eneo lililotangazwa (eu-west-1 si eu). Bonyeza Enter kuongeza.",
+      "regionsPlaceholder": "Ongeza msimbo wa eneo",
+      "addRegion": "Ongeza",
+      "removeRegion": "Ondoa {{region}}",
+      "verifiedOnly": "Madai yaliyo thibitishwa pekee",
+      "verifiedOnlyHint": "Madai yaliyotangazwa na mpendeshaji hayakidhi.",
+      "none": "Hakuna mahitaji: kila marudio yanaruhusiwa.",
+      "fromProfile": "Kutoka kwenye wasifu",
+      "fromProfileHint": "Wasifu uliounganishwa \"{{label}}\" unaongeza mahitaji haya. Yameunganishwa na mahitaji ya Router mwenyewe: mchanganyiko mkali zaidi ndio unaotumika.",
+      "mergeNote": "Mahitaji ya Router na ya wasifu wake uliounganishwa yameunganishwa; mkali zaidi ndio unaotumika."
+    },
+    "eligibility": {
+      "title": "Uhalali wa njia",
+      "inactive": "Hapana mahitaji ya faragha yanayotumika, hivyo kila njia ni halali.",
+      "effective": "Mahitaji yanayotumika",
+      "destination": "Njia",
+      "roleCol": "Nafasi",
+      "status": "Hali",
+      "reasons": "Sababu",
+      "claims": "Dai lililotangazwa",
+      "eligible": "Halali",
+      "excluded": "Imetengwa",
+      "unknownClaim": "haijulikani",
+      "expired": "imetia muda",
+      "expires": "hadi {{date}}",
+      "empty": "Router hii haina njia zozote.",
+      "loading": "Inapakia uhalali...",
+      "role": {
+        "candidate": "Mgombea",
+        "routing-llm": "LLM ya njia",
+        "guardrail": "Mwongozo wa usalama",
+        "semantic-intent": "Nia semantiki"
+      },
+      "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali."
+    },
+    "reason": {
+      "retention_unknown": "Uhifadhi haijulikani",
+      "retention_expired": "Dai la uhifadhi limetia muda",
+      "retention_unverified": "Uhifadhi umeelezwa tu na msimamizi",
+      "retention_mismatch": "Uhifadhi si sifuri",
+      "training_unknown": "Mafunzo hayaijulikani",
+      "training_expired": "Dai la mafunzo limetia muda",
+      "training_unverified": "Mafunzo yameelezwa tu na msimamizi",
+      "training_mismatch": "Huenda ikatumika kwa mafunzo",
+      "region_unknown": "Eneo halijulikani",
+      "region_expired": "Dai la eneo limetia muda",
+      "region_unverified": "Eneo limeelezwa tu na msimamizi",
+      "region_mismatch": "Eneo haliruhusiwi",
+      "passthrough_unverifiable": "Passthrough haiwezi kuthibitishwa"
+    },
+    "trace": {
+      "routerTitle": "Chujio la faragha",
+      "checkedTitle": "Ukaguzi wa faragha",
+      "blockedTitle": "Faragha imesitishwa",
+      "required": "Inahitajika",
+      "eligible": "Kuwa Mzawa",
+      "excluded": "Imeondolewa",
+      "none": "hakuna",
+      "call": "Piga"
+    }
+  },
   "permissionPicker": {
-    "readOnly": "Read only",
-    "all": "All my permissions",
-    "clear": "Clear"
+    "readOnly": "Soma tu",
+    "all": "Ruhusa zangu zote",
+    "clear": "Futa"
   },
   "traceContent": {
-    "noPermission": "You need the trace:capture permission to change this.",
-    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
-    "deleted": "Captured text deleted from {{count}} record(s).",
-    "deleteRouter": "Delete captured text of this router",
-    "deleteAll": "Delete all captured text"
+    "noPermission": "Unahitaji ruhusa ya trace:capture kubadili hili.",
+    "deleteConfirm": "Futa maandishi ya ombi lililorekodiwa na jibu? Hili haliwezi kubadilishwa.",
+    "deleted": "Maandishi yaliyochukuliwa yamefutwa kutoka kwa rekodi {{count}}.",
+    "deleteRouter": "Futa maandishi yaliyorekodiwa ya router hii",
+    "deleteAll": "Futa maandishi yote yaliyorekodiwa"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "Mtoa huduma huyu hujibu maswali kuhusu maudhui, hivyo maandishi ya maombi na majibu yanayotumwa kwake yanashirikishwa na mdau wa tatu. Tumia tu ikiwa sera yako ya data inaruhusu."
   }
 }

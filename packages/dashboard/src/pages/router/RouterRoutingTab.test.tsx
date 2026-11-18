@@ -22,6 +22,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getProfiles: vi.fn(),
   assignRouterProfiles: vi.fn(),
+  getRouterPrivacy: vi.fn(() => Promise.resolve({ requirements: { effective: {}, router: null, active: false }, destinations: [] })),
 }));
 
 // ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works

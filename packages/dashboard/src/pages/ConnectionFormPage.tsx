@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -12,6 +12,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -65,6 +66,9 @@ export function ConnectionFormPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // undefined until the operator touches the editor: then a save keeps the stored value.
+  const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const canManage = useAuth().can('connections:manage');
 
   useEffect(() => {
     async function init() {
@@ -83,6 +87,7 @@ export function ConnectionFormPage() {
             setProviderName(conn.providerName ?? '');
             setLabel(conn.label);
             setEnabled(conn.enabled);
+            setPrivacy(conn.privacy);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -137,6 +142,7 @@ export function ConnectionFormPage() {
   }
 
   async function handleSave() {
+    if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
@@ -165,6 +171,7 @@ export function ConnectionFormPage() {
           label: label.trim(),
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
+          privacy: privacyForSave(privacy),
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
@@ -181,6 +188,7 @@ export function ConnectionFormPage() {
           enabled,
           catalogSync,
           credentials,
+          ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
       }
@@ -315,6 +323,10 @@ export function ConnectionFormPage() {
               </label>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
             </div>
+          </div>
+
+          <div className="form-section">
+            <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
           </div>
 
           <div style={{ display: 'flex', gap: 8 }}>
