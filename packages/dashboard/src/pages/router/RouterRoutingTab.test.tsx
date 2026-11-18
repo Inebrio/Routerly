@@ -22,6 +22,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getProfiles: vi.fn(),
   assignRouterProfiles: vi.fn(),
+  getRouterPrivacy: vi.fn(() => Promise.resolve({ requirements: { effective: {}, router: null, active: false }, destinations: [] })),
 }));
 
 // ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
@@ -497,7 +498,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => document.querySelector('#llm-model-row-0'));
+    await waitFor(() => expect(document.querySelector('#llm-model-row-0')).not.toBeNull());
     const modelSel = document.querySelectorAll('[data-testid="searchable-Select model"]')[0] as HTMLSelectElement;
     await userEvent.selectOptions(modelSel, 'openai/gpt-4o-mini');
     expect(modelSel.value).toBe('openai/gpt-4o-mini');
@@ -1118,7 +1119,7 @@ describe('RouterRoutingTab — save', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
     await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => screen.queryByText('Saved!'), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText('Saved!')).not.toBeNull(), { timeout: 4000 });
   });
 
   it('save payload includes policies with enabled=true and stripped internalId', async () => {
@@ -2297,7 +2298,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: { mode: 'custom' } }));
   });
 
   it('clicking the already active mode does nothing', async () => {
@@ -2454,7 +2455,13 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
     const list = await screen.findByTestId('profile-policies');
-    expect(list).toHaveTextContent('cheapest');
+    expect(list).toHaveTextContent('Cheapest Policy');
+  });
+
+  it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
+    mockGetProfiles.mockRejectedValue(new Error('forbidden'));
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health Policy');
   });
 
   it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {

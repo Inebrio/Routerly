@@ -618,6 +618,6 @@ describe('clients configure', () => {
     expect(mockAcquireToken).not.toHaveBeenCalled();
     expect(out).toContain('<YOUR_MCP_TOKEN>');
     expect(out).toContain('mcpServers');
-    expect(out).toContain('routerly mcp token create');
+    expect(out).toContain('routerly token create');
   });
 });

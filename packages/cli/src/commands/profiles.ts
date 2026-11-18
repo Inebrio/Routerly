@@ -2,7 +2,9 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
+import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
 import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig } from '@routerly/shared';
 
@@ -90,11 +92,11 @@ function printDetails(profile: Profile): void {
     console.log(chalk.gray('fallback strategy: ') + (profile.fallbackStrategy ?? DEFAULT_FALLBACK_STRATEGY));
     console.log(chalk.bold('\nPolicies:'));
     if (profile.policies.length === 0) console.log(chalk.gray('  (none)'));
-    for (const p of profile.policies) {
-      console.log(`  - ${p.type} (${p.enabled ? 'enabled' : 'disabled'})`);
-    }
+    for (const l of policyLines(profile.policies)) console.log(`  - ${l}`);
     console.log(chalk.bold('\nCall configuration:'));
     printCallConfig(profile.callConfig);
+    console.log(chalk.bold('\nPrivacy requirements:'));
+    printPrivacyRequirements(profile.privacyRequirements);
     return;
   }
   if (profile.kind === 'optimizer') {
@@ -117,7 +119,7 @@ function printDetails(profile: Profile): void {
   if (profile.pii.policies.length === 0) console.log(chalk.gray('  (none)'));
   for (const p of profile.pii.policies) {
     const entities = p.entities?.length ? p.entities.join(', ') : 'all';
-    console.log(`  - ${entities} (${p.target}, ${p.enabled === false ? 'disabled' : 'enabled'})`);
+    console.log(`  - ${entities} (${p.mode ?? 'redact'}, ${p.target}, ${p.enabled === false ? 'disabled' : 'enabled'})`);
   }
 }
 
@@ -197,6 +199,7 @@ Examples:
     .requiredOption('--kind <kind>', `Profile kind: ${KINDS.join(', ')}`)
     .requiredOption('--label <label>', 'Label for the new profile')
     .option('--call-config <json|@file>', 'Call configuration (effort / max output tokens / verbosity by complexity), routing kind only: inline JSON or @path')
+    .option('--privacy-requirements <json|@file>', 'Privacy requirements ({zeroRetention, noTraining, regions, verifiedOnly}), routing kind only: inline JSON or @path')
     .addOption(rankingOption('Ranking algorithm (routing profiles only)'))
     .addOption(selectorOption('Selector (routing profiles only): argmax picks the top score, weighted-random picks proportionally to the score'))
     .addOption(fallbackOption('What to do when a model fails: next-best | retry-after-cooldown | abort (routing profiles only)'))
@@ -204,6 +207,7 @@ Examples:
     .addHelpText('after', `
 Examples:
   routerly profiles create --kind routing --label "My Routing"
+  routerly profiles create --kind routing --label "EU only" --privacy-requirements '{"regions":["eu"],"noTraining":true}'
   routerly profiles create --kind routing --label "Spread" --selector weighted-random
   routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
   routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
@@ -211,7 +215,7 @@ Examples:
   routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
   routerly profiles create --kind security --label "My Guardrails" --json
 `)
-    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; json?: boolean }) => {
+    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; privacyRequirements?: string; json?: boolean }) => {
       try {
         const kind = parseKind(opts.kind);
         if (opts.rankingAlgorithm !== undefined && kind !== 'routing') {
@@ -220,7 +224,9 @@ Examples:
         if (opts.selector !== undefined && kind !== 'routing') fail('Error: --selector only applies to routing profiles.');
         if (opts.fallbackStrategy !== undefined && kind !== 'routing') fail('--fallback-strategy is only valid with --kind routing.');
         if (opts.callConfig !== undefined && kind !== 'routing') fail('Error: --call-config only applies to routing profiles.');
+        if (opts.privacyRequirements !== undefined && kind !== 'routing') fail('Error: --privacy-requirements only applies to routing profiles.');
         const callConfig = opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
+        const privacyRequirements = opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('POST', '/api/profiles', {
           kind,
           label: opts.label,
@@ -228,6 +234,7 @@ Examples:
           ...(opts.selector !== undefined ? { selector: opts.selector } : {}),
           ...(opts.fallbackStrategy !== undefined ? { fallbackStrategy: opts.fallbackStrategy } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
+          ...(privacyRequirements !== undefined ? { privacyRequirements } : {}),
         });
         warnIfAbort(opts.fallbackStrategy);
         if (opts.json) {
@@ -249,6 +256,8 @@ Examples:
     .addOption(fallbackOption('What to do when a model fails: next-best | retry-after-cooldown | abort (routing profiles only)'))
     .option('--call-config <json|@file>', 'Replace the call configuration (routing profiles only): inline JSON or @path')
     .option('--clear-call-config', 'Remove the call configuration')
+    .option('--privacy-requirements <json|@file>', 'Replace the privacy requirements (routing profiles only): inline JSON or @path')
+    .option('--clear-privacy-requirements', 'Remove the privacy requirements')
     .option('--trace-content', 'Capture the text of the routing/judge calls made with this profile (routing profiles only, needs trace:capture; off by default)')
     .option('--no-trace-content', 'Stop capturing text for this profile')
     .option('--json', 'Output raw JSON')
@@ -260,20 +269,26 @@ Examples:
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --label "Renamed" --json
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
+  routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
+  routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-privacy-requirements
 `)
-    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; traceContent?: boolean; json?: boolean }) => {
+    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; traceContent?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean }) => {
       try {
+        if (opts.privacyRequirements !== undefined && opts.clearPrivacyRequirements) fail('Error: --privacy-requirements and --clear-privacy-requirements are mutually exclusive.');
         if (opts.callConfig !== undefined && opts.clearCallConfig) fail('Error: --call-config and --clear-call-config are mutually exclusive.');
-        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig && opts.traceContent === undefined) {
-          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config (or --trace-content).');
+        if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig && opts.traceContent === undefined
+          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements) {
+          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content).');
         }
         const callConfig = opts.clearCallConfig ? null : opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
+        const privacyRequirements = opts.clearPrivacyRequirements ? null : opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(id)}`, {
           ...(opts.label !== undefined ? { label: opts.label } : {}),
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
           ...(opts.selector !== undefined ? { selector: opts.selector } : {}),
           ...(opts.fallbackStrategy !== undefined ? { fallbackStrategy: opts.fallbackStrategy } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
+          ...(privacyRequirements !== undefined ? { privacyRequirements } : {}),
           ...(opts.traceContent !== undefined ? { traceContent: opts.traceContent } : {}),
         });
         warnIfAbort(opts.fallbackStrategy);
@@ -331,30 +346,35 @@ Examples:
 
   // ── profiles set ─────────────────────────────────────────────────────────────
   cmd.command('set <router> <kind> [profileId]')
-    .description('Assign or clear the profile of one kind for a router')
-    .option('--none', 'Clear the assignment for this kind, back to the router inline config')
+    .description('Assign a profile of one kind to a router, or set it to no profile or back to custom')
+    .option('--none', 'Profile mode with no profile (optimizer and security): nothing is applied')
+    .option('--custom', 'Back to the router inline (custom) config')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
   routerly profiles set my-api routing auto
   routerly profiles set my-api optimizer optimizer-aggressive
-  routerly profiles set my-api security --none
+  routerly profiles set my-api security --none      # no profile: no guardrail, no PII policy
+  routerly profiles set my-api optimizer --custom   # back to the router's own optimizer steps
 `)
-    .action(async (nameOrId: string, kindArg: string, profileId: string | undefined, opts: { none?: boolean; json?: boolean }) => {
+    .action(async (nameOrId: string, kindArg: string, profileId: string | undefined, opts: { none?: boolean; custom?: boolean; json?: boolean }) => {
       try {
         const kind = parseKind(kindArg);
-        if (!opts.none && !profileId) {
-          fail('Error: provide a profileId or --none.');
+        if (Number(Boolean(opts.none)) + Number(Boolean(opts.custom)) + Number(Boolean(profileId)) !== 1) {
+          fail('Error: provide exactly one of a profileId, --none or --custom.');
+        }
+        if (opts.none && kind === 'routing') {
+          fail('Error: a routing profile always applies: use --custom or a profileId.');
         }
         const router = await resolveRouter(nameOrId);
         const result = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}/profiles`, {
-          [kind]: opts.none ? null : profileId,
+          [kind]: opts.none ? null : opts.custom ? { mode: 'custom' } : profileId,
         });
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;
         }
-        const what = opts.none ? 'cleared' : `set to "${profileId}"`;
+        const what = opts.none ? 'set to none' : opts.custom ? 'set to custom' : `set to "${profileId}"`;
         console.log(chalk.green(`✓ ${kind} profile ${what} on router "${router.name}"`));
       } catch (err) {
         handleError(err);
@@ -373,14 +393,18 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
+        // Three states: absent = custom (null in the output), an id, or 'none' (profile mode, no profile).
         const bound: Record<string, string | null> = {};
-        for (const kind of KINDS) bound[kind] = router[ROUTER_FIELD[kind]] ?? null;
+        for (const kind of KINDS) {
+          const id = router[ROUTER_FIELD[kind]];
+          bound[kind] = id === null ? 'none' : (id ?? null);
+        }
         if (opts.json) {
           console.log(JSON.stringify(bound, null, 2));
           return;
         }
         const table = new Table({ head: ['Kind', 'Profile'].map(h => chalk.cyan(h)) });
-        for (const kind of KINDS) table.push([kind, bound[kind] ?? chalk.gray('custom')]);
+        for (const kind of KINDS) table.push([kind, bound[kind] === 'none' ? chalk.gray('none') : (bound[kind] ?? chalk.gray('custom'))]);
         console.log(table.toString());
       } catch (err) {
         handleError(err);

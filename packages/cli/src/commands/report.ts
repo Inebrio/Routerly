@@ -6,6 +6,10 @@ import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText } from '../lib/call-config.js';
 
+/** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
+const usdTotal = (n: number | null, unpriced = 0) =>
+  n == null ? 'cost unknown' : `${fmtUsd(n, 6)} USD${unpriced > 0 ? ` (${unpriced} unpriced calls not included)` : ''}`;
+
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
   const routers = await api<{ id: string; name: string }[]>('GET', '/api/routers');
@@ -21,13 +25,15 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cost: number;
+  cost: number | null;
   errors: number;
 }
 
 interface UsageResponse {
   summary: {
-    totalCost: number;
+    /** Null when no successful call has a known cost (ROUT-778). */
+    totalCost: number | null;
+    unpricedCalls?: number;
     totalCalls: number;
     successCalls: number;
     errorCalls: number;
@@ -35,9 +41,9 @@ interface UsageResponse {
     routingCalls?: number;
     completionCalls?: number;
     guardrailCalls?: number;
-    routingCost?: number;
-    completionCost?: number;
-    guardrailCost?: number;
+    routingCost?: number | null;
+    completionCost?: number | null;
+    guardrailCost?: number | null;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -94,7 +100,7 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -104,7 +110,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
     head: ['Time', 'Kind', 'Model / name', 'Attempt', 'Outcome', 'Duration', 'TTFT', 'Cost', 'Detail'].map(h => chalk.cyan(h)),
   });
   for (const e of events) {
-    const detail = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const detail = e.clientAborted ? [base, 'client disconnected'].filter(Boolean).join(' · ') : base;
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -152,10 +159,10 @@ function printSavingsRange(savings: SavingsSummary): void {
   const anchor = paid[paid.length - 1]!;
   const cheapest = paid[0]!;
 
-  console.log(chalk.gray('Cost saved:   ') + `$${anchor.costDelta.toFixed(6)}`
+  console.log(chalk.gray('Cost saved:   ') + fmtUsd(anchor.costDelta, 6)
     + chalk.gray(` (vs always ${anchor.modelId})`));
   if (cheapest !== anchor) {
-    console.log(chalk.gray('              ') + `$${cheapest.costDelta.toFixed(6)}`
+    console.log(chalk.gray('              ') + fmtUsd(cheapest.costDelta, 6)
       + chalk.gray(` (vs always ${cheapest.modelId})`));
   }
   console.log(chalk.gray('Tokens saved: ')
@@ -188,9 +195,9 @@ function printSavingsTrend(series: UsageSeries | undefined): void {
       p.bucket,
       String(p.calls),
       fmtUsd(p.cost, 6),
-      p.baselineCost > 0 ? `$${p.baselineCost.toFixed(6)}` : chalk.gray('-'),
+      p.baselineCost > 0 ? fmtUsd(p.baselineCost, 6) : chalk.gray('-'),
       p.baselineCost === 0 ? chalk.gray('-')
-        : saved >= 0 ? chalk.green(`$${saved.toFixed(6)}`) : chalk.red(`-$${Math.abs(saved).toFixed(6)}`),
+        : saved >= 0 ? chalk.green(fmtUsd(saved, 6)) : chalk.red(`-${fmtUsd(Math.abs(saved), 6)}`),
       `${p.inputTokens.toLocaleString()} / ${p.outputTokens.toLocaleString()}`,
       perCall(p.latencyMs),
     ]);
@@ -277,13 +284,13 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: $${data.summary.totalCost.toFixed(6)} USD`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / $${(s.completionCost ?? 0).toFixed(6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / $${(s.routingCost ?? 0).toFixed(6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / $${(s.guardrailCost ?? 0).toFixed(6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtUsd(s.routingCost, 6)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
 
@@ -419,7 +426,7 @@ Examples:
             `${(row.successRate * 100).toFixed(1)}%`,
             `${row.avgLatencyMs}ms`,
             `$${row.avgCostPer1kTokens.toFixed(4)}`,
-            `$${row.totalCost.toFixed(6)}`,
+            `${fmtUsd(row.totalCost, 6)}`,
           ]);
         });
         console.log(table.toString());
@@ -570,7 +577,8 @@ Examples:
 
           console.log(chalk.bold(`\nRequest ${group.id}\n`));
           console.log(chalk.gray('Outcome:  ') + colorOutcome(group.outcome)
-            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : ''));
+            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : '')
+            + (group.clientAborted ? chalk.yellow('  (client disconnected)') : ''));
           console.log(chalk.gray('Started:  ') + new Date(group.startedAt).toLocaleString() + chalk.gray(`  (${group.durationMs}ms)`));
           for (const [label, value] of [['Router:   ', group.routerId], ['Token:    ', group.tokenId], ['Session:  ', group.sessionId], ['End user: ', group.endUserId], ['User:     ', group.userId]] as const) {
             if (value) console.log(chalk.gray(label) + value);
@@ -611,11 +619,11 @@ Examples:
             g.fallback ? chalk.yellow(`${g.attempts} (fallback)`) : String(g.attempts),
             `${g.durationMs}ms`,
             fmtUsd(g.cost, 6),
-            colorOutcome(g.outcome),
+            colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -670,12 +678,12 @@ Examples:
 
         console.log(chalk.bold(`\nSavings Report — ${opts.period.toUpperCase()}\n`));
         console.log(chalk.gray('Compared calls: ') + savings.comparedCalls);
-        console.log(chalk.gray('Actual cost:    ') + `$${savings.comparedCost.toFixed(6)}`);
+        console.log(chalk.gray('Actual cost:    ') + `${fmtUsd(savings.comparedCost, 6)}`);
         console.log(chalk.gray('Tokens:         ') +
           `${savings.comparedInputTokens.toLocaleString()} in / ${savings.comparedOutputTokens.toLocaleString()} out`);
         if (savings.cache.inputTokens > 0) {
           console.log(chalk.gray('Prompt cache:   ') +
-            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, $${(savings.cache.cost ?? 0).toFixed(6)} saved`);
+            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, ${fmtUsd(savings.cache.cost ?? 0, 6)} saved`);
         }
 
         if (savings.baselines.length === 0) {
@@ -686,9 +694,9 @@ Examples:
             head: ['Model', 'Would cost', 'Saved', 'Saved %', 'Tokens saved'].map(h => chalk.cyan(h)),
           });
           for (const b of savings.baselines) {
-            const saved = b.costDelta >= 0 ? chalk.green(`$${b.costDelta.toFixed(6)}`) : chalk.red(`-$${Math.abs(b.costDelta).toFixed(6)}`);
+            const saved = b.costDelta >= 0 ? chalk.green(fmtUsd(b.costDelta, 6)) : chalk.red(`-${fmtUsd(Math.abs(b.costDelta), 6)}`);
             table.push([
-              b.modelId, `$${b.cost.toFixed(6)}`, saved, `${b.costDeltaPercent.toFixed(1)}%`,
+              b.modelId, fmtUsd(b.cost, 6), saved, `${b.costDeltaPercent.toFixed(1)}%`,
               b.tokenDelta.toLocaleString(),
             ]);
           }
@@ -707,7 +715,7 @@ Examples:
               optimizerLabel(o.id),
               String(o.calls),
               o.tokensSaved.toLocaleString(),
-              `$${o.costSaved.toFixed(6)}`,
+              fmtUsd(o.costSaved, 6),
               o.rolledBack > 0 ? chalk.yellow(String(o.rolledBack)) : '0',
             ]);
           }
@@ -719,7 +727,7 @@ Examples:
           console.log(chalk.bold('\nWhat the compactor did'));
           console.log(chalk.gray('Calls compacted: ') + compactor.calls);
           console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
-          console.log(chalk.gray('Summary cost:    ') + `$${compactor.summaryCostUsd.toFixed(6)}`);
+          console.log(chalk.gray('Summary cost:    ') + `${fmtUsd(compactor.summaryCostUsd, 6)}`);
         }
 
         if (opts.trend) printSavingsTrend(data.series);

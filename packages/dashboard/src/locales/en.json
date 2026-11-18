@@ -25,7 +25,6 @@
       "routers": "Routers",
       "experiments": "Experiments",
       "usage": "Usage",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Settings",
       "connectApp": "Connect app",
@@ -154,6 +153,9 @@
       "routed": "Routed: {{value}}",
       "saved": "Saved: {{value}}",
       "usdThisPeriod": "USD this period",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} saved ({{percent}}%) vs always {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -167,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Downloaded",
       "thisStepRunsOn": "This step runs on",
-      "defaultCheckpoint": "Default checkpoint"
+      "defaultCheckpoint": "Default checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routing Policies",
@@ -228,6 +234,25 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
+      },
+      "settings": {
+        "fallbackModelIds": "Fallback models",
+        "embeddingProvider": "Embedding provider",
+        "memory": "Memory",
+        "thinking": "Thinking",
+        "includeReason": "Include reason",
+        "windowMinutes": "Window (minutes)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Circuit breaker",
+        "halfLifeMinutes": "Half-life (minutes)",
+        "minSamples": "Minimum samples",
+        "pseudoCounts": "Pseudo-counts",
+        "yes": "yes",
+        "no": "no"
       }
     },
     "securityRules": {
@@ -266,7 +291,12 @@
       "injectionWarningTitle": "Request payload modified by injection",
       "injectionWarningBody": "One or more rules inject their instruction into the outgoing request's system prompt, so the payload sent to the provider is modified. No additional model call is made and nothing is blocked; the serving model self-enforces the instruction.",
       "streamingDisabledWarningTitle": "Streaming disabled for this router",
-      "streamingDisabledWarningBody": "One or more rules are configured to block responses (target: response or both). Because the entire response must be inspected before a blocking decision can be made, Routerly holds the response in full before returning it to the client. Streaming is not available while a response-blocking rule is active; clients will receive the complete response at once instead of in incremental chunks."
+      "streamingDisabledWarningBody": "One or more rules are configured to block responses (target: response or both). Because the entire response must be inspected before a blocking decision can be made, Routerly holds the response in full before returning it to the client. Streaming is not available while a response-blocking rule is active; clients will receive the complete response at once instead of in incremental chunks.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resource Name",
@@ -372,7 +402,6 @@
       "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
-      "capturedText": "Captured text",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -436,6 +465,7 @@
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "capturedText": "Captured text",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -447,20 +477,21 @@
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
           "description": "Weighted mean of the policy scores, best score first.",
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
-      }
+      },
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
     },
     "clear": "Clear",
     "sortable": {
@@ -478,8 +509,8 @@
       "profile": "Profile",
       "notifications": "Notifications",
       "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "tokens": "Access tokens"
     },
     "notifications": {
       "close": "Close",
@@ -665,60 +696,101 @@
         }
       }
     },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
-      }
-    },
     "preferences": {
       "heading": "Language",
       "description": "Choose the language the dashboard is displayed in.",
       "languageLabel": "Language",
       "saved": "Language preference saved.",
       "saveError": "Could not save your language preference. Reverted to the previous one."
+    },
+    "tokens": {
+      "heading": "Access tokens",
+      "newToken": "New token",
+      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
+      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
+      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "table": {
+        "name": "Name",
+        "use": "Use",
+        "scope": "Scope",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "use": {
+        "api": "Management API and CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permission",
+      "scopeCount_other": "{{count}} permissions",
+      "scopeAll": "All your permissions",
+      "neverUsed": "Never used",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "revokeTitle": "Revoke token",
+      "revokeLabel": "Revoke token {{name}}",
+      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "errors": {
+        "loadFailed": "Failed to load your tokens",
+        "revokeFailed": "Failed to revoke the token",
+        "createFailed": "Failed to create the token",
+        "validation_error": "Check the name, the expiry date and the permissions.",
+        "token_expiry_required": "An API token needs an expiry date.",
+        "token_expiry_past": "The expiry date must be in the future.",
+        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
+        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
+        "token_scope_not_allowed": "This permission cannot be given to a token.",
+        "token_name_taken": "You already have a token with this name.",
+        "token_not_found": "Token not found: it may already be revoked.",
+        "user_not_found": "Your user was not found. Sign in again.",
+        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+      },
+      "new": {
+        "back": "Back to tokens",
+        "title": "New access token",
+        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
+        "useLabel": "Use",
+        "useHint": {
+          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
+          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "clearExpiry": "No expiry",
+        "expiryHint": {
+          "api": "Mandatory. At most {{days}} days from today.",
+          "mcp": "Optional. With no date the token never expires, until you revoke it."
+        },
+        "scopeLabel": "Permissions",
+        "limitScope": "Limit to some of my permissions",
+        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
+        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+        },
+        "connectSection": {
+          "title": "Connect a client",
+          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+        },
+        "bridgeSection": {
+          "title": "Bridge over stdio",
+          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+        }
+      }
     }
   },
   "settings": {
@@ -727,7 +799,8 @@
         "loadFailed": "Failed to load settings",
         "loadFailedPeriod": "Failed to load settings.",
         "saveFailed": "Failed to save",
-        "saveSettingsFailed": "Failed to save settings"
+        "saveSettingsFailed": "Failed to save settings",
+        "checkFields": "Not saved: check the fields marked in red."
       },
       "savedSuccess": "Settings saved successfully.",
       "saving": "Saving…",
@@ -756,9 +829,9 @@
         "noLimit": "No limit",
         "maxAgeDays": "Max age (days)",
         "maxSizeMb": "Max size (MB)",
+        "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit.",
         "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
-        "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit."
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute."
       },
       "internationalization": {
         "heading": "Internationalization",
@@ -846,7 +919,10 @@
         "systemStartup": "System – Startup",
         "systemShutdown": "System – Shutdown",
         "systemUpdateAvailable": "System – Update Available",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -1169,6 +1245,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
       "errors": {
         "loadFailed": "Failed to load settings",
         "duplicateUrl": "This URL is already in the list.",
@@ -1186,7 +1264,8 @@
         "url": "URL",
         "updated": "Updated",
         "lastCheck": "Last Check",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "No repositories configured. The default Routerly public catalog will be used.",
       "status": {
@@ -1199,7 +1278,8 @@
       "addRepository": "Add Repository",
       "checking": "Checking…",
       "add": "Add",
-      "removeConfirm": "Remove repository \"{{url}}\"?"
+      "removeConfirm": "Remove repository \"{{url}}\"?",
+      "channelDefault": "Repository default"
     },
     "about": {
       "headings": {
@@ -1302,7 +1382,7 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "logs": "Usage",
+        "usage": "Usage",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1437,7 +1517,8 @@
         "passthroughPathHint": "Becomes part of the URL clients call: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Advanced settings",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. Does not limit total response duration. Set it to 0 to wait as long as the provider takes.",
+        "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. With streaming it limits the wait for the first chunk; without streaming it limits the wait for the whole response. Set it to 0 to wait as long as the provider takes.",
+        "ttftTimeoutLocalWarning": "Local models (Ollama, custom): a cold start can exceed a short timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Trace content",
         "traceContentHint": "Traces always record metadata (models, scores, tokens, cost, latency). Turn this on to also record the prompts sent and the answers received. They are stored with the usage record and visible only to users with the trace:read permission.",
         "capturePromptsAndAnswers": "Capture prompts and answers",
@@ -1547,7 +1628,9 @@
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Steps come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
         "disabledSuffix": "(disabled)",
-        "thresholdSuffix": ", threshold {{threshold}}"
+        "thresholdSuffix": ", threshold {{threshold}}",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used."
       },
       "customHint": "Drag to reorder, toggle to enable. Some optimizers use a threshold to control how aggressively they trim.",
       "saveButton": "Save Optimizers",
@@ -1646,11 +1729,6 @@
         "perModelLimitsHint": "Limits for requests using this token. By default they replace the model and router limits; use Limits mode to stack on them or lift them.",
         "noTargetModels": "Add target models in the Routing tab first.",
         "noOverride": "no override",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "No limits",
         "noLimitsSet": "No limits set — inheriting from parent. Add a limit below to override.",
         "metric": "Metric",
@@ -1699,6 +1777,11 @@
         "errors": {
           "saveFailed": "Error saving token"
         },
+        "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
+        "limitsModeReplace": "Replace router limits",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
@@ -1732,62 +1815,6 @@
         "removeFailed": "Error removing member"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Auto-refresh disabled",
-      "autoRefreshEvery": "Auto-refresh every {{interval}}",
-      "lastUpdated": "last updated: {{time}}",
-      "refresh": "Refresh",
-      "refreshNowTitle": "Refresh now",
-      "refreshNowButton": "↻ Now",
-      "filters": {
-        "period": "Period",
-        "model": "Model",
-        "allModels": "All Models",
-        "type": "Type",
-        "all": "All",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Success",
-        "blocked": "Blocked",
-        "error": "Error",
-        "resetButton": "Reset filters",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total Cost",
-        "totalCalls": "Total Calls",
-        "completionCalls": "Completion Calls",
-        "routerCalls": "Router Calls",
-        "errors": "Errors"
-      },
-      "requestLogs": "Request Logs",
-      "emptyNoRequests": "No requests for this router in the selected period.",
-      "emptyNoMatches": "No records match the active filters.",
-      "columns": {
-        "time": "Time",
-        "model": "Model",
-        "type": "Type",
-        "in": "In",
-        "out": "Out",
-        "cost": "Cost",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Previous",
-        "next": "Next →",
-        "pageOf": "Page {{page}} of {{totalPages}}",
-        "totalRecords": "({{count}} total records)"
-      }
-    },
     "security": {
       "title": "Security",
       "description": "Use a shared security profile, or define this router's own guardrails and PII policies.",
@@ -1801,7 +1828,15 @@
         "hint": "Guardrails and PII policies come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
         "blockingSuffix": ", blocking",
         "disabledSuffix": ", disabled",
-        "piiRedaction": "PII redaction ({{target}})"
+        "piiRedaction": "PII redaction ({{target}})",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used."
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Save Security Settings",
       "saved": "Saved!",
@@ -1848,7 +1883,8 @@
       "startFromPlaceholder": "Start from a profile…",
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save."
     },
     "compactor": {
       "title": "Compactor",
@@ -1880,13 +1916,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1899,6 +1933,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routing profile",
+      "optimizerProfile": "Optimizer profile",
+      "unresolved": "{{id}} (not found, default policies apply)",
+      "noPolicies": "No policies"
     }
   },
   "connections": {
@@ -1991,6 +2031,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Show or hide models of {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} models",
+      "noModels": "No models on this connection yet.",
+      "price": "${{input}} in / ${{output}} out per 1M",
+      "addModel": "Add model",
+      "discover": "Discover models",
+      "orphans": "Models without a connection ({{count}})"
     }
   },
   "models": {
@@ -2165,7 +2215,27 @@
         "description": "Usage limits for this model. Multiple rules can be combined.",
         "metric": "Metric",
         "type": "Type",
-        "addLimit": "Add limit"
+        "addLimit": "Add limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -2629,6 +2699,7 @@
         "totalCalls": "Total Calls",
         "completionCalls": "Completion Calls",
         "routerCalls": "Router Calls",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Guardrail Calls",
         "blockedCalls": "Blocked Calls",
         "errors": "Errors"
@@ -2676,6 +2747,10 @@
         "next": "Next",
         "pageOf": "Page {{page}} of {{totalPages}}",
         "totalRecords": "({{count}} total records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2738,25 +2813,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
@@ -2789,6 +2848,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Not correlated",
       "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
       "unknownCost": "Cost unknown",
@@ -3225,10 +3286,14 @@
     "tierColumn": "Complexity",
     "unset": "Not set",
     "clientPolicy": "Replace the client's value for",
+    "keep": "Keep client value",
+    "override": "Override with router value",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
     "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
     "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
+    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
+    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3267,6 +3332,129 @@
       "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
       "invalid_thresholds": "The medium threshold must be lower than the high threshold."
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "disclaimer": "Eligibility is a selection on the metadata declared here. It is not a legal certification, and Routerly does not verify it against the provider.",
+    "property": {
+      "retention": "Retention",
+      "training": "Training",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Unknown",
+      "retention": {
+        "zero": "Zero retention",
+        "retained": "Retained"
+      },
+      "training": {
+        "excluded": "Excluded from training",
+        "used": "May be used for training"
+      }
+    },
+    "source": {
+      "verified": "Verified",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Value",
+      "source": "Source",
+      "verifiedAt": "Verified on",
+      "expiresAt": "Expires on",
+      "reference": "Reference",
+      "regionPlaceholder": "e.g. eu, us, eu-west-1",
+      "referencePlaceholder": "URL or note (never a secret)",
+      "expiresPlaceholder": "default: 365 days after verification"
+    },
+    "metadata": {
+      "hint": "What the provider commits to for this connection. An unset property is unknown and never satisfies a requirement.",
+      "inherited": "Inherited from the connection: {{value}}",
+      "inheritedNone": "Not declared on the connection (unknown)",
+      "ownHint": "Declaring a value here overrides the connection for this model."
+    },
+    "errors": {
+      "invalid": "Fix the privacy metadata errors before saving.",
+      "verifiedAtRequired": "Verified-on date is required",
+      "verifiedAtInvalid": "Invalid date",
+      "expiresAtInvalid": "Invalid date",
+      "region": "Use 2-32 characters: lowercase letters, digits and hyphens",
+      "referenceTooLong": "At most 500 characters",
+      "regionInvalid": "Invalid region code: lowercase letters, digits and hyphens, 2-32 characters",
+      "loadFailed": "Could not load the privacy diagnostics."
+    },
+    "requirements": {
+      "title": "Privacy requirements",
+      "hint": "Destinations that do not satisfy every requirement are excluded from routing and from internal calls. Unknown, expired or unverified metadata never satisfies.",
+      "zeroRetention": "Zero retention",
+      "zeroRetentionHint": "The provider must not retain prompts or outputs.",
+      "noTraining": "No training use",
+      "noTrainingHint": "The provider must not use prompts or outputs for training.",
+      "regions": "Allowed regions",
+      "regionsHint": "Exact match against the declared region code (eu-west-1 is not eu). Press Enter to add.",
+      "regionsPlaceholder": "Add a region code",
+      "addRegion": "Add",
+      "removeRegion": "Remove {{region}}",
+      "verifiedOnly": "Verified claims only",
+      "verifiedOnlyHint": "Operator-declared claims do not satisfy.",
+      "none": "No requirements: every destination is eligible.",
+      "fromProfile": "From profile",
+      "fromProfileHint": "The bound profile \"{{label}}\" adds these requirements. They are merged with the router's own: the strictest combination applies.",
+      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies."
+    },
+    "eligibility": {
+      "title": "Destination eligibility",
+      "inactive": "No privacy requirements are active, so every destination is eligible.",
+      "effective": "Effective requirements",
+      "destination": "Destination",
+      "roleCol": "Role",
+      "status": "Status",
+      "reasons": "Reasons",
+      "claims": "Declared claims",
+      "eligible": "Eligible",
+      "excluded": "Excluded",
+      "unknownClaim": "unknown",
+      "expired": "expired",
+      "expires": "until {{date}}",
+      "empty": "This router has no destinations.",
+      "loading": "Loading eligibility...",
+      "role": {
+        "candidate": "Candidate",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "Semantic intent"
+      },
+      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible."
+    },
+    "reason": {
+      "retention_unknown": "Retention unknown",
+      "retention_expired": "Retention claim expired",
+      "retention_unverified": "Retention only operator-declared",
+      "retention_mismatch": "Retention not zero",
+      "training_unknown": "Training unknown",
+      "training_expired": "Training claim expired",
+      "training_unverified": "Training only operator-declared",
+      "training_mismatch": "May be used for training",
+      "region_unknown": "Region unknown",
+      "region_expired": "Region claim expired",
+      "region_unverified": "Region only operator-declared",
+      "region_mismatch": "Region not allowed",
+      "passthrough_unverifiable": "Passthrough cannot be verified"
+    },
+    "trace": {
+      "routerTitle": "Privacy filter",
+      "checkedTitle": "Privacy check",
+      "blockedTitle": "Privacy blocked",
+      "required": "Required",
+      "eligible": "Eligible",
+      "excluded": "Excluded",
+      "none": "none",
+      "call": "Call"
+    }
+  },
+  "permissionPicker": {
+    "readOnly": "Read only",
+    "all": "All my permissions",
+    "clear": "Clear"
   },
   "traceContent": {
     "noPermission": "You need the trace:capture permission to change this.",

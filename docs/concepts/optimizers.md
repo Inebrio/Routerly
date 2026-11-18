@@ -210,8 +210,9 @@ The dashboard does the same polling inside the llmlingua-2 row, with a
 progress bar, so a page refresh mid-download picks the progress back up.
 
 Without a usable runtime the install request is refused with `409`, and both
-the CLI and the dashboard report the reason (`runtimeError` in
-`GET /api/optimizers/llmlingua2/model`) instead of offering a download.
+the CLI and the dashboard report the reason (`runtimeReason` and
+`runtimeDetail` in `GET /api/optimizers/llmlingua2/model`) instead of offering
+a download. The refusal is `{ "error": "optimizer_runtime_unavailable", "message": ... }`.
 "Usable" means the package is installed **and** its native backend
 (`onnxruntime-node`) loads: that backend ships glibc-only binaries, so on musl
 hosts, including the official Alpine-based Docker image, llmlingua-2 is

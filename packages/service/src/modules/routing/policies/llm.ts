@@ -6,6 +6,7 @@ import { getRoutingHistory } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
+import { systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 
 function buildSystemPrompt(
@@ -70,21 +71,16 @@ Respond with ONLY this JSON object and nothing else:
 }
 
 function buildUserMessage(
-  request: { messages?: { role: string; content: unknown }[] },
+  request: { messages?: { role: string; content: unknown }[]; system?: unknown },
   previousDecisions?: { model: string }[],
   maxChars?: number,
 ): string {
   const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
 
-  const systemMsg = msgs.find(m => m.role === 'system');
-  const systemContent = systemMsg
-    ? (typeof systemMsg.content === 'string' ? systemMsg.content : JSON.stringify(systemMsg.content))
-    : undefined;
+  const systemContent = systemText(request) || undefined;
 
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
-  const userContent = typeof lastUserMsg?.content === 'string'
-    ? lastUserMsg.content
-    : JSON.stringify(lastUserMsg?.content ?? '');
+  const userContent = textOfContent(lastUserMsg?.content);
 
   const systemBlock = systemContent
     ? `<system_prompt>\n${systemContent}\n</system_prompt>\n\n`
@@ -196,7 +192,7 @@ async function repairRoutingResponse(
   }
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -298,6 +294,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(traceId !== undefined ? { traceId } : {}),
       ...(emit !== undefined ? { emit } : {}),
       ...(log !== undefined ? { log } : {}),
+      ...(privacy !== undefined ? { privacyExtra: privacy } : {}),
     };
 
     log?.info(

@@ -3,10 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 vi.mock('../config/loader.js', () => ({ appendUsageRecord: vi.fn().mockResolvedValue(undefined) }))
 const { getTraceMock } = vi.hoisted(() => ({ getTraceMock: vi.fn() }))
 vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock, isTraceOpen: vi.fn(() => false) }))
-vi.mock('./pending.js', async () => {
-  const { appendUsageRecord } = await import('../config/loader.js')
-  return { deferRecord: vi.fn(), appendTracked: (rs: unknown[]) => appendUsageRecord(rs[0] as never) }
-})
+vi.mock('./pending.js', () => ({ deferRecord: vi.fn() }))
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'test-uuid') }))
 
 import { trackUsage } from './tracker.js'

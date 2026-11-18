@@ -18,32 +18,12 @@ import { getPersistableTrace } from '../trace/store.js'
 const MAX_WAIT_MS = 30_000
 
 const pending = new Map<string, UsageRecord[]>()
-
-/**
- * Records built but not yet visible in the usage store (held for their trace, or
- * being appended). Budget checks add them to what they read: otherwise a request
- * arriving right after a response sees a stale count and overshoots a limit by one.
- */
-const unwritten = new Set<UsageRecord>()
-
-export function unwrittenRecords(): UsageRecord[] {
-  return [...unwritten]
-}
-
-/** Appends records, keeping them in `unwrittenRecords()` until the store has them. */
-export async function appendTracked(records: UsageRecord[]): Promise<void> {
-  for (const r of records) unwritten.add(r)
-  try {
-    await appendUsageRecords(records)
-  } finally {
-    for (const r of records) unwritten.delete(r)
-  }
-}
 const timers = new Map<string, NodeJS.Timeout>()
+/** Records taken out of `pending` whose write has not finished: still not visible in the file. */
+const writing = new Set<UsageRecord>()
 
 /** Holds a record until `flushTrace` is called for its trace. */
 export function deferRecord(traceId: string, record: UsageRecord): void {
-  unwritten.add(record)
   const queued = pending.get(traceId)
   if (queued) {
     queued.push(record)
@@ -72,7 +52,20 @@ export async function flushTrace(traceId: string): Promise<void> {
   if (!records || records.length === 0) return
   const trace = getPersistableTrace(traceId)
   if (trace) for (const record of records) record.trace = [...trace]
-  await appendTracked(records)
+  for (const r of records) writing.add(r)
+  try {
+    await appendUsageRecords(records)
+  } finally {
+    for (const r of records) writing.delete(r)
+  }
+}
+
+/**
+ * Records accounted but not yet written. Budget and quota reads add them, so a
+ * call is counted as soon as it ends and not only when its trace closes.
+ */
+export function pendingRecords(): UsageRecord[] {
+  return [...pending.values()].flat().concat([...writing])
 }
 
 /** Test seam: drops everything still waiting. */
@@ -80,5 +73,5 @@ export function resetPendingUsage(): void {
   for (const timer of timers.values()) clearTimeout(timer)
   timers.clear()
   pending.clear()
-  unwritten.clear()
+  writing.clear()
 }

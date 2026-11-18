@@ -100,7 +100,7 @@ Only available when `configured: false`.
 GET /api/me
 ```
 
-Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call) and `language` when set. The dashboard reads it when restoring a session so a role change applies after a reload.
+Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call), `language` when set and `defaultLanguage` (the instance default language from the settings) when set. `defaultLanguage` needs no permission: every user needs it to pick the dashboard language when they have no personal choice and the browser language is not supported. The dashboard reads this route when restoring a session so a role change applies after a reload.
 
 ### Set Language
 
@@ -244,6 +244,14 @@ DELETE /api/models/:id
 **Errors**: `404` model not found · `409` `{ error, usedBy }` the model is still referenced by a router or router token (`usedBy` = router ids; nothing is deleted) · `403` insufficient permissions
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
+
+### Model Limit Status
+
+```
+GET /api/models/:id/limits
+```
+
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
 
 ### Run Model Conformance
 
@@ -425,6 +433,8 @@ PATCH /api/connections/:id
 { "label": "Renamed", "credentials": { "oauthPlain": "new-access-token" } }
 ```
 
+`privacy` (on create and update): the connection's [privacy claims](../concepts/privacy.md#claims), `{ retention?, training?, region? }`. On update, omit it to keep the stored value, send `null` to clear it, send an object to replace it. See [Privacy metadata](#privacy-metadata-connection-instance-and-model-field).
+
 Sending `"label": ""` regenerates the name from the provider; sending a name
 another connection already uses returns `400 label_taken`.
 
@@ -589,10 +599,10 @@ was produced by [Clone Profile](#clone-profile), `baseId`.
 
 Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
 `coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-`optimizer-none`, which runs no optimizer step; `security-none`). The only security
-preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
-any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
-so every other security profile is user-created. A router either keeps its own inline
+and no security preset). Guardrails and PII policies rewrite the request, so every
+security profile is user-created. "No optimizer" and "no security" are not entries: they
+are the router's `optimizerProfileId` / `securityProfileId` set to `null` (see
+[Assign Router Profiles](#assign-router-profiles)). A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.
@@ -680,6 +690,7 @@ POST /api/profiles
 - `label`: display name (required, non-empty)
 - `rankingAlgorithm`: `routing` only, `default` (the only id today); absent means
   `default`. Any other value is a `400`
+- `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)
@@ -787,13 +798,21 @@ PUT /api/routers/:id/profiles
 **Auth**: `Authorization: Bearer <jwt>` (requires `router:write`)
 
 ```json
-{ "routing": "auto", "optimizer": null }
+{ "routing": "auto", "optimizer": null, "security": { "mode": "custom" } }
 ```
 
-**Fields** (at least one required, each `string | null`):
-- `routing`, `optimizer`, `security`: id of an existing profile of that kind,
-  or `null` to clear the assignment and fall back to the router's own inline
-  configuration for that kind
+**Fields** (at least one required). One meaning per value, for every kind:
+- a string: id of an existing profile of that kind
+- `{ "mode": "custom" }`: back to the router's own inline configuration for that kind
+- `null` (`optimizer` and `security` only): profile mode with no profile. Nothing is
+  applied for that kind: no optimizer step, or no guardrail and no PII policy. The
+  router's stored custom settings are kept but not used, and are used again after
+  `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
+  always applies.
+
+The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
+an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
+router runs zero steps and reports `pipeline.kind: "none"`.
 
 Kinds omitted from the body keep their current assignment.
 
@@ -843,6 +862,46 @@ Returns `[]` if the optimizer modules were not bootstrapped.
 
 **Errors**: `403` insufficient permissions
 
+### Preview Security
+
+```
+POST /api/security/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`; the router must
+be in the caller's scope, `403 router_not_assigned` otherwise)
+
+Read-only: returns the guardrail rules and PII policies a request on the router
+would run, resolved by the same code as the request pipeline. **No guardrail
+runs, no model is called and nothing is written.**
+
+```json
+{ "routerId": "proj-uuid", "security": null }
+```
+
+**Fields:**
+- `routerId`: the router (required); `404` if unknown
+- `security`: optional, same values as in
+  [`PUT /api/routers/:id/profiles`](#assign-router-profiles): omitted = what
+  the router runs now; a profile id = that profile (`404 profile_not_found` if
+  unknown); `null` = profile mode with no profile; `{ "mode": "custom" }` = the
+  router's saved Custom rules. Use it to preview a choice before saving it
+
+**Response `200`** (`pipeline` has the same shape as in the optimizer preview):
+```json
+{
+  "pipeline": { "kind": "none", "label": "None" },
+  "guardrails": { "rules": [] },
+  "pii": { "policies": [] }
+}
+```
+
+With `pipeline.kind: "none"` the lists are always empty: the rules saved under
+Custom are kept on the router but not applied.
+
+**Errors**: `400` invalid body, `403` insufficient permissions or router not
+assigned, `404` router or profile not found
+
 ### Preview Optimizers
 
 ```
@@ -883,7 +942,7 @@ written.**
   skip reason instead of trimming, exactly as it would on a request naming a
   model Routerly has no window for
 
-**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `custom` otherwise):
+**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `none` when the router is in profile mode with no profile (zero steps run); `custom` otherwise):
 ```json
 {
   "estimatedTokensBefore": 55,
@@ -944,6 +1003,7 @@ every router that names one. Carries no prompt content.
 ```json
 {
   "runtimeInstalled": true,
+  "runtimeUsable": true,
   "checkpoints": [
     {
       "key": "bert-multilingual-q8",
@@ -976,7 +1036,10 @@ every router that names one. Carries no prompt content.
 
 | Field | Description |
 |-------|-------------|
-| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present. `false` means no checkpoint can be downloaded or used |
+| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present |
+| `runtimeUsable` | Present **and** its native backend (`onnxruntime-node`, glibc-only) loads on this host. `false` means no checkpoint can be downloaded or used |
+| `runtimeReason` | When not usable: `not_installed` (package absent) or `load_failed` (present, native library will not load, e.g. the Alpine/musl Docker image) |
+| `runtimeDetail` | Raw technical error (e.g. `ERR_DLOPEN_FAILED: ...`), for diagnosis only |
 | `checkpoints[].key` | The value a step's `model` field takes ([`optimizers` router field](#optimizers-router-field)) |
 | `checkpoints[].isDefault` | The checkpoint a step with no `model` runs on. Reported rather than derived, because `ROUTERLY_LLMLINGUA_MODEL` can move it |
 | `checkpoints[].state` | `absent`, `downloading` or `ready` |
@@ -990,6 +1053,9 @@ POST /api/optimizers/llmlingua2/model
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `optimizers:manage`)
+
+Refused with `409` `{ "error": "optimizer_runtime_unavailable", "message": ... }`
+when the runtime is not usable on this host (see `runtimeUsable` above).
 
 Starts one checkpoint's download on the service host and returns
 immediately: it is hundreds of megabytes, so the caller polls the `GET`
@@ -1282,6 +1348,17 @@ Membership (`/api/routers/:id/members`) records who administers a router and
 scopes MCP access; it does not hide routers. To keep a router out of someone's
 view, do not grant them `router:read`.
 
+Each router of kind `router` carries a read-only `effectiveRouting` object, computed
+by the service with the same resolvers the routing uses and never stored (so a `PUT`
+cannot set it; the `PUT` response includes it): `routingProfile` and `optimizerProfile`
+(`{ id, label, version, builtin }` or `null`), `policies` (the policies in force, enabled
+and disabled, with their settings), `policiesSource` (`profile` when a bound routing profile
+supplies them, `router` for the router's own or the default), `rankingAlgorithm`, and
+`unresolvedProfileId` / `unresolvedOptimizerProfileId` when the router points at a profile
+that no longer exists (the default policies then apply). It needs only `router:read`, not
+`profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
+have no `effectiveRouting`.
+
 There is no single-router route: read a router from this list. Routers are
 addressed by `id`, never by name or slug.
 
@@ -1294,7 +1371,7 @@ POST /api/routers
 ```json
 {
   "name": "My App",
-  "timeoutMs": 2000,
+  "timeoutMs": 30000,
   "models": [{ "modelId": "gpt-5-mini", "prompt": "Short factual answers" }],
   "autoRouting": true,
   "routingModelId": "ollama/qwen3.5:9b"
@@ -1335,7 +1412,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Router name |
-| `timeoutMs` | number | Upstream timeout for this router's requests |
+| `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
@@ -1353,6 +1430,112 @@ for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
 
+### Privacy requirements (router and profile field) {#privacy-requirements-router-and-profile-field}
+
+A router, and a routing profile, may carry optional `privacyRequirements`: the retention, training and region a destination must declare to serve it. See [Concepts: Privacy](../concepts/privacy.md) for behaviour.
+
+Accepted by `POST /api/routers` and `PUT /api/routers/:id` (permission `router:write`, every router kind), `POST /api/profiles` and `PATCH /api/profiles/:id` (permission `profiles:manage`, routing kind only). Omit it on update to keep the stored value; send `null` to clear it; send an object to replace it.
+
+```json
+{ "privacyRequirements": { "zeroRetention": true, "noTraining": true, "regions": ["eu", "ch"], "verifiedOnly": true } }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `zeroRetention` | boolean | Destination `retention` must be `zero` |
+| `noTraining` | boolean | Destination `training` must be `excluded` |
+| `regions` | string[] | Non-empty. Each `^[a-z0-9-]{2,32}$`. Destination `region` must be one of them |
+| `verifiedOnly` | boolean | `operator` claims do not satisfy |
+
+Unknown fields are rejected.
+
+```bash
+curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"privacyRequirements":{"regions":["eu"],"noTraining":true}}'
+```
+
+**Errors**: `400` `{ "error": "Invalid privacyRequirements", "details": ... }` on a router route; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+
+### Privacy metadata (connection, instance and model field) {#privacy-metadata-connection-instance-and-model-field}
+
+`privacy` holds the declared claims of a destination: `{ retention?, training?, region? }`. A missing property is unknown.
+
+Accepted by `POST /api/connections` and `PATCH /api/connections/:id`, `POST /api/instances` and `PATCH /api/instances/:id` (permission `connections:manage`), and `POST /api/models` and `PUT /api/models/:id` (permission `model:write`). On a connection it is the plan's claims; on an instance or model it overrides the connection's, property by property. On update, omit it to keep the stored value, send `null` to clear it.
+
+```json
+{
+  "privacy": {
+    "retention": { "value": "retained", "source": "operator", "verifiedAt": "2026-01-15" },
+    "training":  { "value": "excluded", "source": "verified", "verifiedAt": "2026-01-15", "reference": "https://example.com/dpa" },
+    "region":    { "value": "eu", "source": "verified", "verifiedAt": "2026-01-15", "expiresAt": "2027-01-15" }
+  }
+}
+```
+
+| Claim field | Type | Description |
+|-------------|------|-------------|
+| `value` | string | `retention`: `zero` or `retained`. `training`: `excluded` or `used`. `region`: `^[a-z0-9-]{2,32}$` |
+| `source` | `verified` \| `operator` | Required |
+| `verifiedAt` | ISO date | Required |
+| `expiresAt` | ISO date | Optional. Default: `verifiedAt` + 365 days |
+| `reference` | string | Optional, up to 500 characters. Never a secret |
+
+Unknown fields are rejected. `GET /api/models` returns `privacy` (the model's own override) and `effectivePrivacy` (per property, the model's claim if any, else the connection's; read only, never accepted on input).
+
+**Errors**: `400` `{ "error": "Invalid privacy", "details": ... }` on the model routes, the usual `400` invalid-body response on the connection and instance routes. Also `403` insufficient permissions.
+
+### Get Router Privacy
+
+```
+GET /api/routers/:id/privacy
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`)
+
+Returns the privacy requirements in force for a router and the eligibility of every destination.
+
+```bash
+curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "requirements": {
+    "effective": { "noTraining": true, "regions": ["eu"] },
+    "router": { "regions": ["eu"] },
+    "profile": { "id": "8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31", "label": "No training", "value": { "noTraining": true } },
+    "active": true
+  },
+  "destinations": [
+    {
+      "modelId": "m-eu",
+      "role": "candidate",
+      "eligible": true,
+      "reasons": [],
+      "claims": {
+        "region": { "value": "eu", "source": "verified", "verifiedAt": "2026-01-15", "origin": "connection", "expired": false },
+        "training": { "value": "excluded", "source": "verified", "verifiedAt": "2026-01-15", "origin": "connection", "expired": false }
+      }
+    },
+    { "modelId": "m-unknown", "role": "candidate", "eligible": false, "reasons": ["training_unknown", "region_unknown"], "claims": {} }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `requirements.effective` | Router, bound profile and orchestrator requirements merged (strictest) |
+| `requirements.router` | The router's own, or `null` |
+| `requirements.profile` | Only when a routing profile is bound |
+| `requirements.active` | `false` means every destination is eligible |
+| `destinations[].role` | `candidate`, `routing-llm`, `guardrail` or `semantic-intent` |
+| `destinations[].routerId` | Orchestrator only: the candidate router the model belongs to |
+| `destinations[].reasons` | Empty when eligible. See [reasons](../concepts/privacy.md#requirements) |
+| `destinations[].claims` | Effective claims, each with `origin` (`connection` or `model`) and `expired` |
+| `passthrough` | Only on a passthrough router with active requirements: `{ "eligible": false, "reason": "passthrough_unverifiable" }` |
+
+**Errors**: `404` router not found · `403` insufficient permissions
 ### Passthrough exceptions (router field) {#passthrough-exceptions-router-field}
 
 `PUT /api/routers/:id` accepts `exceptions`, an ordered array of
@@ -1582,6 +1765,7 @@ response scrubbing merges policies with `target: response` or `target: both`).
 **Policy fields:**
 - `enabled?: boolean`: default true when absent; when false, this policy is skipped
 - `target: 'request' | 'response' | 'both'`: which side(s) to scrub
+- `mode?: 'redact' | 'reversible'`: absent = `redact`. `reversible` masks with numbered placeholders and restores them in the answer; it requires `target` `request` or `both` (`target: 'response'` is a 400 with `fields[0].path = "mode"`). See [Reversible mode](../concepts/security.md#reversible-mode)
 - `entities?: PiiEntity[]`: entity types to detect (EMAIL, PHONE, CREDIT_CARD, SSN, IBAN). Defaults to all types when omitted.
 - `customPatterns?: string[]`: additional regex patterns to scrub (case-insensitive)
 - `outputBufferSize?: number`: (response scrubbing only) suffix buffer size in characters (10-500, default 30). Used to catch patterns spanning chunk boundaries when streaming. When multiple response policies are active, the largest value wins.
@@ -1972,13 +2156,15 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | Field | Description |
 |-------|-------------|
 | `completionCalls` / `completionCost` | Main model inference calls |
-| `routingCalls` / `routingCost` | LLM policy routing calls (e.g. the `llm` routing policy) |
+| `routingCalls` / `routingCost` | Model calls a routing policy makes to pick the model (`llm` decision call, `semantic-intent` embedding). Not the client requests that went through a router: those are `completionCalls` |
 | `guardrailCalls` / `guardrailCost` | Model calls made by security rules (semantic embedding, topic judge, moderation judge) |
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
+
+`totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
 
@@ -1987,7 +2173,7 @@ Each `byModel` entry includes:
 | Field | Description |
 |-------|-------------|
 | `calls` | Total requests for this model in the period |
-| `cost` | Total cost in USD |
+| `cost` | Total cost in USD; `null` when none of the model's calls has a known price |
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
@@ -2268,18 +2454,18 @@ One entry per client request: its usage records (routing, guardrail and judge ca
 GET /api/timeline
 ```
 
-Requires `report:read`. Newest request first.
+Requires `report:read`. Newest request first. An unknown `kind` or `outcome` answers `400` `{ error: "validation_failed", message, fields: [{ path, message }] }`.
 
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
-| `routerId`, `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
-| `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
+| `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, totals: { groups, events, cost, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+Response: `{ groups, totals: { groups, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
 
 ### Get a Timeline Entry
 
@@ -2289,7 +2475,7 @@ GET /api/timeline/:id
 
 Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). Event `trace` entries are returned without their `content`.
 
-**Errors**: `404` entry not found · `403` missing `report:read`
+**Errors**: `404` `timeline_entry_not_found` · `403` missing `report:read`
 
 Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).
 
@@ -2331,7 +2517,7 @@ GET /api/settings
 PUT /api/settings
 ```
 
-`defaultLanguage` (1-10 characters) sets the instance default dashboard language; other values return `400`. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
+`defaultLanguage` sets the instance default dashboard language and must be one of the supported language codes (otherwise `400` with `fields[]`); send `null` or `""` to clear it. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
 
 ```json
 {
@@ -2354,9 +2540,9 @@ PUT /api/settings
 
 **Fields:**
 - `logLevel` must be one of `fatal`, `error`, `warn`, `info`, `debug`, `trace`; anything else answers `400`.
-- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
+- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. Every invalid field of this route (`logLevel`, `port`, `host`, `publicUrl`, `usageRetention.*`, `traceContentRetentionHours`, `defaultLanguage`, `providerRepos[i].url`, `notifications.*`) answers `400 {"error":"validation_failed","message":"...","fields":[{"path":"publicUrl","message":"..."}]}`; the dashboard shows each message under its field. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
 - `channel` - update channel: `latest`, `current`, `next`, `stable`, `develop`, or a version tag such as `v0.4.0` (optional)
-- `providerRepos` - array of provider repository objects (optional)
+- `providerRepos` - array of provider repository objects (optional); each `url` must be an `http://` or `https://` URL. An empty array means the built-in default repository.
 
 **ProviderRepo object:**
 - `url` - repository endpoint (required)
@@ -3288,6 +3474,8 @@ No authentication required, but the response has two levels. Without a valid `Au
   "uptimeSeconds": 3600,
   "channel": "current",
   "rawChannel": "current",
+  "host": "0.0.0.0",
+  "port": 3000,
   "isDocker": false,
   "updateInfo": {
     "available": true,
@@ -3300,7 +3488,7 @@ No authentication required, but the response has two levels. Without a valid `Au
 }
 ```
 
-`updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
+`host` and `port` are the address the service listens on: `port` follows `ROUTERLY_PORT` when set, so it can differ from `port` in `GET /api/settings` (the persisted value). `updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
 
 ---
 
@@ -3338,7 +3526,7 @@ POST /api/system/update
 **Admin only.** Downloads and installs the latest version on the active channel and restarts the service. The response is returned immediately (202); the update runs in the background.
 
 **Constraints:**
-- Returns `403` if the caller is not an admin.
+- Returns `403` if the caller is not an admin, or calls with an access token whose scope lacks `settings:write`.
 - Returns `403` if the service is running inside Docker (`ROUTERLY_DOCKER=1`). Pull the new image instead.
 - Returns `400` if the service is running on Windows. Run the installer manually.
 
@@ -3396,10 +3584,25 @@ the caller's permissions. A tool the caller cannot call is never listed.
 backing module is bootstrapped on this instance; a module that is not running
 removes its tools from the list entirely.
 
-### List My Tokens
+### Personal Access Tokens
+
+One kind of token for both uses: `audience: "api"` (`sk-rt-api-…`, accepted by the
+management API and the CLI) and `audience: "mcp"` (`sk-rt-mcp-…`, accepted only by
+[`/mcp`](#personal-mcp-surface)). A token acts as its owner; the effective
+permissions are the token's scope (when it has one) intersected with the
+owner's **current** role, so a demotion narrows the token at once. Only the
+SHA-256 hash is stored; the raw value is returned once, at creation, and never
+appears in logs or in the audit.
+
+Errors use the management contract `{ "error": "<code>", "message": "…", "fields"?: [{ "path", "message" }] }`.
+Codes: `validation_error`, `token_expiry_required`, `token_expiry_past`,
+`token_expiry_too_far`, `token_scope_exceeds_owner`, `token_name_taken`,
+`token_not_found`, `user_not_found`, `token_forbidden_for_api_token`.
+
+#### List My Tokens
 
 ```
-GET /api/me/mcp-tokens
+GET /api/me/access-tokens
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
@@ -3409,64 +3612,75 @@ GET /api/me/mcp-tokens
 [
   {
     "id": "2f1c0b8a-6d4e-4a2f-9f10-0b3f1c8e77aa",
-    "name": "laptop",
-    "tokenSnippet": "sk-rt-mcp-8f3c",
+    "name": "ci",
+    "audience": "api",
+    "tokenSnippet": "sk-rt-api-8f3c",
     "createdAt": "2026-07-01T09:12:00.000Z",
     "lastUsedAt": "2026-07-31T18:40:12.000Z",
-    "expiresAt": "2027-01-01T00:00:00.000Z"
+    "expiresAt": "2026-10-01T00:00:00.000Z",
+    "permissions": ["model:read", "router:read"]
   }
 ]
 ```
 
-The stored SHA-256 hash never leaves the service: `tokenSnippet` is the
-display identity. `lastUsedAt` and `expiresAt` are absent when unset.
+The hash never leaves the service: `tokenSnippet` is the display identity.
+`lastUsedAt`, `expiresAt` and `permissions` are absent when unset (no scope
+means every permission the owner holds).
 
-### Create My Token
+#### Create My Token
 
 ```
-POST /api/me/mcp-tokens
+POST /api/me/access-tokens
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
 
 ```json
 {
-  "name": "laptop",
-  "expiresAt": "2027-01-01T00:00:00.000Z"
+  "name": "ci",
+  "audience": "api",
+  "expiresAt": "2026-10-01T00:00:00.000Z",
+  "permissions": ["model:read", "router:read"]
 }
 ```
 
 **Fields:**
 - `name` - 1 to 60 characters, unique among the caller's tokens (required)
-- `expiresAt` - ISO 8601 instant (optional). Omit for a token that never expires
+- `audience` - `"api"` or `"mcp"` (required)
+- `expiresAt` - ISO 8601 instant. **Required for `api`**: in the future and at most 365 days away. Optional for `mcp` (omitted = never expires)
+- `permissions` - non-empty subset of the permissions the caller holds. **Required for `api`**, optional for `mcp`
 
 **Response `201`:** the token record plus `token`, the raw value. **This is
-the only time it is returned**; only its hash is stored.
+the only time it is returned.**
 
-```json
-{
-  "id": "2f1c0b8a-6d4e-4a2f-9f10-0b3f1c8e77aa",
-  "name": "laptop",
-  "tokenSnippet": "sk-rt-mcp-8f3c",
-  "createdAt": "2026-07-01T09:12:00.000Z",
-  "expiresAt": "2027-01-01T00:00:00.000Z",
-  "token": "sk-rt-mcp-8f3c1d…"
-}
-```
+**Errors**: `400 validation_error` (bad body, empty or unknown permission, `api` without scope) · `403 token_scope_exceeds_owner` (`fields` lists the permissions not held) · `409 token_name_taken` · `422 token_expiry_required | token_expiry_past | token_expiry_too_far`
 
-**Errors**: `400` invalid body · `409` `An MCP token named "<name>" already exists`
+An `api` token may not reach `/api/auth/*` or any `/api/me*` route except
+`GET /api/me` (which also returns `tokenExpiresAt`): it cannot mint tokens,
+change credentials or touch two-factor authentication (`403 token_forbidden_for_api_token`).
+Every request made with a token writes an audit entry (`access_token:use`)
+with the token's name; creation and revocation are audited as
+`access_token:create` and `access_token:revoke`. The service logs a warning
+at startup and every 24 hours for tokens expiring within 7 days.
 
-### Revoke My Token
+#### Revoke My Token
 
 ```
-DELETE /api/me/mcp-tokens/:id
+DELETE /api/me/access-tokens/:id
 ```
 
 **Auth**: `Authorization: Bearer <jwt>`
 
-**Response `204`**, no body. Revocation is immediate: a client using that
-token fails its next call. Only the caller's own tokens are visible here, so
-another user's id is reported as not found.
+**Response `204`**, no body. Revocation is immediate: anything using that
+token gets `401` on its next call. Only the caller's own tokens are visible
+here, so another user's id is reported as not found.
 
-**Errors**: `404` `{ "error": "Token not found" }`
+**Errors**: `404 token_not_found`
+
+#### Deprecated: `/api/me/mcp-tokens`
+
+`GET`, `POST` and `DELETE /api/me/mcp-tokens[/:id]` still work, as aliases of the
+routes above fixed to `audience: "mcp"` (a `POST` ignores any `audience` or
+`permissions` it does not need). They are deprecated and will be removed in a
+later release; use `/api/me/access-tokens`.
 

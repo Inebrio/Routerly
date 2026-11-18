@@ -10,7 +10,8 @@ import {
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
 import { modelsOfKind } from '../utils/models';
-import type { CallConfig } from '@routerly/shared';
+import type { CallConfig, PrivacyRequirements } from '@routerly/shared';
+import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../components/PrivacyRequirementsEditor';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RankingAlgorithmField } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -76,6 +77,8 @@ export function ProfileFormPage() {
   const [models, setModels] = useState<Model[]>([]);
   // undefined until touched: the save then leaves the stored value alone.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [storedPrivacy, setStoredPrivacy] = useState(false);
   // Text capture of this profile's routing/judge calls (ROUT-439). Sent only when changed: it needs trace:capture.
   const [traceContent, setTraceContent] = useState(false);
   const [storedTraceContent, setStoredTraceContent] = useState(false);
@@ -98,6 +101,8 @@ export function ProfileFormPage() {
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
       setCallConfig(p.callConfig);
+      setPrivacyReq(p.privacyRequirements);
+      setStoredPrivacy(p.privacyRequirements !== undefined);
       setTraceContent(p.traceContent === true);
       if (!isCreate) setStoredTraceContent(p.traceContent === true);
     } else if (p.kind === 'optimizer') {
@@ -138,7 +143,7 @@ export function ProfileFormPage() {
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }) };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }), ...(privacyRequirementsForSave(privacyReq) ? { privacyRequirements: privacyRequirementsForSave(privacyReq)! } : storedPrivacy ? { privacyRequirements: null } : {}) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -220,16 +225,17 @@ export function ProfileFormPage() {
             )}
 
             {kind === 'routing' && (
-              <div className="form-group" style={{ marginTop: 24, maxWidth: 400 }}>
+              <div className="form-group" style={{ marginTop: 24 }}>
                 <label className="form-label">{t('profiles.form.selector.label')}</label>
                 <SearchableSelect
+                  style={{ maxWidth: 420 }}
                   ariaLabel={t('profiles.form.selector.label')}
                   value={selector}
                   disabled={readOnly}
                   onChange={v => setSelector(v as SelectorType)}
                   options={SELECTOR_TYPES.map(s => ({ value: s, label: t(`profiles.form.selector.${s === 'argmax' ? 'argmax' : 'weightedRandom'}`) }))}
                 />
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, marginBottom: 0 }}>
+                <p className="form-hint">
                   {t(`profiles.form.selector.${selector === 'argmax' ? 'argmaxHint' : 'weightedRandomHint'}`)}
                 </p>
               </div>
@@ -268,7 +274,7 @@ export function ProfileFormPage() {
                   onChange={v => setFallbackStrategy(v as FallbackStrategyType)}
                   options={FALLBACK_STRATEGIES.map(id => ({ value: id, label: t(`profiles.form.fallbackStrategy.options.${id}.label`) }))}
                 />
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
+                <p className="form-hint">
                   {t(`profiles.form.fallbackStrategy.options.${fallbackStrategy}.description`)}
                 </p>
                 {fallbackStrategy === 'abort' && (
@@ -282,6 +288,12 @@ export function ProfileFormPage() {
             {kind === 'routing' && (
               <div style={{ marginTop: 24 }}>
                 <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={readOnly} />
+              </div>
+            )}
+
+            {kind === 'routing' && (
+              <div style={{ marginTop: 24 }}>
+                <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={readOnly} />
               </div>
             )}
 

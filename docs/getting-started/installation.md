@@ -311,6 +311,10 @@ systemctl --user stop routerly
 # macOS (user scope)
 launchctl load ~/Library/LaunchAgents/ai.routerly.service.plist
 launchctl unload ~/Library/LaunchAgents/ai.routerly.service.plist
+
+# Windows (elevated prompt)
+sc.exe start routerly
+sc.exe stop routerly
 ```
 
 ---

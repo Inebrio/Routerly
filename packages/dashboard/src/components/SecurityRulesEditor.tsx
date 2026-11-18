@@ -97,7 +97,9 @@ function PiiPolicyCard({
 }) {
   const { t } = useTranslation();
   const entities: Set<PiiEntity> = new Set(policy.entities ?? ALL_PII_ENTITIES);
-  const showsResponse = policy.target === 'response' || policy.target === 'both';
+  const reversible = policy.mode === 'reversible';
+  // A reversible policy has no response-side redaction: the restore on the answer is automatic.
+  const showsResponse = !reversible && (policy.target === 'response' || policy.target === 'both');
 
   function toggleEntity(e: PiiEntity) {
     const next = new Set(entities);
@@ -147,8 +149,31 @@ function PiiPolicyCard({
         </button>
       </div>
 
-      {/* Target selector (reuses the same checkbox pattern as TargetSelector) */}
+      {/* Mode: redact (default) or reversible (ROUT-565) */}
       <div className="form-group" style={{ marginBottom: 10 }}>
+        <label className="form-label" style={{ fontSize: '0.72rem' }} htmlFor={`pii-mode-${index}`}>{t('common.securityRules.piiMode')}</label>
+        <select
+          id={`pii-mode-${index}`}
+          className="form-input"
+          value={reversible ? 'reversible' : 'redact'}
+          onChange={e => {
+            const mode = e.target.value as 'redact' | 'reversible';
+            const target = mode === 'reversible' && policy.target === 'response' ? 'request' : policy.target;
+            onChange({ ...policy, mode, target });
+          }}
+          style={{ width: 'auto', minWidth: 180 }}
+        >
+          <option value="redact">{t('common.securityRules.piiModeRedact')}</option>
+          <option value="reversible">{t('common.securityRules.piiModeReversible')}</option>
+        </select>
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+          {t(reversible ? 'common.securityRules.piiModeReversibleHint' : 'common.securityRules.piiModeRedactHint')}
+        </div>
+      </div>
+
+      {/* Target selector (reuses the same checkbox pattern as TargetSelector). Hidden in reversible
+          mode: the request is always masked and the answer always restored, so there is no choice. */}
+      {!reversible && <div className="form-group" style={{ marginBottom: 10 }}>
         <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.applyTo')}</label>
         <div style={{ display: 'flex', gap: 16 }}>
           {(['request', 'response'] as const).map(side => (
@@ -163,7 +188,7 @@ function PiiPolicyCard({
             </label>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Streaming buffer — only when response is targeted */}
       {showsResponse && (
@@ -728,7 +753,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
 
   // Section-level guardrail warnings (both banners live at the top of the section)
   const hasResponseBlockingRule = blocksResponseStreaming(rules);
-  const hasInjectingRule = rules.some(r => r.inject === true);
+  const hasInjectingRule = rules.some(r => r.inject === true && r.enabled !== false && !r.target);
 
   // ponytail: embedding-only models can't act as chat judges — exclude them
   const chatModels = modelsOfKind(allModels, 'chat');

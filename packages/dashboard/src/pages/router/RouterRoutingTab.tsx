@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
-import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
+import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, type Model, type RoutingProfile } from '../../api';
 import { modelsOfKind } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
+import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
+import {
+  PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
+} from '../../components/PrivacyRequirementsEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
@@ -39,7 +43,9 @@ function serverFieldErrors(fields: { path: string; message: string }[], rows: Ex
 export function RouterRoutingTab() {
   const { t } = useTranslation();
   const { router, setRouter } = useRouter();
-  const canWrite = useAuth().can('router:write');
+  const { can } = useAuth();
+  const canWrite = can('router:write');
+  const canReadPrivacy = can('router:read');
   const [availableModels, setAvailableModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -56,6 +62,11 @@ export function RouterRoutingTab() {
   // undefined until the operator touches the editor: then the save keeps the stored value.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
 
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [diag, setDiag] = useState<RouterPrivacyDiagnostics | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagError, setDiagError] = useState('');
+
   // Drag state
   const [draggedTargetIdx, setDraggedTargetIdx] = useState<number | null>(null);
   const [promptHoverIdx, setPromptHoverIdx] = useState<number | null>(null);
@@ -67,7 +78,7 @@ export function RouterRoutingTab() {
     ? ''
     : ` (${m.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')})`;
 
-  const draft = useProfileDraft(router?.routingProfileId ?? '');
+  const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
     getModels()
@@ -91,6 +102,7 @@ export function RouterRoutingTab() {
 
       setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setCallConfig(router.callConfig);
+      setPrivacyReq(router.privacyRequirements);
       setExceptions((router.exceptions ?? []).map(e => ({ key: e.id, id: e.id, match: e.match, targetModelId: e.targetModelId })));
       setTargetModels(router.models.map(m => ({
         internalId: Math.random().toString(36).substring(7),
@@ -99,6 +111,19 @@ export function RouterRoutingTab() {
       })));
     }
   }, [router]);
+
+  // Eligibility is recomputed whenever the stored router changes (after a save, a profile assignment).
+  useEffect(() => {
+    if (!router || !canReadPrivacy) return;
+    let live = true;
+    setDiagLoading(true);
+    setDiagError('');
+    getRouterPrivacy(router.id)
+      .then(d => { if (live) setDiag(d); })
+      .catch(e => { if (live) setDiagError(e instanceof Error ? e.message : t('privacy.errors.loadFailed')); })
+      .finally(() => { if (live) setDiagLoading(false); });
+    return () => { live = false; };
+  }, [router, canReadPrivacy]);
 
   const isDirty = (() => {
     /* v8 ignore next */
@@ -116,6 +141,7 @@ export function RouterRoutingTab() {
     }
 
     if (JSON.stringify(callConfig ?? null) !== JSON.stringify(router.callConfig ?? null)) return true;
+    if (JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements))) return true;
 
     if (JSON.stringify(exceptions.map(({ id, match, targetModelId }) => ({ id, match: match.trim(), targetModelId }))) !== JSON.stringify((router.exceptions ?? []).map(({ id, match, targetModelId }) => ({ id, match, targetModelId })))) return true;
 
@@ -290,11 +316,13 @@ export function RouterRoutingTab() {
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
         ...(callConfig !== undefined && { callConfig }),
+        // null clears the stored requirements; only sent when changed so a stale form never overwrites them.
+        ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
         ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected === '' ? null : draft.selected });
+      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
@@ -312,13 +340,16 @@ export function RouterRoutingTab() {
     void doSave();
   }
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = assignedProfileId !== '';
 
   // Policies actually in force: the assigned profile's, or this router's own.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const effectivePolicies: { type: string; enabled: boolean; config?: Record<string, any> }[] =
-    profileAssigned ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? []) : policies;
+    profileAssigned
+      // Without profiles:read the list is empty: the service's own description of the saved profile still tells the truth.
+      ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? (router?.effectiveRouting?.routingProfile?.id === assignedProfileId ? router.effectiveRouting.policies : []))
+      : policies;
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
@@ -407,16 +438,7 @@ export function RouterRoutingTab() {
               <div style={{ marginTop: 16 }}>
                 <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               </div>
-              <ul data-testid="profile-policies" style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {effectivePolicies.map((p, i) => (
-                  <li key={`${p.type}-${i}`}>
-                    <code>{p.type}</code>{p.enabled ? '' : t('routers.security.profileSelect.disabledSuffix')}
-                    {p.config && Object.keys(p.config).length > 0 && (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: '0.75rem' }}> {JSON.stringify(p.config)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
@@ -636,6 +658,19 @@ export function RouterRoutingTab() {
           : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}
+
+        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
+        <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={!canWrite} />
+        {assignedProfileId !== '' && profiles.find(p => p.id === assignedProfileId)?.privacyRequirements && (
+          <div style={{ marginTop: -8, marginBottom: 16, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-neutral" style={{ marginRight: 8 }}>{t('privacy.requirements.fromProfile')}</span>
+            {privacyRequirementsText(t, profiles.find(p => p.id === assignedProfileId)?.privacyRequirements)}
+            <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
+              {t('privacy.requirements.fromProfileHint', { label: profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId })}
+            </div>
+          </div>
+        )}
+        {canReadPrivacy && <PrivacyEligibilityTable diag={diag} loading={diagLoading && !diag} error={diagError} />}
 
         </ReadOnlyFieldset>
 

@@ -156,7 +156,7 @@ describe('UserEditPage — form interactions', () => {
 
   it('new password input is editable', async () => {
     renderPage();
-    await waitFor(() => screen.queryByPlaceholderText('••••••••'));
+    await waitFor(() => expect(screen.queryByPlaceholderText('••••••••')).not.toBeNull());
     const pwInput = screen.getByPlaceholderText('••••••••') as HTMLInputElement;
     await userEvent.type(pwInput, 'newpassword');
     expect(pwInput.value).toBe('newpassword');
@@ -205,7 +205,7 @@ describe('UserEditPage — submit success', () => {
     const pwInput = screen.getByPlaceholderText('••••••••') as HTMLInputElement;
     await userEvent.type(pwInput, 'newpass123');
     await userEvent.click(screen.getByRole('button', { name: /Save/ }));
-    await waitFor(() => screen.queryByText('Saved!'));
+    await waitFor(() => expect(screen.queryByText('Saved!')).not.toBeNull());
     expect(pwInput.value).toBe('');
   });
 

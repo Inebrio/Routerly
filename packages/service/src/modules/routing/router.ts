@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -19,6 +19,7 @@ import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
+import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
 
@@ -64,12 +65,12 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
-  /** Prefix trace: resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
+  /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
 }
@@ -84,6 +85,7 @@ export async function scoreCandidates(
   traceId?: string,
   conversationId?: string,
   store?: ResilienceStore,
+  privacyExtra?: PrivacyRequirements,
 ): Promise<ScoringResult> {
   const enabledPolicies = profile.policies.filter(p => p.enabled);
 
@@ -137,6 +139,32 @@ export async function scoreCandidates(
     // Message prefix `no_models_available` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
+  }
+
+  // ── Pre-filtro privacy ───────────────────────────────────────────────────
+  // Esclude i candidati la cui privacy dichiarata non soddisfa i requisiti effettivi
+  // (router + profilo routing + orchestrator). Nessun requisito attivo: nessun effetto, nessuna trace.
+  let privacyTraceEntry: TraceEntry | undefined;
+  const privacyRequirements = mergeRequirements(router.privacyRequirements, profile.privacyRequirements, privacyExtra);
+  if (isActive(privacyRequirements)) {
+    const now = Date.now();
+    const excluded: Array<{ model: string; reasons: PrivacyReason[] }> = [];
+    candidates = candidates.filter((c) => {
+      const { eligible, reasons } = evaluatePrivacy(c.model.effectivePrivacy, privacyRequirements, now);
+      if (!eligible) excluded.push({ model: c.model.id, reasons });
+      return eligible;
+    });
+    privacyTraceEntry = te('router-request', 'router:privacy', {
+      requirements: privacyRequirements,
+      eligible: candidates.map((c) => c.model.id),
+      excluded,
+    });
+    emit?.(privacyTraceEntry);
+    if (candidates.length === 0) {
+      // Not in routing/index.ts's NO_ELIGIBLE_CANDIDATE_PREFIXES on purpose: a privacy refusal
+      // must never fall back to a passthrough raw-forward.
+      throw new Error(`no_privacy_eligible_models: no destination of router ${router.id} satisfies its privacy requirements`);
+    }
   }
 
   // ── Pre-filtro resilienza ────────────────────────────────────────────────
@@ -235,7 +263,7 @@ export async function scoreCandidates(
     emit?.(bypassEntry);
     const bypass: RouteResult = {
       models: [singleResult],
-      trace: [...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
+      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
     };
     return {
       scoringCandidates: [],
@@ -288,16 +316,16 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -323,6 +351,7 @@ export async function scoreCandidates(
           model: e.model,
           point: typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5,
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
+          ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
         })),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
       }));
@@ -362,6 +391,7 @@ export async function scoreCandidates(
   const successfulResults = policyResults.filter(r => !r.failed);
 
   const trace: TraceEntry[] = [
+    ...(privacyTraceEntry ? [privacyTraceEntry] : []),
     ...(resilienceTraceEntry ? [resilienceTraceEntry] : []),
     intakeEntry,
     policiesEntry,
@@ -376,6 +406,7 @@ export async function scoreCandidates(
             model: e.model,
             point: e.point,
             contribution: +(e.point * r.weight).toFixed(4),
+            ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           })),
       })
     ),
@@ -402,6 +433,7 @@ export async function routeRequest(
   traceId?: string,
   conversationId?: string,
   store?: ResilienceStore,
+  privacyExtra?: PrivacyRequirements,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
@@ -419,7 +451,7 @@ export async function routeRequest(
     emit?.(entry);
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
-  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store);
+  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, excludeReasons, failedPolicies, trace: preTrace } = sc;
 

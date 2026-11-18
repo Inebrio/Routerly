@@ -377,6 +377,9 @@ input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 768px) {
   .overview-split { grid-template-columns: minmax(0, 1fr); }
+  /* Calls by model: all four columns visible on a phone, tighter cell padding. */
+  .overview-split table.table-compact thead th,
+  .overview-split table.table-compact tbody td { padding-inline: 4px; }
 }
 
 .page-header {
@@ -509,9 +512,12 @@ thead th {
 
 /* Dense tables with many columns (Models Health) must fit a 1280px viewport without clipping. */
 table.table-compact thead th,
-table.table-compact tbody td { padding-inline: 8px; }
+table.table-compact tbody td { padding-inline: 6px; }
 table.table-compact thead th { white-space: normal; }
 table.table-compact .mono { overflow-wrap: anywhere; }
+/* Status badges of a dense row wrap inside their cell instead of widening the table (ROUT-471). */
+.badge-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.badge-note { font-size: 0.7rem; color: var(--text-muted); }
 
 tbody tr {
   border-top: 1px solid var(--border);
@@ -626,10 +632,20 @@ td .badge {
 /* ─── Toolbar ────────────────────────────────────────────────────────────── */
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
   gap: 12px;
+}
+
+/* Filters and actions of a toolbar wrap instead of pushing the page wider than the viewport. */
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
 
 .toolbar-title {
@@ -692,6 +708,13 @@ td .badge {
   font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 6px;
+}
+
+.form-hint {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin: 10px 0 0;
 }
 
 .form-input {
@@ -786,6 +809,12 @@ td .badge {
 }
 
 .login-logo p { color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; }
+
+.notice-warning {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text);
+  border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.82rem;
+}
 
 .form-error {
   background: rgba(239,68,68,0.1);
@@ -980,6 +1009,15 @@ td .badge {
   font-size: 0.8rem;
   line-height: 1.5;
   margin-bottom: 16px;
+}
+
+.notice-detail {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 
 .grid-3 {
@@ -1181,25 +1219,26 @@ td .badge {
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
+/* Only padding-block here: horizontal padding stays with the base rules so that
+   table-compact keeps its dense cells in every theme, Auto included (ROUT-471). */
 [data-theme="light"] thead th {
   background: #F8FAFC;
   border-bottom: 1px solid #E2E8F0;
-  padding: 10px 16px;
+  padding-block: 10px;
   font-size: 11px;
   color: #64748B;
 }
 [data-theme="light"] tbody tr { border-top: none; }
 [data-theme="light"] tbody td {
   color: #0F172A;
-  padding: 12px 16px;
   border-bottom: 1px solid #F1F5F9;
 }
 [data-theme="light"] tbody tr:hover { background: #EDF2F7; }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 10px 16px; font-size: 11px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding-block: 10px; font-size: 11px; color: #64748B; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr { border-top: none; }
-  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; padding: 12px 16px; border-bottom: 1px solid #F1F5F9; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; border-bottom: 1px solid #F1F5F9; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr:hover { background: #EDF2F7; }
 }
 
@@ -1338,6 +1377,20 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 /* Arabic-script and Hebrew: tracking disconnects joined glyphs */
 [dir="rtl"] * { letter-spacing: 0 !important; }
 
+/* Effective routing (ROUT-685): policies and profiles in force for a router; see components/EffectivePolicies.tsx */
+.effective-policies { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); }
+.effective-policies--compact { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.effective-policy { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary); font-weight: 500; letter-spacing: 0; }
+.effective-policy--off { opacity: 0.7; text-decoration: line-through; text-decoration-thickness: 1px; }
+.effective-policy--warn { color: var(--warning, #b45309); }
+.effective-policy__settings { display: block; color: var(--text-muted); font-size: 0.75rem; overflow-wrap: anywhere; }
+.effective-profiles { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; }
+/* Visually hidden, still read by assistive technology (column headers without text, etc.) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 /* ─── Toggle, three-state control, clearable select, call configuration ──── */
 .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
 .toggle.is-disabled { cursor: default; opacity: 0.6; }
@@ -1408,3 +1461,39 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 }
 .add-dashed:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
 .add-dashed:disabled { cursor: not-allowed; opacity: 0.4; }
+
+/* ─── Provider and model tree (Providers page) ───────────────────────────── */
+.tree { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-surface); }
+.tree-node + .tree-node { border-top: 1px solid var(--border); }
+.tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; }
+.tree-row.is-clickable { cursor: pointer; }
+.tree-row.is-clickable:hover { background: var(--surface-active); }
+.tree-main { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.tree-title { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.tree-label { font-weight: 600; overflow-wrap: anywhere; }
+.tree-count { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+.tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }
+.tree-endpoint { font-size: 0.72rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.tree-actions { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.tree-models { padding: 4px 14px 10px; padding-inline-start: 42px; background: var(--surface-active); }
+.tree-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
+.tree-model + .tree-model { border-top: 1px solid var(--border); }
+.tree-model-id { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.tree-model-info { font-size: 0.75rem; color: var(--text-muted); }
+.tree-health { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; }
+.tree-health-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tree-empty { margin: 6px 0; font-size: 0.8rem; color: var(--text-muted); }
+.tree-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tree-orphans { margin-top: 20px; }
+.tree-orphans h3 { font-size: 0.9rem; }
+
+/* ─── Disabled buttons ───────────────────────────────────────────────────────
+   A disabled action must not look actionable: no full color, no hover lift or
+   glow (ROUT-633). Last in the file so it wins over the theme hover rules. */
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

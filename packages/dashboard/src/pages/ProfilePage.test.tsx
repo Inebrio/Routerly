@@ -22,10 +22,10 @@ vi.mock('../api', () => ({
   markNotificationsRead: vi.fn(),
   markNotificationsUnread: vi.fn(),
   deleteNotifications: vi.fn(),
-  getMyMcpTokens: vi.fn().mockResolvedValue([]),
+  getMyAccessTokens: vi.fn().mockResolvedValue([]),
   getMyMcpTools: vi.fn().mockResolvedValue([]),
-  createMyMcpToken: vi.fn(),
-  deleteMyMcpToken: vi.fn(),
+  createMyAccessToken: vi.fn(),
+  deleteMyAccessToken: vi.fn(),
 }));
 
 // ponytail: mock AuthContext — ProfileSecurityTab reads user + updateUser
@@ -90,7 +90,7 @@ beforeEach(() => {
 
 afterEach(() => vi.clearAllMocks());
 
-function renderProfile(tab: 'profile' | 'notifications' | 'mcp' = 'profile') {
+function renderProfile(tab: 'profile' | 'notifications' | 'tokens' = 'profile') {
   return render(
     <MemoryRouter>
       <ProfilePage initialTab={tab} />
@@ -1037,12 +1037,12 @@ describe('ProfilePage — tab navigation', () => {
     expect(screen.queryByText('No notifications found.')).toBeNull();
   });
 
-  it('renders the MCP tab when initialTab is mcp', async () => {
+  it('renders the access tokens tab when initialTab is tokens', async () => {
     mockGetInbox.mockResolvedValue({ items: [], unreadCount: 0, enabled: false });
-    renderProfile('mcp');
-    // The MCP tab is always available: an MCP token grants its owner's own permissions.
-    await waitFor(() => expect(screen.getByText('MCP Tokens')).toBeTruthy());
-    expect(screen.getByRole('link', { name: 'MCP' })).toBeTruthy();
+    renderProfile('tokens');
+    // The tab is always available: a token acts as its owner, limited to what the owner may do.
+    await waitFor(() => expect(screen.getByText('Access tokens', { selector: 'h3' })).toBeTruthy());
+    expect(screen.getByRole('link', { name: 'Access tokens' })).toBeTruthy();
   });
 });
 
