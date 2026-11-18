@@ -14,7 +14,7 @@ the change itself — never reconstructed after the fact. See
 ### Added
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 
-- **One-provider routing guide.** New `docs/guides/single-provider-routing.md` (README entry, links from the routing concept page): automatic routing, `model-preference`, fallback and no-candidate behaviour inside a pool made of one provider's models, with the limits of the static pool (ROUT-569). The recipe sets `--timeout 10000` so reasoning models are not cut by the 2 s TTFT default.
+- **One-provider routing guide.** New `docs/guides/single-provider-routing.md` (README entry, links from the routing concept page): automatic routing, `model-preference`, fallback and no-candidate behaviour inside a pool made of one provider's models, with the limits of the static pool (ROUT-569).
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
 ### Changed
 

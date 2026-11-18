@@ -35,6 +35,8 @@ routerly router model add "My App" claude-haiku-4-5
 
 A Router is created empty. Target models are attached one at a time, so each one can carry its own routing guidance (read by the LLM routing policy, never sent upstream).
 
+To keep a router on one provider's models, see [Route automatically within one provider](../guides/single-provider-routing.md).
+
 ### Dashboard
 
 1. Open **Routers** in the sidebar

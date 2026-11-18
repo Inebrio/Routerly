@@ -37,7 +37,7 @@ routerly model add --id gpt-5-nano --provider openai --connection openai --input
 routerly model add --id gpt-5-mini --provider openai --connection openai --input-price 0.25 --output-price 2
 
 # 2. One router whose pool is those models
-routerly router create --name single-openai --timeout 10000
+routerly router create --name single-openai
 routerly router model add single-openai gpt-5-nano
 routerly router model add single-openai gpt-5-mini
 
@@ -57,11 +57,10 @@ The same configuration is available in the dashboard (**Routers › single-opena
 (`POST /api/routers`, `PUT /api/routers/:id`; see the
 [API reference](../api/management.md)).
 
-`--timeout 10000` raises the TTFT timeout (time to the first response byte, per
-model attempt) from the 2000 ms default. OpenAI reasoning models such as
-`gpt-5-nano` and `gpt-5-mini` often need more than 2 s to start: at the default
-they fail with `TTFT timeout after 2000ms`, get a circuit, and a request can end
-in `503`. `0` disables the timeout; see [Routers](../concepts/routers.md).
+A router created without `--timeout` gets the default TTFT timeout of 30000 ms
+(time to the first response byte, per model attempt). That is enough for the
+reasoning models used here; lower it only on purpose with `--timeout <ms>`
+(`0` disables it). See [Routers](../concepts/routers.md).
 
 What each policy contributes here (see [Routing](../concepts/routing.md)):
 
@@ -162,8 +161,9 @@ Usage page and the Playground in the dashboard. The entries used above are
 - The pool is static. A newly released model is used only after you add it to
   the registry (`routerly model add`, or `routerly model discover`) **and**
   attach it to the router.
-- The TTFT timeout applies to every attempt. Keep it above the start-up time of
-  the slowest model in the pool, or that model is skipped and excluded.
+- The TTFT timeout (default 30000 ms) applies to every attempt. Keep it above
+  the start-up time of the slowest model in the pool, or that model fails with
+  `TTFT timeout after <n>ms` and is skipped and excluded.
 - Retries follow the routing profile's fallback strategy: `next-best` (default)
   goes to the next ranked candidate, as shown above; `retry-after-cooldown`
   first retries the same model; `abort` returns the first provider error. See
