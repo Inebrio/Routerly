@@ -153,6 +153,9 @@
       "routed": "Маршрутизирано: {{value}}",
       "saved": "Спестено: {{value}}",
       "usdThisPeriod": "USD за този период",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} спестени ({{percent}}%) спрямо винаги {{model}}",
       "tokens": "Токени",
       "in": "Вход: {{value}}",
@@ -166,12 +169,17 @@
     "optimizerSteps": {
       "downloaded": "Изтеглено",
       "thisStepRunsOn": "Тази стъпка се изпълнява на",
-      "defaultCheckpoint": "Стандартна контролна точка"
+      "defaultCheckpoint": "Стандартна контролна точка",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Политики за маршрутизиране",
       "subtitle": "Политиките определят как се маршрутизират заявките. Изпълняват се по ред отгоре надолу.",
       "removePolicy": "Премахване на политика",
+      "disabledBadge": "Disabled",
       "removeIntent": "Премахване на намерение",
       "removeExample": "Премахване на пример",
       "routingModels": "Модели за маршрутизиране",
@@ -219,7 +227,6 @@
         "model-preference": "Когато клиентът поиска конкретен модел (не routerly/ada), присвоява конфигурируем бонус на този модел. Когато не е изразено предпочитание, политиката се въздържа. Позицията в списъка контролира колко тежи предпочитанието спрямо другите политики."
       },
       "selectModel": "Избор на модел",
-      "disabledBadge": "Disabled",
       "context": {
         "allowCompaction": "Allow compaction",
         "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервни модели",
@@ -386,6 +397,7 @@
       "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
+      "capturedText": "Captured text",
       "responseJson": "JSON на отговора",
       "cacheEmbeddingCall": "ЗАЯВКА ЗА КЕШИРАНО ВГРАЖДАНЕ",
       "fallbackAttempt": "резервен опит №{{attempt}}",
@@ -490,7 +502,8 @@
     "tabs": {
       "profile": "Профил",
       "notifications": "Известия",
-      "preferences": "Предпочитания"
+      "preferences": "Предпочитания",
+      "tokens": "Access tokens"
     },
     "notifications": {
       "close": "Затваряне",
@@ -632,6 +645,95 @@
       "languageLabel": "Език",
       "saved": "Езиковото предпочитание е запазено.",
       "saveError": "Не можа да се запази вашето предпочитание за език. Върнахме се към предишното."
+    },
+    "tokens": {
+      "heading": "Access tokens",
+      "newToken": "New token",
+      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
+      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
+      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "table": {
+        "name": "Name",
+        "use": "Use",
+        "scope": "Scope",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "use": {
+        "api": "Management API and CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permission",
+      "scopeCount_other": "{{count}} permissions",
+      "scopeAll": "All your permissions",
+      "neverUsed": "Never used",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "revokeTitle": "Revoke token",
+      "revokeLabel": "Revoke token {{name}}",
+      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "errors": {
+        "loadFailed": "Failed to load your tokens",
+        "revokeFailed": "Failed to revoke the token",
+        "createFailed": "Failed to create the token",
+        "validation_error": "Check the name, the expiry date and the permissions.",
+        "token_expiry_required": "An API token needs an expiry date.",
+        "token_expiry_past": "The expiry date must be in the future.",
+        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
+        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
+        "token_scope_not_allowed": "This permission cannot be given to a token.",
+        "token_name_taken": "You already have a token with this name.",
+        "token_not_found": "Token not found: it may already be revoked.",
+        "user_not_found": "Your user was not found. Sign in again.",
+        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+      },
+      "new": {
+        "back": "Back to tokens",
+        "title": "New access token",
+        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
+        "useLabel": "Use",
+        "useHint": {
+          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
+          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "clearExpiry": "No expiry",
+        "expiryHint": {
+          "api": "Mandatory. At most {{days}} days from today.",
+          "mcp": "Optional. With no date the token never expires, until you revoke it."
+        },
+        "scopeLabel": "Permissions",
+        "limitScope": "Limit to some of my permissions",
+        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
+        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+        },
+        "connectSection": {
+          "title": "Connect a client",
+          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+        },
+        "bridgeSection": {
+          "title": "Bridge over stdio",
+          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+        }
+      }
     }
   },
   "settings": {
@@ -670,6 +772,8 @@
         "noLimit": "Без ограничение",
         "maxAgeDays": "Макс. възраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението."
       },
       "internationalization": {
@@ -758,7 +862,10 @@
         "systemStartup": "Система – Стартиране",
         "systemShutdown": "Система – Спиране",
         "systemUpdateAvailable": "Система – Налична актуализация",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -790,7 +897,9 @@
         "optimizersRead": "Оптимизатори – Преглед",
         "optimizersManage": "Оптимизатори – Управление",
         "experimentsRead": "Експерименти – Преглед",
-        "experimentsManage": "Експерименти – Управление"
+        "experimentsManage": "Експерименти – Управление",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "За този тип канал целите не влияят на доставката (крайната точка е фиксирана). Те филтрират кои събития се записват в одитния дневник за получателя.",
@@ -1079,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Премести нагоре",
+      "moveDown": "Премести надолу",
       "errors": {
         "loadFailed": "Зареждането на настройките е неуспешно",
         "duplicateUrl": "Този URL вече е в списъка.",
@@ -1111,8 +1222,6 @@
       "checking": "Проверка…",
       "add": "Добавяне",
       "removeConfirm": "Премахване на хранилището „{{url}}“?",
-      "moveUp": "Премести нагоре",
-      "moveDown": "Премести надолу",
       "channelDefault": "По подразбиране на хранилището"
     },
     "about": {
@@ -1461,6 +1570,8 @@
         "ariaLabel": "Профил на оптимизатора",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Стъпките идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(деактивиран)",
         "thresholdSuffix": ", праг {{threshold}}"
       },
@@ -1657,9 +1768,17 @@
         "ariaLabel": "Профил за сигурност",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Ограничителите и политиките за лични данни идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", блокиране",
         "disabledSuffix": ", деактивирано",
         "piiRedaction": "Редактиране на лични данни ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Запазване на настройките за сигурност",
       "saved": "Запазено!",
@@ -1699,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -1975,7 +2095,14 @@
         "upstreamModelDesc": "Идентификаторът на модела, изпратен до крайната точка на API на доставчика.",
         "modelPreset": "Предварителна настройка на модела",
         "customModelOption": "— персонализирано име на модел —",
-        "customModelPlaceholder": "напр. my-fine-tuned-model"
+        "customModelPlaceholder": "напр. my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "Детайли за връзката",
@@ -2010,7 +2137,9 @@
         "contextWindow": "Прозорец на контекста",
         "contextWindowHint": "(токени, по избор)",
         "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Разширено — Ценови нива",
@@ -2027,7 +2156,27 @@
         "description": "Лимити на използване за този модел. Могат да се комбинират множество правила.",
         "metric": "Метрика",
         "type": "Тип",
-        "addLimit": "Добавяне на лимит"
+        "addLimit": "Добавяне на лимит",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",
@@ -2072,8 +2221,8 @@
         "output": "Изход $/1M",
         "cache": "Кеш $/1M",
         "context": "Размер на контекста",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Тест",
@@ -2137,15 +2286,6 @@
           "lockout": "блокиране {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2173,6 +2313,15 @@
         "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
         "dismiss": "Dismiss",
         "failed": "Failed to update models"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
+        "error": "Conformance check failed: {{error}}"
       }
     }
   },
@@ -2473,13 +2622,15 @@
         "completion": "Завършване",
         "routing": "Рутер",
         "guardrail": "Ограничител",
-        "judge": "Съдия"
+        "judge": "Съдия",
+        "compaction": "Compaction"
       },
       "callerBadge": {
         "completion": "завършване",
         "routing": "рутер",
         "guardrail": "ограничител",
-        "judge": "съдия"
+        "judge": "съдия",
+        "compaction": "compaction"
       },
       "errors": {
         "loadFailedPrefix": "Зареждането на данните за използване е неуспешно:",
@@ -2489,6 +2640,7 @@
         "totalCalls": "Общо заявки",
         "completionCalls": "Заявки за завършване",
         "routerCalls": "Заявки на рутера",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
         "errors": "Грешки"
@@ -2611,6 +2763,7 @@
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2888,7 +3041,9 @@
       "optimizersRead": "Оптимизатори – Преглед",
       "optimizersManage": "Оптимизатори – Управление",
       "experimentsRead": "Експерименти – Преглед",
-      "experimentsManage": "Експерименти – Управление"
+      "experimentsManage": "Експерименти – Управление",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "Зареждането на ролите е неуспешно",
@@ -2958,6 +3113,11 @@
         "weightedRandom": "Претеглен случаен избор",
         "argmaxHint": "Винаги избира модела с най-висок резултат.",
         "weightedRandomHint": "Избира на случаен принцип, претеглен по резултат: моделите с по-висок резултат се избират по-често."
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
       },
       "fallbackStrategy": {
         "title": "Fallback strategy",
@@ -3107,5 +3267,20 @@
       "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
       "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Read only",
+    "all": "All my permissions",
+    "clear": "Clear"
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }
