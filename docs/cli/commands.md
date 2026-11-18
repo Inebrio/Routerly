@@ -1811,11 +1811,7 @@ Requires `profiles:manage` permission.
 ### `routerly profiles update`
 
 ```
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--call-config <json|@file> | --clear-call-config] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
-```
-
-Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--call-config`, `--clear-call-config`, `--privacy-requirements` or `--clear-privacy-requirements` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--json]
+routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
 ```
 
 Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config` or `--clear-call-config` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
