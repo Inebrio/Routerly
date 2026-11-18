@@ -277,14 +277,13 @@ need_cmd npm || die "'npm' not found. Something went wrong with the Node.js inst
 # ── Parse --channel / --version flags ─────────────────────────────────────────
 # These are consumed by this script and are NOT forwarded to install.mjs.
 FORWARD_ARGS=()
-CHANNEL_EXPLICIT=false
 _i=0
 _ORIG_ARGS=("$@")
 while [ $_i -lt ${#_ORIG_ARGS[@]} ]; do
   _arg="${_ORIG_ARGS[$_i]}"
   case "$_arg" in
-    --channel=*) INSTALL_CHANNEL="${_arg#--channel=}"; CHANNEL_EXPLICIT=true ;;
-    --channel)   _i=$((_i + 1)); INSTALL_CHANNEL="${_ORIG_ARGS[$_i]}"; CHANNEL_EXPLICIT=true ;;
+    --channel=*) INSTALL_CHANNEL="${_arg#--channel=}" ;;
+    --channel)   _i=$((_i + 1)); INSTALL_CHANNEL="${_ORIG_ARGS[$_i]}" ;;
     --version=*) INSTALL_VERSION="${_arg#--version=}" ;;
     --version)   _i=$((_i + 1)); INSTALL_VERSION="${_ORIG_ARGS[$_i]}" ;;
     *)           FORWARD_ARGS+=("$_arg") ;;
@@ -357,11 +356,9 @@ resolve_download_url() {
     if [ -n "$INSTALL_VERSION" ]; then
       die "Could not find release '${INSTALL_VERSION}' on GitHub. Check the version tag and retry."
     fi
-    if [ "$CHANNEL_EXPLICIT" = true ]; then
-      die "Could not fetch channel '${INSTALL_CHANNEL}' from the GitHub API. Check your network and retry."
-    fi
-    warn "Could not fetch release from GitHub API. Falling back to main branch..."
-    TARBALL_URL="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/archive/refs/heads/main.tar.gz"
+    # Never fall back to the main branch: that would install unreleased code without
+    # saying so. A rate-limited or unreachable API is an error the user can act on.
+    die "Could not fetch channel '${INSTALL_CHANNEL}' from the GitHub API (network error or API rate limit). Check your network and retry, or pass --version=vX.Y.Z."
   fi
 }
 
