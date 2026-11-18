@@ -119,7 +119,7 @@ describe('ModelDiscoveryPage — empty filtered state', () => {
     renderPage();
     await waitFor(() => screen.getByPlaceholderText('Model ID or name…'));
     await userEvent.type(screen.getByPlaceholderText('Model ID or name…'), 'nonexistentxyz');
-    await waitFor(() => screen.queryByText('No models match your filters.'));
+    await waitFor(() => expect(screen.queryByText('No models match your filters.')).not.toBeNull());
     // Reset filters button appears in empty state
     const resetBtns = screen.getAllByRole('button', { name: 'Reset filters' });
     await userEvent.click(resetBtns[0]!);
@@ -156,7 +156,7 @@ describe('ModelDiscoveryPage — loaded state', () => {
   it('does not show name when name equals id', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ id: 'gpt-4o', name: 'gpt-4o' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('gpt-4o'));
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
     // name===id → name span not rendered
     const nameCells = Array.from(document.querySelectorAll('td')).filter(td =>
       td.querySelector('span.mono')?.textContent === 'gpt-4o'
@@ -179,7 +179,7 @@ describe('ModelDiscoveryPage — loaded state', () => {
   it('shows HardDrive icon (local badge) when local=true', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ local: true })]);
     renderPage();
-    await waitFor(() => screen.queryByText('gpt-4o'));
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
     // local=true → HardDrive icon rendered inside a span with title
     const localBadge = document.querySelector('[title="Runs locally"]');
     expect(localBadge).toBeTruthy();
@@ -513,7 +513,7 @@ describe('ModelDiscoveryPage — reset filters', () => {
     renderPage();
     await waitFor(() => screen.getByRole('button', { name: 'Configured' }));
     await userEvent.click(screen.getByRole('button', { name: 'Configured' }));
-    await waitFor(() => screen.queryAllByRole('button', { name: 'Reset filters' }).length > 0);
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: 'Reset filters' }).length).toBeGreaterThan(0));
     // Click the first Reset filters button (filter-bar one)
     await userEvent.click(screen.getAllByRole('button', { name: 'Reset filters' })[0]!);
     await waitFor(() => {
@@ -541,7 +541,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'anthropic' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Provider');
     // anthropic should come before openai in asc order
     await waitFor(() => {
@@ -557,7 +557,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'anthropic' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Provider');
     await clickTh('Provider');
     await waitFor(() => {
@@ -573,7 +573,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'small', contextWindow: 8_000 }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Context');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -588,7 +588,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'cheap', pricing: { inputPer1kTokens: 0.001, outputPer1kTokens: 0.002 } }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Input / 1M');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -603,7 +603,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'cheap', pricing: { inputPer1kTokens: 0.001, outputPer1kTokens: 0.002 } }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Output / 1M');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -618,7 +618,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'openai' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     // Default sort is already model/asc; click Provider first to change col, then click Model to get asc
     await clickTh('Provider');
     await clickTh('Model');
@@ -639,7 +639,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     );
     mockGetCatalog.mockResolvedValue(entries);
     renderPage();
-    await waitFor(() => screen.queryByText('Prev'));
+    await waitFor(() => expect(screen.queryByText('Prev')).not.toBeNull());
     expect(screen.queryByText('Next')).not.toBeNull();
   });
 
@@ -658,7 +658,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     );
     mockGetCatalog.mockResolvedValue(entries);
     renderPage();
-    await waitFor(() => screen.queryByText('Prev'));
+    await waitFor(() => expect(screen.queryByText('Prev')).not.toBeNull());
     const prevBtn = screen.getByText('Prev').closest('button') as HTMLButtonElement;
     expect(prevBtn.disabled).toBe(true);
   });
@@ -682,7 +682,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     const nextBtn = screen.getByText('Next').closest('button') as HTMLButtonElement;
     expect(nextBtn.disabled).toBe(true);
   });
@@ -695,7 +695,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     await userEvent.click(screen.getByText('Prev'));
     await waitFor(() => expect(screen.queryByText('1–25 of 30')).not.toBeNull());
   });
@@ -708,7 +708,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     // Change context filter → resets to page 1
     await userEvent.click(screen.getByText('< 32k'));
     await waitFor(() => expect(screen.queryByText('26–30 of 30')).toBeNull());

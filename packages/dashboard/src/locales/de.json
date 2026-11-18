@@ -25,7 +25,6 @@
       "routers": "Router",
       "experiments": "Experimente",
       "usage": "Nutzung",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Einstellungen",
       "connectApp": "App verbinden",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Fallback-Modelle",
+        "embeddingProvider": "Embedding-Anbieter",
+        "memory": "Gedächtnis",
+        "thinking": "Denken",
+        "includeReason": "Begründung einschließen",
+        "windowMinutes": "Fenster (Minuten)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Schutzschalter",
+        "halfLifeMinutes": "Halbwertszeit (Minuten)",
+        "minSamples": "Mindestanzahl Stichproben",
+        "pseudoCounts": "Pseudozählungen",
+        "yes": "ja",
+        "no": "nein"
       }
     },
     "securityRules": {
@@ -626,7 +640,8 @@
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "loadFailedPeriod": "Einstellungen konnten nicht geladen werden.",
         "saveFailed": "Speichern fehlgeschlagen",
-        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden"
+        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden",
+        "checkFields": "Nicht gespeichert: Prüfen Sie die rot markierten Felder."
       },
       "savedSuccess": "Einstellungen erfolgreich gespeichert.",
       "saving": "Wird gespeichert…",
@@ -1081,7 +1096,8 @@
         "url": "URL",
         "updated": "Aktualisiert",
         "lastCheck": "Letzte Prüfung",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Keine Repositories konfiguriert. Der Standard-Routerly-Katalog wird verwendet.",
       "status": {
@@ -1094,7 +1110,10 @@
       "addRepository": "Repository hinzufügen",
       "checking": "Wird geprüft…",
       "add": "Hinzufügen",
-      "removeConfirm": "Repository \"{{url}}\" entfernen?"
+      "removeConfirm": "Repository \"{{url}}\" entfernen?",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "channelDefault": "Standard des Repositorys"
     },
     "about": {
       "headings": {
@@ -1197,7 +1216,7 @@
         "security": "Sicherheit",
         "token": "Token",
         "users": "Benutzer",
-        "logs": "Nutzung",
+        "usage": "Nutzung",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1351,8 @@
         "passthroughPathHint": "Wird Teil der URL, die Clients aufrufen: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Erweiterte Einstellungen",
         "ttftTimeout": "TTFT-Timeout (ms)",
-        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Begrenzt nicht die Gesamtantwortdauer. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Mit Streaming begrenzt es die Wartezeit auf den ersten Chunk, ohne Streaming die Wartezeit auf die gesamte Antwort. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutLocalWarning": "Lokale Modelle (Ollama, custom): Ein Kaltstart kann ein kurzes Timeout überschreiten und mit \"Upstream provider error\" fehlschlagen. Empfohlen: {{recommended}} ms oder mehr.",
         "traceContent": "Inhaltsspur",
         "traceContentHint": "Spuren erfassen immer Metadaten (Modelle, Bewertungen, Tokens, Kosten, Latenz). Aktiviere dies, um auch die gesendeten Prompts und erhaltenen Antworten zu erfassen. Sie werden mit dem Nutzungsdatensatz gespeichert und sind nur für Benutzer mit der Berechtigung trace:read sichtbar.",
         "capturePromptsAndAnswers": "Prompts und Antworten erfassen",
@@ -1485,8 +1505,7 @@
       "errors": {
         "assignFailed": "Zuweisen des Optimizer-Profils fehlgeschlagen",
         "saveFailed": "Fehler beim Speichern der Optimizer",
-        "previewFailed": "Fehler beim Ausführen der Vorschau",
-        "noProfileAvailable": "Kein Optimizer-Profil verfügbar. Erstelle eines auf der Profile-Seite."
+        "previewFailed": "Fehler beim Ausführen der Vorschau"
       }
     },
     "token": {
@@ -1627,62 +1646,6 @@
         "removeFailed": "Fehler beim Entfernen des Mitglieds"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Aus"
-      },
-      "autoRefreshOff": "Automatische Aktualisierung deaktiviert",
-      "autoRefreshEvery": "Automatische Aktualisierung alle {{interval}}",
-      "lastUpdated": "zuletzt aktualisiert: {{time}}",
-      "refresh": "Aktualisieren",
-      "refreshNowTitle": "Jetzt aktualisieren",
-      "refreshNowButton": "↻ Jetzt",
-      "filters": {
-        "period": "Zeitraum",
-        "model": "Modell",
-        "allModels": "Alle Modelle",
-        "type": "Typ",
-        "all": "Alle",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Erfolg",
-        "blocked": "Blockiert",
-        "error": "Fehler",
-        "resetButton": "Filter zurücksetzen",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Gesamtkosten",
-        "totalCalls": "Gesamtaufrufe",
-        "completionCalls": "Completion-Aufrufe",
-        "routerCalls": "Router-Aufrufe",
-        "errors": "Fehler"
-      },
-      "requestLogs": "Anfrageprotokolle",
-      "emptyNoRequests": "Keine Anfragen für diesen Router im ausgewählten Zeitraum.",
-      "emptyNoMatches": "Keine Einträge entsprechen den aktiven Filtern.",
-      "columns": {
-        "time": "Zeit",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "Ein",
-        "out": "Aus",
-        "cost": "Kosten",
-        "latency": "Latenz",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "Router",
-      "typeCompletion": "Completion",
-      "pagination": {
-        "previous": "← Zurück",
-        "next": "Weiter →",
-        "pageOf": "Seite {{page}} von {{totalPages}}",
-        "totalRecords": "({{count}} Datensätze insgesamt)"
-      }
-    },
     "security": {
       "title": "Sicherheit",
       "description": "Verwende ein gemeinsames Sicherheitsprofil oder definiere eigene Guardrails und PII-Richtlinien für diesen Router.",
@@ -1702,8 +1665,7 @@
       "saved": "Gespeichert!",
       "errors": {
         "assignFailed": "Zuweisen des Sicherheitsprofils fehlgeschlagen",
-        "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen",
-        "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
+        "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen"
       }
     },
     "test": {
@@ -1775,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1754,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routing-Profil",
+      "optimizerProfile": "Optimizer-Profil",
+      "unresolved": "{{id}} (nicht gefunden, Standardrichtlinien gelten)",
+      "noPolicies": "Keine Richtlinien"
     }
   },
   "connections": {
@@ -1886,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Modelle von {{label}} ein- oder ausblenden",
+      "modelCount": "{{count}} Modell",
+      "modelCount_other": "{{count}} Modelle",
+      "noModels": "Noch keine Modelle auf dieser Verbindung.",
+      "price": "${{input}} in / ${{output}} out pro 1M",
+      "addModel": "Modell hinzufügen",
+      "discover": "Modelle ermitteln",
+      "orphans": "Modelle ohne Verbindung ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2536,10 @@
         "next": "Weiter",
         "pageOf": "Seite {{page}} von {{totalPages}}",
         "totalRecords": "({{count}} Datensätze insgesamt)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

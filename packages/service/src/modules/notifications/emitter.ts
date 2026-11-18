@@ -194,7 +194,8 @@ export async function emitEvent(
           const recipients = await resolveEmailRecipients(channel);
           await dispatchNotification(channel, payload, recipients);
         } catch (err) {
-          opts.log?.warn({ err, event, channelId: channel.id }, 'notification dispatch failed');
+          // Message only: a failing channel (bad URL, unreachable host) is not a bug, a stack trace would only add noise to the log.
+          opts.log?.warn({ error: err instanceof Error ? err.message : String(err), event, channelId: channel.id }, 'notification dispatch failed');
         }
       }),
     );

@@ -156,14 +156,14 @@ describe('UsersPage — loaded state', () => {
   it('does not show 2FA reset button when totpEnabled is false', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ totpEnabled: false })]);
     renderPage();
-    await waitFor(() => screen.queryByText('alice@x.com'));
+    await waitFor(() => expect(screen.queryByText('alice@x.com')).not.toBeNull());
     expect(screen.queryByTitle('Reset 2FA')).toBeNull();
   });
 
   it('applies badge-success class for admin role', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ roleId: 'admin' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('admin'));
+    await waitFor(() => expect(screen.queryByText('admin')).not.toBeNull());
     const badge = document.querySelector('.badge-success');
     expect(badge).toBeTruthy();
   });
@@ -171,7 +171,7 @@ describe('UsersPage — loaded state', () => {
   it('applies badge-ollama class for non-admin role', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ roleId: 'viewer' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('viewer'));
+    await waitFor(() => expect(screen.queryByText('viewer')).not.toBeNull());
     const badge = document.querySelector('.badge-ollama');
     expect(badge).toBeTruthy();
   });
@@ -183,7 +183,7 @@ describe('UsersPage — navigation', () => {
   it('navigates to user edit page on pencil click', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ id: 'u1' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('alice@x.com'));
+    await waitFor(() => expect(screen.queryByText('alice@x.com')).not.toBeNull());
     // Pencil button has no title; it is the btn-icon without danger class that wraps a Pencil icon
     const btnIcons = Array.from(document.querySelectorAll('button.btn-icon:not(.danger)'))
       .filter(b => !b.getAttribute('title'));
@@ -234,7 +234,7 @@ describe('UsersPage — add user modal', () => {
     renderPage();
     await waitFor(() => getToolbarAddBtn());
     await userEvent.click(getToolbarAddBtn());
-    await waitFor(() => document.querySelector('.modal-overlay'));
+    await waitFor(() => expect(document.querySelector('.modal-overlay')).not.toBeNull());
     const overlay = document.querySelector('.modal-overlay') as HTMLElement;
     await userEvent.click(overlay);
     await waitFor(() => expect(screen.queryByPlaceholderText('user@example.com')).toBeNull());
@@ -313,7 +313,7 @@ describe('UsersPage — delete user', () => {
   it('shows confirm dialog when delete clicked', async () => {
     mockGetUsers.mockResolvedValue([makeUser()]);
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-icon.danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-icon.danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-icon.danger') as HTMLElement);
     await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).not.toBeNull());
     expect(screen.queryByText('Delete this user?')).not.toBeNull();
@@ -322,7 +322,7 @@ describe('UsersPage — delete user', () => {
   it('cancels delete on cancel', async () => {
     mockGetUsers.mockResolvedValue([makeUser()]);
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-icon.danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-icon.danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-icon.danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -333,7 +333,7 @@ describe('UsersPage — delete user', () => {
   it('removes user from list after confirmed delete', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ id: 'u1', email: 'alice@x.com' })]);
     renderPage();
-    await waitFor(() => document.querySelector('button.btn-icon.danger'));
+    await waitFor(() => expect(document.querySelector('button.btn-icon.danger')).not.toBeNull());
     await userEvent.click(document.querySelector('button.btn-icon.danger') as HTMLElement);
     await waitFor(() => screen.getByTestId('confirm-dialog'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));

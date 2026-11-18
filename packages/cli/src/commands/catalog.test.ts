@@ -236,6 +236,24 @@ describe('catalog refresh', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Catalog cache refreshed'));
   });
 
+  const status = [
+    { url: 'https://a.example/', enabled: true, resolvedFile: 'v1.json', updatedAt: null, lastChecked: '2026-11-18T10:00:00Z', error: null },
+    { url: 'https://b.example/', enabled: true, resolvedFile: null, updatedAt: null, lastChecked: '2026-11-18T10:00:00Z', error: 'HTTP 404' },
+  ];
+
+  it('prints one line per repository with its state (ROUT-633)', async () => {
+    mockApi.mockResolvedValueOnce(status);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*ok/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/b\.example.*error: HTTP 404/));
+  });
+
+  it('--json prints the repository status as returned by the API (ROUT-633)', async () => {
+    mockApi.mockResolvedValueOnce(status);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh', '--json']);
+    expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string)).toEqual(status);
+  });
+
   it('exits 1 on API error', async () => {
     mockApi.mockRejectedValueOnce(new Error('Connection refused'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });

@@ -486,7 +486,7 @@ async function switchToHealthTab() {
 describe('ModelsPage — health columns (merged table)', () => {
   it('shows both Models and Health tab buttons', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText(/No models yet/) || screen.queryByText(/model/));
+    await waitFor(() => expect(screen.queryByText(/No models yet/) ?? screen.queryAllByText(/model/)[0] ?? null).not.toBeNull());
     expect(screen.getByRole('button', { name: 'Models' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Health' })).toBeTruthy();
   });
@@ -866,7 +866,7 @@ describe('ModelsPage — health tab search', () => {
     await switchToHealthTab();
     const input = screen.getByPlaceholderText(/Filter models/);
     await userEvent.type(input, 'alpha');
-    await waitFor(() => screen.queryByText('beta-model') === null);
+    await waitFor(() => expect(screen.queryByText('beta-model')).toBeNull());
     const xBtn = Array.from(document.querySelectorAll('button')).find(b =>
       b.style.position === 'absolute' && b.style.right === '7px'
     );
@@ -943,7 +943,7 @@ describe('ModelsPage — health tab sort remaining keys', () => {
     await waitFor(() => screen.getByText('model-x'));
     await switchToHealthTab();
     // scope to thead to avoid matching the status badge cells
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     const cooldownTh = Array.from(document.querySelectorAll('thead th span')).find(el =>
       el.textContent?.trim().startsWith('Cooldown')
     );

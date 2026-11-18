@@ -146,6 +146,32 @@ describe('GET /api/timeline', () => {
     expect(g.events[0].cost).toBeNull()
   })
 
+  it('unknown cost reads null in both totals, not 0, and the two stay aligned (ROUT-778, ex ROUT-746)', async () => {
+    setupData([makeRecord({ id: 'u1', timestamp: T('01'), cost: null }), makeRecord({ id: 'u2', timestamp: T('02'), cost: null, outcome: 'error' })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(t.totals.cost).toBeNull()
+    expect(u.summary.totalCost).toBeNull()
+    expect(u.summary.completionCost).toBeNull()
+    expect(Object.values(u.byModel).map((m: any) => m.cost)).toEqual([null])
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    // No routing decision in the window: a known zero, not unknown.
+
+    expect(u.summary.routingCalls).toBe(0)
+    expect(u.summary.routingCost).toBe(0)
+  })
+
+  it('a partial total sums the known costs and counts the unpriced calls, in both endpoints (ROUT-778)', async () => {
+    setupData([makeRecord({ id: 'k', timestamp: T('01'), cost: 0.5 }), makeRecord({ id: 'n', timestamp: T('02'), cost: null })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(t.totals.cost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+  })
+
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {
     setupData([], [
       { id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers', userId: 'u1' },
@@ -163,6 +189,8 @@ describe('GET /api/timeline', () => {
     setupData(fallbackUsage(), act)
     const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
     expect(await ids('routerId=p2')).toEqual(['solo'])
+    expect(await ids('routerIds=p2')).toEqual(['solo'])
+    expect((await ids('routerIds=p1,p2')).sort()).toEqual(['p1', 'solo', 'tr1'])
     expect(await ids('tokenId=tk1')).toEqual(['p1', 'tr1'])
     expect(await ids('kind=routing')).toEqual(['tr1'])
     expect(await ids('kind=proxy')).toEqual(['p1'])

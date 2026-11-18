@@ -93,6 +93,24 @@ describe('migrateProfiles', () => {
     expect(writeConfig).not.toHaveBeenCalled()
   })
 
+  it('rewrites the pre-release "None" presets to null, keeping custom config', async () => {
+    const { migrateProfiles } = await import('./migrate.js')
+    const optimizers = { steps: [{ id: 'rtk' as const, enabled: true }] }
+    store.routers = [
+      router({ id: 'a', optimizerProfileId: 'optimizer-none', securityProfileId: 'security-none', optimizers }),
+      router({ id: 'b', optimizerProfileId: 'optimizer-safe' }),
+      router({ id: 'c' }),
+    ]
+
+    expect(await migrateProfiles()).toBe(2)
+    expect(store.routers[0]).toMatchObject({ optimizerProfileId: null, securityProfileId: null, optimizers })
+    expect(store.routers[1]).toMatchObject({ optimizerProfileId: 'optimizer-safe' })
+    expect(store.routers[2]).not.toHaveProperty('optimizerProfileId')
+
+    // idempotent: second run changes nothing
+    expect(await migrateProfiles()).toBe(0)
+  })
+
   it('writes nothing when there is nothing to migrate', async () => {
     const { migrateProfiles } = await import('./migrate.js')
     const { writeConfig } = await import('../../config/loader.js')
@@ -187,5 +205,27 @@ describe('migrateProfiles', () => {
       expect(writeConfig).not.toHaveBeenCalled()
       expect(store.profiles).toEqual(after)
     })
+  })
+})
+
+describe('migrateProfiles backup', () => {
+  it('keeps the first pre-migration copy of profiles and never overwrites it', async () => {
+    const { mkdtemp, writeFile, readFile } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { CONFIG_PATHS } = await import('../../../lib/paths.js')
+    const dir = await mkdtemp(join(tmpdir(), 'mig-'))
+    const file = join(dir, 'profiles.json')
+    const orig = CONFIG_PATHS.profiles
+    ;(CONFIG_PATHS as { profiles: string }).profiles = file
+    await writeFile(file, '{"original":true}')
+    const { migrateProfiles } = await import('./migrate.js')
+    store.profiles = [{ id: 'x', kind: 'routing', selector: 'cheapest', policies: [] }]
+    await migrateProfiles()
+    await writeFile(file, '{"second":true}')
+    store.profiles = [{ id: 'x', kind: 'routing', selector: 'round-robin', policies: [] }]
+    await migrateProfiles()
+    expect(await readFile(`${file}.pre-migrate.bak`, 'utf-8')).toBe('{"original":true}')
+    ;(CONFIG_PATHS as { profiles: string }).profiles = orig
   })
 })

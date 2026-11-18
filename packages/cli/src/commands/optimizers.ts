@@ -15,7 +15,7 @@ interface PreviewResult {
   estimatedTokensBefore: number;
   estimatedTokensAfter: number;
   perStep: { id: string; before: number; after: number; messages?: Message[]; rolledBack?: boolean; skipReason?: string }[];
-  pipeline?: { kind: 'profile' | 'custom'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   messages?: Message[];
 }
 
@@ -39,7 +39,9 @@ interface CheckpointState {
 
 interface LlmLinguaModelState {
   runtimeInstalled: boolean;
-  runtimeError?: string;
+  runtimeUsable: boolean;
+  runtimeReason?: 'not_installed' | 'load_failed';
+  runtimeDetail?: string;
   checkpoints: CheckpointState[];
 }
 
@@ -178,7 +180,10 @@ router uses is set with \`routerly optimizers config <router> --checkpoint <key>
           console.log(JSON.stringify(state, null, 2));
           return;
         }
-        console.log(`${chalk.gray('runtime:')} ${state.runtimeInstalled ? 'installed' : `unavailable (${state.runtimeError ?? 'not installed'})`}`);
+        const runtime = state.runtimeUsable ? 'ready'
+          : state.runtimeReason === 'load_failed' ? `installed, cannot load on this host (${state.runtimeDetail ?? 'unknown error'})`
+          : 'not installed';
+        console.log(`${chalk.gray('runtime:')} ${runtime}`);
         const table = new Table({ head: ['Key', 'Name', 'Size', 'State', 'Notes'].map(h => chalk.cyan(h)) });
         for (const c of state.checkpoints) {
           table.push([
@@ -365,7 +370,7 @@ it has no context window to size against instead of trimming.
           console.log(JSON.stringify(result, null, 2));
           return;
         }
-        if (result.pipeline) console.log(chalk.gray('Pipeline:      ') + (result.pipeline.kind === 'profile' ? `profile ${result.pipeline.label}` : 'custom'));
+        if (result.pipeline) console.log(chalk.gray('Pipeline:      ') + (result.pipeline.kind === 'profile' ? `profile ${result.pipeline.label}` : result.pipeline.kind === 'none' ? 'none (no profile)' : 'custom'));
         console.log(chalk.gray('Tokens before: ') + result.estimatedTokensBefore);
         console.log(chalk.gray('Tokens after:  ') + result.estimatedTokensAfter);
         console.log(chalk.gray('Saved:         ') + (result.estimatedTokensBefore - result.estimatedTokensAfter));

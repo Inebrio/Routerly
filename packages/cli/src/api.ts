@@ -175,7 +175,7 @@ async function request<T>(
  * Triggers when: access token is expired OR expires within 5 minutes.
  * No-op (silent failure) if no refresh token is available or the call fails.
  */
-async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
+export async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
   if (!account.refreshToken) return account;
   const FIVE_MIN_MS = 5 * 60 * 1000;
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);

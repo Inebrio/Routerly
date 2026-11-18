@@ -17,11 +17,11 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total Cost** | USD cost of all successful calls in the period. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Total Cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail Calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
 | **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total Calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion Calls** | Main model inference calls, with their total cost |
-| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost |
+| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost. It does **not** count client requests that went through a router: those are Completion Calls. A router whose policies make no model call (for example `cheapest` or `fastest`) leaves this card at 0. The card says so under the number |
 | **Guardrail Calls** | Model calls made by security rules (semantic, topic, moderation), with cost |
 | **Blocked Calls** | Requests blocked by a guardrail rule before reaching any model. Shown only when at least one blocked call exists in the period. |
 | **Errors** | Failed model calls -- blocked calls are counted separately and excluded from this number |
@@ -125,6 +125,10 @@ back. Sorting a collapsed table changes which ten are on screen.
 The standalone Leaderboard page has been merged into this page. `/dashboard/leaderboard` redirects to `/dashboard/usage`.
 :::
 
+:::note Timeline lives here too
+The standalone Timeline page was merged into the [Timeline tab](#timeline). `/dashboard/timeline` redirects to it.
+:::
+
 ---
 
 ## Usage Table
@@ -140,7 +144,7 @@ many records the active filters kept out of the period's total.
 | Type | What the call asked for: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | Caller | Who made the call: `completion` (the client), `router`, `guardrail`, `judge`, or `compaction` |
 | In / Out | Input and output token counts |
-| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001` |
+| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001`, and **—** when the cost is unknown |
 | Latency | Total response time |
 | TTFT | Time to first token, for streamed responses |
 | Tok/s | Output tokens per second |
@@ -281,6 +285,36 @@ To change the refresh interval, click any option in the interval selector direct
 | 5 min | Refresh every 5 minutes |
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
+
+---
+
+---
+
+## Timeline
+
+The **Timeline** tab of Usage (`/dashboard/usage?tab=timeline`) shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It needs the same `report:read` permission as Usage; without it the tabs are not shown. The old `/dashboard/timeline` address redirects here.
+
+
+### Timeline filters
+
+The Period, Router, Token, Session ID and End user filters are the ones of the Calls tab and keep their value when you switch tab. Model, Caller, Type and Tag do not apply to requests and are hidden on this tab.
+
+| Filter | Meaning |
+|--------|---------|
+| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four). The Timeline filters whole requests by their final outcome: a request that failed on one attempt and was answered by a fallback is a success here, while the Calls tab counts that failed attempt as an error. So `Error` can match fewer rows here than the Errors card counts |
+| **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
+| **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
+
+The cards above the list show the requests, events and cost for every matching request, not only the current page.
+
+
+### Reading the list
+
+Newest request first, 25 per page. Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
+
+A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
+
+Totals count successful calls only, like the Calls tab, so the two tabs show the same cost for the same filters, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 ---
 
