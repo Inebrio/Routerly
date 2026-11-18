@@ -3757,7 +3757,7 @@ describe('PUT /api/settings', () => {
   it.each(['verbose', '', 5, null])('rejects invalid logLevel %j with 400 and writes nothing (ROUT-354)', async (bad) => {
     const { res } = await putSettings({ logLevel: 'info' }, { logLevel: bad })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toMatch(/logLevel/)
+    expect(res.json().message).toMatch(/logLevel/)
     expect(mockWriteConfig).not.toHaveBeenCalledWith('settings', expect.anything())
   })
 
@@ -4370,6 +4370,24 @@ describe('GET /api/me', () => {
     expect(JSON.parse(res.body).email).toBe('admin@example.com')
     expect(JSON.parse(res.body).language).toBeUndefined()
     expect(JSON.parse(res.body).permissions).toEqual(expect.any(Array))
+    expect(JSON.parse(res.body).defaultLanguage).toBeUndefined()
+  })
+
+  it('includes the instance default language also for a role without settings:read (ROUT-633)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ ...adminUser, roleId: 'none-role' }]
+      if (t === 'roles') return [{ id: 'none-role', name: 'None', permissions: [] }]
+      if (t === 'settings') return { defaultLanguage: 'it' }
+      return []
+    })
+
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/me', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).permissions).toEqual([])
+    expect(JSON.parse(res.body).defaultLanguage).toBe('it')
   })
 })
 
@@ -11003,6 +11021,21 @@ describe('PUT /api/settings — publicUrl', () => {
     const res = await put({ publicUrl })
     expect(res.statusCode).toBe(200)
     expect(mockWriteConfig).toHaveBeenCalledWith('settings', expect.objectContaining({ publicUrl: stored }))
+  })
+
+  // ROUT-633: every General field answers with the error contract so the dashboard can mark the field.
+  it.each([
+    [{ publicUrl: 'ftp://x' }, 'publicUrl'],
+    [{ usageRetention: { maxAgeDays: 0 } }, 'usageRetention.maxAgeDays'],
+    [{ logLevel: 'loud' }, 'logLevel'],
+    [{ traceContentRetentionHours: -1 }, 'traceContentRetentionHours'],
+    [{ providerRepos: [{ url: 'ftp://x/', enabled: true }] }, 'providerRepos[0].url'],
+  ])('rejects %j with validation_failed on %s', async (payload, path) => {
+    setupAdminAuth(); stub()
+    const res = await put(payload)
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', message: expect.any(String), fields: [{ path, message: expect.any(String) }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })
 
