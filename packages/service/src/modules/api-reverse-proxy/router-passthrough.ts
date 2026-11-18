@@ -14,6 +14,8 @@ import { mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
 import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
+import { publishTrace } from '../trace/publish.js';
+import { correlationIdFrom } from '../trace/index.js';
 
 /**
  * RTR-03 Passthrough: forwards the client's own upstream credential
@@ -349,7 +351,15 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const rawBody = Buffer.isBuffer(request.body) ? request.body : undefined;
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD' && rawBody !== undefined && rawBody.length > 0;
 
-    await forwardPassthroughRaw(router, path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log);
+    // This route never enters the proxy pipeline, so trace.ingress never runs: publish on the bus
+    // directly so the side channel (correlationId / routerId) still sees what happened (privacy refusal).
+    // ponytail: live-only, nothing buffered or persisted; full ingress/finalize if slug traces must be stored (ROUT-667).
+    const events = fastify.kernel?.events;
+    const correlationId = correlationIdFrom(request.headers);
+    const origin = { traceId: randomUUID(), routerId: router.id, phase: 'ingress', ...(correlationId ? { correlationId } : {}) };
+    const emit = events ? (entry: TraceEntry) => publishTrace(events, origin, entry) : undefined;
+
+    await forwardPassthroughRaw(router, path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, emit);
     return reply;
   });
 };

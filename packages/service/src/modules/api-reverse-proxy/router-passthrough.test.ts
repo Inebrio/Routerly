@@ -333,6 +333,31 @@ describe('routerPassthroughRoutes privacy requirements', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('slug route publishes privacy:blocked passthrough_unverifiable on the trace bus with the caller correlation id', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const { EventBus } = await import('../../core/events/index.js');
+    const events = new EventBus();
+    const seen: Array<{ topic: string; payload: any }> = [];
+    events.subscribe('trace/**', (topic, payload) => { seen.push({ topic, payload }); });
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'routers' ? [{ ...plainRouter, privacyRequirements: { noTraining: true } }] : []) as never);
+    const app = Fastify({ logger: false });
+    app.decorate('kernel', { events } as never);
+    await app.register(routerPassthroughRoutes);
+    await app.ready();
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json', 'x-routerly-trace': 'corr-ac11' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.payload).toMatchObject({
+      routerId: 'pr-1', correlationId: 'corr-ac11',
+      entry: { message: 'privacy:blocked', details: { reasons: ['passthrough_unverifiable'] } },
+    });
+  });
+
   it('a requirements object that requests nothing ({}) does not block', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })));
     const app = await buildApp([{ ...plainRouter, privacyRequirements: {} }]);
