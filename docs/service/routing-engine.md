@@ -392,12 +392,6 @@ Policies run in parallel. The position of a policy in the router's policy list s
 
 B ranks first. The order of the models in the router plays no part. If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random.
 
---------|----------|--------|-------------------|----------------|
-| health | 0 | 3 | 0.9 | 2.70 |
-| cheapest | 1 | 2 | 0.6 | 1.20 |
-| performance | 2 | 1 | 0.8 | 0.80 |
-| **Sum** | | 6 | | **4.70** (weighted mean 4.70 / 6 = 0.78) |
-
 ---
 
 ## Routing Trace
