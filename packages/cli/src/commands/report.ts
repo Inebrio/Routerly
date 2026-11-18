@@ -110,7 +110,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
     head: ['Time', 'Kind', 'Model / name', 'Attempt', 'Outcome', 'Duration', 'TTFT', 'Cost', 'Detail'].map(h => chalk.cyan(h)),
   });
   for (const e of events) {
-    const detail = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const detail = e.clientAborted ? [base, 'client disconnected'].filter(Boolean).join(' · ') : base;
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -576,7 +577,8 @@ Examples:
 
           console.log(chalk.bold(`\nRequest ${group.id}\n`));
           console.log(chalk.gray('Outcome:  ') + colorOutcome(group.outcome)
-            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : ''));
+            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : '')
+            + (group.clientAborted ? chalk.yellow('  (client disconnected)') : ''));
           console.log(chalk.gray('Started:  ') + new Date(group.startedAt).toLocaleString() + chalk.gray(`  (${group.durationMs}ms)`));
           for (const [label, value] of [['Router:   ', group.routerId], ['Token:    ', group.tokenId], ['Session:  ', group.sessionId], ['End user: ', group.endUserId], ['User:     ', group.userId]] as const) {
             if (value) console.log(chalk.gray(label) + value);
@@ -617,7 +619,7 @@ Examples:
             g.fallback ? chalk.yellow(`${g.attempts} (fallback)`) : String(g.attempts),
             `${g.durationMs}ms`,
             fmtUsd(g.cost, 6),
-            colorOutcome(g.outcome),
+            colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),
           ]);
         }
         console.log(table.toString());

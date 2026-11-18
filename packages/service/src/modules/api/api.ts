@@ -2766,10 +2766,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
     if (kind && kind !== 'all' && !(TIMELINE_EVENT_KINDS as readonly string[]).includes(kind)) {
-      return reply.status(400).send({ error: `Invalid kind. Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}` });
+      const message = `Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}`;
+      return reply.status(400).send({ error: 'validation_failed', message: `Invalid kind. ${message}`, fields: [{ path: 'kind', message }] });
     }
     if (outcome && outcome !== 'all' && !TIMELINE_OUTCOMES.includes(outcome)) {
-      return reply.status(400).send({ error: `Invalid outcome. Expected one of: ${TIMELINE_OUTCOMES.join(', ')}` });
+      const message = `Expected one of: ${TIMELINE_OUTCOMES.join(', ')}`;
+      return reply.status(400).send({ error: 'validation_failed', message: `Invalid outcome. ${message}`, fields: [{ path: 'outcome', message }] });
     }
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '50', 10) || 50));
@@ -2805,7 +2807,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const records = (await scopedUsage(req)).filter(r => r.traceId === id || (!r.traceId && r.id === id));
     const activity = records.length > 0 ? [] : (await readActivity()).filter(a => a.id === id && inRouterScope(req, a.routerId));
     const group = groupTimeline(records, activity)[0];
-    if (!group) return reply.status(404).send({ error: 'Timeline entry not found' });
+    if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
     // Metadata only: the trace entries of each record, without prompts or responses.
     const traces = new Map(records.map(r => [r.id, r.trace]));
     for (const e of group.events) {

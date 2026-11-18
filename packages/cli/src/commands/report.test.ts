@@ -845,6 +845,14 @@ describe('report timeline', () => {
     expect(JSON.parse(out.join('\n')).id).toBe('trace-1');
   });
 
+  it('says when the client disconnected, in the list and in the detail', async () => {
+    const cut = { ...timelineGroup, clientAborted: true, events: timelineGroup.events.map((e: any) => ({ ...e, clientAborted: true })) };
+    mockApi.mockResolvedValue({ groups: [cut], totals: { groups: 1, events: 1, cost: 0.01, eventsByKind: {} }, pagination: { page: 1, pageSize: 20, totalRecords: 1, totalPages: 1 } });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('client disconnected');
+    mockApi.mockResolvedValue(cut);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('client disconnected');
+  });
+
   it('shows blockedBy and MCP / proxy details', async () => {
     mockApi.mockResolvedValue({
       ...timelineGroup, outcome: 'blocked', fallback: false, attempts: 0,
