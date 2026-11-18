@@ -892,6 +892,9 @@ export interface SystemInfo {
   rawChannel: string;
   isDocker: boolean;
   updateInfo: UpdateInfo | null;
+  /** Effective bind address (ROUTERLY_PORT wins over settings.json); absent on older services. */
+  host?: string;
+  port?: number;
 }
 
 export const getSystemInfo = () => request<SystemInfo>('/system/info');

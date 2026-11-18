@@ -273,6 +273,16 @@ describe('SettingsGeneralTab', () => {
     expect(screen.getByText('0.0.0.0:3000')).toBeInTheDocument();
   });
 
+  it('shows the effective port from system info, not the settings.json one (ROUT-421)', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
+    mockGetSystemInfo.mockResolvedValue({ ...baseSystemInfo, host: '0.0.0.0', port: 3099 } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByText('0.0.0.0:3099'));
+    expect(screen.getByText('http://0.0.0.0:3099')).toBeInTheDocument();
+    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://localhost:3099');
+    expect(screen.queryByText('0.0.0.0:3000')).toBeNull();
+  });
+
   it('falls back to host:port when the service reports no listening addresses', async () => {
     renderGeneral();
     await waitFor(() => screen.getByText('http://0.0.0.0:3000'));
