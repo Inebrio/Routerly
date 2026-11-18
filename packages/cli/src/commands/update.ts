@@ -41,6 +41,8 @@ Examples:
         const info = await api<UpdateInfo>('GET', '/api/system/update-check');
         if (opts.json) {
           console.log(JSON.stringify(info, null, 2));
+          // Scripts read the exit code: anything other than a completed check is non-zero.
+          if (info.status === 'error' || info.status === 'disabled') process.exitCode = 1;
           return;
         }
         if (info.status === 'disabled') {
@@ -118,10 +120,15 @@ Examples:
       if (!opts.yes) {
         const { createInterface } = await import('node:readline');
         const rl = createInterface({ input: process.stdin, output: process.stdout });
-        const answer = await new Promise<string>(resolve =>
-          rl.question(chalk.yellow('  This will update Routerly and restart the service. Continue? [y/N] '), resolve)
-        );
+        const answer = await new Promise<string | null>(resolve => {
+          rl.once('close', () => resolve(null));
+          rl.question(chalk.yellow('  This will update Routerly and restart the service. Continue? [y/N] '), resolve);
+        });
         rl.close();
+        if (answer === null) {
+          console.error(chalk.red('\nError: input closed before the confirmation was answered. Pass --yes to update without prompting.'));
+          process.exit(1);
+        }
         if (answer.toLowerCase() !== 'y') {
           console.log(chalk.gray('  Aborted.'));
           return;

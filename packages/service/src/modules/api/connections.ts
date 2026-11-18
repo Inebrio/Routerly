@@ -1,12 +1,18 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import type { ProviderConnection, ModelInstance, Permission } from '@routerly/shared';
-import { suggestConnectionLabel, isConnectionLabelTaken } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { limitSchema, validateLimits } from '../budget/limit-schema.js';
+
+export { validateLimits };
+import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { syncConnectionsFromCatalog } from '../catalog/sync.js';
+import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
+import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
@@ -38,6 +44,16 @@ const SAFE_CRED_FIELDS = [
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
 ] as const;
+
+const emptySync = (): CatalogSyncSummary => ({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false });
+
+const syncActor = (req: FastifyRequest) =>
+  ({ id: req.dashUser?.id ?? 'unknown', email: req.dashUser?.email ?? 'unknown', endpoint: `${req.method} ${req.url}` });
+
+/** Per-connection catalog sync on behalf of the request's user. Best-effort: a catalog failure is an empty summary. */
+function syncConnection(req: FastifyRequest, connectionId: string): Promise<CatalogSyncSummary> {
+  return syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId, actor: syncActor(req) }).catch(emptySync);
+}
 
 function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown> } {
   const safe: Record<string, unknown> = {};
@@ -195,6 +211,7 @@ const connectionSchema = z.object({
   credentials: credentialFieldsSchema,
   endpoint: z.string().optional(),
   enabled: z.boolean(),
+  catalogSync: z.boolean().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -237,23 +254,6 @@ const tokenCostSchema = z.object({
   pricingTiers: z.array(pricingTierSchema).optional(),
 });
 
-const limitSchema = z.object({
-  metric: z.enum(['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens']),
-  windowType: z.enum(['period', 'rolling']),
-  period: z.enum(['hourly', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
-  rollingAmount: z.number().optional(),
-  rollingUnit: z.enum(['second', 'minute', 'hour', 'day', 'week', 'month']).optional(),
-  value: z.number(),
-});
-
-const capabilitiesSchema = z.object({
-  thinking: z.boolean().optional(),
-  vision: z.boolean().optional(),
-  functionCalling: z.boolean().optional(),
-  json: z.boolean().optional(),
-  embedding: z.boolean().optional(),
-});
-
 const instanceSchema = z.object({
   connectionId: z.string(),
   upstreamModelId: z.string(),
@@ -261,7 +261,7 @@ const instanceSchema = z.object({
   contextWindow: z.number(),
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
-  capabilities: capabilitiesSchema.optional(),
+  capabilities: capabilitiesSchema.nullable().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
@@ -284,6 +284,45 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connections = await readConfig('connections');
     return reply.send(connections.map(redactConnection));
+  });
+
+  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
+  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    if (!connection.endpoint) {
+      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
+    }
+    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
+    let res: Response;
+    try {
+      res = await fetch(`${connection.endpoint.replace(/\/+$/, '')}/models`, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (err) {
+      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
+      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${connection.endpoint}: ${err instanceof Error ? err.message : String(err)}` });
+    }
+    if (res.status === 401 || res.status === 403) {
+      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
+    }
+    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
+    if (!body || !Array.isArray(body.data)) {
+      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
+    }
+    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
+      .map(i => i.upstreamModelId ?? ''));
+    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
+      .filter(m => typeof m.id === 'string' && m.id !== '')
+      .map(m => ({
+        id: m.id as string,
+        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
+        configured: registered.has(m.id as string),
+      }));
+    return reply.send({ models, source: 'upstream' });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
@@ -311,11 +350,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       ...parsed.data,
       label: resolved.label,
       credentials,
+      catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
     } as ProviderConnection;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
-    return reply.send(redactConnection(connection));
+    const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
+    return reply.send({ ...redactConnection(connection), sync });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {
@@ -346,10 +387,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);
     audit(req, 'connection:update', 'success', { id: req.params.id });
-    return reply.send(redactConnection(updated));
+    if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));
+    return reply.send({ ...redactConnection(updated), sync: await syncConnection(req, updated.id) });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/connections/:id', async (req, reply) => {
@@ -357,13 +400,35 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const connections = await readConfig('connections');
     const filtered = connections.filter(c => c.id !== req.params.id);
     if (filtered.length === connections.length) return reply.status(404).send({ error: 'Not found' });
-    const usedBy = (await readConfig('instances')).filter(i => i.connectionId === req.params.id).map(i => i.id);
+    const [instances, routers] = await Promise.all([readConfig('instances'), readConfig('routers')]);
+    const own = instances.filter(i => i.connectionId === req.params.id);
+    // Catalog-loaded models no router uses go with the connection; anything else blocks the delete.
+    const removable = own.filter(i => i.source === 'catalog' && !routers.some(r => routerUsesModel(r, i.id))).map(i => i.id);
+    const usedBy = own.map(i => i.id).filter(id => !removable.includes(id));
     if (usedBy.length) {
       return reply.status(409).send({ error: `Connection is used by model(s): ${usedBy.join(', ')}`, usedBy });
     }
+    if (removable.length) {
+      await updateConfig('instances', (current) => current.filter(i => !removable.includes(i.id)));
+    }
     await writeConfig('connections', filtered);
-    audit(req, 'connection:delete', 'success', { id: req.params.id });
+    audit(req, 'connection:delete', 'success', { id: req.params.id, removedModels: removable });
     return reply.status(204).send();
+  });
+
+  fastify.post<{ Params: { id: string } }>('/api/connections/:id/sync', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'Not found' });
+    if (connection.catalogSync !== true) {
+      return reply.status(400).send({ error: 'catalog_sync_disabled', message: 'Catalog sync is off for this connection' });
+    }
+    const summary = await syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId: connection.id, actor: syncActor(req) });
+    // The sync audits itself when it changed something; an explicit run that found nothing is still recorded.
+    if (!summary.added.length && !summary.unavailable.length && !summary.restored.length && !summary.skipped.length) {
+      audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
+    }
+    return reply.send(summary);
   });
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -382,7 +447,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
     const instances = await readConfig('instances');
-    const instance = { id: uuidv4(), ...parsed.data } as ModelInstance;
+    const { capabilities, ...data } = parsed.data;
+    const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+    const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -398,7 +465,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
-    const updated = { ...instances[index]!, ...parsed.data } as ModelInstance;
+    // `capabilities: null` or `{}` clears them.
+    const { capabilities, ...data } = parsed.data;
+    const updated = { ...instances[index]!, ...data } as ModelInstance;
+    if (capabilities !== undefined) {
+      const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
+      if (stored) updated.capabilities = stored; else delete updated.capabilities;
+    }
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id });

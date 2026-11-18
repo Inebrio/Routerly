@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
 import { getModelCatalog, type CatalogEntry } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
+import { useAuth } from '../AuthContext';
 
 const PAGE_SIZE = 25;
 
@@ -54,6 +55,7 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const canRead = useAuth().can('model:read');
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +70,7 @@ export function ModelDiscoveryPage() {
   const [sortDir, setSortDir] = useState<SortDir>('asc');
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     getModelCatalog()
       .then(setEntries)
       .catch(e => setError((e as Error).message))
@@ -121,6 +124,20 @@ export function ModelDiscoveryPage() {
   function resetFilters() {
     setSelectedProviders([]); setCtxFilter('all'); setPriceFilter('all');
     setOnlyConfigured(false); setOnlyEmbedding(false); setSearch('');
+  }
+
+  if (!canRead) {
+    return (
+      <>
+        <div className="page-header">
+          <h1>{t('models.discovery.title')}</h1>
+          <p>{t('models.discovery.subtitle')}</p>
+        </div>
+        <div className="page-body">
+          <div className="empty-state"><ShieldOff size={40} /><p>{t('models.page.noPermission')}</p></div>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -284,7 +301,7 @@ export function ModelDiscoveryPage() {
                               </span>
                             )}
                             {e.decision && (
-                              <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 8, background: 'rgba(16,185,129,0.12)', color: '#34d399', whiteSpace: 'nowrap' }}>{t('models.discovery.badges.decision')}</span>
+                              <span className="badge badge-neutral">{t('models.discovery.badges.decision')}</span>
                             )}
                             {e.embedding && (
                               <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', whiteSpace: 'nowrap' }}>{t('models.discovery.badges.embedding')}</span>

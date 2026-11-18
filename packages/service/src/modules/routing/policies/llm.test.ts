@@ -333,6 +333,31 @@ describe('llmPolicy', () => {
     expect(userMsg).toContain('system_prompt')
   })
 
+  it('lane Anthropic: system a parte e ultimo user a blocchi text, senza JSON di blocchi', async () => {
+    mockModelsAndRouters([routingModel], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([
+      { model: 'candidate-a', point: 0.7 },
+      { model: 'candidate-b', point: 0.3 },
+    ]) as any)
+
+    await llmPolicy({
+      request: {
+        model: 'auto',
+        system: [{ type: 'text', text: 'Sistema Anthropic' }],
+        messages: [{ role: 'user', content: [{ type: 'text', text: 'Scrivi una funzione' }] }],
+      },
+      candidates: [{ model: candidateA }, { model: candidateB }],
+      config: { routingModelId: 'router-model' },
+      routerId: 'proj-1',
+    } as unknown as PolicyInput)
+    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content
+    expect(userMsg).toContain('Sistema Anthropic')
+    expect(userMsg).toContain('Scrivi una funzione')
+    expect(userMsg).not.toContain('"type":"text"')
+  })
+
   it('recovers routing from truncated JSON via regex', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
@@ -348,7 +373,7 @@ describe('llmPolicy', () => {
   it('includes limit snapshots in system prompt when model has limits', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValueOnce([
-      { metric: 'cost', window: 'daily', value: 100, current: 20, remaining: 80 },
+      { metric: 'cost', window: 'daily', value: 100, current: 20, remaining: 80, source: 'estimated' as const },
     ])
     mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([

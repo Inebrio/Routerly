@@ -19,18 +19,36 @@ bound to it, which is the whole point of the layer, see
 
 Open **Providers** in the sidebar, or navigate to `/dashboard/connections`.
 
-### Connections List Columns
+### Connections list
 
-| Column | Description |
-|--------|-------------|
-| **Name** | Unique name of the connection, generated from the provider unless you typed one |
-| **Provider** | Provider badge (e.g. `openai`, `anthropic-oauth`); a `custom` connection also shows the upstream provider name next to the badge |
-| **Endpoint** | Base URL override, or a dash if using the provider default |
-| **Status** | `Enabled` or `Disabled` |
+Each connection is a row of the tree: chevron, name, the count of its models
+(with how many are **new** or **unavailable** after a catalog sync), provider
+badge (a `custom` connection also shows the upstream provider name), endpoint
+(or a dash if using the provider default) and `Enabled` / `Disabled`. Rows
+wrap on a phone: there is no horizontal scroll at 390 px and nothing is hidden.
+
+### Models inside the tree
+
+With `model:read`, the chevron expands the connection to list its models.
+Each model row shows its health (text and dot, with `report:read`), its state
+(`Enabled`, `Disabled`, `New`, `Unavailable` with the reason; same labels as the
+Models page), prices per 1M tokens (a dash when unpriced) and context window,
+plus a test button. With `model:write` you can also edit or remove a model
+(removal asks for confirmation), **Add model** (opens the model form with the
+connection preselected) and **Discover models**. A connection without models
+shows an empty state.
+
+Models with no `connectionId` (for example created in the model form with an
+inline endpoint) appear below the list under **Models without a connection**.
+The same node holds any model whose `connectionId` `GET /connections` does not
+return. Model instances whose connection no longer exists in the configuration
+(dangling instances) are discarded by the service (`GET /api/models` never
+returns them), so the dashboard cannot show them. Fix them in the
+configuration files.
 
 Each row also has a **Models** button (opening the Models page filtered to
 that connection, see [Models on a Connection](#models-on-a-connection)), and,
-with `connections:manage`, **Edit** and **Remove** buttons.
+with `connections:manage`, **Sync**, **Edit** and **Remove** buttons.
 
 With `connections:manage`, clicking anywhere else on a row opens the same
 edit page the pencil icon does. Without it the row is inert, since there is
@@ -103,6 +121,12 @@ instance bound to it. There is no per-model override of connection-level
 settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection).
 :::
 
+### Catalog Sync
+
+The **Catalog sync** switch makes the connection load its provider's models from the Routerly catalog and keep their availability up to date. It is on by default for new connections, except `ollama`, `custom` and `azure-openai`; connections that existed before stay off until you turn it on. Loaded models arrive disabled and marked **New** (see [Models](models.md)). **Sync now** re-checks the catalog on demand (needs `connections:manage`); the catalog is also checked every 6 hours and with `routerly catalog refresh`. When a model disappears from the catalog, the `config.model_unavailable` notification names the routers that use it; `config.model_restored` follows when it returns.
+
+Removing a connection also removes its unused catalog models; if a router still uses one, the removal is refused with `409`.
+
 ### Removing a Connection
 
 Click the **Remove** (trash) icon. You will be asked to confirm; the dialog
@@ -133,3 +157,5 @@ From that filtered list, **+ Add Model** carries the filter into the form
 (`/dashboard/models/new?connection=<id>`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
+
+For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.

@@ -12,7 +12,7 @@ import {
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
-import { makeApiTokenCommand } from './api-token.js';
+import { ask } from '../prompt.js';
 
 interface LoginResponse {
   token: string;
@@ -57,9 +57,12 @@ Examples:
     .option('--email <email>', 'Account email')
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
-    .option('--token <token>', 'Log in with a management API token (routerly auth api-token create) instead of email and password')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string }) => {
+    .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
+    .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; overwrite?: boolean }) => {
       let { email, password } = opts;
+      // With both --email and --password the command never prompts (scripts, CI).
+      const scripted = Boolean(email && password);
       const defaultUrl = opts.url ?? (await getDefaultServiceUrl()) ?? 'http://localhost:3000';
       const serverUrl = defaultUrl.replace(/\/$/, '');
 
@@ -69,7 +72,7 @@ Examples:
           const alias = opts.alias ?? `${me.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-')}-token`;
           const expiresAt = me.tokenExpiresAt ? new Date(me.tokenExpiresAt).getTime() : Date.now() + 365 * 86_400_000;
           await saveAccount({ alias, serverUrl, email: me.email, token: opts.token, expiresAt, role: me.roleId });
-          console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString('it-IT')})`));
+          console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString()})`));
           console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
         } catch (err) {
           console.error(chalk.red(`Login failed: ${err instanceof ApiError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
@@ -80,8 +83,7 @@ Examples:
 
       // Prompt for missing credentials
       if (!email || !password) {
-        const { default: inquirer } = await import('inquirer');
-        const answers = await inquirer.prompt([
+        const answers = await ask([
           ...(!email ? [{ type: 'input', name: 'email', message: 'Email:' }] : []),
           ...(!password ? [{ type: 'password', name: 'password', message: 'Password:', mask: '*' }] : []),
         ]);
@@ -96,8 +98,7 @@ Examples:
         // Handle 2FA challenge (service returns HTTP 202 with requiresTotp: true)
         if (res.requiresTotp) {
           console.log(chalk.yellow('Two-factor authentication required.'));
-          const { default: inq } = await import('inquirer');
-          const { totpCode } = await inq.prompt([{
+          const { totpCode } = await ask([{
             type: 'input',
             name: 'totpCode',
             message: 'Enter your 6-digit authenticator code (or backup code):',
@@ -112,7 +113,6 @@ Examples:
           if (payload.exp) expiresAt = payload.exp;
         } catch { /* keep default */ }
 
-        const { default: inquirer } = await import('inquirer');
         const accounts = await listAccounts();
         const existing = new Set(accounts.map(a => a.alias));
 
@@ -130,8 +130,18 @@ Examples:
         let alias: string;
 
         // Step 1: check if this email is already in use (regardless of --alias)
-        if (sameEmail) {
-          const { action } = await inquirer.prompt([{
+        if (scripted && !opts.overwrite && (sameEmail || (opts.alias && existing.has(opts.alias)))) {
+          const clash = sameEmail
+            ? `email "${email}" is already saved as account "${sameEmail.alias}"`
+            : `alias "${opts.alias}" is already in use`;
+          console.error(chalk.red(`Login failed: ${clash}. Re-run with --overwrite to replace it, or choose a different --alias.`));
+          process.exit(1);
+        }
+
+        if (sameEmail && scripted) {
+          alias = opts.alias && !existing.has(opts.alias) ? opts.alias : sameEmail.alias;
+        } else if (sameEmail) {
+          const { action } = await ask([{
             type: 'select',
             name: 'action',
             message: `Email "${email}" is already saved as account "${sameEmail.alias}". What do you want to do?`,
@@ -154,8 +164,8 @@ Examples:
           alias = 'default';
         } else if (opts.alias) {
           // New email, --alias provided: check alias conflict
-          if (existing.has(opts.alias)) {
-            const { action } = await inquirer.prompt([{
+          if (existing.has(opts.alias) && !scripted) {
+            const { action } = await ask([{
               type: 'select',
               name: 'action',
               message: `Alias "${opts.alias}" is already in use. What do you want to do?`,
@@ -174,6 +184,7 @@ Examples:
         }
 
         await saveAccount({ alias, serverUrl, email: email!, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
+        await switchAccount(alias);
 
         console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role})`));
         console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
@@ -229,7 +240,7 @@ Examples:
         } catch { /* keep default */ }
         await saveAccount({ ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) });
         console.log(chalk.green(`✓ Token refreshed for "${account.alias}".`));
-        console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString('it-IT')}`));
+        console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           console.error(chalk.red('Refresh token revoked. Run: routerly auth login'));
@@ -291,7 +302,7 @@ Examples:
         const expired = acc.expiresAt < Date.now();
         const expStr = expired
           ? chalk.red('expired')
-          : new Date(acc.expiresAt).toLocaleString('it-IT');
+          : new Date(acc.expiresAt).toLocaleString();
 
         table.push([
           isCurrent ? chalk.green('*') : '',
@@ -391,7 +402,7 @@ Examples:
         console.log(chalk.bold(`${me.email}`) + chalk.gray(` (role: ${me.roleId})`));
         console.log(chalk.gray(`  Server:  ${current.serverUrl}`));
         console.log(chalk.gray(`  Account: ${current.alias}`));
-        console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString('it-IT')}`));
+        console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           console.error(chalk.red('Session expired. Run: routerly auth login'));
@@ -401,8 +412,6 @@ Examples:
         process.exit(1);
       }
     });
-
-  cmd.addCommand(makeApiTokenCommand());
 
   return cmd;
 }

@@ -33,11 +33,11 @@ dashboard under **Connect → Claude Desktop**.
 MCP tokens are personal, not per router:
 
 ```bash
-routerly mcp token create --label claude-desktop
+routerly token create claude-desktop --for mcp
 ```
 
 The token (`sk-rt-mcp-…`) is shown once. You can also create it from
-**Profile → MCP** in the dashboard.
+**Profile → Access tokens** in the dashboard.
 
 ## Configure
 

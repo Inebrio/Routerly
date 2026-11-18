@@ -17,11 +17,11 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total Cost** | USD cost of all successful calls in the period. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
-| **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line; otherwise it is the estimated difference against always using the comparison model. |
+| **Total Cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail Calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total Calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion Calls** | Main model inference calls, with their total cost |
-| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost |
+| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost. It does **not** count client requests that went through a router: those are Completion Calls. A router whose policies make no model call (for example `cheapest` or `fastest`) leaves this card at 0. The card says so under the number |
 | **Guardrail Calls** | Model calls made by security rules (semantic, topic, moderation), with cost |
 | **Blocked Calls** | Requests blocked by a guardrail rule before reaching any model. Shown only when at least one blocked call exists in the period. |
 | **Errors** | Failed model calls -- blocked calls are counted separately and excluded from this number |
@@ -61,7 +61,7 @@ change, not every two seconds.
 | **Router** | Filter to a specific router |
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
-| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, or an experiment judge |
+| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, or the compactor (`Compaction`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
@@ -102,7 +102,7 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | Column | Description |
 |--------|-------------|
 | **Rank** | Position in the cost-performance ranking; a model with no ranking data shows a dash and always sorts last |
-| **Model** | Provider model identifier |
+| **Model** | Provider model identifier. A model deleted from the configuration keeps its cost and routing history and shows a **deleted** badge; the Model filter still lists it. The Overview page marks it the same way. Recreating a model with the same id continues the same row |
 | **Provider** | Provider name |
 | **Calls** | Total requests in the period |
 | **Errors** | Failed calls |
@@ -125,6 +125,10 @@ back. Sorting a collapsed table changes which ten are on screen.
 The standalone Leaderboard page has been merged into this page. `/dashboard/leaderboard` redirects to `/dashboard/usage`.
 :::
 
+:::note Timeline lives here too
+The standalone Timeline page was merged into the [Timeline tab](#timeline). `/dashboard/timeline` redirects to it.
+:::
+
 ---
 
 ## Usage Table
@@ -138,9 +142,9 @@ many records the active filters kept out of the period's total.
 | Router | The router the request belonged to, with the token the call came in on underneath it |
 | Model | Provider model used |
 | Type | What the call asked for: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
-| Caller | Who made the call: `completion` (the client), `router`, `guardrail`, or `judge` |
+| Caller | Who made the call: `completion` (the client), `router`, `guardrail`, `judge`, or `compaction` |
 | In / Out | Input and output token counts |
-| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001` |
+| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001`, and **—** when the cost is unknown |
 | Latency | Total response time |
 | TTFT | Time to first token, for streamed responses |
 | Tok/s | Output tokens per second |
@@ -167,12 +171,14 @@ The **Status** badge in the table uses colour coding:
 Click any row to open the full **Trace view** (`/dashboard/usage/<record id>`),
 where the same token appears as its own **Token** field in the Identity card.
 
-A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card.
+A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card. In the Recent calls list the same label appears under the model id.
 
 ### Trace View
 
 The trace view reads on two levels: a **summary card** at the top of the page,
 and the **trace log** below it.
+
+A call the compactor touched also gets a **Compactor** card between the Identity cards and the trace log: outcome, model, context window, target, tokens before and after, a table of the steps it ran (with their outcome and whether the result came from cache) and, when a summary was made, the summary model and its cost. The card is absent on passthrough calls and on records written before the compactor existed.
 
 #### Summary
 
@@ -186,12 +192,15 @@ request finishes, so it never disagrees with the log below it. It carries:
 | Guardrails | Rules configured, triggered, skipped, injected, and the rule that blocked the request |
 | PII | How many entities were redacted on the request and on the response |
 | Optimizers | Steps run, applied, rolled back, and tokens saved |
+| Compactor | Shown only when the compactor ran: outcome of the last check, model, tokens before and after, steps applied out of run, and tokens saved. Separate from Optimizers; the summary call's cost is in Router overhead |
 | Router overhead | Calls the router itself made and what they cost -- kept out of the request's own numbers |
 | Errors | One row per failed attempt: model and error |
 
 A section only appears when that part of the pipeline did something.
 
 #### Call configuration
+
+The **Recent calls** table has a **Call config** column with the tier and the settings sent (`—` when none applied), so the same model's calls can be compared without opening each record.
 
 When the router applied a [call configuration](../concepts/call-configuration.md), the record page has a **Call configuration** row: the tier and whether it came from the router or a profile, the settings sent (effort, max output tokens, verbosity) and, when something was not sent, the setting with the reason (`client value kept`, `not supported by the model`, `invalid value`). Records without one show no row.
 
@@ -237,6 +246,10 @@ Every module on the path writes its own entries. The ones you meet most often:
 | `guardrail:response-triggered` | A response-side rule matched with log action (response continued) |
 | `pii:evaluated` | After every PII scan, on the request and on the response -- active policies, entity types looked for, how many message contents were scanned, and per-entity redaction counts |
 | `pii:scrubbed` | PII was detected and replaced in the request or response |
+| `compactor:check` | Per attempt of a router: whether the request fits the model's context window, and the outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`) |
+| `compactor:step` | One row per compactor policy visited: tokens before and after, and the reason when it did nothing |
+| `compactor:check` | The compactor's decision for one attempt: outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`), model, window, target, tokens before and after, and the summary model, cost and cache hit when a summary was made |
+| `compactor:step` | One row per compactor policy: outcome (`applied`, `noop`, `skipped-class`, `failed`), tokens before and after, and whether the result came from cache |
 | `optimizer:step` | One row per optimizer step: tokens before and after, tokens saved, duration, and the reason when a step was skipped or rolled back |
 | `budget:checked` | The limit check before the upstream call -- the model, whether it was allowed, and every violated limit (metric, window, current, limit) |
 | `egress:sent` | What was written back to the client: kind, protocol, status, encoding, frames and bytes for a stream, or the error |
@@ -272,6 +285,36 @@ To change the refresh interval, click any option in the interval selector direct
 | 5 min | Refresh every 5 minutes |
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
+
+---
+
+---
+
+## Timeline
+
+The **Timeline** tab of Usage (`/dashboard/usage?tab=timeline`) shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It needs the same `report:read` permission as Usage; without it the tabs are not shown. The old `/dashboard/timeline` address redirects here.
+
+
+### Timeline filters
+
+The Period, Router, Token, Session ID and End user filters are the ones of the Calls tab and keep their value when you switch tab. Model, Caller, Type and Tag do not apply to requests and are hidden on this tab.
+
+| Filter | Meaning |
+|--------|---------|
+| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four). The Timeline filters whole requests by their final outcome: a request that failed on one attempt and was answered by a fallback is a success here, while the Calls tab counts that failed attempt as an error. So `Error` can match fewer rows here than the Errors card counts |
+| **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
+| **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
+
+The cards above the list show the requests, events and cost for every matching request, not only the current page.
+
+
+### Reading the list
+
+Newest request first, 25 per page. Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
+
+A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
+
+Totals count successful calls only, like the Calls tab, so the two tabs show the same cost for the same filters, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 ---
 

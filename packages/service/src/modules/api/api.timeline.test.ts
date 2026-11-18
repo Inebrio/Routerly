@@ -11,7 +11,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw-refresh-token-xxxx'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() }
 }))
@@ -146,6 +146,32 @@ describe('GET /api/timeline', () => {
     expect(g.events[0].cost).toBeNull()
   })
 
+  it('unknown cost reads null in both totals, not 0, and the two stay aligned (ROUT-778, ex ROUT-746)', async () => {
+    setupData([makeRecord({ id: 'u1', timestamp: T('01'), cost: null }), makeRecord({ id: 'u2', timestamp: T('02'), cost: null, outcome: 'error' })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(t.totals.cost).toBeNull()
+    expect(u.summary.totalCost).toBeNull()
+    expect(u.summary.completionCost).toBeNull()
+    expect(Object.values(u.byModel).map((m: any) => m.cost)).toEqual([null])
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    // No routing decision in the window: a known zero, not unknown.
+
+    expect(u.summary.routingCalls).toBe(0)
+    expect(u.summary.routingCost).toBe(0)
+  })
+
+  it('a partial total sums the known costs and counts the unpriced calls, in both endpoints (ROUT-778)', async () => {
+    setupData([makeRecord({ id: 'k', timestamp: T('01'), cost: 0.5 }), makeRecord({ id: 'n', timestamp: T('02'), cost: null })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(t.totals.cost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+  })
+
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {
     setupData([], [
       { id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers', userId: 'u1' },
@@ -163,6 +189,8 @@ describe('GET /api/timeline', () => {
     setupData(fallbackUsage(), act)
     const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
     expect(await ids('routerId=p2')).toEqual(['solo'])
+    expect(await ids('routerIds=p2')).toEqual(['solo'])
+    expect((await ids('routerIds=p1,p2')).sort()).toEqual(['p1', 'solo', 'tr1'])
     expect(await ids('tokenId=tk1')).toEqual(['p1', 'tr1'])
     expect(await ids('kind=routing')).toEqual(['tr1'])
     expect(await ids('kind=proxy')).toEqual(['p1'])
@@ -179,8 +207,13 @@ describe('GET /api/timeline', () => {
 
   it('rejects an unknown kind or outcome with 400', async () => {
     setupData([])
-    expect((await get('/api/timeline?kind=nope')).statusCode).toBe(400)
-    expect((await get('/api/timeline?outcome=nope')).statusCode).toBe(400)
+    const kind = await get('/api/timeline?kind=nope')
+    expect(kind.statusCode).toBe(400)
+    expect(kind.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+    expect(kind.json().message).toContain('compaction')
+    const outcome = await get('/api/timeline?outcome=nope')
+    expect(outcome.statusCode).toBe(400)
+    expect(outcome.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'outcome' }] })
   })
 
   it('paginates groups', async () => {
@@ -223,6 +256,15 @@ describe('GET /api/timeline/:id', () => {
 
   it('returns 404 for an unknown id', async () => {
     setupData(fallbackUsage())
-    expect((await get('/api/timeline/nope')).statusCode).toBe(404)
+    const res = await get('/api/timeline/nope')
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toMatchObject({ error: 'timeline_entry_not_found', message: expect.any(String) })
+  })
+
+  it('a stream cut by the client stays a success and says so (ROUT-563)', async () => {
+    setupData([makeRecord({ id: 'cut', traceId: 'trc', clientAborted: true }), makeRecord({ id: 'ok', traceId: 'tro' })])
+    const groups = (await get('/api/timeline?period=all')).json().groups
+    expect(groups.find((g: any) => g.id === 'trc')).toMatchObject({ outcome: 'success', clientAborted: true })
+    expect(groups.find((g: any) => g.id === 'tro')).not.toHaveProperty('clientAborted')
   })
 })

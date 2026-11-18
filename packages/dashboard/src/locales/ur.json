@@ -25,7 +25,6 @@
       "routers": "روٹرز",
       "experiments": "تجربات",
       "usage": "استعمال",
-      "timeline": "Timeline",
       "playground": "کھیل کا میدان",
       "settings": "سیٹنگز",
       "connectApp": "ایپ کو منسلک کریں",
@@ -154,6 +153,9 @@
       "routed": "روٹ شدہ: {{value}}",
       "saved": "بچایا: {{value}}",
       "usdThisPeriod": "اس مدت میں USD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} بچایا ({{percent}}%) بمقابلہ ہمیشہ {{model}}",
       "tokens": "ٹوکنز",
       "in": "اندر: {{value}}",
@@ -161,17 +163,23 @@
       "tokenSubWithCache": "{{in}} اندر · {{out}} باہر · {{cached}} کیش شدہ",
       "tokenSub": "{{in}} اندر · {{out}} باہر",
       "cutByOptimizers": "{{value}} آپٹیمائزرز کے ذریعے کاٹا گیا",
-      "fewerThanAlways": "{{value}} ہمیشہ {{model}} سے کم، متوقع"
+      "fewerThanAlways": "{{value}} ہمیشہ {{model}} سے کم، متوقع",
+      "cutByCompactor": "{{value}} cut by the compactor"
     },
     "optimizerSteps": {
       "downloaded": "ڈاؤن لوڈ شدہ",
       "thisStepRunsOn": "یہ قدم اس پر چلتا ہے",
-      "defaultCheckpoint": "ڈیفالٹ چیک پوائنٹ"
+      "defaultCheckpoint": "ڈیفالٹ چیک پوائنٹ",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "روٹنگ پالیسیز",
       "subtitle": "پالیسیز طے کرتی ہیں کہ درخواستیں کیسے روٹ ہوں۔ وہ اوپر سے نیچے کی طرف ترتیب میں انجام دی جاتی ہیں۔",
       "removePolicy": "پالیسی ہٹائیں",
+      "disabledBadge": "Disabled",
       "removeIntent": "مقصد ہٹائیں",
       "removeExample": "مثال ہٹائیں",
       "routingModels": "روٹنگ ماڈلز",
@@ -218,7 +226,34 @@
         "semantic-intent": "ایمبیڈنگ کا استعمال کرتے ہوئے درخواست کو سیمانٹک مقصد سے درجہ بندی کرتا ہے، پھر امیدواروں کے پول کو اس مقصد سے منسلک ماڈلز تک محدود کرتا ہے۔ متانی مماثلت مشکل فلٹر۔",
         "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔"
       },
-      "selectModel": "ماڈل منتخب کریں"
+      "selectModel": "ماڈل منتخب کریں",
+      "context": {
+        "allowCompaction": "Allow compaction",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "feasibilityRatio": "Feasibility ratio",
+        "compactScore": "Compaction score",
+        "ratioInvalid": "Feasibility ratio must be greater than 1.",
+        "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
+      },
+      "settings": {
+        "fallbackModelIds": "متبادل ماڈلز",
+        "embeddingProvider": "ایمبیڈنگ فراہم کنندہ",
+        "memory": "میموری",
+        "thinking": "سوچ",
+        "includeReason": "وجہ شامل کریں",
+        "windowMinutes": "ونڈو (منٹ)",
+        "bonus": "بونس",
+        "circuitBreaker": "سرکٹ بریکر",
+        "halfLifeMinutes": "نصف عمر (منٹ)",
+        "minSamples": "کم از کم نمونے",
+        "pseudoCounts": "مصنوعی گنتی",
+        "yes": "ہاں",
+        "no": "نہیں"
+      }
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",
@@ -348,7 +383,8 @@
         "guardrails": "حفاظات",
         "pii": "PII",
         "optimizers": "آپٹیمائزرز",
-        "routerOverhead": "روٹر کا اوپری حصہ"
+        "routerOverhead": "روٹر کا اوپری حصہ",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI روٹنگ",
@@ -361,6 +397,7 @@
       "technicalDetails": "تکنیکی تفصیلات",
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
+      "capturedText": "Captured text",
       "responseJson": "ردعمل JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -423,12 +460,25 @@
       "bytes": "بائٹس",
       "policiesFailed": "Policies failed and were left out of the ranking",
       "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "compactor": {
+        "check": "COMPACTOR CHECK",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "thinking stripped",
+        "summaryModel": "summary model",
+        "summaryCost": "summary cost",
+        "cached": "cached"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -436,6 +486,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "صاف کریں",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -446,9 +502,8 @@
     "tabs": {
       "profile": "پروفائل",
       "notifications": "اطلاعات",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "ترجیحات"
+      "preferences": "ترجیحات",
+      "tokens": "Access tokens"
     },
     "notifications": {
       "close": "بند کریں",
@@ -561,22 +616,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "MCP کی سطح لوڈ کرنے میں ناکام",
-        "revokeFailed": "ٹوکن منسوخ کرنے میں ناکام"
-      },
-      "revokeConfirm": "MCP ٹوکن \"{{name}}\" منسوخ کریں؟ اسے استعمال کرنے والے کلائنٹس فوری طور پر کام کرنا بند کریں۔",
-      "tokens": {
-        "heading": "MCP ٹوکنز",
-        "newToken": "نیا ٹوکن",
-        "description": "ہر ٹوکن آپ کے طور پر کام کرتا ہے: یہ بالکل وہی ٹولز بتاتا ہے جو آپ کا کردار اجازت دیتا ہے۔ مکمل قیمت صرف ایک بار دکھائی جاتی ہے، جس صفحے پر یہ بنتا ہے۔",
-        "empty": "ابھی کوئی MCP ٹوکنز نہیں۔ ایک MCP کلائنٹ کو منسلک کرنے کے لیے ایک بنائیں۔",
-        "created": "بنایا گیا",
-        "lastUsed": "آخری استعمال",
-        "expires": "ختم ہوتا ہے",
-        "never": "کبھی نہیں",
-        "revokeTitle": "ٹوکن منسوخ کریں"
-      },
       "tools": {
         "heading": "آپ کے ٹوکنز جو ٹولز بتاتے ہیں",
         "empty": "آپ کا کردار کوئی MCP ٹول منحصر نہیں۔ آپ کے لیے درکار اجازتوں کے لیے منتظم سے پوچھیں۔",
@@ -598,88 +637,6 @@
         "stdioInstructionsPre": "Stdio پر، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔ براہ راست سروس چلا رہے ہیں؟ سیٹ کریں",
         "stdioInstructionsAnd": "اور",
         "stdioInstructionsPost": "خود۔"
-      },
-      "newToken": {
-        "backToMcp": "MCP پر واپس",
-        "title": "نیا MCP ٹوکن",
-        "subtitle": "ٹوکن آپ کے طور پر کام کرتا ہے: یہ بالکل وہی ٹولز بتاتا ہے جو آپ کا کردار اجازت دیتا ہے۔",
-        "nameLabel": "نام",
-        "namePlaceholder": "لیپ ٹاپ",
-        "nameHint": "یہ ٹوکن کہاں استعمال ہوتا ہے، مثال کے طور پر \"لیپ ٹاپ\" یا \"claude-desktop\"۔",
-        "expiryLabel": "ختم ہوتا ہے",
-        "expiryHint": "اختیاری۔ خالی رکھیں اور ٹوکن کبھی ختم نہیں ہوتا، جب تک آپ اسے منسوخ نہ کریں۔",
-        "createButton": "ٹوکن بنائیں",
-        "creatingButton": "بنایا جا رہا ہے...",
-        "cancelButton": "منسوخ کریں",
-        "tokenSection": {
-          "title": "آپ کا ٹوکن",
-          "hint": "اسے اب کاپی کریں۔ یہ دوبارہ نہیں دکھایا جاتا، اور ایک گمشدہ ٹوکن صرف بدلا جا سکتا ہے۔",
-          "copyButton": "کاپی کریں",
-          "copiedButton": "کاپی ہو گیا!",
-          "copyTitle": "ٹوکن کاپی کریں",
-          "copiedTitle": "کاپی ہو گیا!"
-        },
-        "connectSection": {
-          "title": "کلائنٹ منسلک کریں",
-          "hint": "آپ جو کلائنٹ تار کر رہے ہیں منتخب کریں۔ Snippet پہلے سے اس ٹوکن کے ساتھ ہے۔"
-        },
-        "bridgeSection": {
-          "title": "یا مقامی پل استعمال کریں",
-          "hint": "جو کلائنٹ صرف stdio بولتا ہے، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔"
-        },
-        "doneButton": "ہو گیا",
-        "errors": {
-          "createFailed": "ٹوکن بنانے میں ناکام",
-          "copyFailed": "کاپی ناکام، ٹوکن کو دستی طریقے سے منتخب اور کاپی کریں۔"
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -688,6 +645,95 @@
       "languageLabel": "زبان",
       "saved": "زبان کی ترجیح محفوظ کی گئی۔",
       "saveError": "آپ کی زبان کی ترجیح محفوظ نہیں کی جا سکی۔ پچھلی پر واپس آ گیا۔"
+    },
+    "tokens": {
+      "heading": "Access tokens",
+      "newToken": "New token",
+      "description": "A token lets an automation, the CLI or an MCP client act as you without your password. It is limited to the permissions you pick, expires on the date you choose and can be revoked at any time. Every use is recorded in the audit log under the token's name.",
+      "empty": "No tokens yet. Create one to let an automation call the management API or to connect an MCP client.",
+      "attention": "{{count}} token(s) expired or expiring within a week: {{names}}. Create a replacement and revoke the old one.",
+      "table": {
+        "name": "Name",
+        "use": "Use",
+        "scope": "Scope",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "use": {
+        "api": "Management API and CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} permission",
+      "scopeCount_other": "{{count}} permissions",
+      "scopeAll": "All your permissions",
+      "neverUsed": "Never used",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "revokeTitle": "Revoke token",
+      "revokeLabel": "Revoke token {{name}}",
+      "revokeConfirm": "Revoke token \"{{name}}\"? Anything using it stops working immediately.",
+      "errors": {
+        "loadFailed": "Failed to load your tokens",
+        "revokeFailed": "Failed to revoke the token",
+        "createFailed": "Failed to create the token",
+        "validation_error": "Check the name, the expiry date and the permissions.",
+        "token_expiry_required": "An API token needs an expiry date.",
+        "token_expiry_past": "The expiry date must be in the future.",
+        "token_expiry_too_far": "The expiry date can be at most {{days}} days from today.",
+        "token_scope_exceeds_owner": "You can only grant permissions you hold yourself.",
+        "token_scope_not_allowed": "This permission cannot be given to a token.",
+        "token_name_taken": "You already have a token with this name.",
+        "token_not_found": "Token not found: it may already be revoked.",
+        "user_not_found": "Your user was not found. Sign in again.",
+        "token_forbidden_for_api_token": "A token cannot manage tokens, credentials or two-factor authentication."
+      },
+      "new": {
+        "back": "Back to tokens",
+        "title": "New access token",
+        "subtitle": "Give an automation, the CLI or an MCP client access without your password.",
+        "useLabel": "Use",
+        "useHint": {
+          "api": "Calls the management API and logs the CLI in. Needs an expiry date and a permission scope.",
+          "mcp": "Connects an MCP client to the /mcp endpoint. Expiry and scope are optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. nightly-ci",
+        "nameHint": "Shown in the audit log for every request made with this token.",
+        "expiryLabel": "Expires on",
+        "clearExpiry": "No expiry",
+        "expiryHint": {
+          "api": "Mandatory. At most {{days}} days from today.",
+          "mcp": "Optional. With no date the token never expires, until you revoke it."
+        },
+        "scopeLabel": "Permissions",
+        "limitScope": "Limit to some of my permissions",
+        "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
+        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
+        "creatingButton": "Creating…",
+        "createButton": "Create token",
+        "cancelButton": "Cancel",
+        "doneButton": "Done",
+        "tokenSection": {
+          "title": "Your token",
+          "hint": "Copy it now. It is shown only once and cannot be recovered; a lost token can only be replaced."
+        },
+        "usageSection": {
+          "title": "Use it with the CLI",
+          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
+        },
+        "connectSection": {
+          "title": "Connect a client",
+          "hint": "Pick the client you are wiring up. The snippet already carries this token."
+        },
+        "bridgeSection": {
+          "title": "Bridge over stdio",
+          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
+        }
+      }
     }
   },
   "settings": {
@@ -696,7 +742,8 @@
         "loadFailed": "سیٹنگز لوڈ کرنے میں ناکام",
         "loadFailedPeriod": "سیٹنگز لوڈ کرنے میں ناکام۔",
         "saveFailed": "محفوظ کرنے میں ناکام",
-        "saveSettingsFailed": "سیٹنگز محفوظ کرنے میں ناکام"
+        "saveSettingsFailed": "سیٹنگز محفوظ کرنے میں ناکام",
+        "checkFields": "محفوظ نہیں ہوا: سرخ نشان والے خانے دیکھیں۔"
       },
       "savedSuccess": "سیٹنگز کامیابی سے محفوظ۔",
       "saving": "محفوظ کیا جا رہا ہے...",
@@ -725,6 +772,8 @@
         "noLimit": "کوئی حد نہیں",
         "maxAgeDays": "زیادہ سے زیادہ عمر (دن)",
         "maxSizeMb": "زیادہ سے زیادہ سائز (MB)",
+        "traceContentRetention": "Captured text retention (hours)",
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
         "retentionHint": "استعمال/بلنگ کی تاریخ اس سے پرانے ہے یا یہ سائز سے زیادہ ہے، فعال لاگ سے ڈاؤن ہو جاتے ہیں۔ دونوں کو خالی چھوڑیں برقرار رکھنے کے لیے کوئی حد نہیں۔"
       },
       "internationalization": {
@@ -813,7 +862,10 @@
         "systemStartup": "سسٹم – شروعات",
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -845,7 +897,9 @@
         "optimizersRead": "آپٹیمائزرز – پڑھیں",
         "optimizersManage": "آپٹیمائزرز – منظم کریں",
         "experimentsRead": "تجربات – پڑھیں",
-        "experimentsManage": "تجربات – منظم کریں"
+        "experimentsManage": "تجربات – منظم کریں",
+        "traceCapture": "Trace content – Enable and delete",
+        "traceRead": "Trace content – View"
       },
       "targetsHint": {
         "fixedEndpoint": "اس چینل کی قسم کے لیے، ہدف ڈیلیوری میں تبدیل نہیں کرتے (اختتام ثابت ہے)۔ وہ آڈٹ ٹریل میں کون سی اطلاعات کو منسوخ کرتے ہیں۔",
@@ -1134,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "اوپر منتقل کریں",
+      "moveDown": "نیچے منتقل کریں",
       "errors": {
         "loadFailed": "سیٹنگز لوڈ کرنے میں ناکام",
         "duplicateUrl": "یہ URL پہلے سے فہرست میں ہے۔",
@@ -1151,7 +1207,8 @@
         "url": "URL",
         "updated": "اپ ڈیٹ شدہ",
         "lastCheck": "آخری چیک",
-        "status": "حالت"
+        "status": "حالت",
+        "channel": "چینل"
       },
       "empty": "کوئی ریپوزٹری کنفیگر شدہ نہیں۔ ڈیفالٹ Routerly عوامی کتالاگ استعمال کیا جائے گا۔",
       "status": {
@@ -1164,7 +1221,8 @@
       "addRepository": "ریپوزٹری شامل کریں",
       "checking": "چیک کیا جا رہا ہے...",
       "add": "شامل کریں",
-      "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟"
+      "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
+      "channelDefault": "ریپوزیٹری کا ڈیفالٹ"
     },
     "about": {
       "headings": {
@@ -1267,7 +1325,9 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "logs": "استعمال"
+        "usage": "استعمال",
+        "test": "Test",
+        "compactor": "Compactor"
       },
       "backToRouters": "روٹرز پر واپس",
       "backToRoutersTitle": "روٹرز پر واپس",
@@ -1334,6 +1394,16 @@
           "p95Latency": "p95 لیٹنسی",
           "errors": "خرابیاں"
         }
+      },
+      "compactor": {
+        "heading": "What the compactor did",
+        "empty": "The compactor has not shrunk any request in this period.",
+        "columns": {
+          "calls": "Calls compacted",
+          "tokensSaved": "Tokens saved",
+          "summaryCost": "Summary cost"
+        },
+        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       }
     },
     "general": {
@@ -1390,10 +1460,14 @@
         "passthroughPathHint": "جو URL کلائنٹ کال کرتے ہیں اس کا حصہ بن جاتا ہے: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "اعلیٰ سیٹنگز",
         "ttftTimeout": "TTFT ٹائم آؤٹ (ms)",
-        "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ کل ردعمل کی مدت محدود نہیں۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
+        "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ اسٹریمنگ میں یہ پہلے حصے کے انتظار کو محدود کرتا ہے؛ اسٹریمنگ کے بغیر پورے ردعمل کے انتظار کو۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
+        "ttftTimeoutLocalWarning": "مقامی ماڈلز (Ollama، custom): کولڈ اسٹارٹ مختصر ٹائم آؤٹ سے تجاوز کر سکتا ہے اور \"Upstream provider error\" کے ساتھ ناکام ہو سکتا ہے۔ تجویز کردہ: {{recommended}} ms یا اس سے زیادہ۔",
         "traceContent": "مواد کا نشان",
-        "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ وہ استعمال ریکارڈ کے ساتھ ذخیرہ ہوتے ہیں اور کوئی بھی رپورٹ پڑھ سکتا ہے۔",
+        "traceContentHint": "نشانات ہمیشہ میٹا ڈیٹا (ماڈلز، اسکورز، ٹوکنز، لاگت، لیٹنسی) ریکارڈ کرتے ہیں۔ اس کو ان کرنے کے لیے بھی پروموٹس بھیجے ہوئے اور جوابات موصول کیے ہوئے ریکارڈ کریں۔ یہ استعمال کے ریکارڈ کے ساتھ محفوظ ہوتے ہیں اور صرف trace:read اجازت رکھنے والے صارفین انہیں دیکھ سکتے ہیں۔",
         "capturePromptsAndAnswers": "پروموٹس اور جوابات کو حاصل کریں",
+        "moderationFallback": "ماڈریشن پر متبادل",
+        "moderationFallbackHint": "جب کوئی فراہم کنندہ مواد کی پالیسی کی وجہ سے درخواست مسترد کرتا ہے (کسی خرابی یا جواب میں انکار کے نشان کے ساتھ)، تو اس روٹر کا کوئی دوسرا ماڈل کسی مختلف فراہم کنندہ پر آزمایا جاتا ہے (زیادہ سے زیادہ دو)۔ بند: کلائنٹ کو اصل انکار ملتا ہے۔ مسترد شدہ پرامپٹ متبادل ماڈل کو بھیجا جاتا ہے۔",
+        "moderationFallbackToggle": "ماڈریشن انکار پر ماڈل بدلیں",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -1455,7 +1529,9 @@
         "empty": "کوئی ہدف ماڈلز کنفیگر شدہ نہیں۔",
         "addTarget": "ہدف ماڈل شامل کریں",
         "passthroughLabel": "پاس تھرو (خام فارورڈ)",
-        "passthroughNotRemovable": "پاس تھرو اندراج ہٹایا نہیں جا سکتا"
+        "passthroughNotRemovable": "پاس تھرو اندراج ہٹایا نہیں جا سکتا",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "استثنا",
@@ -1470,8 +1546,16 @@
         "errors": {
           "matchRequired": "ہر استثنا کے لیے ایک پیٹرن ضروری ہے۔",
           "duplicateMatch": "مطابقت دہرائی گئی \"{{match}}\"۔",
-          "targetMissing": "استثنا \"{{match}}\" کا ہدف اس راؤٹر کا ماڈل نہیں ہے۔"
-        }
+          "targetMissing": "استثنا \"{{match}}\" کا ہدف اس راؤٹر کا ماڈل نہیں ہے۔",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1486,6 +1570,8 @@
         "ariaLabel": "Optimizer پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
         "hint": "مراحل پروفائل سے آتے ہیں اور اس کی تبدیلیوں پر عمل کرتے ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(غیر فعال شدہ)",
         "thresholdSuffix": "، دہلیز {{threshold}}"
       },
@@ -1530,8 +1616,7 @@
       "errors": {
         "assignFailed": "optimizer پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
-        "previewFailed": "پیش نظارہ چلانے میں خرابی",
-        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "previewFailed": "پیش نظارہ چلانے میں خرابی"
       }
     },
     "token": {
@@ -1587,9 +1672,10 @@
         "noTargetModels": "پہلے Routing ٹیب میں ہدف ماڈلز شامل کریں۔",
         "noOverride": "کوئی override نہیں",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "کوئی حدود نہیں",
         "noLimitsSet": "کوئی حدود متعین نہیں — والد سے ورثہ۔ Override کرنے کے لیے نیچے ایک حد شامل کریں۔",
         "metric": "میٹرک",
@@ -1637,7 +1723,8 @@
         },
         "errors": {
           "saveFailed": "ٹوکن محفوظ کرنے میں خرابی"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1670,61 +1757,6 @@
         "removeFailed": "رکن ہٹانے میں خرابی"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "بند"
-      },
-      "autoRefreshOff": "خودکار تازہ کریں غیر فعال",
-      "autoRefreshEvery": "خودکار تازہ کریں ہر {{interval}}",
-      "lastUpdated": "آخری اپ ڈیٹ: {{time}}",
-      "refresh": "تازہ کریں",
-      "refreshNowTitle": "اب تازہ کریں",
-      "refreshNowButton": "↻ اب",
-      "filters": {
-        "period": "مدت",
-        "model": "ماڈل",
-        "allModels": "تمام ماڈلز",
-        "type": "قسم",
-        "all": "تمام",
-        "completion": "مکمل",
-        "router": "روٹر",
-        "status": "حالت",
-        "success": "کامیابی",
-        "blocked": "حجب شدہ",
-        "error": "خرابی",
-        "resetButton": "فلٹرز ری سیٹ کریں"
-      },
-      "stats": {
-        "totalCost": "کل لاگت",
-        "totalCalls": "کل کالیں",
-        "completionCalls": "مکمل کالیں",
-        "routerCalls": "روٹر کالیں",
-        "errors": "خرابیاں"
-      },
-      "requestLogs": "درخواست لاگز",
-      "emptyNoRequests": "منتخب شدہ مدت میں اس روٹر کے لیے کوئی درخواستیں نہیں۔",
-      "emptyNoMatches": "کوئی ریکارڈ فعال فلٹرز سے مطابقت نہیں رکھتے۔",
-      "columns": {
-        "time": "وقت",
-        "model": "ماڈل",
-        "type": "قسم",
-        "in": "اندر",
-        "out": "باہر",
-        "cost": "لاگت",
-        "latency": "لیٹنسی",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "حالت"
-      },
-      "typeRouter": "روٹر",
-      "typeCompletion": "مکمل",
-      "pagination": {
-        "previous": "← پچھلا",
-        "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "totalRecords": "({{count}} کل ریکارڈز)"
-      }
-    },
     "security": {
       "title": "سیکیورٹی",
       "description": "ایک ہی سیکیورٹی پروفائل استعمال کریں، یا اس روٹر کی اپنی حفاظات اور PII پالیسیز کی تعریف کریں۔",
@@ -1736,16 +1768,23 @@
         "ariaLabel": "سیکیورٹی پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
         "hint": "حفاظات اور PII پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": "، حجب کر رہی",
         "disabledSuffix": "، غیر فعال شدہ",
         "piiRedaction": "PII ردعمل ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "سیکیورٹی سیٹنگز محفوظ کریں",
       "saved": "محفوظ!",
       "errors": {
         "assignFailed": "سیکیورٹی پروفائل تفویض کرنے میں ناکام",
-        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی"
       }
     },
     "test": {
@@ -1779,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -1786,6 +1826,60 @@
       "startFromButton": "Copy into custom",
       "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
+      "noPermission": "You don't have permission to view the compactor.",
+      "off": "Compactor off",
+      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "enable": "Enable compactor",
+      "turnOff": "Turn off",
+      "contextCheck": {
+        "label": "Context check",
+        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+      },
+      "mode": "When to compact",
+      "modes": {
+        "never": "Never",
+        "if-needed": "Only if needed",
+        "over-threshold": "Over the target",
+        "always": "Always"
+      },
+      "target": "Target (% of the chosen model's window)",
+      "summaryModel": "Summary model",
+      "noSummaryModel": "No summary model",
+      "classes": "Allowed loss classes",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
+        "empty": "No policies. Add one below.",
+        "enableAria": "Enable {{label}}",
+        "keep": "Keep last",
+        "keepAuto": "auto",
+        "remove": "Remove {{label}}",
+        "add": "+ Add policy"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving compactor",
+        "targetRange": "Target must be a whole number from 10 to 100.",
+        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      }
+    },
+    "effective": {
+      "routingProfile": "روٹنگ پروفائل",
+      "optimizerProfile": "Optimizer پروفائل",
+      "unresolved": "{{id}} (نہیں ملا، طے شدہ پالیسیاں لاگو ہیں)",
+      "noPolicies": "کوئی پالیسی نہیں"
     }
   },
   "connections": {
@@ -1806,7 +1900,8 @@
         "label": "لیبل",
         "provider": "فراہم کنندہ",
         "endpoint": "اختتام",
-        "status": "حالت"
+        "status": "حالت",
+        "models": "Models"
       },
       "status": {
         "enabled": "فعال شدہ",
@@ -1815,7 +1910,20 @@
       "actions": {
         "models": "ماڈلز",
         "edit": "ترمیم کریں",
-        "remove": "ہٹائیں"
+        "remove": "ہٹائیں",
+        "sync": "Sync models from the catalog",
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
+        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
+        "failed": "Catalog sync failed"
       }
     },
     "form": {
@@ -1859,7 +1967,21 @@
         "loadFailed": "کنکشن لوڈ کرنے میں ناکام",
         "updateFailed": "کنکشن اپ ڈیٹ کرنے میں ناکام",
         "createFailed": "کنکشن بنانے میں ناکام"
+      },
+      "catalogSync": {
+        "label": "Load models from the catalog",
+        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} کے ماڈلز دکھائیں یا چھپائیں",
+      "modelCount": "{{count}} ماڈل",
+      "modelCount_other": "{{count}} ماڈلز",
+      "noModels": "اس کنکشن پر ابھی تک کوئی ماڈل نہیں ہے۔",
+      "price": "فی 1M ${{input}} اندر / ${{output}} باہر",
+      "addModel": "ماڈل شامل کریں",
+      "discover": "ماڈلز دریافت کریں",
+      "orphans": "بغیر کنکشن کے ماڈلز ({{count}})"
     }
   },
   "models": {
@@ -1973,7 +2095,14 @@
         "upstreamModelDesc": "اپسٹریم API اختتام کو بھیجی گئی ماڈل کی شناخت۔",
         "modelPreset": "ماڈل پریسیٹ",
         "customModelOption": "— حسب ضرورت ماڈل نام —",
-        "customModelPlaceholder": "مثال my-fine-tuned-model"
+        "customModelPlaceholder": "مثال my-fine-tuned-model",
+        "upstreamLoading": "Loading the models of this connection…",
+        "upstreamSelectPlaceholder": "Choose a model of the connection",
+        "upstreamRegistered": "already registered",
+        "upstreamEmpty": "The upstream lists no models: type the model name.",
+        "upstreamError": "Could not list the models of this connection: {{message}}",
+        "upstreamRetry": "Retry",
+        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
         "title": "کنکشن تفصیلات",
@@ -1991,7 +2120,11 @@
         "embeddingModel": "ایمبیڈنگ ماڈل",
         "embeddingModelHint": "یہ ماڈل ویکٹر embeddings بناتا ہے (چیٹ مکمل نہیں)",
         "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "notDeclared": "اعلان نہیں کیا",
+        "yes": "ہاں",
+        "no": "نہیں",
+        "declaredHint": "اعلان نہیں کیا = نامعلوم: ماڈل اہل رہتا ہے۔ نہیں صرف تب منتخب کریں جب ماڈل یہ نہ کر سکے: جن درخواستوں کو یہ درکار ہو وہ اس ماڈل کو چھوڑ دیں گی۔"
       },
       "pricing": {
         "title": "قیمت اور سیاق و سباق",
@@ -2002,7 +2135,11 @@
         "cacheWritePerMillion": "کیش لکھیں $/1M",
         "optional": "(opt.)",
         "contextWindow": "سیاق و سباق کی ونڈو",
-        "contextWindowHint": "(ٹوکنز، اختیاری)"
+        "contextWindowHint": "(ٹوکنز، اختیاری)",
+        "timeout": "Timeout",
+        "timeoutHint": "(ms, optional — default 60000)",
+        "notSet": "Not set",
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "اعلیٰ — قیمتوں کے درجات",
@@ -2019,7 +2156,27 @@
         "description": "اس ماڈل کے لیے استعمال کی حدود۔ متعدد اصول ملائے جا سکتے ہیں۔",
         "metric": "میٹرک",
         "type": "قسم",
-        "addLimit": "حد شامل کریں"
+        "addLimit": "حد شامل کریں",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max رکنیت)",
@@ -2046,7 +2203,8 @@
       "filters": {
         "allProviders": "تمام فراہم کنندگان",
         "allConnections": "تمام کنکشنز",
-        "searchPlaceholder": "ماڈلز فلٹر کریں..."
+        "searchPlaceholder": "ماڈلز فلٹر کریں...",
+        "allStatuses": "All statuses"
       },
       "discover": "دریافت",
       "addModel": "ماڈل شامل کریں",
@@ -2063,6 +2221,7 @@
         "output": "آؤٹ پٹ $/1M",
         "cache": "کیش $/1M",
         "context": "سیاق و سباق کا سائز",
+        "status": "Status",
         "conformance": "Conformance"
       },
       "actions": {
@@ -2126,6 +2285,34 @@
           "cooldown": "سردی {{time}}",
           "lockout": "قرنطین {{time}}"
         }
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "Used by: {{routers}}"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Clear selection",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Bulk actions",
+        "enableAllNew": "Enable all new ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Select all models on this page",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "dismiss": "Dismiss",
+        "failed": "Failed to update models"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2303,7 +2490,8 @@
       "models": "ماڈلز",
       "registered": "رجسٹرڈ",
       "routers": "روٹرز",
-      "active": "فعال"
+      "active": "فعال",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "کلائنٹ منسلک کریں",
@@ -2434,13 +2622,15 @@
         "completion": "مکمل",
         "routing": "روٹر",
         "guardrail": "حفاظت",
-        "judge": "جج"
+        "judge": "جج",
+        "compaction": "Compaction"
       },
       "callerBadge": {
         "completion": "مکمل",
         "routing": "روٹر",
         "guardrail": "حفاظت",
-        "judge": "جج"
+        "judge": "جج",
+        "compaction": "compaction"
       },
       "errors": {
         "loadFailedPrefix": "استعمال کے ڈیٹا لوڈ کرنے میں ناکام:",
@@ -2450,6 +2640,7 @@
         "totalCalls": "کل کالیں",
         "completionCalls": "مکمل کالیں",
         "routerCalls": "روٹر کالیں",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "حفاظت کالیں",
         "blockedCalls": "حجب شدہ کالیں",
         "errors": "خرابیاں"
@@ -2488,7 +2679,8 @@
           "latency": "لیٹنسی",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "حالت"
+          "status": "حالت",
+          "callConfig": "کال کنفیگریشن"
         }
       },
       "pagination": {
@@ -2496,6 +2688,10 @@
         "next": "اگلا",
         "pageOf": "صفحہ {{page}} میں {{totalPages}}",
         "totalRecords": "({{count}} کل ریکارڈز)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2510,7 +2706,8 @@
         "identity": "شناخت",
         "tokensAndCost": "ٹوکنز اور لاگت",
         "performanceAndOutcome": "کارکردگی اور نتیجہ",
-        "traceLog": "نشان لاگ"
+        "traceLog": "نشان لاگ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "ریکارڈ ID",
@@ -2541,35 +2738,32 @@
       "eventCount": "{{count}} واقعہ",
       "eventCount_other": "{{count}} واقعات",
       "noTrace": "کوئی نشان دستیاب نہیں۔ نشان کا ڈیٹا نئی کالوں کے لیے ہی حاصل کیا جاتا ہے۔",
-      "routedByException": "Passthrough استثنا"
+      "routedByException": "Passthrough استثنا",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Compaction",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2595,6 +2789,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Not correlated",
       "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
       "unknownCost": "Cost unknown",
@@ -2847,7 +3043,9 @@
       "optimizersRead": "Optimizers – پڑھیں",
       "optimizersManage": "Optimizers – منظم کریں",
       "experimentsRead": "تجربات – پڑھیں",
-      "experimentsManage": "تجربات – منظم کریں"
+      "experimentsManage": "تجربات – منظم کریں",
+      "traceCapture": "Trace content – Enable and delete",
+      "traceRead": "Trace content – View"
     },
     "errors": {
       "loadFailed": "کردار لوڈ کرنے میں ناکام",
@@ -2917,6 +3115,30 @@
         "weightedRandom": "وزنی بے ترتیب",
         "argmaxHint": "ہمیشہ سب سے زیادہ اسکور والا ماڈل منتخب کرتا ہے۔",
         "weightedRandomHint": "اسکور کے مطابق وزنی بے ترتیب انتخاب: زیادہ اسکور والے ماڈل زیادہ بار منتخب ہوتے ہیں۔"
+      },
+      "traceContent": {
+        "label": "Trace content",
+        "hint": "Capture the prompts and answers of the routing and judge calls made with this profile. Off by default; it does not turn on capture for the routers that use it.",
+        "toggle": "Capture routing and judge text"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback strategy",
+        "hint": "What happens when the chosen model fails before answering.",
+        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "options": {
+          "next-best": {
+            "label": "Next best model",
+            "description": "Try the next model in the ranking. Default."
+          },
+          "retry-after-cooldown": {
+            "label": "Retry after cooldown",
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Stop at the first failure and return the provider error."
+          }
+        }
       }
     }
   },
@@ -2996,54 +3218,71 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "کال کنفیگریشن",
+    "hint": "روٹر کو ہر درخواست کے لیے اس کی تخمینہ شدہ پیچیدگی کی بنیاد پر کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل کی سطح مقرر کرنے دیں۔ بطور ڈیفالٹ بند ہے: بند ہونے پر upstream کال تبدیل نہیں ہوتی۔",
+    "fromProfileHint": "تفویض کردہ روٹنگ پروفائل کی کنفیگریشن دکھائی جا رہی ہے۔ اسے پروفائل کے صفحے پر ایڈٹ کریں۔",
+    "enable": "کال کنفیگریشن فعال کریں",
+    "disabled": "کال کنفیگریشن بند ہے۔ درخواستیں کلائنٹ کے بھیجے گئے پیرامیٹرز کے ساتھ آگے بھیجی جاتی ہیں۔",
+    "fromProfile": "پروفائل سے",
+    "tierColumn": "پیچیدگی",
+    "unset": "سیٹ نہیں",
+    "clientPolicy": "کلائنٹ کی ویلیو تبدیل کریں برائے",
+    "mediumFromTokens": "درمیانی سطح از (ان پٹ ٹوکنز)",
+    "highFromTokens": "اعلیٰ سطح از (ان پٹ ٹوکنز)",
+    "thresholdsHint": "درمیانی حد سے کم تخمینہ شدہ ان پٹ ٹوکنز کم پیچیدگی ہیں؛ اعلیٰ حد سے وہ زیادہ پیچیدگی ہیں۔ ڈیفالٹ (2000 اور 16000) کے لیے خالی چھوڑیں۔",
+    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹ دیے جاتے ہیں (finish_reason length / stop_reason max_tokens)۔ Anthropic پر یہ thinking کو بھی محدود کرتی ہے۔",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "کم",
+      "medium": "درمیانی",
+      "high": "اعلیٰ"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "کوشش",
+      "maxOutputTokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز",
+      "verbosity": "تفصیل کی سطح"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "کلائنٹ کی ویلیو برقرار رکھی گئی",
+      "unsupported": "ماڈل کی طرف سے تعاون یافتہ نہیں",
+      "invalid": "غلط ویلیو"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "کال کنفیگریشن",
+      "tier": "درجہ",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "روٹر",
+        "profile": "پروفائل"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "ان پٹ ٹوکنز (تخمینہ)",
+      "tools": "ٹولز",
+      "messages": "پیغامات",
+      "thresholds": "حدیں",
+      "desired": "کنفیگر شدہ",
+      "skipped": "چھوڑ دیا گیا",
+      "none": "کوئی ترتیب نہیں",
+      "yes": "ہاں",
+      "no": "نہیں"
+    },
+    "editProfile": "پروفائل ایڈٹ کریں",
+    "clientPolicyHint": "بند: کلائنٹ کی پہلے سے بھیجی گئی ویلیو برقرار رہتی ہے۔ فعال: روٹر کی ویلیو اسے بدل دیتی ہے۔",
+    "error": {
+      "invalid_max_output_tokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد صحیح ہونا چاہیے۔",
+      "invalid_thresholds": "درمیانی حد اعلیٰ حد سے کم ہونی چاہیے۔"
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Read only",
+    "all": "All my permissions",
+    "clear": "Clear"
+  },
+  "traceContent": {
+    "noPermission": "You need the trace:capture permission to change this.",
+    "deleteConfirm": "Delete the captured prompt and response text? This cannot be undone.",
+    "deleted": "Captured text deleted from {{count}} record(s).",
+    "deleteRouter": "Delete captured text of this router",
+    "deleteAll": "Delete all captured text"
+  },
+  "decision": {
+    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
   }
 }

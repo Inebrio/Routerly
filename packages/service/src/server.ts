@@ -16,9 +16,10 @@ import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
+import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
 import { pingTelemetry } from './modules/telemetry/telemetry.js';
-import { warnExpiringApiTokens } from './modules/api/api-tokens.js';
+import { warnExpiringTokens } from './modules/tokens/tokens.js';
 import { startCatalogSync } from './modules/catalog/sync.js';
 import { updateChecker } from './modules/update-checker/update-checker.js';
 import { protocolError, protocolForUrl } from './lib/protocol-errors.js';
@@ -161,6 +162,7 @@ export async function buildServer() {
 export async function startServer() {
   if (isMcpStdio()) console.log = console.error;
   await initConfigDirs();
+  await secureUsageFile();
 
   // Permission guard runs first, before anything else reads or writes a
   // config file (including both migrations below) — an unsafe secrets file
@@ -227,7 +229,7 @@ export async function startServer() {
 
   try {
     await server.listen({ port: effectivePort(settings), host: settings.host });
-    const warnTokens = () => void warnExpiringApiTokens(server.log).catch(() => { /* non-fatal */ });
+    const warnTokens = () => void warnExpiringTokens(server.log).catch(() => { /* non-fatal */ });
     warnTokens();
     setInterval(warnTokens, 86_400_000).unref();
     // The 60s integration push is started by the observability module (kernel start).
@@ -236,12 +238,13 @@ export async function startServer() {
     // releasing.md's "unstamped tag" note), so it always lags the tag a release just
     // cut — comparing it would flag the instance actively building that release as
     // "outdated". ROUTERLY_FORCE_UPDATE_CHECK opts back in for testing the checker itself.
-    startCatalogSync(pkgVersion);
     const updateCheckWanted = process.env['NODE_ENV'] === 'production' || process.env['ROUTERLY_FORCE_UPDATE_CHECK'] === 'true';
     updateChecker.configure(pkgVersion, settings.channel ?? 'latest');
     if (updateCheckWanted && process.env['ROUTERLY_DISABLE_UPDATE_CHECK'] !== 'true') {
       updateChecker.start(pkgVersion, settings.channel ?? 'latest');
     }
+    // Apply the provider catalog to registered models at startup and on the cache TTL.
+    startCatalogSync(pkgVersion);
   } catch (err) {
     server.log.error(err);
     process.exit(1);

@@ -7,7 +7,7 @@ import {
 } from 'recharts';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Coins, DollarSign, XCircle, Boxes, FolderOpen, Terminal, TrendingUp } from 'lucide-react';
-import { CLIENT_REGISTRY } from '@routerly/shared';
+import { CLIENT_REGISTRY, isModelRoutable } from '@routerly/shared';
 import { getUsage, getModels, getRouters, type UsageStats } from '../api.js';
 import { useAuth } from '../AuthContext.js';
 import { useClientsEnabled } from './ConnectPage.js';
@@ -15,11 +15,19 @@ import { ChartTooltip, axisProps, seriesColor, useChartTheme } from '../componen
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker.js';
 import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeriesData, type SavingsMetric } from '../components/savings.js';
 import { useFilterState } from '../hooks/useFilterState.js';
-import { formatCost } from '../utils/traceUtils.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
+
+/** Phone axis label: the 72px Y axis clips long model ids at the left edge; the tooltip keeps the full id. */
+export function narrowAxisLabel(v: unknown): string {
+  const s = String(v);
+  return s.length > 10 ? `${s.slice(0, 9)}…` : s;
+}
 
 export function OverviewPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const narrow = useMediaQuery('(max-width: 768px)');
   const [stats, setStats] = useState<UsageStats | null>(null);
   const [statsError, setStatsError] = useState(false);
   // Same picker the Usage page carries, so a window means the same thing on both (T203),
@@ -64,14 +72,14 @@ export function OverviewPage() {
   }, [dateRange]);
 
   useEffect(() => {
-    if (can('model:read')) getModels().then(m => setModelCount(m.length)).catch(console.error);
+    if (can('model:read')) getModels().then(m => setModelCount(m.filter(isModelRoutable).length)).catch(console.error);
     getRouters().then(p => setRouterCount(p.length)).catch(console.error);
   }, []);
 
   const barData = useMemo(() => {
     if (!stats) return [];
     return Object.entries(stats.byModel)
-      .filter(([, v]) => v.cost > 0)
+      .flatMap(([name, v]) => (v.cost ?? 0) > 0 ? [[name, { ...v, cost: v.cost as number }] as const] : [])
       .sort(([, a], [, b]) => b.cost - a.cost)
       .slice(0, 8)
       .map(([name, v]) => {
@@ -144,7 +152,7 @@ export function OverviewPage() {
           <StatCard icon={<XCircle size={18} />} label={t('overview.stats.errors')} accentColor="#EF4444" valueColor="#EF4444"
             value={stats.summary.errorCalls} sub={t('overview.stats.failedRequests')} to="/dashboard/usage" />
           <StatCard icon={<Boxes size={18} />} label={t('overview.stats.models')} accentColor="#8B5CF6"
-            value={modelCount} sub={t('overview.stats.registered')} to="/dashboard/models" />
+            value={modelCount} sub={t('overview.stats.routable')} to="/dashboard/models" />
           <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
             value={routerCount} sub={t('overview.stats.active')} to="/dashboard/routers" />
         </div>
@@ -175,7 +183,7 @@ export function OverviewPage() {
                 <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 32 }}>
                   <CartesianGrid stroke={chartTheme.grid} strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" {...axisProps(chartTheme)} tickFormatter={v => compactCost(Number(v))} />
-                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={110} />
+                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={narrow ? 72 : 110} {...(narrow ? { tickFormatter: narrowAxisLabel } : {})} />
                   <Tooltip
                     cursor={{ fill: chartTheme.cursor, fillOpacity: 0.12 }}
                     content={
@@ -199,7 +207,7 @@ export function OverviewPage() {
           <div className="chart-card" style={{ marginBottom: 0 }}>
             <h3>{t('overview.callsByModel')}</h3>
             <div className="table-wrap">
-              <table>
+              <table className="table-compact">
                 <thead>
                   <tr>
                     <th>{t('overview.columns.model')}</th>
@@ -211,12 +219,15 @@ export function OverviewPage() {
                 <tbody>
                   {sortedModels.map(([model, v]) => (
                     <tr key={model}>
-                      <td><span className="mono">{model}</span></td>
+                      <td>
+                        <span className="mono">{model}</span>
+                        {stats?.deletedModelIds?.includes(model) && <span className="badge badge-neutral" style={{ marginLeft: 6 }}>{t('usage.page.table.deleted')}</span>}
+                      </td>
                       <td style={{ textAlign: 'right' }}>{v.calls}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}>${v.cost.toFixed(4)}</td>
+                      <td style={{ textAlign: 'right' }}>{formatUsd4(v.cost)}</td>
                     </tr>
                   ))}
                 </tbody>

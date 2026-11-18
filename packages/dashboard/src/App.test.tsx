@@ -5,7 +5,7 @@
  * Strategy: mock every page and heavy component so tests focus on App-level logic.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // ── Page mocks — all pages render their route name only ────────────────────────
@@ -21,7 +21,6 @@ vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div
 vi.mock('./pages/router/RouterRoutingTab', () => ({ RouterRoutingTab: () => <div>RouterRoutingTab</div> }));
 vi.mock('./pages/router/RouterTokenTab', () => ({ RouterTokenTab: () => <div>RouterTokenTab</div> }));
 vi.mock('./pages/router/RouterUsersTab', () => ({ RouterUsersTab: () => <div>RouterUsersTab</div> }));
-vi.mock('./pages/router/RouterLogsTab', () => ({ RouterLogsTab: () => <div>RouterLogsTab</div> }));
 vi.mock('./pages/router/RouterSecurityTab', () => ({ RouterSecurityTab: () => <div>RouterSecurityTab</div> }));
 vi.mock('./pages/router/RouterTokenCreatePage', () => ({ RouterTokenCreatePage: () => <div>RouterTokenCreatePage</div> }));
 vi.mock('./pages/router/RouterTokenEditPage', () => ({ RouterTokenEditPage: () => <div>RouterTokenEditPage</div> }));
@@ -139,7 +138,7 @@ describe('SetupGuard', () => {
     mockCheckSetup.mockRejectedValue(new Error('network'));
     renderApp();
     // Should still render after catch (spinner goes away, then OverviewPage)
-    await waitFor(() => screen.queryByText('OverviewPage'), { timeout: 3000 });
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull(), { timeout: 3000 });
   });
 
   it('shows loading center when isLoading is true', async () => {
@@ -182,7 +181,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 
@@ -206,7 +205,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 });
@@ -225,6 +224,24 @@ describe('ProtectedLayout — MFA banner', () => {
     await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy(), { timeout: 3000 });
   });
 
+  it('shows MFA banner for a role without settings:read when any call is refused with mfa_required (ROUT-633)', async () => {
+    mockUseAuth.mockReturnValue({
+      user: adminUser,
+      isLoading: false,
+      login: vi.fn(),
+      loginDirect: vi.fn(),
+      logout: vi.fn(),
+      updateUser: vi.fn(),
+      can: vi.fn((p: string) => p !== 'settings:read'),
+    });
+    renderApp();
+    await waitFor(() => expect(document.querySelector('.app-shell')).toBeTruthy());
+    expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
+    expect(mockGetSettings).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new CustomEvent('lr-mfa-required')); });
+    await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy());
+  });
+
   it('does not show MFA banner when user has 2FA enabled', async () => {
     mockGetSettings.mockResolvedValue({ telemetry: true, requireMfa: true });
     mockUseAuth.mockReturnValue({
@@ -234,10 +251,12 @@ describe('ProtectedLayout — MFA banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
   });
 });
@@ -267,10 +286,12 @@ describe('ProtectedLayout — telemetry banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/anonymous install metrics/)).toBeNull();
   });
 
@@ -281,6 +302,20 @@ describe('ProtectedLayout — telemetry banner', () => {
     await userEvent.click(screen.getByText(/Yes, help out/));
     await waitFor(() => expect(screen.queryByText(/anonymous install metrics/)).toBeNull());
     expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ telemetry: expect.objectContaining({ enabled: true }) }));
+  });
+
+  it('ROUT-420 broadcasts the saved settings so an open Settings page refreshes', async () => {
+    const saved = { requireMfa: false, telemetry: { enabled: true } };
+    mockGetSettings.mockResolvedValue({ requireMfa: false });
+    mockUpdateSettings.mockResolvedValueOnce(saved);
+    const seen = vi.fn();
+    window.addEventListener('routerly:settings', seen);
+    renderApp();
+    await waitFor(() => screen.getByText(/Yes, help out/));
+    await userEvent.click(screen.getByText(/Yes, help out/));
+    await waitFor(() => expect(seen).toHaveBeenCalled());
+    expect((seen.mock.calls[0]![0] as CustomEvent).detail).toEqual(saved);
+    window.removeEventListener('routerly:settings', seen);
   });
 
   it('dismisses telemetry prompt when "No thanks" clicked', async () => {
@@ -460,6 +495,22 @@ describe('Sidebar', () => {
     expect(screen.getByText('Usage')).toBeTruthy();
   });
 
+  it('shows Usage only with report:read', async () => {
+    const auth = (can: (p: string) => boolean) => ({
+      user: adminUser, isLoading: false, login: vi.fn(), loginDirect: vi.fn(),
+      logout: logoutFn, updateUser: vi.fn(), can: vi.fn(can),
+    });
+    mockUseAuth.mockReturnValue(auth(p => p !== 'report:read'));
+    renderApp();
+    await waitFor(() => screen.getByText('Overview'));
+    expect(screen.queryByText('Usage')).toBeNull();
+
+    mockUseAuth.mockReturnValue(auth(() => true));
+    cleanup();
+    renderApp();
+    await waitFor(() => expect(screen.getByText('Usage')).toBeTruthy());
+  });
+
   it('offers Experiments only when the module answers', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
@@ -481,7 +532,7 @@ describe('Sidebar', () => {
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
       'Overview', 'Providers', 'Models', 'Profiles', 'Routers',
-      'Experiments', 'Usage', 'Timeline', 'Playground',
+      'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
     const footer = Array.from(document.querySelectorAll('.sidebar-footer .nav-label')).map(el => el.textContent);

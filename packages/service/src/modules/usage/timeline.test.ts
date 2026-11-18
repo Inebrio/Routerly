@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -163,5 +163,14 @@ describe('filterGroups / timelineTotals', () => {
     const usageTotal = usage.filter((r) => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
     expect(t.cost).toBeCloseTo(usageTotal, 10);
     expect(t).toMatchObject({ groups: 4, events: 5, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
+  });
+});
+
+describe('knownCost (ROUT-778)', () => {
+  it('sums known costs, is null only when there are calls and none is priced, 0 for no calls', () => {
+    expect(knownCost([])).toBe(0);
+    expect(knownCost([{ cost: null }, {}])).toBeNull();
+    expect(knownCost([{ cost: null }, { cost: 0.25 }, { cost: 0 }])).toBe(0.25);
+    expect(knownCost([{ cost: 0 }])).toBe(0);
   });
 });

@@ -139,6 +139,11 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(container.querySelector('.overview-split')?.children).toHaveLength(2));
   });
 
+  it('ROUT-419 calls-by-model table uses the compact layout so all columns fit on a phone', async () => {
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelector('.overview-split table.table-compact')).not.toBeNull());
+  });
+
   it('renders page header', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
@@ -183,6 +188,16 @@ describe('OverviewPage — loaded state', () => {
     expect(screen.queryByText('Models')).not.toBeNull();
   });
 
+  it('counts only routable models (disabled and unavailable catalog models are left out)', async () => {
+    mockGetModels.mockResolvedValue([
+      { id: 'm1' }, { id: 'm2', enabled: true }, { id: 'm3' },
+      { id: 'm4', enabled: false }, { id: 'm5', unavailable: 'removed' }, { id: 'm6', enabled: false, isNew: true },
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('3')).not.toBeNull());
+    expect(screen.queryByText('6')).toBeNull();
+  });
+
   it('renders router count from getRouters', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1')).not.toBeNull());
@@ -206,7 +221,7 @@ describe('OverviewPage — loaded state', () => {
 
   it('shows an empty token card when all tokens are 0', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText('0 in · 0 out')).not.toBeNull();
   });
 
@@ -219,6 +234,18 @@ describe('OverviewPage — loaded state', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1.5k')).not.toBeNull());
     expect(screen.queryByText('1.0k in · 500 out')).not.toBeNull();
+  });
+
+  it('marks a deleted model in the calls-by-model table (ROUT-292)', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      byModel: {
+        'old-model': { calls: 3, errors: 0, cost: 0.2, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+        'live-model': { calls: 2, errors: 0, cost: 0.1, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+      },
+      deletedModelIds: ['old-model'],
+    }));
+    renderPage();
+    await waitFor(() => expect(screen.queryAllByText('deleted')).toHaveLength(1));
   });
 
   it('adds the cached share to the token card when there is one', async () => {
@@ -259,7 +286,7 @@ describe('OverviewPage — loaded state', () => {
       },
     }));
     renderPage();
-    await waitFor(() => screen.queryByText('3'));
+    await waitFor(() => expect(screen.queryByText('3')).not.toBeNull());
     const errCell = screen.getByText('3').closest('td') as HTMLElement;
     expect(errCell.style.color).toContain('danger');
   });
@@ -271,7 +298,7 @@ describe('OverviewPage — loaded state', () => {
       },
     }));
     renderPage();
-    await waitFor(() => screen.queryByText('Calls by Model'));
+    await waitFor(() => expect(screen.queryByText('Calls by Model')).not.toBeNull());
     // errors=0 → renders '—' in the errors column
     const dashCells = Array.from(document.querySelectorAll('td')).filter(td => td.textContent === '—');
     expect(dashCells.length).toBeGreaterThan(0);
@@ -291,7 +318,7 @@ describe('OverviewPage — period selector', () => {
 
   it('picking a preset re-reads that window', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('This month'));
+    await waitFor(() => expect(screen.queryByText('This month')).not.toBeNull());
     await openPicker();
     await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
     const from = daysAgo(6);
@@ -302,7 +329,7 @@ describe('OverviewPage — period selector', () => {
 
   it('an open-ended window falls back to the whole history', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('This month'));
+    await waitFor(() => expect(screen.queryByText('This month')).not.toBeNull());
     await openPicker();
     await userEvent.click(screen.getByRole('button', { name: 'All time' }));
     await waitFor(() => expect(mockGetUsage).toHaveBeenCalledWith(
@@ -339,7 +366,7 @@ describe('OverviewPage — cost by model', () => {
   it('getModels error is caught silently (console.error)', async () => {
     mockGetModels.mockRejectedValue(new Error('models error'));
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     // Page still renders without crash
     expect(screen.queryByText('Total Cost')).not.toBeNull();
   });
@@ -347,7 +374,7 @@ describe('OverviewPage — cost by model', () => {
   it('does not call getModels without model:read', async () => {
     mockCan = false;
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
     expect(mockGetModels).not.toHaveBeenCalled();
   });
 
@@ -361,7 +388,7 @@ describe('OverviewPage — cost by model', () => {
   it('getRouters error is caught silently', async () => {
     mockGetRouters.mockRejectedValue(new Error('routers error'));
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText('Total Cost')).not.toBeNull();
   });
 });
@@ -436,7 +463,7 @@ describe('OverviewPage — savings over time', () => {
 
   it('stays hidden when the service returned no series', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText('What routing saved')).toBeNull();
   });
 
@@ -584,7 +611,7 @@ describe('OverviewPage — savings over time', () => {
 describe('OverviewPage — stat card links', () => {
   it('points each stat at the section that explains it', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Total Cost'));
+    await waitFor(() => expect(screen.queryByText('Total Cost')).not.toBeNull());
     const links = Object.fromEntries(
       [...document.querySelectorAll('a.stat-card')]
         .map(a => [a.querySelector('.stat-label')?.textContent, a.getAttribute('href')]),
@@ -618,5 +645,15 @@ describe('compactCost', () => {
 
   it('caps the decimals so a tick still fits the axis gutter', () => {
     expect(compactCost(0.00000001)).toBe('$0.000000');
+  });
+});
+
+// ── ROUT-635 (419): phone Y axis labels ───────────────────────────────────────
+describe('narrowAxisLabel', () => {
+  it('keeps short model names and shortens long ones with an ellipsis', async () => {
+    const { narrowAxisLabel } = await import('./OverviewPage');
+    expect(narrowAxisLabel('gpt-4o')).toBe('gpt-4o');
+    expect(narrowAxisLabel('mistral-large-latest')).toBe('mistral-l…');
+    expect(narrowAxisLabel('mistral-large-latest').length).toBe(10);
   });
 });
