@@ -109,6 +109,16 @@ describe('authPlugin', () => {
     await app.close()
   })
 
+  it('returns Anthropic-shaped 401 on /v1/models only with the anthropic-version header (ROUT-693)', async () => {
+    const app = await buildApp()
+    const anthropic = await app.inject({ method: 'GET', url: '/v1/models', headers: { 'anthropic-version': '2023-06-01' } })
+    expect(anthropic.statusCode).toBe(401)
+    expect(anthropic.json()).toMatchObject({ type: 'error', error: { type: 'authentication_error' } })
+    const openai = await app.inject({ method: 'GET', url: '/v1/models' })
+    expect(openai.json().error).toMatchObject({ type: 'invalid_request_error', code: 'invalid_api_key' })
+    await app.close()
+  })
+
   it('returns 401 when Authorization header does not start with Bearer', async () => {
     const app = await buildApp()
     const res = await app.inject({

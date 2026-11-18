@@ -60,7 +60,11 @@ export const piiPolicySchema = z.object({
   entities: z.array(piiEntityEnum).optional(),
   customPatterns: z.array(z.string()).optional(),
   target: z.enum(['request', 'response', 'both']),
+  mode: z.enum(['redact', 'reversible']).optional(),
   outputBufferSize: z.number().int().min(10).max(500).optional(),
+}).refine((p) => p.mode !== 'reversible' || p.target !== 'response', {
+  path: ['mode'],
+  message: 'A reversible policy masks the request: target must be request or both',
 });
 
 export const piiConfigSchema = z.object({

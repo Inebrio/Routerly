@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { PiiEntity } from '@routerly/shared';
+import { PlaceholderMap, StreamingRestorer, maskMessages, restoreBody } from './reversible.js';
 import { scrubPii, scrubMessages, StreamingScrubber } from './piiScrubber.js';
 
 // Pins the examples published in docs/concepts/security.md and docs/guides/pii-protection.md
@@ -47,5 +48,18 @@ describe('documented PII behaviour', () => {
     expect(scrubPii('DE89 3704 0044 0532 0130 00', ['IBAN']).text).toBe('[IBAN]');
     expect(scrubPii('DE89370400440532013000', ALL).text).toBe('[IBAN]');
     expect(scrubPii('ssn 123456789', ALL).text).toBe('ssn 123456789');
+  });
+
+  it('reversible mode: masks, restores in the answer and in a split stream', () => {
+    const map = new PlaceholderMap();
+    const r = maskMessages([{ role: 'user', content: 'Mail a@x.com and b@x.com, again a@x.com' }], { entities: ['EMAIL'], customPatterns: [] }, map);
+    expect((r.messages[0] as { content: string }).content).toBe('Mail [EMAIL_1] and [EMAIL_2], again [EMAIL_1]');
+    const body = { choices: [{ message: { content: 'Reply to [EMAIL_1]' } }] };
+    restoreBody(body, map);
+    expect(body.choices[0].message.content).toBe('Reply to a@x.com');
+    const st = new StreamingRestorer(map);
+    let out = '';
+    for (const c of ['Reply to [EMA', 'IL_1] now']) out += st.push(c);
+    expect(out + st.drain()).toBe('Reply to a@x.com now');
   });
 });

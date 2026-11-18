@@ -9,6 +9,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema } from '../routing/call-config.js';
+import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
 
@@ -79,6 +80,7 @@ const CREATE_SCHEMAS = {
     selector: selectorTypeSchema.default('argmax'),
     fallbackStrategy: fallbackStrategyTypeSchema.default('next-best'),
     callConfig: callConfigSchema.nullable().optional(),
+    privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
   }),
   optimizer: z.object({
@@ -100,6 +102,10 @@ const createSchema = z.discriminatedUnion('kind', [
   CREATE_SCHEMAS.security,
 ]);
 
+/** Privacy requirements apply to routing profiles only; the other kinds' schemas would drop the key silently. */
+const misplacedPrivacy = (kind: ProfileKind, body: unknown): boolean =>
+  kind !== 'routing' && typeof body === 'object' && body !== null && 'privacyRequirements' in body;
+
 const labelField = { label: z.string().trim().min(1).optional() };
 
 /**
@@ -114,6 +120,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     selector: selectorTypeSchema.optional(),
     fallbackStrategy: fallbackStrategyTypeSchema.optional(),
     callConfig: callConfigSchema.nullable().optional(),
+    privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
     traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
@@ -166,6 +173,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
       const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
@@ -175,8 +183,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // `callConfig: null` means "none": the key is never stored.
-    const { callConfig: createCallConfig, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown };
-    const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
+    const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
+    const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
     const userProfiles = await readConfig('profiles');
     userProfiles.push(profile);
     await writeConfig('profiles', userProfiles);
@@ -214,6 +222,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const current = userProfiles[idx]!;
     const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (current.kind === 'routing' && (parsed.data as { policies?: RoutingPolicy[] }).policies) {
       const modelsError = await validateRoutingModels(
@@ -234,13 +243,15 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.
     // `callConfig: null` clears the stored config (the key is removed, not set to null).
+    // `privacyRequirements: null` clears likewise.
     const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
     const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
     if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
-    const { callConfig: patchCallConfig, ...patchRest } = parsed.data as Record<string, unknown>;
-    const { callConfig: currentCallConfig, ...currentRest } = current as Profile & { callConfig?: unknown };
+    const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = parsed.data as Record<string, unknown>;
+    const { callConfig: currentCallConfig, privacyRequirements: currentPrivacy, ...currentRest } = current as Profile & { callConfig?: unknown; privacyRequirements?: unknown };
     const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
-    const updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}) } as Profile);
+    const nextPrivacy = patchPrivacy === undefined ? currentPrivacy : patchPrivacy;
+    const updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}), ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}) } as Profile);
     assertWritableProfile(updated); // defensive - userProfiles entries are always builtin:false already
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);

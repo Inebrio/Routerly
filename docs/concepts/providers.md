@@ -81,6 +81,10 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 
 ---
 
+## Privacy Metadata
+
+A connection can declare whether its plan retains prompts, trains on them and where it processes them, so routers can require it. Routerly assumes nothing from the provider name, aggregators included. See [Concepts: Privacy](./privacy.md).
+
 ## Supported Providers
 
 | Provider | ID | Authentication | Notes |

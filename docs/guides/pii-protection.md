@@ -1,23 +1,23 @@
 ---
 title: PII protection
-description: What Routerly's PII scrubbing does today, with examples, what it does not cover, and why it is redaction and not reversible masking.
+description: What Routerly's PII scrubbing does today, with examples, what it does not cover, and and how redaction differs from the reversible mode.
 ---
 
 # Protecting personal data with PII scrubbing
 
-Routerly can mask personal data in the text that goes to a model and in the answer that comes back. This guide says exactly what is protected in version 0.6.0, shows real before/after output, and lists what is **not** covered. Read it before you rely on the feature for a compliance requirement.
+Routerly can mask personal data in the text that goes to a model and in the answer that comes back. This guide says exactly what is protected (released in 0.6.0, plus what is on the `release/0.6.1` branch), shows real before/after output, and lists what is **not** covered. Read it before you rely on the feature for a compliance requirement.
 
 ## What it is, and what it is not
 
 - **Redaction.** A detected value is replaced by a fixed placeholder (`[EMAIL]`, `[PHONE_NUMBER]`, `[CREDIT_CARD]`, `[SSN]`, `[IBAN]`, or `[REDACTED]` for your own patterns).
-- **One-way.** Routerly keeps no mapping between a placeholder and the original value, so nothing can be restored in the answer. If the model replies "I wrote to [EMAIL]", the client sees `[EMAIL]`.
-- **Reversible masking is planned, not shipped.** Do not assume placeholders are put back. This page will change when that capability is in a release.
+- **One-way (`mode: "redact"`, the default).** Routerly keeps no mapping between a placeholder and the original value, so nothing can be restored in the answer. If the model replies "I wrote to [EMAIL]", the client sees `[EMAIL]`.
+- **Reversible (`mode: "reversible"`).** The model sees numbered placeholders (`[EMAIL_1]`) and the answer you receive has the originals back. The map lives in memory for one request only. It is on the `release/0.6.1` branch and not in a published release yet.
 
 | Capability | State |
 |------------|-------|
 | 5 built-in entities + custom regex, request / response / both | Released (0.6.0) |
 | Streaming scrub with a suffix buffer, OpenAI and Anthropic | Released (0.6.0) |
-| Reversible masking (restore the original in the answer) | Planned, not in the code |
+| Reversible masking (restore the original in the answer, streaming included) | On `release/0.6.1`, not published yet |
 
 ## Turn it on
 
@@ -65,7 +65,11 @@ the client receives:
 
 and `Contact jane.doe@example.com or +39 333 1234567 today`, fed in 4-character pieces, becomes `Contact [EMAIL] or [PHONE_NUMBER] today`. The price is latency: text is released late by up to the buffer size.
 
-## Coverage matrix
+## Reversible mode
+
+Same policy, `mode: "reversible"` (CLI `routerly router pii add --mode reversible`, dashboard Router > Security > Mode). Input `Mail a@x.com and b@x.com, again a@x.com` reaches the provider as `Mail [EMAIL_1] and [EMAIL_2], again [EMAIL_1]`; if the model answers `Reply to [EMAIL_1]`, the client receives `Reply to a@x.com`. In a stream, a placeholder split across chunks is restored when complete. It also masks array `text` parts and tool-call arguments. Limits (images and files not scanned, pass-through routes answer 422, no response-side redaction) are in [Security policies](../concepts/security.md#reversible-mode). The example is pinned by `piiCoverage.test.ts`.
+
+## Coverage matrix (redact mode)
 
 | Where | OpenAI-compatible | Anthropic Messages |
 |-------|-------------------|--------------------|

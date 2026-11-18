@@ -1,6 +1,9 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { limitSchema, validateLimits } from '../budget/limit-schema.js';
+
+export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
@@ -11,6 +14,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { privacyMetadataSchema } from '../routing/privacy.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -208,6 +212,8 @@ const connectionSchema = z.object({
   credentials: credentialFieldsSchema,
   endpoint: z.string().optional(),
   enabled: z.boolean(),
+  // null clears the stored declaration (PATCH); on create it means "none".
+  privacy: privacyMetadataSchema.nullable().optional(),
   catalogSync: z.boolean().optional(),
 });
 
@@ -251,15 +257,6 @@ const tokenCostSchema = z.object({
   pricingTiers: z.array(pricingTierSchema).optional(),
 });
 
-export const limitSchema = z.object({
-  metric: z.enum(['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens']),
-  windowType: z.enum(['period', 'rolling']),
-  period: z.enum(['hourly', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
-  rollingAmount: z.number().optional(),
-  rollingUnit: z.enum(['second', 'minute', 'hour', 'day', 'week', 'month']).optional(),
-  value: z.number(),
-});
-
 const instanceSchema = z.object({
   connectionId: z.string(),
   upstreamModelId: z.string(),
@@ -267,6 +264,7 @@ const instanceSchema = z.object({
   contextWindow: z.number(),
   timeout: z.number().int().positive().optional(),
   limits: z.array(limitSchema).optional(),
+  privacy: privacyMetadataSchema.nullable().optional(),
   capabilities: capabilitiesSchema.nullable().optional(),
 });
 
@@ -358,6 +356,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       credentials,
       catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
     } as ProviderConnection;
+    if (parsed.data.privacy === null) delete connection.privacy;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
@@ -393,6 +392,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    if (parsed.data.privacy === null) delete updated.privacy;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);
@@ -456,6 +456,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const { capabilities, ...data } = parsed.data;
     const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
     const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
+    if (parsed.data.privacy === null) delete instance.privacy;
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id });
@@ -474,6 +475,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     // `capabilities: null` or `{}` clears them.
     const { capabilities, ...data } = parsed.data;
     const updated = { ...instances[index]!, ...data } as ModelInstance;
+    if (parsed.data.privacy === null) delete updated.privacy;
     if (capabilities !== undefined) {
       const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
       if (stored) updated.capabilities = stored; else delete updated.capabilities;

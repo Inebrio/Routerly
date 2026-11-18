@@ -18,6 +18,7 @@ A `router`-kind Router has:
 - Its own **routing configuration** (which models to use and in what order)
 - Its own **budget limits** (optional)
 - An optional [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity
+- Optional [privacy requirements](./privacy.md): only destinations that declare the retention, training and region you need serve it
 - Its own **usage logs**
 - A set of **members** with specific roles (for dashboard access)
 
@@ -35,11 +36,13 @@ routerly router model add "My App" claude-haiku-4-5
 
 A Router is created empty. Target models are attached one at a time, so each one can carry its own routing guidance (read by the LLM routing policy, never sent upstream).
 
+To keep a router on one provider's models, see [Route automatically within one provider](../guides/single-provider-routing.md).
+
 ### Dashboard
 
 1. Open **Routers** in the sidebar
 2. Click **+ New Router**
-3. Fill in the Router name and, if the default of 2000 ms does not fit, the TTFT timeout
+3. Fill in the Router name and, if the default of 30000 ms does not fit, the TTFT timeout
 4. Click **Create**, then open the **Routing** tab to add target models
 
 ---
@@ -81,11 +84,9 @@ Manage the Bearer tokens used to authenticate API calls. Each token can have per
 
 Assign dashboard users to this Router and control what they can see and do. Available Router-scoped roles: `viewer`, `editor`, `admin`. See [Dashboard: Users & Roles](../dashboard/users-and-roles.md).
 
-### Logs
+### Usage
 
-Live view of recent requests routed through this Router. Columns: timestamp, model used, status, input tokens, output tokens, cost. Click any row to see the full routing trace.
-
-The log table auto-refreshes at a configurable interval (5 s / 15 s / 30 s / 1 min / 5 min).
+Not a tab of its own: the **Usage** entry opens the Usage page filtered on this Router, with its columns, filters, live refresh and trace view. See [Dashboard: Routers](../dashboard/routers.md#usage).
 
 ---
 
@@ -107,3 +108,5 @@ routerly router remove "My App"
 :::warning
 Removing a Router deletes all its tokens and budget configuration. Usage records in `usage.ndjson` are preserved for historical reporting.
 :::
+
+> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time. On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.

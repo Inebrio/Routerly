@@ -10,7 +10,8 @@ import {
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
 import { modelsOfKind } from '../utils/models';
-import type { CallConfig } from '@routerly/shared';
+import type { CallConfig, PrivacyRequirements } from '@routerly/shared';
+import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../components/PrivacyRequirementsEditor';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RankingAlgorithmField } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -76,6 +77,8 @@ export function ProfileFormPage() {
   const [models, setModels] = useState<Model[]>([]);
   // undefined until touched: the save then leaves the stored value alone.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [storedPrivacy, setStoredPrivacy] = useState(false);
   // Text capture of this profile's routing/judge calls (ROUT-439). Sent only when changed: it needs trace:capture.
   const [traceContent, setTraceContent] = useState(false);
   const [storedTraceContent, setStoredTraceContent] = useState(false);
@@ -98,6 +101,8 @@ export function ProfileFormPage() {
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
       setCallConfig(p.callConfig);
+      setPrivacyReq(p.privacyRequirements);
+      setStoredPrivacy(p.privacyRequirements !== undefined);
       setTraceContent(p.traceContent === true);
       if (!isCreate) setStoredTraceContent(p.traceContent === true);
     } else if (p.kind === 'optimizer') {
@@ -138,7 +143,7 @@ export function ProfileFormPage() {
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }) };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }), ...(privacyRequirementsForSave(privacyReq) ? { privacyRequirements: privacyRequirementsForSave(privacyReq)! } : storedPrivacy ? { privacyRequirements: null } : {}) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -283,6 +288,12 @@ export function ProfileFormPage() {
             {kind === 'routing' && (
               <div style={{ marginTop: 24 }}>
                 <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={readOnly} />
+              </div>
+            )}
+
+            {kind === 'routing' && (
+              <div style={{ marginTop: 24 }}>
+                <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={readOnly} />
               </div>
             )}
 

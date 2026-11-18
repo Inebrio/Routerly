@@ -25,7 +25,6 @@
       "routers": "Routerlər",
       "experiments": "Eksperimentlər",
       "usage": "İstifadə",
-      "timeline": "Timeline",
       "playground": "Sınaq meydançası",
       "settings": "Parametrlər",
       "connectApp": "Tətbiqi qoşun",
@@ -34,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Bəzi məlumatlar müvəqqəti olaraq mövcud deyil. İdarəçiyə xəbər verildi.",
       "dismiss": "Bağla",
       "updateAvailable": "Routerly v{{latest}} mövcuddur. Siz v{{current}} versiyasındasınız.",
       "updateLink": "Parametrlərdə yenilə",
@@ -154,6 +153,9 @@
       "routed": "Yönləndirildi: {{value}}",
       "saved": "Qənaət: {{value}}",
       "usdThisPeriod": "USD bu dövr üçün",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} qənaət ({{percent}}%) həmişə {{model}} istifadə etməklə müqayisədə",
       "tokens": "Tokenlər",
       "in": "Giriş: {{value}}",
@@ -162,17 +164,22 @@
       "tokenSub": "{{in}} giriş · {{out}} çıxış",
       "cutByOptimizers": "{{value}} optimizatorlar tərəfindən azaldıldı",
       "fewerThanAlways": "həmişə {{model}} istifadə etməkdən {{value}} az, təxmini",
-      "cutByCompactor": "{{value}} cut by the compactor"
+      "cutByCompactor": "{{value}} kompaktor tərəfindən azaldıldı"
     },
     "optimizerSteps": {
       "downloaded": "Yükləndi",
       "thisStepRunsOn": "Bu addım işləyir",
-      "defaultCheckpoint": "Standart nəzarət nöqtəsi"
+      "defaultCheckpoint": "Standart nəzarət nöqtəsi",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Yönləndirmə Siyasətləri",
       "subtitle": "Siyasətlər sorğuların necə yönləndirildiyini müəyyən edir. Onlar yuxarıdan aşağıya ardıcıllıqla icra olunur.",
       "removePolicy": "Siyasəti sil",
+      "disabledBadge": "Deaktivdir",
       "removeIntent": "Niyyəti sil",
       "removeExample": "Nümunəni sil",
       "routingModels": "Yönləndirmə Modelləri",
@@ -220,14 +227,17 @@
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir."
       },
       "selectModel": "Model seçin",
-      "disabledBadge": "Disabled",
       "context": {
-        "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
-        "feasibilityRatio": "Feasibility ratio",
-        "compactScore": "Compaction score",
-        "ratioInvalid": "Feasibility ratio must be greater than 1.",
-        "scoreInvalid": "Compaction score must be between 0 and 1."
+        "allowCompaction": "Kompaktlaşdırmaya icazə ver",
+        "allowCompactionHint": "Konteks pəncərəsi çox kiçik olan modeli istisna etməkdənsə, Kompaktlaşdırıcı sorğunu uyğunlaşdırmaq üçün kiçildsin. Bu yalnız Router-in Kompaktlaşdırıcısı aktiv olduqda təsir göstərir.",
+        "feasibilityRatio": "Mümkünlük nisbəti",
+        "compactScore": "Kompaktlaşdırma balı",
+        "ratioInvalid": "Mümkünlük nisbəti 1-dən böyük olmalıdır.",
+        "scoreInvalid": "Kompaktlaşdırma balı 0 ilə 1 arasında olmalıdır."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Ehtiyat modellər",
@@ -281,41 +291,46 @@
       "injectionWarningTitle": "Sorğu yükü inyeksiya ilə dəyişdirilib",
       "injectionWarningBody": "Bir və ya bir neçə qayda öz təlimatını gedən sorğunun sistem sorğusuna yeridir, buna görə provayderə göndərilən yük dəyişdirilir. Əlavə model çağırışı edilmir və heç nə bloklanmır; xidmət göstərən model təlimatı özü tətbiq edir.",
       "streamingDisabledWarningTitle": "Bu router üçün axın deaktiv edilib",
-      "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq."
+      "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs Adı",
       "azureResourceNamePlaceholder": "myresource",
       "azureResourceNameHint": "Azure OpenAI resursunun adı (Azure portalından).",
-      "deploymentId": "Deployment ID",
+      "deploymentId": "Yerləşdirmə ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
       "deploymentIdHint": "Azure OpenAI Studio-da yaratdığınız deployment adı.",
       "azureApiVersionLabel": "API Versiyası",
       "azureApiVersionDefaultHint": "(standart: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "AWS Region",
+      "awsRegion": "AWS Bölgəsi",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS Giriş Açarı ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS Gizli Giriş Açarı",
       "awsSecretAccessKeyPlaceholderExisting": "Mövcud dəyəri saxlamaq üçün boş qoyun",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Sessiya Tokeni",
       "awsSessionTokenOptionalHint": "(isteğe bağlı, müvəqqəti kimlik məlumatları üçün)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP Layihə ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Yerləşmə",
       "gcpLocationDefaultHint": "(standart: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
       "gcpServiceAccountKeyLabel": "Xidmət Hesabı Açarı",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "Endpoint URL",
+      "endpointUrl": "Uç nöqtəsi URL",
       "optional": "(isteğe bağlı)",
       "webProvider": {
         "unofficialWarningTitle": "Qeyri-rəsmi provayder — öz riskinizlə istifadə edin.",
         "unofficialWarningBody": "Bu inteqrasiya sənədləşdirilməmiş daxili API-dən istifadə edir, bu da xəbərdarlıq etmədən dəyişə və ya pozula bilər. Provayderin İstifadə Şərtlərini pozaraq hesabın dayandırılmasına səbəb ola bilər.",
-        "accessTokenLabel": "Access Token",
+        "accessTokenLabel": "Giriş Tokeni",
         "sessionTokenLabel": "Sessiya Tokeni",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "sessionKey cookie dəyərini yapışdırın (sk-ant-sid…)",
@@ -387,6 +402,7 @@
       "technicalDetails": "texniki detallar",
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
+      "capturedText": "Yadda saxlanılan mətn",
       "responseJson": "cavab JSON",
       "cacheEmbeddingCall": "KEŞ EMBEDDING ÇAĞIRIŞI",
       "fallbackAttempt": "ehtiyat cəhd #{{attempt}}",
@@ -447,40 +463,41 @@
       "encoding": "kodlaşdırma",
       "frames": "kadrlar",
       "bytes": "baytlar",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "policiesFailed": "Siyasətlər uğursuz oldu və sıralamadan çıxarıldı",
+      "rankingAlgorithm": "Sıralama alqoritmi",
+      "orchestratorRecap": "ORKESTRATOR SIRALAMASI",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "KOMPAKTLAŞDIRICI YOXLAMASI",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
-        "thinkingStripped": "thinking stripped",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "thinkingStripped": "düşüncə çıxarıldı",
+        "summaryModel": "xülasə modeli",
+        "summaryCost": "xülasə xərci",
         "cached": "cached"
-      }
+      },
+      "piiMasked": "PII MASKED (reversible)"
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "title": "Sıralama alqoritmi",
+      "hint": "Siyasət nəticələrinin modellərin sınanma ardıcıllığına necə çevrildiyi.",
+      "fromProfile": "profil əsasında",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
+          "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri Router-ları ardıcıllıqla yerləşdirir."
         }
-      }
+      },
+      "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz."
     },
     "clear": "Təmizlə",
     "sortable": {
-      "drag": "Drag to reorder",
-      "moveUp": "Move item {{n}} up",
-      "moveDown": "Move item {{n}} down"
+      "drag": "Yerləşdirmə üçün sürükləyin",
+      "moveUp": "{{n}} maddəni yuxarı hərəkət etdir",
+      "moveDown": "{{n}} maddəni aşağı hərəkət etdir"
     }
   },
   "profile": {
@@ -491,7 +508,9 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Bildirişlər",
-      "preferences": "Seçimlər"
+      "mcp": "MCP",
+      "preferences": "Seçimlər",
+      "tokens": "Giriş tokenləri"
     },
     "notifications": {
       "close": "Bağla",
@@ -604,6 +623,22 @@
       }
     },
     "mcp": {
+      "errors": {
+        "loadFailed": "MCP səthini yükləmək alınmadı",
+        "revokeFailed": "Tokeni ləğv etmək alınmadı"
+      },
+      "revokeConfirm": "\"{{name}}\" MCP tokenini ləğv edilsin? Onu istifadə edən müştərilər dərhal işləməyi dayandıracaq.",
+      "tokens": {
+        "heading": "MCP Tokenləri",
+        "newToken": "Yeni Token",
+        "description": "Hər token sizin adınızdan hərəkət edir: rolunuzun icazə verdiyi alətləri dəqiq göstərir. Tam dəyər yalnız bir dəfə, onu yaradan səhifədə göstərilir.",
+        "empty": "Hələ MCP tokeni yoxdur. MCP müştərisini qoşmaq üçün bir tokendir yaradın.",
+        "created": "Yaradıldı",
+        "lastUsed": "Sonuncu istifadə",
+        "expires": "Bitmə tarixi",
+        "never": "Heç vaxt",
+        "revokeTitle": "Tokeni ləğv et"
+      },
       "tools": {
         "heading": "Tokenlərinizin Əlçatan Etdiyi Alətlər",
         "empty": "Rolunuz heç bir MCP aləti verilmir. Lazım olan icazələr üçün administratordan xahiş edin.",
@@ -625,6 +660,40 @@
         "stdioInstructionsPre": "stdio üzərindən CLI onu körpüləyir və tokeninizi ötürür. Xidməti birbaşa özünüz işə salırsınız? Onda",
         "stdioInstructionsAnd": "və",
         "stdioInstructionsPost": "özünüz təyin edin."
+      },
+      "newToken": {
+        "backToMcp": "MCP-yə qayıt",
+        "title": "Yeni MCP Tokeni",
+        "subtitle": "Token sizin adınızdan hərəkət edir: rolunuzun icazə verdiyi alətləri dəqiq göstərir.",
+        "nameLabel": "Ad",
+        "namePlaceholder": "laptop",
+        "nameHint": "Bu tokenin harada istifadə olunduğu, məsələn \"laptop\" və ya \"claude-desktop\".",
+        "expiryLabel": "Bitmə tarixi",
+        "expiryHint": "İsteğe bağlı. Boş qoyun, token siz onu ləğv edənə qədər heç vaxt bitməyəcək.",
+        "createButton": "Token yarat",
+        "creatingButton": "Yaradılır…",
+        "cancelButton": "Ləğv et",
+        "tokenSection": {
+          "title": "Sizin tokeniniz",
+          "hint": "İndi kopyalayın. Bir daha göstərilməyəcək, itirilmiş token yalnız yenisi ilə əvəz edilə bilər.",
+          "copyButton": "Kopyala",
+          "copiedButton": "Kopyalandı!",
+          "copyTitle": "Tokeni kopyala",
+          "copiedTitle": "Kopyalandı!"
+        },
+        "connectSection": {
+          "title": "Müştəri qoşun",
+          "hint": "Qoşduğunuz müştərini seçin. Parça artıq bu tokeni daşıyır."
+        },
+        "bridgeSection": {
+          "title": "Ya da yerli körpüdən istifadə edin",
+          "hint": "Yalnız stdio dəstəkləyən müştəri üçün CLI onu körpüləyir və tokeninizi ötürür."
+        },
+        "doneButton": "Hazır",
+        "errors": {
+          "createFailed": "Tokeni yaratmaq alınmadı",
+          "copyFailed": "Kopyalama alınmadı, tokeni əl ilə seçib kopyalayın."
+        }
       }
     },
     "preferences": {
@@ -633,6 +702,95 @@
       "languageLabel": "Dil",
       "saved": "Dil seçimi saxlanıldı.",
       "saveError": "Dil seçiminizi saxlamaq mümkün olmadı. Əvvəlki seçiminə geri qayıtdı."
+    },
+    "tokens": {
+      "heading": "Giriş tokenləri",
+      "newToken": "Yeni token",
+      "description": "Token avtomatlaşdırma, CLI və ya MCP müştərisinin sizin parolunuz olmadan sizin adınıza hərəkət etməsinə imkan verir. Seçdiyiniz icazələrlə məhdudlaşdırılır, göstərdiyiniz tarixdə müddəti bitir və istənilən vaxt ləğv edilə bilər. Hər istifadə audit qeydlərində token adı altında qeyd olunur.",
+      "empty": "Hələ token yoxdur. İdarəetmə API-ni çağırmaq və ya MCP müştərisini qoşmaq üçün bir token yaradın.",
+      "attention": "{{count}} token müddəti bitmiş və ya bir həftə ərzində bitəcək: {{names}}. Yeni token yaradın və köhnəni ləğv edin.",
+      "table": {
+        "name": "Ad",
+        "use": "İstifadə",
+        "scope": "İcazə sahəsi",
+        "created": "Yaradılıb",
+        "lastUsed": "Son istifadə",
+        "expires": "Müddət bitişi",
+        "actions": "Əməliyyatlar"
+      },
+      "use": {
+        "api": "İdarəetmə API və CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} icazə",
+      "scopeCount_other": "{{count}} icazələr",
+      "scopeAll": "Bütün icazələriniz",
+      "neverUsed": "Heç vaxt istifadə edilməyib",
+      "noExpiry": "Müddəti bitmir",
+      "expired": "Müddəti bitmiş",
+      "expiringSoon": "Tezliklə müddəti bitəcək",
+      "revokeTitle": "Tokenu ləğv et",
+      "revokeLabel": "{{name}} tokenini ləğv et",
+      "revokeConfirm": "\"{{name}}\" tokenini ləğv etmək istəyirsiniz? Onu istifadə edən hər şey dərhal işləməyi dayandıracaq.",
+      "errors": {
+        "loadFailed": "Tokenlərinizi yükləmək alınmadı",
+        "revokeFailed": "Tokeni ləğv etmək alınmadı",
+        "createFailed": "Token yaratmaq alınmadı",
+        "validation_error": "Adı, bitmə tarixini və icazələri yoxlayın.",
+        "token_expiry_required": "API tokeninin bitmə tarixi olmalıdır.",
+        "token_expiry_past": "Bitmə tarixi gələcəkdə olmalıdır.",
+        "token_expiry_too_far": "Bitmə tarixi ən çox {{days}} gün sonra ola bilər.",
+        "token_scope_exceeds_owner": "Yalnız özünüzdə olan icazələri verə bilərsiniz.",
+        "token_scope_not_allowed": "Bu icazə tokenə verilə bilməz.",
+        "token_name_taken": "Bu adlı tokeniniz artıq var.",
+        "token_not_found": "Token tapılmadı: bəlkə artıq ləğv olunub.",
+        "user_not_found": "İstifadəçiniz tapılmadı. Yenidən daxil olun.",
+        "token_forbidden_for_api_token": "Token tokenləri, kredensialları və iki faktorlu autentifikasiyanı idarə edə bilməz."
+      },
+      "new": {
+        "back": "Tokenlərə qayıt",
+        "title": "Yeni giriş tokeni",
+        "subtitle": "Avtomatlaşdırmaya, CLI-yə və ya MCP müştərisinə şifrəniz olmadan giriş verin.",
+        "useLabel": "İstifadə et",
+        "useHint": {
+          "api": "İdarəetmə API-ni çağırır və CLI-də giriş edir. Bitmə tarixi və icazə sahəsi tələb olunur.",
+          "mcp": "/mcp endpointinə MCP müştərisini qoşur. Bitmə və sahə ixtiyarıdır."
+        },
+        "nameLabel": "Ad",
+        "namePlaceholder": "məsələn, nightly-ci",
+        "nameHint": "Bu tokenlə edilən hər sorğu üçün audit logda göstərilir.",
+        "expiryLabel": "Bitir",
+        "clearExpiry": "Bitmir",
+        "expiryHint": {
+          "api": "Məcburidir. Bu günündən ən çox {{days}} gün sonra.",
+          "mcp": "İxtiyarıdır. Tarix yoxdursa, token heç vaxt bitmir, yalnız siz ləğv edə bilərsiz."
+        },
+        "scopeLabel": "İcazələr",
+        "limitScope": "Bəzi icazələrimlə məhdudlaşdır",
+        "scopeHint": "Ən azı birini seçin. Token sizdən artıq edə bilməz və siz bir icazəni itirəndə token də onu itirir.",
+        "scopeAllHint": "Token rolunuzun bütün icazələrinə malikdir və rol dəyişdikdə ona uyğunlaşır.",
+        "noPermissions": "Rolunuzda tokenə vermək üçün icazə yoxdur. Administratora müraciət edin.",
+        "creatingButton": "Yaradılır…",
+        "createButton": "Token yarat",
+        "cancelButton": "Ləğv et",
+        "doneButton": "Hazırdır",
+        "tokenSection": {
+          "title": "Tokeniniz",
+          "hint": "İndi kopyalayın. Yalnız bir dəfə göstərilir və geri qaytarmaq mümkün deyil; itmiş token yalnız əvəz edilə bilər."
+        },
+        "usageSection": {
+          "title": "CLI ilə istifadə edin",
+          "hint": "Tokenlə CLI-də daxil olun və ya onu idarəetmə API-ya Bearer token kimi göndərin."
+        },
+        "connectSection": {
+          "title": "Müştərini qoşun",
+          "hint": "Qoşduğunuz müştərini seçin. Kodu artıq bu tokeni daşıyır."
+        },
+        "bridgeSection": {
+          "title": "stdio üzərindən körpü",
+          "hint": "Yalnız stdio ilə danışan müştərilər üçün CLI xidməti körpüləyir və tokeni ötürür."
+        }
+      }
     }
   },
   "settings": {
@@ -641,7 +799,8 @@
         "loadFailed": "Parametrləri yükləmək alınmadı",
         "loadFailedPeriod": "Parametrləri yükləmək alınmadı.",
         "saveFailed": "Saxlamaq alınmadı",
-        "saveSettingsFailed": "Parametrləri saxlamaq alınmadı"
+        "saveSettingsFailed": "Parametrləri saxlamaq alınmadı",
+        "checkFields": "Yadda saxlanmadı: qırmızı ilə işarələnmiş sahələri yoxlayın."
       },
       "savedSuccess": "Parametrlər uğurla saxlanıldı.",
       "saving": "Saxlanılır…",
@@ -670,6 +829,8 @@
         "noLimit": "Limit yoxdur",
         "maxAgeDays": "Maks. yaş (gün)",
         "maxSizeMb": "Maks. ölçü (MB)",
+        "traceContentRetention": "Yazılmış mətnin saxlanma müddəti (saat)",
+        "traceContentRetentionHint": "Yazılmış prompt və cavab mətninin izlərdə avtomatik silinməzdən əvvəl saxlanma müddəti. Varsayılan 24. 0 = heç vaxt saxlanmır. Azaldanda, köhnə mətn bir dəqiqə içində silinir.",
         "retentionHint": "Bu qədər gündən köhnə, ya da bu ölçüdən çox olan istifadə/hesablaşma tarixçəsi aktiv jurnaldan silinir. Saxlama limiti olmaması üçün hər ikisini boş qoyun."
       },
       "internationalization": {
@@ -690,7 +851,7 @@
         "enable": "Aktivləşdir",
         "disable": "Deaktivləşdir"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur."
     },
     "notifications": {
       "providers": {
@@ -704,15 +865,15 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Simple Email Service"
+          "description": "AWS Sadə E-poçt Xidməti"
         },
         "sendgrid": {
           "label": "SendGrid",
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "label": "Azure Kommunikasiya",
+          "description": "Azure Kommunikasiya Xidmətləri"
         },
         "google": {
           "label": "Google / Gmail",
@@ -732,7 +893,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Events API v2"
+          "description": "PagerDuty Hadisələr API v2"
         },
         "discord": {
           "label": "Discord",
@@ -758,7 +919,10 @@
         "systemStartup": "Sistem – Başlanğıc",
         "systemShutdown": "Sistem – Söndürmə",
         "systemUpdateAvailable": "Sistem – Yenilənmə Mövcuddur",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "Sistem – Təhlükəli Fayl İcazələri",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanalı sil",
       "removeChannelConfirm": "Kanal silinsin?",
@@ -790,7 +954,9 @@
         "optimizersRead": "Optimizatorlar – Oxu",
         "optimizersManage": "Optimizatorlar – İdarə et",
         "experimentsRead": "Eksperimentlər – Oxu",
-        "experimentsManage": "Eksperimentlər – İdarə et"
+        "experimentsManage": "Eksperimentlər – İdarə et",
+        "traceCapture": "İz məzmunu – Aktivləşdirmək və silmək",
+        "traceRead": "İz məzmunu – Baxmaq"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal növü üçün hədəflər çatdırılmanı dəyişmir (endpoint sabitdir). Onlar hər alıcı üzrə audit izində hansı hadisələrin qeyd olunduğunu filtrləyir.",
@@ -808,7 +974,7 @@
         "userCount": "{{count}} istifadəçi",
         "userCount_other": "{{count}} istifadəçi",
         "everyone": "Hamı",
-        "noEvents": "No events (silent)"
+        "noEvents": "Hadisə yoxdur (səsiz)"
       },
       "errors": {
         "loadFailed": "Yükləmək alınmadı"
@@ -823,20 +989,20 @@
           "tls": "TLS/SSL",
           "username": "İstifadəçi adı",
           "password": "Parol",
-          "awsRegion": "AWS Region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "awsRegion": "AWS Bölgəsi",
+          "accessKeyId": "Giriş Açarı ID",
+          "secretAccessKey": "Gizli Giriş Açarı",
           "apiKey": "API Açarı",
           "connectionString": "Bağlantı Sətri",
-          "clientId": "Client ID",
-          "clientSecret": "Client Secret",
-          "refreshToken": "Refresh Token",
+          "clientId": "Müştəri ID",
+          "clientSecret": "Müştəri Gizli Açarı",
+          "refreshToken": "Yeniləmə Tokeni",
           "url": "URL",
           "method": "Metod",
           "signingSecret": "İmza Sirri",
           "botToken": "Bot Tokeni",
           "channelId": "Kanal ID",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "Vebhook URL",
           "integrationKey": "İnteqrasiya Açarı"
         },
         "values": {
@@ -847,9 +1013,9 @@
         },
         "optional": "(isteğe bağlı)",
         "keepCurrentPlaceholder": "Cari dəyəri saxlamaq üçün boş qoyun",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Sirri sil",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Saxlananda silinəcək",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -876,8 +1042,8 @@
           "cooldownHeading": "Sərinləmə",
           "cooldownSuffix": "saniyə (0 = sərinləmə yoxdur)",
           "cooldownHint": "Bu kanalın eyni hadisə üçün yenidən işə düşməsindən əvvəl minimum interval.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Heç bir hadisə seçilmədi: bu kanal heç nə almır (deaktiv etmək üçün boş qoyun).",
+          "eventsHintExternal": "Heç bir hadisə seçilmədi: bu kanal sükutda qalır. Qəbul edəcəyi hadisələri seçin."
         },
         "recipients": {
           "heading": "Alıcılar / Hədəflər",
@@ -916,7 +1082,7 @@
         "addSearchPlaceholder": "Kanalları axtar…",
         "noResults": "Nəticə yoxdur",
         "emptyTitle": "Hələ heç bir bildiriş kanalı konfiqurasiya edilməyib.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Bildiriş kanallarını görmək üçün icazəniz yoxdur.",
         "noMatch": "Aktiv filtrlərə uyğun kanal yoxdur.",
         "nameInlinePlaceholder": "Ad (isteğe bağlı)",
         "columns": {
@@ -973,13 +1139,13 @@
       "port": "Port",
       "apiKey": "API Açarı",
       "connectionString": "Bağlantı Sətri",
-      "clientId": "Client ID",
-      "clientSecret": "Client Secret",
-      "refreshToken": "Refresh Token",
+      "clientId": "Müştəri ID",
+      "clientSecret": "Müştəri Sirri",
+      "refreshToken": "Yeniləmə Tokeni",
       "method": "Metod",
       "botToken": "Bot Tokeni",
       "channelId": "Kanal ID",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "Vebhook Ünvanı",
       "integrationKey": "İnteqrasiya Açarı"
     },
     "integrations": {
@@ -990,7 +1156,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "Göndərmə — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -998,7 +1164,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "Göndərmə — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1006,7 +1172,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "Göndərmə — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1036,7 +1202,7 @@
           "site": "Sayt"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write URL",
+          "remoteWriteUrl": "Uzaq Yazma URL",
           "description": "<strong>Grafana Cloud → Connections → Prometheus → Details</strong> bölməsində \"Remote Write Endpoint\" kimi tapılır.",
           "username": "İstifadəçi adı / Stack ID",
           "usernameHint": "Prometheus bağlantı detallarında göstərilən rəqəm ID.",
@@ -1076,9 +1242,11 @@
       "saving": "Saxlanılır…",
       "save": "Saxla",
       "addButton": "İnteqrasiya Əlavə Et",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur."
     },
     "catalog": {
+      "moveUp": "Yuxarı köçür",
+      "moveDown": "Aşağı köçür",
       "errors": {
         "loadFailed": "Parametrləri yükləmək alınmadı",
         "duplicateUrl": "Bu URL artıq siyahıdadır.",
@@ -1096,7 +1264,8 @@
         "url": "URL",
         "updated": "Yeniləndi",
         "lastCheck": "Sonuncu Yoxlama",
-        "status": "Vəziyyət"
+        "status": "Vəziyyət",
+        "channel": "Kanal"
       },
       "empty": "Anbar konfiqurasiya edilməyib. Standart Routerly ictimai kataloqu istifadə olunacaq.",
       "status": {
@@ -1109,7 +1278,8 @@
       "addRepository": "Anbar Əlavə Et",
       "checking": "Yoxlanılır…",
       "add": "Əlavə et",
-      "removeConfirm": "\"{{url}}\" anbarı silinsin?"
+      "removeConfirm": "\"{{url}}\" anbarı silinsin?",
+      "channelDefault": "Repozitoriyanın standartı"
     },
     "about": {
       "headings": {
@@ -1131,8 +1301,8 @@
         "lastChecked": "Sonuncu yoxlanılma"
       },
       "noCheckPerformed": "Hələ yenilənmə yoxlanılmayıb.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Bu nümunədə yeniləmə yoxlaması deaktiv edilib.",
+      "updateCheckFailed": "Yeniləmə yoxlaması uğursuz oldu: {{error}}",
       "checkForUpdates": "Yenilənmələri yoxla",
       "checking": "Yoxlanılır…",
       "updateTo": "v{{version}}-ə yenilə",
@@ -1179,7 +1349,7 @@
     "list": {
       "title": "Routerlər",
       "subtitle": "Routerly-yə giriş edən müştəri tətbiqlər",
-      "count": "1 router",
+      "count": "1 marşrut",
       "count_other": "{{count}} router",
       "newRouter": "Yeni Router",
       "newOrchestrator": "Yeni Orkestrator",
@@ -1212,8 +1382,8 @@
         "security": "Təhlükəsizlik",
         "token": "Token",
         "users": "İstifadəçilər",
-        "logs": "İstifadə",
-        "test": "Test",
+        "usage": "İstifadə",
+        "test": "Sınaq",
         "compactor": "Compactor"
       },
       "backToRouters": "Routerlərə qayıt",
@@ -1236,7 +1406,7 @@
         "callCount": "1 çağırış",
         "callCount_other": "{{count}} çağırış",
         "latency": "Gecikmə",
-        "medianP95": "median · p95 {{value}}",
+        "medianP95": "Ortanca · p95 {{value}}",
         "ttft": "İlk tokenə qədər vaxt",
         "notMeasured": "bu çağırışlarda ölçülməyib",
         "reliability": "Etibarlılıq",
@@ -1283,14 +1453,14 @@
         }
       },
       "compactor": {
-        "heading": "What the compactor did",
-        "empty": "The compactor has not shrunk any request in this period.",
+        "heading": "Kompressorun etdiyi",
+        "empty": "Bu dövrdə kompressor heç bir sorğunu sıxmayıb.",
         "columns": {
-          "calls": "Calls compacted",
-          "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "calls": "Sıxılmış çağırışlar",
+          "tokensSaved": "Qorunan tokenlər",
+          "summaryCost": "Yekun xərc"
         },
-        "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+        "hint": "Model pəncərəsinə sığmayan sorğulardan çıxarılan tokenlər. Yekun xərc kompressorun özünün yekunlaşdırma çağırışlarının qiymətidir; keşlənmiş yekun pulsuzdur."
       }
     },
     "general": {
@@ -1346,16 +1516,20 @@
         "passthroughPath": "Yol",
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Əlavə parametrlər",
-        "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Ümumi cavab müddətini məhdudlaşdırmır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
+        "ttftTimeout": "TTFT Zaman Aşımı (ms)",
+        "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Axınla ilk hissənin gözləməsini, axınsız isə bütün cavabın gözləməsini məhdudlaşdırır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
+        "ttftTimeoutLocalWarning": "Lokal modellər (Ollama, custom): soyuq başlanğıc qısa vaxt aşımını keçə və \"Upstream provider error\" xətası ilə uğursuz ola bilər. Tövsiyə olunur: {{recommended}} ms və ya daha çox.",
         "traceContent": "Məzmun izi",
         "traceContentHint": "İzlər həmişə metadatanı qeyd edir (modellər, ballar, tokenlər, dəyər, gecikmə). Göndərilən sorğuları və alınan cavabları da qeyd etmək üçün bunu aktivləşdirin. Onlar istifadə qeydi ilə birgə saxlanılır və yalnız trace:read icazəsi olanlara görünür.",
         "capturePromptsAndAnswers": "Sorğuları və cavabları qeyd et",
         "moderationFallback": "Moderasiyada ehtiyat model",
         "moderationFallbackHint": "Provayder sorğunu məzmun siyasəti səbəbindən rədd etdikdə (xəta ilə və ya cavabda imtina işarəsi ilə), bu router-in fərqli provayderdəki başqa modeli sınanır (ən çox iki). Söndürülüb: müştəri ilkin imtinanı alır. Rədd edilmiş prompt əvəzedici modelə göndərilir.",
         "moderationFallbackToggle": "Moderasiya imtinasında modeli dəyiş",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
+        "notificationChannels": "Bildiriş kanalları",
+        "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri Saxla",
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
@@ -1433,15 +1607,15 @@
           "matchRequired": "Hər istisna üçün nümunə lazımdır.",
           "duplicateMatch": "Təkrarlanan uyğunluq \"{{match}}\".",
           "targetMissing": "\"{{match}}\" istisnasının hədəfi bu marşrutlaşdırıcının modeli deyil.",
-          "targetStale": "This model is no longer in the router: choose another.",
-          "targetRequired": "Choose the model that will answer.",
-          "fix": "Fix the highlighted exceptions before saving."
+          "targetStale": "Bu model artıq routerdə yoxdur: başqa birini seçin.",
+          "targetRequired": "Cavab verəcək modeli seçin.",
+          "fix": "Yadda saxlamazdan əvvəl vurğulanmış xəta hallarını düzəldin."
         },
-        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
-        "kindExact": "Exact name",
+        "matchHelp": "Dəqiq model adı, ya da istənilən simvollar üçün * istifadə edin (məsələn, gpt-4o, claude-*).",
+        "kindExact": "Dəqiq ad",
         "kindPattern": "Pattern",
-        "rank": "Rule {{n}} of {{total}}",
-        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+        "rank": "Qaydalar {{n}} / {{total}}",
+        "readOnly": "Bu qaydaları görə bilərsiniz, amma dəyişə bilməzsiniz: router:write icazəsi tələb olunur."
       }
     },
     "optimizer": {
@@ -1456,6 +1630,8 @@
         "ariaLabel": "Optimizator Profili",
         "builtinLabel": "{{label}} (daxili)",
         "hint": "Addımlar profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün Xüsusi-yə keçin.",
+        "none": "Profil yoxdur",
+        "noneHint": "Bu routerdə optimizator işləmir. Xüsusi altında saxlanmış addımlar saxlanılır, amma istifadə edilmir.",
         "disabledSuffix": "(deaktiv)",
         "thresholdSuffix": ", həd {{threshold}}"
       },
@@ -1464,7 +1640,7 @@
       "saving": "Saxlanılır...",
       "saved": "Saxlanıldı",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "Pipeline icrası: {{name}}",
         "title": "Token qənaətinə önizləmə",
         "description": "Hər addımın nə çıxardığını və nə qədər başa gəldiyini görmək üçün cari (saxlanmamış) boru xəttini bir sorğu üzərində işə salın. Nümunə söhbətlərdən birini seçin, ya da öz sorğunuzu yazın.",
         "promptLabel": "Sorğu",
@@ -1500,7 +1676,8 @@
       "errors": {
         "assignFailed": "Optimizator profilini təyin etmək alınmadı",
         "saveFailed": "Optimizatorları saxlama xətası",
-        "previewFailed": "Önizləməni işə salma xətası"
+        "previewFailed": "Önizləməni işə salma xətası",
+        "noProfileAvailable": "Optimizator profili mövcud deyil. Profillər səhifəsindən bir yaradın."
       }
     },
     "token": {
@@ -1555,11 +1732,6 @@
         "perModelLimitsHint": "Bu tokendən istifadə edən sorğular üçün qlobal və router səviyyəli limitləri ötürün.",
         "noTargetModels": "Əvvəlcə Yönləndirmə tabında hədəf modellər əlavə edin.",
         "noOverride": "ötürmə yoxdur",
-        "limitsMode": "Limits mode",
-        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits",
-        "limitsModeDisable": "No limits at all",
         "noLimits": "Limit yoxdur",
         "noLimitsSet": "Limit təyin edilməyib — valideyndən miras alır. Ötürmək üçün aşağıda limit əlavə edin.",
         "metric": "Metrika",
@@ -1608,7 +1780,12 @@
         "errors": {
           "saveFailed": "Tokeni saxlama xətası"
         },
-        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
+        "limitsMode": "Məhdudiyyət rejimi",
+        "limitsModeHint": "Əvəz et: sadəcə bu tokenin məhdudiyyətləri tətbiq olunur. Genişləndir: router məhdudiyyətləri də tətbiq olunur, ən sıx olan qalır. Deaktiv et: bu modelin məhdudiyyəti yoxdur.",
+        "limitsModeReplace": "Router məhdudiyyətlərini əvəz et",
+        "limitsModeExtend": "Router məhdudiyyətlərinə əlavə et",
+        "limitsModeDisable": "Heç bir məhdudiyyət yoxdur",
+        "readOnly": "Bu tokenə baxa bilərsiniz, amma dəyişdirə bilməzsiniz: router:write və ya token:write icazəsi tələb olunur."
       }
     },
     "users": {
@@ -1641,62 +1818,6 @@
         "removeFailed": "Üzv silmə xətası"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Söndürülüb"
-      },
-      "autoRefreshOff": "Avtomatik yenilənmə deaktivdir",
-      "autoRefreshEvery": "Avtomatik yenilənmə hər {{interval}}",
-      "lastUpdated": "sonuncu yenilənmə: {{time}}",
-      "refresh": "Yenilə",
-      "refreshNowTitle": "İndi yenilə",
-      "refreshNowButton": "↻ İndi",
-      "filters": {
-        "period": "Dövr",
-        "model": "Model",
-        "allModels": "Bütün Modellər",
-        "type": "Növ",
-        "all": "Hamısı",
-        "completion": "Tamamlama",
-        "router": "Router",
-        "status": "Vəziyyət",
-        "success": "Uğurlu",
-        "blocked": "Bloklandı",
-        "error": "Xəta",
-        "resetButton": "Filtrləri sıfırla",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Ümumi Dəyər",
-        "totalCalls": "Ümumi Çağırışlar",
-        "completionCalls": "Tamamlama Çağırışları",
-        "routerCalls": "Router Çağırışları",
-        "errors": "Xətalar"
-      },
-      "requestLogs": "Sorğu Jurnalları",
-      "emptyNoRequests": "Seçilmiş dövrdə bu router üçün sorğu yoxdur.",
-      "emptyNoMatches": "Aktiv filtrlərə uyğun qeyd yoxdur.",
-      "columns": {
-        "time": "Vaxt",
-        "model": "Model",
-        "type": "Növ",
-        "in": "Giriş",
-        "out": "Çıxış",
-        "cost": "Dəyər",
-        "latency": "Gecikmə",
-        "ttft": "TTFT",
-        "tokPerSec": "Token/san",
-        "status": "Vəziyyət"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "tamamlama",
-      "pagination": {
-        "previous": "← Əvvəlki",
-        "next": "Növbəti →",
-        "pageOf": "Səhifə {{page}} / {{totalPages}}",
-        "totalRecords": "(cəmi {{count}} qeyd)"
-      }
-    },
     "security": {
       "title": "Təhlükəsizlik",
       "description": "Ortaq bir təhlükəsizlik profili istifadə edin, ya da bu router-in öz mühafizələrini və PII siyasətlərini müəyyən edin.",
@@ -1708,15 +1829,24 @@
         "ariaLabel": "Təhlükəsizlik Profili",
         "builtinLabel": "{{label}} (daxili)",
         "hint": "Mühafizələr və PII siyasətləri profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün Xüsusi-yə keçin.",
+        "none": "Profil yoxdur",
+        "noneHint": "Bu routerdə qoruyucu və PII siyasəti tətbiq edilmir. Xüsusi altında saxlanılan qaydalar qorunur, lakin istifadə edilmir.",
         "blockingSuffix": ", bloklayır",
         "disabledSuffix": ", deaktiv",
         "piiRedaction": "PII gizlətmə ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Təhlükəsizlik Parametrlərini Saxla",
       "saved": "Saxlanıldı!",
       "errors": {
         "assignFailed": "Təhlükəsizlik profilini təyin etmək alınmadı",
-        "saveFailed": "Təhlükəsizlik parametrlərini saxlama xətası"
+        "saveFailed": "Təhlükəsizlik parametrlərini saxlama xətası",
+        "noProfileAvailable": "Təhlükəsizlik profili mövcud deyil. Profillər səhifəsindən bir yaradın."
       }
     },
     "test": {
@@ -1749,38 +1879,39 @@
       "turnTraceLog_other": "Növbə #{{turn}} iz jurnalı · {{count}} hadisə"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "Saxlanılmayan dəyişiklik: bu router özəl ayarlarını istifadə edəcək. Saxlayana qədər heç nə tətbiq olunmur.",
+      "pendingNone": "Yadda saxlanılmamış dəyişiklik: bu router heç bir profil istifadə etməyəcək. Heç nə tətbiq olunmur ta ki, yadda saxlayasan.",
+      "pendingProfile": "Saxlanılmayan dəyişiklik: bu router profil “{{label}}” istifadə edəcək. Saxlayana qədər heç nə tətbiq olunmur.",
+      "discard": "Dəyişiklikləri ləğv et",
+      "startFromAria": "Xüsusi ayarları bir profildən başlayın.",
+      "startFromPlaceholder": "Bir profildən başlayın…",
+      "startFromButton": "Xüsusi ayarlara köçür.",
+      "replaceConfirm": "Bu, redaktor içindəki hazırkı özəl ayarları profilin nüsəsi ilə əvəz edir. Saxlanan ayarlar yalnız yadda saxlayanda dəyişir.",
       "replaceConfirmButton": "Replace"
     },
     "compactor": {
       "title": "Compactor",
-      "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
-      "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
-      "enable": "Enable compactor",
-      "turnOff": "Turn off",
+      "description": "Hər cəhd üçün seçilmiş modelin kontekst pəncərəsinə sorğunu sığdırır. Yönləndirmədən sonra işləyir, optimizatorlardan ayrı.",
+      "noPermission": "Sıxıcını görmək üçün icazəniz yoxdur.",
+      "off": "Sıxıcı bağlıdır",
+      "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et.",
+      "enable": "Sıxıcını aktiv et",
+      "turnOff": "Bağla",
       "contextCheck": {
-        "label": "Context check",
-        "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
+        "label": "Kontekst yoxlaması",
+        "hint": "Pəncərəsi sorğunu saxlaya bilməyən namizədi keç (provayder çağırışı yoxdur)"
       },
-      "mode": "When to compact",
+      "mode": "Nə vaxt sıxmaq",
       "modes": {
         "never": "Never",
-        "if-needed": "Only if needed",
-        "over-threshold": "Over the target",
+        "if-needed": "Yalnız lazım olduqda",
+        "over-threshold": "Hədəfdən şişdikdə",
         "always": "Always"
       },
-      "target": "Target (% of the chosen model's window)",
-      "summaryModel": "Summary model",
-      "noSummaryModel": "No summary model",
-      "classes": "Allowed loss classes",
+      "target": "Hədəf (seçilmiş modelin pəncərəsinin faizi)",
+      "summaryModel": "Xülasə modeli",
+      "noSummaryModel": "Xülasə modeli yoxdur",
+      "classes": "İcazə verilən zərər sinifləri",
       "class": {
         "lossless": "Lossless",
         "recoverable": "Recoverable",
@@ -1788,24 +1919,22 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
-        "empty": "No policies. Add one below.",
+        "subtitle": "(ən azdan ən çox dağıdıcıya, hədəf altında dayandırır)",
+        "empty": "Siyasət yoxdur. Aşağıda əlavə edin.",
         "enableAria": "Enable {{label}}",
-        "keep": "Keep last",
+        "keep": "Sonuncunu saxla",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Siyasət əlavə et"
       },
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving compactor",
-        "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "loadFailed": "Modelləri yükləmək mümkün olmadı",
+        "saveFailed": "Sıxıcıyı yadda saxlamaq xətası",
+        "targetRange": "Hədəf 10-dan 100-ə qədər tam ədəd olmalıdır.",
+        "summaryModelRequired": "Xülasə modelini seçin: LLM xülasə siyasəti aktivdir."
       }
     },
     "effective": {
@@ -1844,8 +1973,8 @@
         "models": "Modellər",
         "edit": "Redaktə et",
         "remove": "Sil",
-        "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "sync": "Modelləri kataloqdan sinxronlaşdır",
+        "syncOff": "Bu əlaqə üçün kataloq sinxronizasiyası bağlanıb. Əlaqə parametrlərində aktivləşdirin."
       },
       "counts": {
         "new": "{{count}} new",
@@ -1854,9 +1983,9 @@
         "unavailable_other": "{{count}} unavailable"
       },
       "sync": {
-        "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
-        "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
-        "failed": "Catalog sync failed"
+        "done": "{{label}} sinxronlaşdırıldı: {{added}} əlavə edildi, {{unavailable}} əlçatmaz, {{restored}} bərpa edildi, {{skipped}} keçildi.",
+        "catalogUnavailable": "{{label}}: kataloq indi əlçatmazdır, heç nə dəyişmədi.",
+        "failed": "Kataloq sinxronizasiyası uğursuz oldu"
       }
     },
     "form": {
@@ -1902,9 +2031,19 @@
         "createFailed": "Bağlantını yaratmaq alınmadı"
       },
       "catalogSync": {
-        "label": "Load models from the catalog",
-        "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
+        "label": "Kataloqdan modelləri yüklə",
+        "hint": "Provayderin kataloq modellərini bu əlaqəyə əlavə edir, deaktivdir. İdarə etmək istədiklərinizi aktiv edin."
       }
+    },
+    "tree": {
+      "toggle": "{{label}} modellərini göstər və ya gizlət",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} model",
+      "noModels": "Bu bağlantıda hələ model yoxdur.",
+      "price": "1M üçün ${{input}} giriş / ${{output}} çıxış",
+      "addModel": "Model əlavə et",
+      "discover": "Modelləri kəşf et",
+      "orphans": "Bağlantısı olmayan modellər ({{count}})"
     }
   },
   "models": {
@@ -2018,7 +2157,14 @@
         "upstreamModelDesc": "Yuxarı axın API endpoint-inə göndərilən model identifikatoru.",
         "modelPreset": "Model Şablonu",
         "customModelOption": "— xüsusi model adı —",
-        "customModelPlaceholder": "məs. my-fine-tuned-model"
+        "customModelPlaceholder": "məs. my-fine-tuned-model",
+        "upstreamLoading": "Bu əlaqənin modelləri yüklənir...",
+        "upstreamSelectPlaceholder": "Əlaqənin modelini seçin",
+        "upstreamRegistered": "artıq qeydiyyatdan keçib",
+        "upstreamEmpty": "Yuxarı axında heç bir model yoxdur: model adını yaz.",
+        "upstreamError": "Bu əlaqənin modelləri siyahıya alına bilmədi: {{message}}",
+        "upstreamRetry": "Yenidən cəhd et",
+        "upstreamPriceNote": "Qiyməti dərc olunmamış modellər (məsələn, ləqəblər) 0 qiymətlə qeydiyyata alına bilər: onların xərci izlənilmir."
       },
       "connection": {
         "title": "Bağlantı detalları",
@@ -2035,8 +2181,8 @@
         "description": "Bu modelin növünü və qabiliyyətlərini göstərin.",
         "embeddingModel": "Embedding modeli",
         "embeddingModelHint": "Bu model vektor embeddingi yaradır (söhbət tamamlaması yox)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
+        "decisionModel": "Qərar modeli",
+        "decisionModelHint": "Bu model əvvəlcədən təyin edilmiş seçimlərlə suallara cavab verir (mətin yaratmır). Chat sorğularına xidmət edə bilməz və chat modeli siyahılarından çıxarılır.",
         "notDeclared": "Bəyan edilməyib",
         "yes": "Bəli",
         "no": "Xeyr",
@@ -2052,8 +2198,10 @@
         "optional": "(isteğe bağlı)",
         "contextWindow": "Kontekst Pəncərəsi",
         "contextWindowHint": "(tokenlər, isteğe bağlı)",
-        "timeout": "Timeout",
-        "timeoutHint": "(ms, optional — default 60000)"
+        "timeout": "Zaman Aşımı",
+        "timeoutHint": "(ms, optional — varsayılan 60000)",
+        "notSet": "Təyin edilməyib",
+        "decisionHint": "Bu təminatçının qiyməti dərc olunmayıb, ona görə sahələr seçimlidir. Boş saxlanarsa, zənglərinə heç bir xərc aid edilmir (0 kimi saxlanılır, əsl qiymət deyil)."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -2070,7 +2218,27 @@
         "description": "Bu model üçün istifadə limitləri. Bir neçə qayda birləşdirilə bilər.",
         "metric": "Metrika",
         "type": "Növ",
-        "addLimit": "Limit əlavə et"
+        "addLimit": "Limit əlavə et",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
@@ -2083,7 +2251,7 @@
     "page": {
       "title": "Modellər",
       "subtitle": "Routerly-yə qeydiyyatdan keçmiş LLM provayderləri",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "Modelləri görmək üçün icazəniz yoxdur.",
       "tabs": {
         "models": "Modellər",
         "health": "Sağlamlıq"
@@ -2098,7 +2266,7 @@
         "allProviders": "Bütün provayderlər",
         "allConnections": "Bütün bağlantılar",
         "searchPlaceholder": "Modelləri filtrlə…",
-        "allStatuses": "All statuses"
+        "allStatuses": "Bütün statuslar"
       },
       "discover": "Kəşf et",
       "addModel": "Model Əlavə Et",
@@ -2115,15 +2283,15 @@
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
         "context": "Kontekst Ölçüsü",
-        "conformance": "Conformance",
-        "status": "Status"
+        "status": "Status",
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Sına",
         "clone": "Klonla",
         "edit": "Redaktə et",
         "remove": "Sil",
-        "verify": "Run conformance check"
+        "verify": "Uyğunluq yoxlamasını işə sal"
       },
       "pagination": {
         "previous": "← Əvvəlki",
@@ -2180,15 +2348,6 @@
           "lockout": "kilidlənmə {{time}}"
         }
       },
-      "conformance": {
-        "unverified": "Unverified",
-        "conformant": "Conformant {{date}}",
-        "limited": "Limited {{date}}",
-        "running": "Checking…",
-        "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
-      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled",
@@ -2198,24 +2357,33 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "İstifadə edənlər: {{routers}}"
       },
       "state": {
         "enable": "Enable",
         "disable": "Disable",
-        "clear": "Clear selection",
+        "clear": "Seçimi təmizlə",
         "selected": "{{count}} selected",
         "selected_other": "{{count}} selected",
-        "bulkBar": "Bulk actions",
-        "enableAllNew": "Enable all new ({{count}})",
+        "bulkBar": "Toplu əməliyyatlar",
+        "enableAllNew": "Bütün yeni ({{count}})-ı aktiv et",
         "enableRow": "Enable",
         "disableRow": "Disable",
-        "selectPage": "Select all models on this page",
+        "selectPage": "Bu səhifədəki bütün modelləri seç",
         "selectRow": "Select {{id}}",
-        "loaded": "{{count}} model loaded from the catalog, disabled. Enable the ones you want to route to.",
-        "loaded_other": "{{count}} models loaded from the catalog, disabled. Enable the ones you want to route to.",
+        "loaded": "Kataloqdan {{count}} model yükləndi, aktiv deyil. İstədiklərinizi istiqamətləndirmək üçün aktiv edin.",
+        "loaded_other": "Kataloqdan {{count}} model yükləndi, aktiv deyil. İstədiklərinizi istiqamətləndirmək üçün aktiv edin.",
         "dismiss": "Dismiss",
-        "failed": "Failed to update models"
+        "failed": "Modelləri yeniləmək mümkün olmadı"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Hələ təsdiqlənməyib: bu modelin imkanlarını sübut etmək üçün uyğunluq yoxlamasını işə salın.",
+        "error": "Uyğunluq yoxlaması uğursuz oldu: {{error}}"
       }
     }
   },
@@ -2465,7 +2633,7 @@
       "page": "Səhifə {{page}} / {{totalPages}}",
       "total": "(cəmi {{count}})"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Audit jurnalını görmək üçün icazəniz yoxdur."
   },
   "usage": {
     "page": {
@@ -2516,13 +2684,15 @@
         "completion": "Tamamlama",
         "routing": "Router",
         "guardrail": "Mühafizə",
-        "judge": "Qiymətləndirici"
+        "judge": "Qiymətləndirici",
+        "compaction": "Sıxılma"
       },
       "callerBadge": {
         "completion": "tamamlama",
         "routing": "router",
         "guardrail": "mühafizə",
-        "judge": "qiymətləndirici"
+        "judge": "qiymətləndirici",
+        "compaction": "sıxılma"
       },
       "errors": {
         "loadFailedPrefix": "İstifadə məlumatını yükləmək alınmadı:",
@@ -2532,6 +2702,7 @@
         "totalCalls": "Ümumi Çağırışlar",
         "completionCalls": "Tamamlama Çağırışları",
         "routerCalls": "Router Çağırışları",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Mühafizə Çağırışları",
         "blockedCalls": "Bloklanmış Çağırışlar",
         "errors": "Xətalar"
@@ -2579,6 +2750,10 @@
         "next": "Növbəti",
         "pageOf": "Səhifə {{page}} / {{totalPages}}",
         "totalRecords": "(cəmi {{count}} qeyd)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2629,43 +2804,28 @@
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
-        "window": "Context window",
+        "window": "Kontekst pəncərəsi",
         "target": "Target",
-        "tokens": "Tokens before → after",
+        "tokens": "Əvvəl → sonra Tokenlər",
         "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "noSteps": "Heç bir sıxılma addımı işə düşmədi.",
+        "summaryModel": "Yekun model",
+        "summaryCost": "Yekun xərc",
         "summaryCached": "cached"
       }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "Hadisə növü",
+      "allKinds": "Bütün növlər"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Sıxılma",
       "mcp": "MCP",
       "proxy": "Proxy"
     },
@@ -2674,7 +2834,7 @@
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "Büdcə aşılıb"
     },
     "summary": {
       "requests": "Requests",
@@ -2683,32 +2843,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Bu filtrlərə uyğun heç bir sorğu yoxdu.",
+      "loadFailedPrefix": "Zaman cədvəlinin yüklənməsi uğursuz oldu:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "Hadisələri göstər",
+      "collapse": "Hadisələri gizlət",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "uncorrelated": "Əlaqəsiz",
+      "uncorrelatedHint": "Bu hadisənin heç bir iz ID-si yoxdur, buna görə tək göstərilir və heç bir sorğu ilə birləşdirilmir.",
+      "unknownCost": "Maliyet məlum deyil",
+      "noRouter": "Router yoxdur",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} daxil / {{out}} çıxar",
+      "blockedBy": "{{rule}} tərəfindən bloklanıb",
+      "openRecord": "İstifadə qeydini aç"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "{{page}} səhifə, cəmi {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -2943,7 +3105,9 @@
       "optimizersRead": "Optimizatorlar – Oxu",
       "optimizersManage": "Optimizatorlar – İdarə et",
       "experimentsRead": "Eksperimentlər – Oxu",
-      "experimentsManage": "Eksperimentlər – İdarə et"
+      "experimentsManage": "Eksperimentlər – İdarə et",
+      "traceCapture": "İstiqamət məzmunu – Aktivləşdir və sil",
+      "traceRead": "İstiqamət məzmunu – Bax"
     },
     "errors": {
       "loadFailed": "Rolları yükləmək alınmadı",
@@ -2951,7 +3115,7 @@
       "createFailed": "Rolu yaratmaq alınmadı",
       "deleteFailed": "Rolu silmək alınmadı"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Rollara baxmaq icazəniz yoxdur."
   },
   "profiles": {
     "list": {
@@ -3014,22 +3178,27 @@
         "argmaxHint": "Həmişə ən yüksək xallı modeli seçir.",
         "weightedRandomHint": "Xala görə çəkili təsadüfi seçir: yüksək xallı modellər daha tez-tez seçilir."
       },
+      "traceContent": {
+        "label": "İstiqamət məzmunu",
+        "hint": "Bu profil ilə edilən istiqamət və mühakimə zənglərinin istəklərini və cavablarını tutun. Defolt olaraq söndürülüb; istifadə edən Routerlərdə tutma açmır.",
+        "toggle": "İstiqamət və mühakimə mətni tutun"
+      },
       "fallbackStrategy": {
-        "title": "Fallback strategy",
-        "hint": "What happens when the chosen model fails before answering.",
-        "abortWarning": "Abort fails the request on the first provider error, without trying any other model. Use it only when answering from a different model is not acceptable.",
+        "title": "Alternativ strategiya",
+        "hint": "Seçilən model cavab vermədən uğursuz olduqda nə baş verir.",
+        "abortWarning": "İmtina, ilk təminatçı xətasında sorğunu dayandırır, başqa modeli sınamadan. Yalnız dəfələrlə cavab vermək qəbul edilmədikdə istifadə edin.",
         "options": {
           "next-best": {
-            "label": "Next best model",
-            "description": "Try the next model in the ranking. Default."
+            "label": "Növbəti ən yaxşı model",
+            "description": "Ranking-də növbəti modeli sınayın. Defoltdur."
           },
           "retry-after-cooldown": {
-            "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "label": "Soyuma müddətindən sonra yenidən cəhd et",
+            "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. Sağlamlıq siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
           },
           "abort": {
             "label": "Abort",
-            "description": "Stop at the first failure and return the provider error."
+            "description": "İlk uğursuzluqda dayanın və təminatçı səhvini qaytarın."
           }
         }
       }
@@ -3111,50 +3280,54 @@
     }
   },
   "callConfig": {
-    "title": "Çağırış konfiqurasiyası",
-    "hint": "Router hər sorğu üçün təxmini mürəkkəbliyə görə səy, maksimum çıxış tokenləri və ətraflılığı təyin etsin. Defolt olaraq söndürülüb: söndürülü olduqda upstream çağırışı dəyişdirilmir.",
-    "fromProfileHint": "Təyin edilmiş routing profilinin konfiqurasiyası göstərilir. Onu profil səhifəsində redaktə edin.",
-    "enable": "Çağırış konfiqurasiyasını aktivləşdir",
-    "disabled": "Çağırış konfiqurasiyası söndürülüb. Sorğular müştərinin göndərdiyi parametrlərlə yönləndirilir.",
+    "title": "Çağrı konfiqurasiyası",
+    "hint": "Marşrutlayıcıya hər sorğu üçün səy, maksimum çıxış tokenləri və açıqlıq səviyyəsini qiymətləndirilmiş mürəkkəbliyinə əsasən təyin etməsinə icazə verin. Standart olaraq söndürülüdür: söndürüldükdə yuxarı axın çağırışı dəyişdirilmir.",
+    "fromProfileHint": "Təyin olunmuş marşrutlama profilinin konfiqurasiyasını göstərir. Profil səhifəsində redaktə edin.",
+    "enable": "Çağrı konfiqurasiyasını aktivləşdirin.",
+    "disabled": "Çağrı konfiqurasiyası söndürülüb. İstəklər müştərinin göndərdiyi parametrlərlə yönləndirilir.",
     "fromProfile": "Profildən",
-    "tierColumn": "Mürəkkəblik",
+    "tierColumn": "Complexity",
     "unset": "Təyin edilməyib",
     "clientPolicy": "Müştərinin dəyərini əvəz et:",
-    "mediumFromTokens": "Orta səviyyə başlanğıcı (giriş tokenləri)",
-    "highFromTokens": "Yüksək səviyyə başlanğıcı (giriş tokenləri)",
-    "thresholdsHint": "Orta həddən aşağı təxmini giriş tokenləri aşağı mürəkkəblik sayılır; yüksək həddən başlayaraq yüksək sayılır. Defoltlar üçün (2000 və 16000) boş buraxın.",
+    "keep": "Müştəri dəyərini saxla",
+    "override": "Marşrutlayıcı dəyəri ilə əvəz edin.",
+    "mediumFromTokens": "Giriş tokenlərindən orta səviyyə",
+    "highFromTokens": "Giriş tokenlərindən yüksək səviyyə",
+    "thresholdsHint": "Proqnozlaşdırılan daxil olan tokenlər orta həddin altında olduqda aşağı mürəkkəbdir; yüksək həddən isə yüksəkdir. Əsas dəyərlər üçün boş buraxın (2000 və 16000).",
     "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu, düşünməni də məhdudlaşdırır.",
+    "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasındakı tam ədəd olmalıdır.",
+    "invalidThresholds": "Orta hədd yüksək həddən kiçik olmalıdır.",
     "tier": {
-      "low": "Aşağı",
-      "medium": "Orta",
-      "high": "Yüksək"
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
     "setting": {
-      "effort": "Səy",
+      "effort": "Effort",
       "maxOutputTokens": "Maksimum çıxış tokenləri",
-      "verbosity": "Ətraflılıq"
+      "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "müştəri dəyəri saxlanıldı",
+      "client_kept": "Müştəri dəyəri saxlanıldı",
       "unsupported": "model tərəfindən dəstəklənmir",
-      "invalid": "yanlış dəyər"
+      "invalid": "səhv dəyər"
     },
     "trace": {
-      "title": "ÇAĞIRIŞ KONFİQURASİYASI",
-      "tier": "səviyyə",
+      "title": "ÇAĞRI KONFİGURASİYASI",
+      "tier": "tier",
       "source": {
         "router": "router",
-        "profile": "profil"
+        "profile": "profile"
       },
-      "inputTokens": "Giriş tokenləri (təxm.)",
-      "tools": "Alətlər",
-      "messages": "Mesajlar",
-      "thresholds": "Hədlər",
-      "desired": "Konfiqurasiya edilib",
-      "skipped": "buraxıldı",
-      "none": "parametr yoxdur",
-      "yes": "bəli",
-      "no": "xeyr"
+      "inputTokens": "Giriş tokenləri (təx.)",
+      "tools": "Tools",
+      "messages": "Messages",
+      "thresholds": "Thresholds",
+      "desired": "Configured",
+      "skipped": "skipped",
+      "none": "parametrlər yoxdur",
+      "yes": "yes",
+      "no": "no"
     },
     "editProfile": "Profili redaktə et",
     "clientPolicyHint": "Söndürülü: müştərinin artıq göndərdiyi dəyər saxlanılır. Aktiv: routerin dəyəri onu əvəz edir.",
@@ -3162,5 +3335,138 @@
       "invalid_max_output_tokens": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
       "invalid_thresholds": "Orta hədd yüksək haddən aşağı olmalıdır."
     }
+  },
+  "privacy": {
+    "title": "Məxfilik",
+    "disclaimer": "Uyğunluq burada bəyan olunan metadataya əsasən seçilir. Bu hüquqi sertifikatlaşdırma deyil və Routerly onu təminatçı ilə müqayisə etmir.",
+    "property": {
+      "retention": "Saxlanma müddəti",
+      "training": "Təlim",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Naməlum",
+      "retention": {
+        "zero": "Sıfır saxlanma müddəti",
+        "retained": "Saxlanılır"
+      },
+      "training": {
+        "excluded": "Təlimdən istisna edilmiş",
+        "used": "Təlim üçün istifadə edilə bilər"
+      }
+    },
+    "source": {
+      "verified": "Təsdiqlənmiş",
+      "operator": "Operator"
+    },
+    "field": {
+      "value": "Dəyər",
+      "source": "Mənbə",
+      "verifiedAt": "Təsdiqlənmə tarixi",
+      "expiresAt": "Bitmə tarixi",
+      "reference": "İstinad",
+      "regionPlaceholder": "məsələn: eu, us, eu-west-1",
+      "referencePlaceholder": "URL və ya qeyd (heç vaxt sirr deyil)",
+      "expiresPlaceholder": "standart: təsdiqdən sonra 365 gün"
+    },
+    "metadata": {
+      "hint": "Bu əlaqə üçün təminatçının öhdəlikləri nədir. Təyin edilməmiş xüsusiyyətlər məlum deyil və heç vaxt tələbləri ödəməz.",
+      "inherited": "Bağlantıdan mirasdır: {{value}}",
+      "inheritedNone": "Bağlantıda bildirilmir (məlum deyil)",
+      "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur."
+    },
+    "errors": {
+      "invalid": "Saxlamadan əvvəl gizlilik metadatalarını düzəldin.",
+      "verifiedAtRequired": "Təsdiq olunmuş tarix tələb olunur",
+      "verifiedAtInvalid": "Etibarsız tarix",
+      "expiresAtInvalid": "Etibarsız tarix",
+      "region": "2-32 simvoldan istifadə edin: kiçik hərflər, rəqəmlər və tirelər",
+      "referenceTooLong": "Ən çox 500 simvol",
+      "regionInvalid": "Yanlış bölgə kodu: kiçik hərflər, rəqəmlər və tirelər, 2-32 simvol",
+      "loadFailed": "Gizlilik diaqnostikalarını yükləmək mümkün olmadı."
+    },
+    "requirements": {
+      "title": "Gizlilik tələbləri",
+      "hint": "Hədəflər bütün tələblərə cavab vermədikdə marşrutlaşdırma və daxili çağırışlardan çıxarılır. Məlum olmayan, müddəti keçmiş və ya təsdiqlənməmiş metadatan heç vaxt tələbi ödəməz.",
+      "zeroRetention": "Sıfır saxlama",
+      "zeroRetentionHint": "Təminatçı sorğuları və çıxışları saxlmamalıdır.",
+      "noTraining": "Təlim üçün istifadə edilməməlidir",
+      "noTrainingHint": "Təminatçı təlim üçün sorğuları və çıxışları istifadə etməməlidir.",
+      "regions": "İcazə verilən bölgələr",
+      "regionsHint": "Bildirilən bölgə koduna dəqiq uyğunluq (eu-west-1 eu deyil). Əlavə etmək üçün Enter-ə basın.",
+      "regionsPlaceholder": "Bölgə kodu əlavə edin",
+      "addRegion": "Əlavə et",
+      "removeRegion": "{{region}} bölgəsini çıxarın",
+      "verifiedOnly": "Yalnız təsdiqlənmiş iddialar",
+      "verifiedOnlyHint": "Əməliyyatçı tərəfindən bildirilən iddialar uyğun gəlmir.",
+      "none": "Tələblər yoxdur: hər bir hədəf uyğun sayılır.",
+      "fromProfile": "Profildən",
+      "fromProfileHint": "Bağlı profil \"{{label}}\" bu tələbləri əlavə edir. Onlar Router-ın öz tələbləri ilə birləşdirilir: ən sərt kombinasiyaya tətbiq olunur.",
+      "mergeNote": "Router-ın öz tələbləri ilə bağlı profilin tələbləri birləşdirilir; ən sərtinə tətbiq olunur."
+    },
+    "eligibility": {
+      "title": "Hədəf uyğunluğu",
+      "inactive": "Gizlilik tələbləri aktiv deyil, buna görə hər bir hədəf uyğundur.",
+      "effective": "Tətbiq olunan tələblər",
+      "destination": "Hədəf",
+      "roleCol": "Rol",
+      "status": "Vəziyyət",
+      "reasons": "Səbəblər",
+      "claims": "Bəyan edilmiş iddialar",
+      "eligible": "Uyğun",
+      "excluded": "Dışlandı",
+      "unknownClaim": "bilinmir",
+      "expired": "bitmiş",
+      "expires": "{{date}}-ə qədər",
+      "empty": "Bu routerin heç bir təyinatı yoxdur.",
+      "loading": "Uyğunluq yüklənir...",
+      "role": {
+        "candidate": "Namizəd",
+        "routing-llm": "Yönləndirmə LLM",
+        "guardrail": "Qoruyucu çəpər",
+        "semantic-intent": "Semantik niyyət"
+      },
+      "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir."
+    },
+    "reason": {
+      "retention_unknown": "Saxlama bilinmir",
+      "retention_expired": "Saxlama iddiası müddəti bitdi",
+      "retention_unverified": "Saxlama yalnız operator tərəfindən elan edilib",
+      "retention_mismatch": "Saxlama sıfır deyil",
+      "training_unknown": "Təlim bilinmir",
+      "training_expired": "Təlim iddiası müddəti keçdi",
+      "training_unverified": "Təlim yalnız operator tərəfindən bəyan edilmişdir",
+      "training_mismatch": "Təlim üçün istifadə edilə bilər",
+      "region_unknown": "Region bilinmir",
+      "region_expired": "Region iddiası müddəti keçdi",
+      "region_unverified": "Region yalnız operator tərəfindən bəyan edilib",
+      "region_mismatch": "Region icazəsizdir",
+      "passthrough_unverifiable": "Passthrough doğrulanamaz"
+    },
+    "trace": {
+      "routerTitle": "Gizlilik filtri",
+      "checkedTitle": "Gizlilik yoxlaması",
+      "blockedTitle": "Gizlilik bloklandı",
+      "required": "Zəruri",
+      "eligible": "Uyğun",
+      "excluded": "Dışlandı",
+      "none": "heç biri",
+      "call": "Çağırış"
+    }
+  },
+  "permissionPicker": {
+    "readOnly": "Yalnız oxuma",
+    "all": "Bütün icazələrim",
+    "clear": "Təmizlə"
+  },
+  "traceContent": {
+    "noPermission": "Bunu dəyişdirmək üçün trace:capture icazəsinə ehtiyacınız var.",
+    "deleteConfirm": "Qeyd edilmiş sorğu və cavab mətnini silmək istəyirsiniz? Bu əməliyyat geri alınmaz.",
+    "deleted": "Qeyd edilmiş mətn {{count}} qeyddən silindi.",
+    "deleteRouter": "Bu routerin qeyd edilmiş mətnini sil",
+    "deleteAll": "Bütün qeyd edilmiş mətnləri sil"
+  },
+  "decision": {
+    "egressNotice": "Bu təminatçı məzmunla bağlı suallara cavab verir, ona görə də xüsusiyyətin ona göndərdiyi sorğu və cavabların mətnləri həmin üçüncü tərəflə paylaşılır. Yalnız məlumat siyasətiniz icazə verirsə istifadə edin."
   }
 }

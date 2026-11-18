@@ -36,6 +36,8 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
 
 The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace Log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
+Optional llmlingua-2 optimizer: needs a glibc host (its `onnxruntime-node` backend does not load on the Alpine-based Docker image; Routerly then reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
+
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
 
 If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps other people find the project.
@@ -86,7 +88,9 @@ client = anthropic.Anthropic(base_url="http://localhost:3000", api_key="sk-rt-�
 client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", "content": "Hello"}])
 ```
 
-Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md); OpenAI-compatible endpoints such as OmniRoute connect as a custom provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md).
+Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md); OpenAI-compatible endpoints such as OmniRoute connect as a custom provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md). To keep automatic routing inside one provider's models: [One-provider routing](docs/guides/single-provider-routing.md).
+
+**Comparing prices.** To compare offers of the same model across providers use **Models › Discover** (search, provider filter, sort by price), `routerly model discover` or the API; Routerly does not group offers automatically. How to read catalog, custom and effective prices, and when two offers are not the same: [Compare prices across providers](docs/guides/compare-model-prices.md).
 
 ---
 
@@ -94,7 +98,7 @@ Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex,
 
 - **Developers.** One local endpoint for every provider, a trace for every decision, no database to run.
 - **Small teams.** A router per app or tenant, each with its own token and spend limit. Roles and permissions decide who changes what.
-- **Organizations.** Audit log, guardrails, PII scrubbing (one-way redaction of e-mail, phone, card, SSN, IBAN and custom patterns, streaming included; [what is covered](docs/guides/pii-protection.md)) and notifications on every request. Organization-wide budgets and SSO are not available yet (see [Known limits](#known-limits)).
+- **Organizations.** Audit log, guardrails, PII scrubbing (redaction of e-mail, phone, card, SSN, IBAN and custom patterns, streaming included, plus a reversible mode that restores the values in the answer on `release/0.6.1`; [what is covered](docs/guides/pii-protection.md)) and notifications on every request. Organization-wide budgets and SSO are not available yet (see [Known limits](#known-limits)).
 
 ---
 
@@ -108,7 +112,7 @@ Routerly sits between your applications and your providers.
 4. The provider's response goes back unchanged. Routerly adds no header and no field.
 5. The call, its cost and its trace are stored.
 
-Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers. Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote.
+Payload changes happen only when you switch them on: PII scrubbing, guardrail steering, token optimizers, context compaction (the compactor). Configuration lives in JSON files under `~/.routerly/`. Prompts reach the providers you configured: a self-hosted gateway does not keep requests on your machine when the model is remote. See [Compactor](docs/concepts/compactor.md).
 
 Details: [Architecture](docs/concepts/architecture.md), [Routers](docs/concepts/routers.md), [Budgets](docs/concepts/budgets-and-limits.md), [Security policies](docs/concepts/security.md), [Dashboard](docs/dashboard/overview.md), [CLI](docs/cli/commands.md), [API](docs/api/overview.md).
 
@@ -154,7 +158,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 - No SSO: dashboard users are local accounts.
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
-- PII scrubbing is one-way redaction, not reversible masking: scrubbed values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned ([coverage matrix](docs/concepts/security.md#coverage)).
+- PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.
 - The JSON audit log keeps 10,000 entries or 90 days.
 - No proof of high-availability deployments: one instance, JSON files.

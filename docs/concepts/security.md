@@ -123,7 +123,22 @@ Rules can be disabled individually via the `enabled` field. Disabled rules are s
 | Redaction of 5 entity types and custom regex, request / response / both | Released in 0.6.0 | `packages/service/src/modules/pii/piiScrubber.ts`, tests in `piiScrubber.test.ts` |
 | Streaming scrub with suffix buffer (OpenAI and Anthropic) | Released in 0.6.0 | `StreamingScrubber`, `wrapWithStreamingScrubber`, `anthropicScrub.ts` |
 | Trace events `pii:evaluated` / `pii:scrubbed` and `usage.piiRedacted` | Released in 0.6.0 | `modules/pii/index.ts` |
-| Reversible masking (placeholder mapping and restore in the response) | **Planned, not in the code** | no mapping is stored anywhere |
+| Reversible masking (`mode: "reversible"`): numbered placeholders, restore in the answer, streaming included | On `release/0.6.1`, not in a published release yet (ROUT-565) | `modules/pii/reversible.ts`, tests in `reversible.test.ts` |
+
+### Reversible mode
+
+A policy with `mode: "reversible"` (CLI `--mode reversible`, dashboard Router > Security > Mode) does not destroy the value: the model never sees it, but the answer you receive has it back.
+
+- **Placeholders**: `[EMAIL_1]`, `[PHONE_NUMBER_2]`, `[REDACTED_1]` (custom patterns)... The same value always gets the same placeholder inside a request; numbering follows first appearance.
+- **Scope of the map**: one request, in memory, never written to disk, trace, usage, cache, log or export. Two concurrent requests, or two identities, never share a map. It is dropped when the request ends (also on abort or error). Nothing is stored at rest, so there is no retention or encryption to configure.
+- **Multi-turn**: nothing is kept between turns. Clients resend the history with the original values (as chat APIs already require) and each request is masked again, deterministically, so placeholders stay consistent.
+- **Fields covered**: request `content` strings, `text` parts of array content, `tool_calls[].function.arguments` and `tool` messages. Answer: `message.content`, Anthropic `text` blocks and `tool_use.input`, tool-call `arguments` (restored with JSON escaping, so the JSON stays valid). Streaming covers text deltas and tool-call argument deltas, including a placeholder split across chunks.
+- **Not covered**: images, audio and files are not scanned; tools executed server-side by the provider see the placeholder, not the value.
+- **Order on the way out**: response redaction policies, then response guardrails (which may call an external judge and only see placeholders), and last the restore. A restored value is never redacted again nor sent to a judge.
+- **Edge cases**: placeholder-shaped text already in your input is never restored (its index is skipped); an unknown placeholder in the answer stays as is; a stream that is cut leaves its last, incomplete placeholder as received (never half-restored); fallback between candidates and retries of the same model (`retry-after-cooldown`) reuse the same map, so every attempt sends the same placeholders and never the value; if the client disconnects mid-stream, the map is dropped when the stream closes.
+- **Trace**: only types and counts (`pii:scrubbed` with `mode: reversible`, `pii:restored` with a count). With debug content capture on, the snapshots that would carry the original values (`content:received`, `content:postprocessed`, `content:returned`) are withheld.
+- **Verbatim pass-through** (Anthropic native `/v1/messages` to Anthropic providers, router pass-through routes) cannot be masked and restored: with a reversible policy active they answer 422 and nothing is forwarded.
+- A reversible policy has no response-side redaction; combine it with a `redact` policy for that. Redaction runs first on the request and wins on overlapping values.
 
 ### Usage Attribution
 
@@ -173,11 +188,11 @@ The text below was run through the scrubber with all five entities and the custo
 | `Order ORD-4411` | `Order [REDACTED]` |
 | `{"email":"bob@example.com","ssn":"123-45-6789"}` (streamed in 3-character chunks) | `{"email":"[EMAIL]","ssn":"[SSN]"}` |
 
-Redaction is **one-way**. The placeholders are fixed strings, Routerly keeps no mapping between a placeholder and the original value, and nothing is restored in the response. Do not read PII scrubbing as reversible masking: that capability is not part of Routerly 0.6.0 (see [Status](#status-of-the-capabilities)).
+The default mode, `redact`, is **one-way**: the placeholders are fixed strings, Routerly keeps no mapping and nothing is restored in the response. Restoring the value in the answer is a different mode, [reversible](#reversible-mode), with its own numbered placeholders (see [Status](#status-of-the-capabilities)).
 
 ### Coverage
 
-What is scanned, by direction and protocol. "Covered" means the text is checked against the policy; the examples in the [PII protection guide](../guides/pii-protection.md) show each row.
+What is scanned in `redact` mode, by direction and protocol (the [reversible mode](#reversible-mode) lists its own fields). "Covered" means the text is checked against the policy; the examples in the [PII protection guide](../guides/pii-protection.md) show each row.
 
 | Direction | Field | OpenAI-compatible | Anthropic Messages |
 |-----------|-------|-------------------|--------------------|
@@ -196,7 +211,7 @@ Router pass-through endpoints apply the same request and response policies to th
 
 ### Detection limits
 
-Found by running the detectors on synthetic data (version 0.6.0); they are tracked in the quality register.
+Found by running the detectors on synthetic data (branch `release/0.6.1`); they are tracked in the quality register.
 
 - **Multi-label domains.** The e-mail pattern stops at the first `.tld`: `bob@mail.example.co.uk` becomes `[EMAIL].co.uk`. The address is masked, a domain tail stays visible.
 - **IBAN written with spaces.** `DE89 3704 0044 0532 0130 00` is partly taken by the card pattern when `CREDIT_CARD` is also active (`DE89 [CREDIT_CARD] 00`). Compact IBANs are matched whole. The IBAN pattern also swallows the whitespace that follows the number.
@@ -236,6 +251,10 @@ When PII is detected and redacted, the usage record gains a `piiRedacted` field 
 
 ---
 
+## Privacy of the judge and embedding models
+
+A guardrail judge or semantic embedding model receives your content. When the router has [privacy requirements](./privacy.md), a judge or embedding model that does not satisfy them is not called: the next fallback model is tried, then the rule is skipped, as when a judge fails.
+
 ## Combined Behavior
 
 When both guardrails and PII scrubbing are active, the processing order is:
@@ -247,6 +266,7 @@ When both guardrails and PII scrubbing are active, the processing order is:
 2. **Response flow:**
    - PII scrubbing (response policies) on the provider's response
    - Guardrail rules (response/both target) evaluate the scrubbed response
+   - Reversible PII restore, last, so the restored value is not touched again
 
 If any request-side guardrail blocks, the request is rejected and does not reach the model. If any response-side guardrail blocks, the response is rejected before being returned to the client.
 
