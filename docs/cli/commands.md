@@ -449,10 +449,10 @@ routerly model add --id gpt-4o-mini --provider openai --connection conn-abc123
 routerly model edit <id> [field options]
 ```
 
-Same field options as `add`, except `--connection` and the `--daily-budget` / `--monthly-budget` shorthands (use `--limits-json` to change limits) (rebinding a model to a
-different preconfigured connection is not available from the CLI; use the
+Same field options as `add`, except `--connection` and the `--daily-budget` / `--monthly-budget` shorthands (use `--limits-json` to change limits). Rebinding a model to a
+different preconfigured connection is not available from the CLI: use the
 dashboard model form, or the API's `PUT /api/models/:id` with a
-`connectionId` body field). Only specified fields are updated.
+`connectionId` body field. Only specified fields are updated.
 
 ### `routerly model enable` / `routerly model disable`
 
