@@ -25,7 +25,6 @@
       "routers": "라우터",
       "experiments": "실험",
       "usage": "사용량",
-      "timeline": "Timeline",
       "playground": "플레이그라운드",
       "settings": "설정",
       "connectApp": "앱 연결",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "대체 모델",
+        "embeddingProvider": "임베딩 제공자",
+        "memory": "메모리",
+        "thinking": "사고",
+        "includeReason": "이유 포함",
+        "windowMinutes": "기간(분)",
+        "bonus": "보너스",
+        "circuitBreaker": "서킷 브레이커",
+        "halfLifeMinutes": "반감기(분)",
+        "minSamples": "최소 샘플 수",
+        "pseudoCounts": "의사 카운트",
+        "yes": "예",
+        "no": "아니요"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "보안",
         "token": "토큰",
         "users": "사용자",
-        "logs": "사용량",
+        "usage": "사용량",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "클라이언트가 호출하는 URL의 일부가 됩니다: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "고급 설정",
         "ttftTimeout": "TTFT 시간 제한(ms)",
-        "ttftTimeoutHint": "모델이 이 시간 내에 첫 응답 바이트를 전송하지 않으면 Routerly은 중단하고 다음 후보를 시도합니다. 총 응답 지속 시간을 제한하지 않습니다. 제공업체가 원하는 만큼 대기하려면 0으로 설정하세요.",
+        "ttftTimeoutHint": "모델이 이 시간 내에 첫 응답 바이트를 전송하지 않으면 Routerly은 중단하고 다음 후보를 시도합니다. 스트리밍에서는 첫 청크까지의 대기 시간을, 스트리밍이 아니면 전체 응답의 대기 시간을 제한합니다. 제공업체가 원하는 만큼 대기하려면 0으로 설정하세요.",
+        "ttftTimeoutLocalWarning": "로컬 모델(Ollama, custom): 콜드 스타트가 짧은 타임아웃을 초과하여 \"Upstream provider error\" 오류로 실패할 수 있습니다. 권장: {{recommended}} ms 이상.",
         "traceContent": "추적 콘텐츠",
         "traceContentHint": "추적은 항상 메타데이터(모델, 점수, 토큰, 비용, 레이턴시)를 기록합니다. 보낸 프롬프트와 받은 답변도 기록하려면 켜십시오. 사용 기록과 함께 저장되며 trace:read 권한이 있는 사용자만 볼 수 있습니다.",
         "capturePromptsAndAnswers": "프롬프트 및 답변 캡처",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "최적화기 프로필 할당 실패",
         "saveFailed": "최적화기 저장 오류",
-        "previewFailed": "미리보기 실행 오류",
-        "noProfileAvailable": "사용 가능한 최적화기 프로필이 없습니다. 프로필 페이지에서 새로 만드세요."
+        "previewFailed": "미리보기 실행 오류"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "멤버 제거 오류"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "끄기"
-      },
-      "autoRefreshOff": "자동 새로고침 비활성화됨",
-      "autoRefreshEvery": "매 {{interval}}마다 자동 새로고침",
-      "lastUpdated": "마지막 업데이트: {{time}}",
-      "refresh": "새로고침",
-      "refreshNowTitle": "지금 새로고침",
-      "refreshNowButton": "↻ 지금",
-      "filters": {
-        "period": "기간",
-        "model": "모델",
-        "allModels": "모든 모델",
-        "type": "유형",
-        "all": "모두",
-        "completion": "완료",
-        "router": "라우터",
-        "status": "상태",
-        "success": "성공",
-        "blocked": "차단됨",
-        "error": "오류",
-        "resetButton": "필터 재설정",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "총 비용",
-        "totalCalls": "총 호출",
-        "completionCalls": "완료 호출",
-        "routerCalls": "라우터 호출",
-        "errors": "오류"
-      },
-      "requestLogs": "요청 로그",
-      "emptyNoRequests": "선택한 기간에 이 라우터의 요청이 없습니다.",
-      "emptyNoMatches": "활성 필터와 일치하는 기록이 없습니다.",
-      "columns": {
-        "time": "시간",
-        "model": "모델",
-        "type": "유형",
-        "in": "입력",
-        "out": "출력",
-        "cost": "비용",
-        "latency": "레이턴시",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "상태"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← 이전",
-        "next": "다음 →",
-        "pageOf": "페이지 {{page}}/{{totalPages}}",
-        "totalRecords": "({{count}}개 총 기록)"
-      }
-    },
     "security": {
       "title": "보안",
       "description": "공유 보안 프로필을 사용하거나 이 라우터의 고유 가드레일 및 개인정보 정책을 정의합니다.",
@@ -1702,8 +1660,7 @@
       "saved": "저장됨!",
       "errors": {
         "assignFailed": "보안 프로필 할당 실패",
-        "saveFailed": "보안 설정 저장 오류",
-        "noProfileAvailable": "사용 가능한 보안 프로필이 없습니다. 프로필 페이지에서 새로 만드세요."
+        "saveFailed": "보안 설정 저장 오류"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "라우팅 프로필",
+      "optimizerProfile": "최적화기 프로필",
+      "unresolved": "{{id}} (찾을 수 없음, 기본 정책 적용)",
+      "noPolicies": "정책 없음"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "{{label}}의 모델 표시 또는 숨기기",
+      "modelCount": "모델 {{count}}개",
+      "modelCount_other": "모델 {{count}}개",
+      "noModels": "이 연결에는 아직 모델이 없습니다.",
+      "price": "100만 토큰당 입력 ${{input}} / 출력 ${{output}}",
+      "addModel": "모델 추가",
+      "discover": "모델 검색",
+      "orphans": "연결이 없는 모델 ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "다음",
         "pageOf": "페이지 {{page}}/{{totalPages}}",
         "totalRecords": "({{count}}개 총 기록)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

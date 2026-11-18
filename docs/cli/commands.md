@@ -304,6 +304,14 @@ routerly auth switch <alias>
 ```
 
 Sets the active account for subsequent commands.
+ The `routerly` wrapper written by the installer keeps a `ROUTERLY_HOME` already set by the caller (it only falls back to the install default when unset).
+The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
+
+```
+export ROUTERLY_HOME=/tmp/routerly-home-session-a
+routerly auth login ...
+routerly auth switch <alias>
+```
 
 ### `routerly auth rename <old-alias> <new-alias>`
 
@@ -443,10 +451,34 @@ routerly model add --id gpt-4o-mini --provider openai --connection conn-abc123
 routerly model edit <id> [field options]
 ```
 
-Same field options as `add`, except `--connection` (rebinding a model to a
-different preconfigured connection is not available from the CLI; use the
-dashboard model form, or the API's `PUT /api/models/:id` with a
-`connectionId` body field). Only specified fields are updated.
+| Option | Description |
+|--------|-------------|
+| `--new-id <id>` | Change the model ID |
+| `--provider <provider>` | Change provider |
+| `--endpoint <url>` | Change API endpoint |
+| `--api-key <key>` | Update API key |
+| `--input-price <usd>` | Cost per 1M input tokens in USD |
+| `--output-price <usd>` | Cost per 1M output tokens in USD |
+| `--cache-price <usd>` | Cache cost per 1M tokens in USD |
+| `--context-window <tokens>` | Context window size in tokens |
+| `--capabilities <list>` | Declared capabilities (same syntax as `add`); an empty string clears them |
+| `--timeout <ms>` | Upstream request timeout in ms (default 60000; `0` resets to default) |
+| `--limits-json <json>` | Limits array as JSON string (**replaces** the existing limits) |
+| `--pricing-tiers-json <json>` | Pricing tiers as JSON string (**replaces** the existing tiers) |
+| `--interactive` | Open the interactive wizard for limits and pricing tiers |
+| `--reset <fields>` | Return catalog-tracked fields to the catalog value (comma-separated) |
+
+Only specified fields are updated. `model edit` does **not** accept
+`--daily-budget`/`--monthly-budget`, `--connection` or the provider-specific
+flags of `add`. Budgets are set with `--limits-json`, which replaces the whole
+limits array, so include the limits you want to keep:
+
+```bash
+routerly model edit gpt-4o --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":50}]'
+```
+
+To rebind a model to a different connection use the dashboard model form, or
+the API's `PUT /api/models/:id` with a `connectionId` body field.
 
 ### `routerly model enable` / `routerly model disable`
 
@@ -463,6 +495,18 @@ routerly model disable openai/gpt-4o
 ```
 
 `model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated)`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
+
+### `routerly model limits`
+
+```
+routerly model limits <id> [--json]
+```
+
+Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window.
+
+```bash
+routerly model limits anthropic/claude-sonnet-5-5
+```
 
 ### `routerly model remove`
 
@@ -518,7 +562,7 @@ routerly router create [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | Router display name (required) |
-| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `2000`, `0` disables it) |
+| `--timeout <ms>` | Time-to-first-token timeout per model attempt, in ms (default `30000`, `0` disables it). Without streaming it bounds the whole response |
 | `--routing-model <id>` | Model ID used for routing decisions |
 | `--kind <kind>` | Router kind: `router` (default), `orchestrator`, or `passthrough`. Budgets/limits do not apply to a passthrough router's fixed pass-through entry, but do apply to any real target model added to it, exactly like on a `router`-kind router. |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable). Order of repetition sets priority: the first `--candidate` given is highest priority. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
@@ -550,7 +594,7 @@ routerly router edit <router> [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | New display name |
-| `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it) |
+| `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -565,7 +609,7 @@ timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
 leaves the stored value alone. `routerly router show` prints the current state
-as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile.
+as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 ```bash
 routerly router edit my-api --trace-content
@@ -599,9 +643,13 @@ routerly router remove <router>
 routerly router routing show <router> [--json]
 ```
 
-Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). The ranking algorithm is the effective one: when the router is bound to a routing profile, the profile's value is shown with `(profile <label>)`, otherwise `(router)`. A router bound to a routing profile prints a `Routing profile:` line (label, id, version) and the profile's policies, which are the ones actually applied; the routing model and fallback models always come from the router. Without `profiles:read` the profile id is shown with `(details not readable)`.
+Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). Everything about the policies and profiles comes from the service (`effectiveRouting` in `GET /api/routers`), so it is the same for every role and never needs `profiles:read`.
 
-`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies }` instead (`routingProfile` is `{ id, label, version }`, present when the profile is readable), where `rankingSource` is `router` or `profile`.
+- `Routing profile:` and `Optimizer profile:` (label, id, version) appear when the router is bound to one; a bound profile that no longer exists is shown with `(not found: the default applies)`.
+- The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
+- The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
+
+`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
 #### `routerly router routing update <router>`
 
@@ -620,7 +668,7 @@ If the router is bound to a routing profile, the profile's algorithm applies; th
 
 #### `routerly router routing policy list <router>`
 
-List all routing policies with their priority order, enabled status, and configuration.
+List the router's **own** routing policies (the ones this command group edits) with their position (weight), enabled status, and configuration. For a router bound to a routing profile, the policies in force are those of the profile: see `routerly router routing show` and `routerly profiles show`.
 
 #### `routerly router routing policy enable <router> <type>`
 
@@ -1532,7 +1580,7 @@ routerly resilience reset [options]
 | `--level <level>` | Resilience level: `provider`, `connection`, or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
 
-Resets circuit-breaker state back to `closed`. Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
+Resets circuit-breaker state back to `closed` and clears the `health` routing policy exclusion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
 Examples:
 
@@ -1756,30 +1804,35 @@ Requires `profiles:manage` permission.
 ### `routerly profiles set`
 
 ```
-routerly profiles set <router> <kind> [profileId] [--none] [--json]
+routerly profiles set <router> <kind> [profileId | --none | --custom] [--json]
 ```
 
-Assign or clear the profile of one kind for a router. Provide `profileId` to assign it, or `--none` to clear the assignment and fall back to the router's own inline configuration for that kind. The other two kinds are left untouched.
+Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`.
 
 | Option | Description |
 |--------|-------------|
-| `--none` | Clear the assignment for this kind |
+| `--none` | No profile (optimizer and security only) |
+| `--custom` | Back to the router's own custom settings |
 | `--json` | Output the updated (sanitized) router as raw JSON |
 
 ```bash
 routerly profiles set my-api routing auto
 routerly profiles set my-api optimizer optimizer-aggressive
 routerly profiles set my-api security --none
+routerly profiles set my-api optimizer --custom
 ```
 
 **Output on success:**
 ```
 ✓ routing profile set to "auto" on router "my-api"
 ```
-(or `✓ security profile cleared on router "my-api"` with `--none`)
+(or `✓ security profile set to none on router "my-api"` with `--none`, `set to custom` with `--custom`)
+
+**Behaviour change:** before 0.6.1 `--none` meant "back to custom"; that is now `--custom`.
 
 **Error cases:**
-- Neither `profileId` nor `--none` given: `Error: provide a profileId or --none.`
+- Not exactly one of `profileId`, `--none`, `--custom`: `Error: provide exactly one of a profileId, --none or --custom.`
+- `--none` on `routing`: `Error: a routing profile always applies: use --custom or a profileId.`
 - Unknown kind: `Unknown kind "<value>". Expected one of: routing, optimizer, security.`
 - Router not found: `Router "<name>" not found. Run \`routerly router list\` to see available routers.`
 
@@ -1951,7 +2004,7 @@ set with [`optimizers config --checkpoint`](#routerly-optimizers-config).
 routerly optimizers model
 ```
 ```
-runtime: installed
+runtime: ready
 ┌───────────────────────────────┬───────────────────────────────┬────────┬──────────────────────────┬──────────────────────────────────────┐
 │ Key                           │ Name                          │ Size   │ State                    │ Notes                                │
 ├───────────────────────────────┼───────────────────────────────┼────────┼──────────────────────────┼──────────────────────────────────────┤
@@ -1963,6 +2016,10 @@ runtime: installed
 └───────────────────────────────┴───────────────────────────────┴────────┴──────────────────────────┴──────────────────────────────────────┘
 Downloading. Run `routerly optimizers model` again to check progress.
 ```
+
+The `runtime:` line is `ready`, `not installed`, or `installed, cannot load on
+this host (<error>)` (a glibc-only native library on Alpine/musl). In the last
+two no download is possible and `--install` fails with `optimizer_runtime_unavailable`.
 
 `(default)` marks the checkpoint a step with no checkpoint of its own runs
 on. The service reports it, so an `ROUTERLY_LLMLINGUA_MODEL` override on the
@@ -3134,9 +3191,11 @@ The footer line below the model table shows a summary and a **callType breakdown
 
 ```
 Total: $0.001234 USD (142 ok, 2 errors, 3 blocked)
-Breakdown - completion: 142 calls / $0.001200  |  routing: 8 calls / $0.000011  |  guardrail: 12 calls / $0.000023  |  blocked: 3 calls
+Breakdown - completion: 142 calls / $0.001200  |  routing decisions: 8 calls / $0.000011  |  guardrail: 12 calls / $0.000023  |  blocked: 3 calls
 Types - Chat: 138  |  Embedding: 24
 ```
+
+`routing decisions` counts the model calls a routing policy (`llm`, `semantic-intent`) makes to pick the model, not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
 
 The summary suffix `, N blocked` appears when at least one request was blocked by a guardrail rule. Blocked requests contribute zero cost. The breakdown line includes a `blocked: N calls` entry for the same count.
 
@@ -3322,7 +3381,7 @@ routerly report timeline [id] [options]
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+The footer line gives the totals for every matching request; its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

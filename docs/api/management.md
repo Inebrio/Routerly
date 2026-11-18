@@ -245,6 +245,14 @@ DELETE /api/models/:id
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 
+### Model Limit Status
+
+```
+GET /api/models/:id/limits
+```
+
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
+
 ### Run Model Conformance
 
 ```
@@ -589,10 +597,10 @@ was produced by [Clone Profile](#clone-profile), `baseId`.
 
 Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
 `coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-`optimizer-none`, which runs no optimizer step; `security-none`). The only security
-preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
-any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
-so every other security profile is user-created. A router either keeps its own inline
+and no security preset). Guardrails and PII policies rewrite the request, so every
+security profile is user-created. "No optimizer" and "no security" are not entries: they
+are the router's `optimizerProfileId` / `securityProfileId` set to `null` (see
+[Assign Router Profiles](#assign-router-profiles)). A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.
@@ -787,13 +795,21 @@ PUT /api/routers/:id/profiles
 **Auth**: `Authorization: Bearer <jwt>` (requires `router:write`)
 
 ```json
-{ "routing": "auto", "optimizer": null }
+{ "routing": "auto", "optimizer": null, "security": { "mode": "custom" } }
 ```
 
-**Fields** (at least one required, each `string | null`):
-- `routing`, `optimizer`, `security`: id of an existing profile of that kind,
-  or `null` to clear the assignment and fall back to the router's own inline
-  configuration for that kind
+**Fields** (at least one required). One meaning per value, for every kind:
+- a string: id of an existing profile of that kind
+- `{ "mode": "custom" }`: back to the router's own inline configuration for that kind
+- `null` (`optimizer` and `security` only): profile mode with no profile. Nothing is
+  applied for that kind: no optimizer step, or no guardrail and no PII policy. The
+  router's stored custom settings are kept but not used, and are used again after
+  `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
+  always applies.
+
+The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
+an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
+router runs zero steps and reports `pipeline.kind: "none"`.
 
 Kinds omitted from the body keep their current assignment.
 
@@ -843,6 +859,46 @@ Returns `[]` if the optimizer modules were not bootstrapped.
 
 **Errors**: `403` insufficient permissions
 
+### Preview Security
+
+```
+POST /api/security/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `router:read`; the router must
+be in the caller's scope, `403 router_not_assigned` otherwise)
+
+Read-only: returns the guardrail rules and PII policies a request on the router
+would run, resolved by the same code as the request pipeline. **No guardrail
+runs, no model is called and nothing is written.**
+
+```json
+{ "routerId": "proj-uuid", "security": null }
+```
+
+**Fields:**
+- `routerId`: the router (required); `404` if unknown
+- `security`: optional, same values as in
+  [`PUT /api/routers/:id/profiles`](#assign-router-profiles): omitted = what
+  the router runs now; a profile id = that profile (`404 profile_not_found` if
+  unknown); `null` = profile mode with no profile; `{ "mode": "custom" }` = the
+  router's saved Custom rules. Use it to preview a choice before saving it
+
+**Response `200`** (`pipeline` has the same shape as in the optimizer preview):
+```json
+{
+  "pipeline": { "kind": "none", "label": "None" },
+  "guardrails": { "rules": [] },
+  "pii": { "policies": [] }
+}
+```
+
+With `pipeline.kind: "none"` the lists are always empty: the rules saved under
+Custom are kept on the router but not applied.
+
+**Errors**: `400` invalid body, `403` insufficient permissions or router not
+assigned, `404` router or profile not found
+
 ### Preview Optimizers
 
 ```
@@ -883,7 +939,7 @@ written.**
   skip reason instead of trimming, exactly as it would on a request naming a
   model Routerly has no window for
 
-**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `custom` otherwise):
+**Response `200`** (`pipeline.kind` is `profile`, with `profileId` and `label`, when the router's assigned profile ran; `none` when the router is in profile mode with no profile (zero steps run); `custom` otherwise):
 ```json
 {
   "estimatedTokensBefore": 55,
@@ -944,6 +1000,7 @@ every router that names one. Carries no prompt content.
 ```json
 {
   "runtimeInstalled": true,
+  "runtimeUsable": true,
   "checkpoints": [
     {
       "key": "bert-multilingual-q8",
@@ -976,7 +1033,10 @@ every router that names one. Carries no prompt content.
 
 | Field | Description |
 |-------|-------------|
-| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present. `false` means no checkpoint can be downloaded or used |
+| `runtimeInstalled` | Whether the optional `@huggingface/transformers` dependency is present |
+| `runtimeUsable` | Present **and** its native backend (`onnxruntime-node`, glibc-only) loads on this host. `false` means no checkpoint can be downloaded or used |
+| `runtimeReason` | When not usable: `not_installed` (package absent) or `load_failed` (present, native library will not load, e.g. the Alpine/musl Docker image) |
+| `runtimeDetail` | Raw technical error (e.g. `ERR_DLOPEN_FAILED: ...`), for diagnosis only |
 | `checkpoints[].key` | The value a step's `model` field takes ([`optimizers` router field](#optimizers-router-field)) |
 | `checkpoints[].isDefault` | The checkpoint a step with no `model` runs on. Reported rather than derived, because `ROUTERLY_LLMLINGUA_MODEL` can move it |
 | `checkpoints[].state` | `absent`, `downloading` or `ready` |
@@ -990,6 +1050,9 @@ POST /api/optimizers/llmlingua2/model
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `optimizers:manage`)
+
+Refused with `409` `{ "error": "optimizer_runtime_unavailable", "message": ... }`
+when the runtime is not usable on this host (see `runtimeUsable` above).
 
 Starts one checkpoint's download on the service host and returns
 immediately: it is hundreds of megabytes, so the caller polls the `GET`
@@ -1282,6 +1345,17 @@ Membership (`/api/routers/:id/members`) records who administers a router and
 scopes MCP access; it does not hide routers. To keep a router out of someone's
 view, do not grant them `router:read`.
 
+Each router of kind `router` carries a read-only `effectiveRouting` object, computed
+by the service with the same resolvers the routing uses and never stored (so a `PUT`
+cannot set it; the `PUT` response includes it): `routingProfile` and `optimizerProfile`
+(`{ id, label, version, builtin }` or `null`), `policies` (the policies in force, enabled
+and disabled, with their settings), `policiesSource` (`profile` when a bound routing profile
+supplies them, `router` for the router's own or the default), `rankingAlgorithm`, and
+`unresolvedProfileId` / `unresolvedOptimizerProfileId` when the router points at a profile
+that no longer exists (the default policies then apply). It needs only `router:read`, not
+`profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
+have no `effectiveRouting`.
+
 There is no single-router route: read a router from this list. Routers are
 addressed by `id`, never by name or slug.
 
@@ -1294,7 +1368,7 @@ POST /api/routers
 ```json
 {
   "name": "My App",
-  "timeoutMs": 2000,
+  "timeoutMs": 30000,
   "models": [{ "modelId": "gpt-5-mini", "prompt": "Short factual answers" }],
   "autoRouting": true,
   "routingModelId": "ollama/qwen3.5:9b"
@@ -1335,7 +1409,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Router name |
-| `timeoutMs` | number | Upstream timeout for this router's requests |
+| `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
 | `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
@@ -1972,13 +2046,15 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | Field | Description |
 |-------|-------------|
 | `completionCalls` / `completionCost` | Main model inference calls |
-| `routingCalls` / `routingCost` | LLM policy routing calls (e.g. the `llm` routing policy) |
+| `routingCalls` / `routingCost` | Model calls a routing policy makes to pick the model (`llm` decision call, `semantic-intent` embedding). Not the client requests that went through a router: those are `completionCalls` |
 | `guardrailCalls` / `guardrailCost` | Model calls made by security rules (semantic embedding, topic judge, moderation judge) |
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
+
+`totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
 
@@ -1987,7 +2063,7 @@ Each `byModel` entry includes:
 | Field | Description |
 |-------|-------------|
 | `calls` | Total requests for this model in the period |
-| `cost` | Total cost in USD |
+| `cost` | Total cost in USD; `null` when none of the model's calls has a known price |
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
@@ -2273,7 +2349,7 @@ Requires `report:read`. Newest request first.
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
-| `routerId`, `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |

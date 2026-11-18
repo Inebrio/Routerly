@@ -257,6 +257,8 @@ describe('ProfileFormPage — edit', () => {
     expect(within(sel).getAllByRole('option').map(o => o.textContent)).toEqual(['Highest score (argmax)', 'Weighted random']);
     await user.selectOptions(sel, 'weighted-random');
     expect(screen.getByText(/picks randomly, weighted by score/i)).toBeInTheDocument();
+    // same shared hint class as the twin fallback-strategy description (legible in both themes)
+    expect(screen.getByText(/picks randomly, weighted by score/i)).toHaveClass('form-hint');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ selector: 'weighted-random' })));
   });

@@ -416,8 +416,7 @@ export async function migrateUsageToNdjson(): Promise<number> {
   await rename(tmpPath, CONFIG_PATHS.usage);
   // Safety net: retire the old file, never delete it outright.
   await rename(CONFIG_PATHS.usageLegacyJson, `${CONFIG_PATHS.usageLegacyJson}.migrated`);
-  // The legacy file may have been created world-readable; usage records are sensitive.
-  await chmod(`${CONFIG_PATHS.usageLegacyJson}.migrated`, 0o600);
+  await chmod(`${CONFIG_PATHS.usageLegacyJson}.migrated`, 0o600).catch(() => {});
 
   return usageRecords.length;
 }

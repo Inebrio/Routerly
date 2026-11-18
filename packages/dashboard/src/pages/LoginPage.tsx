@@ -16,7 +16,13 @@ export function LoginPage() {
   })();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    try {
+      const notice = sessionStorage.getItem('lr_login_notice');
+      if (notice) sessionStorage.removeItem('lr_login_notice');
+      return notice ?? '';
+    } catch { return ''; }
+  });
   const [loading, setLoading] = useState(false);
   const [checkingSetup, setCheckingSetup] = useState(true);
 

@@ -4222,7 +4222,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
     // Existing channel starts collapsed → need to expand it
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All roles (everyone)'));
     // Channel is expanded → roles MultiSelect uses ch.targets?.roles ?? [] → [] fallback
@@ -4236,7 +4236,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
       notifications: { channels: [{ id: 'ch1', provider: 'dashboard' as const }] },
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All permissions (everyone)'));
     const permsSel = screen.getByTestId('multiselect-All permissions (everyone)') as HTMLSelectElement;
@@ -4249,7 +4249,7 @@ describe('SettingsNotificationsTab — ch.targets field nullish branch coverage'
       notifications: { channels: [{ id: 'ch1', provider: 'dashboard' as const }] },
     } as never);
     render(<MemoryRouter><SettingsNotificationsTab /></MemoryRouter>);
-    await waitFor(() => document.querySelector('button svg.lucide-chevron-right'));
+    await waitFor(() => expect(document.querySelector('button svg.lucide-chevron-right')).not.toBeNull());
     await expandDashboardChannel();
     await waitFor(() => screen.getByTestId('multiselect-All users (everyone)'));
     const usersSel = screen.getByTestId('multiselect-All users (everyone)') as HTMLSelectElement;
