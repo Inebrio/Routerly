@@ -93,9 +93,9 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ## Budget and Limit Errors
 
-### 503 — "Budget exceeded"
+### 429 — "Usage limit exceeded"
 
-**Symptom:** Requests return HTTP 503 with `"Budget limit reached"`.
+**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for every model of this router."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane).
 
 **Fixes:**
 1. Open the dashboard → **Routers → [Router] → Tokens** to see which budget was hit and when it resets.

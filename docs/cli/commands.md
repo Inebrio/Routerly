@@ -19,15 +19,14 @@ Manage the provider catalog repositories and cache.
 routerly catalog repos list [--json]
 ```
 
-List all configured provider repositories with their status.
+List the configured provider repositories in priority order (first = checked first). With no repository configured the built-in default Routerly catalog is used, and the command says so. `--json` prints the configured list as stored in the settings (`url`, `channel`, `enabled`).
 
 **Columns:**
-- **#** - priority (1 = checked first)
 - **URL** - repository endpoint
-- **File** - name of the last successfully resolved catalog file
-- **Updated** - timestamp from the catalog (when the snapshot was created)
-- **Last Check** - when Routerly last fetched from this repo
-- **Status** - Active / Disabled / Error (with error details on hover or in JSON)
+- **Channel** - catalog channel set with `--channel`; empty = the repository default
+- **Enabled** - whether the repository is fetched
+
+The fetch status of each repository (resolved file, last check, error) is printed by `routerly catalog refresh`.
 
 The default repo (Inebrio) is always present. Additional repos are appended at lower priority.
 
@@ -74,10 +73,10 @@ Disable a repository without removing it from the list. Disabled repos are not f
 ### `routerly catalog refresh`
 
 ```
-routerly catalog refresh
+routerly catalog refresh [--json]
 ```
 
-Invalidate the in-memory catalog cache and fetch all enabled repositories immediately. Useful after adding a new repo or when you know the catalog has been updated.
+Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error`). Useful after adding a new repo or when you know the catalog has been updated.
 
 ---
 

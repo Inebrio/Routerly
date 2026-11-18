@@ -100,7 +100,7 @@ Only available when `configured: false`.
 GET /api/me
 ```
 
-Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call) and `language` when set. The dashboard reads it when restoring a session so a role change applies after a reload.
+Returns `id`, `email`, `roleId`, `permissions` (the role's current permissions, resolved on every call), `language` when set and `defaultLanguage` (the instance default language from the settings) when set. `defaultLanguage` needs no permission: every user needs it to pick the dashboard language when they have no personal choice and the browser language is not supported. The dashboard reads this route when restoring a session so a role change applies after a reload.
 
 ### Set Language
 
@@ -2430,9 +2430,9 @@ PUT /api/settings
 
 **Fields:**
 - `logLevel` must be one of `fatal`, `error`, `warn`, `info`, `debug`, `trace`; anything else answers `400`.
-- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
+- `port`, `logLevel`, `publicUrl`, `requireMfa` - service configuration (optional). `publicUrl` must be an `http://`/`https://` URL (trailing slash removed) or `""` to clear it; `usageRetention.maxAgeDays`/`maxSizeMb` must be positive integers; otherwise `400`. Every invalid field of this route (`logLevel`, `port`, `host`, `publicUrl`, `usageRetention.*`, `traceContentRetentionHours`, `defaultLanguage`, `providerRepos[i].url`, `notifications.*`) answers `400 {"error":"validation_failed","message":"...","fields":[{"path":"publicUrl","message":"..."}]}`; the dashboard shows each message under its field. When `requireMfa` is `true`, every management route except `/api/me`, `/api/me/language`, `POST /api/auth/2fa/setup` and `POST /api/auth/2fa/confirm` answers `403 {"error":"mfa_required"}` to a user who has not enabled 2FA
 - `channel` - update channel: `latest`, `current`, `next`, `stable`, `develop`, or a version tag such as `v0.4.0` (optional)
-- `providerRepos` - array of provider repository objects (optional)
+- `providerRepos` - array of provider repository objects (optional); each `url` must be an `http://` or `https://` URL. An empty array means the built-in default repository.
 
 **ProviderRepo object:**
 - `url` - repository endpoint (required)
