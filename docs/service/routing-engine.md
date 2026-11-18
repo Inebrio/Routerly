@@ -390,12 +390,6 @@ The score of a model is the weighted mean `Σ(point × weight) / Σ(weight)` of 
 
 B ranks first. If `cheapest` and `performance` also abstained, A and B would be equivalent and the selector would pick one at random.
 
---------|----------|--------|-------------------|----------------|
-| health | 0 | 3 | 0.9 | 2.70 |
-| cheapest | 1 | 2 | 0.6 | 1.20 |
-| performance | 2 | 1 | 0.8 | 0.80 |
-| **Total** | | | | **4.70** |
-
 ---
 
 ## Routing Trace
