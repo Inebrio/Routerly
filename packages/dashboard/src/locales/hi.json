@@ -153,6 +153,9 @@
       "routed": "राउट किया गया: {{value}}",
       "saved": "बचाया गया: {{value}}",
       "usdThisPeriod": "इस अवधि में USD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} बचाया गया ({{percent}}%) बनाम हमेशा {{model}}",
       "tokens": "टोकन",
       "in": "में: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "डाउनलोड किया गया",
       "thisStepRunsOn": "यह चरण चलता है",
-      "defaultCheckpoint": "डिफ़ॉल्ट चेकपॉइंट"
+      "defaultCheckpoint": "डिफ़ॉल्ट चेकपॉइंट",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "राउटिंग नीतियां",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "फ़ॉलबैक मॉडल",
@@ -851,7 +862,10 @@
         "systemStartup": "सिस्टम — स्टार्टअप",
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "ऊपर ले जाएँ",
+      "moveDown": "नीचे ले जाएँ",
       "errors": {
         "loadFailed": "सेटिंग्स लोड करने में विफल",
         "duplicateUrl": "यह URL पहले से सूची में है।",
@@ -1206,8 +1222,6 @@
       "checking": "जांच हो रही है...",
       "add": "जोड़ें",
       "removeConfirm": "भंडार \"{{url}}\" हटाएं?",
-      "moveUp": "ऊपर ले जाएँ",
-      "moveDown": "नीचे ले जाएँ",
       "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "ऑप्टिमाइज़र प्रोफाइल",
         "builtinLabel": "{{label}} (बिल्ट-इन)",
         "hint": "चरण प्रोफाइल से आते हैं और इसके परिवर्तन का पालन करते हैं। उन्हें प्रोफाइल पृष्ठ पर संपादित करें, या कस्टम पर स्विच करने के लिए एक कॉपी से शुरू करें।",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(अक्षम)",
         "thresholdSuffix": ", थ्रेशोल्ड {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "सुरक्षा प्रोफाइल",
         "builtinLabel": "{{label}} (बिल्ट-इन)",
         "hint": "गार्डरेल और PII नीतियां प्रोफाइल से आती हैं और इसके परिवर्तन का पालन करती हैं। उन्हें प्रोफाइल पृष्ठ पर संपादित करें, या कस्टम पर स्विच करने के लिए एक कॉपी से शुरू करें।",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", अवरोधन",
         "disabledSuffix": ", अक्षम",
         "piiRedaction": "PII संपादन ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "सुरक्षा सेटिंग्स सहेजें",
       "saved": "सहेजा गया!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "इस मॉडल के लिए उपयोग सीमाएं। कई नियमों को जोड़ा जा सकता है।",
         "metric": "मीट्रिक",
         "type": "प्रकार",
-        "addLimit": "सीमा जोड़ें"
+        "addLimit": "सीमा जोड़ें",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "पूर्णता कॉल",
         "routerCalls": "राउटर कॉल",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "अवरुद्ध कॉल",
         "errors": "त्रुटियां"

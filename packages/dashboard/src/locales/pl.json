@@ -153,6 +153,9 @@
       "routed": "Routowanie: {{value}}",
       "saved": "Zaoszczędzono: {{value}}",
       "usdThisPeriod": "USD w tym okresie",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} zaoszczędzono ({{percent}}%) vs zawsze {{model}}",
       "tokens": "Tokeny",
       "in": "We: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Pobrano",
       "thisStepRunsOn": "Ten krok działa na",
-      "defaultCheckpoint": "Domyślny punkt kontrolny"
+      "defaultCheckpoint": "Domyślny punkt kontrolny",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Polityki routingu",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modele zapasowe",
@@ -851,7 +862,10 @@
         "systemStartup": "System – Uruchomienie",
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Przenieś wyżej",
+      "moveDown": "Przenieś niżej",
       "errors": {
         "loadFailed": "Nie udało się załadować ustawień",
         "duplicateUrl": "Ten adres URL jest już na liście.",
@@ -1206,8 +1222,6 @@
       "checking": "Sprawdzanie…",
       "add": "Dodaj",
       "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
-      "moveUp": "Przenieś wyżej",
-      "moveDown": "Przenieś niżej",
       "channelDefault": "Domyślny repozytorium"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "Profil optymalizatora",
         "builtinLabel": "{{label}} (wbudowany)",
         "hint": "Kroki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(wyłączony)",
         "thresholdSuffix": ", próg {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "Profil bezpieczeństwa",
         "builtinLabel": "{{label}} (wbudowany)",
         "hint": "Zabezpieczenia i polityki PII pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", blokowanie",
         "disabledSuffix": ", wyłączony",
         "piiRedaction": "Redakcja PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Zapisz ustawienia bezpieczeństwa",
       "saved": "Zapisano!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "Limity użycia dla tego modelu. Wiele reguł można łączyć.",
         "metric": "Metryka",
         "type": "Typ",
-        "addLimit": "Dodaj limit"
+        "addLimit": "Dodaj limit",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "Wielkich połączeń",
         "completionCalls": "Wywołania uzupełnienia",
         "routerCalls": "Wywołania routera",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Wywołania zabezpieczenia",
         "blockedCalls": "Zablokowane wywołania",
         "errors": "Błędy"

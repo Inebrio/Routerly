@@ -153,6 +153,9 @@
       "routed": "Njia: {{value}}",
       "saved": "Kutunzwa: {{value}}",
       "usdThisPeriod": "USD katika kipindi hiki",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} kutunzwa ({{percent}}%) dhidi ya kuwa na {{model}} daima",
       "tokens": "Tokens",
       "in": "Ndani: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Ilijifunzwa",
       "thisStepRunsOn": "Hatua hii inaendesha kwenye",
-      "defaultCheckpoint": "Sehemu ya kawaida ya kuhusu"
+      "defaultCheckpoint": "Sehemu ya kawaida ya kuhusu",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Sera za Njia",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modeli mbadala",
@@ -851,7 +862,10 @@
         "systemStartup": "Mfumo – Kuanzisha",
         "systemShutdown": "Mfumo – Kufunga",
         "systemUpdateAvailable": "Mfumo – Kuboreshwa Kinapatikana",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Ondoa njia",
       "removeChannelConfirm": "Ondoa njia?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Sogeza juu",
+      "moveDown": "Sogeza chini",
       "errors": {
         "loadFailed": "Kushindwa kupakia mipangilio",
         "duplicateUrl": "URL hii tayari iko kwenye orodha.",
@@ -1206,8 +1222,6 @@
       "checking": "Inakuchukuza…",
       "add": "Ongeza",
       "removeConfirm": "Ondoa ambae \"{{url}}\"?",
-      "moveUp": "Sogeza juu",
-      "moveDown": "Sogeza chini",
       "channelDefault": "Chaguo-msingi la hazina"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "Wasifu wa Mboreshaji",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Hatua zenyuma wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(imezuiliwa)",
         "thresholdSuffix": ", kizingiti {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "Wasifu wa Usalama",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Ngati za kuzuia na sera za PII kutoka wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", zuia",
         "disabledSuffix": ", imezuiliwa",
         "piiRedaction": "PII kuanisha ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Kutengeneza Mipangilio ya Usalama",
       "saved": "Kutunzwa!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "Vikomo vya matumizi kwa modeli hii. Kanuni kadhaa zinaweza kuunganishwa.",
         "metric": "Kiashiria",
         "type": "Aina",
-        "addLimit": "Ongeza kiwango"
+        "addLimit": "Ongeza kiwango",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "Simu za Jumla",
         "completionCalls": "Simu za Kamatafu",
         "routerCalls": "Simu za Njia",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Simu za Ngiti",
         "blockedCalls": "Simu za Imedhibitiwa",
         "errors": "Hitilafu"

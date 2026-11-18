@@ -153,6 +153,9 @@
       "routed": "Gerouteerd: {{value}}",
       "saved": "Bespaard: {{value}}",
       "usdThisPeriod": "USD deze periode",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} bespaard ({{percent}}%) vs altijd {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Gedownload",
       "thisStepRunsOn": "Deze stap werkt op",
-      "defaultCheckpoint": "Standaard checkpoint"
+      "defaultCheckpoint": "Standaard checkpoint",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -851,7 +862,10 @@
         "systemStartup": "Systeem - Opstarten",
         "systemShutdown": "Systeem - Afsluiten",
         "systemUpdateAvailable": "Systeem - Update beschikbaar",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
       "errors": {
         "loadFailed": "Kan instellingen niet laden",
         "duplicateUrl": "Deze URL staat al in de lijst.",
@@ -1206,8 +1222,6 @@
       "checking": "Controleren...",
       "add": "Toevoegen",
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
-      "moveUp": "Omhoog",
-      "moveDown": "Omlaag",
       "channelDefault": "Standaard van de repository"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(uitgeschakeld)",
         "thresholdSuffix": ", drempel {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
         "piiRedaction": "PII-redactie ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Veiligheidsinstellingen opslaan",
       "saved": "Opgeslagen!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "Gebruikslimieten voor dit model. Meerdere regels kunnen worden gecombineerd.",
         "metric": "Metriek",
         "type": "Type",
-        "addLimit": "Limiet toevoegen"
+        "addLimit": "Limiet toevoegen",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "Totale oproepen",
         "completionCalls": "Voltooiingsoproepen",
         "routerCalls": "Routeroproepen",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
         "errors": "Fouten"

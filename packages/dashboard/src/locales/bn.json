@@ -153,6 +153,9 @@
       "routed": "রাউট করা: {{value}}",
       "saved": "সংরক্ষিত: {{value}}",
       "usdThisPeriod": "এই সময়কালে USD",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} সংরক্ষিত ({{percent}}%) বনাম সর্বদা {{model}}",
       "tokens": "টোকেন",
       "in": "ইনপুট: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
       "thisStepRunsOn": "এই ধাপ চলে",
-      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট"
+      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "রাউটিং নীতি",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "ফলব্যাক মডেল",
@@ -851,7 +862,10 @@
         "systemStartup": "সিস্টেম - স্টার্টআপ",
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "উপরে সরান",
+      "moveDown": "নিচে সরান",
       "errors": {
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "duplicateUrl": "এই URL ইতিমধ্যে তালিকায় আছে।",
@@ -1206,8 +1222,6 @@
       "checking": "পরীক্ষা করা হচ্ছে...",
       "add": "যোগ করুন",
       "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
-      "moveUp": "উপরে সরান",
-      "moveDown": "নিচে সরান",
       "channelDefault": "রিপোজিটরির ডিফল্ট"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "অপ্টিমাইজার প্রোফাইল",
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "ধাপগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(অক্ষম)",
         "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "নিরাপত্তা প্রোফাইল",
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "গার্ডরেইল এবং PII নীতিগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", ব্লকিং",
         "disabledSuffix": ", অক্ষম",
         "piiRedaction": "PII সম্পাদনা ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "নিরাপত্তা সেটিংস সংরক্ষণ করুন",
       "saved": "সংরক্ষিত!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "এই মডেলের জন্য ব্যবহার সীমা। একাধিক নিয়ম একত্রিত করা যায়।",
         "metric": "মেট্রিক",
         "type": "প্রকার",
-        "addLimit": "সীমা যোগ করুন"
+        "addLimit": "সীমা যোগ করুন",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"

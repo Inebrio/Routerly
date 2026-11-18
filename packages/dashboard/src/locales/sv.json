@@ -153,6 +153,9 @@
       "routed": "Routad: {{value}}",
       "saved": "Sparad: {{value}}",
       "usdThisPeriod": "USD denna period",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} sparad ({{percent}}%) mot alltid {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Nedladdad",
       "thisStepRunsOn": "Denna steg körs på",
-      "defaultCheckpoint": "Standardkontrollpunkt"
+      "defaultCheckpoint": "Standardkontrollpunkt",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Reservmodeller",
@@ -851,7 +862,10 @@
         "systemStartup": "System – Start",
         "systemShutdown": "System – Avstängning",
         "systemUpdateAvailable": "System – Uppdatering tillgänglig",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Flytta upp",
+      "moveDown": "Flytta ned",
       "errors": {
         "loadFailed": "Misslyckades att ladda inställningar",
         "duplicateUrl": "Denna URL finns redan i listan.",
@@ -1206,8 +1222,6 @@
       "checking": "Kontrollerar…",
       "add": "Lägg till",
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
-      "moveUp": "Flytta upp",
-      "moveDown": "Flytta ned",
       "channelDefault": "Repositoriets standard"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "Optimerarprofil",
         "builtinLabel": "{{label}} (inbyggd)",
         "hint": "Stegen kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(inaktiverad)",
         "thresholdSuffix": ", tröskel {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "Säkerhetsprofil",
         "builtinLabel": "{{label}} (inbyggd)",
         "hint": "Skyddskontroller och PII-policyer kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", blockering",
         "disabledSuffix": ", inaktiverad",
         "piiRedaction": "PII-redigering ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Spara säkerhetsinställningar",
       "saved": "Sparad!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "Användningsbegränsningar för denna modell. Flera regler kan kombineras.",
         "metric": "Mätvärde",
         "type": "Typ",
-        "addLimit": "Lägg till begränsning"
+        "addLimit": "Lägg till begränsning",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "Totalt samtal",
         "completionCalls": "Completion-samtal",
         "routerCalls": "Routersamtal",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
         "errors": "Fel"

@@ -153,6 +153,9 @@
       "routed": "Reititetty: {{value}}",
       "saved": "Säästetty: {{value}}",
       "usdThisPeriod": "USD tällä jaksolla",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} säästetty ({{percent}} %) vs. aina {{model}}",
       "tokens": "Tokenit",
       "in": "Sisään: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "Latautunut",
       "thisStepRunsOn": "Tämä vaihe suoritetaan",
-      "defaultCheckpoint": "Oletustarkistuspiste"
+      "defaultCheckpoint": "Oletustarkistuspiste",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -851,7 +862,10 @@
         "systemStartup": "Järjestelmä – Käynnistys",
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Poista kanava",
       "removeChannelConfirm": "Poistetaanko kanava?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
       "errors": {
         "loadFailed": "Asetusten lataaminen epäonnistui",
         "duplicateUrl": "Tämä URL on jo listassa.",
@@ -1206,8 +1222,6 @@
       "checking": "Tarkistetaan…",
       "add": "Lisää",
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
-      "moveUp": "Siirrä ylös",
-      "moveDown": "Siirrä alas",
       "channelDefault": "Repositorion oletus"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "Optimointiprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
         "hint": "Vaiheet tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda Mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(pois käytöstä)",
         "thresholdSuffix": ", kynnys {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "Turvallisuusprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
         "hint": "Suojakaiteet ja PII-käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda Mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", estävä",
         "disabledSuffix": ", pois käytöstä",
         "piiRedaction": "PII-peittäminen ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Tallenna turvallisuusasetukset",
       "saved": "Tallennettu!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "Käyttörajat tälle mallille. Useita sääntöjä voidaan yhdistää.",
         "metric": "Mittari",
         "type": "Tyyppi",
-        "addLimit": "Lisää raja"
+        "addLimit": "Lisää raja",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "Kutsuja yhteensä",
         "completionCalls": "Täydennyskutsut",
         "routerCalls": "Reitityskutsut",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
         "errors": "Virheet"

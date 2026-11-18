@@ -153,6 +153,9 @@
       "routed": "เส้นทาง: {{value}}",
       "saved": "บันทึก: {{value}}",
       "usdThisPeriod": "USD ช่วงนี้",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} บันทึก ({{percent}}%) เมื่อเทียบกับการใช้ {{model}} เสมอ",
       "tokens": "โทเค็น",
       "in": "ใน: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "ดาวน์โหลดแล้ว",
       "thisStepRunsOn": "ขั้นตอนนี้ทำงานบน",
-      "defaultCheckpoint": "จุดตรวจสอบเริ่มต้น"
+      "defaultCheckpoint": "จุดตรวจสอบเริ่มต้น",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "นโยบายการกำหนดเส้นทาง",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "โมเดลสำรอง",
@@ -851,7 +862,10 @@
         "systemStartup": "ระบบ - เริ่มต้น",
         "systemShutdown": "ระบบ - ปิด",
         "systemUpdateAvailable": "ระบบ - อัปเดตพร้อม",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "ย้ายขึ้น",
+      "moveDown": "ย้ายลง",
       "errors": {
         "loadFailed": "ไม่สามารถโหลดการตั้งค่า",
         "duplicateUrl": "URL นี้มีอยู่แล้วในรายการ",
@@ -1206,8 +1222,6 @@
       "checking": "กำลังตรวจสอบ…",
       "add": "เพิ่ม",
       "removeConfirm": "ลบที่เก็บ \"{{url}}\"?",
-      "moveUp": "ย้ายขึ้น",
-      "moveDown": "ย้ายลง",
       "channelDefault": "ค่าเริ่มต้นของที่เก็บ"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "โปรไฟล์ตัวปรับปรุง",
         "builtinLabel": "{{label}} (ในตัว)",
         "hint": "ขั้นตอนมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(ปิดใช้งาน)",
         "thresholdSuffix": ", เกณฑ์ {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "โปรไฟล์ความปลอดภัย",
         "builtinLabel": "{{label}} (ในตัว)",
         "hint": "ป้องกันและนโยบาย PII มาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", การปิดกั้น",
         "disabledSuffix": ", ปิดใช้งาน",
         "piiRedaction": "การแก้ไข PII ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "บันทึกการตั้งค่าความปลอดภัย",
       "saved": "บันทึกแล้ว!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "ขีดจำกัดการใช้งานสำหรับรุ่มนี้ สามารถรวมกฎหลายข้อได้",
         "metric": "เมตริก",
         "type": "ประเภท",
-        "addLimit": "เพิ่มขีดจำกัด"
+        "addLimit": "เพิ่มขีดจำกัด",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "รวมการโทร",
         "completionCalls": "การโทรเติมเต็ม",
         "routerCalls": "การโทรเราเตอร์",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "การโทรป้องกัน",
         "blockedCalls": "การโทรถูกบล็อก",
         "errors": "ข้อผิดพลาด"

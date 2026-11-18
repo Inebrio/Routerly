@@ -153,6 +153,9 @@
       "routed": "రూట్ చేసారు: {{value}}",
       "saved": "సేవ్ చేసారు: {{value}}",
       "usdThisPeriod": "USD ఈ కాలంలో",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} సేవ్ చేసారు ({{percent}}%) vs ఎప్పుడూ {{model}}",
       "tokens": "టోకెన్‌లు",
       "in": "In: {{value}}",
@@ -166,7 +169,11 @@
     "optimizerSteps": {
       "downloaded": "డౌన్‌లోడ్ చేసారు",
       "thisStepRunsOn": "ఈ దశ ఆన్‌లో నడుస్తుంది",
-      "defaultCheckpoint": "డిఫాల్ట్ చెక్‌పాయింట్"
+      "defaultCheckpoint": "డిఫాల్ట్ చెక్‌పాయింట్",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "రూటింగ్ విధానాలు",
@@ -227,6 +234,10 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "ఫాల్‌బ్యాక్ మోడల్‌లు",
@@ -851,7 +862,10 @@
         "systemStartup": "సిస్టమ్ – ప్రారంభం చేసారు",
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -1174,6 +1188,8 @@
       "noPermission": "You don't have permission to view integrations."
     },
     "catalog": {
+      "moveUp": "పైకి జరుపు",
+      "moveDown": "కిందికి జరుపు",
       "errors": {
         "loadFailed": "సెట్టింగ్‌లను లోడ్ చేయడం విఫలమైంది",
         "duplicateUrl": "ఈ URL ఇప్పటికే జాబితాలో ఉంది.",
@@ -1206,8 +1222,6 @@
       "checking": "తనిఖీ చేస్తోంది…",
       "add": "జోడించండి",
       "removeConfirm": "భాండారం \"{{url}}\" తీసివేయండి?",
-      "moveUp": "పైకి జరుపు",
-      "moveDown": "కిందికి జరుపు",
       "channelDefault": "రిపోజిటరీ డిఫాల్ట్"
     },
     "about": {
@@ -1556,6 +1570,8 @@
         "ariaLabel": "ఆప్టిమైజర్ ప్రొఫైల్",
         "builtinLabel": "{{label}} (నిర్మితం-ఇన్)",
         "hint": "దశలు ప్రొఫైల్ నుండి వస్తాయి మరియు దాని మార్పులను అనుసరిస్తాయి. ప్రొఫైల్‌లు పేజీలో వాటిని సవరించండి, లేదా కస్టమ్‌కు మారండి నకలు నుండి ప్రారంభించుటకు.",
+        "none": "No profile",
+        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used.",
         "disabledSuffix": "(నిష్క్రియం చేయబడింది)",
         "thresholdSuffix": ", థ్రెషోల్డ్ {{threshold}}"
       },
@@ -1752,9 +1768,17 @@
         "ariaLabel": "భద్రత ప్రొఫైల్",
         "builtinLabel": "{{label}} (నిర్మితం-ఇన్)",
         "hint": "గార్డ్‌రెయిల్‌లు మరియు PII విధానాలు ప్రొఫైల్ నుండి వస్తాయి మరియు దాని మార్పులను అనుసరిస్తాయి. ప్రొఫైల్‌లు పేజీలో వాటిని సవరించండి, లేదా కస్టమ్‌కు మారండి నకలు నుండి ప్రారంభించుటకు.",
+        "none": "No profile",
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used.",
         "blockingSuffix": ", బ్లాక్ చేస్తోంది",
         "disabledSuffix": ", నిష్క్రియం చేయబడింది",
         "piiRedaction": "PII నిరాకరణ ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "భద్రత సెట్టింగ్‌లను సేవ చేయండి",
       "saved": "సేవ చేసారు!",
@@ -1794,6 +1818,7 @@
     },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
+      "pendingNone": "Unsaved change: this router will use no profile. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
       "discard": "Discard change",
       "startFromAria": "Start custom settings from a profile",
@@ -2131,7 +2156,27 @@
         "description": "ఈ మోడల్ కోసం ఉపయోగ సీమలు. ఏ సంజామమైన నియమాలు కలయిక చేయవచ్చు.",
         "metric": "మెట్రిక్",
         "type": "రకం",
-        "addLimit": "సీమ జోడించండి"
+        "addLimit": "సీమ జోడించండి",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",
@@ -2595,6 +2640,7 @@
         "totalCalls": "మొత్తం కాల్‌లు",
         "completionCalls": "సంపూర్ణం కాల్‌లు",
         "routerCalls": "రౌటర్ కాల్‌లు",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "గార్డ్‌రెయిల్ కాల్‌లు",
         "blockedCalls": "బ్లాక్ కాల్‌లు",
         "errors": "ఉద్దాటనలు"
