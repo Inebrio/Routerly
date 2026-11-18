@@ -57,6 +57,11 @@ type Mode = 'single' | 'compare';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+/** ROUT-553: only standard chat fields go upstream; UI-only metadata (finishReason, tokens, latency, rawJson…) stays local. */
+function wireMessage(m: Message): { role: Message['role']; content: Message['content'] } {
+  return { role: m.role, content: m.content };
+}
+
 function costEstimate(input: number, output: number): string {
   // ponytail: generic pricing; no per-model lookup needed here
   return `~$${((input * 0.000005) + (output * 0.000015)).toFixed(4)}`;
@@ -158,7 +163,7 @@ function ComparePanel({
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
     const payload = {
       model: modelId,
-      messages: [...sysMsgs, ...prevMsgs.filter(m => m.role !== 'system'), { role: 'user' as const, content }],
+      messages: [...sysMsgs, ...prevMsgs.filter(m => m.role !== 'system').map(wireMessage), { role: 'user' as const, content }],
       stream: true, ...(params.temperature !== null && { temperature: params.temperature }), max_tokens: params.maxTokens, top_p: params.topP,
     };
 
@@ -166,7 +171,7 @@ function ComparePanel({
       const cleanKey = key.trim().replace(/[''"""']/g, '');
       const res = await fetch('/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
@@ -563,7 +568,7 @@ export function TestPage() {
 
     const payload = {
       model: modelToUse,
-      messages: [...sysMsgs, ...newMessages],
+      messages: [...sysMsgs, ...newMessages.map(wireMessage)],
       // ponytail: streamingDisabled forces stream=false; otherwise respect user toggle
       stream: streamingDisabled ? false : streamEnabled,
       ...(temperature !== null && { temperature }), max_tokens: maxTokens, top_p: topP,
@@ -584,7 +589,7 @@ export function TestPage() {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
       const res = await fetch('/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });

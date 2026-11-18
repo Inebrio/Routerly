@@ -3,7 +3,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
-import { estimateInputTokens } from '../routing/policies/context.js'
+import { estimateInputTokens } from '../routing/request-content.js'
 import { DEFAULT_CLASSES, DEFAULT_TARGET_PERCENT } from './preview.js'
 import { POLICIES } from './policies/index.js'
 import type { PolicyReport } from './policies/types.js'

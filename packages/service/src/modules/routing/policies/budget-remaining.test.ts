@@ -50,7 +50,7 @@ describe('budgetRemainingPolicy', () => {
   it('computes headroom from snapshots', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     // 50% budget used → headroom = 0.5
-    mockGetLimitUsageSnapshot.mockResolvedValue([{ metric: 'cost', window: 'daily', value: 10, current: 5, remaining: 5 }])
+    mockGetLimitUsageSnapshot.mockResolvedValue([{ metric: 'cost', window: 'daily', value: 10, current: 5, remaining: 5, source: 'estimated' as const }])
     const result = await budgetRemainingPolicy(makeInput([
       { model: makeModel('a') },
     ], 'p1'))
@@ -61,8 +61,8 @@ describe('budgetRemainingPolicy', () => {
   it('picks the minimum headroom across multiple snapshots', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     mockGetLimitUsageSnapshot.mockResolvedValue([
-      { metric: 'cost', window: 'daily', value: 100, current: 10, remaining: 90 },  // 0.9
-      { metric: 'calls', window: 'hourly', value: 10, current: 8, remaining: 2 },   // 0.2
+      { metric: 'cost', window: 'daily', value: 100, current: 10, remaining: 90, source: 'estimated' as const },  // 0.9
+      { metric: 'calls', window: 'hourly', value: 10, current: 8, remaining: 2, source: 'estimated' as const },   // 0.2
     ])
     const result = await budgetRemainingPolicy(makeInput([
       { model: makeModel('a') },
@@ -73,7 +73,7 @@ describe('budgetRemainingPolicy', () => {
   it('clamps headroom to 0 when limit exceeded', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     mockGetLimitUsageSnapshot.mockResolvedValue([
-      { metric: 'cost', window: 'daily', value: 10, current: 15, remaining: -5 },
+      { metric: 'cost', window: 'daily', value: 10, current: 15, remaining: -5, source: 'estimated' as const },
     ])
     const result = await budgetRemainingPolicy(makeInput([
       { model: makeModel('a') },
@@ -84,7 +84,7 @@ describe('budgetRemainingPolicy', () => {
   it('handles limit with value = 0 gracefully (avoids division by zero)', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     mockGetLimitUsageSnapshot.mockResolvedValue([
-      { metric: 'cost', window: 'daily', value: 0, current: 0, remaining: 0 },
+      { metric: 'cost', window: 'daily', value: 0, current: 0, remaining: 0, source: 'estimated' as const },
     ])
     const result = await budgetRemainingPolicy(makeInput([
       { model: makeModel('a') },
@@ -95,8 +95,8 @@ describe('budgetRemainingPolicy', () => {
   it('handles multiple models independently', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     mockGetLimitUsageSnapshot
-      .mockResolvedValueOnce([{ metric: 'cost', window: 'daily', value: 10, current: 2, remaining: 8 }]) // 0.8
-      .mockResolvedValueOnce([{ metric: 'cost', window: 'daily', value: 10, current: 9, remaining: 1 }]) // 0.1
+      .mockResolvedValueOnce([{ metric: 'cost', window: 'daily', value: 10, current: 2, remaining: 8, source: 'estimated' as const }]) // 0.8
+      .mockResolvedValueOnce([{ metric: 'cost', window: 'daily', value: 10, current: 9, remaining: 1, source: 'estimated' as const }]) // 0.1
     const result = await budgetRemainingPolicy(makeInput([
       { model: makeModel('a') },
       { model: makeModel('b') },
@@ -104,5 +104,20 @@ describe('budgetRemainingPolicy', () => {
     const aScore = result.routing.find(r => r.model === 'a')!.point
     const bScore = result.routing.find(r => r.model === 'b')!.point
     expect(aScore).toBeGreaterThan(bScore)
+  })
+})
+
+describe('nearLimitScore (ROUT-683, scores only)', () => {
+  it('no config = plain headroom', async () => {
+    const { nearLimitScore } = await import('./budget-remaining.js')
+    expect(nearLimitScore(0.1)).toBe(0.1)
+    expect(nearLimitScore(1.5)).toBe(1)
+  })
+  it('penalises a model past nearLimit, leaves others alone', async () => {
+    const { nearLimitScore } = await import('./budget-remaining.js')
+    const cfg = { nearLimit: 0.8, penalty: 0.5 }
+    expect(nearLimitScore(0.1, cfg)).toBeCloseTo(0.05)
+    expect(nearLimitScore(0.5, cfg)).toBe(0.5)
+    expect(nearLimitScore(0, cfg)).toBe(0)
   })
 })

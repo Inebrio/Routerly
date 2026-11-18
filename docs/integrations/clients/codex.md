@@ -62,3 +62,38 @@ routerly clients undo <backupId>
 See [CLI: `routerly clients`](../../cli/commands.md#routerly-clients) for the full command
 reference, including `inspect` (check current status) and `doctor` (check
 service reachability).
+
+## Non-interactive tasks
+
+Run a task on a repo without the TUI:
+
+```bash
+codex exec --json -C <repo> "<prompt>"
+```
+
+`--json` prints one JSON event per line (commands, file changes, final
+message). Add `--output-last-message <file>` to save only the final reply.
+
+In the router's usage report (dashboard **Usage**, or
+`routerly report usage`) one agent run shows up as many calls, not one:
+each Codex turn is a completion call on the model the router picked, and
+if the router uses a routing policy that embeds the prompt, each turn also
+adds a routing call. Cached input tokens are counted separately. Expect
+more calls than the number of commands Codex ran.
+
+## Sandbox limits
+
+With the default `workspace-write` sandbox, Codex mounts `.git` read-only.
+Edits to files work, but `git commit` fails with `Read-only file system`
+(git exits with code 128).
+
+To let Codex commit, either approve the command when Codex asks
+(interactive mode), or, for a trusted repo only, disable the sandbox:
+
+```bash
+codex exec --json -C <repo> --dangerously-bypass-approvals-and-sandbox "<prompt>"
+```
+
+This flag removes all sandbox and approval protection. Use it only in a
+throwaway or otherwise isolated checkout. The alternative is to let Codex
+edit the files and run `git commit` yourself afterwards.

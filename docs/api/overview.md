@@ -74,8 +74,8 @@ Common error codes:
 | `403` | `forbidden` | Valid token but insufficient permissions |
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
-| `429` | `insufficient_quota` | Request blocked by a budget limit (provider-shaped body on the proxy lanes) |
-| `503` | `no_model_available` | All routing candidates filtered out |
+| `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
+| `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (circuit breaker, health, capability); the message is `No model of this router is currently available.` |
 
 ---
 

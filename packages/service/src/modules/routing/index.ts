@@ -10,6 +10,7 @@ import { migrateProfiles } from './profiles/migrate.js'
 import { addRoutingDecision } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
+import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
 import { extractRouterToken } from '../auth/auth.js'
 
 // Message prefixes router.ts's scoreCandidates throws when a passthrough-kind
@@ -24,15 +25,22 @@ const NO_ELIGIBLE_CANDIDATE_PREFIXES = [
 ]
 
 // The Routerly token authenticates the client to Routerly only: it must never reach the
-// upstream. Drop the one header extractRouterToken read it from; the other header (a
-// client's own upstream key) is forwarded unchanged.
+// upstream. Drop EVERY credential header carrying it (the client may send the same token in
+// both authorization and x-api-key); a header holding a different value (the client's own
+// upstream key) is forwarded unchanged.
 function withoutRouterlyToken(headers: Record<string, unknown>): Record<string, unknown> {
   const token = extractRouterToken(headers as Record<string, string | string[] | undefined>)
   if (!token) return headers
-  const auth = headers['authorization']
   const out = { ...headers }
+  const auth = out['authorization']
   if (typeof auth === 'string' && auth.startsWith('Bearer ') && auth.slice(7).trim() === token) delete out['authorization']
-  else delete out['x-api-key']
+  const key = out['x-api-key']
+  const keys = Array.isArray(key) ? key : [key]
+  if (keys.some((k) => typeof k === 'string' && k.trim() === token)) {
+    const rest = keys.filter((k) => !(typeof k === 'string' && k.trim() === token))
+    if (rest.length) out['x-api-key'] = Array.isArray(key) ? rest : rest[0]
+    else delete out['x-api-key']
+  }
   return out
 }
 
@@ -147,7 +155,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
-            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body) }
+            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
           const text = 'No model of this router is currently available.'
@@ -159,6 +167,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
         const text = 'Usage limit exceeded for every model of this router.'
+        ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
         ctx.result = ctx.protocol === 'anthropic'
           ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }
           : { kind: 'block', status: 429, body: { error: { message: text, type: 'insufficient_quota' } } }
@@ -189,6 +198,8 @@ const memory: Processor<ProxyContext> = {
 export const routingModule: RouterlyModule = defineModule({
   manifest: { id: 'routing', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', resilience: '^0.6.0' } },
   async migrate() {
+    const idsAssigned = await migrateExceptionIds()
+    if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)
     const migrated = await migrateProfiles()
     if (migrated > 0) {
        

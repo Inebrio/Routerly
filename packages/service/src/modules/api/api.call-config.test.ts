@@ -96,8 +96,8 @@ describe('POST /api/routers — callConfig', () => {
   it('rejects an invalid callConfig with 400', async () => {
     const res = await call('POST', '/api/routers', authWith('router:write'), { name: 'X', callConfig: { enabled: true, tiers: { low: { maxOutputTokens: 4 } } } })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toBe('Invalid callConfig')
-    expect(res.json().details).toBeDefined()
+    expect(res.json().error).toBe('invalid_call_config')
+    expect(res.json().fields[0]).toEqual({ path: 'tiers.low.maxOutputTokens', message: expect.any(String) })
   })
 
   it('returns 403 without router:write', async () => {
@@ -138,7 +138,7 @@ describe('PUT /api/routers/:id — callConfig', () => {
   ])('rejects %s with 400 and writes nothing', async (_name, callConfig) => {
     const res = await call('PUT', '/api/routers/r1', authWith('router:write', [storedRouter()]), { callConfig })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toBe('Invalid callConfig')
+    expect(res.json().error).toBe('invalid_call_config')
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
