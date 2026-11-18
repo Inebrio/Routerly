@@ -1473,6 +1473,48 @@ describe('ranking algorithm (ROUT-298)', () => {
     expect(lines.join('\n')).not.toContain('Routing profile');
   });
 
+  it('routing policy list shows the bound profile and its policies (ROUT-674)', async () => {
+    mockApi.mockResolvedValueOnce([boundRouter]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Fast (prof-1, v1)');
+    expect(out).toContain('health');
+    expect(out).not.toContain('No routing policies');
+  });
+
+  it('routing policy list names an empty profile and an unreadable one (ROUT-674)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...boundRouter, effectiveRouting: { ...effectiveRouting, policies: [] } }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('Routing profile Fast has no policies.');
+    lines.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, routingProfileId: 'prof-1', effectiveRouting: { ...effectiveRouting, routingProfile: null, unresolvedProfileId: 'prof-1' } }]);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('not found');
+  });
+
+  it('routing policy enable/disable/reorder warn when a profile is bound (ROUT-674)', async () => {
+    const err: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => err.push(a.join(' ')));
+    const withPolicy = { ...boundRouter, policies: [{ type: 'health' as const, enabled: true }] };
+    for (const args of [['enable', 'my-api', 'health'], ['disable', 'my-api', 'health'], ['reorder', 'my-api', 'health']]) {
+      mockApi.mockResolvedValueOnce([withPolicy]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', ...args]);
+    }
+    expect(err.filter(l => l.includes('router uses routing profile "Fast" (prof-1)'))).toHaveLength(3);
+  });
+
+  it('routing policy enable does not warn without a profile (ROUT-674)', async () => {
+    const err: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => err.push(a.join(' ')));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'health']);
+    expect(err).toHaveLength(0);
+  });
+
   it('routing show prints the bound profile and its policies (ROUT-685)', async () => {
     mockApi.mockResolvedValueOnce([boundRouter]);
     const lines: string[] = [];

@@ -222,6 +222,15 @@ function printPolicyTable(policies: RoutingPolicy[]): void {
   console.log(table.toString());
 }
 
+/** Inline policies are ignored while a routing profile is bound: say so before editing them. */
+function warnInlinePolicies(router: RouterConfig): void {
+  const eff = effectiveOf(router);
+  const profileId = eff.routingProfile?.id ?? eff.unresolvedProfileId ?? router.routingProfileId ?? router.profileId;
+  if (!profileId) return;
+  const label = eff.routingProfile ? `"${eff.routingProfile.label}" (${profileId})` : profileId;
+  console.error(chalk.yellow(`warning: router uses routing profile ${label}; its policies apply, the router's own policies are ignored. Edit the profile instead.`));
+}
+
 // ─── Routing subcommand group ─────────────────────────────────────────────────
 
 function makeRoutingCommand(): Command {
@@ -334,23 +343,13 @@ Examples:
     .action(async (nameOrId: string) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const policies = router.policies ?? [];
-        if (policies.length === 0) {
-          console.log(chalk.yellow('No routing policies configured.'));
+        const eff = effectiveOf(router);
+        printProfileLines(eff, '');
+        if (eff.policies.length === 0) {
+          console.log(chalk.yellow(eff.routingProfile ? `Routing profile ${eff.routingProfile.label} has no policies.` : 'No routing policies configured.'));
           return;
         }
-        const table = new Table({
-          head: ['#', 'Type', 'Enabled', 'Config'].map(h => chalk.cyan(h)),
-        });
-        policies.forEach((p, i) => {
-          table.push([
-            i + 1,
-            p.type,
-            p.enabled ? chalk.green('✓') : chalk.gray('—'),
-            p.config ? JSON.stringify(p.config) : chalk.gray('—'),
-          ]);
-        });
-        console.log(table.toString());
+        printPolicyTable(eff.policies);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -379,6 +378,7 @@ Examples:
           process.exit(1);
         }
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         let parsedConfig: unknown;
@@ -417,6 +417,7 @@ Examples:
     .action(async (nameOrId: string, type: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         if (!existing) {
@@ -445,6 +446,7 @@ Examples:
     .action(async (nameOrId: string, typesStr: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const order = typesStr.split(',').map(s => s.trim()).filter(Boolean) as RoutingPolicyType[];
         const existing = router.policies ?? [];
         // Place policies matching the order first, then append any not mentioned
