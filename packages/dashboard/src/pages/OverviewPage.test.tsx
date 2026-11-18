@@ -647,3 +647,13 @@ describe('compactCost', () => {
     expect(compactCost(0.00000001)).toBe('$0.000000');
   });
 });
+
+// ── ROUT-635 (419): phone Y axis labels ───────────────────────────────────────
+describe('narrowAxisLabel', () => {
+  it('keeps short model names and shortens long ones with an ellipsis', async () => {
+    const { narrowAxisLabel } = await import('./OverviewPage');
+    expect(narrowAxisLabel('gpt-4o')).toBe('gpt-4o');
+    expect(narrowAxisLabel('mistral-large-latest')).toBe('mistral-l…');
+    expect(narrowAxisLabel('mistral-large-latest').length).toBe(10);
+  });
+});

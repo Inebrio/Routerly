@@ -93,6 +93,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-635 (dashboard polish from UAT, 17/11/2026)
 - Theme tokens — `var(--surface)` is used in 9 places of `packages/dashboard/src` but is not defined in `index.css` (the declaration is dropped, so those surfaces are transparent); `RouterTokenTab` was moved to `--bg-surface`. Adopt `--bg-surface` / `--bg-elevated` in the others (e.g. the bulk bar in `ModelsPage.tsx`). Status: open.
 - Notifications i18n — after removing the dead `SettingsNotificationsTab`, some `settings.notifications.*` keys may be orphaned (not checked key by key). Add an orphan-key check to `i18n.test.ts`. Status: open.
+- Sidebar on a phone — at 390px the collapsed sidebar rail stops at about the viewport height while the page scrolls further, leaving the rail background cut off mid-page. Evidence: `/opt/routerly/evidence/ROUT-635/419-overview-390-dark.png`, `dev2/419-overview-390-costchart-light.png`. Status: open.
 
 ## Added by ROUT-729 (Compactor, test on 192.168.1.31 build 4d27b444, 17/11/2026)
 - Summary cache — keyed by content, not by summary model: after changing `summaryModelId` the next compaction is `cached:true` with the cost 0 of the old model — include the summary model id in the cache key. Where: `service/src/modules/compactor/policies` (llm-summary). Evidence: `/opt/routerly/evidence/ROUT-729/t2-ac11.txt`. Status: open.

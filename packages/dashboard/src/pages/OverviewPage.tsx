@@ -18,6 +18,12 @@ import { useFilterState } from '../hooks/useFilterState.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
 
+/** Phone axis label: the 72px Y axis clips long model ids at the left edge; the tooltip keeps the full id. */
+export function narrowAxisLabel(v: unknown): string {
+  const s = String(v);
+  return s.length > 10 ? `${s.slice(0, 9)}…` : s;
+}
+
 export function OverviewPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -177,7 +183,7 @@ export function OverviewPage() {
                 <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 32 }}>
                   <CartesianGrid stroke={chartTheme.grid} strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" {...axisProps(chartTheme)} tickFormatter={v => compactCost(Number(v))} />
-                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={narrow ? 72 : 110} />
+                  <YAxis type="category" dataKey="name" {...axisProps(chartTheme)} width={narrow ? 72 : 110} {...(narrow ? { tickFormatter: narrowAxisLabel } : {})} />
                   <Tooltip
                     cursor={{ fill: chartTheme.cursor, fillOpacity: 0.12 }}
                     content={
