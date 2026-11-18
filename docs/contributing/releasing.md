@@ -152,12 +152,13 @@ release pointer, independent from `current`/`latest`. It is served like
 `Routerly stable (→ vX.Y.Z)` carries the version. Rule:
 
 - `current` follows every new stable release automatically.
-- `stable` moves only on explicit promotion, `rtr release promote-stable
-  X.Y.Z`, which dispatches the `stable-pointer` workflow
-  (`.github/workflows/stable-pointer.yml`).
-- Promotion refuses a release that is not already `current` or that has
-  open regressions attributed to it. There is no age limit. It needs
-  Carlo's approval and the `--conferma` flag.
+- `stable` moves only on explicit promotion: a maintainer dispatches the
+  `stable-pointer` workflow (`.github/workflows/stable-pointer.yml`) by hand,
+  `gh workflow run stable-pointer.yml -f version=vX.Y.Z`.
+- The workflow refuses a release that is not already `current` or that has
+  no recorded real-test proof. Open regressions attributed to the release
+  and the maintainer's explicit approval are checked by the person
+  dispatching, before the dispatch. There is no age limit.
 - Until the first promotion (0.6.0, last step of ROUT-540) `channel-stable`
   does not exist: the update checker reports an error for `stable` and the
   installers fail with "Could not fetch channel 'stable'". There is no
