@@ -139,6 +139,24 @@ describe('CatalogFetcher', () => {
     afterEach(() => vi.useRealTimers());
     const ok = async () => ({ ok: true, status: 200, json: async () => JSON.parse(CATALOG), text: async () => CATALOG });
 
+    it('keeps previous data when invalidate() is followed by a failed fetch', async () => {
+      let up = true;
+      vi.stubGlobal('fetch', async (url: string) => {
+        if (!up) throw new Error('network down');
+        if (url.endsWith('index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+        return ok();
+      });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+
+      up = false;
+      fetcher.invalidate();
+      const cat = await fetcher.get('0.2.0');
+      expect(Object.keys(cat)).toContain('openai');
+      expect(fetcher.getStatus()[0]?.error).toBeTruthy();
+    });
+
     it('is retried after 1 minute instead of cached for 6 hours', async () => {
       vi.useFakeTimers();
       let up = false;
@@ -331,8 +349,7 @@ describe('CatalogFetcher', () => {
         return { ok: true, status: 200, json: async () => JSON.parse(CATALOG), text: async () => CATALOG };
       });
 
-      // Use fake timers to advance past the cache TTL without clearing the repo maps.
-      // invalidate() clears repoMeta and repoCatalog, which would prevent the no-change path.
+      // Use fake timers to advance past the cache TTL (the no-change path also works after invalidate()).
       vi.useFakeTimers();
       const fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
@@ -482,6 +499,22 @@ describe('CatalogFetcher', () => {
       fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
+    });
+  });
+
+  describe('shut-down models (ROUT-743)', () => {
+    it('marks openai gpt-4.1-nano and o1 deprecated even when the remote catalog lists them as active', async () => {
+      const remote = { openai: { endpoint: 'https://api.openai.com/v1', models: [
+        { id: 'gpt-4.1-nano', input: 0.1, output: 0.4 },
+        { id: 'o1', input: 15, output: 60, deprecated: false },
+        { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
+      ] } };
+      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify(remote) } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      const result = await fetcher.get('0.6.1');
+      const byId = Object.fromEntries(result.openai!.models.map(m => [m.id, m.deprecated]));
+      expect(byId).toEqual({ 'gpt-4.1-nano': true, 'o1': true, 'gpt-5-nano': undefined });
     });
   });
 });

@@ -11,6 +11,7 @@ vi.mock('node:fs/promises', () => ({
   rename: vi.fn().mockResolvedValue(undefined),
   unlink: vi.fn().mockResolvedValue(undefined),
   access: vi.fn(),
+  chmod: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../lib/paths.js', () => ({

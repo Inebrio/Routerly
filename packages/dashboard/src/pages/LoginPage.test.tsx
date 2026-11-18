@@ -312,4 +312,11 @@ describe('LoginPage — 2FA flow', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Use authenticator app instead' }));
     await waitFor(() => expect(screen.queryByLabelText('Authenticator Code')).not.toBeNull());
   });
+
+  it('shows why the session bounced when a 423 notice is pending (ROUT-553)', async () => {
+    sessionStorage.setItem('lr_login_notice', 'Unsafe permissions on secrets file(s): secret');
+    renderLogin();
+    await waitFor(() => expect(screen.getByText('Unsafe permissions on secrets file(s): secret')).toBeTruthy());
+    expect(sessionStorage.getItem('lr_login_notice')).toBeNull();
+  });
 });

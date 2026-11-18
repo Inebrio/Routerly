@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
-import { getModels, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { useAuth } from '../AuthContext';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
+import DecisionEgressNotice from '../components/DecisionEgressNotice';
 
 type Provider = string;
 type ProviderModel = {
@@ -15,6 +18,7 @@ type ProviderModel = {
   cacheWrite?: number;
   contextWindow?: number;
   notes?: string;
+  deprecated?: boolean;
   pricingTiers?: Array<{
     metric: string;
     above: number;
@@ -40,12 +44,23 @@ const METRIC_OPTION_KEYS = [
 // ── Limit types ────────────────────────────────────────────────────────────────
 type LimitRow = {
   metric: LimitMetric;
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
   period: LimitPeriod;
   rollingAmount: string;
   rollingUnit: RollingUnit;
+  sessionHours: string;
+  periodDays: string;
+  anchorDate: string;
   value: string;
+  /** Provider quota fields (ROUT-683) */
+  unitsPerCall?: string;
+  global?: boolean;
+  providerWindow?: string;
+  reference?: string;
 };
+
+/** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
+const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
 
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
@@ -53,6 +68,7 @@ const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'input_tokens',  labelKey: 'routers.token.edit.limitMetric.input_tokens' },
   { value: 'output_tokens', labelKey: 'routers.token.edit.limitMetric.output_tokens'},
   { value: 'total_tokens',  labelKey: 'routers.token.edit.limitMetric.total_tokens' },
+  { value: 'provider_units', labelKey: 'models.form.limits.providerUnits' },
 ];
 
 const PERIOD_OPTION_KEYS: { value: LimitPeriod; labelKey: string }[] = [
@@ -74,11 +90,29 @@ const ROLLING_UNIT_OPTION_KEYS: { value: RollingUnit; labelKey: string }[] = [
 
 const EMPTY_LIMIT_ROW: LimitRow = {
   metric: 'cost', windowType: 'period', period: 'monthly',
-  rollingAmount: '24', rollingUnit: 'hour', value: '',
+  rollingAmount: '24', rollingUnit: 'hour', sessionHours: '5', periodDays: '7', anchorDate: new Date().toISOString().slice(0, 10), value: '',
 };
 
 /** Convert a row to the API Limit object */
 function rowToLimit(r: LimitRow): Limit {
+  const base = baseRowToLimit(r);
+  const q = isQuotaRow(r);
+  return {
+    ...base,
+    ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
+    ...(q && r.global ? { scope: 'global' as const } : {}),
+    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(r.reference ? { reference: r.reference } : {}),
+  };
+}
+
+function baseRowToLimit(r: LimitRow): Limit {
+  if (r.windowType === 'session') {
+    return { metric: r.metric, windowType: 'session', sessionHours: parseFloat(r.sessionHours) || 5, value: parseFloat(r.value) };
+  }
+  if (r.windowType === 'days') {
+    return { metric: r.metric, windowType: 'days', periodDays: parseInt(r.periodDays) || 7, anchorDate: new Date(r.anchorDate).toISOString(), value: parseFloat(r.value) };
+  }
   if (r.windowType === 'rolling') {
     return { metric: r.metric, windowType: 'rolling', rollingAmount: parseInt(r.rollingAmount) || 1, rollingUnit: r.rollingUnit, value: parseFloat(r.value) };
   }
@@ -87,15 +121,29 @@ function rowToLimit(r: LimitRow): Limit {
 
 /** Convert a saved Limit back to a row (handles old `window` field for backward compat) */
 function limitToRow(l: Limit): LimitRow {
+  return {
+    ...baseLimitToRow(l),
+    ...(l.unitsPerCall !== undefined ? { unitsPerCall: String(l.unitsPerCall) } : {}),
+    ...(l.scope === 'global' ? { global: true } : {}),
+    ...(l.providerWindow ? { providerWindow: l.providerWindow } : {}),
+    ...(l.reference ? { reference: l.reference } : {}),
+  };
+}
+
+function baseLimitToRow(l: Limit): LimitRow {
+  const base = { sessionHours: String(l.sessionHours ?? 5), periodDays: String(l.periodDays ?? 7), anchorDate: (l.anchorDate ?? new Date().toISOString()).slice(0, 10) };
+  if (l.windowType === 'session' || l.windowType === 'days') {
+    return { metric: l.metric, windowType: l.windowType, period: 'daily', rollingAmount: '24', rollingUnit: 'hour', ...base, value: String(l.value) };
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const legacyWindow = (l as any).window as string | undefined;
   const legacyPeriodMap: Record<string, LimitPeriod> = {
     minute: 'hourly', hour: 'hourly', day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly',
   };
   if (l.windowType === 'rolling') {
-    return { metric: l.metric, windowType: 'rolling', period: 'daily', rollingAmount: String(l.rollingAmount ?? 24), rollingUnit: l.rollingUnit ?? 'hour', value: String(l.value) };
+    return { metric: l.metric, windowType: 'rolling', period: 'daily', rollingAmount: String(l.rollingAmount ?? 24), rollingUnit: l.rollingUnit ?? 'hour', ...base, value: String(l.value) };
   }
-  return { metric: l.metric, windowType: 'period', period: l.period ?? (legacyWindow ? legacyPeriodMap[legacyWindow] : undefined) ?? 'monthly', rollingAmount: '24', rollingUnit: 'hour', value: String(l.value) };
+  return { metric: l.metric, windowType: 'period', period: l.period ?? (legacyWindow ? legacyPeriodMap[legacyWindow] : undefined) ?? 'monthly', rollingAmount: '24', rollingUnit: 'hour', ...base, value: String(l.value) };
 }
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -114,6 +162,15 @@ const EMPTY_TIER: TierRow = {
   output: '',
   cache: '',
 };
+
+/** `decision` is derived from the provider, never edited. */
+const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
+
+/** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
+function editableCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities {
+  const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  return rest;
+}
 
 const EMPTY_FORM = {
   customId: '',
@@ -181,6 +238,11 @@ export function ModelFormPage() {
 
   const [models, setModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(isEditing);
+  const [limitStatus, setLimitStatus] = useState<LimitStatus[]>([]);
+  useEffect(() => {
+    // A model with no own limits can still have catalog-declared ones: open the section to show them.
+    if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
+  }, [editingModelId]);
   const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -192,14 +254,20 @@ export function ModelFormPage() {
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
-  const [isEmbeddingModel, setIsEmbeddingModel] = useState(false);
+  const [caps, setCaps] = useState<ModelCapabilities>({});
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
   const [connectionId, setConnectionId] = useState('');
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
-  const isDecisionModel = decisionProviders.includes(form.provider);
+  const { can } = useAuth();
+  // Models the saved connection's upstream offers (custom endpoints have no built-in list).
+  const [upstream, setUpstream] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string }>({ status: 'idle', models: [] });
+  const [upstreamTick, setUpstreamTick] = useState(0);
+  const [typeManually, setTypeManually] = useState(false);
+  const listUpstream = form.provider === 'custom' && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
+  const isDecisionProvider = decisionProviders.includes(form.provider);
 
   useEffect(() => {
     async function init() {
@@ -267,7 +335,7 @@ export function ModelFormPage() {
               applyPreset(provider, catalogEntry.id, catModels);
             } else {
               // Non-preset: seed from catalog; pricing is per-1k tokens → ×1000 for per-million form fields
-              setIsEmbeddingModel(catalogEntry.embedding === true);
+              setCaps(catalogEntry.embedding === true ? { embedding: true } : {});
               setForm(f => ({
                 ...f,
                 inputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.inputPer1kTokens * 1000),
@@ -351,9 +419,7 @@ export function ModelFormPage() {
                   cache: t.cachePerMillion != null ? String(t.cachePerMillion) : '',
                 })));
               } else if (field === 'capabilities' && typeof defVal === 'object' && defVal !== null) {
-                const caps = defVal as ModelCapabilities;
-                /* v8 ignore next */
-                setIsEmbeddingModel(caps.embedding === true);
+                setCaps(editableCapabilities(defVal as ModelCapabilities));
               }
             }}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.72rem', padding: 0, textDecoration: 'underline' }}
@@ -370,10 +436,10 @@ export function ModelFormPage() {
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      setIsEmbeddingModel(false);
+      setCaps({});
       return;
     }
-    setIsEmbeddingModel(preset.capabilities?.embedding === true);
+    setCaps(editableCapabilities(preset.capabilities));
     setForm(f => ({
       ...f,
       id: modelId,
@@ -396,6 +462,17 @@ export function ModelFormPage() {
       setTierRows([]); setShowAdvanced(false);
     }
   }
+
+  useEffect(() => {
+    setTypeManually(false);
+    if (!listUpstream) { setUpstream({ status: 'idle', models: [] }); return; }
+    let live = true;
+    setUpstream({ status: 'loading', models: [] });
+    getConnectionModels(connectionId)
+      .then(r => { if (live) setUpstream({ status: 'ok', models: r.models }); })
+      .catch((e: Error) => { if (live) setUpstream({ status: 'error', models: [], error: e.message }); });
+    return () => { live = false; };
+  }, [listUpstream, connectionId, upstreamTick]);
 
   function handleProviderChange(provider: Provider) {
     const firstModel = PROVIDER_MODELS[provider]?.[0];
@@ -480,7 +557,7 @@ export function ModelFormPage() {
     const ctxWindow   = model.contextWindow != null ? model.contextWindow : (preset?.contextWindow ?? null);
 
     setIsCustomModel(customModel);
-    setIsEmbeddingModel(model.capabilities?.embedding === true);
+    setCaps(editableCapabilities(model.capabilities));
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -528,7 +605,7 @@ export function ModelFormPage() {
         ];
 
     setLimitRows(resolvedLimits);
-    setShowLimits(resolvedLimits.length > 0);
+    setShowLimits(v => v || resolvedLimits.length > 0);
 
     if (model.cost.pricingTiers?.length) {
       setTierRows(model.cost.pricingTiers.map(t => ({
@@ -644,7 +721,8 @@ export function ModelFormPage() {
         limits: limitRows
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
           .map(rowToLimit),
-        ...(isEmbeddingModel ? { capabilities: { embedding: true } } : {}),
+        // Editing always sends the full set: `{}` clears every declaration.
+        ...(isEditing || Object.keys(caps).length ? { capabilities: caps } : {}),
       };
 
       if (editingModelId) {
@@ -726,12 +804,42 @@ export function ModelFormPage() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  <input className="form-input"
-                    value={form.id}
-                    onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
-                    placeholder={t('models.form.identification.upstreamModelPlaceholder')}
-                    required />
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
+                  {listUpstream && upstream.status === 'loading' && (
+                    <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
+                  )}
+                  {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
+                    <SearchableSelect
+                      ariaLabel={t('models.form.identification.model')}
+                      options={[
+                        ...upstream.models.map(m => ({
+                          value: m.id, label: m.id,
+                          ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
+                        })),
+                        { value: '__custom__', label: t('models.form.identification.customModelOption') },
+                      ]}
+                      value={typeManually ? '__custom__' : form.id}
+                      onChange={v => { if (v === '__custom__') setTypeManually(true); else { setTypeManually(false); setForm(f => ({ ...f, id: v })); } }}
+                      placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
+                    />
+                  )}
+                  {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
+                    <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
+                  )}
+                  {listUpstream && upstream.status === 'error' && (
+                    <div className="form-error" role="alert">
+                      {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setUpstreamTick(n => n + 1)}>{t('models.form.identification.upstreamRetry')}</button>
+                    </div>
+                  )}
+                  {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
+                    <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
+                      aria-label={t('models.form.identification.model')}
+                      value={form.id}
+                      onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
+                      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
+                      required />
+                  )}
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
                 </div>
               </>
             ) : (
@@ -739,7 +847,7 @@ export function ModelFormPage() {
                 <label className="form-label">{t('models.form.identification.modelPreset')}</label>
                 {providerModels.length > 0 ? (
                   <SearchableSelect
-                    options={[...providerModels.map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
+                    options={[...providerModels.filter(m => !m.deprecated || m.id === form.id).map(m => ({ value: m.id, label: m.id })), { value: '__custom__', label: t('models.form.identification.customModelOption') }]}
                     value={isCustomModel ? '__custom__' : form.id}
                     onChange={handleModelChange}
                   />
@@ -829,26 +937,38 @@ export function ModelFormPage() {
           <div className="form-section">
             <h3 className="section-title">{t('models.form.capabilities.title')}</h3>
             <p className="section-desc">{t('models.form.capabilities.description')}</p>
-            {isDecisionModel ? (
-              <div className="form-group">
-                <strong>{t('models.form.capabilities.decisionModel')}</strong>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.capabilities.decisionModelHint')}</div>
-              </div>
+            {isDecisionProvider ? (
+              <>
+                <div className="notice-info" role="note">
+                  <strong>{t('models.form.capabilities.decisionModel')}</strong>
+                  <div>{t('models.form.capabilities.decisionModelHint')}</div>
+                </div>
+                <DecisionEgressNotice />
+              </>
             ) : (
-            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <input
-                type="checkbox"
-                id="cap-embedding"
-                checked={isEmbeddingModel}
-                onChange={e => { setIsEmbeddingModel(e.target.checked); setOverride('capabilities', true); }}
-                style={{ width: 16, height: 16, cursor: 'pointer' }}
-              />
-              <label htmlFor="cap-embedding" style={{ cursor: 'pointer', marginBottom: 0 }}>
-                {t('models.form.capabilities.embeddingModel')}
-                <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.capabilities.embeddingModelHint')}</span>
-                <FieldBadge field="capabilities" />
-              </label>
-            </div>
+            <>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>{t('models.form.capabilities.declaredHint')} <FieldBadge field="capabilities" /></div>
+              <div className="grid-3">
+                {EDITABLE_CAPABILITY_KEYS.map(k => (
+                  <div className="form-group" key={k}>
+                    <label htmlFor={`cap-${k}`}>{k}</label>
+                    <select
+                      id={`cap-${k}`}
+                      value={caps[k] === undefined ? '' : caps[k] ? 'yes' : 'no'}
+                      onChange={e => {
+                        const v = e.target.value;
+                        setCaps(c => { const { [k]: _drop, ...rest } = c; return v === '' ? rest : { ...rest, [k]: v === 'yes' }; });
+                        setOverride('capabilities', true);
+                      }}
+                    >
+                      <option value="">{t('models.form.capabilities.notDeclared')}</option>
+                      <option value="yes">{t('models.form.capabilities.yes')}</option>
+                      <option value="no">{t('models.form.capabilities.no')}</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </>
             )}
           </div>
 
@@ -857,16 +977,17 @@ export function ModelFormPage() {
             <h3 className="section-title">{t('models.form.pricing.title')}</h3>
             <p className="section-desc">{t('models.form.pricing.description')}</p>
 
+            {isDecisionProvider && <p className="section-desc">{t('models.form.pricing.decisionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.inputPerMillion')}<FieldBadge field="inputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.inputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder="5.00" required />
+                  onChange={e => { setForm(f => ({ ...f, inputPerMillion: e.target.value })); setOverride('inputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '5.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.outputPerMillion')}<FieldBadge field="outputPerMillion" /></label>
                 <input className="form-input" type="number" step="any" value={form.outputPerMillion}
-                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder="15.00" required />
+                  onChange={e => { setForm(f => ({ ...f, outputPerMillion: e.target.value })); setOverride('outputPerMillion', true); }} placeholder={isDecisionProvider ? t('models.form.pricing.notSet') : '15.00'} required={!isDecisionProvider} />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cachePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cachePerMillion" /></label>
@@ -984,6 +1105,23 @@ export function ModelFormPage() {
 
             {showLimits && (
               <div style={{ marginTop: 16 }}>
+                {limitStatus.length > 0 && (
+                  <table className="table" data-testid="limit-status" style={{ marginBottom: 12, fontSize: '0.8rem' }}>
+                    <thead><tr>
+                      <th>{t('models.form.limits.metric')}</th><th>{t('models.form.limits.status.window')}</th>
+                      <th>{t('models.form.limits.status.used')}</th><th>{t('models.form.limits.status.remaining')}</th>
+                      <th>{t('models.form.limits.status.resetsAt')}</th><th>{t('models.form.limits.status.source')}</th>
+                    </tr></thead>
+                    <tbody>{limitStatus.map((r, i) => (
+                      <tr key={i}>
+                        <td>{r.metric}</td><td>{r.window}</td><td>{r.current} / {r.value}</td>
+                        <td style={r.remaining <= 0 ? { color: 'var(--danger, #e5484d)' } : undefined}>{r.remaining}</td>
+                        <td>{r.resetsAt ? new Date(r.resetsAt).toLocaleString() : '—'}</td>
+                        <td title={r.reference}>{t(`models.form.limits.status.source_${r.source}`)}{r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                )}
                 {limitRows.map((lim, idx) => {
                   const upd = (patch: Partial<LimitRow>) =>
                     setLimitRows(rows => rows.map((r, i) => i === idx ? { ...r, ...patch } : r));
@@ -1001,9 +1139,11 @@ export function ModelFormPage() {
                       <div className="form-group" style={{ margin: 0 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.type')}</label>
                         <select className="form-input" value={lim.windowType}
-                          onChange={e => upd({ windowType: e.target.value as 'period' | 'rolling' })}>
+                          onChange={e => upd({ windowType: e.target.value as LimitRow['windowType'] })}>
                           <option value="period">{t('routers.token.edit.windowType.period')}</option>
                           <option value="rolling">{t('routers.token.edit.windowType.rolling')}</option>
+                          <option value="session">{t('models.form.limits.windowSession')}</option>
+                          <option value="days">{t('models.form.limits.windowDays')}</option>
                         </select>
                       </div>
                       {/* Period selector OR rolling amount+unit */}
@@ -1014,6 +1154,23 @@ export function ModelFormPage() {
                             onChange={e => upd({ period: e.target.value as LimitPeriod })}>
                             {PERIOD_OPTION_KEYS.map(o => <option key={o.value} value={o.value}>{t(o.labelKey)}</option>)}
                           </select>
+                        </div>
+                      ) : lim.windowType === 'session' ? (
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.sessionHours')}</label>
+                          <input className="form-input" type="number" min="0.5" step="any" value={lim.sessionHours}
+                            onChange={e => upd({ sessionHours: e.target.value })} placeholder="5" />
+                        </div>
+                      ) : lim.windowType === 'days' ? (
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.periodDays')}</label>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <input className="form-input" type="number" min="1" step="1" value={lim.periodDays}
+                              onChange={e => upd({ periodDays: e.target.value })} style={{ width: 64 }} placeholder="7" />
+                            <input className="form-input" type="date" value={lim.anchorDate}
+                              title={t('models.form.limits.anchorDate')}
+                              onChange={e => upd({ anchorDate: e.target.value })} />
+                          </div>
                         </div>
                       ) : (
                         <div className="form-group" style={{ margin: 0 }}>
@@ -1042,6 +1199,29 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
+                      {isQuotaRow(lim) && (
+                        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                          {lim.metric === 'provider_units' && (
+                            <div className="form-group" style={{ margin: 0 }}>
+                              <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.unitsPerCall')}</label>
+                              <input className="form-input" type="number" min="0" step="any" value={lim.unitsPerCall ?? '1'}
+                                aria-label={t('models.form.limits.unitsPerCall')}
+                                onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
+                            </div>
+                          )}
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                            {t('models.form.limits.globalScope')}
+                          </label>
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                              aria-label={t('models.form.limits.providerWindow')}
+                              onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
+                          </div>
+                          {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

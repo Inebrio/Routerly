@@ -58,6 +58,9 @@ const EVENT_KEYS: Record<string, string> = {
   'budget.threshold_reached':  'budgetThresholdReached',
   'budget.exceeded':           'budgetExceeded',
   'budget.reset':              'budgetReset',
+  'budget.quota_threshold_reached': 'quotaThresholdReached',
+  'budget.quota_exhausted':    'quotaExhausted',
+  'budget.quota_reset':        'quotaReset',
   'system.startup':            'systemStartup',
   'system.shutdown':           'systemShutdown',
   'system.update_available':   'systemUpdateAvailable',
@@ -101,6 +104,8 @@ const PERM_KEYS: Record<Permission, string> = {
   'optimizers:manage': 'optimizersManage',
   'experiments:read':  'experimentsRead',
   'experiments:manage': 'experimentsManage',
+  'trace:capture': 'traceCapture',
+  'trace:read': 'traceRead',
 };
 /* v8 ignore next */
 export function getPermOptions(t: TFunction): Array<{ value: Permission; label: string }> {

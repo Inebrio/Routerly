@@ -1,6 +1,7 @@
 import type { PolicyFn } from './types.js';
 import { readUsageRecords } from '../../usage/usageStore.js';
 import { decayWeightedErrorScore } from './scoring.js';
+import { healthResetAtFor } from '../../resilience/health-reset.js';
 
 /**
  * Policy: health
@@ -17,6 +18,9 @@ import { decayWeightedErrorScore } from './scoring.js';
  *  - halfLifeMinutes  {number}  Emivita del decadimento esponenziale     (default: 5)
  *  - pseudoCounts     {number}  Pseudo-conteggi Bayesiani (smoothing)    (default: 2)
  *  - circuitBreaker   {number}  Soglia error rate pesato → point = 0     (default: 0.9)
+ *  - consecutiveErrors {number} N errori/timeout consecutivi → escluso     (default: 3, 0 = off)
+ *  - cooldownSeconds  {number}  Durata esclusione dall'ultimo errore       (default: 120)
+ *    Scaduto il cooldown passa una richiesta di sonda: se fallisce, nuovo cooldown.
  *
  * Modelli senza record recenti ottengono punto 1.0 (nessun segnale di degrado, esplorazione attiva).
  */
@@ -26,18 +30,30 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
   const pseudoCounts: number    = config?.pseudoCounts    ?? 2;
   const circuitBreaker: number  = config?.circuitBreaker  ?? 0.9;
 
-  const records = await readUsageRecords();
+  const consecutiveErrors: number = config?.consecutiveErrors ?? 3;
+  const cooldownMs: number        = (config?.cooldownSeconds ?? 120) * 1000;
+
   const now                    = Date.now();
   const windowMs               = windowMinutes * 60 * 1000;
   const halfLifeMs             = halfLifeMinutes * 60 * 1000;
-  const since                  = new Date(now - windowMs);
 
-  const recent = records.filter(r => new Date(r.timestamp) >= since);
+  const recent = await readUsageRecords({ sinceMs: now - Math.max(windowMs, cooldownMs) });
 
   const routing = candidates.map(c => {
     // Exclude guardrail-blocked records: the model never ran, so they must not
     // dilute the error-rate denominator (consistent with the health endpoint, #77).
-    const modelRecords = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked');
+    // `resilience reset` azzera anche la health (finestra e cooldown): i record precedenti al reset sono ignorati.
+    const resetAt = healthResetAtFor(c.model);
+    const all = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked' && new Date(r.timestamp).getTime() > resetAt);
+    const modelRecords = all.filter(r => now - new Date(r.timestamp).getTime() <= windowMs);
+
+    // Serie di errori consecutivi ancora dentro il cooldown → esclusione.
+    const tail = [...all]
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, consecutiveErrors);
+    const inCooldown = consecutiveErrors > 0 && tail.length === consecutiveErrors
+      && tail.every(r => r.outcome === 'error' || r.outcome === 'timeout')
+      && now - new Date(tail[0]!.timestamp).getTime() < cooldownMs;
 
     const { point, weightedErrorRate, errorScore } = decayWeightedErrorScore(
       modelRecords, now, halfLifeMs, pseudoCounts, circuitBreaker,
@@ -45,7 +61,7 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
 
     return {
       model:             c.model.id,
-      point,
+      point:             inCooldown ? 0.0 : point,
       recentCalls:       modelRecords.length,
       weightedErrorRate,
       errorScore,

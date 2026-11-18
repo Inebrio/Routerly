@@ -24,13 +24,16 @@ vi.mock('../AuthContext', () => ({
 // The three config editors are covered by their own tests; here they only need
 // to prove the right one is mounted for the selected kind.
 vi.mock('../components/RoutingPoliciesEditor', () => ({
-  RoutingPoliciesEditor: ({ rankingAlgorithm, onRankingAlgorithmChange }: { rankingAlgorithm?: string; onRankingAlgorithmChange?: (v: string) => void }) => (
-    <div data-testid="routing-editor">
-      <span data-testid="ranking">{rankingAlgorithm}</span>
-      <button type="button" onClick={() => onRankingAlgorithmChange?.('alt')}>pick-alt</button>
+  RoutingPoliciesEditor: () => <div data-testid="routing-editor" />,
+  mkPolicyId: () => 'pid',
+}));
+vi.mock('../components/RankingAlgorithmField', () => ({
+  RankingAlgorithmField: ({ value, onChange }: { value?: string; onChange?: (v: string) => void }) => (
+    <div>
+      <span data-testid="ranking">{value}</span>
+      <button type="button" onClick={() => onChange?.('alt')}>pick-alt</button>
     </div>
   ),
-  mkPolicyId: () => 'pid',
 }));
 vi.mock('../components/OptimizerStepsEditor', () => ({
   OptimizerStepsEditor: () => <div data-testid="optimizer-editor" />,
@@ -146,13 +149,14 @@ describe('ProfileFormPage — create', () => {
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
   });
 
-  it('creates a routing profile on the engine defaults, selector shown as argmax', async () => {
+  it('creates a routing profile on the engine defaults: selector argmax, fallback next-best', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     expect(screen.getByLabelText('Selector')).toHaveValue('argmax');
     expect(screen.getByText(/always picks the model with the highest score/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Fallback strategy')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Fallback strategy')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Label'), 'My Routing');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith({
@@ -224,6 +228,7 @@ describe('ProfileFormPage — edit', () => {
     renderPage('/dashboard/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     expect(screen.getByText('Edit Mine')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/without trying any other model/);
     await user.clear(screen.getByLabelText('Label'));
     await user.type(screen.getByLabelText('Label'), 'Renamed');
     await user.click(screen.getByRole('button', { name: /save profile/i }));
@@ -252,6 +257,8 @@ describe('ProfileFormPage — edit', () => {
     expect(within(sel).getAllByRole('option').map(o => o.textContent)).toEqual(['Highest score (argmax)', 'Weighted random']);
     await user.selectOptions(sel, 'weighted-random');
     expect(screen.getByText(/picks randomly, weighted by score/i)).toBeInTheDocument();
+    // same shared hint class as the twin fallback-strategy description (legible in both themes)
+    expect(screen.getByText(/picks randomly, weighted by score/i)).toHaveClass('form-hint');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ selector: 'weighted-random' })));
   });

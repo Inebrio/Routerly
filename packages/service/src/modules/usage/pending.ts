@@ -12,13 +12,15 @@
  */
 import type { UsageRecord } from '@routerly/shared'
 import { appendUsageRecords } from '../config/loader.js'
-import { getTrace } from '../trace/store.js'
+import { getPersistableTrace } from '../trace/store.js'
 
 /** Backstop for a trace that never closes (a lane that dies before finalize). */
 const MAX_WAIT_MS = 30_000
 
 const pending = new Map<string, UsageRecord[]>()
 const timers = new Map<string, NodeJS.Timeout>()
+/** Records taken out of `pending` whose write has not finished: still not visible in the file. */
+const writing = new Set<UsageRecord>()
 
 /** Holds a record until `flushTrace` is called for its trace. */
 export function deferRecord(traceId: string, record: UsageRecord): void {
@@ -48,9 +50,22 @@ export async function flushTrace(traceId: string): Promise<void> {
     timers.delete(traceId)
   }
   if (!records || records.length === 0) return
-  const trace = getTrace(traceId)
+  const trace = getPersistableTrace(traceId)
   if (trace) for (const record of records) record.trace = [...trace]
-  await appendUsageRecords(records)
+  for (const r of records) writing.add(r)
+  try {
+    await appendUsageRecords(records)
+  } finally {
+    for (const r of records) writing.delete(r)
+  }
+}
+
+/**
+ * Records accounted but not yet written. Budget and quota reads add them, so a
+ * call is counted as soon as it ends and not only when its trace closes.
+ */
+export function pendingRecords(): UsageRecord[] {
+  return [...pending.values()].flat().concat([...writing])
 }
 
 /** Test seam: drops everything still waiting. */
@@ -58,4 +73,5 @@ export function resetPendingUsage(): void {
   for (const timer of timers.values()) clearTimeout(timer)
   timers.clear()
   pending.clear()
+  writing.clear()
 }

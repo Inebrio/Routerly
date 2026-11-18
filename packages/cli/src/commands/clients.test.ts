@@ -534,21 +534,38 @@ describe('clients configure', () => {
   });
 
   it('masks the token in the printed plan and in --json, but applies the real plan', async () => {
-    const tokenPlan = { ...fakePlan, after: 'experimental_bearer_token = "sk-rt-SECRET123456"\n' };
+    const tokenPlan = { ...fakePlan, after: 'experimental_bearer_token = "sk-rt-abcdef0123456789abcdef0123456789"\n' };
     for (const json of [false, true]) {
       mockApi.mockResolvedValueOnce([baseRouter]);
       mockRequireAccount.mockResolvedValueOnce(account);
-      mockAcquireToken.mockResolvedValueOnce('sk-rt-SECRET123456');
+      mockAcquireToken.mockResolvedValueOnce('sk-rt-abcdef0123456789abcdef0123456789');
       claudeCodeMock.plan.mockResolvedValueOnce(tokenPlan);
       claudeCodeMock.apply.mockResolvedValueOnce(fakeApply);
       claudeCodeMock.validate.mockResolvedValueOnce(fakeValidate);
       const lines = collectLog();
       await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--yes', ...(json ? ['--json'] : [])]);
       const out = lines.join('\n');
-      expect(out).not.toContain('SECRET123456');
+      expect(out).not.toContain('abcdef0123456789');
       expect(out).toContain('sk-rt-***');
       expect(claudeCodeMock.apply).toHaveBeenLastCalledWith(tokenPlan);
     }
+  });
+
+  it('masks a previous Routerly token in before and a free-form --token entirely', async () => {
+    const old = `sk-rt-${'b'.repeat(64)}`;
+    const plan = { ...fakePlan, before: `tok = "${old}"\n`, after: 'tok = "my-free-key"\n' };
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockRequireAccount.mockResolvedValueOnce(account);
+    mockAcquireToken.mockResolvedValueOnce('my-free-key');
+    claudeCodeMock.plan.mockResolvedValueOnce(plan);
+    claudeCodeMock.apply.mockResolvedValueOnce(fakeApply);
+    claudeCodeMock.validate.mockResolvedValueOnce(fakeValidate);
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--yes']);
+    const out = lines.join('\n');
+    expect(out).not.toContain('bbbbbbbb');
+    expect(out).not.toContain('my-free');
+    expect(out).toContain('sk-rt-***');
   });
 
   it('outputs a parseable JSON result with --json', async () => {
@@ -601,6 +618,6 @@ describe('clients configure', () => {
     expect(mockAcquireToken).not.toHaveBeenCalled();
     expect(out).toContain('<YOUR_MCP_TOKEN>');
     expect(out).toContain('mcpServers');
-    expect(out).toContain('routerly mcp token create');
+    expect(out).toContain('routerly token create');
   });
 });

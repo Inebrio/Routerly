@@ -99,6 +99,9 @@ function plan(messages: Message[], window: number): Plan {
   return { changed: true, newMessages, before, after }
 }
 
+/** Shared with the compactor's condense policy; same window-keep condensation, sized by the caller. */
+export { plan as planCondense, DEFAULT_WINDOW as DEFAULT_CONDENSE_KEEP }
+
 /** Pre-optimize message array per context, read back by recover/validate. */
 const originals = new WeakMap<ProxyContext, Message[]>()
 

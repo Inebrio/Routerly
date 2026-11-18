@@ -6,6 +6,11 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('../api', () => ({
   getConnections: vi.fn(),
   deleteConnection: vi.fn(),
+  getModels: vi.fn(),
+  deleteModel: vi.fn(),
+  testModel: vi.fn(),
+  getProviderHealth: vi.fn(),
+  syncConnection: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -29,11 +34,14 @@ vi.mock('../components/ConfirmDialog', () => ({
 }));
 
 import { ConnectionsPage } from './ConnectionsPage';
-import { getConnections, deleteConnection } from '../api';
+import { getConnections, deleteConnection, getModels, getProviderHealth, syncConnection } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockDeleteConnection = vi.mocked(deleteConnection as (...a: unknown[]) => Promise<unknown>);
+const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
+const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
+const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
 
 function makeConnection(overrides: Record<string, unknown> = {}) {
@@ -53,7 +61,10 @@ function renderPage() {
 
 beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
+  mockGetModels.mockResolvedValue([]);
+  mockGetHealth.mockResolvedValue({ providers: [] });
   mockDeleteConnection.mockResolvedValue(undefined);
+  mockGetModels.mockResolvedValue([]);
   mockUseAuth.mockReturnValue({
     user: { id: 'u1', email: 'admin@test.com', role: 'admin' },
     isLoading: false,
@@ -269,5 +280,135 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
     expect(screen.getByText('Disabled')).not.toBeNull();
+  });
+});
+
+describe('ConnectionsPage — provider/model tree', () => {
+  const model = (id: string, connectionId?: string) => ({
+    id, name: id, provider: 'openai', endpoint: '', connectionId,
+    cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 128000,
+  });
+
+  beforeEach(() => {
+    mockGetConnections.mockResolvedValue([makeConnection(), makeConnection({ id: 'c2', label: 'Empty one' })]);
+    mockGetModels.mockResolvedValue([model('gpt-a', 'c1'), model('lonely')]);
+  });
+
+  it('expands a connection to its models, with counts, and lists orphan models', async () => {
+    renderPage();
+    const toggle = await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await waitFor(() => expect(screen.getByText('1 model')).not.toBeNull());
+    expect(screen.queryByText('gpt-a')).toBeNull();
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('gpt-a')).not.toBeNull();
+    expect(screen.getByText('lonely')).not.toBeNull(); // orphan node is always visible
+    expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
+  });
+
+  it('lists a model whose connectionId is missing from /connections as orphan (reduced permissions)', async () => {
+    mockGetModels.mockResolvedValue([model('gpt-a', 'c1'), model('ghost', 'conn-not-listed')]);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    expect(screen.getByText('ghost')).not.toBeNull();
+    expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
+  });
+
+  it('empty connection shows the empty state and an add-model link', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of Empty one/ }));
+    expect(screen.getByText('No models on this connection yet.')).not.toBeNull();
+    expect(screen.getAllByRole('link', { name: /Add model/ })[0]?.getAttribute('href')).toBe('/dashboard/models/new?connection=c2');
+  });
+
+  it('without model:read there is no tree and models are not fetched', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'u1', email: 'v@test.com', role: 'viewer' },
+      isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
+      can: vi.fn((p: string) => p === 'connections:read'),
+    });
+    renderPage();
+    await screen.findByText('My OpenAI');
+    expect(screen.queryByRole('button', { name: /Show or hide models of My OpenAI/ })).toBeNull();
+    expect(mockGetModels).not.toHaveBeenCalled();
+  });
+
+  it('without model:write the model actions are read-only', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'u1', email: 'v@test.com', role: 'viewer' },
+      isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
+      can: vi.fn((p: string) => p === 'connections:read' || p === 'model:read'),
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    expect(screen.getByText('gpt-a')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remove gpt-a/ })).toBeNull();
+  });
+});
+
+describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
+  const asRole = (perms: string[]) => mockUseAuth.mockReturnValue({
+    user: { id: 'u1', email: 'u@test.com', role: 'member' },
+    isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
+    can: vi.fn((p: string) => perms.includes(p)),
+  });
+  const models = [
+    { id: 'a', connectionId: 'c1', isNew: true, cost: {} },
+    { id: 'b', connectionId: 'c1', isNew: true, cost: {} },
+    { id: 'c', connectionId: 'c1', unavailable: 'removed', cost: {} },
+    { id: 'd', connectionId: 'c2', cost: {} },
+  ];
+
+  it('shows total, new and unavailable counts next to the connection and links to the filtered models page', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
+    mockGetModels.mockResolvedValue(models);
+    renderPage();
+    const count = await screen.findByText(/^3 models/);
+    expect(count.textContent).toContain('2 new');
+    expect(count.textContent).toContain('1 unavailable');
+    expect(screen.getByRole('link', { name: /Models My OpenAI/ }).getAttribute('href')).toBe('/dashboard/models?connection=c1');
+  });
+
+  it('shows the state of each model in the tree (enabled, new, unavailable with its reason)', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    mockGetModels.mockResolvedValue([
+      { id: 'on', connectionId: 'c1', cost: {} },
+      { id: 'fresh', connectionId: 'c1', isNew: true, enabled: false, cost: {} },
+      { id: 'gone', connectionId: 'c1', unavailable: 'deprecated', cost: {} },
+    ]);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    expect(screen.getAllByText('Enabled')).toHaveLength(2); // connection and model
+    expect(screen.getByText('New')).not.toBeNull();
+    expect(screen.getByText(/^Unavailable \(/)).not.toBeNull();
+  });
+
+  it('operator syncs and sees the summary', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
+    mockSyncConnection.mockResolvedValue({ added: ['x', 'y'], unavailable: [], restored: [], skipped: [], catalogAvailable: true });
+    renderPage();
+    await userEvent.click(await screen.findByTitle('Sync models from the catalog'));
+    expect(mockSyncConnection).toHaveBeenCalledWith('c1');
+    expect(await screen.findByText(/2 added/)).not.toBeNull();
+  });
+
+  it('disables Sync with a tooltip when catalog sync is off', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    renderPage();
+    const btn = await screen.findByTitle(/Catalog sync is off/);
+    expect((btn as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('viewer sees counts but no Sync button', async () => {
+    asRole(['connections:read', 'model:read']);
+    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
+    mockGetModels.mockResolvedValue(models);
+    renderPage();
+    await screen.findByText('My OpenAI');
+    expect(screen.queryByTitle('Sync models from the catalog')).toBeNull();
+    expect(screen.queryByTitle(/Catalog sync is off/)).toBeNull();
+    expect(screen.getByText(/^3 models/)).not.toBeNull();
   });
 });

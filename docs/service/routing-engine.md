@@ -17,21 +17,21 @@ For each incoming request the engine performs the following steps:
 
 2. **Pre-filter: budget limits** — Any model that has already exceeded one of its configured spending or token limits is excluded before the policies run. This is a hard pre-check so exhausted models never consume policy computation.
 
-3. **Run policies in priority order** — Enabled policies execute in the order they appear in the router's policy list. Each policy receives the full candidate set and returns:
+3. **Run policies in parallel** — All enabled policies run at the same time, not one after another. Each policy receives the full candidate set and returns:
    - A **score** for each model (`0.0` – `1.0`)
    - Optionally an **excludes** set (hard filters: excluded models are dropped from the candidate set entirely)
 
-4. **Positional scoring** — A base weight is derived from the model's position in the router model list:
+4. **Policy weights** — Each policy gets a weight from its position in the router's *policy* list (the position of a model in the model list has no effect):
    ```
    weight = totalPolicies - policyIndex
    ```
-   With 3 enabled policies: position 0 → weight 3, position 1 → weight 2, position 2 → weight 1. This creates a natural preference ordering even when policies produce equal scores.
+   With 3 enabled policies: position 0 → weight 3, position 1 → weight 2, position 2 → weight 1. The position sets only the weight; it does not set the execution order.
 
-5. **Aggregate scores** — For each model: `totalScore = sum(policy.score × policy.weight)`.
+5. **Aggregate scores** — The final score of a model is the weighted mean of the policy scores. A policy that gives every model the same score (difference below `0.0001`) has no signal: it abstains and does not enter the mean.
 
-6. **Select winner** — The model with the highest `totalScore` among non-excluded candidates is chosen. On a tie the first in the router list wins.
+6. **Select winner** — The model with the highest final score among non-excluded candidates is chosen. Models whose scores differ by less than `0.0001` are tied and the winner is picked at random, weighted by score. If every policy abstains the pick is uniformly random. To get a deterministic primary model, enable a policy that discriminates (`model-preference`, `cheapest`, `performance`). See [Concepts: Routing](../concepts/routing.md#policy-weights-abstention-and-ties).
 
-7. **Fallback** — If the winning model returns a provider error or timeout, the engine retries with the next-highest scoring candidate. This continues until a model succeeds or the candidate set is exhausted (→ `503`).
+7. **Fallback** — If the winning model returns a provider error or timeout, the engine applies the routing profile's [fallback strategy](#fallback-strategies): by default (`next-best`) it retries with the next-highest scoring candidate. This continues until a model succeeds or the candidate set is exhausted (→ `503`).
 
 ### The `model` field in the request body
 
@@ -99,6 +99,8 @@ When the weighted error rate exceeds `circuitBreaker`, the model's score drops t
 | `halfLifeMinutes` | `5` | Exponential decay half-life — smaller values weight recent errors more |
 | `pseudoCounts` | `2` | Bayesian smoothing counts (prior successes) |
 | `circuitBreaker` | `0.9` | Weighted error rate threshold that trips the circuit breaker |
+| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model is excluded (`0` disables) |
+| `cooldownSeconds` | `120` | Exclusion lasts this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
 
 Models with no recent records get score `1.0` (optimistic exploration).
 
@@ -158,8 +160,10 @@ Detected capabilities:
 | Capability | Trigger |
 |------------|---------|
 | `vision` | Request contains a message with an `image_url` content part |
-| `functionCalling` | Request contains `tools` or `functions` |
+| `tools` | Request contains `tools` or `functions` (legacy declaration name: `functionCalling`) |
 | `json` | `response_format.type === 'json_object'` |
+| `streaming` | Request has `stream: true` |
+| `audio` | Request contains a message with an `input_audio` content part |
 
 Models that do not declare a capability (i.e. the field is absent) are assumed compatible — only an explicit `false` triggers exclusion.
 
@@ -206,7 +210,7 @@ Distributes traffic evenly across candidates by penalising models that have rece
 
 Scores models by how much budget headroom they have left across all configured limits (global thresholds, router budgets, token budgets). The score is the minimum headroom ratio across all active limits: `(limit - used) / limit`. A model with 80% budget remaining scores `0.8`; a fully exhausted model scores `0.0`.
 
-No configuration options (reads limits from the router and model config).
+Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose used share is at or above `nearLimit` scores `headroom x (1 - penalty)`. Unset = plain headroom. The policy never excludes.
 
 **Use when:** you want to spread spending across multiple models before any single one runs dry.
 
@@ -309,7 +313,8 @@ effective routing profile at request time: if the router has a
 `routingProfileId` set, that profile's policies/selector/fallback are used
 instead of the router's own inline policy list; otherwise the router's own
 inline policies run through the default selector/fallback behaviour described
-above (argmax-equivalent, no live fallback wiring, see the caution below).
+above (argmax-equivalent selector, `next-best` fallback; see
+[Fallback Strategies](#fallback-strategies)).
 
 ### Built-in Profiles
 
@@ -348,29 +353,31 @@ Implemented in `packages/service/src/modules/routing/selectors/index.ts`
 
 ### Fallback Strategies
 
+The routing profile's `fallbackStrategy` drives the retry loop of step 7
+(`runCandidateLoop`), in both the OpenAI and the Anthropic lane, streaming and
+non-streaming:
+
 | Strategy | Behaviour |
 |----------|-----------|
-| `next-best` | Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Put the failed model on a cooldown and retry it later rather than moving on immediately. |
-| `abort` | Stop with no retry. |
+| `next-best` | Default. Try the next-highest-ranked remaining candidate. |
+| `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model the health policy has put on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
+| `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
 
-Implemented in `packages/service/src/modules/routing/fallback/index.ts`
-(`FALLBACK_MAP`).
+- Streaming requests fail over only before the first chunk is sent.
+- Every decision is traced as a `router:fallback` entry
+  (`{ strategy, action, model, reason, retry?, waitMs? }`, `action` one of
+  `retry`, `next`, `abort`, `exhausted`); see
+  [Get Routing Trace](../api/management.md#get-routing-trace).
 
-:::caution Not yet wired into the retry loop
-`fallbackStrategy` is stored on the profile, returned by every profile
-endpoint, and editable from the dashboard, but the reverse-proxy's retry loop
-(step 7 above) does not currently read it: retries still follow the
-positional-scoring fallback order described in step 7, regardless of the
-resolved profile's `fallbackStrategy`. This is confirmed scope for a future
-change, not a bug in the current profile CRUD endpoints.
-:::
+The strategies are declared in `packages/service/src/modules/routing/fallback/index.ts`
+(`FALLBACK_MAP`); the loop lives in
+`packages/service/src/modules/reverse-proxy/candidate-loop.ts`.
 
 ---
 
 ## Policy Ordering and Weights
 
-Policies are applied in the order configured in the router. Their positional weight (`total − index`) means policies near the top of the list have more influence on the final score. Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
+Policies run in parallel. The position of a policy in the router's policy list sets only its weight (`total − index`), so policies near the top of the list weigh more in the final score (a weighted mean; abstaining policies are left out). Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
 
 **Example** — 3 policies enabled (health, cheapest, performance):
 
@@ -379,7 +386,7 @@ Policies are applied in the order configured in the router. Their positional wei
 | health | 0 | 3 | 0.9 | 2.70 |
 | cheapest | 1 | 2 | 0.6 | 1.20 |
 | performance | 2 | 1 | 0.8 | 0.80 |
-| **Total** | | | | **4.70** |
+| **Sum** | | 6 | | **4.70** (weighted mean 4.70 / 6 = 0.78) |
 
 ---
 

@@ -356,3 +356,16 @@ describe('effectivePort (ROUT-323)', () => {
     expect(effectivePort({ port: 3000 })).toBe(3000)
   })
 })
+
+describe('appendUsageRecords failure', () => {
+  it('logs and resolves when the usage write fails (no unhandled rejection)', async () => {
+    mockLock.mockRejectedValue(Object.assign(new Error('Lock file is already being held'), { code: 'ELOCKED' }))
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await expect(appendUsageRecord({ id: 'r3', timestamp: new Date().toISOString() } as any)).resolves.toBeUndefined()
+      expect(spy).toHaveBeenCalledWith(expect.stringContaining('failed to write 1 usage record'))
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})

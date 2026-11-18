@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { Save, Plus, Trash2, Mail, Search, ChevronDown, ChevronRight, ChevronUp, Globe, BarChart2, Bell, Users, GitBranch, Activity, TrendingUp, Database, Webhook, Dog, Copy, Check, Shield, Lock, AlertTriangle, CheckCircle2, ShieldOff } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { getSettings, updateSettings, getSystemInfo, testNotificationChannel, checkForUpdates, triggerUpdate, getAvailableReleases, getRoles, getUsers, ALL_PERMISSIONS, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
+import { deleteTraceContent } from '../api';
 import type { Settings, SystemInfo, UpdateInfo, AvailableReleases, Role, User, Permission, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { MultiSelect } from '../components/MultiSelect';
@@ -309,6 +310,41 @@ export function SettingsGeneralTab() {
           </p>
         </div>
 
+        <div className="form-group">
+          <label className="form-label" htmlFor="s-trace-content-retention">{t('settings.general.runtime.traceContentRetention')}</label>
+          <input
+            id="s-trace-content-retention"
+            className="form-input"
+            type="number"
+            min={0}
+            max={8760}
+            step={1}
+            value={form.traceContentRetentionHours ?? settings?.traceContentRetentionHours ?? 24}
+            onChange={e => field('traceContentRetentionHours', e.target.value === '' ? 24 : Math.max(0, Math.floor(Number(e.target.value))))}
+            disabled={!can('settings:write') || !can('trace:capture')}
+          />
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            {t('settings.general.runtime.traceContentRetentionHint')}
+          </p>
+          {can('trace:capture') && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={async () => {
+                if (!window.confirm(t('traceContent.deleteConfirm'))) return;
+                try {
+                  const { removed } = await deleteTraceContent();
+                  window.alert(t('traceContent.deleted', { count: removed }));
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
+                }
+              }}
+            >
+              {t('traceContent.deleteAll')}
+            </button>
+          )}
+        </div>
+
       </div>
 
       <div style={{ marginBottom: 28 }}>
@@ -393,6 +429,9 @@ function useEventLabels(t: (k: string) => string): Record<string, string> {
     'budget.threshold_reached':  t('settings.notifications.events.budgetThresholdReached'),
     'budget.exceeded':           t('settings.notifications.events.budgetExceeded'),
     'budget.reset':              t('settings.notifications.events.budgetReset'),
+    'budget.quota_threshold_reached': t('settings.notifications.events.quotaThresholdReached'),
+    'budget.quota_exhausted':    t('settings.notifications.events.quotaExhausted'),
+    'budget.quota_reset':        t('settings.notifications.events.quotaReset'),
     'system.startup':            t('settings.notifications.events.systemStartup'),
     'system.shutdown':           t('settings.notifications.events.systemShutdown'),
     'system.update_available':   t('settings.notifications.events.systemUpdateAvailable'),
@@ -434,6 +473,8 @@ function usePermLabels(t: (k: string) => string): Record<Permission, string> {
     'optimizers:manage':  t('settings.notifications.perms.optimizersManage'),
     'experiments:read':   t('settings.notifications.perms.experimentsRead'),
     'experiments:manage': t('settings.notifications.perms.experimentsManage'),
+    'trace:capture': t('settings.notifications.perms.traceCapture'),
+    'trace:read': t('settings.notifications.perms.traceRead'),
   };
 }
 

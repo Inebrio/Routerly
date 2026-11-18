@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
+import { contextPolicyError } from './routingPolicyValidation';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
@@ -33,11 +34,8 @@ interface RoutingPoliciesEditorProps {
   llmDefaults?: { routingModelId?: string; fallbackModelIds?: string[] };
   /** Restricts which types can be added. Defaults to every type (plain routers/profiles). */
   allowedTypes?: readonly string[];
-  /** When given, a "Ranking algorithm" select is rendered above the policies. */
-  rankingAlgorithm?: RankingAlgorithmId;
-  onRankingAlgorithmChange?: (id: RankingAlgorithmId) => void;
-  /** Picks which description hint the select shows. Defaults to 'router'. */
-  rankingAlgorithmContext?: 'router' | 'orchestrator';
+  /** Where the editor is used; orchestrators do not expose the context compaction settings. */
+  kind?: 'router' | 'orchestrator';
 }
 
 /**
@@ -45,7 +43,7 @@ interface RoutingPoliciesEditorProps {
  * the router routing tab (inline router policies) and the profile form page
  * (profile policies), so both edit routing the exact same way.
  */
-export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, llmDefaults, allowedTypes = ALL_POLICY_TYPES, rankingAlgorithm, onRankingAlgorithmChange, rankingAlgorithmContext = 'router' }: RoutingPoliciesEditorProps) {
+export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
   // Advanced section open state per policy index
   const [advancedOpen, setAdvancedOpen] = useState<Set<number>>(new Set());
@@ -75,6 +73,17 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
       /* v8 ignore next */
       const base = p.config || {};
       return { ...p, config: { ...base, ...configUpdates } };
+    }));
+  }
+
+  // Context policy: only set fields are persisted, so server defaults stay in force.
+  function setContextConfig(idx: number, updates: { [K in keyof ContextPolicyConfig]?: ContextPolicyConfig[K] | undefined }) {
+    setPolicies(prev => prev.map((p, i) => {
+      if (i !== idx) return p;
+      const next: Record<string, unknown> = { ...(p.config || {}), ...updates };
+      for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+      const { config: _drop, ...rest } = p;
+      return Object.keys(next).length ? { ...rest, config: next } : rest;
     }));
   }
 
@@ -213,29 +222,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
     setPolicies(prev => prev.filter((_, i) => i !== idx));
   }
 
-  const rankingId = rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM;
-  const rankingDescKey = rankingAlgorithmContext === 'orchestrator' ? 'orchestratorDescription' : 'description';
   return (
     <>
-          {rankingAlgorithm !== undefined && (
-            <div className="form-group">
-              <label className="form-label">{t('common.rankingAlgorithm.title')}</label>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-                {t('common.rankingAlgorithm.hint')}
-              </p>
-              <SearchableSelect
-                style={{ maxWidth: 420 }}
-                ariaLabel={t('common.rankingAlgorithm.title')}
-                placeholder={t('common.rankingAlgorithm.title')}
-                value={rankingId}
-                onChange={v => onRankingAlgorithmChange?.(v as RankingAlgorithmId)}
-                options={RANKING_ALGORITHMS.map(id => ({ value: id, label: t(`common.rankingAlgorithm.options.${id}.label`) }))}
-              />
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
-                {t(`common.rankingAlgorithm.options.${rankingId}.${rankingDescKey}`)}
-              </p>
-            </div>
-          )}
           <div className="form-group">
             <label className="form-label">{t('common.routingPolicies.title')}</label>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
@@ -418,7 +406,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { memory: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Memory
+                                {t('common.routingPolicies.settings.memory')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: (policy.config?.memory ?? false) ? 8 : 0 }}>
                                 If enabled, the last N messages from the conversation history are included in the routing prompt to give the AI router additional context.
@@ -449,7 +437,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { thinking: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Thinking
+                                {t('common.routingPolicies.settings.thinking')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
                                 If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly.
@@ -464,7 +452,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                   onChange={(e) => updatePolicyConfig(idx, { includeReason: e.target.checked })}
                                   style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
                                 />
-                                Include Reason
+                                {t('common.routingPolicies.settings.includeReason')}
                               </label>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
                                 If enabled, the routing model adds a brief explanation for each score. Useful for debugging but increases output tokens.
@@ -907,10 +895,56 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     </div>
                   )}
 
+                  {policy.type === 'context' && policy.enabled && kind !== 'orchestrator' && (() => {
+                    const cfg = (policy.config ?? {}) as ContextPolicyConfig;
+                    const on = cfg.allowCompaction === true;
+                    const err = contextPolicyError(cfg);
+                    const numField = (key: 'feasibilityRatio' | 'compactScore', label: string, placeholder: number, extra: { min: number; max?: number; step: number }) => (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{label}</label>
+                        <input
+                          type="number"
+                          {...extra}
+                          className="form-input"
+                          aria-label={label}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder={String(placeholder)}
+                          value={cfg[key] ?? ''}
+                          onChange={e => setContextConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                          onMouseDown={e => e.stopPropagation()}
+                        />
+                      </div>
+                    );
+                    return (
+                      <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={e => setContextConfig(idx, e.target.checked
+                              ? { allowCompaction: true }
+                              : { allowCompaction: undefined, feasibilityRatio: undefined, compactScore: undefined })}
+                            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
+                          />
+                          {t('common.routingPolicies.context.allowCompaction')}
+                        </label>
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '0 0 0 22px', lineHeight: 1.4 }}>
+                          {t('common.routingPolicies.context.allowCompactionHint')}
+                        </p>
+                        {on && (
+                          <div style={{ marginLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {numField('feasibilityRatio', t('common.routingPolicies.context.feasibilityRatio'), CONTEXT_POLICY_DEFAULTS.feasibilityRatio, { min: 1, step: 0.1 })}
+                            {numField('compactScore', t('common.routingPolicies.context.compactScore'), CONTEXT_POLICY_DEFAULTS.compactScore, { min: 0, max: 1, step: 0.05 })}
+                            {err && <div className="form-error" role="alert" style={{ margin: 0 }}>{t(err)}</div>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {policy.type === 'fairness' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Window (minutes)</label>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
                         <input
                           type="number" min={1} max={1440}
                           className="form-input"
@@ -924,7 +958,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                   {policy.type === 'model-preference' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Bonus (0.0 – 1.0)</label>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0.0 – 1.0)</label>
                         <input
                           type="number" min={0} max={1} step={0.1}
                           className="form-input"
@@ -935,11 +969,39 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       </div>
                     </div>
                   )}
+                  {policy.type === 'budget-remaining' && policy.enabled && (
+                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.nearLimit')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.nearLimit')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="none"
+                          value={policy.config?.nearLimit ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { nearLimit: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.penalty')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.budgetRemaining.penalty')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="0"
+                          value={policy.config?.penalty ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  )}
                   {policy.type === 'rate-limit' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Window (minutes)</label>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
                           <input
                             type="number" min={1} max={60}
                             className="form-input"
