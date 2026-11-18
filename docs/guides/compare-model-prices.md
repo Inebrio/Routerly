@@ -14,7 +14,7 @@ Routerly does not group offers automatically. Model ids differ per provider (`gp
 | Price | Where it comes from | Where you see it |
 |-------|--------------------|------------------|
 | **Published catalog price** | The provider catalog Routerly fetches at runtime. A snapshot of list prices, dated by the catalog, not a live quote. | **Models › Discover**, `routerly model discover`, `GET /api/models/catalog` |
-| **Custom price** | The price stored on a model you registered. A field starts as the catalog value and is kept in sync with it (green **Auto** badge). When you edit it (negotiated rates, regional or reserved pricing) it becomes an **Override** and the catalog no longer changes it until you click **Reset**. | **Models** page (Input, Output, Cache columns), model edit form, `routerly model show` (section *Catalog tracking*), `routerly model update --reset` |
+| **Custom price** | The price stored on a model you registered. A field starts as the catalog value and is kept in sync with it (green **Auto** badge). When you edit it (negotiated rates, regional or reserved pricing) it becomes an **Override** and the catalog no longer changes it until you click **Reset**. | **Models** page (Input, Output, Cache columns), model edit form, `routerly model show` (section *Catalog tracking*), `routerly model edit <id> --reset <fields>` |
 | **Effective cost** | What Routerly records for each call: tokens actually used multiplied by the registered model's prices. | **Usage** page, usage reports |
 
 Only the effective cost reflects your real traffic. The catalog price is a starting point; the custom price (synced or overridden) is what Routerly uses for budgets and routing decisions.
@@ -57,7 +57,7 @@ Similar names are not enough. Treat two offers as the same only when you can con
 
 Two more rules:
 
-- **Unknown stays unknown.** A context window shown as `—` in the dashboard (`0` in the CLI and API) means the catalog does not state it; it does not mean zero. A missing cache price means the catalog has no cache price, not that caching is free. Look it up before you compare.
+- **Unknown stays unknown.** A context window shown as `—` in the dashboard (`0` in the JSON of the CLI and the API, `0k` in the CLI table) means the catalog does not state it; it does not mean zero. A missing cache price means the catalog has no cache price, not that caching is free. Look it up before you compare.
 - **`$0` is not always free.** Subscription logins (`openai-oauth`, `anthropic-oauth`) appear in the catalog with zero price because usage is covered by a subscription, not billed per token. Do not compare them with per-token offers.
 
 ## Worked example: `gpt-oss-120b`
