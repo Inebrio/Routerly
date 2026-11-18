@@ -640,7 +640,8 @@
         "loadFailed": "未能加载设置",
         "loadFailedPeriod": "未能加载设置。",
         "saveFailed": "未能保存",
-        "saveSettingsFailed": "未能保存设置"
+        "saveSettingsFailed": "未能保存设置",
+        "checkFields": "未保存：请检查标为红色的字段。"
       },
       "savedSuccess": "设置已成功保存。",
       "saving": "保存中...",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "已更新",
         "lastCheck": "最后检查",
-        "status": "状态"
+        "status": "状态",
+        "channel": "渠道"
       },
       "empty": "未配置任何存储库。将使用默认Routerly公共目录。",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "添加存储库",
       "checking": "检查中...",
       "add": "添加",
-      "removeConfirm": "删除存储库\"{{url}}\"？"
+      "removeConfirm": "删除存储库\"{{url}}\"？",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "channelDefault": "仓库默认"
     },
     "about": {
       "headings": {

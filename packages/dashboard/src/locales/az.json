@@ -640,7 +640,8 @@
         "loadFailed": "Parametrləri yükləmək alınmadı",
         "loadFailedPeriod": "Parametrləri yükləmək alınmadı.",
         "saveFailed": "Saxlamaq alınmadı",
-        "saveSettingsFailed": "Parametrləri saxlamaq alınmadı"
+        "saveSettingsFailed": "Parametrləri saxlamaq alınmadı",
+        "checkFields": "Yadda saxlanmadı: qırmızı ilə işarələnmiş sahələri yoxlayın."
       },
       "savedSuccess": "Parametrlər uğurla saxlanıldı.",
       "saving": "Saxlanılır…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Yeniləndi",
         "lastCheck": "Sonuncu Yoxlama",
-        "status": "Vəziyyət"
+        "status": "Vəziyyət",
+        "channel": "Kanal"
       },
       "empty": "Anbar konfiqurasiya edilməyib. Standart Routerly ictimai kataloqu istifadə olunacaq.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Anbar Əlavə Et",
       "checking": "Yoxlanılır…",
       "add": "Əlavə et",
-      "removeConfirm": "\"{{url}}\" anbarı silinsin?"
+      "removeConfirm": "\"{{url}}\" anbarı silinsin?",
+      "moveUp": "Yuxarı köçür",
+      "moveDown": "Aşağı köçür",
+      "channelDefault": "Repozitoriyanın standartı"
     },
     "about": {
       "headings": {

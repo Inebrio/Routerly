@@ -41,6 +41,8 @@ Examples:
         const info = await api<UpdateInfo>('GET', '/api/system/update-check');
         if (opts.json) {
           console.log(JSON.stringify(info, null, 2));
+          // Scripts read the exit code: anything other than a completed check is non-zero.
+          if (info.status === 'error' || info.status === 'disabled') process.exitCode = 1;
           return;
         }
         if (info.status === 'disabled') {

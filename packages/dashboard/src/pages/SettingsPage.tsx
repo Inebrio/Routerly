@@ -5,7 +5,7 @@ import { Save, Plus, Trash2, Mail, Search, ChevronDown, ChevronRight, ChevronUp,
 import { NavLink, Outlet } from 'react-router-dom';
 import { getSettings, updateSettings, getSystemInfo, testNotificationChannel, checkForUpdates, triggerUpdate, getAvailableReleases, getRoles, getUsers, ALL_PERMISSIONS, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import type { Settings, SystemInfo, UpdateInfo, AvailableReleases, Role, User, Permission, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
+import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, Role, User, Permission, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { MultiSelect } from '../components/MultiSelect';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -106,6 +106,9 @@ function addressScope(address: string, t: (k: string) => string): string {
 }
 
 
+/** Fields of the General form that show a server validation message under themselves. */
+const GENERAL_FIELD_PATHS = ['logLevel', 'publicUrl', 'usageRetention.maxAgeDays', 'usageRetention.maxSizeMb', 'traceContentRetentionHours', 'defaultLanguage'];
+
 export function SettingsGeneralTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -117,6 +120,8 @@ export function SettingsGeneralTab() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState('');
+  // Per-field messages from the error contract (`fields[].path`), shown under the field (ROUT-633).
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const canRead = can('settings:read');
 
@@ -133,7 +138,7 @@ export function SettingsGeneralTab() {
       const [s, i] = await Promise.all([getSettings(), getSystemInfo().catch(() => null)]);
       setSettings(s);
       setInfo(i);
-      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl || `http://localhost:${i?.port ?? s.port}`, usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
+      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl ?? '', usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('settings.general.errors.loadFailed'));
     } finally {
@@ -152,28 +157,47 @@ export function SettingsGeneralTab() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setSaving(true);
     setSaved(false);
     try {
-      // Do not persist the pre-filled default as if the user had typed it.
-      const sendForm = !settings?.publicUrl && form.publicUrl === `http://localhost:${info?.port ?? settings?.port}` ? { ...form, publicUrl: '' } : form;
-      const updated = await updateSettings(sendForm);
+      const updated = await updateSettings(form);
       setSettings(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
+      const fields = (e as ApiError).fields ?? [];
+      setFieldErrors(Object.fromEntries(fields.map(f => [f.path, f.message])));
+      // Every message already sits under its field: the summary only points there instead of repeating it.
+      const allInline = fields.length > 0 && fields.every(f => GENERAL_FIELD_PATHS.includes(f.path));
+      setError(allInline ? t('settings.general.errors.checkFields') : e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
     } finally {
       setSaving(false);
     }
   }
 
+  /** Editing a field clears the server message attached to it (and to its sub-fields). */
+  function clearFieldError(path: string) {
+    setFieldErrors(prev => Object.fromEntries(Object.entries(prev).filter(([p]) => p !== path && !p.startsWith(`${path}.`))));
+  }
+
   function field<K extends keyof Settings>(key: K, value: Settings[K]) {
+    clearFieldError(key);
     setForm((f: Partial<Settings>) => ({ ...f, [key]: value }));
+  }
+
+  /** aria wiring + message for a field the service rejected. */
+  function invalid(path: string) {
+    return fieldErrors[path] ? { 'aria-invalid': true as const, 'aria-describedby': `err-${path}` } : {};
+  }
+  function fieldError(path: string) {
+    const message = fieldErrors[path];
+    return message ? <div id={`err-${path}`} className="form-error" style={{ marginTop: 4 }}>{message}</div> : null;
   }
 
   /** Empty input clears that sub-field (omits it from `usageRetention`); a valid number sets it. */
   function retentionField(key: keyof UsageRetentionConfig, raw: string) {
+    clearFieldError(`usageRetention.${key}`);
     const value = raw === '' ? undefined : Number(raw);
     setForm((f: Partial<Settings>) => {
       const next = { ...f.usageRetention };
@@ -252,6 +276,7 @@ export function SettingsGeneralTab() {
             onChange={v => field('logLevel', v as Settings['logLevel'])}
             disabled={!can('settings:write')}
           />
+          {fieldError('logLevel')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.logLevelHint')}
           </p>
@@ -267,7 +292,9 @@ export function SettingsGeneralTab() {
             value={form.publicUrl ?? ''}
             onChange={e => field('publicUrl', e.target.value)}
             disabled={!can('settings:write')}
+            {...invalid('publicUrl')}
           />
+          {fieldError('publicUrl')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             <Trans
               i18nKey="settings.general.runtime.publicUrlHint"
@@ -290,6 +317,7 @@ export function SettingsGeneralTab() {
               value={form.usageRetention?.maxAgeDays ?? ''}
               onChange={e => retentionField('maxAgeDays', e.target.value)}
               disabled={!can('settings:write')}
+              {...invalid('usageRetention.maxAgeDays')}
             />
             <input
               id="s-usage-retention-size"
@@ -302,12 +330,15 @@ export function SettingsGeneralTab() {
               value={form.usageRetention?.maxSizeMb ?? ''}
               onChange={e => retentionField('maxSizeMb', e.target.value)}
               disabled={!can('settings:write')}
+              {...invalid('usageRetention.maxSizeMb')}
             />
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
             <p style={{ flex: 1, fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{t('settings.general.runtime.maxAgeDays')}</p>
             <p style={{ flex: 1, fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{t('settings.general.runtime.maxSizeMb')}</p>
           </div>
+          {fieldError('usageRetention.maxAgeDays')}
+          {fieldError('usageRetention.maxSizeMb')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.retentionHint')}
           </p>
@@ -325,7 +356,9 @@ export function SettingsGeneralTab() {
             value={form.traceContentRetentionHours ?? settings?.traceContentRetentionHours ?? 24}
             onChange={e => field('traceContentRetentionHours', e.target.value === '' ? 24 : Math.max(0, Math.floor(Number(e.target.value))))}
             disabled={!can('settings:write') || !can('trace:capture')}
+            {...invalid('traceContentRetentionHours')}
           />
+          {fieldError('traceContentRetentionHours')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.runtime.traceContentRetentionHint')}
           </p>
@@ -365,6 +398,7 @@ export function SettingsGeneralTab() {
             onChange={v => field('defaultLanguage', v)}
             disabled={!can('settings:write')}
           />
+          {fieldError('defaultLanguage')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             {t('settings.general.internationalization.defaultLanguageHint')}
           </p>
@@ -1700,6 +1734,7 @@ export function SettingsCatalogTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
+  const canRead = can('settings:read');
   const noWriteTitle = canWrite ? undefined : 'Required permission: settings:write';
   const [repos, setRepos] = useState<ProviderRepo[]>([]);
   const [status, setStatus] = useState<RepoStatus[]>([]);
@@ -1717,6 +1752,7 @@ export function SettingsCatalogTab() {
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     Promise.all([
       getSettings(),
       getCatalogStatus().catch(() => [] as RepoStatus[]),
@@ -1847,8 +1883,9 @@ export function SettingsCatalogTab() {
     ? new Date(new Date(latestChecked).getTime() + 6 * 60 * 60 * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : null;
 
-  const COL = '40px 1fr 130px 130px 72px 90px';
+  const COL = '40px 1fr 150px 130px 130px 72px 90px';
 
+  if (!canRead) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.general.noPermission')}</p></div>;
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
 
   return (
@@ -1883,10 +1920,10 @@ export function SettingsCatalogTab() {
       )}
 
       <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflowX: 'auto', marginBottom: 20 }}>
-        <div style={{ minWidth: 720 }}>
+        <div style={{ minWidth: 870 }}>
         {/* Header */}
         <div style={{ display: 'grid', gridTemplateColumns: COL, gap: 0, background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border)', padding: '6px 14px' }}>
-          {[t('settings.catalog.columns.priority'), t('settings.catalog.columns.url'), t('settings.catalog.columns.updated'), t('settings.catalog.columns.lastCheck'), t('settings.catalog.columns.status'), ''].map(h => (
+          {[t('settings.catalog.columns.priority'), t('settings.catalog.columns.url'), t('settings.catalog.columns.channel'), t('settings.catalog.columns.updated'), t('settings.catalog.columns.lastCheck'), t('settings.catalog.columns.status'), ''].map(h => (
             <span key={h} style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</span>
           ))}
         </div>
@@ -1922,18 +1959,20 @@ export function SettingsCatalogTab() {
                 <div style={{ display: 'grid', gridTemplateColumns: COL, alignItems: 'center', padding: '8px 14px', gap: 0 }}>
                   {/* Priority + arrows */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0 }}>
-                    <button type="button" onClick={() => void move(idx, -1)} disabled={idx === 0 || !canWrite} title={noWriteTitle}
+                    <button type="button" onClick={() => void move(idx, -1)} disabled={idx === 0 || !canWrite} title={noWriteTitle} aria-label={t('settings.catalog.moveUp')}
                       style={{ background: 'none', border: 'none', cursor: idx === 0 ? 'default' : 'pointer', color: idx === 0 ? 'var(--border)' : 'var(--text-muted)', padding: '1px 4px', display: 'flex' }}>
                       <ChevronUp size={12} />
                     </button>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1 }}>{idx + 1}</span>
-                    <button type="button" onClick={() => void move(idx, 1)} disabled={idx === repos.length - 1 || !canWrite} title={noWriteTitle}
+                    <button type="button" onClick={() => void move(idx, 1)} disabled={idx === repos.length - 1 || !canWrite} title={noWriteTitle} aria-label={t('settings.catalog.moveDown')}
                       style={{ background: 'none', border: 'none', cursor: idx === repos.length - 1 ? 'default' : 'pointer', color: idx === repos.length - 1 ? 'var(--border)' : 'var(--text-muted)', padding: '1px 4px', display: 'flex' }}>
                       <ChevronDown size={12} />
                     </button>
                   </div>
                   {/* URL */}
                   <span style={{ fontSize: '0.78rem', fontFamily: 'monospace', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 8 }} title={repo.url}>{repo.url}</span>
+                  {/* Channel: the one set with `routerly catalog repos add --channel`, else the repository default */}
+                  <span style={{ fontSize: '0.75rem', color: repo.channel ? 'var(--text-secondary)' : 'var(--text-muted)', fontFamily: repo.channel ? 'monospace' : undefined }}>{repo.channel ?? t('settings.catalog.channelDefault')}</span>
                   {/* Updated at */}
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{fmtDate(st?.updatedAt ?? null)}</span>
                   {/* Last checked */}
@@ -1946,7 +1985,7 @@ export function SettingsCatalogTab() {
                   {/* Actions */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <button type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 8px' }} disabled={!canWrite} title={noWriteTitle} onClick={() => startEdit(idx)}>{t('settings.catalog.edit')}</button>
-                    <button type="button" onClick={() => setConfirmRemoveIdx(idx)} disabled={!canWrite} title={noWriteTitle ?? t('settings.catalog.removeTooltip')}
+                    <button type="button" onClick={() => setConfirmRemoveIdx(idx)} disabled={!canWrite} title={noWriteTitle ?? t('settings.catalog.removeTooltip')} aria-label={t('settings.catalog.removeTooltip')}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center' }}>
                       <Trash2 size={14} />
                     </button>
@@ -2416,6 +2455,7 @@ export function SettingsSecurityTab() {
   const { t } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
+  const canRead = can('settings:read');
   const [requireMfa, setRequireMfa] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -2424,6 +2464,7 @@ export function SettingsSecurityTab() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!canRead) { setLoading(false); return; }
     getSettings()
       .then(s => setRequireMfa(!!s.requireMfa))
       .catch(e => { setLoadFailed(true); setError(e instanceof Error ? e.message : t('settings.security.errors.loadFailed')); })
@@ -2453,7 +2494,10 @@ export function SettingsSecurityTab() {
     }
   }
 
+  if (!canRead) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.general.noPermission')}</p></div>;
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
+  // Never show the switch as "off" when the real value could not be loaded.
+  if (loadFailed) return <div className="form-error" style={{ maxWidth: 560 }}>{error}</div>;
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>

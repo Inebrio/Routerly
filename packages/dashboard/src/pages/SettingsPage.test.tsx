@@ -206,6 +206,30 @@ describe('SettingsGeneralTab', () => {
     await screen.findByText('Invalid language');
   });
 
+  it('ROUT-633 a validation_failed answer marks the field it names, editing the field clears it', async () => {
+    mockUpdateSettings.mockRejectedValue(Object.assign(new Error('publicUrl must be an http:// or https:// URL (or empty to clear)'), {
+      status: 400, code: 'validation_failed',
+      fields: [{ path: 'publicUrl', message: 'Must be an http:// or https:// URL' }, { path: 'usageRetention.maxAgeDays', message: 'Must be a positive integer' }],
+    }));
+    renderGeneral();
+    await screen.findByText('Internationalization');
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+    await screen.findByText('Must be an http:// or https:// URL');
+    // The summary points at the fields instead of repeating the server sentence.
+    expect(screen.getByText('Not saved: check the fields marked in red.')).toBeTruthy();
+    expect(screen.queryByText(/publicUrl must be/)).toBeNull();
+    const url = document.getElementById('s-publicurl')!;
+    expect(url.getAttribute('aria-invalid')).toBe('true');
+    expect(url.getAttribute('aria-describedby')).toBe('err-publicUrl');
+    expect(document.getElementById('err-publicUrl')!.textContent).toBe('Must be an http:// or https:// URL');
+    expect(screen.getByText('Must be a positive integer')).toBeTruthy();
+    expect(document.getElementById('s-usage-retention-days')!.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.change(url, { target: { value: 'https://gw.example.com' } });
+    expect(screen.queryByText('Must be an http:// or https:// URL')).toBeNull();
+    expect(url.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.getByText('Must be a positive integer')).toBeTruthy();
+  });
+
   it('EC4 the default language is not editable without settings:write', async () => {
     mockCan = p => p !== 'settings:write';
     renderGeneral();
@@ -279,7 +303,8 @@ describe('SettingsGeneralTab', () => {
     renderGeneral();
     await waitFor(() => screen.getByText('0.0.0.0:3099'));
     expect(screen.getByText('http://0.0.0.0:3099')).toBeInTheDocument();
-    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://localhost:3099');
+    // ROUT-633: an unset Public URL stays empty (placeholder only), never pre-filled.
+    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('');
     expect(screen.queryByText('0.0.0.0:3000')).toBeNull();
   });
 
@@ -329,12 +354,12 @@ describe('SettingsGeneralTab', () => {
     expect(input.value).toBe('http://localhost:3000');
   });
 
-  it('publicUrl falls back to http://localhost:PORT when settings.publicUrl is empty', async () => {
+  it('publicUrl stays empty (placeholder only) when settings.publicUrl is empty', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
     renderGeneral();
     await waitFor(() => screen.getByLabelText('Public URL'));
     const input = screen.getByLabelText('Public URL') as HTMLInputElement;
-    expect(input.value).toBe('http://localhost:3000');
+    expect(input.value).toBe('');
   });
 
   it('Save does not persist the pre-filled publicUrl default when none is stored (ROUT-459)', async () => {
@@ -595,8 +620,16 @@ describe('SettingsSecurityTab', () => {
     mockGetSettings.mockRejectedValue(new Error('Network failure'));
     renderSecurity();
     await waitFor(() => expect(screen.queryByText('Network failure')).not.toBeNull());
-    // ROUT-442: a failed load must not allow saving the default over the real value.
-    expect((screen.getByText(/Save Settings/).closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // ROUT-442 / ROUT-633: a failed load shows neither the switch (it would look "off") nor Save.
+    expect(screen.queryByText(/Require Two-Factor Authentication/)).toBeNull();
+    expect(screen.queryByText(/Save Settings/)).toBeNull();
+  });
+
+  it('ROUT-633 without settings:read shows the no-permission state and does not load', async () => {
+    mockCan = p => p !== 'settings:read';
+    renderSecurity();
+    await screen.findByText("You don't have permission to view settings.");
+    expect(mockGetSettings).not.toHaveBeenCalled();
   });
 
   it('shows a fallback error when loading rejects with a non-Error', async () => {
@@ -626,7 +659,7 @@ describe('SettingsSecurityTab', () => {
     it('is hidden entirely without settings:read', async () => {
       mockCan = (p) => p !== 'settings:read';
       renderSecurity();
-      await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+      await screen.findByText("You don't have permission to view settings.");
       expect(screen.queryByText('File Permissions')).toBeNull();
       expect(mockGetPermissionStatus).not.toHaveBeenCalled();
     });
@@ -1666,6 +1699,20 @@ describe('SettingsCatalogTab', () => {
     mockProbeRepo.mockResolvedValue({ ok: true });
   });
 
+  it('ROUT-633 shows the channel of each repository, "Repository default" when none is set', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo, { url: 'https://x.example/', channel: 'beta', enabled: true }] } as never);
+    renderCatalog();
+    await screen.findByText('Channel');
+    expect(screen.getByText('Repository default')).toBeTruthy();
+    expect(screen.getByText('beta')).toBeTruthy();
+  });
+
+  it('ROUT-633 the remove button has an accessible name', async () => {
+    renderCatalog();
+    await screen.findByText(/Routerly-Providers/);
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+
   it('viewer without settings:write: write controls are disabled', async () => {
     mockCan = p => p !== 'settings:write';
     renderCatalog();
@@ -1679,7 +1726,7 @@ describe('SettingsCatalogTab', () => {
     const url = await screen.findByText(/Routerly-Providers/);
     const scroller = url.closest('div[style*="overflow-x: auto"]') as HTMLElement | null;
     expect(scroller).not.toBeNull();
-    expect(scroller!.firstElementChild!.getAttribute('style')).toContain('min-width: 720px');
+    expect(scroller!.firstElementChild!.getAttribute('style')).toContain('min-width: 870px');
   });
 
   it('shows spinner while loading', () => {
@@ -1703,6 +1750,14 @@ describe('SettingsCatalogTab', () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [{ url: 'https://custom.example.com/', enabled: true }] } as never);
     renderCatalog();
     await waitFor(() => expect(screen.queryByText('https://custom.example.com/')).not.toBeNull());
+  });
+
+  it('ROUT-633 without settings:read shows no-permission, not "No repositories configured"', async () => {
+    mockCan = p => p !== 'settings:read';
+    renderCatalog();
+    await screen.findByText("You don't have permission to view settings.");
+    expect(mockGetSettings).not.toHaveBeenCalled();
+    expect(screen.queryByText(/No repositories configured/)).toBeNull();
   });
 
   it('shows empty repos message when providerRepos is []', async () => {
@@ -4167,15 +4222,15 @@ describe('SettingsGeneralTab — null field fallback branches', () => {
     // host is undefined → settings?.host ?? 'localhost' → 'localhost' (L164 ?? fallback)
     expect(urlInput.placeholder).toContain('localhost');
   });
+  it('empty publicUrl stays empty and the placeholder shows the default address', async () => {
 
-  it('form.publicUrl falsy falls back to localhost:port default (L105 || fallback)', async () => {
     // publicUrl is '' (falsy) → s.publicUrl || `http://localhost:${s.port}` → uses localhost:port
     mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
     render(<MemoryRouter><SettingsGeneralTab /></MemoryRouter>);
     await waitFor(() => screen.getByLabelText('Public URL'));
     const urlInput = screen.getByLabelText('Public URL') as HTMLInputElement;
-    // form.publicUrl is set to 'http://localhost:3000' because '' is falsy
-    expect(urlInput.value).toContain('localhost');
+    // empty publicUrl stays empty: the placeholder shows the default address
+    expect(urlInput.value).toBe('');
   });
 
   it('settings null (resolve null) shows error (L135 guard)', async () => {

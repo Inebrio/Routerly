@@ -640,7 +640,8 @@
         "loadFailed": "טעינת ההגדרות נכשלה",
         "loadFailedPeriod": "טעינת ההגדרות נכשלה.",
         "saveFailed": "השמירה נכשלה",
-        "saveSettingsFailed": "שמירת ההגדרות נכשלה"
+        "saveSettingsFailed": "שמירת ההגדרות נכשלה",
+        "checkFields": "לא נשמר: בדקו את השדות המסומנים באדום."
       },
       "savedSuccess": "ההגדרות נשמרו בהצלחה.",
       "saving": "שומר…",
@@ -1095,7 +1096,8 @@
         "url": "כתובת URL",
         "updated": "עודכן",
         "lastCheck": "בדיקה אחרונה",
-        "status": "סטטוס"
+        "status": "סטטוס",
+        "channel": "ערוץ"
       },
       "empty": "לא הוגדרו מאגרים. ישמש קטלוג Routerly הציבורי כברירת מחדל.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "הוסף מאגר",
       "checking": "בודק…",
       "add": "הוסף",
-      "removeConfirm": "להסיר את המאגר \"{{url}}\"?"
+      "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
+      "moveUp": "הזז למעלה",
+      "moveDown": "הזז למטה",
+      "channelDefault": "ברירת המחדל של המאגר"
     },
     "about": {
       "headings": {

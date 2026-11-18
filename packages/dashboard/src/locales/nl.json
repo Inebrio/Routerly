@@ -640,7 +640,8 @@
         "loadFailed": "Kan instellingen niet laden",
         "loadFailedPeriod": "Kan instellingen niet laden.",
         "saveFailed": "Opslaan mislukt",
-        "saveSettingsFailed": "Kan instellingen niet opslaan"
+        "saveSettingsFailed": "Kan instellingen niet opslaan",
+        "checkFields": "Niet opgeslagen: controleer de rood gemarkeerde velden."
       },
       "savedSuccess": "Instellingen succesvol opgeslagen.",
       "saving": "Opslaan...",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Bijgewerkt",
         "lastCheck": "Laatst gecontroleerd",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanaal"
       },
       "empty": "Geen repository's geconfigureerd. De standaard openbare Routerly-catalogus wordt gebruikt.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Repository toevoegen",
       "checking": "Controleren...",
       "add": "Toevoegen",
-      "removeConfirm": "Repository \"{{url}}\" verwijderen?"
+      "removeConfirm": "Repository \"{{url}}\" verwijderen?",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "channelDefault": "Standaard van de repository"
     },
     "about": {
       "headings": {

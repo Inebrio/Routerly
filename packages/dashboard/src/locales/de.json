@@ -640,7 +640,8 @@
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "loadFailedPeriod": "Einstellungen konnten nicht geladen werden.",
         "saveFailed": "Speichern fehlgeschlagen",
-        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden"
+        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden",
+        "checkFields": "Nicht gespeichert: Prüfen Sie die rot markierten Felder."
       },
       "savedSuccess": "Einstellungen erfolgreich gespeichert.",
       "saving": "Wird gespeichert…",
@@ -1095,7 +1096,8 @@
         "url": "URL",
         "updated": "Aktualisiert",
         "lastCheck": "Letzte Prüfung",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Keine Repositories konfiguriert. Der Standard-Routerly-Katalog wird verwendet.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Repository hinzufügen",
       "checking": "Wird geprüft…",
       "add": "Hinzufügen",
-      "removeConfirm": "Repository \"{{url}}\" entfernen?"
+      "removeConfirm": "Repository \"{{url}}\" entfernen?",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "channelDefault": "Standard des Repositorys"
     },
     "about": {
       "headings": {

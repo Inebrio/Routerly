@@ -640,7 +640,8 @@
         "loadFailed": "Nepodarilo sa načítať nastavenia",
         "loadFailedPeriod": "Nepodarilo sa načítať nastavenia.",
         "saveFailed": "Nepodarilo sa uložiť",
-        "saveSettingsFailed": "Nepodarilo sa uložiť nastavenia"
+        "saveSettingsFailed": "Nepodarilo sa uložiť nastavenia",
+        "checkFields": "Neuložené: skontrolujte polia označené červenou."
       },
       "savedSuccess": "Nastavenia boli uložené úspešne.",
       "saving": "Ukladá sa…",
@@ -1095,7 +1096,8 @@
         "url": "Adresa URL",
         "updated": "Aktualizované",
         "lastCheck": "Posledná kontrola",
-        "status": "Stav"
+        "status": "Stav",
+        "channel": "Kanál"
       },
       "empty": "Žiadne úložiská nie sú nakonfigurované. Bude sa používať predvolený Routerly verejný katalóg.",
       "status": {
@@ -1108,7 +1110,10 @@
       "addRepository": "Pridať úložisko",
       "checking": "Kontrola…",
       "add": "Pridať",
-      "removeConfirm": "Odstrániť úložisko \"{{url}}\"?"
+      "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
+      "moveUp": "Posunúť nahor",
+      "moveDown": "Posunúť nadol",
+      "channelDefault": "Predvolený repozitára"
     },
     "about": {
       "headings": {

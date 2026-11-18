@@ -187,6 +187,7 @@ export type {
 // Synthetic preview conversations. Routerly never records real prompts, so these
 // are the only sample material the dashboard and the CLI offer.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
+export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 export type {

@@ -64,4 +64,10 @@ program.addCommand(makeMcpCommand());
 program.addCommand(makeTokenCommand());
 program.addCommand(makePermissionsCommand());
 
+// `routerly ... | head -1`: the reader closing the pipe is not an error.
+process.stdout.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EPIPE') process.exit(0);
+  throw err;
+});
+
 program.parse(process.argv);
