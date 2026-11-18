@@ -4,17 +4,10 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { type TimelineGroup, type TimelineEvent } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
+import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 
 const PAGE_SIZE = 25;
-
-/** Unknown cost is null and reads "—": a zero would claim the call was free. */
-function fmtCost(n: number | null | undefined): string {
-  if (n == null) return '—';
-  if (n === 0) return '$0';
-  if (n < 0.000001) return '<$0.000001';
-  return `$${Number(n.toPrecision(3))}`;
-}
 
 function outcomeBadge(outcome: string): string {
   if (outcome === 'success') return 'badge-success';
@@ -40,6 +33,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums', minWidth: 78 }}>{new Date(ev.timestamp).toLocaleTimeString()}</span>
       <span className={`badge ${KIND_BADGE[ev.kind] ?? 'badge-neutral'}`}>{label}</span>
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
+      {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
       {ev.status != null && <span className="mono" style={mutedStyle}>{ev.status}</span>}
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
@@ -51,7 +45,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
           {t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
         </span>
       )}
-      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{fmtCost(ev.cost)}</span>
+      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
       {ev.recordId && (
         <Link to={`/dashboard/usage/${ev.recordId}`} title={t('timeline.event.openRecord')} aria-label={t('timeline.event.openRecord')} style={{ display: 'inline-flex', color: 'var(--accent)' }}>
           <ExternalLink size={14} />
@@ -86,9 +80,10 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
+        {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
-        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{fmtCost(g.cost)}</span>
+        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
       </button>
       {open && (
         <div style={{ marginTop: 10 }}>
@@ -164,7 +159,7 @@ export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUser
         </div>
         <div className="stat-card">
           <div className="stat-label">{t('timeline.summary.cost')}</div>
-          <div className="stat-value">{fmtCost(data.totals.cost)}</div>
+          <div className="stat-value">{formatCallCost(data.totals.cost)}</div>
           {data.totals.cost != null && (data.totals.unpricedCalls ?? 0) > 0 && (
             <div className="stat-sub">{t('common.savings.unpriced', { count: data.totals.unpricedCalls })}</div>
           )}

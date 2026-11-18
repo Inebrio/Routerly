@@ -36,6 +36,18 @@ export function formatCost(usd: number | null): string {
   return `${sign}$${abs.toFixed(2)}`;
 }
 
+/**
+ * Cost of one call. A single call costs a fraction of a cent, and eight fixed decimals turn a
+ * column into a wall of zeros: three significant digits stay readable and non-zero down to a
+ * millionth of a dollar. Unknown (null) is "—", never $0.
+ */
+export function formatCallCost(usd: number | null | undefined): string {
+  if (usd == null) return '—';
+  if (usd === 0) return '$0';
+  if (usd < 0.000001) return '<$0.000001';
+  return `$${Number(usd.toPrecision(3))}`;
+}
+
 export function formatTokens(count: number | null): string {
   if (count == null) return '—';
   return count.toLocaleString();

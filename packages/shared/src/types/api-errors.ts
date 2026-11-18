@@ -10,6 +10,7 @@ export const API_ERROR_CODES = [
   'exception_duplicate_match',
   'exception_not_found',
   'optimizer_runtime_unavailable',
+  'timeline_entry_not_found',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

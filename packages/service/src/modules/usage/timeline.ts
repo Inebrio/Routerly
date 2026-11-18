@@ -31,6 +31,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     outputTokens: r.outputTokens,
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
+    ...(r.clientAborted ? { clientAborted: true as const } : {}),
   };
 }
 
@@ -89,6 +90,7 @@ function buildGroup(
     outcome,
     attempts: attempts.length,
     fallback: attempts.length > 1,
+    ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
     cost: sumCost(events),
     events,

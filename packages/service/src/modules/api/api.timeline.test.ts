@@ -207,8 +207,13 @@ describe('GET /api/timeline', () => {
 
   it('rejects an unknown kind or outcome with 400', async () => {
     setupData([])
-    expect((await get('/api/timeline?kind=nope')).statusCode).toBe(400)
-    expect((await get('/api/timeline?outcome=nope')).statusCode).toBe(400)
+    const kind = await get('/api/timeline?kind=nope')
+    expect(kind.statusCode).toBe(400)
+    expect(kind.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+    expect(kind.json().message).toContain('compaction')
+    const outcome = await get('/api/timeline?outcome=nope')
+    expect(outcome.statusCode).toBe(400)
+    expect(outcome.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'outcome' }] })
   })
 
   it('paginates groups', async () => {
@@ -251,6 +256,15 @@ describe('GET /api/timeline/:id', () => {
 
   it('returns 404 for an unknown id', async () => {
     setupData(fallbackUsage())
-    expect((await get('/api/timeline/nope')).statusCode).toBe(404)
+    const res = await get('/api/timeline/nope')
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toMatchObject({ error: 'timeline_entry_not_found', message: expect.any(String) })
+  })
+
+  it('a stream cut by the client stays a success and says so (ROUT-563)', async () => {
+    setupData([makeRecord({ id: 'cut', traceId: 'trc', clientAborted: true }), makeRecord({ id: 'ok', traceId: 'tro' })])
+    const groups = (await get('/api/timeline?period=all')).json().groups
+    expect(groups.find((g: any) => g.id === 'trc')).toMatchObject({ outcome: 'success', clientAborted: true })
+    expect(groups.find((g: any) => g.id === 'tro')).not.toHaveProperty('clientAborted')
   })
 })

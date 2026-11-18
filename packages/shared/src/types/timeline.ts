@@ -51,6 +51,8 @@ export interface TimelineEvent {
   final?: boolean;
   blockedBy?: string;
   errorMessage?: string;
+  /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
+  clientAborted?: true;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
   /** HTTP status, proxy events only */
@@ -77,6 +79,8 @@ export interface TimelineGroup {
   attempts: number;
   /** attempts > 1 */
   fallback: boolean;
+  /** Some event of the request was cut by the client disconnecting; `outcome` still says what the provider did */
+  clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */
   correlated: boolean;
   /** Sum of the known event costs; null when every cost is unknown */

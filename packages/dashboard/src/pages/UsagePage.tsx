@@ -16,7 +16,7 @@ import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isCaptureMode } from '../utils/captureMode';
-import { formatUsd4 } from '../utils/traceUtils';
+import { formatUsd4, formatCallCost } from '../utils/traceUtils';
 
 type ModelSortKey = 'rank' | 'model' | 'provider' | 'calls' | 'errors' | 'successRate'
   | 'avgLatency' | 'p95Latency' | 'inputTokens' | 'outputTokens' | 'costPer1k' | 'cost';
@@ -44,17 +44,6 @@ function fmtCost(n: number): string {
   if (n === 0) return '$0';
   if (n < 0.01) return `$${n.toFixed(4)}`;
   return `$${n.toFixed(n < 1 ? 3 : 2)}`;
-}
-
-/**
- * A single call costs a fraction of a cent, and eight fixed decimals turn the
- * column into a wall of zeros. Three significant digits keep the number
- * readable and still non-zero down to a millionth of a dollar.
- */
-function fmtCallCost(n: number): string {
-  if (!n) return '$0';
-  if (n < 0.000001) return '<$0.000001';
-  return `$${Number(n.toPrecision(3))}`;
 }
 
 /** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction). */
@@ -791,7 +780,7 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }} className="mono">
                               {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
-                            <td style={{ textAlign: 'right' }} className="mono">{v.cost == null ? '—' : fmtCallCost(v.cost)}</td>
+                            <td style={{ textAlign: 'right' }} className="mono">{formatCallCost(v.cost)}</td>
                           </tr>
                         );
                       })}
@@ -899,7 +888,7 @@ export function UsagePage() {
                             </td>
                             <td style={numTd}>{r.inputTokens ?? 0}</td>
                             <td style={numTd}>{r.outputTokens ?? 0}</td>
-                            <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{r.cost == null ? '—' : fmtCallCost(r.cost)}</td>
+                            <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{formatCallCost(r.cost)}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs != null ? `${r.latencyMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.tokensPerSec != null ? `${r.tokensPerSec}` : '—'}</td>

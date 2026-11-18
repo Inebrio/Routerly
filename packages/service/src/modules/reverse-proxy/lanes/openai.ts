@@ -125,6 +125,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       forwardHeaders: forwardableRequestHeaders(ctx.req?.headers ?? {}),
+      clientGone: () => ctx.reply.raw.destroyed,
       onUpstreamHeaders: (h) => { upstreamHeaders = h },
       ...(callSettings ? { callSettings } : {}),
     }
