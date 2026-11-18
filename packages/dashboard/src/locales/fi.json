@@ -25,7 +25,6 @@
       "routers": "Reitittimet",
       "experiments": "Kokeilut",
       "usage": "Käyttö",
-      "timeline": "Timeline",
       "playground": "Testiympäristö",
       "settings": "Asetukset",
       "connectApp": "Yhdistä sovellus",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Varamallit",
+        "embeddingProvider": "Upotusten tarjoaja",
+        "memory": "Muisti",
+        "thinking": "Päättely",
+        "includeReason": "Sisällytä perustelu",
+        "windowMinutes": "Ikkuna (minuuttia)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Katkaisija",
+        "halfLifeMinutes": "Puoliintumisaika (minuuttia)",
+        "minSamples": "Näytteiden vähimmäismäärä",
+        "pseudoCounts": "Näennäislaskennat",
+        "yes": "kyllä",
+        "no": "ei"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "Turvallisuus",
         "token": "Token",
         "users": "Käyttäjät",
-        "logs": "Käyttö",
+        "usage": "Käyttö",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "Tulee osaksi URL-osoitetta, jota asiakkaat kutsuvat: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Lisäasetukset",
         "ttftTimeout": "TTFT-aikakatkaisu (ms)",
-        "ttftTimeoutHint": "Jos malli ei lähetä ensimmäistä vastaustavua tässä ajassa, Routerly keskeyttää sen ja kokeilee seuraavaa ehdokasta. Ei rajoita vastauksen kokonaiskestoa. Aseta 0, jos haluat odottaa niin kauan kuin palveluntarjoaja tarvitsee.",
+        "ttftTimeoutHint": "Jos malli ei lähetä ensimmäistä vastaustavua tässä ajassa, Routerly keskeyttää sen ja kokeilee seuraavaa ehdokasta. Suoratoistossa se rajoittaa ensimmäisen osan odotusta; ilman suoratoistoa koko vastauksen odotusta. Aseta 0, jos haluat odottaa niin kauan kuin palveluntarjoaja tarvitsee.",
+        "ttftTimeoutLocalWarning": "Paikalliset mallit (Ollama, custom): kylmäkäynnistys voi ylittää lyhyen aikakatkaisun ja epäonnistua virheeseen \"Upstream provider error\". Suositus: {{recommended}} ms tai enemmän.",
         "traceContent": "Jäljitä sisältö",
         "traceContentHint": "Jäljitykset tallentavat aina metatiedot (mallit, pisteet, tokenit, kustannus, vasteaika). Ota tämä käyttöön tallentaaksesi myös lähetetyt kehotteet ja saadut vastaukset. Ne tallennetaan käyttötietueen mukana ja näkyvät vain käyttäjille, joilla on trace:read-oikeus.",
         "capturePromptsAndAnswers": "Tallenna kehotteet ja vastaukset",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "Optimointiprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa optimoijia",
-        "previewFailed": "Virhe suoritettaessa esikatselua",
-        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "previewFailed": "Virhe suoritettaessa esikatselua"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "Virhe poistettaessa jäsentä"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Pois"
-      },
-      "autoRefreshOff": "Automaattinen päivitys pois käytöstä",
-      "autoRefreshEvery": "Automaattinen päivitys välein {{interval}}",
-      "lastUpdated": "viimeksi päivitetty: {{time}}",
-      "refresh": "Päivitä",
-      "refreshNowTitle": "Päivitä nyt",
-      "refreshNowButton": "↻ Nyt",
-      "filters": {
-        "period": "Ajanjakso",
-        "model": "Malli",
-        "allModels": "Kaikki mallit",
-        "type": "Tyyppi",
-        "all": "Kaikki",
-        "completion": "Täydennys",
-        "router": "Reititin",
-        "status": "Tila",
-        "success": "Onnistui",
-        "blocked": "Estetty",
-        "error": "Virhe",
-        "resetButton": "Nollaa suodattimet",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kokonaiskustannus",
-        "totalCalls": "Kutsuja yhteensä",
-        "completionCalls": "Täydennyskutsut",
-        "routerCalls": "Reitityskutsut",
-        "errors": "Virheet"
-      },
-      "requestLogs": "Pyyntöloki",
-      "emptyNoRequests": "Ei pyyntöjä tälle reitittimelle valitulla ajanjaksolla.",
-      "emptyNoMatches": "Mikään tietue ei vastaa aktiivisia suodattimia.",
-      "columns": {
-        "time": "Aika",
-        "model": "Malli",
-        "type": "Tyyppi",
-        "in": "Sisään",
-        "out": "Ulos",
-        "cost": "Kustannus",
-        "latency": "Vasteaika",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Tila"
-      },
-      "typeRouter": "reititin",
-      "typeCompletion": "täydennys",
-      "pagination": {
-        "previous": "← Edellinen",
-        "next": "Seuraava →",
-        "pageOf": "Sivu {{page}} / {{totalPages}}",
-        "totalRecords": "(yhteensä {{count}} tietuetta)"
-      }
-    },
     "security": {
       "title": "Turvallisuus",
       "description": "Käytä jaettua turvallisuusprofiilia, tai määritä tämän reitittimen omat suojakaiteet ja PII-käytännöt.",
@@ -1702,8 +1660,7 @@
       "saved": "Tallennettu!",
       "errors": {
         "assignFailed": "Turvallisuusprofiilin liittäminen epäonnistui",
-        "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia",
-        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Reititysprofiili",
+      "optimizerProfile": "Optimointiprofiili",
+      "unresolved": "{{id}} (ei löydy, oletuskäytännöt ovat voimassa)",
+      "noPolicies": "Ei käytäntöjä"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Näytä tai piilota {{label}}-mallit",
+      "modelCount": "{{count}} malli",
+      "modelCount_other": "{{count}} mallia",
+      "noModels": "Tässä yhteydessä ei ole vielä malleja.",
+      "price": "${{input}} sisään / ${{output}} ulos per 1M",
+      "addModel": "Lisää malli",
+      "discover": "Etsi malleja",
+      "orphans": "Mallit ilman yhteyttä ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "Seuraava",
         "pageOf": "Sivu {{page}} / {{totalPages}}",
         "totalRecords": "(yhteensä {{count}} tietuetta)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

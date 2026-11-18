@@ -5,7 +5,7 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error plain ESM helper without types
-import { argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
+import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
 
 const dirs: string[] = []
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rout579-')); dirs.push(d); return d }
@@ -141,5 +141,42 @@ describe('backup and restore scripts (ROUT-603)', () => {
     const moved = path.join(tmp(), 'moved'); fs.renameSync(out, moved)
     expect(sh('restore-code.sh', ['--relink', moved]).status).toBe(0)
     expect(g(path.join(moved, 'work/ROUT-3'), 'status', '--porcelain').stdout.trimEnd().split('\n').sort()).toEqual([' M m.ts', '?? new.ts'])
+  })
+})
+
+describe('cliWrapper (ROUT-412)', () => {
+  it('keeps the caller ROUTERLY_HOME and falls back to the install default', () => {
+    const d = tmp()
+    const entry = path.join(d, 'index.js')
+    fs.writeFileSync(entry, 'console.log(process.env.ROUTERLY_HOME)')
+    const w = path.join(d, 'routerly')
+    fs.writeFileSync(w, cliWrapper(false, '/default/home', entry), { mode: 0o755 })
+    const run = (env: Record<string, string>) =>
+      spawnSync('sh', [w], { env: { PATH: process.env.PATH!, ...env }, encoding: 'utf8' }).stdout.trim()
+    expect(run({ ROUTERLY_HOME: '/tmp/session-a' })).toBe('/tmp/session-a')
+    expect(run({})).toBe('/default/home')
+  })
+  it('windows wrapper sets the default only when unset', () => {
+    expect(cliWrapper(true, 'C:\\h', 'x.js')).toContain('if not defined ROUTERLY_HOME set ROUTERLY_HOME=C:\\h')
+  })
+})
+
+describe('readSettings (ROUT-555)', () => {
+  it('missing file => settings null, no problem', () => {
+    expect(readSettings(path.join(tmp(), 'nope.json'))).toEqual({ settings: null, problem: null })
+  })
+  it('valid JSON is returned', () => {
+    const d = tmp(); write(d, 's.json', '{"dashboardEnabled":true}')
+    expect(readSettings(path.join(d, 's.json')).settings).toEqual({ dashboardEnabled: true })
+  })
+  it('corrupt JSON => problem, not {}', () => {
+    const d = tmp(); write(d, 's.json', '{oops')
+    const r = readSettings(path.join(d, 's.json'))
+    expect(r.settings).toBeNull(); expect(r.problem).toMatch(/not valid JSON/)
+  })
+  it('unreadable file => problem mentioning sudo', () => {
+    const d = tmp(); write(d, 's.json', '{}'); fs.chmodSync(path.join(d, 's.json'), 0)
+    if (process.getuid?.() === 0) return // root reads anything
+    expect(readSettings(path.join(d, 's.json')).problem).toMatch(/sudo/)
   })
 })

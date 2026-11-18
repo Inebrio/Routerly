@@ -25,7 +25,6 @@
       "routers": "Routers",
       "experiments": "Experimentos",
       "usage": "Utilização",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Definições",
       "connectApp": "Conectar aplicação",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Modelos de recurso",
+        "embeddingProvider": "Fornecedor de incorporação",
+        "memory": "Memória",
+        "thinking": "Raciocínio",
+        "includeReason": "Incluir motivo",
+        "windowMinutes": "Janela (minutos)",
+        "bonus": "Bónus",
+        "circuitBreaker": "Disjuntor",
+        "halfLifeMinutes": "Meia-vida (minutos)",
+        "minSamples": "Amostras mínimas",
+        "pseudoCounts": "Pseudocontagens",
+        "yes": "sim",
+        "no": "não"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "Segurança",
         "token": "Token",
         "users": "Utilizadores",
-        "logs": "Utilização",
+        "usage": "Utilização",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "Torna-se parte da URL chamada pelos clientes: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Definições avançadas",
         "ttftTimeout": "Tempo limite TTFT (ms)",
-        "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly aborta-o e tenta o próximo candidato. Não limita a duração total da resposta. Defina para 0 para esperar o tempo que o fornecedor levar.",
+        "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly aborta-o e tenta o próximo candidato. Com streaming limita a espera pelo primeiro fragmento; sem streaming limita a espera pela resposta completa. Defina para 0 para esperar o tempo que o fornecedor levar.",
+        "ttftTimeoutLocalWarning": "Modelos locais (Ollama, custom): um arranque a frio pode exceder um tempo limite curto e falhar com \"Upstream provider error\". Recomendado: {{recommended}} ms ou mais.",
         "traceContent": "Conteúdo do rastreamento",
         "traceContentHint": "Os rastreamentos sempre registam metadados (modelos, pontuações, tokens, custo, latência). Ative isto também para registar os prompts enviados e as respostas recebidas. São armazenados com o registo de utilização e visíveis apenas para utilizadores com a permissão trace:read.",
         "capturePromptsAndAnswers": "Capturar prompts e respostas",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",
         "saveFailed": "Erro ao guardar otimizadores",
-        "previewFailed": "Erro ao executar pré-visualização",
-        "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página Perfis."
+        "previewFailed": "Erro ao executar pré-visualização"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "Erro ao remover membro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Desligado"
-      },
-      "autoRefreshOff": "Atualização automática desativada",
-      "autoRefreshEvery": "Atualização automática a cada {{interval}}",
-      "lastUpdated": "última atualização: {{time}}",
-      "refresh": "Atualizar",
-      "refreshNowTitle": "Atualizar agora",
-      "refreshNowButton": "↻ Agora",
-      "filters": {
-        "period": "Período",
-        "model": "Modelo",
-        "allModels": "Todos os Modelos",
-        "type": "Tipo",
-        "all": "Todos",
-        "completion": "Conclusão",
-        "router": "Router",
-        "status": "Estado",
-        "success": "Sucesso",
-        "blocked": "Bloqueado",
-        "error": "Erro",
-        "resetButton": "Reiniciar filtros",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Custo Total",
-        "totalCalls": "Total de Chamadas",
-        "completionCalls": "Chamadas de Conclusão",
-        "routerCalls": "Chamadas de Router",
-        "errors": "Erros"
-      },
-      "requestLogs": "Registos de Pedidos",
-      "emptyNoRequests": "Nenhum pedido para este router no período selecionado.",
-      "emptyNoMatches": "Nenhum registo corresponde aos filtros ativos.",
-      "columns": {
-        "time": "Hora",
-        "model": "Modelo",
-        "type": "Tipo",
-        "in": "Entrada",
-        "out": "Saída",
-        "cost": "Custo",
-        "latency": "Latência",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Estado"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "conclusão",
-      "pagination": {
-        "previous": "← Anterior",
-        "next": "Seguinte →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "totalRecords": "({{count}} registos totais)"
-      }
-    },
     "security": {
       "title": "Segurança",
       "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII.",
@@ -1702,8 +1660,7 @@
       "saved": "Guardado!",
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de segurança",
-        "saveFailed": "Erro ao guardar definições de segurança",
-        "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
+        "saveFailed": "Erro ao guardar definições de segurança"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Perfil de Encaminhamento",
+      "optimizerProfile": "Perfil de Otimizador",
+      "unresolved": "{{id}} (não encontrado, aplicam-se as políticas predefinidas)",
+      "noPolicies": "Nenhuma política"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Mostrar ou ocultar modelos de {{label}}",
+      "modelCount": "{{count}} modelo",
+      "modelCount_other": "{{count}} modelos",
+      "noModels": "Ainda não há modelos nesta ligação.",
+      "price": "${{input}} entrada / ${{output}} saída por 1M",
+      "addModel": "Adicionar modelo",
+      "discover": "Descobrir modelos",
+      "orphans": "Modelos sem ligação ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "Seguinte",
         "pageOf": "Página {{page}} de {{totalPages}}",
         "totalRecords": "({{count}} registos totais)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

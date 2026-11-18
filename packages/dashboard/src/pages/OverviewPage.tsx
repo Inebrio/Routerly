@@ -16,7 +16,7 @@ import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRa
 import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeriesData, type SavingsMetric } from '../components/savings.js';
 import { useFilterState } from '../hooks/useFilterState.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
-import { formatCost } from '../utils/traceUtils.js';
+import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
 
 export function OverviewPage() {
   const { t } = useTranslation();
@@ -73,7 +73,7 @@ export function OverviewPage() {
   const barData = useMemo(() => {
     if (!stats) return [];
     return Object.entries(stats.byModel)
-      .filter(([, v]) => v.cost > 0)
+      .flatMap(([name, v]) => (v.cost ?? 0) > 0 ? [[name, { ...v, cost: v.cost as number }] as const] : [])
       .sort(([, a], [, b]) => b.cost - a.cost)
       .slice(0, 8)
       .map(([name, v]) => {
@@ -221,7 +221,7 @@ export function OverviewPage() {
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}>${v.cost.toFixed(4)}</td>
+                      <td style={{ textAlign: 'right' }}>{formatUsd4(v.cost)}</td>
                     </tr>
                   ))}
                 </tbody>
