@@ -187,8 +187,8 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `id` | `string` | Internal Router ID (UUID) |
 | `name` | `string` | Human-readable Router name |
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
-| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `2000`; `0` disables it. The model `timeout` (default `60000`) still caps every call |
-| `policies` | `RoutingPolicy[]` | Routing policies in priority order (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
+| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
+| `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
 | `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |

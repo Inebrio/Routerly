@@ -9,7 +9,7 @@ let latest: PolicyItem[] = [];
 function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
   const [policies, setPolicies] = useState(initial);
   latest = policies;
-  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { rankingAlgorithmContext: context })} />;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { kind: context })} />;
 }
 
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
@@ -64,5 +64,15 @@ describe('contextPolicyError', () => {
     expect(contextPolicyError({ feasibilityRatio: 1 })).toBeDefined();
     expect(contextPolicyError({ feasibilityRatio: NaN })).toBeDefined();
     expect(contextPolicyError({ compactScore: -0.1 })).toBeDefined();
+  });
+});
+
+describe('budget-remaining near-limit penalty (ROUT-683)', () => {
+  it('stores nearLimit and penalty as policy config (scores only)', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'budget-remaining', enabled: true }]} />);
+    const [near, penalty] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    fireEvent.change(near!, { target: { value: '0.8' } });
+    fireEvent.change(penalty!, { target: { value: '0.5' } });
+    expect(latest[0]!.config).toMatchObject({ nearLimit: 0.8, penalty: 0.5 });
   });
 });

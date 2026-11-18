@@ -25,7 +25,6 @@
       "routers": "Routrar",
       "experiments": "Experiment",
       "usage": "Användning",
-      "timeline": "Timeline",
       "playground": "Lekplats",
       "settings": "Inställningar",
       "connectApp": "Anslut app",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Reservmodeller",
+        "embeddingProvider": "Inbäddningsleverantör",
+        "memory": "Minne",
+        "thinking": "Tänkande",
+        "includeReason": "Inkludera motivering",
+        "windowMinutes": "Fönster (minuter)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Kretsbrytare",
+        "halfLifeMinutes": "Halveringstid (minuter)",
+        "minSamples": "Minsta antal prover",
+        "pseudoCounts": "Pseudoräkningar",
+        "yes": "ja",
+        "no": "nej"
       }
     },
     "securityRules": {
@@ -452,6 +466,7 @@
       "title": "Ranking algorithm",
       "hint": "How the policy results are turned into the order in which models are tried.",
       "fromProfile": "from profile",
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "options": {
         "default": {
           "label": "Default",
@@ -459,6 +474,12 @@
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
         }
       }
+    },
+    "clear": "Rensa",
+    "sortable": {
+      "drag": "Drag to reorder",
+      "moveUp": "Move item {{n}} up",
+      "moveDown": "Move item {{n}} down"
     }
   },
   "profile": {
@@ -469,8 +490,6 @@
     "tabs": {
       "profile": "Profil",
       "notifications": "Aviseringar",
-      "mcp": "MCP",
-      "apiTokens": "API tokens",
       "preferences": "Inställningar"
     },
     "notifications": {
@@ -584,22 +603,6 @@
       }
     },
     "mcp": {
-      "errors": {
-        "loadFailed": "Misslyckades att ladda MCP-ytan",
-        "revokeFailed": "Misslyckades att återkalla denna token"
-      },
-      "revokeConfirm": "Återkalla MCP-token \"{{name}}\"? Klienter som använder den upphör att fungera omedelbart.",
-      "tokens": {
-        "heading": "MCP-tokens",
-        "newToken": "Ny token",
-        "description": "Varje token fungerar som dig: den exponerar exakt de verktyg som din roll tillåter. Det fullständiga värdet visas en gång på sidan som skapar det.",
-        "empty": "Inga MCP-tokens ännu. Skapa en för att ansluta en MCP-klient.",
-        "created": "Skapad",
-        "lastUsed": "Senast använd",
-        "expires": "Upphör",
-        "never": "Aldrig",
-        "revokeTitle": "Återkalla token"
-      },
       "tools": {
         "heading": "Verktyg som dina tokens exponerar",
         "empty": "Din roll ger ingen MCP-verktyg. Fråga en administratör om de behörigheter du behöver.",
@@ -621,88 +624,6 @@
         "stdioInstructionsPre": "Över stdio binder CLI den och överför din token. Kör tjänsten direkt istället? Ställ in",
         "stdioInstructionsAnd": "och",
         "stdioInstructionsPost": "själv."
-      },
-      "newToken": {
-        "backToMcp": "Tillbaka till MCP",
-        "title": "Ny MCP-token",
-        "subtitle": "Denna token fungerar som dig: den exponerar exakt de verktyg som din roll tillåter.",
-        "nameLabel": "Namn",
-        "namePlaceholder": "bärbar",
-        "nameHint": "Där denna token används, till exempel \"bärbar\" eller \"claude-desktop\".",
-        "expiryLabel": "Upphör den",
-        "expiryHint": "Valfritt. Lämna det tomt så upphör denna token aldrig, tills du återkallar den.",
-        "createButton": "Skapa token",
-        "creatingButton": "Skapar…",
-        "cancelButton": "Avbryt",
-        "tokenSection": {
-          "title": "Din token",
-          "hint": "Kopiera den nu. Den visas inte igen, och en förlorad token kan bara ersättas.",
-          "copyButton": "Kopiera",
-          "copiedButton": "Kopierad!",
-          "copyTitle": "Kopiera token",
-          "copiedTitle": "Kopierad!"
-        },
-        "connectSection": {
-          "title": "Anslut en klient",
-          "hint": "Välj klienten du kopplar upp. Snippeten bär redan denna token."
-        },
-        "bridgeSection": {
-          "title": "Eller använd den lokala bron",
-          "hint": "För en klient som bara talar stdio binder CLI den och överför din token."
-        },
-        "doneButton": "Färdig",
-        "errors": {
-          "createFailed": "Misslyckades att skapa denna token",
-          "copyFailed": "Kopieringen misslyckades, välj och kopiera denna token manuellt."
-        }
-      }
-    },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
       }
     },
     "preferences": {
@@ -1290,7 +1211,7 @@
         "security": "Säkerhet",
         "token": "Token",
         "users": "Användare",
-        "logs": "Användning",
+        "usage": "Användning",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1426,9 +1347,13 @@
         "advancedSettings": "Avancerade inställningar",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Med strömning begränsar den väntan på den första delen; utan strömning väntan på hela svaret. Ställ på 0 för att vänta så länge providern tar.",
+        "ttftTimeoutLocalWarning": "Lokala modeller (Ollama, custom): en kallstart kan överskrida en kort timeout och misslyckas med \"Upstream provider error\". Rekommenderat: {{recommended}} ms eller mer.",
         "traceContent": "Spårinnehål",
-        "traceContentHint": "Spår registrerar alltid metadata (modeller, poäng, tokens, kostnad, latens). Slå på detta för att också registrera instruktionerna som skickats och svar som mottagits. De lagras med användningsposten och är synliga för alla som kan läsa rapporter.",
+        "traceContentHint": "Spår registrerar alltid metadata (modeller, poäng, tokens, kostnad, latens). Slå på detta för att också registrera instruktionerna som skickats och svar som mottagits. De lagras med användningsposten och är bara synliga för användare med behörigheten trace:read.",
         "capturePromptsAndAnswers": "Fånga instruktioner och svar",
+        "moderationFallback": "Reserv vid moderering",
+        "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
+        "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Spara ändringar",
@@ -1507,8 +1432,16 @@
         "errors": {
           "matchRequired": "Varje undantag kräver ett mönster.",
           "duplicateMatch": "Dubblett av \"{{match}}\".",
-          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern."
-        }
+          "targetMissing": "Målet för undantaget \"{{match}}\" är inte en modell i den här routern.",
+          "targetStale": "This model is no longer in the router: choose another.",
+          "targetRequired": "Choose the model that will answer.",
+          "fix": "Fix the highlighted exceptions before saving."
+        },
+        "matchHelp": "Exact model name, or use * for any characters (gpt-4o, claude-*).",
+        "kindExact": "Exact name",
+        "kindPattern": "Pattern",
+        "rank": "Rule {{n}} of {{total}}",
+        "readOnly": "You can view these rules but not change them: it takes the router:write permission."
       }
     },
     "optimizer": {
@@ -1567,8 +1500,7 @@
       "errors": {
         "assignFailed": "Misslyckades att tilldela optimerarprofil",
         "saveFailed": "Fel vid sparande av optimerare",
-        "previewFailed": "Fel vid körning av förhandsvisning",
-        "noProfileAvailable": "Ingen optimerarprofil tillgänglig. Skapa en från profilsidan."
+        "previewFailed": "Fel vid körning av förhandsvisning"
       }
     },
     "token": {
@@ -1624,9 +1556,10 @@
         "noTargetModels": "Lägg till målmodeller i routningsfliken först.",
         "noOverride": "ingen åsidosättning",
         "limitsMode": "Limits mode",
+        "limitsModeHint": "Replace: only this token's limits apply. Extend: the router limits apply too and the tightest wins. Disable: this model has no limits.",
         "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
+        "limitsModeExtend": "Stack on router limits",
+        "limitsModeDisable": "No limits at all",
         "noLimits": "Inga begränsningar",
         "noLimitsSet": "Inga begränsningar inställda — ärver från förälder. Lägg till en begränsning nedan för att åsidosätta.",
         "metric": "Mätvärde",
@@ -1674,7 +1607,8 @@
         },
         "errors": {
           "saveFailed": "Fel vid sparande av token"
-        }
+        },
+        "readOnly": "You can view this token but not change it: it takes the router:write or token:write permission."
       }
     },
     "users": {
@@ -1707,62 +1641,6 @@
         "removeFailed": "Fel vid borttagning av medlem"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Av"
-      },
-      "autoRefreshOff": "Automatisk uppdatering inaktiverad",
-      "autoRefreshEvery": "Automatisk uppdatering varje {{interval}}",
-      "lastUpdated": "senast uppdaterad: {{time}}",
-      "refresh": "Uppdatera",
-      "refreshNowTitle": "Uppdatera nu",
-      "refreshNowButton": "↻ Nu",
-      "filters": {
-        "period": "Period",
-        "model": "Modell",
-        "allModels": "Alla modeller",
-        "type": "Typ",
-        "all": "Alla",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Framgång",
-        "blocked": "Blockerad",
-        "error": "Fel",
-        "resetButton": "Återställ filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Total kostnad",
-        "totalCalls": "Totalt samtal",
-        "completionCalls": "Completion-samtal",
-        "routerCalls": "Routersamtal",
-        "errors": "Fel"
-      },
-      "requestLogs": "Begärandeloggar",
-      "emptyNoRequests": "Inga förfrågningar för denna router i den valda perioden.",
-      "emptyNoMatches": "Inga poster matchar de aktiva filtren.",
-      "columns": {
-        "time": "Tid",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "In",
-        "out": "Ut",
-        "cost": "Kostnad",
-        "latency": "Latens",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Föregående",
-        "next": "Nästa →",
-        "pageOf": "Sida {{page}} av {{totalPages}}",
-        "totalRecords": "({{count}} totalt records)"
-      }
-    },
     "security": {
       "title": "Säkerhet",
       "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer.",
@@ -1782,8 +1660,7 @@
       "saved": "Sparad!",
       "errors": {
         "assignFailed": "Misslyckades att tilldela säkerhetsprofil",
-        "saveFailed": "Fel vid sparande av säkerhetsinställningar",
-        "noProfileAvailable": "Ingen säkerhetsprofil tillgänglig. Skapa en från profilsidan."
+        "saveFailed": "Fel vid sparande av säkerhetsinställningar"
       }
     },
     "test": {
@@ -1855,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1874,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routningsprofil",
+      "optimizerProfile": "Optimerarprofil",
+      "unresolved": "{{id}} (hittades inte, standardprinciper gäller)",
+      "noPolicies": "Inga principer"
     }
   },
   "connections": {
@@ -1966,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Visa eller dölj modeller för {{label}}",
+      "modelCount": "{{count}} modell",
+      "modelCount_other": "{{count}} modeller",
+      "noModels": "Inga modeller på den här anslutningen ännu.",
+      "price": "${{input}} in / ${{output}} ut per 1M",
+      "addModel": "Lägg till modell",
+      "discover": "Upptäck modeller",
+      "orphans": "Modeller utan anslutning ({{count}})"
     }
   },
   "models": {
@@ -2631,7 +2522,8 @@
           "latency": "Latens",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "Status"
+          "status": "Status",
+          "callConfig": "Anropskonfig."
         }
       },
       "pagination": {
@@ -2639,6 +2531,10 @@
         "next": "Nästa",
         "pageOf": "Sida {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} totalt records)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2701,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",
@@ -3171,54 +3051,56 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "Anropskonfiguration",
+    "hint": "Låt routern ställa in nivå, maximalt antal utdatatokens och utförlighet för varje förfrågan utifrån dess uppskattade komplexitet. Av som standard: när den är av ändras inte anropet till leverantören.",
+    "fromProfileHint": "Visar konfigurationen för den tilldelade routingprofilen. Redigera den på profilsidan.",
+    "enable": "Aktivera anropskonfiguration",
+    "disabled": "Anropskonfigurationen är av. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
+    "fromProfile": "Från profil",
+    "tierColumn": "Komplexitet",
+    "unset": "Ej angiven",
+    "clientPolicy": "Ersätt klientens värde för",
+    "mediumFromTokens": "Medel från (indatatokens)",
+    "highFromTokens": "Hög från (indatatokens)",
+    "thresholdsHint": "Uppskattade indatatokens under medelgränsen räknas som låg komplexitet; från höggränsen räknas de som hög. Lämna tomt för standardvärdena (2000 och 16000).",
+    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason length / stop_reason max_tokens). Hos Anthropic begränsar den även tänkandet.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "Nivå",
+      "maxOutputTokens": "Max utdatatokens",
+      "verbosity": "Utförlighet"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "klientens värde behölls",
+      "unsupported": "stöds inte av modellen",
+      "invalid": "ogiltigt värde"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "ANROPSKONFIGURATION",
+      "tier": "nivå",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Indatatokens (uppsk.)",
+      "tools": "Verktyg",
+      "messages": "Meddelanden",
+      "thresholds": "Gränser",
+      "desired": "Konfigurerat",
+      "skipped": "hoppades över",
+      "none": "inga inställningar",
+      "yes": "ja",
+      "no": "nej"
+    },
+    "editProfile": "Redigera profil",
+    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: routerns värde ersätter det.",
+    "error": {
+      "invalid_max_output_tokens": "Max utdatatokens måste vara ett heltal mellan {{min}} och {{max}}.",
+      "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen."
     }
   }
 }

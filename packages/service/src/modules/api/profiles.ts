@@ -115,6 +115,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     fallbackStrategy: fallbackStrategyTypeSchema.optional(),
     callConfig: callConfigSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
     ...labelField,
@@ -134,10 +135,17 @@ const ROUTER_FIELD = {
   security: 'securityProfileId',
 } as const;
 
+/**
+ * One meaning per value, for every kind: a string assigns that profile,
+ * `{ "mode": "custom" }` goes back to the router's own inline config, and
+ * `null` means profile mode with no profile (optimizer and security only: a
+ * routing profile always applies).
+ */
+const customMode = z.object({ mode: z.literal('custom') });
 const assignSchema = z.object({
-  routing: z.string().nullable().optional(),
-  optimizer: z.string().nullable().optional(),
-  security: z.string().nullable().optional(),
+  routing: z.union([z.string(), customMode]).optional(),
+  optimizer: z.union([z.string(), z.null(), customMode]).optional(),
+  security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
@@ -226,6 +234,9 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.
     // `callConfig: null` clears the stored config (the key is removed, not set to null).
+    const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
+    const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
+    if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
     const { callConfig: patchCallConfig, ...patchRest } = parsed.data as Record<string, unknown>;
     const { callConfig: currentCallConfig, ...currentRest } = current as Profile & { callConfig?: unknown };
     const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
@@ -234,6 +245,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);
     audit(req, 'profile:update', 'success', { id: req.params.id, kind: current.kind });
+    if (traceChanged) audit(req, patchTrace ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: 'routing-profile' });
     return reply.send(updated);
   });
 
@@ -282,6 +294,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (value === undefined) continue;
       const field = ROUTER_FIELD[kind];
       if (value === null) {
+        (next as Record<string, unknown>)[field] = null;
+        continue;
+      }
+      if (typeof value === 'object') {
         delete next[field];
         continue;
       }

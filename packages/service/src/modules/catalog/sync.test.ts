@@ -21,7 +21,7 @@ vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(() => Promise.resolve()) 
 
 import { catalogFetcher } from './fetcher.js';
 import { readConfig, writeConfig } from '../config/loader.js';
-import { syncModelsFromCatalog, syncConnectionsFromCatalog, toCatalogDefaults } from './sync.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog, toCatalogDefaults, catalogLimits } from './sync.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
@@ -256,12 +256,34 @@ describe('syncModelsFromCatalog', () => {
       expect(written().capabilities).toEqual({ vision: true });
     });
 
+    it('does not mark changed when pricingTiers and capabilities already match catalog', async () => {
+      const tiers = [{ metric: 'output', above: 1000000, inputPerMillion: 3, outputPerMillion: 9 }];
+      const caps = { vision: true };
+      const catalogDefaults = { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers, capabilities: caps };
+      const m = makeModel({ cost: { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers } as never, capabilities: caps, catalogDefaults } as never);
+      mockGet.mockResolvedValue(openaiCatalog([{
+        id: 'gpt-4', input: 5, output: 20, capabilities: caps,
+        pricingTiers: [{ metric: 'output', above: 1000000, input: 3, output: 9 }],
+      }]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
+    });
+
     it('imports a legacy functionCalling catalog flag as tools', async () => {
       const m = makeModel();
       mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { functionCalling: true, streaming: true } as any }]));
       mockModels([m]);
       await syncModelsFromCatalog('0.3.0');
       expect(written().capabilities).toEqual({ tools: true, streaming: true });
+    });
+
+    it('imports every capability the catalog declares (tools, streaming, audio) with the current names', async () => {
+      const m = makeModel();
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 20, capabilities: { tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false } as any }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.6.1');
+      expect(written().capabilities).toEqual({ tools: true, thinking: false, vision: true, json: true, streaming: true, audio: false });
     });
 
     it('maps pricingTiers fields correctly', async () => {
@@ -752,3 +774,27 @@ describe('syncConnectionsFromCatalog', () => {
     });
   });
 });
+
+describe('catalog limits (ROUT-683)', () => {
+  const entry = (limits: unknown[]) => ({ id: 'x', input: 1, output: 1, limits }) as never
+
+  it('keeps sourced limits as global with their reference', () => {
+    const l = catalogLimits(entry([{ metric: 'provider_units', windowType: 'period', period: 'monthly', value: 300, source: 'https://docs.example/plans' }]))
+    expect(l).toEqual([{ scope: 'global', metric: 'provider_units', windowType: 'period', period: 'monthly', value: 300, reference: 'https://docs.example/plans' }])
+    expect(toCatalogDefaults(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45, source: 'doc' }])).limits).toHaveLength(1)
+  })
+
+  it('drops limits without a source or invalid: the model stays without limits', () => {
+    expect(catalogLimits(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45 }]))).toEqual([])
+    expect(catalogLimits(entry([{ metric: 'calls', windowType: 'session', value: 45, source: 'doc' }]))).toEqual([])
+    expect(toCatalogDefaults(entry([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 45, source: ' ' }])).limits).toBeUndefined()
+  })
+
+  it('every limit in the bundled providers.json has a source and a valid shape', async () => {
+    const { providersConf } = await import('@routerly/shared')
+    const conf = providersConf as Record<string, { models: Array<{ limits?: unknown[] }> }>
+    for (const p of Object.values(conf)) for (const m of p.models) {
+      for (const raw of m.limits ?? []) expect(catalogLimits({ ...m, limits: [raw] } as never)).toHaveLength(1)
+    }
+  })
+})
