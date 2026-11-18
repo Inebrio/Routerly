@@ -428,7 +428,7 @@ listed and each shows its own version banner.
 
 ## UAT catalog lint at release close
 
-Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent.
+Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent. The lint reads the compiled code: run `npm ci` and `npm run build -w packages/shared` first or it stops with `inventory failed`. Automatic enforcement in the item gate (`rtr done`) and in `release close` is tracked in ROUT-787; until then the release manager runs this command by hand and attaches its output.
 
 ## Real-test gate before overwriting a release
 

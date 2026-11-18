@@ -260,7 +260,7 @@ describe('optimizers model', () => {
     note: 'The default.',
     state: 'absent' as const,
   };
-  const state = { runtimeInstalled: true, checkpoints: [checkpoint] };
+  const state = { runtimeInstalled: true, runtimeUsable: true, checkpoints: [checkpoint] };
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -277,12 +277,13 @@ describe('optimizers model', () => {
     expect(out).toContain('bert-multilingual-q8');
     expect(out).toContain('182 MB');
     expect(out).toContain('absent');
-    expect(out).toContain('installed');
+    expect(out).toContain('runtime: ready');
   });
 
   it('shows the percentage and the megabytes of a download in flight', async () => {
     mockApi.mockResolvedValueOnce({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'downloading', progress: 42, loadedBytes: 76_000_000, totalBytes: 182_000_000 }],
     });
     const lines: string[] = [];
@@ -295,7 +296,7 @@ describe('optimizers model', () => {
   });
 
   it('starts the download of the default checkpoint with a bare --install', async () => {
-    mockApi.mockResolvedValueOnce({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'downloading', progress: 0 }] });
+    mockApi.mockResolvedValueOnce({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'downloading', progress: 0 }] });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model', '--install']);
@@ -312,6 +313,7 @@ describe('optimizers model', () => {
   it('reports a failed download on the checkpoint that failed', async () => {
     mockApi.mockResolvedValueOnce({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, error: 'network down' }],
     });
     await makeCmd().parseAsync(['node', 'optimizers', 'model']);
@@ -324,6 +326,22 @@ describe('optimizers model', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model', '--json']);
     expect(JSON.parse(lines.join('\n'))).toEqual(state);
+  });
+
+  it('names the real cause when the package is installed but cannot load', async () => {
+    mockApi.mockResolvedValueOnce({ ...state, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: ld-linux' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    expect(lines.join('\n')).toMatch(/installed, cannot load on this host \(ERR_DLOPEN_FAILED: ld-linux\)/);
+  });
+
+  it('says not installed only when the package is absent', async () => {
+    mockApi.mockResolvedValueOnce({ ...state, runtimeInstalled: false, runtimeUsable: false, runtimeReason: 'not_installed' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    expect(lines.join('\n')).toMatch(/runtime:.*not installed/);
   });
 
   it('exits 1 when the runtime is missing on the host', async () => {
@@ -367,6 +385,15 @@ describe('optimizers preview', () => {
     expect(out).toContain('profile Aggressive');
     expect(out).toContain('100');
     expect(out).toContain('60');
+  });
+
+  it('names profile mode without a profile as none, not custom (ROUT-697)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...previewResult, perStep: [], pipeline: { kind: 'none', label: 'None' } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi']);
+    expect(lines.join('\n')).toContain('none (no profile)');
+    expect(lines.join('\n')).not.toMatch(/Pipeline:\s+custom/);
   });
 
   it('outputs valid JSON with --json', async () => {

@@ -5,7 +5,7 @@
  * Strategy: mock every page and heavy component so tests focus on App-level logic.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // ── Page mocks — all pages render their route name only ────────────────────────
@@ -21,7 +21,6 @@ vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div
 vi.mock('./pages/router/RouterRoutingTab', () => ({ RouterRoutingTab: () => <div>RouterRoutingTab</div> }));
 vi.mock('./pages/router/RouterTokenTab', () => ({ RouterTokenTab: () => <div>RouterTokenTab</div> }));
 vi.mock('./pages/router/RouterUsersTab', () => ({ RouterUsersTab: () => <div>RouterUsersTab</div> }));
-vi.mock('./pages/router/RouterLogsTab', () => ({ RouterLogsTab: () => <div>RouterLogsTab</div> }));
 vi.mock('./pages/router/RouterSecurityTab', () => ({ RouterSecurityTab: () => <div>RouterSecurityTab</div> }));
 vi.mock('./pages/router/RouterTokenCreatePage', () => ({ RouterTokenCreatePage: () => <div>RouterTokenCreatePage</div> }));
 vi.mock('./pages/router/RouterTokenEditPage', () => ({ RouterTokenEditPage: () => <div>RouterTokenEditPage</div> }));
@@ -139,7 +138,7 @@ describe('SetupGuard', () => {
     mockCheckSetup.mockRejectedValue(new Error('network'));
     renderApp();
     // Should still render after catch (spinner goes away, then OverviewPage)
-    await waitFor(() => screen.queryByText('OverviewPage'), { timeout: 3000 });
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull(), { timeout: 3000 });
   });
 
   it('shows loading center when isLoading is true', async () => {
@@ -182,7 +181,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 
@@ -206,7 +205,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 });
@@ -234,10 +233,12 @@ describe('ProtectedLayout — MFA banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
   });
 });
@@ -267,10 +268,12 @@ describe('ProtectedLayout — telemetry banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/anonymous install metrics/)).toBeNull();
   });
 
@@ -469,7 +472,6 @@ describe('Sidebar', () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
     expect(screen.queryByText('Usage')).toBeNull();
-    expect(screen.queryByText('Timeline')).toBeNull();
 
     mockUseAuth.mockReturnValue(auth(() => true));
     cleanup();
@@ -498,7 +500,7 @@ describe('Sidebar', () => {
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
       'Overview', 'Providers', 'Models', 'Profiles', 'Routers',
-      'Experiments', 'Usage', 'Timeline', 'Playground',
+      'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
     const footer = Array.from(document.querySelectorAll('.sidebar-footer .nav-label')).map(el => el.textContent);

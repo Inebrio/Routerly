@@ -25,7 +25,6 @@
       "routers": "الموجّهات",
       "experiments": "التجارب",
       "usage": "الاستخدام",
-      "timeline": "Timeline",
       "playground": "ساحة التجربة",
       "settings": "الإعدادات",
       "connectApp": "ربط تطبيق",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "النماذج الاحتياطية",
+        "embeddingProvider": "مزوّد التضمين",
+        "memory": "الذاكرة",
+        "thinking": "التفكير",
+        "includeReason": "تضمين السبب",
+        "windowMinutes": "النافذة (بالدقائق)",
+        "bonus": "المكافأة",
+        "circuitBreaker": "قاطع الدائرة",
+        "halfLifeMinutes": "نصف العمر (بالدقائق)",
+        "minSamples": "الحد الأدنى من العينات",
+        "pseudoCounts": "العدّ الزائف",
+        "yes": "نعم",
+        "no": "لا"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "الأمان",
         "token": "الرمز",
         "users": "المستخدمون",
-        "logs": "الاستخدام",
+        "usage": "الاستخدام",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "يصبح جزءًا من عنوان URL الذي يستدعيه العملاء: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "إعدادات متقدمة",
         "ttftTimeout": "مهلة TTFT (مللي ثانية)",
-        "ttftTimeoutHint": "إذا لم يرسل النموذج أول بايت من الاستجابة خلال هذا الوقت، يُلغي Routerly الطلب ويجرّب المرشح التالي. لا يحدّ من إجمالي مدة الاستجابة. اضبطه على 0 للانتظار طالما احتاج المزوّد.",
+        "ttftTimeoutHint": "إذا لم يرسل النموذج أول بايت من الاستجابة خلال هذا الوقت، يُلغي Routerly الطلب ويجرّب المرشح التالي. مع البث يحدّ من انتظار الجزء الأول؛ ودون البث يحدّ من انتظار الاستجابة كاملة. اضبطه على 0 للانتظار طالما احتاج المزوّد.",
+        "ttftTimeoutLocalWarning": "النماذج المحلية (Ollama، custom): قد يتجاوز التشغيل البارد مهلة قصيرة ويفشل بالخطأ \"Upstream provider error\". الموصى به: {{recommended}} مللي ثانية أو أكثر.",
         "traceContent": "محتوى التتبّع",
         "traceContentHint": "تسجّل التتبّعات دائمًا البيانات الوصفية (النماذج، الدرجات، الرموز، التكلفة، زمن الاستجابة). فعّل هذا لتسجيل المطالبات المُرسلة والإجابات المُستلمة أيضًا. تُخزَّن مع سجل الاستخدام ولا يراها إلا من لديه صلاحية trace:read.",
         "capturePromptsAndAnswers": "التقاط المطالبات والإجابات",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "تعذّر تعيين ملف المحسّن التعريفي",
         "saveFailed": "خطأ في حفظ المحسّنات",
-        "previewFailed": "خطأ في تشغيل المعاينة",
-        "noProfileAvailable": "لا يوجد ملف محسّن تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "previewFailed": "خطأ في تشغيل المعاينة"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "خطأ في إزالة العضو"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "إيقاف"
-      },
-      "autoRefreshOff": "التحديث التلقائي معطّل",
-      "autoRefreshEvery": "تحديث تلقائي كل {{interval}}",
-      "lastUpdated": "آخر تحديث: {{time}}",
-      "refresh": "تحديث",
-      "refreshNowTitle": "تحديث الآن",
-      "refreshNowButton": "↻ الآن",
-      "filters": {
-        "period": "الفترة",
-        "model": "النموذج",
-        "allModels": "كل النماذج",
-        "type": "النوع",
-        "all": "الكل",
-        "completion": "إكمال",
-        "router": "الموجّه",
-        "status": "الحالة",
-        "success": "نجاح",
-        "blocked": "محظور",
-        "error": "خطأ",
-        "resetButton": "إعادة تعيين المرشحات",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "إجمالي التكلفة",
-        "totalCalls": "إجمالي الطلبات",
-        "completionCalls": "طلبات الإكمال",
-        "routerCalls": "طلبات الموجّه",
-        "errors": "الأخطاء"
-      },
-      "requestLogs": "سجلات الطلبات",
-      "emptyNoRequests": "لا توجد طلبات لهذا الموجّه في الفترة المحددة.",
-      "emptyNoMatches": "لا توجد سجلات مطابقة للمرشحات النشطة.",
-      "columns": {
-        "time": "الوقت",
-        "model": "النموذج",
-        "type": "النوع",
-        "in": "الإدخال",
-        "out": "الإخراج",
-        "cost": "التكلفة",
-        "latency": "زمن الاستجابة",
-        "ttft": "TTFT",
-        "tokPerSec": "رمز/ثانية",
-        "status": "الحالة"
-      },
-      "typeRouter": "موجّه",
-      "typeCompletion": "إكمال",
-      "pagination": {
-        "previous": "→ السابق",
-        "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
-        "totalRecords": "(الإجمالي {{count}} سجل)"
-      }
-    },
     "security": {
       "title": "الأمان",
       "description": "استخدم ملفًا أمنيًا تعريفيًا مشتركًا، أو حدّد الحواجز الأمنية وسياسات PII الخاصة بهذا الموجّه.",
@@ -1702,8 +1660,7 @@
       "saved": "تم الحفظ!",
       "errors": {
         "assignFailed": "تعذّر تعيين الملف الأمني التعريفي",
-        "saveFailed": "خطأ في حفظ إعدادات الأمان",
-        "noProfileAvailable": "لا يوجد ملف أمني تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
+        "saveFailed": "خطأ في حفظ إعدادات الأمان"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "ملف التوجيه التعريفي",
+      "optimizerProfile": "ملف المحسّن التعريفي",
+      "unresolved": "{{id}} (غير موجود، تُطبَّق السياسات الافتراضية)",
+      "noPolicies": "لا توجد سياسات"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "إظهار أو إخفاء نماذج {{label}}",
+      "modelCount": "{{count}} نموذج",
+      "modelCount_other": "{{count}} نماذج",
+      "noModels": "لا توجد نماذج على هذا الاتصال بعد.",
+      "price": "${{input}} إدخال / ${{output}} إخراج لكل 1M",
+      "addModel": "إضافة نموذج",
+      "discover": "اكتشاف النماذج",
+      "orphans": "نماذج بدون اتصال ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "التالي",
         "pageOf": "صفحة {{page}} من {{totalPages}}",
         "totalRecords": "(الإجمالي {{count}} سجل)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

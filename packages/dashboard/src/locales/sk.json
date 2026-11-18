@@ -25,7 +25,6 @@
       "routers": "Smerovacie moduly",
       "experiments": "Experimenty",
       "usage": "Používanie",
-      "timeline": "Timeline",
       "playground": "Hracie ihrisko",
       "settings": "Nastavenia",
       "connectApp": "Pripojiť aplikáciu",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Záložné modely",
+        "embeddingProvider": "Poskytovateľ vkladania",
+        "memory": "Pamäť",
+        "thinking": "Uvažovanie",
+        "includeReason": "Zahrnúť dôvod",
+        "windowMinutes": "Okno (minúty)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Istič",
+        "halfLifeMinutes": "Polčas (minúty)",
+        "minSamples": "Minimálny počet vzoriek",
+        "pseudoCounts": "Pseudopočty",
+        "yes": "áno",
+        "no": "nie"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "Bezpečnosť",
         "token": "Token",
         "users": "Používatelia",
-        "logs": "Používanie",
+        "usage": "Používanie",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "Stáva sa súčasťou URL adresy, ktorú volajú klienti: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Pokročilé nastavenia",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Neobmedzuje trvanie celkovej odpovede. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
+        "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Pri streamovaní obmedzuje čakanie na prvú časť; bez streamovania čakanie na celú odpoveď. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
+        "ttftTimeoutLocalWarning": "Lokálne modely (Ollama, custom): studený štart môže prekročiť krátky časový limit a skončiť chybou \"Upstream provider error\". Odporúčané: {{recommended}} ms alebo viac.",
         "traceContent": "Obsah stopy",
         "traceContentHint": "Stopy vždy zaznamenávajú metaúdaje (modely, skóre, tokeny, náklady, latencie). Zapnite to aj na zaznamenávanie odoslaných výziev a prijatých odpovedí. Sú uložené so záznamom používania a vidia ich iba používatelia s oprávnením trace:read.",
         "capturePromptsAndAnswers": "Zachytávať výzvy a odpovede",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
         "saveFailed": "Chyba pri ukladaní optimalizátorov",
-        "previewFailed": "Chyba pri spúšťaní náhľadu",
-        "noProfileAvailable": "Žiadny profil optimalizátora k dispozícií. Vytvorte jeden zo stránky Profily."
+        "previewFailed": "Chyba pri spúšťaní náhľadu"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "Chyba pri odstraňovaní člena"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Vypnuté"
-      },
-      "autoRefreshOff": "Automatické osviežovanie zakázané",
-      "autoRefreshEvery": "Automatické osviežovanie každých {{interval}}",
-      "lastUpdated": "naposledy aktualizované: {{time}}",
-      "refresh": "Osviežiť",
-      "refreshNowTitle": "Osviežiť teraz",
-      "refreshNowButton": "↻ Teraz",
-      "filters": {
-        "period": "Perioda",
-        "model": "Model",
-        "allModels": "Všetky modely",
-        "type": "Typ",
-        "all": "Všetky",
-        "completion": "Doplnenie",
-        "router": "Smerovací modul",
-        "status": "Stav",
-        "success": "Úspech",
-        "blocked": "Zablokované",
-        "error": "Chyba",
-        "resetButton": "Resetovať filtre",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Celkové náklady",
-        "totalCalls": "Celkovo volaní",
-        "completionCalls": "Volania na doplnenie",
-        "routerCalls": "Volania smerovaciho modulu",
-        "errors": "Chyby"
-      },
-      "requestLogs": "Záznamy požiadaviek",
-      "emptyNoRequests": "Žiadne požiadavky pre tento smerovací modul v zvolenom období.",
-      "emptyNoMatches": "Žiadne záznamy sa nezhodujú s aktívnymi filtrami.",
-      "columns": {
-        "time": "Čas",
-        "model": "Model",
-        "type": "Typ",
-        "in": "Vstup",
-        "out": "Výstup",
-        "cost": "Náklady",
-        "latency": "Latencie",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Stav"
-      },
-      "typeRouter": "smerovací modul",
-      "typeCompletion": "doplnenie",
-      "pagination": {
-        "previous": "← Predchádzajúce",
-        "next": "Ďalší →",
-        "pageOf": "Strana {{page}} z {{totalPages}}",
-        "totalRecords": "({{count}} celkovo záznamov)"
-      }
-    },
     "security": {
       "title": "Bezpečnosť",
       "description": "Použite zdieľaný profil bezpečnosti alebo definujte vlastné chránidlá a politiky PII tohto smerovaciho modulu.",
@@ -1702,8 +1660,7 @@
       "saved": "Uložené!",
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil bezpečnosti",
-        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
-        "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
+        "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Profil smerovania",
+      "optimizerProfile": "Profil optimalizátora",
+      "unresolved": "{{id}} (nenájdené, platia predvolené politiky)",
+      "noPolicies": "Žiadne politiky"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Zobraziť alebo skryť modely {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} modelov",
+      "noModels": "Na tomto pripojení zatiaľ nie sú žiadne modely.",
+      "price": "${{input}} vstup / ${{output}} výstup za 1M",
+      "addModel": "Pridať model",
+      "discover": "Objaviť modely",
+      "orphans": "Modely bez pripojenia ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "Ďalší",
         "pageOf": "Strana {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} celkovo záznamov)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

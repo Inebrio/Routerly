@@ -25,7 +25,6 @@
       "routers": "路由器",
       "experiments": "实验",
       "usage": "使用",
-      "timeline": "Timeline",
       "playground": "测试台",
       "settings": "设置",
       "connectApp": "连接应用",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "备用模型",
+        "embeddingProvider": "嵌入提供商",
+        "memory": "记忆",
+        "thinking": "思考",
+        "includeReason": "包含原因",
+        "windowMinutes": "时间窗口（分钟）",
+        "bonus": "奖励",
+        "circuitBreaker": "熔断器",
+        "halfLifeMinutes": "半衰期（分钟）",
+        "minSamples": "最少样本数",
+        "pseudoCounts": "伪计数",
+        "yes": "是",
+        "no": "否"
       }
     },
     "securityRules": {
@@ -1197,7 +1211,7 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "logs": "使用",
+        "usage": "使用",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1346,8 @@
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
-        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。不限制总响应持续时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
+        "ttftTimeoutLocalWarning": "本地模型（Ollama、custom）：冷启动可能超过较短的超时时间，并以 \"Upstream provider error\" 失败。建议：{{recommended}} 毫秒或更高。",
         "traceContent": "跟踪内容",
         "traceContentHint": "跟踪总是记录元数据(模型、分数、令牌、成本、延迟)。启用此选项也可以记录发送的提示和接收的答案。它们与使用记录一起存储，仅对拥有 trace:read 权限的用户可见。",
         "capturePromptsAndAnswers": "捕获提示和答案",
@@ -1485,8 +1500,7 @@
       "errors": {
         "assignFailed": "未能分配优化器配置文件",
         "saveFailed": "保存优化器出错",
-        "previewFailed": "运行预览出错",
-        "noProfileAvailable": "无可用的优化器配置文件。从配置文件页面创建一个。"
+        "previewFailed": "运行预览出错"
       }
     },
     "token": {
@@ -1627,62 +1641,6 @@
         "removeFailed": "删除成员出错"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "关闭"
-      },
-      "autoRefreshOff": "自动刷新已禁用",
-      "autoRefreshEvery": "自动刷新每 {{interval}}",
-      "lastUpdated": "最后更新: {{time}}",
-      "refresh": "刷新",
-      "refreshNowTitle": "立即刷新",
-      "refreshNowButton": "↻ 现在",
-      "filters": {
-        "period": "周期",
-        "model": "模型",
-        "allModels": "所有模型",
-        "type": "类型",
-        "all": "全部",
-        "completion": "完成",
-        "router": "路由器",
-        "status": "状态",
-        "success": "成功",
-        "blocked": "已阻止",
-        "error": "错误",
-        "resetButton": "重置过滤器",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "总成本",
-        "totalCalls": "总调用",
-        "completionCalls": "完成调用",
-        "routerCalls": "路由器调用",
-        "errors": "错误"
-      },
-      "requestLogs": "请求日志",
-      "emptyNoRequests": "所选周期内此路由器无请求。",
-      "emptyNoMatches": "没有记录与活跃过滤器匹配。",
-      "columns": {
-        "time": "时间",
-        "model": "模型",
-        "type": "类型",
-        "in": "进",
-        "out": "出",
-        "cost": "成本",
-        "latency": "延迟",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "状态"
-      },
-      "typeRouter": "路由器",
-      "typeCompletion": "完成",
-      "pagination": {
-        "previous": "← 前一个",
-        "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
-        "totalRecords": "({{count}} 总记录)"
-      }
-    },
     "security": {
       "title": "安全",
       "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。",
@@ -1702,8 +1660,7 @@
       "saved": "已保存!",
       "errors": {
         "assignFailed": "未能分配安全配置文件",
-        "saveFailed": "保存安全设置出错",
-        "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
+        "saveFailed": "保存安全设置出错"
       }
     },
     "test": {
@@ -1775,13 +1732,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1749,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "路由配置文件",
+      "optimizerProfile": "优化器配置文件",
+      "unresolved": "{{id}}（未找到，使用默认策略）",
+      "noPolicies": "无策略"
     }
   },
   "connections": {
@@ -1886,6 +1847,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "显示或隐藏 {{label}} 的模型",
+      "modelCount": "{{count}} 个模型",
+      "modelCount_other": "{{count}} 个模型",
+      "noModels": "此连接上暂无模型。",
+      "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
+      "addModel": "添加模型",
+      "discover": "发现模型",
+      "orphans": "无连接的模型（{{count}}）"
     }
   },
   "models": {
@@ -2560,6 +2531,10 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2597,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

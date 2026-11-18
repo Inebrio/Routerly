@@ -187,6 +187,16 @@ describe('api token routes (session auth)', () => {
     expect((await a.inject({ method: 'DELETE', url: '/api/me/mcp-tokens/t1', headers: session })).statusCode).toBe(404)
   })
 
+  it('rejects a past expiry for mcp tokens too (new route and deprecated alias)', async () => {
+    const a = await app()
+    const expiresAt = '2020-01-01T00:00:00.000Z'
+    for (const [url, payload] of [['/api/me/mcp-tokens', { name: 'p1', expiresAt }], ['/api/me/access-tokens', { name: 'p2', audience: 'mcp', expiresAt }]] as const) {
+      const res = await a.inject({ method: 'POST', url, headers: session, payload })
+      expect(res.statusCode).toBe(422)
+      expect(res.json().error).toBe('token_expiry_past')
+    }
+  })
+
   it('GET /api/users never leaks accessTokens', async () => {
     const res = await (await app()).inject({ method: 'GET', url: '/api/users', headers: session })
     expect(JSON.stringify(res.json())).not.toContain(hashToken(RAW))
