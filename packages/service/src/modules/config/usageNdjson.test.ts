@@ -20,7 +20,7 @@ vi.mock('node:fs/promises', async () => {
   return { ...actual, readFile: vi.fn(actual.readFile), appendFile: vi.fn(actual.appendFile) };
 });
 
-const { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
+const { secureUsageFile, readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
 
 function makeRecord(id: string, at: number = Date.now()): UsageRecord {
   return {
@@ -86,6 +86,23 @@ describe('file mode', () => {
     await fsPromises.chmod(pathState.usage, 0o644);
     await appendUsageRecordsNdjson([makeRecord('a')]);
     expect(await mode()).toBe(0o600);
+  });
+
+  it('secureUsageFile: 644 -> 600 without any write', async () => {
+    await writeFile(pathState.usage, 'x\n', { mode: 0o644 });
+    await fsPromises.chmod(pathState.usage, 0o644);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await secureUsageFile();
+    expect(await mode()).toBe(0o600);
+    expect(warn).toHaveBeenCalledOnce();
+    await secureUsageFile();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('secureUsageFile: missing file is not created, no error', async () => {
+    await secureUsageFile();
+    await expect(stat(pathState.usage)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
 

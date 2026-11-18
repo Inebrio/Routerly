@@ -2,9 +2,10 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
-import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { instancesById, modelStatus } from '../lib/model-status.js';
 
@@ -16,6 +17,15 @@ import { instancesById, modelStatus } from '../lib/model-status.js';
 type OrchestratorCandidateWire = { routerId: string; name: string };
 
 // ─── Helper: TTFT timeout display ────────────────────────────────────────────
+
+const LOW_TIMEOUT_ADVICE = `a cold start can fail with "Upstream provider error". Recommended: --timeout ${RECOMMENDED_LOCAL_TIMEOUT_MS} or more.`;
+
+/** Warning for a router that already has a local model and a low timeout (null when none applies). */
+function localTimeoutWarning(timeoutMs: number | undefined, models: RouterModelRef[] | undefined): string | null {
+  return slowProviderTimeoutWarning(timeoutMs, (models ?? []).map(m => m.modelId))
+    ? `Warning: local model with a low timeout; ${LOW_TIMEOUT_ADVICE}`
+    : null;
+}
 
 /** 0 means "wait as long as the provider takes", which reads better than "0s". */
 function formatTimeout(timeoutMs?: number): string {
@@ -154,39 +164,60 @@ function parseLimitSpec(spec: string, idLabel: string = 'model'): { id: string; 
   return { id: id!, limit };
 }
 
-// ─── Helper: effective ranking algorithm ─────────────────────────────────────
+// ─── Helper: effective routing (computed by the service, ROUT-685) ───────────
 
-/**
- * Mirrors the service's resolution (routing/profiles/store.ts): a bound routing profile that
- * resolves wins over the router's own `rankingAlgorithm`, as it does for `policies`.
- */
-async function resolveRanking(router: RouterConfig) {
-  const profileId = router.routingProfileId ?? router.profileId;
-  const profile = await findBoundProfile('routing', profileId);
-  if (profile?.kind === 'routing') {
-    return { profileId: profileId ?? null, profileLabel: profile.label, profile, algorithm: profile.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM, source: 'profile' as const, policies: profile.policies };
-  }
-  return { profileId: profileId ?? null, profileLabel: undefined, profile: undefined, algorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM, source: 'router' as const, policies: router.policies ?? [] };
+/** What the routing really applies: the service's `effectiveRouting`, never recomputed here. */
+function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
+  return router.effectiveRouting ?? {
+    routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
+    policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+  };
 }
 
-/** The bound profile of a kind, or undefined when unbound or unreadable (e.g. no `profiles:read`). */
-async function findBoundProfile(kind: Profile['kind'], id: string | undefined): Promise<Profile | undefined> {
-  if (!id) return undefined;
+/** Routing / optimizer profile lines, `unresolved` when the router points at a profile that no longer exists. */
+function printProfileLines(eff: RouterEffectiveRouting, indent: string): void {
+  const line = (label: string, ref: RouterProfileRef | null, unresolved?: string) => {
+    if (ref) console.log(chalk.gray(`${indent}${label}`) + formatProfileRef(ref));
+    else if (unresolved) console.log(chalk.gray(`${indent}${label}`) + `${unresolved} ` + chalk.yellow('(not found: the default applies)'));
+  };
+  line('Routing profile:   ', eff.routingProfile, eff.unresolvedProfileId);
+  line('Optimizer profile: ', eff.optimizerProfile, eff.unresolvedOptimizerProfileId);
+}
+
+interface SecurityPreview {
+  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  guardrails: { rules: { type: string; target?: string; block?: boolean; enabled?: boolean }[] };
+  pii: { policies: { target?: string; enabled?: boolean }[] };
+}
+
+/** What the service resolves for a request on this router (same code as the request pipeline). */
+async function printSecurityPipeline(routerId: string): Promise<void> {
+  console.log(chalk.bold('\n  Security'));
+  let sec: SecurityPreview | undefined;
   try {
-    return (await api<Profile[]>('GET', `/api/profiles?kind=${kind}`)).find(p => p.id === id && p.kind === kind);
+    sec = await api<SecurityPreview>('POST', '/api/security/preview', { routerId });
   } catch {
-    return undefined;
+    sec = undefined;
   }
-}
-
-function profileSummary(id: string, profile: Profile | undefined): string {
-  return profile ? `${profile.label} (${id}, v${profile.version})` : `${id} ${chalk.yellow('(details not readable)')}`;
+  if (!sec?.pipeline) {
+    console.log(chalk.gray('    (not readable)'));
+    return;
+  }
+  const { pipeline } = sec;
+  console.log(chalk.gray(`    Profile:    `) + (pipeline.kind === 'none'
+    ? 'none (no profile)'
+    : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
+  const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
+  const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => 'redaction' + tags(p.target, p.enabled === false && 'disabled'));
+  console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
+  console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }
 
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
-    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), p.config ? JSON.stringify(p.config) : chalk.gray('—')]);
+    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config)]);
   });
   console.log(table.toString());
 }
@@ -208,15 +239,16 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const ranking = await resolveRanking(router);
+        const eff = effectiveOf(router);
         if (opts.json) {
           console.log(JSON.stringify({
             routerId: router.id,
-            routingProfileId: ranking.profileId,
-            ...(ranking.profile ? { routingProfile: { id: ranking.profile.id, label: ranking.profile.label, version: ranking.profile.version } } : {}),
-            rankingAlgorithm: ranking.algorithm,
-            rankingSource: ranking.source,
-            policies: ranking.policies,
+            routingProfileId: router.routingProfileId ?? router.profileId ?? null,
+            ...(eff.routingProfile ? { routingProfile: { id: eff.routingProfile.id, label: eff.routingProfile.label, version: eff.routingProfile.version } } : {}),
+            rankingAlgorithm: eff.rankingAlgorithm,
+            rankingSource: eff.policiesSource,
+            policies: eff.policies,
+            effectiveRouting: eff,
           }, null, 2));
           return;
         }
@@ -225,17 +257,13 @@ Examples:
         console.log(chalk.gray(`  Routing model:   `) + (router.routingModelId ?? chalk.gray('(not set)')));
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
-        console.log(chalk.gray(`  Ranking algorithm: `) + ranking.algorithm + chalk.gray(ranking.source === 'profile' ? ` (profile ${ranking.profileLabel})` : ' (router)'));
-
-        const policies = ranking.policies;
-        if (ranking.profileId) {
-          console.log(chalk.gray(`  Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        }
-        if (policies.length === 0) {
+        console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
+        printProfileLines(eff, '  ');
+        if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
         } else {
-          console.log('');
-          printPolicyTable(policies);
+          console.log(chalk.gray(`\n  Policies from ${eff.policiesSource === 'profile' ? 'the routing profile (edit them with `routerly profiles`)' : 'the router'}:`));
+          printPolicyTable(eff.policies);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -281,9 +309,9 @@ Examples:
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
         };
         if (opts.rankingAlgorithm !== undefined) {
-          const { source, profileLabel } = await resolveRanking(router);
-          if (source === 'profile') {
-            console.error(chalk.yellow(`warning: router uses profile "${profileLabel}"; its ranking algorithm applies`));
+          const profile = effectiveOf(router).routingProfile;
+          if (profile) {
+            console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
           }
         }
         await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
@@ -339,12 +367,17 @@ Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
     .option('--config <json>', 'Policy-specific configuration as JSON')
     .action(async (nameOrId: string, type: string, opts: { config?: string }) => {
       try {
+        if (!(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+          console.error(chalk.red(`Unknown policy type "${type}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}`));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
@@ -673,6 +706,9 @@ Examples:
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
+        if (isLocalSlowModel(modelId) && isLowTimeoutMs(router.timeoutMs)) {
+          console.log(chalk.yellow(`Warning: local model with a low timeout (${formatTimeout(router.timeoutMs)}); ${LOW_TIMEOUT_ADVICE}`));
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1710,6 +1746,8 @@ Examples:
           console.log(chalk.gray(`  Slug:    `) + router.slug);
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
+        const slowWarn = localTimeoutWarning(router.timeoutMs, router.models);
+        if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
@@ -1720,14 +1758,14 @@ Examples:
         console.log(chalk.gray(`    Routing model:   `) + (router.routingModelId ?? chalk.gray('(not set)')));
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`    Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
-        const ranking = await resolveRanking(router);
-        const enabledPolicies = ranking.policies.filter(p => p.enabled).map(p => p.type);
-        if (ranking.profileId) console.log(chalk.gray(`    Routing profile: `) + profileSummary(ranking.profileId, ranking.profile));
-        if (router.optimizerProfileId) {
-          console.log(chalk.gray(`    Optimizer profile: `) + profileSummary(router.optimizerProfileId, await findBoundProfile('optimizer', router.optimizerProfileId)));
-        }
-        console.log(chalk.gray(`    Policies:        `) + (enabledPolicies.length ? enabledPolicies.join(', ') : chalk.gray('(none enabled)')) + (ranking.source === 'profile' ? chalk.gray(' (from profile)') : ''));
-        console.log(chalk.gray(`    Ranking:         `) + ranking.algorithm);
+        const eff = effectiveOf(router);
+        printProfileLines(eff, '    ');
+        console.log(chalk.gray(`    Policies${eff.policiesSource === 'profile' ? ' (from the routing profile)' : ' (from the router)'}:`));
+        if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
+        for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
+        console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
+
+        await printSecurityPipeline(router.id);
 
         // Models
         console.log(chalk.bold('\n  Target Models'));
@@ -1825,7 +1863,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .requiredOption('--name <name>', 'Router name')
-    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first response byte does not arrive in time; 0 disables it.`)
+    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first chunk (streaming) or the full response (non-streaming) does not arrive in time; 0 disables it.`)
     .option('--routing-model <id>', 'Model ID for routing decisions')
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
@@ -1868,6 +1906,9 @@ Units:    second | minute | hour | day | week | month
         if (router.token) {
           console.log(chalk.bold('\nRouter token (save this — shown only once):'));
           console.log(chalk.yellow(router.token));
+        }
+        if ((router.kind ?? 'router') === 'router' && isLowTimeoutMs(body.timeoutMs as number)) {
+          console.log(chalk.yellow(`Note: with a local model (ollama/custom), ${LOW_TIMEOUT_ADVICE}`));
         }
         console.log(chalk.gray(`\nNext steps:`));
         console.log(chalk.gray(`  Add models:   routerly router model add "${opts.name}" <model-id>`));
@@ -1914,7 +1955,7 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .option('--name <name>', 'New router name')
-    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds (0 disables it)')
+    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds; without streaming it bounds the full response (0 disables it)')
     .option('--trace-content', 'Record prompts and answers in traces (off by default: metadata only)')
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
@@ -1972,6 +2013,8 @@ Units:    second | minute | hour | day | week | month
           ...(candidates !== undefined ? { candidates } : {}),
         });
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
+        if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(err.message));

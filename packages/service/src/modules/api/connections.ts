@@ -1,6 +1,9 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { limitSchema, validateLimits } from '../budget/limit-schema.js';
+
+export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
@@ -249,15 +252,6 @@ const tokenCostSchema = z.object({
   cachePerMillion: z.number().optional(),
   cacheWritePerMillion: z.number().optional(),
   pricingTiers: z.array(pricingTierSchema).optional(),
-});
-
-export const limitSchema = z.object({
-  metric: z.enum(['cost', 'calls', 'input_tokens', 'output_tokens', 'total_tokens']),
-  windowType: z.enum(['period', 'rolling']),
-  period: z.enum(['hourly', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
-  rollingAmount: z.number().optional(),
-  rollingUnit: z.enum(['second', 'minute', 'hour', 'day', 'week', 'month']).optional(),
-  value: z.number(),
 });
 
 const instanceSchema = z.object({

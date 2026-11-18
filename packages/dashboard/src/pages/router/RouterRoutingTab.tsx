@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
 import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
 import { modelsOfKind } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId, type RoutingPolicy } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
+import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
@@ -67,7 +68,7 @@ export function RouterRoutingTab() {
     ? ''
     : ` (${m.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')})`;
 
-  const draft = useProfileDraft(router?.routingProfileId ?? '');
+  const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
     getModels()
@@ -294,7 +295,7 @@ export function RouterRoutingTab() {
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected === '' ? null : draft.selected });
+      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
@@ -312,13 +313,16 @@ export function RouterRoutingTab() {
     void doSave();
   }
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = assignedProfileId !== '';
 
   // Policies actually in force: the assigned profile's, or this router's own.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const effectivePolicies: { type: string; enabled: boolean; config?: Record<string, any> }[] =
-    profileAssigned ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? []) : policies;
+    profileAssigned
+      // Without profiles:read the list is empty: the service's own description of the saved profile still tells the truth.
+      ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? (router?.effectiveRouting?.routingProfile?.id === assignedProfileId ? router.effectiveRouting.policies : []))
+      : policies;
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
@@ -407,16 +411,7 @@ export function RouterRoutingTab() {
               <div style={{ marginTop: 16 }}>
                 <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               </div>
-              <ul data-testid="profile-policies" style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {effectivePolicies.map((p, i) => (
-                  <li key={`${p.type}-${i}`}>
-                    <code>{p.type}</code>{p.enabled ? '' : t('routers.security.profileSelect.disabledSuffix')}
-                    {p.config && Object.keys(p.config).length > 0 && (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: '0.75rem' }}> {JSON.stringify(p.config)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
