@@ -25,7 +25,6 @@
       "routers": "Mga Router",
       "experiments": "Mga Eksperimento",
       "usage": "Paggamit",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Mga Setting",
       "connectApp": "Ikonekta ang app",
@@ -228,6 +227,21 @@
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
         "scoreInvalid": "Compaction score must be between 0 and 1."
+      },
+      "settings": {
+        "fallbackModelIds": "Mga fallback model",
+        "embeddingProvider": "Provider ng embedding",
+        "memory": "Memorya",
+        "thinking": "Pag-iisip",
+        "includeReason": "Isama ang dahilan",
+        "windowMinutes": "Window (minuto)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Circuit breaker",
+        "halfLifeMinutes": "Half-life (minuto)",
+        "minSamples": "Pinakamababang sample",
+        "pseudoCounts": "Mga pseudo-count",
+        "yes": "oo",
+        "no": "hindi"
       }
     },
     "securityRules": {
@@ -626,7 +640,8 @@
         "loadFailed": "Nabigong i-load ang mga setting",
         "loadFailedPeriod": "Nabigong i-load ang mga setting.",
         "saveFailed": "Nabigong i-save",
-        "saveSettingsFailed": "Nabigong i-save ang mga setting"
+        "saveSettingsFailed": "Nabigong i-save ang mga setting",
+        "checkFields": "Hindi na-save: suriin ang mga field na may pulang marka."
       },
       "savedSuccess": "Matagumpay na na-save ang mga setting.",
       "saving": "Sine-save…",
@@ -1081,7 +1096,8 @@
         "url": "URL",
         "updated": "Na-update",
         "lastCheck": "Huling Suri",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Channel"
       },
       "empty": "Walang nakakonfigureng repository. Gagamitin ang default na pampublikong catalog ng Routerly.",
       "status": {
@@ -1094,7 +1110,10 @@
       "addRepository": "Magdagdag ng Repository",
       "checking": "Sinusuri…",
       "add": "Idagdag",
-      "removeConfirm": "Alisin ang repository \"{{url}}\"?"
+      "removeConfirm": "Alisin ang repository \"{{url}}\"?",
+      "moveUp": "Ilipat pataas",
+      "moveDown": "Ilipat pababa",
+      "channelDefault": "Default ng repository"
     },
     "about": {
       "headings": {
@@ -1197,7 +1216,7 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "logs": "Paggamit",
+        "usage": "Paggamit",
         "test": "Test",
         "compactor": "Compactor"
       },
@@ -1332,7 +1351,8 @@
         "passthroughPathHint": "Nagiging bahagi ng URL na tinatawag ng mga kliyente: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "Mga advanced na setting",
         "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Hindi nililimitahan ang kabuuang tagal ng response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
+        "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Kapag streaming, nililimitahan nito ang paghihintay sa unang bahagi; kapag hindi streaming, ang paghihintay sa buong response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
+        "ttftTimeoutLocalWarning": "Mga lokal na model (Ollama, custom): ang cold start ay maaaring lumampas sa maikling timeout at mabigo sa \"Upstream provider error\". Inirerekomenda: {{recommended}} ms o higit pa.",
         "traceContent": "Trace content",
         "traceContentHint": "Ang mga trace ay lagi ring naitatala ang metadata (mga model, score, tokens, gastos, latency). Buksan ito upang itala din ang mga prompt na ipinadala at ang mga sagot na natanggap. Naiimbak ito kasama ng usage record at nakikita lamang ng mga user na may pahintulot na trace:read.",
         "capturePromptsAndAnswers": "Itala ang mga prompt at sagot",
@@ -1485,8 +1505,7 @@
       "errors": {
         "assignFailed": "Nabigong itakda ang optimizer profile",
         "saveFailed": "Error sa pagsave ng mga optimizer",
-        "previewFailed": "Error sa pagpatakbo ng preview",
-        "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa Profiles page."
+        "previewFailed": "Error sa pagpatakbo ng preview"
       }
     },
     "token": {
@@ -1627,62 +1646,6 @@
         "removeFailed": "Error sa pag-alis ng miyembro"
       }
     },
-    "logs": {
-      "poll": {
-        "off": "Off"
-      },
-      "autoRefreshOff": "Naka-disable ang auto-refresh",
-      "autoRefreshEvery": "Auto-refresh kada {{interval}}",
-      "lastUpdated": "huling na-update: {{time}}",
-      "refresh": "I-refresh",
-      "refreshNowTitle": "I-refresh ngayon",
-      "refreshNowButton": "↻ Ngayon",
-      "filters": {
-        "period": "Panahon",
-        "model": "Model",
-        "allModels": "Lahat ng Model",
-        "type": "Uri",
-        "all": "Lahat",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Tagumpay",
-        "blocked": "Nahadlangan",
-        "error": "Error",
-        "resetButton": "I-reset ang mga filter",
-        "compaction": "Compaction"
-      },
-      "stats": {
-        "totalCost": "Kabuuang Gastos",
-        "totalCalls": "Kabuuang Tawag",
-        "completionCalls": "Mga Completion Call",
-        "routerCalls": "Mga Router Call",
-        "errors": "Mga Error"
-      },
-      "requestLogs": "Mga Log ng Request",
-      "emptyNoRequests": "Walang request para sa router na ito sa napiling panahon.",
-      "emptyNoMatches": "Walang record na tumutugma sa aktibong filter.",
-      "columns": {
-        "time": "Oras",
-        "model": "Model",
-        "type": "Uri",
-        "in": "In",
-        "out": "Out",
-        "cost": "Gastos",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "router",
-      "typeCompletion": "completion",
-      "pagination": {
-        "previous": "← Nauna",
-        "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "totalRecords": "({{count}} kabuuang record)"
-      }
-    },
     "security": {
       "title": "Seguridad",
       "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito.",
@@ -1702,8 +1665,7 @@
       "saved": "Na-save!",
       "errors": {
         "assignFailed": "Nabigong itakda ang security profile",
-        "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
-        "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
+        "saveFailed": "Error sa pagsave ng mga setting ng seguridad"
       }
     },
     "test": {
@@ -1775,13 +1737,11 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "(least to most destructive, stops when under target)",
+        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "remove": "Remove {{label}}",
         "add": "+ Add policy"
       },
@@ -1794,6 +1754,12 @@
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
       }
+    },
+    "effective": {
+      "routingProfile": "Routing Profile",
+      "optimizerProfile": "Optimizer Profile",
+      "unresolved": "{{id}} (hindi nahanap, ang mga default na patakaran ang umiiral)",
+      "noPolicies": "Walang patakaran"
     }
   },
   "connections": {
@@ -1886,6 +1852,16 @@
         "label": "Load models from the catalog",
         "hint": "Adds the provider's catalog models to this connection, disabled. Enable the ones you want to route to."
       }
+    },
+    "tree": {
+      "toggle": "Ipakita o itago ang mga modelo ng {{label}}",
+      "modelCount": "{{count}} model",
+      "modelCount_other": "{{count}} (na) modelo",
+      "noModels": "Wala pang mga modelo sa koneksyong ito.",
+      "price": "${{input}} in / ${{output}} out kada 1M",
+      "addModel": "Magdagdag ng modelo",
+      "discover": "Tuklasin ang mga modelo",
+      "orphans": "Mga modelong walang koneksyon ({{count}})"
     }
   },
   "models": {
@@ -2560,6 +2536,10 @@
         "next": "Susunod",
         "pageOf": "Pahina {{page}} ng {{totalPages}}",
         "totalRecords": "({{count}} kabuuang record)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2622,25 +2602,9 @@
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
       "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "allKinds": "All kinds"
     },
     "kinds": {
       "attempt": "Attempt",

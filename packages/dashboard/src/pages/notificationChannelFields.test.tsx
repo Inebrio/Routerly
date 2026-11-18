@@ -638,6 +638,11 @@ describe('RoutingEditFields', () => {
     expect(screen.getByText(/stays silent/)).toBeTruthy();
   });
 
+  it('external channel with events selected: no "stays silent" hint', () => {
+    render(<RoutingEditFields form={{ provider: 'smtp', events: ['provider.error'] }} onChange={vi.fn()} t={t} />);
+    expect(screen.queryByText(/stays silent/)).toBeNull();
+  });
+
   it('onChange passes undefined when events cleared', async () => {
     const onChange = vi.fn();
     render(<RoutingEditFields form={{ provider: 'dashboard', events: ['provider.error'] }} onChange={onChange}

@@ -27,6 +27,7 @@ routerly connections add --provider-id bedrock --label bedrock-mock --aws-access
 | `mock-401` | Unauthorized |
 | `mock-500` | Server error |
 | `mock-cut` | Stream interrupted after the first chunk |
+| `mock-quota` | Success plus provider quota headers (`x-ratelimit-*-requests`: 25 of 100 left, reset in 1h). Azure only; proves the «provider» source of a model limit with `providerWindow: requests` |
 | `mock-refuse` | Content-policy refusal as a `400` error with code `content_filter` (Azure and Vertex only) |
 | `mock-refusal` | Refusal as a `200` answer: `finish_reason: content_filter`, no content, stream and non-stream (Azure and Vertex only) |
 | `mock-refusal-late` | Stream only: one content chunk, then `finish_reason: content_filter` (Azure and Vertex only) |

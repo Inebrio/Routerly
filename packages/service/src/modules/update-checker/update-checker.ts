@@ -75,7 +75,7 @@ interface GithubRelease {
 function githubGet<T>(path: string, failure: (status: number | undefined) => string): Promise<T> {
   return new Promise((resolve, reject) => {
     const options = {
-      hostname: 'api.github.com',
+      hostname: GITHUB_API_HOST,
       path,
       method: 'GET',
       headers: {
@@ -105,6 +105,7 @@ function githubGet<T>(path: string, failure: (status: number | undefined) => str
   });
 }
 
+const GITHUB_API_HOST = 'api.github.com';
 const REPO_API = `/repos/${GITHUB_OWNER}/${GITHUB_REPO}`;
 
 function fetchAllReleases(): Promise<GithubRelease[]> {
@@ -153,6 +154,14 @@ async function fetchRelease(channel: string): Promise<GithubRelease> {
   } catch {
     return githubGet<GithubRelease>(`${REPO_API}/releases/tags/${channel}`, failure);
   }
+}
+
+/** One clear message per failure kind: missing channel pointer (GitHub answers 404 or 403 alike) vs GitHub unreachable. */
+export function describeCheckError(err: unknown, channel: string): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/returned (403|404)\b/.test(msg)) return `No release is published for channel "${channel}" yet (GitHub answered ${/returned (\d+)/.exec(msg)![1]}).`;
+  if (/^GitHub API (returned|request timed out)/.test(msg)) return msg;
+  return `Cannot reach GitHub (${GITHUB_API_HOST}): ${msg}`;
 }
 
 // ─── Singleton ────────────────────────────────────────────────────────────────
@@ -228,7 +237,7 @@ export class UpdateChecker {
         channel,
         checkedAt: new Date().toISOString(),
         status: 'error',
-        error: err instanceof Error ? err.message : String(err),
+        error: describeCheckError(err, channel),
       };
       // Keep a previous good result cached (it still drives the update banner)
       if (!this._result) this._result = failed;

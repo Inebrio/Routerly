@@ -2,22 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { TimelinePage } from './TimelinePage';
+import { TimelineTab, type TimelineTabProps } from './TimelineTab';
 
-vi.mock('../api', () => ({ getTimeline: vi.fn(), getRouters: vi.fn() }));
-let mockCan = true;
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
-vi.mock('../components/DateRangePicker', () => ({
-  DateRangePicker: ({ value }: { value: { label?: string } }) => <div data-testid="date-picker">{value.label}</div>,
-  PRESETS: [{ label: 'This month', range: () => ({ from: '2024-06-01', to: '2024-06-30', label: 'This month' }) }],
-  RECENT_PRESETS: [],
-  parseStoredRange: (v: string) => JSON.parse(v),
-}));
-vi.mock('../hooks/useFilterState', async () => {
-  const react = await vi.importActual<typeof import('react')>('react');
-  return { useFilterState: ({ defaultValue }: { defaultValue: unknown }) => react.useState(defaultValue) };
-});
-import { getTimeline, getRouters } from '../api';
+vi.mock('../api', () => ({ getTimeline: vi.fn() }));
+vi.mock('./DateRangePicker', () => ({ RECENT_PRESETS: [] }));
+import { getTimeline } from '../api';
 
 const ev = (o: Record<string, unknown>) => ({
   id: 'e', timestamp: '2024-06-02T10:00:00Z', kind: 'attempt', outcome: 'success', durationMs: 120, cost: 0.002, ...o,
@@ -46,22 +35,17 @@ function defaultGroups() {
     },
   ];
 }
-const renderPage = () => render(<MemoryRouter><TimelinePage /></MemoryRouter>);
+const baseProps: TimelineTabProps = {
+  dateRange: { from: '2024-06-01', to: '2024-06-30', label: 'This month' }, routerIds: [], tokenIds: [], sessionId: '', endUserId: '',
+  kind: 'all', outcome: 'all', routerNames: { r1: 'Main router' }, refreshKey: 0,
+};
+const renderPage = (o: Partial<TimelineTabProps> = {}) => render(<MemoryRouter><TimelineTab {...baseProps} {...o} /></MemoryRouter>);
 
 beforeEach(() => {
-  mockCan = true;
   vi.mocked(getTimeline).mockReset();
-  vi.mocked(getRouters).mockResolvedValue([{ id: 'r1', name: 'Main router', tokens: [] }] as never);
 });
 
-describe('TimelinePage', () => {
-  it('without report:read shows the message and fetches nothing', async () => {
-    mockCan = false;
-    renderPage();
-    expect(screen.getByText(/permission to view the timeline/)).toBeTruthy();
-    expect(getTimeline).not.toHaveBeenCalled();
-  });
-
+describe('TimelineTab', () => {
   it('renders groups with router name, fallback and not-correlated markers, null cost as an em dash', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
@@ -91,12 +75,33 @@ describe('TimelinePage', () => {
     expect(screen.getByText(/Blocked by perm/)).toBeTruthy();
   });
 
-  it('typing a session id refetches with it', async () => {
+  it('the COST card reads "—" when the total is unknown, and names the unpriced calls when partial (ROUT-778)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    const { unmount } = renderPage();
+    const card = async () => (await screen.findByText('Cost')).closest('.stat-card') as HTMLElement;
+    await waitFor(async () => expect((await card()).querySelector('.stat-value')?.textContent).toBe('—'));
+    unmount();
+    const d = makeData();
+    vi.mocked(getTimeline).mockResolvedValue({ ...d, totals: { ...d.totals, cost: 0.5, unpricedCalls: 2 } } as never);
     renderPage();
+    await waitFor(() => expect(screen.getByText('2 calls without a price not included')).toBeTruthy());
+  });
+
+  it('sends the shared filters from the page: lists for routers and tokens, trimmed ids, kind and outcome', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage({ routerIds: ['r1', 'r2'], tokenIds: ['t1'], sessionId: ' s1 ', endUserId: 'u1', kind: 'mcp', outcome: 'blocked' });
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({
+      routerIds: ['r1', 'r2'], tokenIds: ['t1'], sessionId: 's1', endUserId: 'u1', kind: 'mcp', outcome: 'blocked', page: 1,
+    }));
+  });
+
+  it('refetches when the page refresh key changes', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    const { rerender } = renderPage();
     await waitFor(() => screen.getAllByTestId('timeline-group'));
-    await userEvent.type(screen.getByLabelText('Session ID'), 's1');
-    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ sessionId: 's1', page: 1 }));
+    const n = vi.mocked(getTimeline).mock.calls.length;
+    rerender(<MemoryRouter><TimelineTab {...baseProps} refreshKey={1} /></MemoryRouter>);
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.calls.length).toBeGreaterThan(n));
   });
 
   it('shows the empty state', async () => {

@@ -672,7 +672,7 @@ describe('routeRequest', () => {
       .mockResolvedValueOnce(true)   // m2 allowed
       .mockResolvedValueOnce(true)   // m3 allowed
     mockGetViolatedLimits.mockResolvedValue([
-      { metric: 'cost' as any, window: 'daily', value: 5, current: 7, remaining: -2 },
+      { metric: 'cost' as any, window: 'daily', value: 5, current: 7, remaining: -2, source: 'estimated' as const },
     ])
     mockCheapestPolicy.mockResolvedValue({
       routing: [{ model: 'm2', point: 0.8 }, { model: 'm3', point: 0.4 }],

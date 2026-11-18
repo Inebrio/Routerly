@@ -47,11 +47,12 @@ Everything in this block is editable and saved with **Save Settings**.
 | Field | Description |
 |-------|-------------|
 | **Log Level** | `trace` / `debug` / `info` / `warn` / `error`. Routerly prints the [full request trace](../concepts/architecture.md#the-trace-on-the-console) on stdout, with failures on stderr; at `warn` and `error` only the failures are printed |
-| **Public URL** | The externally accessible URL of this Routerly instance. Shown in router connection snippets. Useful when the dashboard runs on a different machine or port than the service |
-
+| **Public URL** | The externally accessible URL of this Routerly instance. Shown in router connection snippets and by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser |
 | **Default language** (Internationalization) | Language for users who have not picked their own, in Profile → Preferences or the sidebar selector. A user's own choice is never overridden. Editable with `settings:write` |
 
 **Anonymous metrics** is a separate self-saving toggle at the bottom of the tab.
+
+If the service rejects a value (for example a Public URL that is not `http://` or `https://`, or a retention that is not a positive whole number), the message is shown at the bottom of the form and under the field concerned; editing the field clears its message. Users without `settings:read` see a "no permission" notice instead of the form.
 
 Per-request timeouts are configured per router (see [Routers](./routers.md#general-tab)), not globally.
 
@@ -190,9 +191,9 @@ The default catalog source is the official Inebrio repository. Add custom reposi
 
 The table displays all configured repositories with the following columns:
 
-- **#** — Priority (row order). Row 1 is checked first on merge conflict. Use arrow buttons to reorder.
-- **URL** — Repository endpoint (clickable, opens in new tab)
-- **File** — Filename of the last resolved catalog snapshot (or `—` if never fetched)
+- **#** — Priority (row order). Row 1 is checked first on merge conflict. Use the **Move up** / **Move down** buttons to reorder.
+- **URL** — Repository endpoint (full value in the tooltip when truncated)
+- **Channel** — Catalog channel set with `routerly catalog repos add --channel`; "Repository default" when none is set
 - **Updated** — Timestamp from the catalog registry, indicating when the snapshot was created (or `—`)
 - **Last Check** — When Routerly last attempted to fetch from this repo (or `—` if never checked)
 - **Status** — `Active` (green) for enabled repos, `Disabled` (muted) for disabled repos, or `Error` (red with tooltip showing details)
@@ -211,7 +212,7 @@ Click **Save** to persist changes or **Cancel** to discard.
 
 ### Removing a Repository
 
-Click the **Remove** (trash icon) button to delete a repository from the list immediately. The default Inebrio repository cannot be removed.
+Click the **Remove** (trash icon) button and confirm to delete a repository from the list. With no repository left the built-in default catalog is used, as the empty list says.
 
 ### Adding a Repository
 
