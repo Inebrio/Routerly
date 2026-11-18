@@ -219,6 +219,10 @@ routerly router token edit research <research-token-id> \
 
 Each team calls Routerly with its own token. The 201st research call in a month gets `429` while support keeps working. The token limit replaces any router or model limit for that model (mode `replace`); it does not add the two teams together. To see usage per team: `routerly report usage --router research`.
 
+### How exact limits are
+
+Sequential requests stop exactly at the limit, even when sent back to back. Two margins remain: requests that run at the same time are checked before any of them has been recorded, so they can exceed a limit by up to the number of concurrent requests; and token and cost limits are checked before a call, when its own usage is not yet known, so the call that crosses the limit completes.
+
 ---
 
 ## Notifications

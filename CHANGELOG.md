@@ -28,6 +28,7 @@ the change itself — never reconstructed after the fact. See
 
 - OpenAI adapter: a model's declared `capabilities.reasoningEffort` now also decides whether the client-sent `reasoning_effort` is forwarded (true) or stripped (false); undeclared keeps the id-based default (ROUT-753).
 ### Fixed
+- Limits (ROUT-627): a request sent right after a response no longer overshoots a calls/token/cost limit by one call. The budget check now also counts usage records already built but not yet stored (held for their trace or being written). Calls still in flight are not counted, so concurrent requests can exceed a limit by up to the concurrency level.
 - i18n (ROUT-717): the 40 non-English locales now carry every key of `en.json` (2470 leaf keys; the missing ones were propagated), and the parity test in `i18n.test.ts` fails on any missing leaf key in any locale.
 - Docs (ROUT-680): routing weights, `performance` (average latency, not p95), `capability` (no `thinking`), abstention and random pick on ties now match the code; one canonical section with a worked example in `routing-engine.md`.
 - CLI: `router routing policy list` shows the bound routing profile and its effective policies; `policy enable/disable/reorder` warn that inline policies are ignored while a profile is bound (ROUT-674).
