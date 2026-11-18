@@ -128,11 +128,12 @@ export function SettingsGeneralTab() {
   async function load() {
     setLoading(true);
     try {
-      const s = await getSettings();
+      // Version, uptime and the effective port (ROUTERLY_PORT wins over settings.json) live on
+      // /api/system/info; a failure there must not hide the settings form.
+      const [s, i] = await Promise.all([getSettings(), getSystemInfo().catch(() => null)]);
       setSettings(s);
-      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl || `http://localhost:${s.port}`, usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
-      // Version and uptime live on /api/system/info; a failure there must not hide the settings form.
-      getSystemInfo().then(setInfo).catch(() => setInfo(null));
+      setInfo(i);
+      setForm({ logLevel: s.logLevel, publicUrl: s.publicUrl || `http://localhost:${i?.port ?? s.port}`, usageRetention: s.usageRetention ?? {}, defaultLanguage: s.defaultLanguage ?? 'en', ...(s.notifications ? { notifications: s.notifications } : {}) });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('settings.general.errors.loadFailed'));
     } finally {
@@ -155,7 +156,7 @@ export function SettingsGeneralTab() {
     setSaved(false);
     try {
       // Do not persist the pre-filled default as if the user had typed it.
-      const sendForm = !settings?.publicUrl && form.publicUrl === `http://localhost:${settings?.port}` ? { ...form, publicUrl: '' } : form;
+      const sendForm = !settings?.publicUrl && form.publicUrl === `http://localhost:${info?.port ?? settings?.port}` ? { ...form, publicUrl: '' } : form;
       const updated = await updateSettings(sendForm);
       setSettings(updated);
       setSaved(true);
@@ -187,10 +188,12 @@ export function SettingsGeneralTab() {
   /* v8 ignore next */
   if (!settings) return <div className="form-error" style={{ margin: 24 }}>{error || t('settings.general.errors.loadFailedPeriod')}</div>;
 
+  // Port the service really listens on; older services without it in /api/system/info fall back to settings.json.
+  const port = info?.port ?? settings.port;
   // Older services do not report the resolved interfaces: fall back to the bind address.
   const listenAddresses = settings.listeningAddresses?.length
     ? settings.listeningAddresses
-    : [`http://${settings.host}:${settings.port}`];
+    : [`http://${settings.host}:${port}`];
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
@@ -228,7 +231,7 @@ export function SettingsGeneralTab() {
         ))}
 
         <div style={{ marginTop: 14 }}>
-          <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${settings.port}`} mono />
+          <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${port}`} mono />
           {info && <InfoRow label={t('settings.general.serverInfo.version')} value={info.version} mono />}
           {info && <InfoRow label={t('settings.general.serverInfo.uptime')} value={formatUptime(info.uptimeSeconds)} />}
         </div>
@@ -260,7 +263,7 @@ export function SettingsGeneralTab() {
             id="s-publicurl"
             className="form-input"
             type="url"
-            placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${settings?.port ?? 3000}`}
+            placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${port}`}
             value={form.publicUrl ?? ''}
             onChange={e => field('publicUrl', e.target.value)}
             disabled={!can('settings:write')}

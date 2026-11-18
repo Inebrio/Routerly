@@ -2,10 +2,10 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
 import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
-import { modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
@@ -355,6 +355,13 @@ Examples:
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
+      const modelLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
+      console.log(chalk.bold('\nLimits:'));
+      if (modelLimits.length === 0) console.log(line('Limits', '-'));
+      for (const l of modelLimits) {
+        console.log(`  ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}`);
+      }
+
       // Catalog tracking section
       const overriddenKeys = m.fieldOverrides
         ? (Object.entries(m.fieldOverrides) as [CatalogField, boolean | undefined][]).filter(([, v]) => v).map(([k]) => k)
@@ -366,7 +373,7 @@ Examples:
         for (const field of overriddenKeys) {
           const def = m.catalogDefaults?.[field];
           const defStr = def !== undefined
-            ? chalk.gray(`(catalog default: ${typeof def === 'number' && (field === 'inputPerMillion' || field === 'outputPerMillion' || field === 'cachePerMillion' || field === 'cacheWritePerMillion') ? `$${def}` : String(def)})`)
+            ? chalk.gray(`(catalog default: ${typeof def === 'number' && (field === 'inputPerMillion' || field === 'outputPerMillion' || field === 'cachePerMillion' || field === 'cacheWritePerMillion') ? fmtUsd(def) : String(def)})`)
             : '';
           console.log(`    ${chalk.yellow(field.padEnd(24))} ${chalk.cyan('Override')} ${defStr}`);
         }
@@ -492,7 +499,7 @@ Examples:
   routerly model add --id gpt-4o --provider openai --connection conn-abc123
 `)
     .requiredOption('--id <id>', 'Unique model ID (e.g. gpt-4o)')
-    .requiredOption('--provider <provider>', 'Provider: openai | anthropic | anthropic-oauth | openai-oauth | gemini | mistral | cohere | xai | deepseek | groq | together | perplexity | fireworks | cerebras | ollama | typesafe | custom | azure-openai | bedrock | vertex')
+    .requiredOption('--provider <provider>', `Provider: ${PROVIDERS.join(' | ')}`)
     .option('--connection <id|label>', 'Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials')
     .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
     .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
@@ -598,7 +605,7 @@ Examples:
         if (Array.isArray(conns)) {
           const match = conns.find(c => c.id === connectionId) ?? conns.find(c => c.label === connectionId);
           if (!match) {
-            console.error(chalk.red(`Connection '${connectionId}' not found, see \`routerly connections list\``));
+            console.error(chalk.red(`Error: ${connectionNotFound(connectionId)}`));
             process.exit(1);
           }
           connectionId = match.id;
@@ -903,8 +910,8 @@ Examples:
         const configured = e.isConfigured ? chalk.green(' ★') : '';
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
         const isFree = e.local || (e.pricing.inputPer1kTokens === 0 && e.pricing.outputPer1kTokens === 0);
-        const priceIn  = isFree ? chalk.green('free/local') : `$${e.pricing.inputPer1kTokens}`;
-        const priceOut = isFree ? chalk.green('free/local') : `$${e.pricing.outputPer1kTokens}`;
+        const priceIn  = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.inputPer1kTokens);
+        const priceOut = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

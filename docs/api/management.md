@@ -3364,6 +3364,8 @@ No authentication required, but the response has two levels. Without a valid `Au
   "uptimeSeconds": 3600,
   "channel": "current",
   "rawChannel": "current",
+  "host": "0.0.0.0",
+  "port": 3000,
   "isDocker": false,
   "updateInfo": {
     "available": true,
@@ -3376,7 +3378,7 @@ No authentication required, but the response has two levels. Without a valid `Au
 }
 ```
 
-`updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
+`host` and `port` are the address the service listens on: `port` follows `ROUTERLY_PORT` when set, so it can differ from `port` in `GET /api/settings` (the persisted value). `updateInfo` is `null` if no check has completed yet (first 24 hours after boot). `isDocker` is `true` when the service is running inside a Docker container. `channel` is the stored value as-is; `rawChannel` is kept for compatibility and always equals `channel` — neither is ever silently substituted, so a persisted value is reported back verbatim rather than corrected (see [Update Settings](#update-settings)).
 
 ---
 
