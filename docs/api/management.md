@@ -2453,18 +2453,18 @@ One entry per client request: its usage records (routing, guardrail and judge ca
 GET /api/timeline
 ```
 
-Requires `report:read`. Newest request first.
+Requires `report:read`. Newest request first. An unknown `kind` or `outcome` answers `400` `{ error: "validation_failed", message, fields: [{ path, message }] }`.
 
 | Query | Meaning |
 |-------|---------|
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
 | `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
-| `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
+| `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, totals: { groups, events, cost, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+Response: `{ groups, totals: { groups, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
 
 ### Get a Timeline Entry
 
@@ -2474,7 +2474,7 @@ GET /api/timeline/:id
 
 Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). Event `trace` entries are returned without their `content`.
 
-**Errors**: `404` entry not found · `403` missing `report:read`
+**Errors**: `404` `timeline_entry_not_found` · `403` missing `report:read`
 
 Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).
 

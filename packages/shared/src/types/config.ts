@@ -1685,6 +1685,12 @@ export interface UsageRecord {
    * model fault: health scoring and the health report do not count it as an error (ROUT-630).
    */
   moderationRefusal?: true;
+  /**
+   * Streaming only: the client dropped its connection before the stream ended. The upstream call
+   * still completed and was billed, so `outcome` stays what the provider did; this says the client
+   * never got all of it (ROUT-563).
+   */
+  clientAborted?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

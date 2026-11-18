@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "غیر همبسته",
       "uncorrelatedHint": "این رویداد شناسه ردیابی ندارد، بنابراین به تنهایی نمایش داده می‌شود و هرگز با درخواست دیگری ترکیب نمی‌شود.",
       "unknownCost": "هزینه نامشخص",

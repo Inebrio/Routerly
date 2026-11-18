@@ -96,6 +96,8 @@ export interface LLMCallContext {
   routedBy?: 'exception';
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
   forwardHeaders?: Record<string, string>;
+  /** True once the client has dropped its connection; lets a stream's usage record say it was cut (ROUT-563). */
+  clientGone?: () => boolean;
   /** Receives the provider's response headers for the call that answered. */
   onUpstreamHeaders?: (headers: Record<string, string>) => void;
   /**
@@ -867,6 +869,7 @@ export async function llmStream(
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
+        ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
         ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),

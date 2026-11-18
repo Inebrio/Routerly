@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "సంబంధం లేదు",
       "uncorrelatedHint": "ఈ ఈవెంట్ లో ట్రేస్ ID లేదు, కాబట్టి ఇది ఒంటరిగా ప్రదర్శించబడుతుంది మరియు మరొక అభ్యర్థనతో మిళితం చేయబడదు.",
       "unknownCost": "ఖర్చు తెలియదు",

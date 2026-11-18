@@ -333,6 +333,20 @@ describe('llmStream', () => {
     expect(mockTrackUsage.mock.calls.at(-1)![0].inputTokens).toBeGreaterThan(0)
   })
 
+  it('marks the usage record clientAborted when the client dropped the stream (ROUT-563)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] })) } as any)
+    const gone = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ clientGone: () => true }))
+    for await (const _ of gone.chunks) { /* consume */ }
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true }))
+
+    mockTrackUsage.mockClear()
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] })) } as any)
+    const kept = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ clientGone: () => false }))
+    for await (const _ of kept.chunks) { /* consume */ }
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
+  })
+
   it('injects stream_options by default', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const sc = vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] }))

@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Hindi magkakaugnay",
       "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
       "unknownCost": "Hindi alam ang halaga",

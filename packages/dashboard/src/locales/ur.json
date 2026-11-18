@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "ناقابل ربط",
       "uncorrelatedHint": "یہ ایونٹ کسی ٹریس ID کے بغیر ہے، اس لیے اسے اکیلا دکھایا جاتا ہے اور کبھی بھی کسی اور درخواست کے ساتھ ضم نہیں کیا جاتا۔",
       "unknownCost": "لاگت نامعلوم",

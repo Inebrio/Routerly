@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Haijalinganishwa",
       "uncorrelatedHint": "Tukio hili halina kitambulisho cha ufuatiliaji, hivyo linaonyeshwa pekee na halichanganywi na ombi lingine.",
       "unknownCost": "Gharama haijulikani",

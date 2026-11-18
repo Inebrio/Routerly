@@ -2842,6 +2842,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
       "uncorrelated": "Tidak berkorelasi",
       "uncorrelatedHint": "Acara ini tidak mempunyai id jejak, jadi ia dipaparkan sendirian dan tidak pernah digabung dengan permintaan lain.",
       "unknownCost": "Kos tidak diketahui",

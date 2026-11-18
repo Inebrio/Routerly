@@ -57,6 +57,14 @@ describe('TimelineTab', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
+  it('flags a request whose client dropped the stream (ROUT-563)', async () => {
+    const groups = defaultGroups();
+    vi.mocked(getTimeline).mockResolvedValue(makeData([{ ...groups[0], clientAborted: true }]) as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('group-aborted')).toBeTruthy());
+    expect(screen.getByTestId('group-aborted').textContent).toBe('Client disconnected');
+  });
+
   it('expands a group into events with error, blockedBy, TTFT and usage links; unknown event cost is an em dash', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
