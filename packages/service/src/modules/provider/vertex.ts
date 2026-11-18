@@ -2,6 +2,7 @@ import { createSign } from 'node:crypto';
 import OpenAI from 'openai';
 import type { ModelConfig } from '@routerly/shared';
 import { OpenAIAdapter } from './openai.js';
+import { upstreamError } from './passthrough.js';
 import { unwrapGeminiError } from './gemini.js';
 
 // ── Google service-account JWT + token exchange ───────────────────────────────
@@ -40,8 +41,7 @@ async function getGoogleAccessToken(serviceAccountKeyJson: string): Promise<stri
     body:    `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
   }).catch((err: Error) => { throw new Error(explainTlsError(err)); });
   if (!resp.ok) {
-    const text = await resp.text().catch(() => resp.statusText);
-    throw new Error(`Vertex token exchange failed ${resp.status}: ${text}`);
+    throw await upstreamError(resp, 'vertex');
   }
   const data = await resp.json() as { access_token: string };
   // Cache for 55 min to avoid last-second expiry races

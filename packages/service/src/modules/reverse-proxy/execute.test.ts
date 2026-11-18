@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
 vi.mock('../provider/registry.js', () => ({ getProviderAdapter: vi.fn() }))
-vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), isAllowedForRoutingModel: vi.fn(), getLimitUsageSnapshot: vi.fn().mockResolvedValue([]) }))
+vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), isAllowedForRoutingModel: vi.fn(), getLimitUsageSnapshot: vi.fn().mockResolvedValue([]), getModelLimitStatus: vi.fn().mockResolvedValue([]) }))
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }))
@@ -12,10 +12,10 @@ vi.mock('../provider/openai-oauth.js', () => ({ resolveOpenAIOAuthCredential: vi
 vi.mock('../provider/anthropic-web.js', () => ({ resolveAnthropicWebCredential: vi.fn() }))
 vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn() }))
 
-import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError } from './execute.js'
+import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
 import { getProviderAdapter } from '../provider/registry.js'
-import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot } from '../budget/budget.js'
+import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
 import { emitEvent } from '../notifications/emitter.js'
 import { readConfig } from '../config/loader.js'
@@ -113,6 +113,16 @@ describe('llmChat', () => {
 
     await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow(BudgetExceededError)
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ errorMessage: 'budget_exceeded' }))
+  })
+
+  it('router timeoutMs aborts a hanging non-stream attempt with outcome timeout', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn(() => new Promise(() => {})) } as any)
+    const ctx = makeCtx({ router: { ...makeRouter(), timeoutMs: 50 } })
+    const t0 = Date.now()
+    await expect(llmChat({ messages: [] } as any, makeModel(), ctx)).rejects.toThrow('Response timeout after 50ms')
+    expect(Date.now() - t0).toBeLessThan(1000)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
   })
 
   it('tracks outcome timeout when the SDK request timeout fires', async () => {
@@ -1918,6 +1928,26 @@ describe('upstreamResponseFromError', () => {
     expect(upstreamResponseFromError(new Error('connect ECONNREFUSED'))).toBeUndefined()
   })
 
+  it('keeps the Google message of a Vertex array error body (OpenAI SDK + unwrapGeminiError)', async () => {
+    const { upstreamResponseFromError } = await import('./execute.js')
+    const { unwrapGeminiError } = await import('../provider/gemini.js')
+    const { default: OpenAI } = await import('openai')
+    const msg = 'Request had invalid authentication credentials. Expected OAuth 2 access token.'
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(
+      JSON.stringify([{ error: { code: 401, message: msg, status: 'UNAUTHENTICATED' } }]),
+      { status: 401, headers: { 'content-type': 'application/json' } }))
+    try {
+      const client = new OpenAI({ apiKey: 'ya29.invalid', baseURL: 'https://x/v1', maxRetries: 0, fetch: unwrapGeminiError as never })
+      const err = await client.chat.completions.create({ model: 'm', messages: [] }).catch((e: unknown) => e)
+      const up = upstreamResponseFromError(err)
+      expect(up?.status).toBe(401)
+      expect(JSON.stringify(up?.body)).toContain(msg)
+      // stream variant fails the same way before any chunk is read
+      const err2 = await client.chat.completions.create({ model: 'm', messages: [], stream: true }).catch((e: unknown) => e)
+      expect(JSON.stringify(upstreamResponseFromError(err2)?.body)).toContain(msg)
+    } finally { spy.mockRestore() }
+  })
+
   it('recovers status and body from Bedrock and Vertex plain Errors', async () => {
     const { upstreamResponseFromError } = await import('./execute.js')
     expect(upstreamResponseFromError(new Error('Bedrock error 403: {"message":"The security token included in the request is invalid."}')))
@@ -2017,6 +2047,30 @@ describe('call settings (ROUT-306)', () => {
     expect(adapter.chatCompletion.mock.calls[0]![0].max_tokens).toBe(777)
     expect(adapter.chatCompletion.mock.calls[1]![0]).toBe(req)
     expect(adapter.chatCompletion.mock.calls[1]![2].callSettings).toEqual({})
+  })
+})
+
+describe('checkModelQuotaAlerts (ROUT-683)', () => {
+  const model = { id: 'claude-sub', provider: 'anthropic' } as never
+  const snap = (current: number, value = 10) => ({ metric: 'calls' as const, window: 'session 5h', value, current, remaining: value - current, resetsAt: '2026-01-01T14:00:00.000Z', source: 'estimated' as const })
+  const events = () => mockEmitEvent.mock.calls.map(c => c[0])
+
+  afterEach(() => { resetQuotaAlertState(); mockEmitEvent.mockClear() })
+
+  it('threshold once, exhausted once, reset when the window frees up; numbers only', async () => {
+    const m = vi.mocked(getModelLimitStatus)
+    m.mockResolvedValueOnce([snap(5)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual([])
+    m.mockResolvedValueOnce([snap(8)]); await checkModelQuotaAlerts(model)
+    m.mockResolvedValueOnce([snap(9)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached'])
+    m.mockResolvedValueOnce([snap(10)]); await checkModelQuotaAlerts(model)
+    m.mockResolvedValueOnce([snap(10)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_exhausted'])
+    m.mockResolvedValueOnce([snap(1)]); await checkModelQuotaAlerts(model)
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_exhausted', 'budget.quota_reset'])
+    const details = mockEmitEvent.mock.calls[1]![2] as Record<string, unknown>
+    expect(Object.keys(details).sort()).toEqual(['current', 'limit', 'metric', 'modelId', 'pct', 'resetsAt', 'source', 'window'])
   })
 })
 

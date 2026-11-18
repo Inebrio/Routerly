@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RequestType } from './usage.js';
+import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
@@ -192,10 +193,12 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
+  limits?: Limit[];
 }
 
-/** What dimension is being measured for a limit */
-export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens';
+/** What dimension is being measured for a limit. `provider_units`: provider-defined units (e.g. premium requests), calls x `unitsPerCall`. */
+export type LimitMetric = 'cost' | 'calls' | 'input_tokens' | 'output_tokens' | 'total_tokens' | 'provider_units';
 
 /**
  * How a limit override at a given level interacts with parent limits.
@@ -231,7 +234,13 @@ export type RollingUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month
 export interface Limit {
   metric: LimitMetric;
   /** 'period': calendar-fixed boundary, 'rolling': sliding window */
-  windowType: 'period' | 'rolling';
+  windowType: 'period' | 'rolling' | 'session' | 'days';
+  /** 'session': fixed duration in hours, starting at the first use after the previous session ended (e.g. 5) */
+  sessionHours?: number;
+  /** 'days': length in days of each period (e.g. 7, 30) */
+  periodDays?: number;
+  /** 'days': ISO date the first period starts at; periods repeat every `periodDays` from here */
+  anchorDate?: string;
   /** Calendar period — used when windowType === 'period' */
   period?: LimitPeriod;
   /** Number of units for rolling window — used when windowType === 'rolling' */
@@ -239,6 +248,14 @@ export interface Limit {
   /** Time unit for rolling window — used when windowType === 'rolling' */
   rollingUnit?: RollingUnit;
   value: number;
+  /** 'provider_units': units one call consumes (e.g. a premium-request multiplier). Default 1. */
+  unitsPerCall?: number;
+  /** 'global': usage counted across every router (a provider quota is shared). Default: per router. */
+  scope?: 'router' | 'global';
+  /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
+  providerWindow?: string;
+  /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
+  reference?: string;
 }
 
 /** @deprecated Use Limit[] instead */
@@ -410,7 +427,8 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export type RoutingPolicyType = 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference'] as const;
+export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;
@@ -547,9 +565,9 @@ export function defaultCallSettingSupport(setting: CallSettingId, model: Support
   switch (setting) {
     case 'effort':
       if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name)
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && isReasoningModel(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name)
     case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name)
+      return OPENAI_FAMILIES.has(model.provider) && supportsVerbosity(name)
     case 'maxOutputTokens':
       return MAX_TOKENS_PROVIDERS.has(model.provider)
     default:
@@ -599,6 +617,31 @@ export interface SecurityProfile extends ProfileBase {
 }
 
 export type Profile = RoutingProfile | OptimizerProfile | SecurityProfile;
+
+/** Reference to the profile a router actually uses: enough to name it, never its content. */
+export interface RouterProfileRef {
+  id: string;
+  label: string;
+  version: number;
+  builtin: boolean;
+}
+
+/**
+ * What the service really applies to a router (ROUT-685): derived at read time from the same
+ * resolvers the routing uses, never stored. Clients show it; they never recompute it.
+ * `policiesSource` is 'profile' when a bound routing profile supplies the policies and 'router'
+ * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
+ * at a routing profile that no longer exists: routing then uses the default policies.
+ */
+export interface RouterEffectiveRouting {
+  routingProfile: RouterProfileRef | null;
+  optimizerProfile: RouterProfileRef | null;
+  policies: RoutingPolicy[];
+  policiesSource: 'profile' | 'router';
+  rankingAlgorithm: RankingAlgorithmId;
+  unresolvedProfileId?: string;
+  unresolvedOptimizerProfileId?: string;
+}
 
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
@@ -825,10 +868,31 @@ export interface PlaygroundPreset {
 }
 
 
-/** Default TTFT timeout per model attempt (ms) for a new router. Low on purpose:
- *  it is time-to-first-byte, not total duration, so a provider that has not started
- *  answering within two seconds is better replaced by the next candidate. */
-export const DEFAULT_ROUTER_TIMEOUT_MS = 2000;
+/** Default TTFT timeout per model attempt (ms) for a new router. Single source for CLI,
+ *  service and dashboard. 30 s stays above typical first-token latency (small models 1-2 s,
+ *  reasoning models more) so healthy providers are not failed over spuriously. */
+export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
+
+/** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+/** Timeout suggested to routers that include a local provider. */
+export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
+
+/** True when a TTFT timeout is set (0 = off) but below what a cold local model needs. */
+export function isLowTimeoutMs(timeoutMs: number | undefined): boolean {
+  const t = timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS;
+  return t > 0 && t < 10000;
+}
+
+/** True when `modelId` (`provider/model`) runs on a local/slow provider. */
+export function isLocalSlowModel(modelId: string): boolean {
+  return LOCAL_SLOW_PROVIDERS.includes(modelId.split('/')[0] ?? '');
+}
+
+/** True when the TTFT timeout is low and the router has a model on a local provider. */
+export function slowProviderTimeoutWarning(timeoutMs: number | undefined, modelIds: string[]): boolean {
+  return isLowTimeoutMs(timeoutMs) && modelIds.some(isLocalSlowModel);
+}
 
 /** A passthrough router rule: requests whose body `model` matches go to one of the router's own models. */
 export interface PassthroughException {
@@ -860,6 +924,8 @@ export interface RouterConfig {
 
   /** Ordered list of routing policies applied to requests */
   policies?: RoutingPolicy[];
+  /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
+  effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   models: RouterModelRef[];
@@ -881,10 +947,17 @@ export interface RouterConfig {
    * `policies` are used. Same contract for the two ids below.
    */
   routingProfileId?: string;
-  /** Active optimizer profile id. Absent means custom: the router's own `optimizers` are used. */
-  optimizerProfileId?: string;
-  /** Active security profile id. Absent means custom: the router's own `guardrails`/`pii` are used. */
-  securityProfileId?: string;
+  /**
+   * Active optimizer profile id. Three states: absent = custom (the router's own
+   * `optimizers` are used), an id = that profile, `null` = profile mode with no
+   * profile (no optimizer step runs; saved custom steps are kept but unused).
+   */
+  optimizerProfileId?: string | null;
+  /**
+   * Active security profile id. Same three states as `optimizerProfileId`:
+   * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
+   */
+  securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
@@ -1394,6 +1467,9 @@ export const NOTIFICATION_EVENTS = [
   'budget.threshold_reached',
   'budget.exceeded',
   'budget.reset',
+  'budget.quota_threshold_reached',
+  'budget.quota_exhausted',
+  'budget.quota_reset',
   'system.startup',
   'system.shutdown',
   'system.update_available',
@@ -1600,7 +1676,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
-  cost: number;
+  /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
+  cost: number | null;
   errors: number;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;

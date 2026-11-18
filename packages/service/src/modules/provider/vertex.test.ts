@@ -155,16 +155,21 @@ describe('VertexAdapter — authentication', () => {
     global.fetch = vi.fn().mockResolvedValueOnce({
       ok: false,
       status: 401,
-      text: async () => 'Unauthorized',
+      headers: new Headers(),
+      text: async () => '{"error":"invalid_grant","error_description":"Invalid grant: account not found"}',
     }) as any;
 
     const { VertexAdapter } = await import('./vertex.js');
-    await expect(
-      new VertexAdapter().chatCompletion(
-        { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
-        { ...baseModel, vertexServiceAccountKey: saKey },
-      ),
-    ).rejects.toThrow('Vertex token exchange failed 401');
+    const err = await new VertexAdapter().chatCompletion(
+      { messages: [{ role: 'user' as const, content: 'Hello' }] } as any,
+      { ...baseModel, vertexServiceAccountKey: saKey },
+    ).then(() => undefined, (e: unknown) => e as { status: number; error: unknown });
+    if (!err) throw new Error('expected token exchange failure');
+    expect(err).toMatchObject({ status: 401, error: { error: 'invalid_grant' } });
+    // The Google text reaches the client instead of the "no error body" fallback.
+    const { upstreamErrorBody } = await import('../../lib/protocol-errors.js');
+    expect(upstreamErrorBody('openai', err.status, err.error)).toMatchObject({ error: { message: 'Invalid grant: account not found', code: 'invalid_grant' } });
+    expect(upstreamErrorBody('anthropic', err.status, err.error)).toMatchObject({ error: { message: 'Invalid grant: account not found' } });
   });
 });
 
@@ -371,7 +376,7 @@ describe('VertexAdapter — token exchange error fallback', () => {
     global.fetch = vi.fn().mockResolvedValueOnce({
       ok: false,
       status: 500,
-      statusText: 'Internal Server Error',
+      statusText: 'Internal Server Error', headers: new Headers(),
       text: async () => { throw new Error('text failed'); },
     }) as any;
 
@@ -381,7 +386,7 @@ describe('VertexAdapter — token exchange error fallback', () => {
         { messages: [{ role: 'user' as const, content: 'Hi' }] } as any,
         { ...baseModel, vertexServiceAccountKey: saKey },
       ),
-    ).rejects.toThrow('Vertex token exchange failed 500: Internal Server Error');
+    ).rejects.toThrow('vertex returned 500');
   });
 });
 
