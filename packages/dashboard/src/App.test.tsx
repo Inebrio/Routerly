@@ -304,6 +304,20 @@ describe('ProtectedLayout — telemetry banner', () => {
     expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ telemetry: expect.objectContaining({ enabled: true }) }));
   });
 
+  it('ROUT-420 broadcasts the saved settings so an open Settings page refreshes', async () => {
+    const saved = { requireMfa: false, telemetry: { enabled: true } };
+    mockGetSettings.mockResolvedValue({ requireMfa: false });
+    mockUpdateSettings.mockResolvedValueOnce(saved);
+    const seen = vi.fn();
+    window.addEventListener('routerly:settings', seen);
+    renderApp();
+    await waitFor(() => screen.getByText(/Yes, help out/));
+    await userEvent.click(screen.getByText(/Yes, help out/));
+    await waitFor(() => expect(seen).toHaveBeenCalled());
+    expect((seen.mock.calls[0]![0] as CustomEvent).detail).toEqual(saved);
+    window.removeEventListener('routerly:settings', seen);
+  });
+
   it('dismisses telemetry prompt when "No thanks" clicked', async () => {
     mockGetSettings.mockResolvedValue({ requireMfa: false });
     renderApp();

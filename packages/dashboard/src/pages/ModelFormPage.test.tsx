@@ -189,7 +189,10 @@ beforeEach(() => {
   mockUpdateModel.mockResolvedValue({});
   mockGetConnections.mockResolvedValue([]);
   vi.mocked(getModelLimits).mockResolvedValue([]);
-  mockGetDescriptors.mockResolvedValue([]);
+  mockGetDescriptors.mockResolvedValue([
+    { id: 'openai-web', label: 'OpenAI (Web)', nativeCapabilities: {} },
+    { id: 'anthropic-web', label: 'Anthropic (Web)', nativeCapabilities: {} },
+  ]);
   mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [] });
 });
 
@@ -200,7 +203,11 @@ afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 describe('ModelFormPage — decision provider (ROUT-244)', () => {
   it('shows the decision-model notice for a provider whose descriptor is decision-capable', async () => {
     mockGetProviders.mockResolvedValue({ typesafe: { endpoint: 'https://api.typesafe.ai/v1', models: [{ id: 'jev-latest', input: 0, output: 0 }] } });
-    mockGetDescriptors.mockResolvedValue([{ id: 'typesafe', nativeCapabilities: { decision: true } }]);
+    mockGetDescriptors.mockResolvedValue([
+      { id: 'typesafe', nativeCapabilities: { decision: true } },
+      { id: 'openai-web', label: 'OpenAI (Web)', nativeCapabilities: {} },
+      { id: 'anthropic-web', label: 'Anthropic (Web)', nativeCapabilities: {} },
+    ]);
     renderPage('/dashboard/models/new?provider=typesafe');
     await waitFor(() => expect(screen.getByText(/does not generate text/i)).toBeTruthy());
   });
@@ -631,6 +638,19 @@ describe('ModelFormPage — provider-specific fields', () => {
     // Subscription provider shows instructions panel — text may appear in both <em> and <label>
     expect(screen.getAllByText(/Claude Pro\/Max subscription/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Subscription OAuth Token/).length).toBeGreaterThan(0);
+  });
+
+  it('web providers show a readable label, not the raw id', async () => {
+    renderPage('/dashboard/models/new?provider=openai-web');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'openai-web') throw new Error('not yet');
+    });
+    const sel = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
+    const labels = Array.from(sel.options).map(o => o.textContent);
+    expect(labels).toContain('OpenAI (Web)');
+    expect(labels).toContain('Anthropic (Web)');
+    expect(labels).not.toContain('openai-web');
   });
 
   it('openai-oauth shows subscription info and Test button', async () => {

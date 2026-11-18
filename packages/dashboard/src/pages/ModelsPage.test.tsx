@@ -1492,7 +1492,15 @@ describe('ModelsPage — catalog status', () => {
     expect(inRows('Enabled')).toBeTruthy();
     expect(inRows('Disabled')).toBeTruthy();
     expect(inRows('New')).toBeTruthy();
-    expect(inRows('Unavailable (removed)')).toBeTruthy();
+    // ROUT-471: the reason sits next to the badge, not inside it, so the status column can wrap at 1280px.
+    expect(inRows('Unavailable').closest('td')!.textContent).toContain('removed');
+  });
+
+  it('lets the toolbar filters and actions wrap instead of widening the page (ROUT-471)', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage();
+    await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+    expect(screen.getByRole('link', { name: /Add Model/ }).closest('.toolbar-actions')).toBeTruthy();
   });
 
   it('filters by status from the URL', async () => {
@@ -1507,7 +1515,8 @@ describe('ModelsPage — catalog status', () => {
     mockGetModels.mockResolvedValue(fleet());
     mockGetRouters.mockResolvedValue([{ id: 'r1', name: 'Prod', models: [{ modelId: 'gone' }] }]);
     renderPage();
-    const badge = await screen.findByText('Unavailable (removed)');
+    await waitFor(() => expect(screen.getByText('gone')).toBeTruthy());
+    const badge = within(document.querySelector('tbody')!).getByText('Unavailable');
     await waitFor(() => expect(badge.getAttribute('title')).toBe('Used by: Prod'));
   });
 

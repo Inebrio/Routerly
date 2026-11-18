@@ -392,9 +392,11 @@ export function RoutingEditFields({
           onChange={v => onChange('events', v.length ? v : undefined)}
           placeholder={t(`settings.notifications.fields.routing.eventsPlaceholder${evSuffix}`)}
         />
-        <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '5px 0 0' }}>
-          {t(`settings.notifications.fields.routing.eventsHint${evSuffix}`)}
-        </p>
+        {(evSuffix === '' || events.length === 0) && (
+          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '5px 0 0' }}>
+            {t(`settings.notifications.fields.routing.eventsHint${evSuffix}`)}
+          </p>
+        )}
       </div>
       <div>
         <div style={sectionLabel}><FolderOpen size={11} /> {t('settings.notifications.fields.routing.routersHeading')}</div>

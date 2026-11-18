@@ -6,6 +6,7 @@ import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, 
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useAuth } from '../AuthContext';
+import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
 
@@ -262,6 +263,7 @@ export function ModelFormPage() {
   const [connectionId, setConnectionId] = useState('');
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
   const { can } = useAuth();
+  const providerLabel = useProviderLabels();
   // Models the saved connection's upstream offers (custom endpoints have no built-in list).
   const [upstream, setUpstream] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string }>({ status: 'idle', models: [] });
   const [upstreamTick, setUpstreamTick] = useState(0);
@@ -785,7 +787,7 @@ export function ModelFormPage() {
             <div className="form-group">
               <label className="form-label">{t('models.form.identification.provider')}</label>
               <SearchableSelect
-                options={(PROVIDERS.includes(form.provider) || !form.provider ? PROVIDERS : [form.provider, ...PROVIDERS]).map(p => ({ value: p, label: PROVIDER_LABEL_KEYS[p] ? t(PROVIDER_LABEL_KEYS[p]!) : p }))}
+                options={(PROVIDERS.includes(form.provider) || !form.provider ? PROVIDERS : [form.provider, ...PROVIDERS]).map(p => ({ value: p, label: PROVIDER_LABEL_KEYS[p] ? t(PROVIDER_LABEL_KEYS[p]!) : providerLabel(p) }))}
                 value={form.provider}
                 onChange={v => handleProviderChange(v as Provider)}
               />

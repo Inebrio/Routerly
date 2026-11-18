@@ -377,6 +377,9 @@ input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 768px) {
   .overview-split { grid-template-columns: minmax(0, 1fr); }
+  /* Calls by model: all four columns visible on a phone, tighter cell padding. */
+  .overview-split table.table-compact thead th,
+  .overview-split table.table-compact tbody td { padding-inline: 4px; }
 }
 
 .page-header {
@@ -509,9 +512,12 @@ thead th {
 
 /* Dense tables with many columns (Models Health) must fit a 1280px viewport without clipping. */
 table.table-compact thead th,
-table.table-compact tbody td { padding-inline: 8px; }
+table.table-compact tbody td { padding-inline: 6px; }
 table.table-compact thead th { white-space: normal; }
 table.table-compact .mono { overflow-wrap: anywhere; }
+/* Status badges of a dense row wrap inside their cell instead of widening the table (ROUT-471). */
+.badge-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.badge-note { font-size: 0.7rem; color: var(--text-muted); }
 
 tbody tr {
   border-top: 1px solid var(--border);
@@ -626,10 +632,20 @@ td .badge {
 /* ─── Toolbar ────────────────────────────────────────────────────────────── */
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
   gap: 12px;
+}
+
+/* Filters and actions of a toolbar wrap instead of pushing the page wider than the viewport. */
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
 
 .toolbar-title {
@@ -1203,25 +1219,26 @@ td .badge {
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
+/* Only padding-block here: horizontal padding stays with the base rules so that
+   table-compact keeps its dense cells in every theme, Auto included (ROUT-471). */
 [data-theme="light"] thead th {
   background: #F8FAFC;
   border-bottom: 1px solid #E2E8F0;
-  padding: 10px 16px;
+  padding-block: 10px;
   font-size: 11px;
   color: #64748B;
 }
 [data-theme="light"] tbody tr { border-top: none; }
 [data-theme="light"] tbody td {
   color: #0F172A;
-  padding: 12px 16px;
   border-bottom: 1px solid #F1F5F9;
 }
 [data-theme="light"] tbody tr:hover { background: #EDF2F7; }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 10px 16px; font-size: 11px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding-block: 10px; font-size: 11px; color: #64748B; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr { border-top: none; }
-  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; padding: 12px 16px; border-bottom: 1px solid #F1F5F9; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; border-bottom: 1px solid #F1F5F9; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr:hover { background: #EDF2F7; }
 }
 

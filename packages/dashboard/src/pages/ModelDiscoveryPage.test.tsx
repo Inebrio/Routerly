@@ -7,6 +7,9 @@ vi.mock('../api', () => ({
   getModelCatalog: vi.fn(),
 }));
 
+const canMock = vi.hoisted(() => vi.fn((_p: string) => true));
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: canMock }) }));
+
 // ponytail: mock MultiSelect as a plain <select multiple> so onChange fires
 vi.mock('../components/MultiSelect', () => ({
   MultiSelect: ({
@@ -72,7 +75,16 @@ beforeEach(() => {
   mockGetCatalog.mockResolvedValue([makeEntry()]);
 });
 
-afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); });
+afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); canMock.mockImplementation(() => true); });
+
+describe('ModelDiscoveryPage — without model:read', () => {
+  it('shows the no-permission state and never requests the catalog', async () => {
+    canMock.mockImplementation(p => p !== 'model:read');
+    renderPage();
+    expect(await screen.findByText(/don't have permission to view models/i)).toBeTruthy();
+    expect(mockGetCatalog).not.toHaveBeenCalled();
+  });
+});
 
 // ── Loading state ──────────────────────────────────────────────────────────────
 

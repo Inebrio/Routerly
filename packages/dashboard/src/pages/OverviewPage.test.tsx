@@ -139,6 +139,11 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(container.querySelector('.overview-split')?.children).toHaveLength(2));
   });
 
+  it('ROUT-419 calls-by-model table uses the compact layout so all columns fit on a phone', async () => {
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelector('.overview-split table.table-compact')).not.toBeNull());
+  });
+
   it('renders page header', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
@@ -640,5 +645,15 @@ describe('compactCost', () => {
 
   it('caps the decimals so a tick still fits the axis gutter', () => {
     expect(compactCost(0.00000001)).toBe('$0.000000');
+  });
+});
+
+// ── ROUT-635 (419): phone Y axis labels ───────────────────────────────────────
+describe('narrowAxisLabel', () => {
+  it('keeps short model names and shortens long ones with an ellipsis', async () => {
+    const { narrowAxisLabel } = await import('./OverviewPage');
+    expect(narrowAxisLabel('gpt-4o')).toBe('gpt-4o');
+    expect(narrowAxisLabel('mistral-large-latest')).toBe('mistral-l…');
+    expect(narrowAxisLabel('mistral-large-latest').length).toBe(10);
   });
 });
