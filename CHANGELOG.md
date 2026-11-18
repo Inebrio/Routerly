@@ -13,7 +13,10 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 - Claude Desktop (ROUT-693): now a `llm` + `mcp` client. Cowork third-party inference can use Routerly as gateway (`routerly clients configure claude-desktop`, dashboard Connect, docs); `GET /v1/models` and `/v1/models/*` answer in Anthropic shape (`type`, `display_name`, `created_at`, `has_more`, `first_id`, `last_id`, `not_found_error`) only when the request carries `anthropic-version`, OpenAI clients are unchanged. `clients configure` no longer has an MCP-only branch.
+### Added
+- Requested model (ROUT-693): per-router `honorRequestedModel` (off by default). On: the model named in the request (for example the one picked in the Claude Desktop Cowork picker) is served as named, on this router's models only; a name that is not a model of the router answers `404` (`not_found_error` on `/v1/messages`, `model_not_found` on OpenAI endpoints). Dashboard router › General, `routerly router edit --honor-requested-model`, `PUT /api/routers/:id`. Other routers and clients are unchanged.
 ### Fixed
+- `GET /v1/models` without a valid token now answers a 401 in Anthropic shape when the request carries `anthropic-version` (it was OpenAI-shaped while `/v1/messages` was Anthropic-shaped) (ROUT-693).
 - Debug capture (ROUT-439): new `content:from-provider` snapshot with the answer as received from the provider (non-streaming), taken before PII/guardrail post-processing, so the diff shows what each step changed.
 - Debug capture (ROUT-439): streamed answers now get `content:from-provider`, `content:postprocessed` and `content:returned` too (`content.responseText`, collected by pass-through taps, nothing buffered), so the PII/guardrail change on a stream is visible phase by phase.
 - Debug capture (ROUT-439): the Router > General hint and the router docs now say captured text is visible only to users with `trace:read` (it said anyone who can read reports); retention help and docs list the `settings:write` permission it also needs.

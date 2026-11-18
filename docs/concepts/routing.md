@@ -349,6 +349,10 @@ Notes:
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
 
+### Requested model (`honorRequestedModel`)
+
+By default the model named in a request is only a preference (the `model-preference` policy adds a bonus), so a router with several models may answer with another one. Clients with a model picker (Claude Desktop Cowork) need the picked model to be the served one. Per router, off by default: with it on, a request that names a model of the router is served by that model only (no fallback to others), a name that is not a model of the router is a `404`, and `routerly/ada` or an absent model keeps automatic routing. Dashboard: router › **General** › Advanced settings › *Requested model*. CLI: `routerly router edit <router> --honor-requested-model` (`--no-honor-requested-model` to turn it off). API: `honorRequestedModel` on `PUT /api/routers/:id`.
+
 ### Moderation fallback
 
 Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.

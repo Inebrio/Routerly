@@ -139,6 +139,16 @@ export async function scoreCandidates(
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
   }
 
+  // ── Modello richiesto (honorRequestedModel) ───────────────────────────────
+  // Opt-in per router: il nome scelto dal client (picker) e' servito cosi' com'e', senza
+  // lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
+  if (router.honorRequestedModel && router.kind !== 'passthrough' && request.model && request.model !== 'routerly/ada') {
+    const wanted = candidates.filter(c => c.model.id === request.model);
+    if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
+    candidates = wanted;
+  }
+
   // ── Pre-filtro resilienza ────────────────────────────────────────────────
   // Esclude i candidati il cui circuito provider/connection/model è aperto,
   // in cooldown o in lockout, prima ancora del controllo limiti. store è

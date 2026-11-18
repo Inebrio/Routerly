@@ -271,6 +271,17 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
+  it('saves the requested-model toggle (ROUT-693)', async () => {
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const sw = await screen.findByRole('switch', { name: /Serve the model the client names/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ honorRequestedModel: true })));
+  });
+
   it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
     mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'trace:capture' } as never);
     renderTab();

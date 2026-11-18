@@ -38,7 +38,9 @@ Desktop**.
    `/v1/models` and `/v1/messages` itself.
 3. **Gateway API key:** the router token (`sk-rt-…`). It is sent as
    `x-api-key` (or `Authorization: Bearer`), both of which Routerly accepts.
-4. Apply, restart the app and pick a model in the picker.
+4. Turn on *Requested model* on the router (**General → Advanced settings**,
+   or `routerly router edit my-api --honor-requested-model`), see below.
+5. Apply, restart the app and pick a model in the picker.
 
 What Routerly provides for this client:
 
@@ -50,7 +52,18 @@ What Routerly provides for this client:
 - Model ids are the registered ids, including the provider prefix
   (`ollama/llama3`, `anthropic/claude-sonnet-4`) and the `routerly/ada`
   auto-routing entry. The id picked in the app is the id sent in
-  `POST /v1/messages`, so Usage shows the same provider and model.
+  `POST /v1/messages`.
+- **Requested model.** The picker lists every model of the router. By default
+  a router treats the requested model only as a preference of its routing
+  policies, so on a router with several models another model can answer.
+  With `honorRequestedModel` on (dashboard **Requested model**, CLI
+  `--honor-requested-model`) the router serves exactly the model picked, so
+  Usage shows the same provider and model, and a model that is not on the
+  router (or whose provider is unavailable) is an error returned to the app:
+  `404 not_found_error` for an unknown id, the provider's own error otherwise,
+  with no silent substitution. Pick `routerly/ada` to let the router choose.
+  Use a router dedicated to Cowork: other clients of the same router also get
+  this behavior.
 - Streaming and tool calling go through `POST /v1/messages`, translated for
   non-Anthropic providers.
 
