@@ -124,3 +124,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `honorRequestedModel` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
+
+## Added by ROUT-730 (19/11/2026)
+- Flaky timing test — `usageNdjson.test.ts` "read cost does not grow with history" asserts an absolute time (`< 5` ms per read). On the shared devbox (load average 9.6 on 3 cores) it measured 6.3 ms and turned the full suite red during `rtr advance`; run alone it passes. Where: `packages/service/src/modules/config/usageNdjson.test.ts:312`. Fix: compare against a baseline read of a small file (ratio) instead of an absolute threshold. Status: open.
