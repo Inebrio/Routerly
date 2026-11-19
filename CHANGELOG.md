@@ -15,6 +15,7 @@ the change itself — never reconstructed after the fact. See
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
+- Automatic prompt caching on Anthropic for requests converted from `/v1/chat/completions` and `/v1/responses` (ROUT-678): `cache_control` breakpoints on the last tool, the system prompt and the last message block, on chat and stream. A client that already sends its own `cache_control` is left untouched; `/v1/messages` stays verbatim.
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 - Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).
 
@@ -26,6 +27,7 @@ the change itself — never reconstructed after the fact. See
 ### Added
 - Requested model (ROUT-693): per-router `honorRequestedModel` (off by default). On: the model named in the request (for example the one picked in the Claude Desktop Cowork picker) is served as named, on this router's models only; a name that is not a model of the router answers `404` (`not_found_error` on `/v1/messages`, `model_not_found` on OpenAI endpoints). Dashboard router › General, `routerly router edit --honor-requested-model`, `PUT /api/routers/:id`. Other routers and clients are unchanged.
 ### Fixed
+- LLM routing policy (ROUT-677): `maxUserMessageChars` no longer cuts the real request. `<system-reminder>` blocks are dropped from the user message, the request keeps its tail when over budget, and the system prompt gets the remaining budget. The routing call uses temperature 0 when the routing model accepts it (not `o*`/`gpt-5*`), so identical requests get identical scores.
 - Orphan models (ROUT-675): models whose connection no longer exists are now listed by `GET /api/models`, `routerly model list` (status `orphan`, filter `--status orphan`) and the dashboard Models page (Orphan badge, remove only); test answers with a clear message; `DELETE /api/instances/:id` now refuses (409) a model used by a router, like `DELETE /api/models/:id`.
 - `GET /v1/models` without a valid token now answers a 401 in Anthropic shape when the request carries `anthropic-version` (it was OpenAI-shaped while `/v1/messages` was Anthropic-shaped) (ROUT-693).
 
