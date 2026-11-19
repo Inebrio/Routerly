@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Pengguna",
         "role": "Peran",
-        "actions": "Tindakan"
+        "actions": "Tindakan",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Gagal memuat pengguna",
         "addFailed": "Kesalahan menambah anggota",
         "updateFailed": "Kesalahan memperbarui anggota",
         "removeFailed": "Kesalahan menghapus anggota"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

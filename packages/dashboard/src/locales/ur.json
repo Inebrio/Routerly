@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "صارف",
         "role": "کردار",
-        "actions": "اعمال"
+        "actions": "اعمال",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "صارفین لوڈ کرنے میں ناکام",
         "addFailed": "رکن شامل کرنے میں خرابی",
         "updateFailed": "رکن اپ ڈیٹ کرنے میں خرابی",
         "removeFailed": "رکن ہٹانے میں خرابی"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

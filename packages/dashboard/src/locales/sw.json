@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Mtumiaji",
         "role": "Jukumu",
-        "actions": "Matendo"
+        "actions": "Matendo",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kushindwa kupakia watumiaji",
         "addFailed": "Hitilafu kuongeza mjumbe",
         "updateFailed": "Hitilafu kuboreshwa mjumbe",
         "removeFailed": "Hitilafu kuondoa mjumbe"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

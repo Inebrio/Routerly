@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Mga Aksyon"
+        "actions": "Mga Aksyon",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nabigong i-load ang mga user",
         "addFailed": "Error sa pagdagdag ng miyembro",
         "updateFailed": "Error sa pag-update ng miyembro",
         "removeFailed": "Error sa pag-alis ng miyembro"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

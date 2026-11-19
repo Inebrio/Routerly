@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Používateľ",
         "role": "Rola",
-        "actions": "Akcie"
+        "actions": "Akcie",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nepodarilo sa načítať používateľov",
         "addFailed": "Chyba pri pridávaní člena",
         "updateFailed": "Chyba pri aktualizácií člena",
         "removeFailed": "Chyba pri odstraňovaní člena"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

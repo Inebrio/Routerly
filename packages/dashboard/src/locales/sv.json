@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Användare",
         "role": "Roll",
-        "actions": "Åtgärder"
+        "actions": "Åtgärder",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Misslyckades att ladda användare",
         "addFailed": "Fel vid tilläggning av medlem",
         "updateFailed": "Fel vid uppdatering av medlem",
         "removeFailed": "Fel vid borttagning av medlem"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

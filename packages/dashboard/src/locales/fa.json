@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "کاربر",
         "role": "نقش",
-        "actions": "عملیات"
+        "actions": "عملیات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "بارگذاری کاربران ناموفق بود",
         "addFailed": "خطا در افزودن عضو",
         "updateFailed": "خطا در به‌روزرسانی عضو",
         "removeFailed": "خطا در حذف عضو"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

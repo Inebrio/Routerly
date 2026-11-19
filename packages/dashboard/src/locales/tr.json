@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Kullanıcı",
         "role": "Rol",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kullanıcıları yüklemek başarısız oldu",
         "addFailed": "Üyeyi ekleme hatası",
         "updateFailed": "Üyeyi güncelleme hatası",
         "removeFailed": "Üyeyi kaldırma hatası"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

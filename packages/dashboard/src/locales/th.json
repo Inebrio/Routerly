@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "ผู้ใช้",
         "role": "บทบาท",
-        "actions": "การกระทำ"
+        "actions": "การกระทำ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ไม่สามารถโหลดผู้ใช้",
         "addFailed": "ข้อผิดพลาดในการเพิ่มสมาชิก",
         "updateFailed": "ข้อผิดพลาดในการอัปเดตสมาชิก",
         "removeFailed": "ข้อผิดพลาดในการลบสมาชิก"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

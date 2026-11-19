@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Користувач",
         "role": "Роль",
-        "actions": "Дії"
+        "actions": "Дії",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не вдалося завантажити користувачів",
         "addFailed": "Помилка додавання члена",
         "updateFailed": "Помилка оновлення члена",
         "removeFailed": "Помилка видалення члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

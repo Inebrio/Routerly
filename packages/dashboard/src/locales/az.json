@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "İstifadəçi",
         "role": "Rol",
-        "actions": "Əməliyyatlar"
+        "actions": "Əməliyyatlar",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "İstifadəçiləri yükləmək alınmadı",
         "addFailed": "Üzv əlavə etmə xətası",
         "updateFailed": "Üzv yeniləmə xətası",
         "removeFailed": "Üzv silmə xətası"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

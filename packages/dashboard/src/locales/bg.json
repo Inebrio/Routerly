@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Потребител",
         "role": "Роля",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Зареждането на потребители е неуспешно",
         "addFailed": "Грешка при добавяне на член",
         "updateFailed": "Грешка при актуализиране на член",
         "removeFailed": "Грешка при премахване на член"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Käyttäjä",
         "role": "Rooli",
-        "actions": "Toiminnot"
+        "actions": "Toiminnot",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Käyttäjien lataaminen epäonnistui",
         "addFailed": "Virhe lisättäessä jäsentä",
         "updateFailed": "Virhe päivitettäessä jäsentä",
         "removeFailed": "Virhe poistettaessa jäsentä"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

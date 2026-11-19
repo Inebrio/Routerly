@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- One router scope for API, trace, MCP and inbox (ROUT-781): a user is limited only by `routerIds` or an *assigned* membership; the membership auto-added to a router's creator (`origin: "creator"`) no longer limits an unrestricted admin in MCP/inbox. New `RouterMember.origin`, startup migration for existing members, shown in `routerly router member list` and the router Users tab.
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

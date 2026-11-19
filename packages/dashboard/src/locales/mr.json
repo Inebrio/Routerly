@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "वापरकर्ते लोड करणे अपयशी",
         "addFailed": "सदस्य जोडतेवेळी त्रुटी",
         "updateFailed": "सदस्य अपडेट करतेवेळी त्रुटी",
         "removeFailed": "सदस्य हटवतेवेळी त्रुटी"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

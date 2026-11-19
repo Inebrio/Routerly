@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Gebruiker",
         "role": "Rol",
-        "actions": "Acties"
+        "actions": "Acties",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kan gebruikers niet laden",
         "addFailed": "Fout bij het toevoegen van lid",
         "updateFailed": "Fout bij het bijwerken van lid",
         "removeFailed": "Fout bij het verwijderen van lid"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Utilizator",
         "role": "Rol",
-        "actions": "Acțiuni"
+        "actions": "Acțiuni",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nu s-a putut încărca utilizatori",
         "addFailed": "Eroare la adăugarea membru",
         "updateFailed": "Eroare la actualizarea membru",
         "removeFailed": "Eroare la eliminarea membru"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

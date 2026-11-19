@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "用户",
         "role": "角色",
-        "actions": "操作"
+        "actions": "操作",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "未能加载用户",
         "addFailed": "添加成员出错",
         "updateFailed": "更新成员出错",
         "removeFailed": "删除成员出错"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

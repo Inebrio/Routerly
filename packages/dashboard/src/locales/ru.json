@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "Пользователь",
         "role": "Роль",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не удалось загрузить пользователей",
         "addFailed": "Ошибка добавления члена",
         "updateFailed": "Ошибка обновления члена",
         "removeFailed": "Ошибка удаления члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

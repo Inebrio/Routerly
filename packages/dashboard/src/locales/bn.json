@@ -1812,13 +1812,18 @@
       "columns": {
         "user": "ব্যবহারকারী",
         "role": "ভূমিকা",
-        "actions": "পদক্ষেপ"
+        "actions": "পদক্ষেপ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
