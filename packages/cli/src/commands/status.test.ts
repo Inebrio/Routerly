@@ -19,6 +19,7 @@ vi.mock('../api.js', () => ({
 
 vi.mock('../store.js', () => ({
   getCurrentAccount: mockGetCurrentAccount,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { api, ApiError } from '../api.js';
@@ -223,6 +224,16 @@ describe('status (human-readable)', () => {
     vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'status']);
     expect(lines.join('\n')).toContain('not logged in');
+  });
+
+  it('shows active home even when not logged in', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(null);
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'status']);
+    const out = lines.join('\n');
+    expect(out).toContain('/tmp/h');
+    expect(out).toContain('not logged in');
   });
 
   it('shows expired message when token is expired', async () => {
