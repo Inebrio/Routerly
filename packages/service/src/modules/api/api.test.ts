@@ -6824,6 +6824,31 @@ describe('PATCH /api/routers/:id/guardrails — permission + cond-expr branches'
     expect(res.statusCode).toBe(404)
   })
 
+  it.each([
+    ['nope/x', 400],
+    ['m1', 200],
+  ])('ROUT-763: guardrail judge modelId %s on PATCH guardrails returns %i', async (modelId, status) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ id: 'p1', name: 'T', tokens: [], members: [], models: [] }]
+      if (t === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'C', credentials: { apiKey: 'k' }, enabled: true }]
+      if (t === 'instances') return [{ id: 'm1', connectionId: 'c1', upstreamModelId: 'm1', cost: {}, contextWindow: 0 }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/routers/p1/guardrails',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ guardrails: { rules: [{ type: 'topic', target: 'request', block: true, config: { modelId, allowedTopics: 'a' } }] } }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(status)
+    if (status === 400) expect(res.body).toMatch(/Guardrail model not in the model registry: nope\/x/)
+  })
+
   it('preserves existing guardrails when router has them (line 839 true cond-expr)', async () => {
     setupAdminAuth()
     const router = { id: 'p1', name: 'T', tokens: [], members: [], models: [], guardrails: { rules: [] } }
