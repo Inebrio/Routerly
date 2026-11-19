@@ -440,3 +440,29 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
     expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(false);
   });
 });
+
+describe('ConnectionFormPage — embedded in a drawer (ROUT-767)', () => {
+  it('edits by prop, calls onSaved with the id and does not navigate or render the page header', async () => {
+    const onSaved = vi.fn();
+    render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
+    expect(document.querySelector('.page-header')).toBeNull();
+    expect(screen.getByLabelText('Enabled')).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c1'));
+    expect(mockUpdateConnection).toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('create: onSaved receives the new id; cancel calls onCancel', async () => {
+    const onSaved = vi.fn();
+    const onCancel = vi.fn();
+    render(<MemoryRouter><ConnectionFormPage onSaved={onSaved} onCancel={onCancel} /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(onCancel).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c-new'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});

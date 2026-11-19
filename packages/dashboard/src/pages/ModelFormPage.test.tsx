@@ -1533,6 +1533,18 @@ describe('ModelFormPage — save edit', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
+  it('embedded (drawer): edits by prop, onSaved instead of navigate, no page header', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    await user.click(await screen.findByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(mockUpdateModel).toHaveBeenCalledWith('openai/gpt-5.2', expect.anything());
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(document.querySelector('.page-header')).toBeNull();
+  });
+
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {
     const model = makeModel({ id: 'openai/gpt-5.2' });
     mockGetModels.mockResolvedValue([model]);

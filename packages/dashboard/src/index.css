@@ -1497,3 +1497,28 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   transform: none;
   box-shadow: none;
 }
+
+/* ─── Row menu and drawer (connections tree, ROUT-767) ───────────────────── */
+.action-menu { position: relative; display: inline-flex; }
+.action-menu-list {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 50; min-width: 180px;
+  display: flex; flex-direction: column; padding: 4px;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+}
+.action-menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-primary); font: inherit; font-size: 0.85rem; text-align: start; cursor: pointer;
+}
+.action-menu-item:hover:not(:disabled), .action-menu-item:focus-visible { background: var(--surface-active); outline: none; }
+.action-menu-item.danger { color: var(--danger); }
+.action-menu-item:disabled { opacity: 0.4; cursor: not-allowed; }
+.drawer-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.5); display: flex; justify-content: flex-end; }
+.drawer {
+  width: min(760px, 100%); height: 100%; display: flex; flex-direction: column; outline: none;
+  background: var(--bg-elevated); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-lg);
+}
+.drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.drawer-title { margin: 0; font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.drawer-body form { max-width: none !important; }
+.tree-model .action-menu { margin-inline-start: auto; }

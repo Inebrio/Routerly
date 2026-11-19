@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- Connections tree: per-row **⋯** menu (replaces the icon row) and a side panel that hosts the connection and model forms, so editing a connection or model and adding a model from a node no longer leaves the page; new shared `ActionMenu` and `Drawer` components, the two form pages double as drawer content; unsaved-changes confirmation on close (ROUT-767).
 - Automatic prompt caching on Anthropic for requests converted from `/v1/chat/completions` and `/v1/responses` (ROUT-678): `cache_control` breakpoints on the last tool, the system prompt and the last message block, on chat and stream. A client that already sends its own `cache_control` is left untouched; `/v1/messages` stays verbatim.
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 - Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).
