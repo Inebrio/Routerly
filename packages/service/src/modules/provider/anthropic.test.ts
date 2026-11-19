@@ -84,7 +84,7 @@ describe('AnthropicAdapter.chatCompletion', () => {
     }, makeModel())
 
     const callParams = mockCreate.mock.calls[0]![0]
-    expect(callParams.system).toBe('You are helpful.')
+    expect(callParams.system).toEqual([{ type: 'text', text: 'You are helpful.', cache_control: { type: 'ephemeral' } }])
     expect(callParams.messages).not.toContainEqual(expect.objectContaining({ role: 'system' }))
   })
 
@@ -1155,6 +1155,7 @@ describe('AnthropicAdapter — tool declarations and tool calls', () => {
       name: 'get_weather',
       description: 'Get the weather for a city',
       input_schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] },
+      cache_control: { type: 'ephemeral' },
     }])
   })
 
@@ -1286,7 +1287,7 @@ describe('AnthropicAdapter developer role', () => {
     for await (const _ of adapter.streamCompletion(req, makeModel())) { void _ }
     for (const [params] of mockCreate.mock.calls) {
       expect(params.system).toBeDefined()
-      expect(params.messages).toEqual([{ role: 'user', content: 'hi' }])
+      expect(params.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: 'hi', cache_control: { type: 'ephemeral' } }] }])
     }
   })
 })
@@ -1368,7 +1369,7 @@ describe('AnthropicAdapter json_object response_format', () => {
     await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
       messages: [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'x' }] } as any, makeModel())
     const p = mockCreate.mock.calls.at(-1)![0]
-    expect(p.system).toMatch(/^Be brief\.\n\nRespond with a single valid JSON object/)
+    expect(p.system[0].text).toMatch(/^Be brief\.\n\nRespond with a single valid JSON object/)
     expect(p).not.toHaveProperty('response_format')
   })
 
@@ -1376,7 +1377,7 @@ describe('AnthropicAdapter json_object response_format', () => {
     mockCreate.mockResolvedValue(ok)
     const a = new AnthropicAdapter()
     await a.chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
-    expect(mockCreate.mock.calls.at(-1)![0].system).toMatch(/JSON object/)
+    expect(mockCreate.mock.calls.at(-1)![0].system[0].text).toMatch(/JSON object/)
     await a.chatCompletion({ model: 'auto', response_format: rf,
       messages: [{ role: 'system', content: [{ type: 'text', text: 'S' }] }, { role: 'user', content: 'x' }] } as any, makeModel())
     const sys = mockCreate.mock.calls.at(-1)![0].system
@@ -1420,5 +1421,40 @@ describe('AnthropicAdapter json_object response_format', () => {
       out += (c as { choices: { delta: { content?: string } }[] }).choices[0]!.delta.content ?? ''
     }
     expect(out).toBe('{"a": 1}')
+  })
+})
+
+describe('AnthropicAdapter — automatic prompt caching (ROUT-678)', () => {
+  const ok = { id: 'm', model: 'claude', content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }
+  const tools = [
+    { type: 'function', function: { name: 'a', parameters: { type: 'object' } } },
+    { type: 'function', function: { name: 'b', parameters: { type: 'object' } } },
+  ]
+
+  it('marks last tool, system and last message block on chat', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await adapter.chatCompletion({ model: 'x', tools, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never, makeModel())
+    const p = mockCreate.mock.calls[0]![0]
+    const cc = { type: 'ephemeral' }
+    expect(p.tools[0].cache_control).toBeUndefined()
+    expect(p.tools[1].cache_control).toEqual(cc)
+    expect(p.system).toEqual([{ type: 'text', text: 'sys', cache_control: cc }])
+    expect(p.messages[0].content).toEqual([{ type: 'text', text: 'hi', cache_control: cc }])
+  })
+
+  it('marks the same prefix on stream', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of adapter.streamCompletion({ model: 'x', tools, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never, makeModel())) { void _ }
+    const p = mockCreate.mock.calls[0]![0]
+    expect(p.tools[1].cache_control).toEqual({ type: 'ephemeral' })
+    expect(p.system[0].cache_control).toEqual({ type: 'ephemeral' })
+    expect(p.messages[0].content[0].cache_control).toEqual({ type: 'ephemeral' })
+  })
+
+  it('leaves the request untouched when the client already set cache_control', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'system', content: [{ type: 'text', text: 's', cache_control: { type: 'ephemeral' } }] }, { role: 'user', content: 'hi' }] } as never, makeModel())
+    const p = mockCreate.mock.calls[0]![0]
+    expect(p.messages[0].content).toBe('hi')
   })
 })
