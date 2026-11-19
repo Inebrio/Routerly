@@ -176,6 +176,29 @@ export class AnthropicAdapter implements ProviderAdapter {
     return undefined;
   }
 
+  /**
+   * Automatic prompt caching for requests converted from chat/Responses (ROUT-678): breakpoints on the
+   * stable prefix (last tool, last system block, last message block). A client that already sent its
+   * own cache_control keeps full control. Anthropic ignores breakpoints below the model's minimum size.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  private applyPromptCaching(params: any): void {
+    const hasMark = (v: unknown): boolean => JSON.stringify(v ?? null).includes('"cache_control"');
+    if (hasMark(params.system) || hasMark(params.tools) || hasMark(params.messages)) return;
+    const cc = { type: 'ephemeral' };
+    if (Array.isArray(params.tools) && params.tools.length) params.tools[params.tools.length - 1].cache_control = cc;
+    if (typeof params.system === 'string' && params.system) params.system = [{ type: 'text', text: params.system, cache_control: cc }];
+    else if (Array.isArray(params.system) && params.system.length) params.system[params.system.length - 1].cache_control = cc;
+    const last = params.messages?.[params.messages.length - 1];
+    if (!last) return;
+    if (typeof last.content === 'string') {
+      if (last.content) last.content = [{ type: 'text', text: last.content, cache_control: cc }];
+    } else if (Array.isArray(last.content) && last.content.length) {
+      const block = last.content[last.content.length - 1];
+      if (block.type !== 'thinking' && block.type !== 'redacted_thinking') block.cache_control = cc;
+    }
+  }
+
   /** Adds `tools`/`tool_choice` to an Anthropic request when the client sent them. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   private applyTools(params: any, request: ChatCompletionRequest): void {
@@ -278,6 +301,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts, request);
+    this.applyPromptCaching(params);
 
     const { data: response, response: raw } = await client.messages.create(params).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
@@ -353,6 +377,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts, request);
+    this.applyPromptCaching(params);
 
     const { data, response: raw } = await (client.messages.create(params) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));

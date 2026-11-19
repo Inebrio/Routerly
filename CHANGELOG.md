@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Added
 - `response_format` oltre json_object (ROUT-730): Anthropic traduce `json_schema` in `output_config.format` (schema chiuso con `additionalProperties:false`); Bedrock supporta json_object/json_schema con istruzione di sistema (schema incluso) e rimozione del fence; il routing esclude i modelli con `json:false` anche per json_schema; la suite di conformance ha il caso `json-schema`.
+- Automatic prompt caching on Anthropic for requests converted from `/v1/chat/completions` and `/v1/responses` (ROUT-678): `cache_control` breakpoints on the last tool, the system prompt and the last message block, on chat and stream. A client that already sends its own `cache_control` is left untouched; `/v1/messages` stays verbatim.
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 - Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).
 
