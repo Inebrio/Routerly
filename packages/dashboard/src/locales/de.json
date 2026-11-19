@@ -2043,7 +2043,11 @@
       "price": "${{input}} in / ${{output}} out pro 1M",
       "addModel": "Modell hinzufügen",
       "discover": "Modelle ermitteln",
-      "orphans": "Modelle ohne Verbindung ({{count}})"
+      "orphans": "Modelle ohne Verbindung ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {

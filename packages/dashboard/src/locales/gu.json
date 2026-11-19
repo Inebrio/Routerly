@@ -2043,7 +2043,11 @@
       "price": "${{input}} ઇન / ${{output}} આઉટ પ્રતિ 1M",
       "addModel": "મોડેલ ઉમેરો",
       "discover": "મોડેલ શોધો",
-      "orphans": "કનેક્શન વગરના મોડેલ ({{count}})"
+      "orphans": "કનેક્શન વગરના મોડેલ ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {
