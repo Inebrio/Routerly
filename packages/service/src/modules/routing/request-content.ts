@@ -38,6 +38,11 @@ export function textOfContent(c: unknown): string {
   return c.flatMap(p => (p?.type === 'text' && typeof p.text === 'string' ? [p.text] : [])).join(' ');
 }
 
+/** Toglie i blocchi `<system-reminder>` che Claude Code antepone al testo dell'utente. */
+export function stripSystemReminders(text: string): string {
+  return text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').trim();
+}
+
 /** Testo dell'ultimo messaggio utente che ne ha; senza, concatenazione del testo di tutti i messaggi. */
 export function lastUserText(request: { messages?: { role?: string; content?: unknown }[] }): string {
   const msgs = request.messages ?? [];
