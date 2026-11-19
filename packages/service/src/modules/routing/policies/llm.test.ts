@@ -78,6 +78,27 @@ describe('llmPolicy', () => {
     await expect(llmPolicy(makeInput({}))).rejects.toThrow('routingModelId not configured')
   })
 
+  it('asks the routing model for temperature 0 so the same request gets the same scores', async () => {
+    mockModelsAndRouters([routingModel], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
+
+    await llmPolicy(makeInput({ routingModelId: 'router-model' }))
+    expect((mockLlmChat.mock.calls[0]![0] as any).temperature).toBe(0)
+  })
+
+  it('omits temperature for reasoning routing models (gpt-5 rejects it)', async () => {
+    const nano = { ...routingModel, id: 'openai/gpt-5-nano' }
+    mockModelsAndRouters([nano], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
+
+    await llmPolicy(makeInput({ routingModelId: 'openai/gpt-5-nano' }))
+    expect(mockLlmChat.mock.calls[0]![0]).not.toHaveProperty('temperature')
+  })
+
   it('returns routing scores from LLM response', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])

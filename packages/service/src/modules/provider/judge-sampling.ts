@@ -8,11 +8,23 @@ const REASONING_MODEL = /^(o\d|gpt-5)/;
 const JUDGE_MAX_TOKENS = 300;
 const REASONING_JUDGE_MAX_TOKENS = 2000;
 
+function isReasoningModel(model: Pick<ModelConfig, 'id' | 'upstreamModelId'>): boolean {
+  const upstream = model.upstreamModelId || model.id.split('/').slice(1).join('/') || model.id;
+  return REASONING_MODEL.test(upstream);
+}
+
+// Temperature 0 for internal scoring calls (judge, llm routing policy) where the model accepts it:
+// the same request must give the same scores. Reasoning models get no temperature (400 otherwise).
+export function deterministicSampling(
+  model: Pick<ModelConfig, 'id' | 'upstreamModelId'>,
+): { temperature?: 0 } {
+  return isReasoningModel(model) ? {} : { temperature: 0 };
+}
+
 export function judgeSampling(
   model: Pick<ModelConfig, 'id' | 'upstreamModelId'>,
 ): { max_tokens: number; temperature?: 0 } {
-  const upstream = model.upstreamModelId || model.id.split('/').slice(1).join('/') || model.id;
-  return REASONING_MODEL.test(upstream)
+  return isReasoningModel(model)
     ? { max_tokens: REASONING_JUDGE_MAX_TOKENS }
     : { max_tokens: JUDGE_MAX_TOKENS, temperature: 0 };
 }

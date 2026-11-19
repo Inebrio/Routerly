@@ -6,6 +6,7 @@ import { getRoutingHistory } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
+import { deterministicSampling } from '../../provider/judge-sampling.js';
 import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 
@@ -181,6 +182,7 @@ async function repairRoutingResponse(
           { role: 'user', content: repairUserMessage },
         ],
         ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+        ...deterministicSampling(model),
         stream: false,
       },
       model,
@@ -319,6 +321,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
             { role: 'user', content: userMessage },
           ],
           ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+          ...deterministicSampling(routingModel),
           stream: false,
         },
         routingModel,
