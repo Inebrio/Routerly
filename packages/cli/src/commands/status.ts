@@ -95,6 +95,9 @@ Examples:
       // ── Human-readable output path ──────────────────────────────────────
       console.log(chalk.bold('\nRouterly Status\n'));
 
+      const homeInfo = getHomeInfo();
+      if (homeInfo.overridden) console.log(`  ${chalk.cyan('Home:')}          ${homeInfo.home}  (ROUTERLY_HOME)`);
+
       if (!account) {
         console.log(`  ${chalk.cyan('Session:')}       ${chalk.yellow('not logged in')}  (run: routerly auth login)`);
         console.log();
@@ -106,8 +109,6 @@ Examples:
         ? chalk.red('expired')
         : new Date(account.expiresAt).toLocaleString();
 
-      const homeInfo = getHomeInfo();
-      if (homeInfo.overridden) console.log(`  ${chalk.cyan('Home:')}          ${homeInfo.home}  (ROUTERLY_HOME)`);
       console.log(`  ${chalk.cyan('Account:')}       ${chalk.bold(account.alias)}  (${account.email}${account.role ? `, role: ${account.role}` : ''})`);
       console.log(`  ${chalk.cyan('Server URL:')}    ${account.serverUrl}`);
       console.log(`  ${chalk.cyan('Token:')}         ${expired ? chalk.red('expired') : chalk.green('valid')}  — expires ${expiryStr}`);
