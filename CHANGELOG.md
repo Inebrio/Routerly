@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- Tool-call loops (ROUT-764, GitHub #169): per-router `keepModelInToolLoop` (off by default). On: a request that continues a tool-call loop (last message is a tool result) is served by the model chosen at the first round of the turn, with no new scoring or routing-model call. API `PUT /api/routers/:id`, CLI `--keep-model-in-tool-loop`, dashboard router General tab.
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 - Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).
 

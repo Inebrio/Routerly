@@ -21,6 +21,7 @@ import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
+import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
@@ -257,22 +258,35 @@ export async function scoreCandidates(
   });
   emit?.(intakeEntry);
 
+  // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
+  // Il client rimanda i risultati del tool: serve il modello scelto al primo round, senza scoring.
+  // Il modello ricordato resta soggetto a privacy/resilienza/limiti (e' tra i validCandidates);
+  // gli altri restano come fallback. Nessun modello ricordato o non piu' valido: scoring normale.
+  let pinned: CandidateModel | undefined;
+  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && isToolLoopContinuation(request)) {
+    const remembered = recallToolLoopModel(router.id, token?.id, request);
+    pinned = validCandidates.find(c => c.model.id === remembered);
+  }
+
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
-  if (validCandidates.length === 1) {
+  if (pinned || validCandidates.length === 1) {
      
-    const only = validCandidates[0]!;
+    const only = pinned ?? validCandidates[0]!;
     log?.info(
       { modelId: only.model.id, totalCandidates: candidates.length },
       'routing: single valid model — bypassing policies, forwarding directly',
     );
     const singleResult: RoutingCandidate = { model: only.model.id, weight: 1, ...(only.prompt ? { prompt: only.prompt } : {}) };
+    const fallbacks: RoutingCandidate[] = pinned
+      ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
+      : [];
     const bypassEntry = te('router-response', 'router:result', {
-      final: [{ model: singleResult.model, weight: singleResult.weight, hasPrompt: !!singleResult.prompt }],
-      note: 'single_candidate_bypass',
+      final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
+      note: pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
-      models: [singleResult],
+      models: [singleResult, ...fallbacks],
       trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
     };
     return {
