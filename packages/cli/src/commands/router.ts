@@ -1855,6 +1855,7 @@ Examples:
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Requested model: `) + (router.honorRequestedModel ? 'served as named (404 if not a model of this router)' : 'chosen by routing policies'));
+        console.log(chalk.gray(`  Tool-call loops: `) + (router.keepModelInToolLoop ? 'model of the first round kept' : 'routed on every request'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2044,6 +2045,8 @@ Examples:
   routerly router edit my-api --no-moderation-fallback
   routerly router edit my-api --honor-requested-model
   routerly router edit my-api --no-honor-requested-model
+  routerly router edit my-api --keep-model-in-tool-loop
+  routerly router edit my-api --no-keep-model-in-tool-loop
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2069,19 +2072,22 @@ Units:    second | minute | hour | day | week | month
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
     .option('--honor-requested-model', 'Serve the model named in the request when it is a model of this router (id provider/model); any other name gets a 404. For clients with a model picker (Claude Desktop Cowork)')
     .option('--no-honor-requested-model', 'Let the routing policies choose the model; the requested name is only a preference (default)')
+    .option('--keep-model-in-tool-loop', 'While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again')
+    .option('--no-keep-model-in-tool-loop', 'Route every request on its own, also inside tool-call loops (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; honorRequestedModel?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; honorRequestedModel?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       const honorRequestedModel = opts.honorRequestedModel;
+      const keepModelInToolLoop = opts.keepModelInToolLoop;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && honorRequestedModel === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && honorRequestedModel === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2120,6 +2126,7 @@ Units:    second | minute | hour | day | week | month
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(honorRequestedModel !== undefined ? { honorRequestedModel } : {}),
+          ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });

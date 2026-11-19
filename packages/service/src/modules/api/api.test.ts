@@ -16052,3 +16052,33 @@ describe('trace content capture (ROUT-439)', () => {
     expect(res.statusCode).toBe(400)
   })
 })
+
+describe('PUT /api/routers/:id — keepModelInToolLoop (ROUT-764)', () => {
+  const put = async (payload: unknown) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('persists a boolean and leaves it untouched when omitted', async () => {
+    const on = await put({ keepModelInToolLoop: true })
+    expect(on.statusCode).toBe(200)
+    expect(on.json().keepModelInToolLoop).toBe(true)
+    expect((await put({ name: 'R2' })).json().keepModelInToolLoop).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400', async () => {
+    const res = await put({ keepModelInToolLoop: 'yes' })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields).toEqual([{ path: 'keepModelInToolLoop', message: 'expected a boolean' }])
+  })
+})

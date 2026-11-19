@@ -8,6 +8,7 @@ vi.mock('../budget/budget.js', () => ({
 }))
 
 import { routeRequest } from './router.js'
+import { rememberToolLoopModel } from './routingMemoryStore.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
@@ -61,5 +62,54 @@ describe('honorRequestedModel (ROUT-693)', () => {
     setup([model('openai/a'), model('openai/b'), model('openai/c')])
     const res = await routeRequest(req('openai/no-such-model'), router())
     expect(res.models.length).toBeGreaterThan(1)
+  })
+})
+
+describe('keepModelInToolLoop (ROUT-764)', () => {
+  const first = { model: 'x', messages: [{ role: 'user', content: 'search the web' }] } as any
+  const loop = {
+    model: 'x',
+    messages: [
+      { role: 'user', content: 'search the web' },
+      { role: 'assistant', content: null, tool_calls: [{ id: 't1', type: 'function', function: { name: 'search', arguments: '{}' } }] },
+      { role: 'tool', tool_call_id: 't1', content: 'result' },
+    ],
+  } as any
+
+  it('serves the remembered model first on a tool-loop continuation, others as fallback', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    rememberToolLoopModel('r-loop', undefined, first, 'openai/c')
+    const res = await routeRequest(loop, router({ id: 'r-loop', keepModelInToolLoop: true }))
+    expect(res.models.map(m => m.model)).toEqual(['openai/c', 'openai/a', 'openai/b'])
+    expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(true)
+  })
+
+  it('scores normally when the flag is off', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    rememberToolLoopModel('r-off', undefined, first, 'openai/c')
+    const res = await routeRequest(loop, router({ id: 'r-off' }))
+    expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(false)
+  })
+
+  it('scores normally on the first round (last message is not a tool result)', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    rememberToolLoopModel('r-first', undefined, first, 'openai/c')
+    const res = await routeRequest(first, router({ id: 'r-first', keepModelInToolLoop: true }))
+    expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(false)
+  })
+
+  it('scores normally when nothing was remembered or the turn differs', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    rememberToolLoopModel('r-other', undefined, { model: 'x', messages: [{ role: 'user', content: 'other turn' }] } as any, 'openai/c')
+    const res = await routeRequest(loop, router({ id: 'r-other', keepModelInToolLoop: true }))
+    expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(false)
+  })
+
+  it('falls back to scoring when the remembered model is no longer valid', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    rememberToolLoopModel('r-gone', undefined, first, 'openai/zzz')
+    const res = await routeRequest(loop, router({ id: 'r-gone', keepModelInToolLoop: true }))
+    expect(res.models.length).toBeGreaterThan(1)
+    expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(false)
   })
 })
