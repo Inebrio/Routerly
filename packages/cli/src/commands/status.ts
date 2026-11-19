@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { api, ApiError, trySilentRefresh } from '../api.js';
-import { getCurrentAccount } from '../store.js';
+import { getCurrentAccount, getHomeInfo } from '../store.js';
 import type { Settings } from '@routerly/shared';
 
 export function formatUptime(seconds: number): string {
@@ -41,13 +41,14 @@ Examples:
       // ── JSON output path ────────────────────────────────────────────────
       if (opts.json) {
         if (!account) {
-          console.log(JSON.stringify({ loggedIn: false }, null, 2));
+          console.log(JSON.stringify({ loggedIn: false, home: getHomeInfo().home }, null, 2));
           return;
         }
 
         const expired = account.expiresAt < Date.now();
         const base = {
           loggedIn: true,
+          home: getHomeInfo().home,
           account: {
             alias: account.alias,
             email: account.email,
@@ -105,6 +106,8 @@ Examples:
         ? chalk.red('expired')
         : new Date(account.expiresAt).toLocaleString();
 
+      const homeInfo = getHomeInfo();
+      if (homeInfo.overridden) console.log(`  ${chalk.cyan('Home:')}          ${homeInfo.home}  (ROUTERLY_HOME)`);
       console.log(`  ${chalk.cyan('Account:')}       ${chalk.bold(account.alias)}  (${account.email}${account.role ? `, role: ${account.role}` : ''})`);
       console.log(`  ${chalk.cyan('Server URL:')}    ${account.serverUrl}`);
       console.log(`  ${chalk.cyan('Token:')}         ${expired ? chalk.red('expired') : chalk.green('valid')}  — expires ${expiryStr}`);

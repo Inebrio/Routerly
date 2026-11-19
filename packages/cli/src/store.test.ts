@@ -320,3 +320,34 @@ describe('getDefaultServiceUrl', () => {
     expect(await getDefaultServiceUrl()).toBeNull();
   });
 });
+
+describe('ROUTERLY_HOME isolation (ROUT-761)', () => {
+  it('two homes keep separate accounts and active alias; getHomeInfo reports the override', async () => {
+    const { mkdtempSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { vi } = await import('vitest');
+    const orig = process.env.ROUTERLY_HOME;
+    const load = async (home: string) => {
+      process.env.ROUTERLY_HOME = home;
+      vi.resetModules();
+      return import('./store.js');
+    };
+    try {
+      const a = mkdtempSync(join(tmpdir(), 'rly-a-'));
+      const b = mkdtempSync(join(tmpdir(), 'rly-b-'));
+      const sa = await load(a);
+      await sa.saveAccount({ alias: 'admin', serverUrl: 'http://x', email: 'a@x', token: 't', expiresAt: 1 });
+      expect(sa.getHomeInfo()).toEqual({ home: a, overridden: true });
+      const sb = await load(b);
+      expect(await sb.getCurrentAccount()).toBeNull();
+      await sb.saveAccount({ alias: 'viewer', serverUrl: 'http://x', email: 'v@x', token: 't', expiresAt: 1 });
+      expect((await sb.getCurrentAccount())?.alias).toBe('viewer');
+      const sa2 = await load(a);
+      expect((await sa2.getCurrentAccount())?.alias).toBe('admin');
+      expect(await sa2.listAccounts()).toHaveLength(1);
+    } finally {
+      process.env.ROUTERLY_HOME = orig;
+      vi.resetModules();
+    }
+  });
+});

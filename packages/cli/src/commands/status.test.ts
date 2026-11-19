@@ -19,6 +19,7 @@ vi.mock('../api.js', () => ({
 
 vi.mock('../store.js', () => ({
   getCurrentAccount: mockGetCurrentAccount,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { api, ApiError } from '../api.js';

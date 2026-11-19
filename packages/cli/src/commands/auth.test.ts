@@ -48,6 +48,7 @@ vi.mock('../store.js', () => ({
   renameAccount: mockRenameAccount,
   switchAccount: mockSwitchAccount,
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { makeAuthCommand } from './auth.js';
