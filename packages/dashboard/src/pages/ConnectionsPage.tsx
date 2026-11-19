@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Power, PowerOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth, syncConnection,
+  getConnections, deleteConnection, getModels, deleteModel, setModelsEnabled, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -101,6 +101,17 @@ export function ConnectionsPage() {
     setTests(r => ({ ...r, [id]: result }));
   }
 
+  async function toggleModel(m: Model) {
+    setError('');
+    try {
+      const { models: updated } = await setModelsEnabled([m.id], m.enabled === false);
+      const byId = new Map(updated.map(u => [u.id, u]));
+      setModels(ms => ms.map(x => byId.get(x.id) ?? x));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('models.page.state.failed'));
+    }
+  }
+
   function handleDeleteModel(m: Model) {
     setConfirmState({
       message: t('models.page.deleteConfirm', { id: m.id }),
@@ -158,6 +169,11 @@ export function ConnectionsPage() {
               {canWriteModels && (
                 <>
                   <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.edit')} aria-label={`${t('models.page.actions.edit')} ${m.id}`}><Edit2 size={15} /></Link>
+                  {!m.orphan && (
+                    <button className="btn-icon" onClick={() => void toggleModel(m)} title={m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} aria-label={`${m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} ${m.id}`}>
+                      {m.enabled === false ? <Power size={15} /> : <PowerOff size={15} />}
+                    </button>
+                  )}
                   <button className="btn-icon danger" onClick={() => handleDeleteModel(m)} title={t('models.page.actions.remove')} aria-label={`${t('models.page.actions.remove')} ${m.id}`}><Trash2 size={15} /></button>
                 </>
               )}
