@@ -329,7 +329,9 @@ export function ModelFormPage() {
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
-          if (matchedConnection) {
+          // A connection of another provider (Discovery lists every provider) is not proposed:
+          // it would stay selected but hidden and the save would be rejected.
+          if (matchedConnection && matchedConnection.providerId === provider) {
             // Preselect the connection filtered from the Models page so "Add model" for a
             // specific connection lands the user directly on it instead of Custom.
             setConnMode('preconfigured');

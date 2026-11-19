@@ -329,6 +329,20 @@ describe('ModelFormPage — ?connection prefill', () => {
     expect(connSelect.value).toBe('conn-1');
   });
 
+  it('ignores a ?connection of another provider than ?provider (Discovery, other row)', async () => {
+    mockGetConnections.mockResolvedValue([
+      { id: 'conn-1', label: 'My OpenAI', providerId: 'openai', enabled: true, endpoint: '' },
+    ]);
+    renderPage('/dashboard/models/new?provider=anthropic&connection=conn-1&from=discover');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('anthropic');
+    });
+    expect(screen.getByText('Custom').className).toContain('active');
+    expect(screen.queryByTestId('searchable-— select a connection —')).toBeNull();
+  });
+
   it('unknown ?connection is ignored, falls back to openai default and Custom mode', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderPage('/dashboard/models/new?connection=nope');
