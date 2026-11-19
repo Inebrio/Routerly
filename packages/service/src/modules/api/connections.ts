@@ -7,7 +7,9 @@ export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
-import { syncConnectionsFromCatalog } from '../catalog/sync.js';
+import { syncConnectionsFromCatalog, instanceFromCatalogEntry } from '../catalog/sync.js';
+import { catalogFetcher } from '../catalog/fetcher.js';
+import { defaultUpstreamModelId } from '../provider/resolve.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -436,6 +438,36 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
     }
     return reply.send(summary);
+  });
+
+  // Import chosen catalog models into one connection (enabled, not "new": the user picked them). Partial: models that
+  // cannot be imported are reported in `skipped`, the rest is created. Works with catalogSync on or off.
+  fastify.post<{ Params: { id: string }; Body: unknown }>('/api/connections/:id/import-models', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(500) }).strict().safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'Not found' });
+    const providerModels = (await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({})) as Record<string, { models: Parameters<typeof instanceFromCatalogEntry>[2][] }>)[connection.providerId]?.models ?? [];
+    const added: string[] = [];
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_configured' | 'id_taken' }[] = [];
+    await updateConfig('instances', (instances) => {
+      const next = [...instances];
+      const upstreamOf = (i: ModelInstance) => i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId;
+      const present = new Set(next.filter(i => i.connectionId === connection.id).map(upstreamOf));
+      for (const upstreamModelId of new Set(parsed.data.models)) {
+        const entry = providerModels.find(m => m.id === upstreamModelId);
+        if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
+        if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_configured' }); continue; }
+        const id = `${connection.label}/${upstreamModelId}`;
+        if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
+        next.push(instanceFromCatalogEntry(connection.id, id, entry, { enabled: true }));
+        added.push(id);
+      }
+      return added.length ? next : instances;
+    });
+    audit(req, 'connection:import_models', 'success', { id: connection.id, added, skipped });
+    return reply.send({ added, skipped });
   });
 
   // ══════════════════════════════════════════════════════════════════════════

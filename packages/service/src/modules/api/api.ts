@@ -1463,18 +1463,28 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ── Model catalog (dynamic, cross-referenced with configured models) ─────────
-  fastify.get('/api/models/catalog', async (req, reply) => {
+  // ?connection=ID: isConfigured means "already on THAT connection" (by upstream id), not anywhere.
+  fastify.get<{ Querystring: { connection?: string } }>('/api/models/catalog', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
+    const connectionId = req.query.connection;
+    const connectionProvider = connectionId === undefined ? undefined
+      : (await readConfig('connections')).find(c => c.id === connectionId)?.providerId;
+    if (connectionId !== undefined && !connectionProvider) return reply.status(404).send({ error: 'Not found' });
     const [catalog, configured] = await Promise.all([
       catalogFetcher.get(pkgVersion),
       // catalog cross-ref must still show disabled models as "configured"
       listEffectiveModelsIncludingDisabled(),
     ]);
     // Configured IDs use "provider/modelId" format; strip prefix for catalog lookup
-    const configuredIds = new Set(configured.map((m: { id: string }) =>
-      m.id.includes('/') ? m.id.split('/').slice(1).join('/') : m.id
-    ));
-    const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
+    const configuredIds = new Set(configured
+      .filter((m: { connectionId?: string }) => connectionId === undefined || m.connectionId === connectionId)
+      .map((m: { id: string; upstreamModelId?: string }) =>
+        connectionId !== undefined && m.upstreamModelId ? m.upstreamModelId
+          : m.id.includes('/') ? m.id.split('/').slice(1).join('/') : m.id
+      ));
+    const entries = Object.entries(catalog)
+      .filter(([providerKey]) => connectionProvider === undefined || providerKey === connectionProvider)
+      .flatMap(([providerKey, providerData]) =>
       providerData.models
         .filter(m => !m.deprecated)
         .map(m => ({

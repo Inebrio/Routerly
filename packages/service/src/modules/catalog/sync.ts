@@ -50,6 +50,31 @@ export function catalogLimits(entry: CatalogModel): Limit[] {
   return out;
 }
 
+/** Model instance created from a catalog entry; `source: 'catalog'` so sync keeps tracking it. */
+export function instanceFromCatalogEntry(
+  connectionId: string, id: string, entry: CatalogModel, state: { enabled: boolean; isNew?: true },
+): ModelInstance {
+  const d = toCatalogDefaults(entry);
+  return {
+    id,
+    connectionId,
+    upstreamModelId: entry.id,
+    cost: {
+      inputPerMillion: d.inputPerMillion!,
+      outputPerMillion: d.outputPerMillion!,
+      ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
+      ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
+      ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
+    },
+    contextWindow: d.contextWindow ?? 0,
+    ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
+    catalogDefaults: d,
+    enabled: state.enabled,
+    ...(state.isNew ? { isNew: true as const } : {}),
+    source: 'catalog',
+  };
+}
+
 export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean> {
   // catalog cross-ref: sync disabled-connection models too, in case they get re-enabled later
   const [catalog, models] = await Promise.all([
@@ -197,25 +222,7 @@ export async function syncConnectionsFromCatalog(
           summary.skipped.push({ upstreamModelId: entry.id, reason: 'id_taken' });
           continue;
         }
-        const d = toCatalogDefaults(entry);
-        next.push({
-          id,
-          connectionId: conn.id,
-          upstreamModelId: entry.id,
-          cost: {
-            inputPerMillion: d.inputPerMillion!,
-            outputPerMillion: d.outputPerMillion!,
-            ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
-            ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
-            ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
-          },
-          contextWindow: d.contextWindow ?? 0,
-          ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
-          catalogDefaults: d,
-          enabled: false,
-          isNew: true,
-          source: 'catalog',
-        });
+        next.push(instanceFromCatalogEntry(conn.id, id, entry, { enabled: false, isNew: true }));
         summary.added.push(id);
         changed = true;
       }

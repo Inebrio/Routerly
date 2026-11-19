@@ -14,7 +14,7 @@ vi.mock('../config/loader.js', () => {
   return { readConfig, writeConfig, updateConfig, getOrCreateSecret: vi.fn(), ConfigUpdateAbort: class extends Error {} }
 })
 // The sync itself is covered in catalog/sync.test.ts; here it must never reach the network.
-vi.mock('../catalog/sync.js', () => ({ syncModelsFromCatalog: vi.fn(), syncConnectionsFromCatalog: vi.fn() }))
+vi.mock('../catalog/sync.js', async (orig) => ({ ...(await orig<typeof import('../catalog/sync.js')>()), syncModelsFromCatalog: vi.fn(), syncConnectionsFromCatalog: vi.fn() }))
 vi.mock('../auth/jwt.js', () => ({
   createSessionToken: vi.fn(() => 'test-jwt'),
   verifyToken: vi.fn(),
@@ -35,6 +35,7 @@ import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { syncConnectionsFromCatalog } from '../catalog/sync.js'
 import { logAudit } from '../audit/logger.js'
+import { catalogFetcher } from '../catalog/fetcher.js'
 import { loadCredentialKey, encryptCredential, decryptCredential } from '../../lib/crypto-cred.js'
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js'
 
@@ -1240,5 +1241,56 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(res.json().usedBy).toEqual(['hand'])
       expect(mockWriteConfig).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('POST /api/connections/:id/import-models (ROUT-768)', () => {
+  const conn = { id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true }
+  const cat = { openai: { endpoint: 'x', models: [
+    { id: 'gpt-a', input: 1, output: 2, contextWindow: 1000 }, { id: 'gpt-b', input: 3, output: 4 }, { id: 'gpt-c', input: 5, output: 6 },
+  ] } }
+  function setup(instances: unknown[]) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue(cat as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['model:write'] }]
+      if (type === 'connections') return [conn]
+      if (type === 'instances') return instances
+      return []
+    })
+  }
+  const post = async (url: string, body: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url, headers: { authorization: 'Bearer t' }, payload: body as any })
+    await app.close()
+    return res
+  }
+
+  it('creates the chosen models enabled and not new, and reports the skipped ones', async () => {
+    setup([{ id: 'other/gpt-b', connectionId: 'c1', upstreamModelId: 'gpt-b', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 }])
+    const res = await post('/api/connections/c1/import-models', { models: ['gpt-a', 'gpt-b', 'nope', 'gpt-a'] })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [
+      { upstreamModelId: 'gpt-b', reason: 'already_configured' }, { upstreamModelId: 'nope', reason: 'not_in_catalog' }] })
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+    const created = written.find((i: any) => i.id === 'openai/gpt-a')
+    expect(created).toMatchObject({ connectionId: 'c1', upstreamModelId: 'gpt-a', enabled: true, source: 'catalog', contextWindow: 1000 })
+    expect(created.isNew).toBeUndefined()
+  })
+
+  it('reports id_taken and writes nothing when nothing is added', async () => {
+    setup([{ id: 'openai/gpt-c', connectionId: 'c2', upstreamModelId: 'gpt-c', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 }])
+    const res = await post('/api/connections/c1/import-models', { models: ['gpt-c'] })
+    expect(res.json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-c', reason: 'id_taken' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('400 on empty list, 404 on unknown connection, 403 without model:write', async () => {
+    setup([])
+    expect((await post('/api/connections/c1/import-models', { models: [] })).statusCode).toBe(400)
+    expect((await post('/api/connections/zz/import-models', { models: ['gpt-a'] })).statusCode).toBe(404)
+    auth('model:read')
+    expect((await post('/api/connections/c1/import-models', { models: ['gpt-a'] })).statusCode).toBe(403)
   })
 })

@@ -391,6 +391,36 @@ Then register one: routerly model add --id <name>/<model> --provider custom --co
       }
     });
 
+  // ── connections import ──
+  cmd.command('import <idOrLabel> <models...>')
+    .description('Import catalog models into a connection, enabled (several at once; see them with: routerly model discover --connection <connection>)')
+    .option('--json', 'Output the result as JSON ({ added, skipped })')
+    .addHelpText('after', `
+Examples:
+  routerly connections import openai gpt-4o gpt-4o-mini
+  routerly connections import c1 claude-sonnet-4-5 --json
+Models already on the connection, unknown to the catalog or whose id is taken are skipped; the others are still imported.
+`)
+    .action(async (idOrLabel: string, models: string[], opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const res = await api<{ added: string[]; skipped: { upstreamModelId: string; reason: string }[] }>(
+          'POST', `/api/connections/${encodeURIComponent(conn.id)}/import-models`, { models });
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}".`));
+          if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
+          if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        }
+        if (res.added.length === 0) process.exit(1);
+      } catch (err) {
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── connections remove ──
   cmd.command('remove <idOrLabel>')
     .description('Remove a provider connection')

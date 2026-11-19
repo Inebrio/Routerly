@@ -167,7 +167,7 @@ export function ConnectionsPage() {
         {canWriteModels && (
           <div className="tree-add">
             <Link to={addHref} className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
-            <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+            <Link to={connId === ORPHAN ? '/dashboard/models/discover' : `/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
           </div>
         )}
       </div>

@@ -10786,6 +10786,31 @@ describe('GET /api/models/catalog', () => {
     expect(other!.isConfigured).toBe(false)
   })
 
+  it('?connection= keeps only that connection provider and marks isConfigured per connection (ROUT-768)', async () => {
+    setupAdminAuth()
+    const { instances, connections } = splitModelsIntoInstancesConnections([
+      { id: 'a/gpt-4o', name: 'a/gpt-4o', provider: 'openai', endpoint: 'https://api.openai.com/v1', cost: { inputPerMillion: 5, outputPerMillion: 15 } },
+    ])
+    const other = { ...connections[0], id: 'other-conn', label: 'other' }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return [...connections, other]
+      return []
+    })
+    const app = await buildApp()
+    const get = (c: string) => app.inject({ method: 'GET', url: `/api/models/catalog?connection=${c}`, headers: adminAuthHeaders() })
+    const mine = JSON.parse((await get(instances[0]!.connectionId)).body) as Array<{ id: string; provider: string; isConfigured: boolean }>
+    const theirs = JSON.parse((await get('other-conn')).body) as Array<{ id: string; isConfigured: boolean }>
+    const missing = await get('nope')
+    await app.close()
+    expect(new Set(mine.map(e => e.provider))).toEqual(new Set(['openai']))
+    expect(mine.find(e => e.id === 'gpt-4o')!.isConfigured).toBe(true)
+    expect(theirs.find(e => e.id === 'gpt-4o')!.isConfigured).toBe(false)
+    expect(missing.statusCode).toBe(404)
+  })
+
   it('includes entries for all four expected providers', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {

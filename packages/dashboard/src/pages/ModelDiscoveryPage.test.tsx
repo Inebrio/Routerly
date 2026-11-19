@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getModelCatalog: vi.fn(),
+  getConnections: vi.fn(),
+  importCatalogModels: vi.fn(),
 }));
 
 const canMock = vi.hoisted(() => vi.fn((_p: string) => true));
@@ -44,7 +46,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ModelDiscoveryPage } from './ModelDiscoveryPage';
-import { getModelCatalog } from '../api';
+import { getModelCatalog, getConnections, importCatalogModels } from '../api';
 
 const mockGetCatalog = vi.mocked(getModelCatalog as () => Promise<unknown>);
 
@@ -724,5 +726,61 @@ describe('ModelDiscoveryPage — pagination', () => {
     // Change context filter → resets to page 1
     await userEvent.click(screen.getByText('< 32k'));
     await waitFor(() => expect(screen.queryByText('26–30 of 30')).toBeNull());
+  });
+});
+
+// ── Import mode (?connection=ID, ROUT-768) ─────────────────────────────────────
+
+describe('ModelDiscoveryPage — import into a connection', () => {
+  function renderImport() {
+    return render(
+      <MemoryRouter initialEntries={['/dashboard/models/discover?connection=c1']}>
+        <ModelDiscoveryPage />
+      </MemoryRouter>
+    );
+  }
+  beforeEach(() => {
+    vi.mocked(getConnections as () => Promise<unknown>).mockResolvedValue([{ id: 'c1', label: 'Main', providerId: 'openai', enabled: true }]);
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'a' }), makeEntry({ id: 'b' }), makeEntry({ id: 'done', isConfigured: true })]);
+  });
+
+  it('asks the catalog of the connection, selects several rows, imports and stays on the page', async () => {
+    const imp = vi.mocked(importCatalogModels as () => Promise<unknown>);
+    imp.mockResolvedValue({ added: ['Main/a', 'Main/b'], skipped: [] });
+    const user = userEvent.setup();
+    renderImport();
+    expect(await screen.findByText('Import into Main')).toBeTruthy();
+    expect(mockGetCatalog).toHaveBeenCalledWith('c1');
+    expect((screen.getByLabelText('Select done') as HTMLInputElement).disabled).toBe(true);
+    await user.click(screen.getByLabelText('Select a'));
+    await user.click(screen.getByLabelText('Select b'));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp).toHaveBeenCalledWith('c1', ['a', 'b']);
+    expect(await screen.findByText(/2 models imported into Main/)).toBeTruthy();
+    expect(navigateFn).not.toHaveBeenCalled();
+    expect(mockGetCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
+    expect(screen.queryByText('2 selected')).toBeNull();
+  });
+
+  it('shows skipped models and the error of a failed import', async () => {
+    const imp = vi.mocked(importCatalogModels as () => Promise<unknown>);
+    imp.mockResolvedValueOnce({ added: [], skipped: [{ upstreamModelId: 'a', reason: 'id_taken' }] });
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(await screen.findByText(/No model imported\. Skipped: a \(id already used\)/)).toBeTruthy();
+    imp.mockRejectedValueOnce(new Error('boom'));
+    await user.click(screen.getByLabelText('Select b'));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(await screen.findByText('Import failed: boom')).toBeTruthy();
+  });
+
+  it('without model:write there are no checkboxes', async () => {
+    canMock.mockImplementation(p => p !== 'model:write');
+    renderImport();
+    await screen.findByText('Import into Main');
+    expect(screen.queryByLabelText('Select a')).toBeNull();
   });
 });

@@ -891,14 +891,16 @@ Examples:
   cmd.command('discover')
     .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
+    .option('--connection <idOrLabel>', 'Only the models of this connection provider; "configured" (★) means already on this connection')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
   routerly model discover
   routerly model discover --provider anthropic
+  routerly model discover --connection openai   # then: routerly connections import openai <model...>
   routerly model discover --json
 `)
-    .action(async (opts: { provider?: string; json?: boolean }) => {
+    .action(async (opts: { provider?: string; connection?: string; json?: boolean }) => {
       interface CatalogEntry {
         id: string;
         provider: string;
@@ -912,7 +914,8 @@ Examples:
 
       let entries: CatalogEntry[];
       try {
-        entries = await api<CatalogEntry[]>('GET', '/api/models/catalog');
+        const conn = opts.connection ? await resolveConnection(opts.connection) : undefined;
+        entries = await api<CatalogEntry[]>('GET', conn ? `/api/models/catalog?connection=${encodeURIComponent(conn.id)}` : '/api/models/catalog');
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           console.log(chalk.yellow('Model catalog not available on this server version.'));
