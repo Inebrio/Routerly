@@ -505,7 +505,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                                 />
                               </div>
                               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0, lineHeight: 1.4 }}>
-                                Truncates the routing prompt after this many characters. Leave empty for no limit.
+                                Caps the routing prompt size. The user request is kept first (its tail, without system-reminder blocks); the system prompt gets what is left. Leave empty for no limit.
                               </p>
                             </div>
 

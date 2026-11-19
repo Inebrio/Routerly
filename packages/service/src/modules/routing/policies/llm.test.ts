@@ -78,6 +78,27 @@ describe('llmPolicy', () => {
     await expect(llmPolicy(makeInput({}))).rejects.toThrow('routingModelId not configured')
   })
 
+  it('asks the routing model for temperature 0 so the same request gets the same scores', async () => {
+    mockModelsAndRouters([routingModel], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
+
+    await llmPolicy(makeInput({ routingModelId: 'router-model' }))
+    expect((mockLlmChat.mock.calls[0]![0] as any).temperature).toBe(0)
+  })
+
+  it('omits temperature for reasoning routing models (gpt-5 rejects it)', async () => {
+    const nano = { ...routingModel, id: 'openai/gpt-5-nano' }
+    mockModelsAndRouters([nano], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
+
+    await llmPolicy(makeInput({ routingModelId: 'openai/gpt-5-nano' }))
+    expect(mockLlmChat.mock.calls[0]![0]).not.toHaveProperty('temperature')
+  })
+
   it('returns routing scores from LLM response', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
@@ -306,6 +327,50 @@ describe('llmPolicy', () => {
     } as PolicyInput)
     const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content
     expect(userMsg).toContain('[truncated]')
+  })
+
+  it('keeps the real request (tail) and drops system-reminder blocks when capped', async () => {
+    mockModelsAndRouters([routingModel], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([
+      { model: 'candidate-a', point: 0.5 },
+      { model: 'candidate-b', point: 0.5 },
+    ]) as any)
+    const reminder = `<system-reminder>${'r'.repeat(5000)}</system-reminder>`
+    await llmPolicy({
+      request: {
+        model: 'auto',
+        system: 'S'.repeat(5000),
+        messages: [{ role: 'user', content: [{ type: 'text', text: reminder }, { type: 'text', text: 'DOMANDA REALE' }] }],
+      },
+      candidates: [{ model: candidateA }, { model: candidateB }],
+      config: { routingModelId: 'router-model', maxUserMessageChars: 1000 },
+      routerId: 'proj-1',
+    } as PolicyInput)
+    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content
+    expect(userMsg).toContain('DOMANDA REALE')
+    expect(userMsg).not.toContain('rrrr')
+    expect(userMsg.length).toBeLessThanOrEqual(1000)
+  })
+
+  it('keeps the tail of an oversized request', async () => {
+    mockModelsAndRouters([routingModel], [router])
+    mockGetLimitUsageSnapshot.mockResolvedValue([])
+    mockGetRoutingHistory.mockReturnValue([])
+    mockLlmChat.mockResolvedValue(makeSuccessResponse([
+      { model: 'candidate-a', point: 0.5 },
+      { model: 'candidate-b', point: 0.5 },
+    ]) as any)
+    await llmPolicy({
+      request: { model: 'auto', messages: [{ role: 'user', content: 'x'.repeat(10000) + 'FINE' }] },
+      candidates: [{ model: candidateA }, { model: candidateB }],
+      config: { routingModelId: 'router-model', maxUserMessageChars: 500 },
+      routerId: 'proj-1',
+    } as PolicyInput)
+    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content
+    expect(userMsg).toContain('FINE')
+    expect(userMsg.length).toBeLessThanOrEqual(500)
   })
 
   it('handles system message in request', async () => {
