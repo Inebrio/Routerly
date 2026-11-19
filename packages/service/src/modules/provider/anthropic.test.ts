@@ -1422,3 +1422,35 @@ describe('AnthropicAdapter json_object response_format', () => {
     expect(out).toBe('{"a": 1}')
   })
 })
+
+describe('AnthropicAdapter json_schema response_format', () => {
+  const ok = { id: 'm', model: 'claude-haiku-4-5', content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn',
+    usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }
+  const rf = { type: 'json_schema', json_schema: { name: 's', schema: { type: 'object', properties: { n: { type: 'object', properties: {} }, l: { type: 'array', items: { type: 'object' } } } } } }
+
+  it('maps to output_config.format with additionalProperties:false on every object', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    const p = mockCreate.mock.calls.at(-1)![0]
+    expect(p.output_config.format).toEqual({ type: 'json_schema', schema: { type: 'object', additionalProperties: false,
+      properties: { n: { type: 'object', properties: {}, additionalProperties: false }, l: { type: 'array', items: { type: 'object', additionalProperties: false } } } } })
+    expect(p).not.toHaveProperty('response_format')
+    expect(p.system).toBeUndefined()
+  })
+
+  it('keeps an explicit additionalProperties and merges with effort', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const r2 = { type: 'json_schema', json_schema: { schema: { type: 'object', additionalProperties: true } } }
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: r2, messages: [{ role: 'user', content: 'x' }] } as any,
+      makeModel(), { callSettings: { effort: 'low' } } as never)
+    const oc = mockCreate.mock.calls.at(-1)![0].output_config
+    expect(oc.format.schema.additionalProperties).toBe(true)
+    expect(oc.effort).toBe('low')
+  })
+
+  it('applies on the stream path', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of new AnthropicAdapter().streamCompletion({ model: 'x', response_format: rf, messages: [{ role: 'user', content: 'hi' }] } as never, makeModel())) { void _ }
+    expect(mockCreate.mock.calls.at(-1)![0].output_config.format.type).toBe('json_schema')
+  })
+})

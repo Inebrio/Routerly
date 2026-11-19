@@ -9,7 +9,7 @@ import type {
 } from '@routerly/shared';
 import { callSettingSupport } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { stripJsonFence, JsonFenceStripper } from './json-fence.js';
+import { stripJsonFence, JsonFenceStripper, JSON_MODE_INSTRUCTION, closeObjects } from './json-fence.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
@@ -21,8 +21,6 @@ function clientEffort(value: unknown, model: ModelConfig): 'low' | 'medium' | 'h
   if (effort !== 'low' && effort !== 'medium' && effort !== 'high') return undefined;
   return callSettingSupport('effort', model).supported ? effort : undefined;
 }
-
-const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
 
 export class AnthropicAdapter implements ProviderAdapter {
   protected getClient(model: ModelConfig): Anthropic {
@@ -198,7 +196,13 @@ export class AnthropicAdapter implements ProviderAdapter {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   private applyJsonMode(params: any, request: ChatCompletionRequest): void {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    if ((request as any).response_format?.type !== 'json_object') return;
+    const rf = (request as any).response_format;
+    if (rf?.type === 'json_schema' && rf.json_schema?.schema) {
+      // native structured output; applyThinkingAndEffort merges `effort` into the same object
+      params.output_config = { format: { type: 'json_schema', schema: closeObjects(rf.json_schema.schema) } };
+      return;
+    }
+    if (rf?.type !== 'json_object') return;
     const text = JSON_MODE_INSTRUCTION;
     if (params.system === undefined) params.system = text;
     else if (typeof params.system === 'string') params.system = `${params.system}\n\n${text}`;
@@ -231,7 +235,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     // Router-chosen effort wins; otherwise translate the OpenAI client's own `reasoning_effort`
     // (never sent to a model whose API rejects `output_config.effort`).
     const effort = cs?.effort ?? clientEffort(request?.reasoning_effort, model);
-    if (effort) params.output_config = { effort };
+    if (effort) params.output_config = { ...params.output_config, effort };
     if (model.capabilities?.thinking !== true) return;
     const max = params.max_tokens as number;
     // Claude 4.6+ and 5.x reject budget_tokens (or deprecate it): adaptive is the supported form.
