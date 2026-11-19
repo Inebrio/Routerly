@@ -220,6 +220,14 @@ routerly connections models <idOrLabel> [--json]
 
 List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
 
+### `routerly connections import`
+
+```
+routerly connections import <id|label> <model...> [--json]
+```
+
+Imports catalog models (upstream ids, see `routerly model discover --connection <connection>`) into the connection, enabled, in one call (needs `model:write`). Models already on the connection, unknown to the catalog or whose id (`<label>/<model>`) is taken are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > Discover (multi-select).
+
 ### `routerly connections show`
 
 ```
@@ -548,6 +556,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
+| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
