@@ -1071,6 +1071,11 @@ export interface RouterConfig {
    * For clients that show a model picker (Claude Desktop Cowork).
    */
   honorRequestedModel?: boolean;
+  /**
+   * When the request continues a tool-call loop (last message is a tool result), serve the model
+   * chosen at the first round of the turn without scoring again. Off by default.
+   */
+  keepModelInToolLoop?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */

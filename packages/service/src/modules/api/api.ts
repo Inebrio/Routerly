@@ -1767,6 +1767,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       traceContent?: boolean;
       moderationFallback?: boolean;
       honorRequestedModel?: boolean;
+      keepModelInToolLoop?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
@@ -1816,6 +1817,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     if (req.body.honorRequestedModel !== undefined && typeof req.body.honorRequestedModel !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid honorRequestedModel', fields: [{ path: 'honorRequestedModel', message: 'expected a boolean' }] });
+    }
+    if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
     }
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -1999,6 +2003,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
         ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
         ...(req.body.honorRequestedModel !== undefined ? { honorRequestedModel: req.body.honorRequestedModel } : {}),
+        ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,
