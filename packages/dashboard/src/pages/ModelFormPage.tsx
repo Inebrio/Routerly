@@ -226,6 +226,10 @@ export function ModelFormPage() {
   const prefillProvider = searchParams.get('provider');
   const prefillModelId = searchParams.get('modelId');
   const prefillConnection = searchParams.get('connection');
+  // Opened from Discovery: saving or cancelling returns there, keeping the connection.
+  const backTo = searchParams.get('from') === 'discover'
+    ? `/dashboard/models/discover${prefillConnection ? `?connection=${encodeURIComponent(prefillConnection)}` : ''}`
+    : '/dashboard/models';
   const isEditing = Boolean(id);
   const isCloning = Boolean(cloneSourceId);
   const editingModelId = isEditing ? decodeURIComponent(id!) : null;
@@ -742,14 +746,14 @@ export function ModelFormPage() {
       } else {
         await createModel(payload);
       }
-      navigate('/dashboard/models');
+      navigate(backTo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
 
-  const goBack = () => navigate('/dashboard/models');
+  const goBack = () => navigate(backTo);
 
   const providerModels = PROVIDER_MODELS[form.provider] ?? [];
   const selectedPreset = providerModels.find(m => m.id === form.id);

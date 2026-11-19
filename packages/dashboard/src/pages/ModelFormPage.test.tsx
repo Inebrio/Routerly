@@ -2057,6 +2057,14 @@ describe('ModelFormPage — navigation', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
+  it('Cancel returns to Discovery with the connection when opened from it', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new?connection=c1&from=discover');
+    await waitFor(() => { expect(screen.getAllByRole('combobox').length).toBeGreaterThan(0); });
+    await user.click(screen.getByRole('button', { name: /Cancel/ }));
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models/discover?connection=c1');
+  });
+
   it('Back to Models arrow button navigates back', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');
