@@ -7,6 +7,7 @@ import {
   removeAccount,
   renameAccount,
   switchAccount,
+  getHomeInfo,
   getCurrentAccount,
   getAccount,
   getDefaultServiceUrl,
@@ -382,6 +383,7 @@ Examples:
       }
       if (!current) {
         console.log(chalk.yellow('Not logged in. Run: routerly auth login'));
+        if (getHomeInfo().overridden) console.log(chalk.gray(`  Home:    ${getHomeInfo().home} (ROUTERLY_HOME)`));
         return;
       }
 
@@ -395,6 +397,7 @@ Examples:
             language: me.language ?? null,
             serverUrl: current.serverUrl,
             alias: current.alias,
+            home: getHomeInfo().home,
             expiresAt: current.expiresAt,
           }, null, 2));
           return;
@@ -402,6 +405,7 @@ Examples:
         console.log(chalk.bold(`${me.email}`) + chalk.gray(` (role: ${me.roleId})`));
         console.log(chalk.gray(`  Server:  ${current.serverUrl}`));
         console.log(chalk.gray(`  Account: ${current.alias}`));
+        if (getHomeInfo().overridden) console.log(chalk.gray(`  Home:    ${getHomeInfo().home} (ROUTERLY_HOME)`));
         console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {

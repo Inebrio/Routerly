@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
+
 ### Added
 - Connections tree: per-row **⋯** menu (replaces the icon row) and a side panel that hosts the connection and model forms, so editing a connection or model and adding a model from a node no longer leaves the page; new shared `ActionMenu` and `Drawer` components, the two form pages double as drawer content; unsaved-changes confirmation on close (ROUT-767).
 - Automatic prompt caching on Anthropic for requests converted from `/v1/chat/completions` and `/v1/responses` (ROUT-678): `cache_control` breakpoints on the last tool, the system prompt and the last message block, on chat and stream. A client that already sends its own `cache_control` is left untouched; `/v1/messages` stays verbatim.
