@@ -383,6 +383,7 @@ Examples:
       }
       if (!current) {
         console.log(chalk.yellow('Not logged in. Run: routerly auth login'));
+        if (getHomeInfo().overridden) console.log(chalk.gray(`  Home:    ${getHomeInfo().home} (ROUTERLY_HOME)`));
         return;
       }
 
