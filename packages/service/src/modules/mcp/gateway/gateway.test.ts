@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest'
 import { createServer, type Server as HttpServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { z } from 'zod'
+import { z } from 'zod/v3'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { McpAuthContext, McpServerConfig, ActivityRecord } from '@routerly/shared'
@@ -31,8 +31,10 @@ beforeAll(async () => {
     if (req.method !== 'POST') { res.writeHead(405).end(); return }
     seenAuth = req.headers['x-upstream-key'] as string | undefined
     const mcp = new McpServer({ name: 'fixture', version: '1.0.0' })
-    mcp.registerTool('echo', { description: 'Echo text', inputSchema: { text: z.string() } }, async ({ text }) => ({ content: [{ type: 'text', text: `echo:${text}` }] }))
-    mcp.registerTool('big', { description: 'Big answer', inputSchema: {} }, async () => ({ content: [{ type: 'text', text: 'x'.repeat(5000) }] }))
+    // cast: il SDK risolve un altro zod (3.x) e l'inferenza generica va in loop nel typecheck
+    const register = mcp.registerTool.bind(mcp) as (n: string, c: object, h: (a: { text?: string }) => Promise<object>) => unknown
+    register('echo', { description: 'Echo text', inputSchema: { text: z.string() } }, async ({ text }) => ({ content: [{ type: 'text', text: `echo:${text}` }] }))
+    register('big', { description: 'Big answer', inputSchema: {} }, async () => ({ content: [{ type: 'text', text: 'x'.repeat(5000) }] }))
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true })
     await mcp.connect(transport as Parameters<typeof mcp.connect>[0])
     let body = ''
