@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Mô hình này trả lời câu hỏi với các lựa chọn định sẵn (không tạo ra văn bản). Nó không thể phục vụ các yêu cầu trò chuyện và được loại khỏi danh sách mô hình trò chuyện.",
         "notDeclared": "Chưa khai báo",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Có",
         "no": "Không",

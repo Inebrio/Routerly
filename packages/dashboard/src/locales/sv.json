@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Denna modell svarar på frågor med fördefinierade alternativ (genererar inte text). Den kan inte hantera chattförfrågningar och exkluderas från chattmodelllistor.",
         "notDeclared": "Inte angiven",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nej",

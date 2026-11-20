@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Ang modelong ito ay sumasagot sa mga tanong gamit ang mga naunang itinakdang pagpipilian (hindi ito gumagawa ng teksto). Hindi ito maaaring gamitin para sa chat requests at hindi kabilang sa listahan ng mga modelo para sa chat.",
         "notDeclared": "Hindi idineklara",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Oo",
         "no": "Hindi",

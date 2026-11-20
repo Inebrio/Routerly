@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Bu model əvvəlcədən təyin edilmiş seçimlərlə suallara cavab verir (mətin yaratmır). Chat sorğularına xidmət edə bilməz və chat modeli siyahılarından çıxarılır.",
         "notDeclared": "Bəyan edilməyib",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Bəli",
         "no": "Xeyr",

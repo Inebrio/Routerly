@@ -2188,7 +2188,6 @@
         "decisionModelHint": "이 모델은 미리 정의된 옵션으로 질문에 답변합니다(텍스트를 생성하지 않음). 채팅 요청을 처리할 수 없으며 채팅 모델 목록에서 제외됩니다.",
         "notDeclared": "선언 안 함",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "예",
         "no": "아니요",

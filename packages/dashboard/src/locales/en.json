@@ -2188,7 +2188,6 @@
         "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
         "notDeclared": "Not declared",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Yes",
         "no": "No",

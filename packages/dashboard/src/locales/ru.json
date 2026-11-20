@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Эта модель отвечает на вопросы с заранее определёнными вариантами (не генерирует текст). Она не может обслуживать чат-запросы и исключена из списка чат-моделей.",
         "notDeclared": "Не заявлено",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Нет",

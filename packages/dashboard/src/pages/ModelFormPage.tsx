@@ -215,6 +215,16 @@ function generateId(provider: string, modelId: string, existingIds: string[]): s
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
+/** Hostname of an http(s) URL, null otherwise: a catalog source is shown as a link only when it is a web page. */
+function httpHost(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ModelFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -977,13 +987,17 @@ export function ModelFormPage() {
                       <option value="yes">{t('models.form.capabilities.yes')}</option>
                       <option value="no">{t('models.form.capabilities.no')}</option>
                     </select>
-                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (
-                      <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        {catalogDefaults.capabilitySources?.[k]
-                          ? <>{t('models.form.capabilities.source')}: <a href={catalogDefaults.capabilitySources[k]} target="_blank" rel="noopener noreferrer">{t('models.form.capabilities.sourceLink')}</a></>
-                          : t('models.form.capabilities.sourceUndeclared')}
-                      </div>
-                    )}
+                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (() => {
+                      const src = catalogDefaults.capabilitySources?.[k];
+                      const host = src ? httpHost(src) : null;
+                      return (
+                        <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
+                          {host
+                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer">{host}</a></>
+                            : t('models.form.capabilities.sourceUndeclared')}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>

@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Bu model, önceden tanımlanmış seçeneklerle soruları yanıtlar (metin üretmez). Sohbet isteklerine hizmet veremez ve sohbet model listelerinden hariç tutulur.",
         "notDeclared": "Beyan edilmedi",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Evet",
         "no": "Hayır",

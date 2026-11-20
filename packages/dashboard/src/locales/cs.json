@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Tento model odpovídá na otázky s předdefinovanými možnostmi (negeneruje text). Nemůže obsluhovat chatové požadavky a je vyjmut ze seznamu chat modelů.",
         "notDeclared": "Neuvedeno",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Ano",
         "no": "Ne",

@@ -2188,7 +2188,6 @@
         "decisionModelHint": "هذا النموذج يجيب عن الأسئلة بخيارات محددة مسبقًا (لا يولد نصًا). لا يمكنه خدمة طلبات الدردشة ويتم استبعاده من قوائم نماذج الدردشة.",
         "notDeclared": "غير معلن",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "نعم",
         "no": "لا",

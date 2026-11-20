@@ -2188,7 +2188,6 @@
         "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
         "notDeclared": "ঘোষিত নয়",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "হ্যাঁ",
         "no": "না",

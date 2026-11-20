@@ -2188,7 +2188,6 @@
         "decisionModelHint": "हे मॉडेल पूर्वनिर्धारित पर्यायांसह प्रश्नांना उत्तर देते (हे मजकूर तयार करत नाही). ते चॅट विनंत्या पूर्ण करू शकत नाही आणि चॅट मॉडेल यादीतून वगळले जाते.",
         "notDeclared": "घोषित नाही",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "होय",
         "no": "नाही",

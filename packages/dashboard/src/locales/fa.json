@@ -2188,7 +2188,6 @@
         "decisionModelHint": "این مدل به سوالات با گزینه‌های از پیش تعریف شده پاسخ می‌دهد (متن تولید نمی‌کند). نمی‌تواند درخواست‌های چت را دریافت کند و از لیست مدل‌های چت حذف شده است.",
         "notDeclared": "اعلام نشده",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "بله",
         "no": "خیر",

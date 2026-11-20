@@ -2188,7 +2188,6 @@
         "decisionModelHint": "ఈ మోడల్ ముందే నిర్ణీత ఎంపికలతో ప్రశ్నలకు సమాధానం ఇస్తుంది (పాఠ్యాన్ని సృష్టించదు). ఇది చాట్ అభ్యర్థనలను అందించలేని కారణంగా చాట్ మోడల్ జాబితాల నుండి మినహాయించబడింది.",
         "notDeclared": "ప్రకటించలేదు",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "అవును",
         "no": "కాదు",

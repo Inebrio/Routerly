@@ -2188,7 +2188,6 @@
         "decisionModelHint": "Este modelo responde preguntas con opciones predefinidas (no genera texto). No puede atender solicitudes de chat y está excluido de las listas de modelos de chat.",
         "notDeclared": "No declarada",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "Sí",
         "no": "No",

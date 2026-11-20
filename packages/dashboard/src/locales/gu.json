@@ -2188,7 +2188,6 @@
         "decisionModelHint": "આ મોડલ અગાઉથી નિર્ધારિત વિકલ્પો સાથે પ્રશ્નોના જવાબ આપે છે (તે ટેક્સ્ટ જનરેટ નથી કરતું). તે ચેટ વિનંતીઓ માટે સેવા આપી શકતું નથી અને ચેટ મોડલ સૂચિમાંથી બહાર છે.",
         "notDeclared": "જાહેર નથી",
         "source": "Source",
-        "sourceLink": "Official page",
         "sourceUndeclared": "Source not declared",
         "yes": "હા",
         "no": "ના",

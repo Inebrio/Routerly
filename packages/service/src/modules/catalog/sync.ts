@@ -35,14 +35,23 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
   };
 }
 
-/** Capability sources of a catalog entry: only known keys with a non-empty string URL; never invented. */
+/** Capability sources of a catalog entry: only known keys with an http(s) URL (anything else, e.g. `javascript:`, is dropped); never invented. */
 function capabilitySources(entry: CatalogModel): Partial<Record<CapabilityKey, string>> | undefined {
   const out: Partial<Record<CapabilityKey, string>> = {};
   for (const k of CAPABILITY_KEYS) {
     const v = entry.capabilitySources?.[k];
-    if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+    if (typeof v === 'string' && isHttpUrl(v.trim())) out[k] = v.trim();
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+function isHttpUrl(s: string): boolean {
+  try {
+    const u = new URL(s);
+    return (u.protocol === 'http:' || u.protocol === 'https:') && !!u.hostname;
+  } catch {
+    return false;
+  }
 }
 
 /**
