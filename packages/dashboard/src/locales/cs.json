@@ -426,6 +426,7 @@
       "weight": "váha {{value}}",
       "allScores": "všechna skóre",
       "noPolicyData": "Žádná data o politikách (záznam může být poškozený nebo ze starší verze)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "OCHRANNÝ MECHANISMUS POŽADAVKU BLOKOVAL",
       "requestGuardrailTriggered": "OCHRANNÝ MECHANISMUS POŽADAVKU SPUŠTĚN",
       "responseGuardrailBlocked": "OCHRANNÝ MECHANISMUS ODPOVĚDI BLOKOVAL",

@@ -426,6 +426,7 @@
       "weight": "вага {{value}}",
       "allScores": "всі оцінки",
       "noPolicyData": "Немає даних політики (запис може бути пошкоджений або з старої версії)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ОХОРОННА СИСТЕМА ЗАПИТУ ЗАБЛОКОВАНА",
       "requestGuardrailTriggered": "ОХОРОННА СИСТЕМА ЗАПИТУ АКТИВОВАНА",
       "responseGuardrailBlocked": "ОХОРОННА СИСТЕМА ВІДПОВІДІ ЗАБЛОКОВАНА",

@@ -426,6 +426,7 @@
       "weight": "vikt {{value}}",
       "allScores": "alla poäng",
       "noPolicyData": "Ingen principdata (posten kan vara skadad eller från äldre version)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "FÖRFRÅGAN SKYDDSKONTROLL BLOCKERAD",
       "requestGuardrailTriggered": "FÖRFRÅGAN SKYDDSKONTROLL UTLÖST",
       "responseGuardrailBlocked": "SVAR SKYDDSKONTROLL BLOCKERAD",

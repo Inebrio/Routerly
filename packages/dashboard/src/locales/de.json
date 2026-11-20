@@ -426,6 +426,7 @@
       "weight": "Gewichtung {{value}}",
       "allScores": "alle Bewertungen",
       "noPolicyData": "Keine Richtliniendaten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ANFRAGE-GUARDRAIL BLOCKIERT",
       "requestGuardrailTriggered": "ANFRAGE-GUARDRAIL AUSGELÖST",
       "responseGuardrailBlocked": "ANTWORT-GUARDRAIL BLOCKIERT",

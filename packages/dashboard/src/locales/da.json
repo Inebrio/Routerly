@@ -426,6 +426,7 @@
       "weight": "vægt {{value}}",
       "allScores": "alle scorer",
       "noPolicyData": "Ingen politikdata (posten kan være korrupt eller fra en ældre version)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "FORESPØRGSELSBARRIERE BLOKERET",
       "requestGuardrailTriggered": "FORESPØRGSELSBARRIERE UDLØST",
       "responseGuardrailBlocked": "SVARBARRIERE BLOKERET",

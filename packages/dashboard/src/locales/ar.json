@@ -426,6 +426,7 @@
       "weight": "الوزن {{value}}",
       "allScores": "كل الدرجات",
       "noPolicyData": "لا توجد بيانات سياسة (قد يكون السجل تالفًا أو من إصدار أقدم)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "تم حظر الطلب بواسطة الحاجز الأمني",
       "requestGuardrailTriggered": "تم تفعيل الحاجز الأمني للطلب",
       "responseGuardrailBlocked": "تم حظر الاستجابة بواسطة الحاجز الأمني",

@@ -426,6 +426,7 @@
       "weight": "çəki {{value}}",
       "allScores": "bütün ballar",
       "noPolicyData": "Siyasət məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "SORĞU MÜHAFİZƏSİ BLOKLADI",
       "requestGuardrailTriggered": "SORĞU MÜHAFİZƏSİ İŞƏ DÜŞDÜ",
       "responseGuardrailBlocked": "CAVAB MÜHAFİZƏSİ BLOKLADI",

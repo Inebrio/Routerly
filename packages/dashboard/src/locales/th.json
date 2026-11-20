@@ -426,6 +426,7 @@
       "weight": "น้ำหนัก {{value}}",
       "allScores": "คะแนนทั้งหมด",
       "noPolicyData": "ไม่มีข้อมูลนโยบาย (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "การป้องกันคำขอถูกบล็อก",
       "requestGuardrailTriggered": "เรียกใช้การป้องกันคำขอ",
       "responseGuardrailBlocked": "การป้องกันการตอบกลับถูกบล็อก",

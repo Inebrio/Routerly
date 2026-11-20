@@ -426,6 +426,7 @@
       "weight": "weight {{value}}",
       "allScores": "सर्व स्कोर",
       "noPolicyData": "कोणताही धोरण डेटा नाही (रेकॉर्ड दूषित असू शकतो किंवा पुरानी आवृत्तीपासून)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "विनंती संरक्षण अवरुद्ध",
       "requestGuardrailTriggered": "विनंती संरक्षण ट्रिगर",
       "responseGuardrailBlocked": "प्रतिक्रिया संरक्षण अवरुद्ध",

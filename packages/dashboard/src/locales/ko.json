@@ -426,6 +426,7 @@
       "weight": "가중치 {{value}}",
       "allScores": "모든 점수",
       "noPolicyData": "정책 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "요청 가드레일 차단됨",
       "requestGuardrailTriggered": "요청 가드레일 트리거됨",
       "responseGuardrailBlocked": "응답 가드레일 차단됨",
