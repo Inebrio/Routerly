@@ -33,6 +33,22 @@ vi.mock('../components/ConfirmDialog', () => ({
   ),
 }));
 
+vi.mock('./ConnectionFormPage', () => ({
+  ConnectionFormPage: (p: { id?: string; onSaved: (id: string) => void; onCancel: () => void }) => (
+    <div data-testid="conn-form">
+      <span>conn-form:{p.id ?? 'new'}</span>
+      <input aria-label="conn-field" />
+      <button onClick={() => p.onSaved(p.id ?? 'new-id')}>save-conn</button>
+      <button onClick={p.onCancel}>cancel-conn</button>
+    </div>
+  ),
+}));
+vi.mock('./ModelFormPage', () => ({
+  ModelFormPage: (p: { modelId?: string; connectionId?: string; onSaved: () => void }) => (
+    <div data-testid="model-form"><span>model-form:{p.modelId ?? 'new'}:{p.connectionId ?? '-'}</span><button onClick={p.onSaved}>save-model</button></div>
+  ),
+}));
+
 import { ConnectionsPage } from './ConnectionsPage';
 import { getConnections, deleteConnection, getModels, getProviderHealth, syncConnection } from '../api';
 import { useAuth } from '../AuthContext';
@@ -49,6 +65,12 @@ function makeConnection(overrides: Record<string, unknown> = {}) {
     id: 'c1', providerId: 'openai', label: 'My OpenAI', credentials: undefined,
     endpoint: 'https://api.openai.com/v1', enabled: true, ...overrides,
   };
+}
+
+/** Opens the ⋯ menu of a row and picks an item. */
+async function pickAction(owner: string, item: string | RegExp) {
+  await userEvent.click(screen.getByRole('button', { name: `Actions for ${owner}` }));
+  await userEvent.click(screen.getByRole('menuitem', { name: item }));
 }
 
 function renderPage() {
@@ -128,28 +150,31 @@ describe('ConnectionsPage — list', () => {
 });
 
 describe('ConnectionsPage — navigation to dedicated pages', () => {
-  it('navigates to the create page when clicking Add Connection', async () => {
+  it('opens the create drawer when clicking Add Connection', async () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => expect(screen.queryByText(/No connections yet/i)).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /add connection/i }));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/new');
+    expect(screen.getByRole('dialog', { name: 'Add Connection' })).not.toBeNull();
+    expect(screen.getByText('conn-form:new')).not.toBeNull();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('navigates to the edit page when clicking the edit icon', async () => {
+  it('opens the edit drawer from the row menu', async () => {
     const user = userEvent.setup();
     mockGetConnections.mockResolvedValue([makeConnection()]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Edit'));
+    await pickAction('My OpenAI', 'Edit');
 
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1/edit');
+    expect(screen.getByText('conn-form:c1')).not.toBeNull();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('opens the edit page when clicking the row', async () => {
+  it('opens the edit drawer when clicking the row', async () => {
     const user = userEvent.setup();
     mockGetConnections.mockResolvedValue([makeConnection()]);
     renderPage();
@@ -157,7 +182,7 @@ describe('ConnectionsPage — navigation to dedicated pages', () => {
 
     await user.click(screen.getByText('My OpenAI'));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1/edit');
+    expect(screen.getByText('conn-form:c1')).not.toBeNull();
   });
 
   it('leaves the row inert without connections:manage', async () => {
@@ -200,9 +225,11 @@ describe('ConnectionsPage — navigation to dedicated pages', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    expect(screen.queryByTitle('Edit')).toBeNull();
-    expect(screen.queryByTitle('Remove')).toBeNull();
-    expect(screen.getByTitle('Models')).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for My OpenAI' }));
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Add model/ })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Models' })).not.toBeNull();
   });
 });
 
@@ -213,7 +240,7 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Remove'));
+    await pickAction('My OpenAI', 'Remove');
     await user.click(screen.getByText('Confirm'));
 
     await waitFor(() => expect(mockDeleteConnection).toHaveBeenCalledWith('c1'));
@@ -225,7 +252,7 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Remove'));
+    await pickAction('My OpenAI', 'Remove');
     await user.click(screen.getByText('Cancel'));
 
     expect(mockDeleteConnection).not.toHaveBeenCalled();
@@ -239,7 +266,7 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Remove'));
+    await pickAction('My OpenAI', 'Remove');
     await user.click(screen.getByText('Confirm'));
 
     await waitFor(() => expect(screen.queryByText('delete failed')).not.toBeNull());
@@ -254,7 +281,7 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Remove'));
+    await pickAction('My OpenAI', 'Remove');
     await user.click(screen.getByText('Confirm'));
 
     const alert = await screen.findByRole('alert');
@@ -269,7 +296,7 @@ describe('ConnectionsPage — remove connection', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
 
-    await user.click(screen.getByTitle('Remove'));
+    await pickAction('My OpenAI', 'Remove');
     await user.click(screen.getByText('Confirm'));
 
     await waitFor(() => expect(screen.queryByText('Failed to delete connection')).not.toBeNull());
@@ -319,7 +346,8 @@ describe('ConnectionsPage — provider/model tree', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of Empty one/ }));
     expect(screen.getByText('No models on this connection yet.')).not.toBeNull();
-    expect(screen.getAllByRole('link', { name: /Add model/ })[0]?.getAttribute('href')).toBe('/dashboard/models/new?connection=c2');
+    await userEvent.click(screen.getAllByRole('button', { name: /Add model/ })[0]!);
+    expect(screen.getByText('model-form:new:c2')).not.toBeNull();
   });
 
   it('without model:read there is no tree and models are not fetched', async () => {
@@ -343,8 +371,11 @@ describe('ConnectionsPage — provider/model tree', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
     expect(screen.getByText('gpt-a')).not.toBeNull();
-    expect(screen.queryByRole('link', { name: /Add model/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Remove gpt-a/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add model/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for gpt-a' }));
+    expect(screen.queryByRole('menuitem', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Test' })).not.toBeNull();
   });
 });
 
@@ -368,7 +399,8 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
     const count = await screen.findByText(/^3 models/);
     expect(count.textContent).toContain('2 new');
     expect(count.textContent).toContain('1 unavailable');
-    expect(screen.getByRole('link', { name: /Models My OpenAI/ }).getAttribute('href')).toBe('/dashboard/models?connection=c1');
+    await pickAction('My OpenAI', 'Models');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c1');
   });
 
   it('shows the state of each model in the tree (enabled, new, unavailable with its reason)', async () => {
@@ -389,7 +421,8 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
     mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
     mockSyncConnection.mockResolvedValue({ added: ['x', 'y'], unavailable: [], restored: [], skipped: [], catalogAvailable: true });
     renderPage();
-    await userEvent.click(await screen.findByTitle('Sync models from the catalog'));
+    await screen.findByText('My OpenAI');
+    await pickAction('My OpenAI', /Sync models/);
     expect(mockSyncConnection).toHaveBeenCalledWith('c1');
     expect(await screen.findByText(/2 added/)).not.toBeNull();
   });
@@ -397,8 +430,11 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
   it('disables Sync with a tooltip when catalog sync is off', async () => {
     mockGetConnections.mockResolvedValue([makeConnection()]);
     renderPage();
-    const btn = await screen.findByTitle(/Catalog sync is off/);
-    expect((btn as HTMLButtonElement).disabled).toBe(true);
+    await screen.findByText('My OpenAI');
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for My OpenAI' }));
+    const item = screen.getByRole('menuitem', { name: /Sync models/ });
+    expect((item as HTMLButtonElement).disabled).toBe(true);
+    expect(item.getAttribute('title')).toMatch(/Catalog sync is off/);
   });
 
   it('viewer sees counts but no Sync button', async () => {
@@ -407,8 +443,8 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
     mockGetModels.mockResolvedValue(models);
     renderPage();
     await screen.findByText('My OpenAI');
-    expect(screen.queryByTitle('Sync models from the catalog')).toBeNull();
-    expect(screen.queryByTitle(/Catalog sync is off/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for My OpenAI' }));
+    expect(screen.queryByRole('menuitem', { name: /Sync models/ })).toBeNull();
     expect(screen.getByText(/^3 models/)).not.toBeNull();
   });
 });
@@ -483,5 +519,98 @@ describe('ConnectionsPage — tree search, remembered expansion, health (ROUT-76
     renderPage();
     expect(await screen.findByText(/could not be loaded/)).not.toBeNull();
     expect(screen.getByText('Alpha')).not.toBeNull();
+  });
+});
+
+describe('ConnectionsPage — drawer and row menu (ROUT-767)', () => {
+  const model = { id: 'gpt-a', connectionId: 'c1', cost: {} };
+  beforeEach(() => {
+    localStorage.clear();
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    mockGetModels.mockResolvedValue([model]);
+  });
+
+  it('menu: arrows move, Esc closes and returns focus to the trigger', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('My OpenAI');
+    const trigger = screen.getByRole('button', { name: 'Actions for My OpenAI' });
+    await user.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(screen.getAllByRole('menuitem')[0]);
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getAllByRole('menuitem')[1]);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('returns focus to the menu trigger when the drawer closes (Esc), and keeps Tab inside it', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('My OpenAI');
+    const trigger = screen.getByRole('button', { name: 'Actions for My OpenAI' });
+    await pickAction('My OpenAI', 'Edit');
+    const dialog = screen.getByRole('dialog');
+    expect(document.activeElement).toBe(dialog);
+    for (let i = 0; i < 6; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('adds a model from the connection menu with the connection preselected, then refreshes the tree', async () => {
+    renderPage();
+    await screen.findByText('My OpenAI');
+    await pickAction('My OpenAI', /Add model/);
+    expect(screen.getByRole('dialog', { name: 'Add Model' })).not.toBeNull();
+    expect(screen.getByText('model-form:new:c1')).not.toBeNull();
+    mockGetModels.mockClear();
+    await userEvent.click(screen.getByText('save-model'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(mockGetModels).toHaveBeenCalled());
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('edits a model from its menu in the drawer', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    await pickAction('gpt-a', 'Edit');
+    expect(screen.getByRole('dialog', { name: 'Edit Model' })).not.toBeNull();
+    expect(screen.getByText('model-form:gpt-a:-')).not.toBeNull();
+  });
+
+  it('keeps the tree state (expansion) while the drawer is open and after saving', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    await pickAction('My OpenAI', 'Edit');
+    await userEvent.click(screen.getByText('save-conn'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('gpt-a')).not.toBeNull();
+  });
+
+  it('Esc closes a clean drawer; a dirty one asks before discarding', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('My OpenAI');
+    await pickAction('My OpenAI', 'Edit');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await pickAction('My OpenAI', 'Edit');
+    await user.type(screen.getByLabelText('conn-field'), 'x');
+    await user.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(screen.getByTestId('confirm-dialog').textContent).toMatch(/unsaved changes/i);
+    await user.click(screen.getByText('Cancel'));
+    expect(screen.getByRole('dialog')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'cancel-conn' }));
+    await user.click(screen.getByText('Confirm'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
