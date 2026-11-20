@@ -67,6 +67,7 @@ import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listPro
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
+import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
@@ -2787,6 +2788,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       timeline: Object.entries(timeline).sort(([a], [b]) => a.localeCompare(b)).slice(-30),
       // Strip trace from list response to keep payload small
       records: paged.map(({ trace: _trace, ...r }) => r),
+      // Requests still being served: shown above the finished ones, never counted in the totals.
+      inFlight: listInFlight().filter(f => inRouterScope(req, f.routerId) && (!routerId || f.routerId === routerId) && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))),
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),

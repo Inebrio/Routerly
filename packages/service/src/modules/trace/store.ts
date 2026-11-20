@@ -117,3 +117,19 @@ export function resetTraceStore(): void {
 export function getTraceRouterId(traceId: string): string | undefined {
   return store.get(traceId)?.routerId
 }
+
+/**
+ * Traces still running (request taken in, finalize not reached yet). Backs the
+ * "pending" rows of the log: the buffer is the one place that knows a request is in
+ * flight, and MAX_AGE_MS (cleanup) is the backstop that keeps a lost trace from
+ * showing as pending for ever.
+ */
+export function listOpenTraces(): Array<{ traceId: string; routerId?: string; startedAt: number; entries: TraceEntry[] }> {
+  cleanup()
+  const out: Array<{ traceId: string; routerId?: string; startedAt: number; entries: TraceEntry[] }> = []
+  for (const [traceId, rec] of store) {
+    if (rec.closed) continue
+    out.push({ traceId, ...(rec.routerId ? { routerId: rec.routerId } : {}), startedAt: rec.ts, entries: rec.entries })
+  }
+  return out
+}

@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -657,6 +657,8 @@ export interface UsageStats {
   byRequestType?: Record<string, number>;
   timeline: [string, number][];
   records: Array<UsageRecord>;
+  /** Requests still being served: no tokens or cost yet. */
+  inFlight?: InFlightRequest[];
   pagination?: { page: number; pageSize: number; totalRecords: number; totalPages: number };
   /** Only present when the call asked for it with `savings: true`. */
   savings?: SavingsSummary;

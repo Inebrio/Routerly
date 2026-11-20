@@ -87,3 +87,21 @@ export interface TimelineGroup {
   cost: number | null;
   events: TimelineEvent[];
 }
+
+/**
+ * A request taken in whose trace is still open (GET /api/usage `inFlight`). Only what
+ * is already known: tokens and cost are absent until the call ends, never 0.
+ */
+export interface InFlightRequest {
+  traceId: string;
+  routerId?: string;
+  /** Ingress time, ISO */
+  timestamp: string;
+  elapsedMs: number;
+  /** Model routed to / last attempted */
+  modelId?: string;
+  provider?: string;
+  attempts: number;
+  /** Last trace step reached, e.g. `model:request` */
+  stage: string;
+}

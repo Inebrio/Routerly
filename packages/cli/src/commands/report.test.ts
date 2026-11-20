@@ -306,6 +306,24 @@ describe('report usage', () => {
   });
 });
 
+// ── report calls: pending rows ──────────────────────────────────────────────
+describe('report calls pending', () => {
+  const inFlight = [{ traceId: 't1', routerId: 'r-id-1', timestamp: '2026-11-20T10:00:00Z', elapsedMs: 4200, modelId: 'slow-model', attempts: 1, stage: 'model:request' }];
+
+  it('shows an in-flight request as pending, without tokens or cost', async () => {
+    mockWithRouters({ ...usageFixture, records: [], inFlight });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('pending');
+    expect(text).toContain('slow-model');
+  });
+
+  it('leaves pending out when a type filter is set', async () => {
+    mockWithRouters({ ...usageFixture, records: [], inFlight });
+    const text = stripAnsi((await run('calls', '--type', 'chat')).out.join('\n'));
+    expect(text).not.toContain('pending');
+  });
+});
+
 // ── report calls ─────────────────────────────────────────────────────────────
 
 describe('report calls', () => {

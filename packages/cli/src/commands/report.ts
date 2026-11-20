@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText } from '../lib/call-config.js';
@@ -30,6 +30,8 @@ interface UsageByModel {
 }
 
 interface UsageResponse {
+  /** Requests still being served (no tokens or cost yet). */
+  inFlight?: InFlightRequest[];
   summary: {
     /** Null when no successful call has a known cost (ROUT-778). */
     totalCost: number | null;
@@ -353,6 +355,15 @@ Examples:
         const table = new Table({
           head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
+
+        // In-flight requests carry no type, caller or token yet, so any of those filters leaves them out.
+        const pending = opts.type || opts.caller || opts.token ? [] : data.inFlight ?? [];
+        for (const f of pending) {
+          table.push([
+            new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), '-', f.modelId ?? '-', '-', '-',
+            '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+          ]);
+        }
 
         for (const r of limited) {
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);

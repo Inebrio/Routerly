@@ -14,6 +14,7 @@ the change itself — never reconstructed after the fact. See
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
+- Usage log: requests still being served appear as `pending` rows (`inFlight` in `GET /api/usage`, derived from open traces, no tokens/cost until done; a lost request ages out after 5 min). Dashboard Usage page and `routerly report calls` (ROUT-296, GitHub #148).
 ### Added
 - Tool-call loops (ROUT-764, GitHub #169): per-router `keepModelInToolLoop` (off by default). On: a request that continues a tool-call loop (last message is a tool result) is served by the model chosen at the first round of the turn, with no new scoring or routing-model call. API `PUT /api/routers/:id`, CLI `--keep-model-in-tool-loop`, dashboard router General tab.
 - Dashboard: Discovery keeps the connection through add-model and returns there after save/cancel; keyboard access (rows, sortable headers), aria-labels and tab roles on Models/Connections lists (ROUT-765).
