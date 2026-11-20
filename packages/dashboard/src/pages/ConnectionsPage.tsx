@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Search, X, Power, PowerOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, deleteModel, setModelsEnabled, testModel, getProviderHealth, syncConnection,
+  getConnections, deleteConnection, getModels, getProviders, deleteModel, setModelsEnabled, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -48,6 +48,11 @@ export function ConnectionsPage() {
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   // Remembered across reloads, like the other list filters (useFilterState).
   const [expanded, setExpanded] = useFilterState<Set<string>>({ key: EXPANDED_KEY, defaultValue: new Set(), serialize: serializeIds, deserialize: deserializeIds });
+  // ?connection=ID opens that connection (the way back from "Import from the catalog").
+  const openId = useSearchParams()[0].get('connection');
+  useEffect(() => { if (openId) setExpanded(prev => (prev.has(openId) ? prev : new Set(prev).add(openId))); }, [openId]);
+  // Providers with catalog models: only those get "Import from the catalog" (others list upstream models with the CLI).
+  const [catalogProviders, setCatalogProviders] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
   const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const [syncing, setSyncing] = useState<string | null>(null);
@@ -69,6 +74,7 @@ export function ConnectionsPage() {
       // Models and health only enrich the tree: a failure here must not hide the connections.
       const enrichFailed = () => setError(t('connections.tree.loadFailed'));
       if (canReadModels) getModels().then(setModels).catch(enrichFailed);
+      if (canReadModels) getProviders().then(p => setCatalogProviders(new Set(Object.entries(p).filter(([, v]) => v.models.some(m => !m.deprecated)).map(([k]) => k)))).catch(() => {});
       if (canReadModels && canReadHealth) {
         getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
       }
@@ -197,7 +203,7 @@ export function ConnectionsPage() {
     ];
   }
 
-  function renderModels(connId: string, connEnabled = true, ownMatch = false) {
+  function renderModels(connId: string, connEnabled = true, ownMatch = false, providerId?: string) {
     const list = shownModels(connId, ownMatch);
     return (
       <div className="tree-models">
@@ -237,7 +243,11 @@ export function ConnectionsPage() {
         {canWriteModels && (
           <div className="tree-add">
             <button type="button" className="btn btn-sm" onClick={() => openDrawer({ kind: 'model', ...(connId === ORPHAN ? {} : { connectionId: connId }) })}><Plus size={14} /> {t('connections.tree.addModel')}</button>
-            <Link to={connId === ORPHAN ? '/dashboard/models/discover' : `/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+            {connId === ORPHAN
+              ? <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+              : providerId && catalogProviders.has(providerId) && canManage && (
+                <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
+              )}
           </div>
         )}
       </div>
@@ -375,7 +385,7 @@ export function ConnectionsPage() {
                         <ActionMenu ariaLabel={`${t('connections.tree.actions')} ${conn.label}`} items={connectionActions(conn)} />
                       </div>
                     </div>
-                    {canReadModels && open && renderModels(conn.id, conn.enabled, ownMatch)}
+                    {canReadModels && open && renderModels(conn.id, conn.enabled, ownMatch, conn.providerId)}
                   </li>
                   );
                 })}
