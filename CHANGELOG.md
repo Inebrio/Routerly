@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Models: `PUT /api/models/:id` with a full pricing body no longer drops the cache prices it omits (`cachePerMillion`, `cacheWritePerMillion`): an omitted field is unchanged, `cachePerMillion: null` removes it. The dashboard sends `null` when the cache field is emptied; the CLI no longer resends the stored value (ROUT-791).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
