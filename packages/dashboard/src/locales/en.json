@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Failed to load users",
         "addFailed": "Error adding member",
         "updateFailed": "Error updating member",
         "removeFailed": "Error removing member"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

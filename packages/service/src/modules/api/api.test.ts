@@ -942,7 +942,7 @@ describe('GET /api/system/info', () => {
 
   it('valid session: effective host and port, for `routerly status` (ROUT-421)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -951,7 +951,7 @@ describe('GET /api/system/info', () => {
 
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'stable' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -964,7 +964,7 @@ describe('GET /api/system/info', () => {
 
   it('reports channel and rawChannel identically for a stored canonical channel (RC-4 AC2)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'current' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'current' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -1991,7 +1991,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
       payload: JSON.stringify({ name: 'Orc', kind: 'orchestrator', candidates: [{ routerId: 'r1' }] }),
     })
     await app.close()
-    expect(routersCallCount).toBe(1)
+    expect(routersCallCount).toBe(2) // 1 auth-hook scope read (ROUT-781) + 1 inside the lock
     expect(res.statusCode).toBe(201)
     expect(res.json().candidates).toEqual([{ routerId: 'r1', name: 'Plain Router' }])
   })
@@ -16087,6 +16087,7 @@ describe('trace content capture (ROUT-439)', () => {
     asRole(['settings:write'], { settings: [] })
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'routers') return []
       if (t === 'roles') return [{ id: 'r', name: 'R', permissions: ['settings:write'] }]
       return {} as any
     })

@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "Bruker",
         "role": "Rolle",
-        "actions": "Handlinger"
+        "actions": "Handlinger",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kunne ikke laste brukere",
         "addFailed": "Feil ved tillegg av medlem",
         "updateFailed": "Feil ved oppdatering av medlem",
         "removeFailed": "Feil ved fjerning av medlem"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

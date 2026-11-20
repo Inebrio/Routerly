@@ -173,6 +173,7 @@ export function RouterUsersTab() {
               <tr>
                 <th>{t('routers.users.columns.user')}</th>
                 <th style={{ width: 200 }}>{t('routers.users.columns.role')}</th>
+                <th style={{ width: 260 }}>{t('routers.users.columns.access')}</th>
                 {canWrite && <th style={{ width: 100, textAlign: 'right' }}>{t('routers.users.columns.actions')}</th>}
               </tr>
             </thead>
@@ -214,6 +215,9 @@ export function RouterUsersTab() {
                           {member.role}
                         </span>
                       )}
+                    </td>
+                    <td data-testid="member-access" style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
+                      {t(member.origin === 'creator' ? 'routers.users.access.creator' : 'routers.users.access.assigned')}
                     </td>
                     {canWrite && <td style={{ textAlign: 'right', display: 'flex', justifyContent: 'flex-end', gap: 6 }} onClick={e => e.stopPropagation()}>
                       {isEditing ? (

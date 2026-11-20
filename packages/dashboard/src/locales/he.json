@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "משתמש",
         "role": "תפקיד",
-        "actions": "פעולות"
+        "actions": "פעולות",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "טעינת המשתמשים נכשלה",
         "addFailed": "שגיאה בהוספת חבר",
         "updateFailed": "שגיאה בעדכון חבר",
         "removeFailed": "שגיאה בהסרת חבר"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

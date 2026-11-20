@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "ఆర్డర",
         "role": "పాత్ర",
-        "actions": "చర్యలు"
+        "actions": "చర్యలు",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ఆర్డరను లోడ్ చేయడం విఫలమైంది",
         "addFailed": "సభ్యుని జోడించటంలో ఉద్దాటన",
         "updateFailed": "సభ్యుని నవీకరించటంలో ఉద్దాటన",
         "removeFailed": "సభ్యుని తీసివేయటంలో ఉద్దాటన"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

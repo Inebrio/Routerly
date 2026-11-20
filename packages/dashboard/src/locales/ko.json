@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "사용자",
         "role": "역할",
-        "actions": "작업"
+        "actions": "작업",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "사용자 로드 실패",
         "addFailed": "멤버 추가 오류",
         "updateFailed": "멤버 업데이트 오류",
         "removeFailed": "멤버 제거 오류"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
