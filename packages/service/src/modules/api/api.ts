@@ -22,7 +22,7 @@ import { getResilienceStore } from '../resilience/index.js';
 import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
-import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace, getTraceRouterId } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
@@ -1477,20 +1477,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
       providerData.models
         .filter(m => !m.deprecated)
-        .map(m => ({
-          id: m.id,
-          provider: providerKey,
-          name: m.notes ?? m.id,
-          contextWindow: m.contextWindow ?? 0,
-          pricing: {
-            inputPer1kTokens: m.input / 1000,
-            outputPer1kTokens: m.output / 1000,
-          },
-          local: providerKey === 'ollama',
-          embedding: m.capabilities?.embedding === true,
-          decision: isDecisionModel(m),
-          isConfigured: configuredIds.has(m.id),
-        }))
+        .map(m => ({ ...catalogListEntry(providerKey, m), isConfigured: configuredIds.has(m.id) }))
     );
     return reply.send(entries);
   });
