@@ -318,6 +318,14 @@ export interface CatalogEntry {
 export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
+/** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
+export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { present: boolean };
+export const getConnectionCatalog = (connectionId: string) =>
+  request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
+/** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
+export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
+    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
   endpoint: string;
@@ -353,7 +361,7 @@ export const createModel = (data: {
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -369,7 +377,8 @@ export const updateModel = (id: string, data: {
   connectionId?: string;
   upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  /** null removes the stored price (omitted keeps it) */
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];

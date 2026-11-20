@@ -22,7 +22,7 @@ import { getResilienceStore } from '../resilience/index.js';
 import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
-import { syncModelsFromCatalog, syncConnectionsFromCatalog } from '../catalog/sync.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace, getTraceRouterId } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
@@ -56,7 +56,7 @@ import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
-import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
+import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
@@ -150,7 +150,7 @@ const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Num
  */
 function inferFieldOverrides(
   body: {
-    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number;
+    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null;
     pricingTiers?: PricingTier[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
@@ -890,7 +890,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
-      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
+      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
       const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
       if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
         return notAssigned(reply);
@@ -909,7 +909,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!user) return unauth();
 
     const allRoles = getEffectiveRoles(customRoles);
-    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: user.routerIds?.length ? new Set(user.routerIds) : null };
+    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
 
     // A user assigned to specific routers cannot touch the others (ROUT-596).
     const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
@@ -1137,7 +1137,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       vertexProjectId?: string; vertexLocation?: string; vertexServiceAccountKey?: string;
       connectionId?: string;
       inputPerMillion?: number; outputPerMillion?: number;
-      cachePerMillion?: number;
+      /** PUT: omitted keeps the stored value, null removes it */
+      cachePerMillion?: number | null;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1299,21 +1300,21 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // upstreamModelId is required on ModelInstance: an explicit body value always wins, otherwise
       // the existing value is kept (unlike ModelConfig, it cannot be cleared to "derive from id").
       upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
-      // Full pricing body = replace; partial = merge onto the stored cost.
-      cost: req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined
-        ? {
-          inputPerMillion: req.body.inputPerMillion,
-          outputPerMillion: req.body.outputPerMillion,
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
-        }
-        : {
-          ...existing.cost,
+      // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
+      // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
+      cost: (() => {
+        const { cachePerMillion: _c, pricingTiers: _t, ...rest } = existing.cost;
+        const fullBody = req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined;
+        const cache = req.body.cachePerMillion === undefined ? _c : req.body.cachePerMillion ?? undefined;
+        const tiers = req.body.pricingTiers !== undefined ? req.body.pricingTiers : fullBody ? undefined : _t;
+        return {
+          ...rest,
           ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
           ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers !== undefined ? { pricingTiers: req.body.pricingTiers } : {}),
-        },
+          ...(cache !== undefined ? { cachePerMillion: cache } : {}),
+          ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+        };
+      })(),
       contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
       // timeout: omitted keeps the existing value, null resets to the default.
       ...(req.body.timeout === undefined
@@ -1477,20 +1478,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
       providerData.models
         .filter(m => !m.deprecated)
-        .map(m => ({
-          id: m.id,
-          provider: providerKey,
-          name: m.notes ?? m.id,
-          contextWindow: m.contextWindow ?? 0,
-          pricing: {
-            inputPer1kTokens: m.input / 1000,
-            outputPer1kTokens: m.output / 1000,
-          },
-          local: providerKey === 'ollama',
-          embedding: m.capabilities?.embedding === true,
-          decision: isDecisionModel(m),
-          isConfigured: configuredIds.has(m.id),
-        }))
+        .map(m => ({ ...catalogListEntry(providerKey, m), isConfigured: configuredIds.has(m.id) }))
     );
     return reply.send(entries);
   });
@@ -1681,7 +1669,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         tokenSnippet: rawToken.substring(0, 10),
         createdAt: new Date().toISOString()
       }],
-      members: [{ userId, role: 'admin' }],
+      members: [{ userId, role: 'admin', origin: 'creator' }],
       ...(req.body.routingModelId !== undefined ? { routingModelId: req.body.routingModelId } : {}),
       autoRouting: req.body.autoRouting ?? true,
       ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
@@ -2036,6 +2024,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = guardrailConfigSchema.safeParse(req.body.guardrails);
       if (!parsed.success) return reply.status(400).send({ error: 'Invalid guardrails config', details: parsed.error.issues });
       guardrailsParsed = parsed.data as GuardrailConfig;
+      // Same registry check as PUT: only judge ids the stored router does not already hold count.
+      const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+      if (stored) {
+        const modelsError = await validateRoutingModels({ guardrails: guardrailsParsed }, stored);
+        if (modelsError) return reply.status(400).send({ error: modelsError });
+      }
     }
     let piiParsed: PiiConfig | undefined;
     if (req.body.pii !== undefined) {
@@ -2316,7 +2310,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const next = [...routers];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any }] };
+      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any, origin: 'assigned' }] };
       return next;
     });
     return reply.status(201).send({ userId: req.body.userId, role: req.body.role });
