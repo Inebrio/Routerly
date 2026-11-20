@@ -20,13 +20,14 @@ export const ALL_PERMISSIONS: Permission[] = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'spend-groups:read', 'spend-groups:manage',
   'trace:capture', 'trace:read',
 ];
 
 export const BUILT_IN_ROLES: RoleConfig[] = [
   { id: 'admin',    name: 'Admin',    permissions: ALL_PERMISSIONS },
-  { id: 'viewer',   name: 'Viewer',   permissions: ['router:read', 'model:read', 'report:read', 'settings:read', 'token:read', 'audit:read', 'modules:read', 'connections:read', 'profiles:read', 'optimizers:read', 'experiments:read'] },
-  { id: 'operator', name: 'Operator', permissions: ['router:read', 'router:write', 'model:read', 'model:write', 'report:read', 'user:read', 'settings:read', 'token:read', 'token:write', 'notification:write', 'modules:read', 'connections:read', 'connections:manage', 'profiles:read', 'profiles:manage', 'optimizers:read', 'optimizers:manage', 'experiments:read', 'experiments:manage'] },
+  { id: 'viewer',   name: 'Viewer',   permissions: ['router:read', 'model:read', 'report:read', 'settings:read', 'token:read', 'audit:read', 'modules:read', 'connections:read', 'profiles:read', 'optimizers:read', 'experiments:read', 'spend-groups:read'] },
+  { id: 'operator', name: 'Operator', permissions: ['router:read', 'router:write', 'model:read', 'model:write', 'report:read', 'user:read', 'settings:read', 'token:read', 'token:write', 'notification:write', 'modules:read', 'connections:read', 'connections:manage', 'profiles:read', 'profiles:manage', 'optimizers:read', 'optimizers:manage', 'experiments:read', 'experiments:manage', 'spend-groups:read', 'spend-groups:manage'] },
 ];
 
 /** Merge built-in roles with custom roles (custom cannot shadow built-in IDs). */

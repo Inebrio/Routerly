@@ -29,7 +29,8 @@
       "settings": "设置",
       "connectApp": "连接应用",
       "help": "帮助",
-      "signOut": "登出"
+      "signOut": "登出",
+      "spendGroups": "Spend groups"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -957,7 +958,9 @@
         "experimentsRead": "实验 - 读",
         "experimentsManage": "实验 - 管理",
         "traceCapture": "跟踪内容 – 启用并删除",
-        "traceRead": "跟踪内容 – 查看"
+        "traceRead": "跟踪内容 – 查看",
+        "spendGroupsRead": "Spend groups – Read",
+        "spendGroupsManage": "Spend groups – Manage"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "实验 - 读",
       "experimentsManage": "实验 - 管理",
       "traceCapture": "跟踪内容 – 启用和删除",
-      "traceRead": "跟踪内容 – 查看"
+      "traceRead": "跟踪内容 – 查看",
+      "spendGroupsRead": "Spend groups – Read",
+      "spendGroupsManage": "Spend groups – Manage"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "此提供商回答有关内容的问题，因此功能发送给它的请求和响应文本会与该第三方共享。仅在您的数据政策允许时使用。"
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Spend groups",
+      "subtitle": "One ceiling shared by several routers: organization > team",
+      "noPermission": "You don't have permission to view spend groups.",
+      "count": "{{count}} spend group",
+      "count_other": "{{count}} spend groups",
+      "newGroup": "New spend group",
+      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "columns": {
+        "name": "Group",
+        "routers": "Routers",
+        "limits": "Limits"
+      },
+      "noRouters": "No routers",
+      "noLimits": "No limits: this group blocks nothing",
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "actions": "Actions for",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+    },
+    "form": {
+      "newTitle": "New spend group",
+      "editTitle": "Edit spend group",
+      "name": "Name",
+      "nameRequired": "Name is required",
+      "description": "Description",
+      "parent": "Parent group",
+      "parentNone": "None (top level)",
+      "parentHint": "The parent's limits also apply to this group's routers.",
+      "routers": "Routers",
+      "routersPlaceholder": "Select routers…",
+      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "limits": "Limits",
+      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
+      "discardConfirm": "Discard your changes?",
+      "save": "Save"
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend groups",
+      "saveFailed": "Failed to save the spend group",
+      "deleteFailed": "Failed to delete the spend group"
+    }
   }
 }

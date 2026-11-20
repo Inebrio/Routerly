@@ -54,6 +54,7 @@ import { connectionsRoutes, buildConnectionCredentials, validateLimits } from '.
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
+import { spendGroupsRoutes } from './spend-groups.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
@@ -627,6 +628,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(connectionsRoutes);
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
+  await fastify.register(spendGroupsRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
 
@@ -2061,6 +2063,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       deletedName = deleted.name;
       return routers.filter(p => p.id !== req.params.id);
     });
+    // A deleted router leaves its spend group (a dangling id would hide a membership nobody can see).
+    await updateConfig('spendGroups', groups => groups.some(g => g.routerIds.includes(req.params.id))
+      ? groups.map(g => ({ ...g, routerIds: g.routerIds.filter(id => id !== req.params.id) }))
+      : groups);
     void emitEvent('config.router_deleted', 'info', { routerId: req.params.id, name: deletedName }, { log: req.log });
     audit(req, 'router:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

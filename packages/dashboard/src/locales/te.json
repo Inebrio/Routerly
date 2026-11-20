@@ -29,7 +29,8 @@
       "settings": "సెట్టింగ్‌లు",
       "connectApp": "యాప్‌ను కనెక్ట్ చేయండి",
       "help": "సహాయం",
-      "signOut": "సైన్ అవుట్ చేయండి"
+      "signOut": "సైన్ అవుట్ చేయండి",
+      "spendGroups": "Spend groups"
     },
     "banner": {
       "permissionWarning": "కొన్ని కాన్ఫిగరేషన్ ఫైలులకు అనుమతితో కూడిన యాక్సెస్ ఉంది ({{files}})। ప్రారంభం మరియు అభ్యర్థనలు ఇప్పటికీ పనిచేస్తాయి. సెట్టింగ్‌లు → భద్రత నుండి దీన్ని సరిదిద్దండి, లేదా సుబిధకరమైనప్పుడు హోస్ట్ ఫైల్‌సిస్టమ్ నుండి సరిదిద్దండి.",
@@ -957,7 +958,9 @@
         "experimentsRead": "ప్రయోగాలు – చదువండి",
         "experimentsManage": "ప్రయోగాలు – నిర్వహించండి",
         "traceCapture": "ట్రేస్ కంటెంట్ – ఎనేబుల్ చేయండి మరియు తొలగించండి",
-        "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి"
+        "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి",
+        "spendGroupsRead": "Spend groups – Read",
+        "spendGroupsManage": "Spend groups – Manage"
       },
       "targetsHint": {
         "fixedEndpoint": "ఈ సరిభాగం రకం కోసం, లక్ష్య డెలివరీ మార్చవు (ఎండ్‌పాయింట్ స్థిరం). ఆర్డర ట్రైల్ ప్రతి గ్రహీత కోసం కాన్ఫిగర్ చేసిన ఈవెంట్‌లను ఫిల్టర్ చేస్తుంది.",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "ప్రయోగాలు – చదువండు",
       "experimentsManage": "ప్రయోగాలు – నిర్వహించండు",
       "traceCapture": "ట్రేస్ కంటెంట్ – ఎనేబుల్ చేసి తొలగించండి",
-      "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి"
+      "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి",
+      "spendGroupsRead": "Spend groups – Read",
+      "spendGroupsManage": "Spend groups – Manage"
     },
     "errors": {
       "loadFailed": "పాత్రలను లోడ్ చేయడం విఫలమైంది",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "ఈ ప్రოვైడర్ కంటెంట్ గురించి ప్రశ్నలకు సమాధానం అందిస్తుంది, కాబట్టి ఫీచర్ పంపే అభ్యర్థనల మరియు ప్రతిస్పందన పాఠవివరాలు ఆ తృతీయ పక్షంతో పంచుకుంటారు. మీ డేటా విధానం అనుమతిస్తేనే దీన్ని ఉపయోగించండి."
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Spend groups",
+      "subtitle": "One ceiling shared by several routers: organization > team",
+      "noPermission": "You don't have permission to view spend groups.",
+      "count": "{{count}} spend group",
+      "count_other": "{{count}} spend groups",
+      "newGroup": "New spend group",
+      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "columns": {
+        "name": "Group",
+        "routers": "Routers",
+        "limits": "Limits"
+      },
+      "noRouters": "No routers",
+      "noLimits": "No limits: this group blocks nothing",
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "actions": "Actions for",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+    },
+    "form": {
+      "newTitle": "New spend group",
+      "editTitle": "Edit spend group",
+      "name": "Name",
+      "nameRequired": "Name is required",
+      "description": "Description",
+      "parent": "Parent group",
+      "parentNone": "None (top level)",
+      "parentHint": "The parent's limits also apply to this group's routers.",
+      "routers": "Routers",
+      "routersPlaceholder": "Select routers…",
+      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "limits": "Limits",
+      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
+      "discardConfirm": "Discard your changes?",
+      "save": "Save"
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend groups",
+      "saveFailed": "Failed to save the spend group",
+      "deleteFailed": "Failed to delete the spend group"
+    }
   }
 }

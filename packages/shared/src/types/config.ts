@@ -1174,6 +1174,8 @@ export type Permission =
   | 'optimizers:manage'
   | 'experiments:read'
   | 'experiments:manage'
+  | 'spend-groups:read'
+  | 'spend-groups:manage'
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */

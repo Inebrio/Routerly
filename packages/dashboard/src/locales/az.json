@@ -29,7 +29,8 @@
       "settings": "Parametrlər",
       "connectApp": "Tətbiqi qoşun",
       "help": "Kömək",
-      "signOut": "Çıxış"
+      "signOut": "Çıxış",
+      "spendGroups": "Spend groups"
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
@@ -957,7 +958,9 @@
         "experimentsRead": "Eksperimentlər – Oxu",
         "experimentsManage": "Eksperimentlər – İdarə et",
         "traceCapture": "İz məzmunu – Aktivləşdirmək və silmək",
-        "traceRead": "İz məzmunu – Baxmaq"
+        "traceRead": "İz məzmunu – Baxmaq",
+        "spendGroupsRead": "Spend groups – Read",
+        "spendGroupsManage": "Spend groups – Manage"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal növü üçün hədəflər çatdırılmanı dəyişmir (endpoint sabitdir). Onlar hər alıcı üzrə audit izində hansı hadisələrin qeyd olunduğunu filtrləyir.",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "Eksperimentlər – Oxu",
       "experimentsManage": "Eksperimentlər – İdarə et",
       "traceCapture": "İstiqamət məzmunu – Aktivləşdir və sil",
-      "traceRead": "İstiqamət məzmunu – Bax"
+      "traceRead": "İstiqamət məzmunu – Bax",
+      "spendGroupsRead": "Spend groups – Read",
+      "spendGroupsManage": "Spend groups – Manage"
     },
     "errors": {
       "loadFailed": "Rolları yükləmək alınmadı",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "Bu təminatçı məzmunla bağlı suallara cavab verir, ona görə də xüsusiyyətin ona göndərdiyi sorğu və cavabların mətnləri həmin üçüncü tərəflə paylaşılır. Yalnız məlumat siyasətiniz icazə verirsə istifadə edin."
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Spend groups",
+      "subtitle": "One ceiling shared by several routers: organization > team",
+      "noPermission": "You don't have permission to view spend groups.",
+      "count": "{{count}} spend group",
+      "count_other": "{{count}} spend groups",
+      "newGroup": "New spend group",
+      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "columns": {
+        "name": "Group",
+        "routers": "Routers",
+        "limits": "Limits"
+      },
+      "noRouters": "No routers",
+      "noLimits": "No limits: this group blocks nothing",
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "actions": "Actions for",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+    },
+    "form": {
+      "newTitle": "New spend group",
+      "editTitle": "Edit spend group",
+      "name": "Name",
+      "nameRequired": "Name is required",
+      "description": "Description",
+      "parent": "Parent group",
+      "parentNone": "None (top level)",
+      "parentHint": "The parent's limits also apply to this group's routers.",
+      "routers": "Routers",
+      "routersPlaceholder": "Select routers…",
+      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "limits": "Limits",
+      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
+      "discardConfirm": "Discard your changes?",
+      "save": "Save"
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend groups",
+      "saveFailed": "Failed to save the spend group",
+      "deleteFailed": "Failed to delete the spend group"
+    }
   }
 }

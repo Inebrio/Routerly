@@ -132,3 +132,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-625 (spend groups, 20/11/2026)
+- i18n — the new top-level `spendGroups` block is translated only in `en` and `it`; the other locales carry English text (the parity test needs the top-level key everywhere). Status: open.
+- CLI limit specs — `parseGroupLimit` (`commands/spend-groups.ts`) and `parseLimitSpec` (`commands/router.ts`) parse the same `metric:window:value` syntax separately; one shared parser should serve both. Status: open.
+- Experiments routes (`modules/api/experiments.ts`) still reply `{ error: 'Not found' }` and `'Forbidden'` (old shape) and `ExperimentsPage` still shows an icon row; spend groups follow the contract and `ActionMenu`, so experiments are not a reference for either. Status: open.
+- Spend groups — a group limit is measured on the whole usage log on each request (same cost model as model limits); no per-group cache. Fine at current volumes, to measure if the usage log grows. Status: to verify.

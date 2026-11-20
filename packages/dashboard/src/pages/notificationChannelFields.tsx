@@ -104,6 +104,8 @@ const PERM_KEYS: Record<Permission, string> = {
   'optimizers:manage': 'optimizersManage',
   'experiments:read':  'experimentsRead',
   'experiments:manage': 'experimentsManage',
+  'spend-groups:read': 'spendGroupsRead',
+  'spend-groups:manage': 'spendGroupsManage',
   'trace:capture': 'traceCapture',
   'trace:read': 'traceRead',
 };

@@ -29,7 +29,8 @@
       "settings": "Impostazioni",
       "connectApp": "Connetti app",
       "help": "Assistenza",
-      "signOut": "Esci"
+      "signOut": "Esci",
+      "spendGroups": "Gruppi di spesa"
     },
     "banner": {
       "permissionWarning": "Alcuni file di configurazione hanno permessi troppo permissivi ({{files}}). Avvio e richieste funzionano comunque. Correggilo da Impostazioni → Sicurezza, oppure sul filesystem dell'host quando puoi.",
@@ -957,7 +958,9 @@
         "experimentsRead": "Esperimenti – Lettura",
         "experimentsManage": "Esperimenti – Gestione",
         "traceCapture": "Contenuto tracce – Abilita ed elimina",
-        "traceRead": "Contenuto tracce – Visualizza"
+        "traceRead": "Contenuto tracce – Visualizza",
+        "spendGroupsRead": "Gruppi di spesa – Lettura",
+        "spendGroupsManage": "Gruppi di spesa – Gestione"
       },
       "targetsHint": {
         "fixedEndpoint": "Per questo tipo di canale, le destinazioni non cambiano la consegna (l'endpoint è fisso). Filtrano quali eventi vengono registrati per destinatario nel log di audit.",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "Esperimenti – Lettura",
       "experimentsManage": "Esperimenti – Gestione",
       "traceCapture": "Contenuto tracce – Abilita ed elimina",
-      "traceRead": "Contenuto tracce – Visualizza"
+      "traceRead": "Contenuto tracce – Visualizza",
+      "spendGroupsRead": "Gruppi di spesa – Lettura",
+      "spendGroupsManage": "Gruppi di spesa – Gestione"
     },
     "errors": {
       "loadFailed": "Impossibile caricare i ruoli",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "Questo provider risponde a domande sul contenuto, quindi il testo delle richieste e delle risposte che una funzione gli invia viene condiviso con tale terza parte. Usalo solo se la tua policy sui dati lo consente."
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Gruppi di spesa",
+      "subtitle": "Un tetto unico condiviso da più router: organizzazione > team",
+      "noPermission": "Non hai il permesso di vedere i gruppi di spesa.",
+      "count": "{{count}} gruppo di spesa",
+      "count_other": "{{count}} gruppi di spesa",
+      "newGroup": "Nuovo gruppo di spesa",
+      "empty": "Nessun gruppo di spesa. Creane uno per fissare un tetto alla spesa di più router insieme.",
+      "columns": {
+        "name": "Gruppo",
+        "routers": "Router",
+        "limits": "Limiti"
+      },
+      "noRouters": "Nessun router",
+      "noLimits": "Nessun limite: il gruppo non blocca nulla",
+      "used": "usato: {{used}}",
+      "reached": "Limite raggiunto",
+      "actions": "Azioni per",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",
+      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore."
+    },
+    "form": {
+      "newTitle": "Nuovo gruppo di spesa",
+      "editTitle": "Modifica gruppo di spesa",
+      "name": "Nome",
+      "nameRequired": "Il nome è obbligatorio",
+      "description": "Descrizione",
+      "parent": "Gruppo genitore",
+      "parentNone": "Nessuno (primo livello)",
+      "parentHint": "I limiti del genitore valgono anche per i router di questo gruppo.",
+      "routers": "Router",
+      "routersPlaceholder": "Scegli i router…",
+      "routersHint": "Un router appartiene a un solo gruppo. Orchestrator e router passthrough non possono entrare.",
+      "limits": "Limiti",
+      "limitsHint": "Fissano il tetto alla spesa complessiva (tutti i modelli) dei router del gruppo e dei suoi gruppi figli. Al raggiungimento, quei router sono rifiutati fino al reset della finestra.",
+      "discardConfirm": "Scartare le modifiche?",
+      "save": "Salva"
+    },
+    "errors": {
+      "loadFailed": "Caricamento dei gruppi di spesa non riuscito",
+      "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
+      "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
+    }
   }
 }

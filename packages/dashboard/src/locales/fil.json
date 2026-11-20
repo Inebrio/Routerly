@@ -29,7 +29,8 @@
       "settings": "Mga Setting",
       "connectApp": "Ikonekta ang app",
       "help": "Tulong",
-      "signOut": "Mag-sign Out"
+      "signOut": "Mag-sign Out",
+      "spendGroups": "Spend groups"
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
@@ -957,7 +958,9 @@
         "experimentsRead": "Mga Eksperimento – Basahin",
         "experimentsManage": "Mga Eksperimento – Pamahalaan",
         "traceCapture": "Nilalaman ng Trace – Pahintulutan at tanggalin",
-        "traceRead": "Nilalaman ng Trace – Tingnan"
+        "traceRead": "Nilalaman ng Trace – Tingnan",
+        "spendGroupsRead": "Spend groups – Read",
+        "spendGroupsManage": "Spend groups – Manage"
       },
       "targetsHint": {
         "fixedEndpoint": "Para sa uring channel na ito, hindi binabago ng mga target ang paghahatid (naayos ang endpoint). Pinipilian lang nila kung aling mga kaganapan ang naitatala sa audit trail kada tatanggap.",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "Mga Eksperimento – Basahin",
       "experimentsManage": "Mga Eksperimento – Pamahalaan",
       "traceCapture": "Nilalaman ng trace – Pahintulutan at alisin",
-      "traceRead": "Nilalaman ng trace – Tingnan"
+      "traceRead": "Nilalaman ng trace – Tingnan",
+      "spendGroupsRead": "Spend groups – Read",
+      "spendGroupsManage": "Spend groups – Manage"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga role",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "Sinasagot ng provider na ito ang mga tanong tungkol sa nilalaman, kaya ang teksto ng mga kahilingan at tugon na ipinapadala ng feature dito ay ibinabahagi sa ikatlong partido. Gamitin lamang ito kung pinapayagan ng iyong patakaran sa datos."
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Spend groups",
+      "subtitle": "One ceiling shared by several routers: organization > team",
+      "noPermission": "You don't have permission to view spend groups.",
+      "count": "{{count}} spend group",
+      "count_other": "{{count}} spend groups",
+      "newGroup": "New spend group",
+      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "columns": {
+        "name": "Group",
+        "routers": "Routers",
+        "limits": "Limits"
+      },
+      "noRouters": "No routers",
+      "noLimits": "No limits: this group blocks nothing",
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "actions": "Actions for",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+    },
+    "form": {
+      "newTitle": "New spend group",
+      "editTitle": "Edit spend group",
+      "name": "Name",
+      "nameRequired": "Name is required",
+      "description": "Description",
+      "parent": "Parent group",
+      "parentNone": "None (top level)",
+      "parentHint": "The parent's limits also apply to this group's routers.",
+      "routers": "Routers",
+      "routersPlaceholder": "Select routers…",
+      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "limits": "Limits",
+      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
+      "discardConfirm": "Discard your changes?",
+      "save": "Save"
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend groups",
+      "saveFailed": "Failed to save the spend group",
+      "deleteFailed": "Failed to delete the spend group"
+    }
   }
 }

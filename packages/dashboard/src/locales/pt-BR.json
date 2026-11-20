@@ -29,7 +29,8 @@
       "settings": "Configurações",
       "connectApp": "Conectar app",
       "help": "Ajuda",
-      "signOut": "Sair"
+      "signOut": "Sair",
+      "spendGroups": "Spend groups"
     },
     "banner": {
       "permissionWarning": "Alguns arquivos de configuração têm acesso permissivo ({{files}}). Inicialização e solicitações ainda funcionam. Corrija isso em Configurações → Segurança, ou do sistema de arquivos do host quando for conveniente.",
@@ -957,7 +958,9 @@
         "experimentsRead": "Experimentos - Leitura",
         "experimentsManage": "Experimentos - Gerenciar",
         "traceCapture": "Conteúdo do rastro – Permitir e excluir",
-        "traceRead": "Conteúdo do rastro – Visualizar"
+        "traceRead": "Conteúdo do rastro – Visualizar",
+        "spendGroupsRead": "Spend groups – Read",
+        "spendGroupsManage": "Spend groups – Manage"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, os destinos não alteram a entrega (o endpoint é fixo). Eles filtram quais eventos são registrados no trilho de auditoria por destinatário.",
@@ -3145,7 +3148,9 @@
       "experimentsRead": "Experimentos - Leitura",
       "experimentsManage": "Experimentos - Gerenciar",
       "traceCapture": "Conteúdo do trace – Ativar e excluir",
-      "traceRead": "Conteúdo do trace – Visualizar"
+      "traceRead": "Conteúdo do trace – Visualizar",
+      "spendGroupsRead": "Spend groups – Read",
+      "spendGroupsManage": "Spend groups – Manage"
     },
     "errors": {
       "loadFailed": "Falha ao carregar funções",
@@ -3506,5 +3511,52 @@
   },
   "decision": {
     "egressNotice": "Este provedor responde a perguntas sobre conteúdo, portanto o texto das solicitações e respostas que um recurso envia para ele é compartilhado com essa terceira parte. Use-o somente se a sua política de dados permitir."
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Spend groups",
+      "subtitle": "One ceiling shared by several routers: organization > team",
+      "noPermission": "You don't have permission to view spend groups.",
+      "count": "{{count}} spend group",
+      "count_other": "{{count}} spend groups",
+      "newGroup": "New spend group",
+      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "columns": {
+        "name": "Group",
+        "routers": "Routers",
+        "limits": "Limits"
+      },
+      "noRouters": "No routers",
+      "noLimits": "No limits: this group blocks nothing",
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "actions": "Actions for",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+    },
+    "form": {
+      "newTitle": "New spend group",
+      "editTitle": "Edit spend group",
+      "name": "Name",
+      "nameRequired": "Name is required",
+      "description": "Description",
+      "parent": "Parent group",
+      "parentNone": "None (top level)",
+      "parentHint": "The parent's limits also apply to this group's routers.",
+      "routers": "Routers",
+      "routersPlaceholder": "Select routers…",
+      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "limits": "Limits",
+      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
+      "discardConfirm": "Discard your changes?",
+      "save": "Save"
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend groups",
+      "saveFailed": "Failed to save the spend group",
+      "deleteFailed": "Failed to delete the spend group"
+    }
   }
 }
