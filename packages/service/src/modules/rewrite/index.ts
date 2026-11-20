@@ -228,7 +228,7 @@ const processor: Processor<ProxyContext> = {
 }
 
 export const rewriteModule: RouterlyModule = defineModule({
-  manifest: { id: 'rewrite', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'rewrite', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0' } },
   register({ container }) {
     container.resolve(PROXY_PIPELINE).contribute(processor)
   },
