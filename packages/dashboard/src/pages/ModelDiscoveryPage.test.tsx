@@ -62,9 +62,9 @@ function makeEntry(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(url = '/dashboard/models/discovery') {
   return render(
-    <MemoryRouter initialEntries={['/dashboard/models/discovery']}>
+    <MemoryRouter initialEntries={[url]}>
       <ModelDiscoveryPage />
     </MemoryRouter>
   );
@@ -276,6 +276,17 @@ describe('ModelDiscoveryPage — loaded state', () => {
 // ── Back navigation ────────────────────────────────────────────────────────────
 
 describe('ModelDiscoveryPage — back navigation', () => {
+  it('Add carries the connection and from=discover to the model form', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/discover?connection=c1');
+    await waitFor(() => screen.getByText('GPT-4o'));
+    await user.click(screen.getAllByRole('button', { name: /add/i })[0]!);
+    expect(navigateFn).toHaveBeenCalledWith(
+      expect.stringContaining('&connection=c1&from=discover'),
+      expect.anything(),
+    );
+  });
+
   it('navigates to models page on back button click', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Back to Models'));
