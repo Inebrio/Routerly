@@ -2046,7 +2046,11 @@
       "price": "${{input}} вход. / ${{output}} изход. за 1M",
       "addModel": "Добавяне на модел",
       "discover": "Откриване на модели",
-      "orphans": "Модели без връзка ({{count}})"
+      "orphans": "Модели без връзка ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {

@@ -2046,7 +2046,11 @@
       "price": "${{input}} sisään / ${{output}} ulos per 1M",
       "addModel": "Lisää malli",
       "discover": "Etsi malleja",
-      "orphans": "Mallit ilman yhteyttä ({{count}})"
+      "orphans": "Mallit ilman yhteyttä ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {

@@ -2046,7 +2046,11 @@
       "price": "100만 토큰당 입력 ${{input}} / 출력 ${{output}}",
       "addModel": "모델 추가",
       "discover": "모델 검색",
-      "orphans": "연결이 없는 모델 ({{count}})"
+      "orphans": "연결이 없는 모델 ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {
