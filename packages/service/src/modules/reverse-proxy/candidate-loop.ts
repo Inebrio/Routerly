@@ -130,6 +130,19 @@ export function takeAttemptFailure(ctx: ProxyContext): AttemptOutcome {
   return { reason, retryable: status === undefined || !UPSTREAM_PASSTHROUGH_STATUS.includes(status) };
 }
 
+/**
+ * Client-safe reason of the failure the last attempt stashed (read BEFORE takeAttemptFailure clears it):
+ * an HTTP status, an error `code` (ENOENT, auth_file_unreadable...) or the error name. Never the message.
+ */
+export function describeAttemptFailure(ctx: ProxyContext): string | undefined {
+  if (ctx.attemptError === undefined) return undefined;
+  const status = ctx.attemptResponse?.status;
+  if (status !== undefined) return `upstream HTTP ${status}`;
+  const e = ctx.attemptError;
+  const code = e instanceof Error ? (e as { code?: unknown }).code : undefined;
+  return typeof code === 'string' && /^[A-Za-z_]{1,40}$/.test(code) ? code : e instanceof Error ? e.name : 'error';
+}
+
 /** Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback` trace. */
 export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions {
   return {

@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- openai-oauth: non-stream `model` is the upstream id like the stream; the 503 "all candidates failed" names the last failure (HTTP status or error code, never path or message), also on the Anthropic lane; the OpenAI (OAuth) form has a Copy button for `codex login` (ROUT-477).
+
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 

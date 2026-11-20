@@ -78,8 +78,13 @@ export async function resolveCodexToken(
   log: FastifyBaseLogger,
 ): Promise<{ accessToken: string; accountId: string }> {
   const resolved = resolvePath(authFilePath);
-  const raw = await readFile(resolved, 'utf-8');
-  const auth = JSON.parse(raw) as CodexAuth;
+  let auth: CodexAuth;
+  try {
+    auth = JSON.parse(await readFile(resolved, 'utf-8')) as CodexAuth;
+  } catch {
+    // Neutral message and code: the path and the fs error text must not reach the client.
+    throw Object.assign(new Error('openai-oauth auth file unreadable or invalid'), { code: 'auth_file_unreadable' });
+  }
   let tokens = auth.tokens;
 
   const exp = jwtExp(tokens.access_token);
@@ -478,6 +483,7 @@ export async function chunksToChatResponse(
   modelId: string,
 ): Promise<ChatCompletionResponse> {
   let id = '';
+  let upstreamModel = '';
   let content = '';
   let finish: string | null = null;
   let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
@@ -485,6 +491,7 @@ export async function chunksToChatResponse(
 
   for await (const c of chunks) {
     id ||= c.id;
+    upstreamModel ||= c.model;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const u = (c as any).usage;
     if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0) };
@@ -503,7 +510,8 @@ export async function chunksToChatResponse(
     id: id || `chatcmpl-${Date.now()}`,
     object: 'chat.completion',
     created: Math.floor(Date.now() / 1000),
-    model: modelId,
+    // Same value the stream reports (upstream id), the given id only when no chunk carried one.
+    model: upstreamModel || modelId,
     choices: [{
       index: 0,
       message: { role: 'assistant', content: content || null, ...(calls.length ? { tool_calls: calls } : {}) },
