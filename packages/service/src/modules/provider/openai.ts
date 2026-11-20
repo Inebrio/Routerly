@@ -62,6 +62,8 @@ export class OpenAIAdapter implements ProviderAdapter {
   // undeclared keeps the id-based default, so existing configs behave as before.
   private normalizeForModel(req: ChatCompletionRequest, upstreamModel: string, model?: ModelConfig): Record<string, unknown> {
     const { input: _input, ...normalized } = this.normalizeTokenLimit(req, upstreamModel) as Record<string, unknown>;
+    // Parameters the catalog says this model rejects (e.g. temperature on gpt-5-mini).
+    for (const p of model?.catalogDefaults?.stripParams ?? []) delete normalized[p];
     if (!(model?.capabilities?.reasoningEffort ?? isReasoningModel(upstreamModel))) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { reasoning_effort, reasoning_summary, ...safe } = normalized;

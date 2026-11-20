@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Catalog: unknown or non-boolean capability flags are dropped with a warning, and `stripParams` is now applied by the OpenAI adapter (e.g. no `temperature` sent to `gpt-5-mini`/`gpt-5-nano`). (ROUT-647)
+
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
