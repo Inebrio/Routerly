@@ -457,7 +457,7 @@ export function ModelsPage() {
     else { setHSortKey(key); setHSortDir('asc'); }
   }
   const hTh = (label: string, key: HealthSortKey, align?: 'right') => (
-    <th style={{ cursor: 'pointer', userSelect: 'none', textAlign: align }} onClick={() => handleHSort(key)}>
+    <th style={{ cursor: 'pointer', userSelect: 'none', textAlign: align }} tabIndex={0} aria-sort={key === hSortKey ? (hSortDir === 'asc' ? 'ascending' : 'descending') : 'none'} onClick={() => handleHSort(key)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleHSort(key); } }}>
       <span style={{ display: 'inline-flex', alignItems: 'center' }}>
         {label}<SortIcon col={key} sortKey={hSortKey} sortDir={hSortDir} />
       </span>
@@ -466,7 +466,7 @@ export function ModelsPage() {
 
   const thStyle: React.CSSProperties = { cursor: 'pointer', userSelect: 'none' };
   const thInner = (label: string, key: SortKey) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center' }} onClick={() => handleSort(key)}>
+    <span style={{ display: 'inline-flex', alignItems: 'center' }} role="button" tabIndex={0} onClick={() => handleSort(key)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleSort(key); } }}>
       {label}<SortIcon col={key} sortKey={sortKey} sortDir={sortDir} />
     </span>
   );
@@ -499,9 +499,9 @@ export function ModelsPage() {
       <div className="page-header" style={{ paddingBottom: 0 }}>
         <h1>{t('models.page.title')}</h1>
         <p>{t('models.page.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
-          <button style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
-          <button style={tabStyle('health')} onClick={() => setTab('health')}>{t('models.page.tabs.health')}</button>
+        <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+          <button role="tab" aria-selected={tab === 'models'} style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
+          <button role="tab" aria-selected={tab === 'health'} style={tabStyle('health')} onClick={() => setTab('health')}>{t('models.page.tabs.health')}</button>
         </div>
       </div>
       <div className="page-body" style={{ paddingTop: 24 }}>
@@ -633,7 +633,9 @@ export function ModelsPage() {
                             key={m.id}
                             {...(canWriteModels ? {
                               style: { cursor: 'pointer' },
+                              tabIndex: 0,
                               onClick: () => navigate(`/dashboard/models/${encodeURIComponent(m.id)}`),
+                              onKeyDown: (e: React.KeyboardEvent) => { if (e.target === e.currentTarget && e.key === 'Enter') navigate(`/dashboard/models/${encodeURIComponent(m.id)}`); },
                             } : {})}
                           >
                             {canWriteModels && (
@@ -689,11 +691,11 @@ export function ModelsPage() {
                                 );
                                 return null;
                               })()}
-                              <button className="btn-icon" onClick={() => handleTest(m.id)} title={t('models.page.actions.test')}>
+                              <button className="btn-icon" onClick={() => handleTest(m.id)} title={t('models.page.actions.test')} aria-label={`${t('models.page.actions.test')} ${m.id}`}>
                                 <FlaskConical size={15} />
                               </button>
                               {canWriteModels && m.orphan && (
-                                <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')}>
+                                <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')} aria-label={`${t('models.page.actions.remove')} ${m.id}`}>
                                   <Trash2 size={15} />
                                 </button>
                               )}
@@ -702,20 +704,20 @@ export function ModelsPage() {
                                   <button
                                     className="btn-icon" disabled={stateBusy}
                                     onClick={() => void applyEnabled([m.id], m.enabled === false)}
-                                    title={m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')}
+                                    title={m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} aria-label={`${m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} ${m.id}`}
                                   >
                                     {m.enabled === false ? <Power size={15} /> : <PowerOff size={15} />}
                                   </button>
-                                  <button className="btn-icon" disabled={conformanceRunning[m.id]} onClick={() => handleConformance(m.id)} title={t('models.page.actions.verify')}>
+                                  <button className="btn-icon" disabled={conformanceRunning[m.id]} onClick={() => handleConformance(m.id)} title={t('models.page.actions.verify')} aria-label={`${t('models.page.actions.verify')} ${m.id}`}>
                                     <ShieldCheck size={15} />
                                   </button>
-                                  <Link to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.clone')}>
+                                  <Link to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.clone')} aria-label={`${t('models.page.actions.clone')} ${m.id}`}>
                                     <Copy size={15} />
                                   </Link>
-                                  <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.edit')}>
+                                  <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.edit')} aria-label={`${t('models.page.actions.edit')} ${m.id}`}>
                                     <Edit2 size={15} />
                                   </Link>
-                                  <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')}>
+                                  <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')} aria-label={`${t('models.page.actions.remove')} ${m.id}`}>
                                     <Trash2 size={15} />
                                   </button>
                                 </>

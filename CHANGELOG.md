@@ -11,8 +11,13 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
+
 ### Added
 - Import from the catalog per connection, multi-select (ROUT-768): on a connection whose provider has a catalog, **Import from the catalog** opens that provider's catalog (`/dashboard/models/discover?connection=ID`) with checkboxes, **Already imported** per connection (not per provider) and **Enable right away**; the chosen models are created in one call and you stay in the catalog. API: `GET /api/connections/:id/catalog` (`present`), `POST /api/connections/:id/models/import` `{ models, enabled? }` → `{ added, skipped }` (`connections:manage` + `model:write`, audit `catalog:import`), `422 connection_without_catalog`. CLI: `routerly connections catalog <connection>`, `routerly connections import <connection> [model...] [--all] [--no-enable]`.
+- Tool-call loops (ROUT-764, GitHub #169): per-router `keepModelInToolLoop` (off by default). On: a request that continues a tool-call loop (last message is a tool result) is served by the model chosen at the first round of the turn, with no new scoring or routing-model call. API `PUT /api/routers/:id`, CLI `--keep-model-in-tool-loop`, dashboard router General tab.
+- Dashboard: Discovery keeps the connection through add-model and returns there after save/cancel; keyboard access (rows, sortable headers), aria-labels and tab roles on Models/Connections lists (ROUT-765).
 - Automatic prompt caching on Anthropic for requests converted from `/v1/chat/completions` and `/v1/responses` (ROUT-678): `cache_control` breakpoints on the last tool, the system prompt and the last message block, on chat and stream. A client that already sends its own `cache_control` is left untouched; `/v1/messages` stays verbatim.
 - Reversible PII masking (ROUT-565): PII policies get `mode: redact | reversible` (API, `routerly router pii add --mode`, dashboard Mode selector, profiles). Reversible masks the request with numbered placeholders (`[EMAIL_1]`), the upstream never sees the value, and the answer (text, tool arguments, streaming incl. placeholders split across chunks) gets the originals back. Per-request in-memory map, nothing stored or traced; verbatim pass-through routes answer 422. See docs/concepts/security.md.
 - Analisi dei crediti prepagati dei provider (saldo, ricariche, stima e riconciliazione): `docs/analysis/ROUT-692-crediti-prepagati.md` (ROUT-692).

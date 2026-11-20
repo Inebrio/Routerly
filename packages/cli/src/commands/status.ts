@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { api, ApiError, trySilentRefresh } from '../api.js';
-import { getCurrentAccount } from '../store.js';
+import { getCurrentAccount, getHomeInfo } from '../store.js';
 import type { Settings } from '@routerly/shared';
 
 export function formatUptime(seconds: number): string {
@@ -41,13 +41,14 @@ Examples:
       // ── JSON output path ────────────────────────────────────────────────
       if (opts.json) {
         if (!account) {
-          console.log(JSON.stringify({ loggedIn: false }, null, 2));
+          console.log(JSON.stringify({ loggedIn: false, home: getHomeInfo().home }, null, 2));
           return;
         }
 
         const expired = account.expiresAt < Date.now();
         const base = {
           loggedIn: true,
+          home: getHomeInfo().home,
           account: {
             alias: account.alias,
             email: account.email,
@@ -93,6 +94,9 @@ Examples:
 
       // ── Human-readable output path ──────────────────────────────────────
       console.log(chalk.bold('\nRouterly Status\n'));
+
+      const homeInfo = getHomeInfo();
+      if (homeInfo.overridden) console.log(`  ${chalk.cyan('Home:')}          ${homeInfo.home}  (ROUTERLY_HOME)`);
 
       if (!account) {
         console.log(`  ${chalk.cyan('Session:')}       ${chalk.yellow('not logged in')}  (run: routerly auth login)`);

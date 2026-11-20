@@ -416,7 +416,81 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
   });
 });
 
+describe('ConnectionsPage — tree search, remembered expansion, health (ROUT-766)', () => {
+  const conns = [
+    makeConnection({ id: 'c1', label: 'Alpha' }),
+    makeConnection({ id: 'c2', label: 'Beta', providerId: 'anthropic', endpoint: 'https://api.anthropic.com' }),
+  ];
+  const models = [
+    { id: 'gpt-4o', connectionId: 'c1', cost: {} },
+    { id: 'gpt-mini', connectionId: 'c1', cost: {} },
+    { id: 'claude-x', connectionId: 'c2', cost: {} },
+  ];
+  beforeEach(() => {
+    localStorage.clear();
+    mockGetConnections.mockResolvedValue(conns);
+    mockGetModels.mockResolvedValue(models);
+  });
+
+  it('filters connections by label and by model id, opening only matching models', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Alpha');
+    const box = screen.getByRole('searchbox');
+    await user.type(box, 'claude');
+    expect(screen.queryByText('Alpha')).toBeNull();
+    expect(screen.getByText('Beta')).not.toBeNull();
+    expect(screen.getByText('claude-x')).not.toBeNull();
+    await user.clear(box);
+    await user.type(box, 'gpt-mini');
+    expect(screen.getByText('gpt-mini')).not.toBeNull();
+    expect(screen.queryByText('gpt-4o')).toBeNull();
+    await user.clear(box);
+    await user.type(box, 'alpha');
+    // connection matches by itself: stays closed unless opened, no model filtering needed
+    expect(screen.queryByText('Beta')).toBeNull();
+  });
+
+  it('shows an empty state when nothing matches', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Alpha');
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+    expect(screen.getByText(/No connection or model matches/)).not.toBeNull();
+  });
+
+  it('remembers expanded connections after a reload', async () => {
+    const user = userEvent.setup();
+    const first = renderPage();
+    await screen.findByText('Alpha');
+    await user.click(screen.getByRole('button', { name: /Show or hide models of Alpha/ }));
+    expect(screen.getByText('gpt-4o')).not.toBeNull();
+    first.unmount();
+    renderPage();
+    expect(await screen.findByText('gpt-4o')).not.toBeNull();
+    expect(screen.queryByText('claude-x')).toBeNull();
+  });
+
+  it('shows the worst model health on the connection without opening it', async () => {
+    mockGetHealth.mockResolvedValue({ providers: [
+      { modelId: 'gpt-4o', status: 'healthy' }, { modelId: 'gpt-mini', status: 'degraded' },
+    ] });
+    renderPage();
+    const count = await screen.findByText(/^2 models/);
+    await waitFor(() => expect(count.textContent).toMatch(/degraded/i));
+    expect(screen.queryByText('gpt-4o')).toBeNull();
+  });
+
+  it('tells the user when models or health fail to load', async () => {
+    mockGetModels.mockRejectedValue(new Error('x'));
+    renderPage();
+    expect(await screen.findByText(/could not be loaded/)).not.toBeNull();
+    expect(screen.getByText('Alpha')).not.toBeNull();
+  });
+});
+
 describe('ConnectionsPage — import from the catalog (ROUT-768)', () => {
+  beforeEach(() => localStorage.clear());
   const open = () => screen.findByRole('button', { name: /Show or hide models of/ }).then(b => userEvent.click(b));
 
   it('offers "Import from the catalog" only on a connection whose provider has a catalog', async () => {
@@ -449,3 +523,4 @@ describe('ConnectionsPage — import from the catalog (ROUT-768)', () => {
     expect(await screen.findByText('My OpenAI/gpt-a')).not.toBeNull();
   });
 });
+

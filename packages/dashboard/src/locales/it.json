@@ -1528,6 +1528,9 @@
         "honorRequestedModel": "Modello richiesto",
         "honorRequestedModelHint": "Il modello indicato dal client (ad esempio quello scelto nel picker di Claude Desktop Cowork) viene servito esattamente com'è, solo tra i modelli di questo router; un nome che non è un modello del router riceve un errore 404. Spento: scelgono le policy di routing e il nome richiesto è solo una preferenza. \"routerly/ada\" usa sempre il routing automatico.",
         "honorRequestedModelToggle": "Servi il modello indicato dal client",
+        "keepModelInToolLoop": "Loop di tool call",
+        "keepModelInToolLoopHint": "Mentre un client esegue un loop di tool call (rimanda i risultati dei tool), mantiene il modello scelto al primo round del turno e non rifà il routing: nessuna chiamata extra al modello di routing e nessun cambio di modello nel turno. Se quel modello non è più idoneo, vale il routing normale. Spento: ogni richiesta è instradata da sola.",
+        "keepModelInToolLoopToggle": "Mantieni il modello nei loop di tool call",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",
         "saveChanges": "Salva modifiche",
@@ -2044,6 +2047,10 @@
       "addModel": "Aggiungi modello",
       "discover": "Scopri modelli",
       "orphans": "Modelli senza connessione ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
       "importFromCatalog": "Importa dal catalogo"
     }
   },

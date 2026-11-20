@@ -330,7 +330,7 @@ routerly auth switch <alias>
 
 Sets the active account for subsequent commands.
  The `routerly` wrapper written by the installer keeps a `ROUTERLY_HOME` already set by the caller (it only falls back to the install default when unset).
-The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
+The active account is stored per `ROUTERLY_HOME` (default `~/.routerly`), so it is shared by every shell using the same home. `routerly status` and `routerly auth whoami` print the home in use (`home` in `--json`; a `Home:` line in text output when `ROUTERLY_HOME` is set), so an override is never silent. For parallel sessions that must not interfere (for example concurrent test runs), give each its own home:
 
 ```
 export ROUTERLY_HOME=/tmp/routerly-home-session-a
@@ -637,6 +637,8 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--honor-requested-model` | Serve the model named in the request when it is a model of the router (id `provider/model`); any other name gets a 404 (for clients with a model picker, e.g. Claude Desktop Cowork) |
 | `--no-honor-requested-model` | Let the routing policies choose; the requested name is only a preference (default) |
+| `--keep-model-in-tool-loop` | While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again |
+| `--no-keep-model-in-tool-loop` | Route every request on its own, also inside tool-call loops (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |

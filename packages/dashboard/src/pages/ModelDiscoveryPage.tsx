@@ -61,6 +61,8 @@ export function ModelDiscoveryPage() {
   const canRead = can('model:read');
   // ?connection=ID: import mode. The connection is fixed, the catalog is its provider's, rows are selectable.
   const connectionId = useSearchParams()[0].get('connection') ?? undefined;
+  // The per-row Add (model form, e.g. to override prices) carries the connection through the form and back.
+  const connQs = connectionId ? `&connection=${encodeURIComponent(connectionId)}&from=discover` : '';
   const canImport = !!connectionId && can('model:write') && can('connections:manage');
   const [connection, setConnection] = useState<Connection | null>(null);
   const { selected, toggle: toggleRow, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
@@ -362,7 +364,7 @@ export function ModelDiscoveryPage() {
                         </th>
                       );
                     })}
-                    {!connectionId && <th></th>}
+                    {(!connectionId || canImport) && <th></th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -413,10 +415,10 @@ export function ModelDiscoveryPage() {
                       <td style={{ whiteSpace: 'nowrap' }}>
                         {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>free</span> : fmtPricePer1M(e.pricing.outputPer1kTokens)}
                       </td>
-                      {!connectionId && <td onClick={ev => ev.stopPropagation()}>
+                      {(!connectionId || canImport) && <td onClick={ev => ev.stopPropagation()}>
                         <button
                           className={`btn btn-sm${e.isConfigured ? ' btn-secondary' : ''}`}
-                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
+                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}${connQs}`, { state: { catalogEntry: e } })}
                           style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
                           <Globe size={12} /> {e.isConfigured ? t('models.discovery.addAgain') : t('models.discovery.add')}
