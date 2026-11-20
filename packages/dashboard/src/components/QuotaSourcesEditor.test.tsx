@@ -28,7 +28,7 @@ describe('QuotaSourcesEditor', () => {
     fireEvent.click(screen.getByLabelText(t('connections.form.quota.header')));
     expect(onChange).toHaveBeenLastCalledWith({ declared: [decl], header: false });
     fireEvent.click(screen.getByText(t('connections.form.quota.add')));
-    expect(onChange.mock.calls.at(-1)![0].declared).toHaveLength(2);
+    expect(onChange.mock.lastCall![0].declared).toHaveLength(2);
     fireEvent.click(screen.getByLabelText(t('connections.form.quota.remove')));
     expect(onChange).toHaveBeenLastCalledWith({ declared: [] });
   });
