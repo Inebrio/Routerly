@@ -1574,7 +1574,7 @@ describe('llmStream — callType routing (lines 387+407 branches)', () => {
     await expect(llmStream({ messages: [] } as any, makeModel(), ctx)).rejects.toThrow('provider refused')
     // warn called with the non-timeout log message
     expect(log.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ err: expect.any(Error) }),
+      expect.objectContaining({ error: 'provider refused' }),
       'llm executor: stream failed before first chunk',
     )
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error' }))
