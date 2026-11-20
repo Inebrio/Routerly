@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
-import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
+import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
@@ -1014,7 +1014,7 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
                       return (
                         <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
                           {host
-                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer">{host}</a></>
+                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{host} <ExternalLink size={11} aria-hidden /></a></>
                             : t('models.form.capabilities.sourceUndeclared')}
                         </div>
                       );
