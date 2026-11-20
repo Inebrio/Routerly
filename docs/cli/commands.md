@@ -92,7 +92,7 @@ Change the URL or channel of a repository. Its position and enabled state are ke
 routerly catalog repos move <url> (--to <position> | --up | --down | --first | --last)
 ```
 
-Reorder repositories. Order is priority: the first repository is checked first. `--to` is 1-based.
+Reorder repositories. Order is priority: the first repository is checked first. `--to` is 1-based. Requires `settings:write` permission, also when the position does not change (the command always writes).
 
 ### `routerly catalog refresh`
 

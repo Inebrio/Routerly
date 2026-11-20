@@ -215,11 +215,11 @@ export function makeCatalogCommand(): Command {
         else if (opts.down) to = Math.min(list.length - 1, from + 1);
         else if (opts.first) to = 0;
         else to = list.length - 1;
-        if (to !== from) {
-          const [item] = list.splice(from, 1);
-          list.splice(to, 0, item!);
-          await putRepos(list);
-        }
+        // Always write, even when the position is unchanged: the service enforces settings:write
+        // (a viewer must be refused the same way as for probe/edit, not get a silent no-op).
+        const [item] = list.splice(from, 1);
+        list.splice(to, 0, item!);
+        await putRepos(list);
         console.log(chalk.green(`Moved: ${url} -> position ${to + 1} of ${list.length}`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

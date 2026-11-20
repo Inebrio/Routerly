@@ -333,10 +333,16 @@ describe('catalog repos probe/edit/move', () => {
     expect(put()?.providerRepos.map(r => r.url[8])).toEqual(order);
   });
 
-  it('move to same position does not write', async () => {
-    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] });
+  it('move to same position still calls the service (permission enforced server-side)', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockResolvedValueOnce({});
     await run('move', 'https://a.example/', '--up');
-    expect(put()).toBeUndefined();
+    expect(put()?.providerRepos.map(r => r.url[8])).toEqual(['a', 'b']);
+  });
+
+  it('move with a refused write (viewer) exits 1 even when position is unchanged', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockRejectedValueOnce(new Error('Required permission: settings:write'));
+    await expect(run('move', 'https://a.example/', '--first')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
   });
 
   it('move errors: no/many flags, bad position, not found', async () => {
