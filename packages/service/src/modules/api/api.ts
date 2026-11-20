@@ -2036,6 +2036,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = guardrailConfigSchema.safeParse(req.body.guardrails);
       if (!parsed.success) return reply.status(400).send({ error: 'Invalid guardrails config', details: parsed.error.issues });
       guardrailsParsed = parsed.data as GuardrailConfig;
+      // Same registry check as PUT: only judge ids the stored router does not already hold count.
+      const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+      if (stored) {
+        const modelsError = await validateRoutingModels({ guardrails: guardrailsParsed }, stored);
+        if (modelsError) return reply.status(400).send({ error: modelsError });
+      }
     }
     let piiParsed: PiiConfig | undefined;
     if (req.body.pii !== undefined) {

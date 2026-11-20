@@ -226,6 +226,10 @@ export function ModelFormPage() {
   const prefillProvider = searchParams.get('provider');
   const prefillModelId = searchParams.get('modelId');
   const prefillConnection = searchParams.get('connection');
+  // Opened from Discovery: saving or cancelling returns there, keeping the connection.
+  const backTo = searchParams.get('from') === 'discover'
+    ? `/dashboard/models/discover${prefillConnection ? `?connection=${encodeURIComponent(prefillConnection)}` : ''}`
+    : '/dashboard/models';
   const isEditing = Boolean(id);
   const isCloning = Boolean(cloneSourceId);
   const editingModelId = isEditing ? decodeURIComponent(id!) : null;
@@ -325,7 +329,9 @@ export function ModelFormPage() {
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
-          if (matchedConnection) {
+          // A connection of another provider (Discovery lists every provider) is not proposed:
+          // it would stay selected but hidden and the save would be rejected.
+          if (matchedConnection && matchedConnection.providerId === provider) {
             // Preselect the connection filtered from the Models page so "Add model" for a
             // specific connection lands the user directly on it instead of Custom.
             setConnMode('preconfigured');
@@ -742,14 +748,14 @@ export function ModelFormPage() {
       } else {
         await createModel(payload);
       }
-      navigate('/dashboard/models');
+      navigate(backTo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
 
-  const goBack = () => navigate('/dashboard/models');
+  const goBack = () => navigate(backTo);
 
   const providerModels = PROVIDER_MODELS[form.provider] ?? [];
   const selectedPreset = providerModels.find(m => m.id === form.id);

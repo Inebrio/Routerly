@@ -477,7 +477,7 @@ describe('ModelsPage — pagination', () => {
 
 // helper: switch to the Health tab
 async function switchToHealthTab() {
-  const healthTabBtn = screen.getByRole('button', { name: 'Health' });
+  const healthTabBtn = screen.getByRole('tab', { name: 'Health' });
   await userEvent.click(healthTabBtn);
 }
 
@@ -487,8 +487,8 @@ describe('ModelsPage — health columns (merged table)', () => {
   it('shows both Models and Health tab buttons', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText(/No models yet/) ?? screen.queryAllByText(/model/)[0] ?? null).not.toBeNull());
-    expect(screen.getByRole('button', { name: 'Models' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Health' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Models' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Health' })).toBeTruthy();
   });
 
   it('shows health columns headers in the health tab', async () => {
@@ -1177,7 +1177,7 @@ describe('ModelsPage — branch coverage', () => {
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     await switchToHealthTab(); // setTab('health') — branch t==='health' TRUE
-    await userEvent.click(screen.getByRole('button', { name: 'Models' })); // setTab('models') — branch t==='health' FALSE
+    await userEvent.click(screen.getByRole('tab', { name: 'Models' })); // setTab('models') — branch t==='health' FALSE
     await waitFor(() => expect(screen.getByText('gpt-4o')).toBeTruthy());
   });
 
@@ -1417,7 +1417,7 @@ describe('ModelsPage — branch coverage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
     await waitFor(() => screen.getByText(/Page 2 of/));
     // Switch back to models tab (hPage stays at 2)
-    await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Models' }));
     await waitFor(() => screen.getByText('hm-00'));
     // Delete a model (now 20 models → hTotalPages=1)
     const allDeleteBtns = screen.getAllByTitle('Remove');
@@ -1568,5 +1568,17 @@ describe('ModelsPage — catalog status', () => {
     mockGetModels.mockResolvedValue(fleet());
     renderPage('?connection=c1&loaded=3');
     expect(await screen.findByText(/3 models loaded from the catalog, disabled/)).toBeTruthy();
+  });
+});
+
+describe('ModelsPage — accessibilità', () => {
+  it('tabs have role=tab with aria-selected and rows/sort headers are focusable', async () => {
+    mockGetModels.mockResolvedValue([makeModel()]);
+    renderPage();
+    await waitFor(() => screen.getByText('gpt-4o'));
+    expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByText('gpt-4o').closest('tr')!.getAttribute('tabindex')).toBe('0');
+    expect(screen.getByLabelText('Edit gpt-4o')).toBeTruthy();
   });
 });
