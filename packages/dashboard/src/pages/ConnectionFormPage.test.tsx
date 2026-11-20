@@ -449,7 +449,7 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
     const onCancel = vi.fn();
     render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={vi.fn()} onCancel={onCancel} /></MemoryRouter>);
     await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
-    expect(screen.getByRole('note').textContent).toContain('connections:manage');
+    expect((await screen.findByRole('note')).textContent).toContain('connections:manage');
     // the browser disables every control inside a disabled fieldset (jsdom does not report it)
     expect(screen.getByLabelText('Name').closest('fieldset')?.disabled).toBe(true);
     expect((screen.getByLabelText('Enabled') as HTMLInputElement).matches(':disabled')).toBe(true);
