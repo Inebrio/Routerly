@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 - Dashboard: `/dashboard/connections/new` opened by a role without `connections:manage` shows a permission empty-state (same as the notification-channel create page) instead of a locked, useless form; the API is untouched (ROUT-660).
+- Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

@@ -166,6 +166,8 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
+The connections tree (**Connections**) has the same per-model **Enable/Disable** button next to Edit and Remove.
+
 Viewers without `model:write` see the statuses but not the controls.
 
 ### Removing a Model
