@@ -24,6 +24,13 @@ describe('validateRoutingModels', () => {
     expect(await validateRoutingModels(g('anthropic-oauth/claude-haiku-5-5'), g('anthropic-oauth/claude-haiku-5-5'))).toBeNull()
     expect(await validateRoutingModels(g('anthropic/claude-haiku-5-5'))).toBeNull()
   })
+  it('rejects an unregistered guardrail model, fallback or embedding, only when added', async () => {
+    const g = (c: object) => ({ guardrails: { rules: [{ config: c }] } })
+    expect(await validateRoutingModels(g({ modelId: 'nope/x' }))).toMatch(/Guardrail model not in the model registry: nope\/x/)
+    expect(await validateRoutingModels(g({ modelId: 'anthropic/claude-haiku-5-5', fallbackModelIds: ['nope/y'] }))).toMatch(/nope\/y/)
+    expect(await validateRoutingModels(g({ embeddingModelId: 'nope/e' }))).toMatch(/nope\/e/)
+    expect(await validateRoutingModels(g({ modelId: 'nope/x' }), g({ modelId: 'nope/x' }))).toBeNull()
+  })
   it('accepts an API-key model', async () => {
     expect(await validateRoutingModels({ routingModelId: 'anthropic/claude-haiku-5-5' })).toBeNull()
   })

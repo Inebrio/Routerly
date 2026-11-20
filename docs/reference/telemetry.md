@@ -142,6 +142,24 @@ If `telemetry` is absent from the file, Routerly has not asked you yet and no da
 
 ## Server-side data handling
 
-The telemetry endpoint receives the four fields listed above. IP addresses are not logged. The data is used only to maintain aggregate counts of active installations, upgrade adoption, and uninstalls.
+The telemetry endpoint receives the four fields listed above. IP addresses are never stored: the IP is held in memory only to apply the rate limit below.
 
-No individual records are shared with third parties.
+### What the receiver keeps
+
+| Data | Content | Retention |
+|------|---------|-----------|
+| Aggregate counters | Number of pings per event, version and platform (also per day) | No expiry. They contain no `installId`. |
+| Last contact | `installId` and the time of its last ping | Planned: deleted after 12 months without contact. Not yet enforced: kept until the purge job is released. |
+| Ping log | One row per ping: time, event, version, platform. **No `installId`.** | Planned: deleted after 90 days. Not yet enforced: kept until the purge job is released. |
+
+The `installId` is never stored together with any other field. The data is used only to maintain aggregate counts of active installations, upgrade adoption, and uninstalls. No individual records are shared with third parties.
+
+### Receiver limits
+
+| Limit | Value |
+|-------|-------|
+| Request body | 1 KB maximum |
+| Same `installId` and same `event` | 1 request per hour is counted |
+| Requests per IP address | 100 per hour |
+
+A request over a limit, or with an invalid field, is answered with `200` and changes nothing. Routerly is never affected: telemetry is fire-and-forget.

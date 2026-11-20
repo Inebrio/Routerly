@@ -2587,6 +2587,16 @@ describe('member list', () => {
     const out = lines.join('\n');
     expect(out).toContain('alice@example.com');
     expect(out).toContain('editor');
+    expect(out).toContain('assigned');
+  });
+
+  it('shows creator origin (ROUT-781)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'admin', origin: 'creator' }] }])
+           .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'member', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('creator');
   });
 
   it('shows empty state when no members', async () => {

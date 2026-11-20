@@ -942,7 +942,7 @@ describe('GET /api/system/info', () => {
 
   it('valid session: effective host and port, for `routerly status` (ROUT-421)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -951,7 +951,7 @@ describe('GET /api/system/info', () => {
 
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'stable' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -964,7 +964,7 @@ describe('GET /api/system/info', () => {
 
   it('reports channel and rawChannel identically for a stored canonical channel (RC-4 AC2)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'current' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'current' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -1991,7 +1991,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
       payload: JSON.stringify({ name: 'Orc', kind: 'orchestrator', candidates: [{ routerId: 'r1' }] }),
     })
     await app.close()
-    expect(routersCallCount).toBe(1)
+    expect(routersCallCount).toBe(2) // 1 auth-hook scope read (ROUT-781) + 1 inside the lock
     expect(res.statusCode).toBe(201)
     expect(res.json().candidates).toEqual([{ routerId: 'r1', name: 'Plain Router' }])
   })
@@ -6397,6 +6397,8 @@ describe('POST /api/routers — without models (line 441 ?? [] branch)', () => {
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return []
+      if (t === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'C', credentials: { apiKey: 'k' }, enabled: true }]
+      if (t === 'instances') return ['m1', 'm2', 'm3'].map(id => ({ id, connectionId: 'c1', upstreamModelId: id, cost: {}, contextWindow: 0 }))
       return []
     })
     mockWriteConfig.mockResolvedValue(undefined)
@@ -6421,6 +6423,25 @@ describe('POST /api/routers — without models (line 441 ?? [] branch)', () => {
     expect(rules[0].config.fallbackModelIds).toEqual(['m2', 'm3'])
     expect(rules[1].config.fallbackModelIds).toEqual(['m2'])
     expect(rules[2].config.fallbackModelIds).toEqual(['m2'])
+  })
+
+  it('ROUT-763: 400 when a guardrail judge modelId is not in the registry', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Unreg', guardrails: { rules: [{ type: 'topic', target: 'request', block: true, config: { modelId: 'nope/x', allowedTopics: 'a' } }] } }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toMatch(/Guardrail model not in the model registry: nope\/x/)
   })
 
   it('returns 400 for invalid guardrails config in POST /api/routers (line 718)', async () => {
@@ -6801,6 +6822,31 @@ describe('PATCH /api/routers/:id/guardrails — permission + cond-expr branches'
     })
     await app.close()
     expect(res.statusCode).toBe(404)
+  })
+
+  it.each([
+    ['nope/x', 400],
+    ['m1', 200],
+  ])('ROUT-763: guardrail judge modelId %s on PATCH guardrails returns %i', async (modelId, status) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ id: 'p1', name: 'T', tokens: [], members: [], models: [] }]
+      if (t === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'C', credentials: { apiKey: 'k' }, enabled: true }]
+      if (t === 'instances') return [{ id: 'm1', connectionId: 'c1', upstreamModelId: 'm1', cost: {}, contextWindow: 0 }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/routers/p1/guardrails',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ guardrails: { rules: [{ type: 'topic', target: 'request', block: true, config: { modelId, allowedTopics: 'a' } }] } }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(status)
+    if (status === 400) expect(res.body).toMatch(/Guardrail model not in the model registry: nope\/x/)
   })
 
   it('preserves existing guardrails when router has them (line 839 true cond-expr)', async () => {
@@ -14525,6 +14571,8 @@ describe('guardrailRuleSchema superRefine — uncovered validation branches', ()
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
       if (t === 'routers') return [{ id: routerId, name: 'P', tokens: [], members: [], models: [] }]
+      if (t === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'C', credentials: { apiKey: 'k' }, enabled: true }]
+      if (t === 'instances') return ['m1', 'm2', 'm3'].map(id => ({ id, connectionId: 'c1', upstreamModelId: id, cost: {}, contextWindow: 0 }))
       return []
     })
     mockWriteConfig.mockResolvedValue(undefined)
@@ -16039,6 +16087,7 @@ describe('trace content capture (ROUT-439)', () => {
     asRole(['settings:write'], { settings: [] })
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'routers') return []
       if (t === 'roles') return [{ id: 'r', name: 'R', permissions: ['settings:write'] }]
       return {} as any
     })
