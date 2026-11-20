@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- API: `POST`/`PUT /api/models` now accept pricing in the nested `cost` shape that `GET` returns (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `pricingTiers`); previously it was silently ignored. Invalid `cost` (not an object, negative or non-numeric value, unknown key, or a flat field that disagrees) returns 400 naming the field (ROUT-661).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
