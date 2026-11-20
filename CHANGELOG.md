@@ -12,11 +12,10 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
+
 ### Fixed
 - Proxy: when every candidate fails with a provider 5xx (e.g. Azure OpenAI or Vertex `mock-500`), the 503 message now carries the provider status and text ("Last provider error: 500 ...") on the OpenAI and Anthropic lanes; `model test`, 4xx and 429 already showed it (ROUT-662).
-
-- Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
-- CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
 - Import from the catalog per connection, multi-select (ROUT-768): on a connection whose provider has a catalog, **Import from the catalog** opens that provider's catalog (`/dashboard/models/discover?connection=ID`) with checkboxes, **Already imported** per connection (not per provider) and **Enable right away**; the chosen models are created in one call and you stay in the catalog. API: `GET /api/connections/:id/catalog` (`present`), `POST /api/connections/:id/models/import` `{ models, enabled? }` → `{ added, skipped }` (`connections:manage` + `model:write`, audit `catalog:import`), `422 connection_without_catalog`. CLI: `routerly connections catalog <connection>`, `routerly connections import <connection> [model...] [--all] [--no-enable]`.
