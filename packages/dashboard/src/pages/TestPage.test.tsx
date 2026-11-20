@@ -3383,7 +3383,7 @@ describe('TestPage — router selector (ROUT-589)', () => {
     vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
     renderPage();
     await waitFor(() => expect(getRouters).toHaveBeenCalled());
-    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByTestId('playground-router-select').querySelectorAll('option')).toHaveLength(1);
     expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
   });
 });
