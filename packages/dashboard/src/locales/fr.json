@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identité",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Jetons & Coût",
         "performanceAndOutcome": "Performance & Résultat",
         "traceLog": "Journal de trace",

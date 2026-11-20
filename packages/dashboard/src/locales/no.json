@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identitet",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokens og kostnad",
         "performanceAndOutcome": "Ytelse og utfall",
         "traceLog": "Spor logg",

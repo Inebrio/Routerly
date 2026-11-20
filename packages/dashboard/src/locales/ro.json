@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identitate",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Jetoane și cost",
         "performanceAndOutcome": "Performanță și rezultat",
         "traceLog": "Jurnal trasă",

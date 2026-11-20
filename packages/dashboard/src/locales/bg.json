@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Идентичност",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Токени и разход",
         "performanceAndOutcome": "Производителност и резултат",
         "traceLog": "Дневник на трасето",

@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "식별",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "토큰 & 비용",
         "performanceAndOutcome": "성능 & 결과",
         "traceLog": "추적 로그",

@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identiteit",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokens & kosten",
         "performanceAndOutcome": "Prestatie & uitkomst",
         "traceLog": "Tracelogboek",

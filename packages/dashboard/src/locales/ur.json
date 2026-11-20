@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "شناخت",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "ٹوکنز اور لاگت",
         "performanceAndOutcome": "کارکردگی اور نتیجہ",
         "traceLog": "نشان لاگ",

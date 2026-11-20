@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "هویت",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "توکن‌ها و هزینه",
         "performanceAndOutcome": "عملکرد و نتیجه",
         "traceLog": "گزارش ردیابی",

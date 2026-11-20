@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Tunnistetiedot",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokenit ja kustannus",
         "performanceAndOutcome": "Suorituskyky ja tulos",
         "traceLog": "Jäljitysloki",

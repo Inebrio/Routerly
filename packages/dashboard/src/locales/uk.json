@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Тотожність",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Токени й вартість",
         "performanceAndOutcome": "Продуктивність та результат",
         "traceLog": "Журнал трасування",

@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "পরিচয়",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
         "traceLog": "ট্রেস লগ",

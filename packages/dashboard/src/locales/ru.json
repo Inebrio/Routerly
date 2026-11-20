@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Идентификация",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Токены и стоимость",
         "performanceAndOutcome": "Производительность и результат",
         "traceLog": "Лог трассировки",

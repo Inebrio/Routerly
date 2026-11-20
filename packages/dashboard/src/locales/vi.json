@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Danh tính",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Token & Chi phí",
         "performanceAndOutcome": "Hiệu suất & Kết quả",
         "traceLog": "Nhật ký vết",

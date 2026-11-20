@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "ข้อมูลประจำตัว",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
         "traceLog": "บันทึกการติดตาม",

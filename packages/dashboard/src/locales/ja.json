@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "ID",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
         "traceLog": "トレースログ",

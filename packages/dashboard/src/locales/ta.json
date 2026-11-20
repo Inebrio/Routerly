@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "पहचान",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
         "traceLog": "ट्रेस लॉग",

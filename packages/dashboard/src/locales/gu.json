@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "ઓળખ",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "ટોકન્સ અને ખર્ચ",
         "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
         "traceLog": "ટ્રેસ લોગ",

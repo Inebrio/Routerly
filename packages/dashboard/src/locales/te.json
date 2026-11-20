@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "గుర్తింపు",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "టోకెన్‌లు & ధర",
         "performanceAndOutcome": "పనితీరు & ఫలితం",
         "traceLog": "ట్రేస్ లాగ్",

@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identita",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledek",
         "traceLog": "Log trasování",

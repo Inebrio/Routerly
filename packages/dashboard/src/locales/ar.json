@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "الهوية",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "الرموز والتكلفة",
         "performanceAndOutcome": "الأداء والنتيجة",
         "traceLog": "سجل التتبّع",

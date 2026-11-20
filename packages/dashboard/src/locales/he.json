@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "זהות",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "טוקנים ועלות",
         "performanceAndOutcome": "ביצועים ותוצאה",
         "traceLog": "יומן עקבה",

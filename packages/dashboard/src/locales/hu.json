@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identitás",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokenek és Költség",
         "performanceAndOutcome": "Teljesítmény és Eredmény",
         "traceLog": "Nyom Napló",

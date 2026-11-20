@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Kimlik",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokenlər və Dəyər",
         "performanceAndOutcome": "Performans və Nəticə",
         "traceLog": "İz Jurnalı",

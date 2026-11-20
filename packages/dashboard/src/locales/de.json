@@ -2804,6 +2804,7 @@
       },
       "sections": {
         "identity": "Identität",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokens & Kosten",
         "performanceAndOutcome": "Leistung & Ergebnis",
         "traceLog": "Spurprotokoll",
