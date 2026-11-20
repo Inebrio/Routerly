@@ -134,3 +134,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-788 (capability source, 21/11/2026)
+- Dashboard tests — `ConnectionFormPage.test.tsx` › "read-only without connections:manage (ROUT-767)": both tests failed once in the full suite and once in `npm test -w packages/dashboard -- ConnectionFormPage` at load 8 on 3 CPUs (`Unable to find an accessible element with the role "note"`, i.e. the page rendered with `can()` true), then passed 5 runs in a row, and pass on clean `release/0.6.1`. The file is not touched by ROUT-788. Likely order/timing dependence of the module-level `denied` array shared with the `vi.mock('../AuthContext')` factory. Good looks like: per-test `vi.mocked(useAuth).mockReturnValue(...)` instead of shared mutable state. Where: `packages/dashboard/src/pages/ConnectionFormPage.test.tsx`. Status: open.
