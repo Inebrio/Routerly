@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Dashboard: Overview renders without `report:read` (Connect, Models, Routers cards plus a permission line instead of usage cards); Usage links in Connect client and router General tab are plain text without `report:read` (ROUT-800).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
