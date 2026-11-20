@@ -235,6 +235,13 @@ describe('routerly model show', () => {
     expect(out.join('\n')).toMatch(/vision source\s+not declared/);
   });
 
+  it('prints no catalog source when capabilities are overridden', async () => {
+    const caps = { tools: true };
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: caps, fieldOverrides: { capabilities: true }, catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } } }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).not.toMatch(/source/);
+  });
+
   it('lists the routers that use the model', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
       url === '/api/routers' ? [{ id: 'r1', name: 'r437', models: [{ modelId: 'gpt-4o' }] }, { id: 'r2', name: 'other', models: [] }] : [baseModel]);
