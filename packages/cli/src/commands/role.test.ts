@@ -220,7 +220,7 @@ describe('role add/edit help examples', () => {
     const valid = new Set(block.match(/'[a-z]+:[a-z]+'/g)!.map(s => s.slice(1, -1)));
     expect(valid.size).toBeGreaterThan(20);
     const text = readFileSync(new URL('./role.ts', import.meta.url), 'utf8');
-    const used = [...text.matchAll(/--permissions "?([a-z:,]+)"?/g)].flatMap(m => m[1].split(',')).filter(p => p.includes(':'));
+    const used = [...text.matchAll(/--permissions "?([a-z:,]+)"?/g)].flatMap(m => (m[1] ?? '').split(',')).filter(p => p.includes(':'));
     expect(used.length).toBeGreaterThan(4);
     for (const p of used) expect(valid.has(p), p).toBe(true);
   });
