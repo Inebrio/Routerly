@@ -291,7 +291,7 @@ export function ModelDiscoveryPage() {
               <FilterLabel>{t('models.discovery.filters.show')}</FilterLabel>
               <div style={{ display: 'flex', gap: 5 }}>
                 <button className={`btn btn-sm ${onlyConfigured ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyConfigured(v => !v)}>
-                  {t('models.discovery.filters.configured')}
+                  {connectionId ? t('models.discovery.import.present') : t('models.discovery.filters.configured')}
                 </button>
                 <button className={`btn btn-sm ${onlyEmbedding ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyEmbedding(v => !v)}>
                   {t('models.discovery.filters.embedding')}

@@ -43,7 +43,7 @@ export function ConnectionsPage() {
   const [expanded, setExpanded] = useFilterState<Set<string>>({ key: EXPANDED_KEY, defaultValue: new Set(), serialize: serializeIds, deserialize: deserializeIds });
   // ?connection=ID opens that connection (the way back from "Import from the catalog").
   const openId = useSearchParams()[0].get('connection');
-  useEffect(() => { if (openId) setExpanded(prev => (prev.has(openId) ? prev : new Set(prev).add(openId))); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (openId) setExpanded(prev => (prev.has(openId) ? prev : new Set(prev).add(openId))); }, [openId]);
   // Providers with catalog models: only those get "Import from the catalog" (others list upstream models with the CLI).
   const [catalogProviders, setCatalogProviders] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');

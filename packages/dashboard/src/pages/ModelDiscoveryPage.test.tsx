@@ -770,7 +770,7 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(mockConnCatalog).toHaveBeenCalledWith('c1');
     expect(mockGetCatalog).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Select done') as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText('Already imported')).toBeTruthy();
+    expect(screen.getAllByText('Already imported')).toHaveLength(2); // filter button and row badge
     await user.click(screen.getByLabelText('Select a'));
     await user.click(screen.getByLabelText('Select b'));
     expect(screen.getByText('2 selected')).toBeTruthy();
