@@ -11,9 +11,9 @@ import { CONFIG_PATHS, type ConfigFile } from '../../lib/paths.js';
  * bits are set; everything else under CONFIG_PATHS is warn-only. `base`,
  * `config` and `data` are directories, not files, so they are never classified.
  */
-export const SECRET_KEYS: readonly ConfigFile[] = ['secret', 'models', 'connections', 'routers', 'users', 'mcpServers'];
+export const SECRET_KEYS: readonly ConfigFile[] = ['secret', 'models', 'connections', 'routers', 'users'];
 export const GENERAL_KEYS: readonly ConfigFile[] = [
-  'settings', 'roles', 'modules', 'profiles', 'instances', 'experiments',
+  'settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'mcpServers',
   'usage', 'notifications', 'audit', 'updateAnnouncement',
 ];
 

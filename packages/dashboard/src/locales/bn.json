@@ -957,7 +957,10 @@
         "experimentsRead": "পরীক্ষা - পড়া",
         "experimentsManage": "পরীক্ষা - পরিচালনা",
         "traceCapture": "ট্রেস বিষয়বস্তু – সক্রিয় করুন এবং মুছুন",
-        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন"
+        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "এই চ্যানেল প্রকারের জন্য, লক্ষ্যগুলি সরবরাহ পরিবর্তন করে না (শেষ পয়েন্ট স্থির)। তারা প্রতিটি প্রাপকের অডিট ট্রেইল এ লগ করা হয় কোন ইভেন্ট ফিল্টার করে।",
@@ -1343,7 +1346,8 @@
       "users": "ব্যবহারকারী",
       "roles": "ভূমিকা",
       "audit": "অডিট লগ",
-      "about": "সম্পর্কে"
+      "about": "সম্পর্কে",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3145,7 +3149,10 @@
       "experimentsRead": "পরীক্ষা - পড়া",
       "experimentsManage": "পরীক্ষা - পরিচালনা",
       "traceCapture": "ট্রেস সামগ্রী – সক্ষম করুন এবং মুছুন",
-      "traceRead": "ট্রেস সামগ্রী – দেখুন"
+      "traceRead": "ট্রেস সামগ্রী – দেখুন",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "ভূমিকা লোড করতে ব্যর্থ",
@@ -3506,5 +3513,75 @@
   },
   "decision": {
     "egressNotice": "এই প্রদানকারী বিষয়বস্তু সম্পর্কিত প্রশ্নের উত্তর দেয়, তাই এটি যে অনুরোধ এবং প্রতিক্রিয়া পাঠায় তার টেক্সট তৃতীয় পক্ষের সাথে শেয়ার করা হয়। আপনার ডেটা নীতি অনুমোদন করলে এটি ব্যবহার করুন।"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "actions": "Actions for {{name}}",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "discardChanges": "Discard your changes to this server?",
+      "discard": "Discard"
+    }
   }
 }
