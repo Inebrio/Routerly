@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Senaste samtal",
         "empty": "Inga användningsposter för denna period.",
+        "pending": "Pending",
         "columns": {
           "time": "Tid",
           "router": "Router",

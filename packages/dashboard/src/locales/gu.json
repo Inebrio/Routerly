@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
         "empty": "આ સમયગાળા માટે કોઈ ઉપયોગ રેકોર્ડ્સ નથી.",
+        "pending": "Pending",
         "columns": {
           "time": "સમય",
           "router": "રાઉટર",

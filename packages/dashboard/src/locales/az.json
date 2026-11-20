@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Son Çağırışlar",
         "empty": "Bu dövr üçün istifadə qeydi yoxdur.",
+        "pending": "Pending",
         "columns": {
           "time": "Vaxt",
           "router": "Router",

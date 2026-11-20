@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "সম্প্রতি কল",
         "empty": "এই সময়কালে কোন ব্যবহার রেকর্ড নেই।",
+        "pending": "Pending",
         "columns": {
           "time": "সময়",
           "router": "রাউটার",

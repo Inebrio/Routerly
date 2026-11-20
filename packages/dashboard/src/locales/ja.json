@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "最近の呼び出し",
         "empty": "この期間の使用状況レコードがありません。",
+        "pending": "Pending",
         "columns": {
           "time": "時刻",
           "router": "ルーター",

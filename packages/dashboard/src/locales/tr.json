@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Son Çağrılar",
         "empty": "Bu dönem için kullanım kaydı yok.",
+        "pending": "Pending",
         "columns": {
           "time": "Zaman",
           "router": "Yönlendirici",

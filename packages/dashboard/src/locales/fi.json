@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "empty": "Ei käyttötietueita tälle jaksolle.",
+        "pending": "Pending",
         "columns": {
           "time": "Aika",
           "router": "Reititin",

@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "empty": "Tidak ada catatan penggunaan untuk periode ini.",
+        "pending": "Pending",
         "columns": {
           "time": "Waktu",
           "router": "Router",

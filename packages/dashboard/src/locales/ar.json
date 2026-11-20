@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "empty": "لا توجد سجلات استخدام لهذه الفترة.",
+        "pending": "Pending",
         "columns": {
           "time": "الوقت",
           "router": "الموجّه",

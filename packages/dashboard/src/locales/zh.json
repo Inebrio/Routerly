@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "最近调用",
         "empty": "此周期无使用记录。",
+        "pending": "Pending",
         "columns": {
           "time": "时间",
           "router": "路由器",

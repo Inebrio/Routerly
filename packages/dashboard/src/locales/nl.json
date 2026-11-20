@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Recente oproepen",
         "empty": "Geen gebruiksrecords voor deze periode.",
+        "pending": "Pending",
         "columns": {
           "time": "Tijd",
           "router": "Router",

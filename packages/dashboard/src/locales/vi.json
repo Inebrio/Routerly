@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "empty": "Không có bản ghi sử dụng cho khoảng thời gian này.",
+        "pending": "Pending",
         "columns": {
           "time": "Thời gian",
           "router": "Bộ định tuyến",

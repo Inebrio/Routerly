@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Ostatnie połączenia",
         "empty": "Brak rekordów użycia dla tego okresu.",
+        "pending": "Pending",
         "columns": {
           "time": "Czas",
           "router": "Router",

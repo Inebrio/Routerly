@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Seneste opkald",
         "empty": "Ingen forbrugsposter for denne periode.",
+        "pending": "Pending",
         "columns": {
           "time": "Tidspunkt",
           "router": "Router",

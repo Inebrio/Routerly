@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
         "empty": "ఈ కాలంలో ఎటువంటి ఉపయోగ రికార్డ్‌లు లేవు.",
+        "pending": "Pending",
         "columns": {
           "time": "సమయం",
           "router": "రౌటర్",

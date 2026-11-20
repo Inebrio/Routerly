@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Скорошни заявки",
         "empty": "Няма записи за използване за този период.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Рутер",

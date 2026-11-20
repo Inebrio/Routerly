@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Közelmúlt Hívások",
         "empty": "Nincsenek használat rekordok az időszakban.",
+        "pending": "Pending",
         "columns": {
           "time": "Idő",
           "router": "Útválasztó",

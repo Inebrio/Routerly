@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "קריאות אחרונות",
         "empty": "אין רשומות שימוש לתקופה זו.",
+        "pending": "Pending",
         "columns": {
           "time": "זמן",
           "router": "נתב",

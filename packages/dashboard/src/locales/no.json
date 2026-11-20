@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Nylige anrop",
         "empty": "Ingen brukspostene denne perioden.",
+        "pending": "Pending",
         "columns": {
           "time": "Tid",
           "router": "Ruter",

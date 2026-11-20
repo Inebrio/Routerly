@@ -2738,6 +2738,7 @@
       "recentCalls": {
         "title": "Nedávná volání",
         "empty": "Za toto období nejsou žádné záznamy o využití.",
+        "pending": "Pending",
         "columns": {
           "time": "Čas",
           "router": "Router",
