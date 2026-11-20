@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} detik yang lalu",
       "secondsAgo_other": "{{count}} detik yang lalu",
@@ -2046,7 +2047,13 @@
       "price": "${{input}} masuk / ${{output}} keluar per 1M",
       "addModel": "Tambah model",
       "discover": "Temukan model",
-      "orphans": "Model tanpa koneksi ({{count}})"
+      "orphans": "Model tanpa koneksi ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {

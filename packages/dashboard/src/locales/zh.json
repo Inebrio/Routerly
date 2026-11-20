@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} 秒前",
       "secondsAgo_other": "{{count}} 秒前",
@@ -2046,7 +2047,13 @@
       "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
       "addModel": "添加模型",
       "discover": "发现模型",
-      "orphans": "无连接的模型（{{count}}）"
+      "orphans": "无连接的模型（{{count}}）",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {

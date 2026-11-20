@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "Puoi vederlo ma non modificarlo: serve il permesso {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} secondo fa",
       "secondsAgo_other": "{{count}} secondi fa",
@@ -2046,7 +2047,13 @@
       "price": "${{input}} ingresso / ${{output}} uscita per 1M",
       "addModel": "Aggiungi modello",
       "discover": "Scopri modelli",
-      "orphans": "Modelli senza connessione ({{count}})"
+      "orphans": "Modelli senza connessione ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "actions": "Azioni per",
+      "closeDrawer": "Chiudi pannello"
     }
   },
   "models": {

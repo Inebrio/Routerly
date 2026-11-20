@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} सेकंड पहले",
       "secondsAgo_other": "{{count}} सेकंड पहले",
@@ -2046,7 +2047,13 @@
       "price": "${{input}} इन / ${{output}} आउट प्रति 1M",
       "addModel": "मॉडल जोड़ें",
       "discover": "मॉडल खोजें",
-      "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})"
+      "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
