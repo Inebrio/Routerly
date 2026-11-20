@@ -132,8 +132,9 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, modelId: string): CallOptions {
+function callOptions(ctx: LLMCallContext, modelId: string, signal?: AbortSignal): CallOptions {
   return {
+    ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
     onResponseHeaders: (h) => { recordProviderQuota(modelId, h); ctx.onUpstreamHeaders?.(h); },
@@ -696,7 +697,9 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id))[Symbol.asyncIterator]();
+  // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
+  const upstream = new AbortController();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id, upstream.signal))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
@@ -826,6 +829,7 @@ export async function llmStream(
       handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
+      if (ctx.clientGone?.()) upstream.abort();
       const latencyMs = Date.now() - t0;
       // ponytail: chars/4 estimate when the provider sent no usage (client did not ask for it)
       if (outcome === 'success' && !usageSeen) {

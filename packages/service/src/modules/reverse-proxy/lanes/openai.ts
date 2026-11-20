@@ -377,6 +377,7 @@ export const openaiEgress: Processor<ProxyContext> = {
           result.body as AsyncIterable<StreamChunk>, ctx.traceId, ctx.request.model ?? '', ctx.original as ResponsesRequest,
         )
         for await (const line of events) {
+          if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
           reply.raw.write(line)
           frames++
           bytes += line.length
@@ -393,6 +394,7 @@ export const openaiEgress: Processor<ProxyContext> = {
 
     try {
       for await (const chunk of result.body as AsyncIterable<unknown>) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         const line = `data: ${JSON.stringify(chunk)}\n\n`
         reply.raw.write(line)
         frames++

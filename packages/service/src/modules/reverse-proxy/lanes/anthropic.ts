@@ -355,6 +355,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
     let failure: string | undefined
     try {
       for await (const line of openAIChunksToAnthropicSSE(result.body as AsyncIterable<StreamChunk>, `msg_${ctx.traceId}`, body.model)) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         reply.raw.write(line)
         frames++
         bytes += line.length
