@@ -12,6 +12,7 @@ vi.mock('../api', () => ({
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
   syncConnection: vi.fn(),
+  setModelsEnabled: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -51,7 +52,7 @@ vi.mock('./ModelFormPage', () => ({
 }));
 
 import { ConnectionsPage } from './ConnectionsPage';
-import { getConnections, deleteConnection, getModels, getProviders, getProviderHealth, syncConnection } from '../api';
+import { getConnections, deleteConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -335,6 +336,18 @@ describe('ConnectionsPage — provider/model tree', () => {
     expect(screen.getByText('gpt-a')).not.toBeNull();
     expect(screen.getByText('lonely')).not.toBeNull(); // orphan node is always visible
     expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
+  });
+
+  it('toggles a model off and on from the tree (ROUT-769)', async () => {
+    const mockSet = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
+    mockSet.mockResolvedValueOnce({ models: [{ ...model('gpt-a', 'c1'), enabled: false }] });
+    mockSet.mockResolvedValueOnce({ models: [{ ...model('gpt-a', 'c1'), enabled: true }] });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
+    await pickAction('gpt-a', 'Disable');
+    expect(mockSet).toHaveBeenLastCalledWith(['gpt-a'], false);
+    await pickAction('gpt-a', 'Enable');
+    expect(mockSet).toHaveBeenLastCalledWith(['gpt-a'], true);
   });
 
   it('lists a model whose connectionId is missing from /connections as orphan (reduced permissions)', async () => {
