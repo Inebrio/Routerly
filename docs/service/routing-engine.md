@@ -283,6 +283,49 @@ If the embedding call itself fails (e.g. provider is unavailable), the policy de
 
 Intent names are normalised to `snake_case` (e.g. `"Customer Support"` → `customer_support`).
 
+#### How it influences model selection
+
+`semantic-intent` does not rank models. It only decides which models are allowed to compete.
+
+- **What is compared:** only the **last user message** of the request (not the whole conversation, not the system prompt). An empty message means no classification and no filtering.
+- **What it returns:** every model in the matched pool gets score `1.0`; every other candidate gets `0.0` and is added to the policy's `excludes` list.
+- **Precedence:** the router applies `excludes` as a hard veto in the first phase, **before** the weighted score is computed. A model excluded by `semantic-intent` can never be chosen, whatever `cheapest`, `performance`, `llm` or `model-preference` would say. Those policies only pick a winner **inside** the allowed pool.
+- **No effect on ranking inside the pool:** all allowed models receive the same `1.0`, so the policy adds no preference between them (the router treats it as abstaining from the weighted average). The remaining policies decide.
+- **When it steps aside (all candidates pass, no filtering):** the config is incomplete, the embedding model is not in the model registry or its connection is disabled, the embedding model is excluded by the router's privacy requirements, the embedding call fails, the request has no user text, the status is `unknown`, or none of the intent's `candidate_models` is a candidate of this router.
+- **When the request fails:** if the pool removes every candidate you get `all_models_excluded_by_policies`. This can only happen when other policies exclude the remaining models, because a pool that matches nothing falls back to all candidates.
+
+#### Worked example
+
+Router with models `gpt-4.1-mini` and `claude-3-7-sonnet`, policies `semantic-intent` and `cheapest`:
+
+```bash
+routerly router routing policy enable my-api semantic-intent --config '{
+  "embedding_provider": "openai",
+  "embedding_model": "text-embedding-3-small",
+  "intents": {
+    "code_review": {
+      "examples": ["Review this pull request", "What is wrong with this function?"],
+      "candidate_models": ["claude-3-7-sonnet"]
+    },
+    "billing": {
+      "examples": ["I need an invoice", "Refund request"],
+      "candidate_models": ["gpt-4.1-mini"]
+    }
+  }
+}'
+routerly router routing policy enable my-api cheapest
+```
+
+The same setup can be made in the dashboard under **Router > Routing**: add the `semantic-intent` policy, pick an embedding model, and fill the intents.
+
+Request with last user message `"Can you review this TypeScript function for bugs?"` (scores below are illustrative; real values depend on the embedding model):
+
+1. The message is embedded and compared with the `code_review` and `billing` centroids. Say `code_review` scores `0.78` and `billing` `0.31`. The top score is above `0.60` and the margin is above `0.08`, so the status is `confident`.
+2. Pool = `claude-3-7-sonnet`. `gpt-4.1-mini` gets `0.0` and is excluded, even though `cheapest` prefers it.
+3. `cheapest` scores only the remaining model. The router selects `claude-3-7-sonnet`.
+
+The trace in the **Router Response** panel shows `policy:semantic-intent:classification` (`status: confident`, `topIntent: code_review`), `policy:semantic-intent:result` (`allowed: [claude-3-7-sonnet]`, `excluded: [gpt-4.1-mini]`) and `router:excludes`. A message like `"What is the weather?"` scores below the threshold, the status is `unknown`, and both models stay in play, so `cheapest` picks the cheaper one.
+
 #### Trace entries
 
 The policy emits three trace entries visible in the **Router Response** panel of the dashboard:
