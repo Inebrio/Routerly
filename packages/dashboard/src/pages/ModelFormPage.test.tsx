@@ -1533,6 +1533,16 @@ describe('ModelFormPage — save edit', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
+  it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
+    denied.push('model:write');
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={vi.fn()} onCancel={vi.fn()} /></MemoryRouter>);
+    expect((await screen.findByRole('note')).textContent).toContain('model:write');
+    expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: /Save Changes/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
+  });
+
   it('embedded (drawer): edits by prop, onSaved instead of navigate, no page header', async () => {
     const user = userEvent.setup();
     const onSaved = vi.fn();

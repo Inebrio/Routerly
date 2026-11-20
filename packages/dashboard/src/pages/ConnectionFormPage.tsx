@@ -226,7 +226,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
       display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer',
       fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 0,
     }}>
-      <input type="checkbox" id="conn-enabled" checked={enabled}
+      <input type="checkbox" id="conn-enabled" checked={enabled} disabled={!canManage}
         onChange={e => setEnabled(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
       {t('connections.form.enabled')}
     </label>
@@ -260,6 +260,8 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
       <div className={embedded ? undefined : 'page-body'}>
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
+          {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
+          <fieldset className="form-lock" disabled={!canManage}>
           {embedded && <div className="form-group">{enabledToggle}</div>}
 
           <div className="form-section">
@@ -347,10 +349,12 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
           </div>
 
+          </fieldset>
+
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canManage && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
-            </button>
+            </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>
               <X size={14} /> {t('connections.form.cancel')}
             </button>

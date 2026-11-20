@@ -48,7 +48,7 @@ export function ActionMenu({ items, ariaLabel }: { items: ActionMenuItem[]; aria
           {items.map(it => (
             <button key={it.key} type="button" role="menuitem" disabled={it.disabled} title={it.title}
               className={`action-menu-item${it.danger ? ' danger' : ''}`}
-              onClick={() => { setOpen(false); it.onSelect(); }}>
+              onClick={() => { setOpen(false); button.current?.focus(); it.onSelect(); }}>
               {it.icon}{it.label}
             </button>
           ))}

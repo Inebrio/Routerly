@@ -792,6 +792,8 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
       <div className={embedded ? undefined : 'page-body'}>
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
+          {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}
+          <fieldset className="form-lock" disabled={!canWrite}>
 
           {/* ── Section: Model Information ────────────────────── */}
           <div className="form-section">
@@ -1269,11 +1271,13 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: -4 }}>{t('privacy.metadata.ownHint')}</p>
           </div>
 
+          </fieldset>
+
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}
-            </button>
+            </button>}
             {editingModelId && (
               <button type="button" className="btn btn-secondary" disabled={testState === 'loading'}
                 onClick={async () => { setTestState('loading'); setTestState(await testModel(editingModelId)); }}>

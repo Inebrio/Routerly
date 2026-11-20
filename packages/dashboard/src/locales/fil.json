@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} segundo ang nakalipas",
       "secondsAgo_other": "{{count}} segundo ang nakalipas",

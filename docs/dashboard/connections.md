@@ -64,7 +64,11 @@ open.
 with the same form as the dedicated pages (same fields, validation and
 permissions). The tree keeps its search, expansion and scroll. After a save the
 panel closes and the tree refreshes in place. Closing with Esc, the close button
-or a click outside asks for confirmation when something was typed. The routes
+or a click outside asks for confirmation when something was typed. Tab stays inside
+the panel and, on close, focus returns to the control that opened it. Without
+`connections:manage` (connection form) or `model:write` (model form) the form is
+read-only: fields are locked, Save is hidden and a note names the missing
+permission. The routes
 `/dashboard/connections/new`, `/dashboard/connections/:id/edit`,
 `/dashboard/models/new` and `/dashboard/models/:id` still work as full pages
 (deep links, return from Discovery).

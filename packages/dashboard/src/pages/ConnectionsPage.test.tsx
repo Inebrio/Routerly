@@ -545,6 +545,26 @@ describe('ConnectionsPage — drawer and row menu (ROUT-767)', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('returns focus to the menu trigger when the drawer closes (Esc), and keeps Tab inside it', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('My OpenAI');
+    const trigger = screen.getByRole('button', { name: 'Actions for My OpenAI' });
+    await pickAction('My OpenAI', 'Edit');
+    const dialog = screen.getByRole('dialog');
+    expect(document.activeElement).toBe(dialog);
+    for (let i = 0; i < 6; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('adds a model from the connection menu with the connection preselected, then refreshes the tree', async () => {
     renderPage();
     await screen.findByText('My OpenAI');

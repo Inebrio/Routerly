@@ -826,6 +826,13 @@ td .badge {
   margin-bottom: 14px;
 }
 
+/* Read-only form: a disabled fieldset locks every control, without the fieldset's own box. */
+.form-lock { border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-note {
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 14px;
+}
+
 /* ─── Chart wrappers ─────────────────────────────────────────────────────── */
 .chart-card {
   background: var(--bg-glass);

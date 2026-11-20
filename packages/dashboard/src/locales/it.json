@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "Puoi vederlo ma non modificarlo: serve il permesso {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} secondo fa",
       "secondsAgo_other": "{{count}} secondi fa",
