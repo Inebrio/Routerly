@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Token hakim penjaga",
       "stop": "Berhenti",
       "inputPlaceholder": "Kirim pesan yang sama ke kedua model..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

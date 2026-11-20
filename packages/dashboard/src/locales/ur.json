@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "حفاظت جج ٹوکنز",
       "stop": "رکیں",
       "inputPlaceholder": "دونوں ماڈلز کو بھیجنے کے لیے ایک ہی پیغام..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

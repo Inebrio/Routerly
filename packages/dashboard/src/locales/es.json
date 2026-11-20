@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Tokens del juez de la barrera de protección",
       "stop": "Detener",
       "inputPlaceholder": "Envía el mismo mensaje a ambos modelos..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

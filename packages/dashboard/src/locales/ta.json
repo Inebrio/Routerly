@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "गार्डरेल न्यायाधीश टोकन",
       "stop": "रोकना",
       "inputPlaceholder": "दोनों मॉडल को एक ही संदेश भेजें..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

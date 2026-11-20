@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Tokeny hodnotícího ochranného mechanismu",
       "stop": "Zastavit",
       "inputPlaceholder": "Odešlete stejnou zprávu oběma modelům..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

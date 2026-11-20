@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Skyddskontroll domaretoken",
       "stop": "Stopp",
       "inputPlaceholder": "Skicka samma meddelande till båda modellerna..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

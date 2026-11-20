@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Örtorny bíró tokenek",
       "stop": "Leállítás",
       "inputPlaceholder": "Küldje az ugyanezt az üzenetet mindkét modellnek..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

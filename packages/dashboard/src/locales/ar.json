@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "رموز حَكَم الحاجز الأمني",
       "stop": "إيقاف",
       "inputPlaceholder": "أرسل نفس الرسالة إلى كلا النموذجين..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

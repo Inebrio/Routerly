@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Suojakaiteen arviointimallin tokenit",
       "stop": "Pysäytä",
       "inputPlaceholder": "Lähetä samat viestit molemmille malleille..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

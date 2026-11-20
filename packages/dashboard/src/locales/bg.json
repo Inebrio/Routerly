@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Токени на съдията на ограничителя",
       "stop": "Стоп",
       "inputPlaceholder": "Изпратете същото съобщение до двата модела..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

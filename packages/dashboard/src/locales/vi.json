@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "Token thẩm phán tường lửa",
       "stop": "Dừng",
       "inputPlaceholder": "Gửi tin nhắn tương tự đến cả hai mô hình..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

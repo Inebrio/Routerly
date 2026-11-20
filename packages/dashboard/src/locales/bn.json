@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "গার্ডরেইল বিচারক টোকেন",
       "stop": "থামুন",
       "inputPlaceholder": "উভয় মডেল একই বার্তা পাঠান..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {

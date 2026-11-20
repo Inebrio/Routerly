@@ -2990,6 +2990,10 @@
       "guardrailTokensTitle": "توکن‌های داور محافظ",
       "stop": "توقف",
       "inputPlaceholder": "همان پیام را به هر دو مدل ارسال کنید…"
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Paste a token"
     }
   },
   "help": {
