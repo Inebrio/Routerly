@@ -18,9 +18,9 @@ import { api, ApiError } from '../api.js';
 const mockApi = vi.mocked(api);
 
 /** Path-aware mock: GET /api/connections (id/label resolution) returns `list`; any other call runs `rest`. */
-function mockWithList(list: unknown, rest: (method: string) => unknown) {
+function mockWithList(list: unknown, rest: (method: string, path: string) => unknown) {
   mockApi.mockImplementation((async (method: string, path: string) =>
-    method === 'GET' && path === '/api/connections' ? list : rest(method)) as never);
+    method === 'GET' && path === '/api/connections' ? list : rest(method, path)) as never);
 }
 
 afterEach(() => { vi.clearAllMocks(); mockApi.mockReset(); });
@@ -535,5 +535,72 @@ describe('connections models', () => {
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni'])).rejects.toThrow('exit');
     expect(String(err.mock.calls[0]![0])).toContain('502');
     expect(exit).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('connections catalog and import (ROUT-768)', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  const list = [{ id: 'c1', providerId: 'openai', label: 'openai', enabled: true }];
+  const cat = [
+    { id: 'gpt-a', contextWindow: 128000, pricing: { inputPer1kTokens: 1, outputPer1kTokens: 2 }, present: true },
+    { id: 'gpt-b', contextWindow: 0, pricing: { inputPer1kTokens: 1, outputPer1kTokens: 2 }, present: false },
+    { id: 'gpt-c', contextWindow: 0, pricing: { inputPer1kTokens: 1, outputPer1kTokens: 2 }, present: false },
+  ];
+  const out = () => vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
+  const importCall = () => mockApi.mock.calls.find(c => c[0] === 'POST');
+
+  it('catalog lists the connection catalog and marks what is on the connection', async () => {
+    mockWithList(list, () => cat);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/connections/c1/catalog');
+    expect(out()).toContain('gpt-b');
+    expect(out()).toContain('3 models, 1 already on "openai"');
+  });
+
+  it('catalog --json prints the entries with present', async () => {
+    mockWithList(list, () => cat);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai', '--json']);
+    expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
+  });
+
+  it('import posts the models enabled and prints added and skipped', async () => {
+    mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-b', reason: 'already_present' }] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', 'gpt-b']);
+    expect(importCall()).toEqual(['POST', '/api/connections/c1/models/import', { models: ['gpt-a', 'gpt-b'], enabled: true }]);
+    expect(out()).toContain('openai/gpt-a');
+    expect(out()).toContain('gpt-b (already_present)');
+  });
+
+  it('--no-enable sends enabled:false', async () => {
+    mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--no-enable']);
+    expect(importCall()![2]).toEqual({ models: ['gpt-a'], enabled: false });
+    expect(out()).toContain('(disabled)');
+  });
+
+  it('--all imports every catalog model that is not on the connection yet', async () => {
+    mockWithList(list, (m, p) => (m === 'GET' && p.endsWith('/catalog') ? cat : { added: ['openai/gpt-b', 'openai/gpt-c'], skipped: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', '--all']);
+    expect(importCall()![2]).toEqual({ models: ['gpt-b', 'gpt-c'], enabled: true });
+  });
+
+  it('needs model ids or --all, not both, and exits 1', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockWithList(list, () => ({}));
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai'])).rejects.toThrow('exit');
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'x', '--all'])).rejects.toThrow('exit');
+    expect(importCall()).toBeUndefined();
+    exit.mockRestore();
+  });
+
+  it('exits 1 when nothing was imported', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_in_catalog' }] }));
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+    exit.mockRestore();
   });
 });

@@ -2073,6 +2073,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Importa dal catalogo",
       "actions": "Azioni per",
       "closeDrawer": "Chiudi pannello"
     }
@@ -2134,6 +2135,31 @@
         "prev": "Precedente",
         "next": "Successivo",
         "range": "{{start}}–{{end}} di {{count}}"
+      },
+      "import": {
+        "importTitle": "Importa in {{label}}",
+        "importSubtitle": "Scegli i modelli {{provider}} da aggiungere a questa connessione. Dopo l'import resti qui.",
+        "backToConnections": "Torna alle connessioni",
+        "selected": "{{count}} selezionati",
+        "importSelected": "Importa selezionati",
+        "clearSelection": "Deseleziona",
+        "selectPage": "Seleziona i modelli di questa pagina",
+        "selectRow": "Seleziona {{id}}",
+        "importing": "Importazione…",
+        "imported": "{{count}} modelli importati in {{label}}.",
+        "importedNone": "Nessun modello importato.",
+        "skipped": "Saltati: {{list}}",
+        "importFailed": "Import non riuscito: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "non è nel catalogo",
+          "already_present": "già su questa connessione",
+          "id_taken": "id già usato"
+        },
+        "connectionNotFound": "Connessione non trovata.",
+        "present": "Già importato",
+        "enableNow": "Abilita subito",
+        "goToModels": "Vai ai modelli di questa connessione",
+        "readOnly": "Sola lettura: per importare servono i permessi di gestione connessioni e di scrittura modelli."
       }
     },
     "form": {

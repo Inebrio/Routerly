@@ -467,6 +467,32 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[] }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`.
 
+### Catalog of a Connection
+
+```
+GET /api/connections/:id/catalog
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
+
+The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+
+**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; list the upstream with `GET /api/connections/:id/models`) · `403`
+
+### Import Catalog Models into a Connection
+
+```
+POST /api/connections/:id/models/import
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage` **and** `model:write`)
+
+Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
+
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken`.
+
+**Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
+
 ### List the Upstream Models of a Connection
 
 ```

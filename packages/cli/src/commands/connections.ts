@@ -73,6 +73,14 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean };
+const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
+function fail(err: unknown): never {
+  if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+  else console.error(chalk.red(`Error: ${(err as Error).message}`));
+  process.exit(1);
+}
+
 export function makeConnectionsCommand(): Command {
   const cmd = new Command('connections').description('Manage provider connections (credentials shared by one or more model instances)');
 
@@ -431,6 +439,62 @@ Then register one: routerly model add --id <name>/<model> --provider custom --co
         else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
+    });
+
+  // ── connections catalog ──
+  cmd.command('catalog <idOrLabel>')
+    .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
+    .option('--json', 'Output raw JSON (entries with `present`)')
+    .addHelpText('after', `
+A provider without a catalog (custom, azure-openai...) answers with an error: list its upstream models with:
+  routerly connections models <connection>
+Import some of them with: routerly connections import <connection> <model...>
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const entries = await catalogOf(conn.id);
+        if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
+        for (const e of entries) {
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.present ? chalk.green('yes') : 'no']);
+        }
+        console.log(table.toString());
+        console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
+      } catch (err) { fail(err); }
+    });
+
+  // ── connections import ──
+  cmd.command('import <idOrLabel> [models...]')
+    .description('Import catalog models into a connection, several at once (list them with: routerly connections catalog <connection>)')
+    .option('--all', 'Import every catalog model the connection does not have yet')
+    .option('--no-enable', 'Create the models disabled (default: enabled)')
+    .option('--json', 'Output the result as JSON ({ added, skipped })')
+    .addHelpText('after', `
+Examples:
+  routerly connections import openai gpt-4o gpt-4o-mini
+  routerly connections import openai --all --no-enable
+  routerly connections import c1 claude-sonnet-4-5 --json
+Models already on the connection, unknown to the catalog or whose id is taken are skipped; the others are still imported.
+`)
+    .action(async (idOrLabel: string, models: string[], opts: { all?: boolean; enable: boolean; json?: boolean }) => {
+      let nothing = false;
+      try {
+        if (!!opts.all === !!models.length) throw new Error(opts.all ? 'Give model ids or --all, not both.' : 'Give at least one model id, or --all.');
+        const conn = await resolveConnection(idOrLabel);
+        const chosen = opts.all ? (await catalogOf(conn.id)).filter(e => !e.present).map(e => e.id) : models;
+        const res = chosen.length === 0 ? { added: [], skipped: [] } : await api<{ added: string[]; skipped: { upstreamModelId: string; reason: string }[] }>(
+          'POST', `/api/connections/${encodeURIComponent(conn.id)}/models/import`, { models: chosen, enabled: opts.enable });
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
+          if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
+          if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        }
+        nothing = res.added.length === 0;
+      } catch (err) { fail(err); }
+      if (nothing) process.exit(1);
     });
 
   // ── connections remove ──

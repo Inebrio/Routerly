@@ -131,3 +131,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Quota header store — in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
 - i18n — the new `connections.form.quota.*` keys carry the English text in every locale except where already translated (only `en`). Status: open.
 - Quota display — limit snapshots expose `quotaSource` and `stale`, but the dashboard model limits view and `model limits` table do not show `stale` yet. Status: open.
+
+## Added by ROUT-768 (import from the catalog per connection, 20/11/2026)
+- Model Discovery (global mode) — `isConfigured` is computed on the upstream id only: with two accounts of one provider it shows "configured" for both. Good looks like: Discovery global derives from the per-connection `present` (or shows the accounts that have it). Where: `GET /api/models/catalog` in `modules/api/api.ts`. Status: open.
+- Model Discovery / tables at 390px — wide tables scroll inside `.table-wrap` with no cue (provider and price columns are out of view, the select-all box and the action bar are not seen before scrolling). Where: Model Discovery in import mode, shared `.table-wrap`. Evidence: `/opt/routerly/evidence/ROUT-768/ui-admin-light-390.png`. Status: open.
+- Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
+- Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
+- i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
