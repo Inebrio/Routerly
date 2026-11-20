@@ -33,9 +33,10 @@ With `model:read`, the chevron expands the connection to list its models.
 Each model row shows its health (text and dot, with `report:read`), its state
 (`Enabled`, `Disabled`, `New`, `Unavailable` with the reason; same labels as the
 Models page), prices per 1M tokens (a dash when unpriced) and context window,
-plus a test button. With `model:write` you can also edit or remove a model
-(removal asks for confirmation), **Add model** (opens the model form with the
-connection preselected) and, when the connection's provider has catalog models and you also have
+plus a **⋯** menu. The menu has **Test** and, with `model:write`, **Edit** (opens
+the model form in a side panel) and **Remove** (asks for confirmation). With
+`model:write` the node also has **Add model** (opens the model form in a side
+panel with the connection preselected) and, when the connection's provider has catalog models and you also have
 `connections:manage`, **Import from the catalog** (see below). A connection without models
 shows an empty state.
 
@@ -47,21 +48,39 @@ return. Model instances whose connection no longer exists in the configuration
 returns them), so the dashboard cannot show them. Fix them in the
 configuration files.
 
-Each row also has a **Models** button (opening the Models page filtered to
-that connection, see [Models on a Connection](#models-on-a-connection)), and,
-with `connections:manage`, **Sync**, **Edit** and **Remove** buttons.
+Each connection row has a **⋯** menu (keyboard: Enter opens, arrows move, Esc
+closes) with **Models** (opens the Models page filtered to that connection, see
+[Models on a Connection](#models-on-a-connection)), **Add model** (with
+`model:write`) and, with `connections:manage`, **Edit**, **Sync** and **Remove**.
+Entries the user cannot use are not offered; **Sync** is shown disabled, with the
+reason, when catalog sync is off.
 
-With `connections:manage`, clicking anywhere else on a row opens the same
-edit page the pencil icon does. Without it the row is inert, since there is
-nothing to open.
+With `connections:manage`, clicking anywhere else on a row opens the edit side
+panel, like **Edit**. Without it the row is inert, since there is nothing to
+open.
+
+#### Side panel
+
+**Edit**, **Add connection** and **Add model** open a side panel over the tree
+with the same form as the dedicated pages (same fields, validation and
+permissions). The tree keeps its search, expansion and scroll. After a save the
+panel closes and the tree refreshes in place. Closing with Esc, the close button
+or a click outside asks for confirmation when something was typed. Tab stays inside
+the panel and, on close, focus returns to the control that opened it. Without
+`connections:manage` (connection form) or `model:write` (model form) the form is
+read-only: fields are locked, Save is hidden and a note names the missing
+permission. The routes
+`/dashboard/connections/new`, `/dashboard/connections/:id/edit`,
+`/dashboard/models/new` and `/dashboard/models/:id` still work as full pages
+(deep links, return from Discovery).
 
 Users without `connections:read` see a permission-denied empty state instead
 of the list.
 
 ### Adding a Connection
 
-Creating and editing a connection each live on their own dedicated page.
-There is no inline row expander.
+**Add connection** opens the connection form in a [side panel](#side-panel);
+the dedicated page `/dashboard/connections/new` still works.
 
 1. Click **+ Add Connection**. This navigates to `/dashboard/connections/new`.
 2. Fill in the form:
@@ -103,8 +122,8 @@ field mapping.
 
 ### Editing a Connection
 
-Click a row (or its **Edit** pencil icon) to navigate to
-`/dashboard/connections/:id/edit`, the same form used for creation, prefilled
+Click a row (or **Edit** in its **⋯** menu) to open the [side panel](#side-panel)
+(or the page `/dashboard/connections/:id/edit`), the same form used for creation, prefilled
 with the connection's current **Provider**, **Name**, **Endpoint**, and
 **Enabled** state. All fields are editable, including **Provider**. Renaming
 onto a name another connection already uses is rejected with
@@ -139,7 +158,7 @@ Removing a connection also removes its unused catalog models; if a router still 
 
 ### Removing a Connection
 
-Click the **Remove** (trash) icon. You will be asked to confirm; the dialog
+Choose **Remove** in the row's **⋯** menu. You will be asked to confirm; the dialog
 warns that instances bound to the connection will stop working - the API does
 not cascade-delete instances when a connection is deleted.
 

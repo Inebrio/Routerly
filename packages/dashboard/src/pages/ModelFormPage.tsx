@@ -215,24 +215,37 @@ function generateId(provider: string, modelId: string, existingIds: string[]): s
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
-export function ModelFormPage() {
+interface FormProps {
+  /** Model to edit (raw id); omitted = the route param, or creation. */
+  modelId?: string | undefined;
+  /** Connection preselected when creating; omitted = the `connection` query param. */
+  connectionId?: string | undefined;
+  /** Embedded in a drawer: called instead of navigating after a save. */
+  onSaved?: () => void;
+  onCancel?: () => void;
+}
+
+/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
+export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, onCancel }: FormProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { id } = useParams<{ id?: string }>();
+  const { id: routeId } = useParams<{ id?: string }>();
+  const id = modelId ?? routeId;
+  const embedded = Boolean(onSaved);
   const [searchParams] = useSearchParams();
   const { state: locationState } = useLocation();
   const catalogEntry = (locationState as { catalogEntry?: CatalogEntry } | null)?.catalogEntry ?? null;
   const cloneSourceId = searchParams.get('clone') ? decodeURIComponent(searchParams.get('clone')!) : null;
   const prefillProvider = searchParams.get('provider');
   const prefillModelId = searchParams.get('modelId');
-  const prefillConnection = searchParams.get('connection');
+  const prefillConnection = connectionProp ?? searchParams.get('connection');
   // Opened from Discovery: saving or cancelling returns there, keeping the connection.
   const backTo = searchParams.get('from') === 'discover'
     ? `/dashboard/models/discover${prefillConnection ? `?connection=${encodeURIComponent(prefillConnection)}` : ''}`
     : '/dashboard/models';
   const isEditing = Boolean(id);
   const isCloning = Boolean(cloneSourceId);
-  const editingModelId = isEditing ? decodeURIComponent(id!) : null;
+  const editingModelId = isEditing ? (modelId ?? decodeURIComponent(id!)) : null;
 
   const [catalog, setCatalog] = useState<ProviderCatalog>({});
   const PROVIDERS = Object.keys(catalog);
@@ -748,14 +761,14 @@ export function ModelFormPage() {
       } else {
         await createModel(payload);
       }
-      navigate(backTo);
+      if (onSaved) onSaved(); else navigate(backTo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
 
-  const goBack = () => navigate(backTo);
+  const goBack = () => (onCancel ? onCancel() : navigate(backTo));
 
   const providerModels = PROVIDER_MODELS[form.provider] ?? [];
   const selectedPreset = providerModels.find(m => m.id === form.id);
@@ -774,17 +787,19 @@ export function ModelFormPage() {
 
   return (
     <>
-      <div className="page-header">
+      {!embedded && <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('models.form.backToModels')}</span>
         </button>
         <h1>{editingModelId ? t('models.form.title.edit') : isCloning ? t('models.form.title.clone') : t('models.form.title.add')}</h1>
         <p>{editingModelId ? t('models.form.subtitle.edit', { id: editingModelId }) : isCloning ? t('models.form.subtitle.clone', { id: cloneSourceId }) : t('models.form.subtitle.add')}</p>
-      </div>
+      </div>}
 
-      <div className="page-body">
+      <div className={embedded ? undefined : 'page-body'}>
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
+          {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}
+          <fieldset className="form-lock" disabled={!canWrite}>
 
           {/* ── Section: Model Information ────────────────────── */}
           <div className="form-section">
@@ -1262,11 +1277,13 @@ export function ModelFormPage() {
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: -4 }}>{t('privacy.metadata.ownHint')}</p>
           </div>
 
+          </fieldset>
+
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}
-            </button>
+            </button>}
             {editingModelId && (
               <button type="button" className="btn btn-secondary" disabled={testState === 'loading'}
                 onClick={async () => { setTestState('loading'); setTestState(await testModel(editingModelId)); }}>

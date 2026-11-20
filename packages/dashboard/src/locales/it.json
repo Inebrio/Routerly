@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "Puoi vederlo ma non modificarlo: serve il permesso {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} secondo fa",
       "secondsAgo_other": "{{count}} secondi fa",
@@ -2051,7 +2052,9 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Importa dal catalogo"
+      "importFromCatalog": "Importa dal catalogo",
+      "actions": "Azioni per",
+      "closeDrawer": "Chiudi pannello"
     }
   },
   "models": {
