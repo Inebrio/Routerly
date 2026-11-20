@@ -34,7 +34,7 @@ Each model row shows its health (text and dot, with `report:read`), its state
 (`Enabled`, `Disabled`, `New`, `Unavailable` with the reason; same labels as the
 Models page), prices per 1M tokens (a dash when unpriced) and context window,
 plus a **⋯** menu. The menu has **Test** and, with `model:write`, **Edit** (opens
-the model form in a side panel) and **Remove** (asks for confirmation). With
+the model form in a side panel), **Enable** / **Disable** (same action as on the Models page; not offered for models without a connection) and **Remove** (asks for confirmation). With
 `model:write` the node also has **Add model** (opens the model form in a side
 panel with the connection preselected) and, when the connection's provider has catalog models and you also have
 `connections:manage`, **Import from the catalog** (see below). A connection without models

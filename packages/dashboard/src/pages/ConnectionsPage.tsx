@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Search, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Search, X, Power, PowerOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, getProviders, deleteModel, testModel, getProviderHealth, syncConnection,
+  getConnections, deleteConnection, getModels, getProviders, deleteModel, setModelsEnabled, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -132,6 +132,17 @@ export function ConnectionsPage() {
     setTests(r => ({ ...r, [id]: result }));
   }
 
+  async function toggleModel(m: Model) {
+    setError('');
+    try {
+      const { models: updated } = await setModelsEnabled([m.id], m.enabled === false);
+      const byId = new Map(updated.map(u => [u.id, u]));
+      setModels(ms => ms.map(x => byId.get(x.id) ?? x));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('models.page.state.failed'));
+    }
+  }
+
   function handleDeleteModel(m: Model) {
     setConfirmState({
       message: t('models.page.deleteConfirm', { id: m.id }),
@@ -174,6 +185,7 @@ export function ConnectionsPage() {
       { key: 'test', label: t('models.page.actions.test'), icon: <FlaskConical size={14} />, onSelect: () => void handleTest(m.id) },
       ...(canWriteModels ? [
         { key: 'edit', label: t('models.page.actions.edit'), icon: <Edit2 size={14} />, onSelect: () => openDrawer({ kind: 'model', modelId: m.id }) },
+        ...(m.orphan ? [] : [{ key: 'toggle', label: m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow'), icon: m.enabled === false ? <Power size={14} /> : <PowerOff size={14} />, onSelect: () => void toggleModel(m) }]),
         { key: 'remove', label: t('models.page.actions.remove'), icon: <Trash2 size={14} />, danger: true, onSelect: () => handleDeleteModel(m) },
       ] : []),
     ];
