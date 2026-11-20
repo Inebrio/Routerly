@@ -42,7 +42,7 @@ Results are paginated at 20 models per page.
 
 Health columns show a dash when no data is available for the window. The health data refreshes automatically every 30 seconds (visible in the subtitle bar).
 
-With `models:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
+With `model:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
 
 Click any column header to sort.
 

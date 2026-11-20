@@ -25,7 +25,7 @@ function makeCmd() {
   return cmd;
 }
 
-const baseRole = { id: 'viewer', name: 'Viewer', permissions: ['usage:read'] };
+const baseRole = { id: 'viewer', name: 'Viewer', permissions: ['report:read'] };
 
 // ── role list ─────────────────────────────────────────────────────────────────
 
@@ -42,7 +42,7 @@ describe('role list', () => {
     await makeCmd().parseAsync(['node', 'role', 'list']);
     expect(mockApi).toHaveBeenCalledWith('GET', '/api/roles');
     expect(lines.join('\n')).toContain('Viewer');
-    expect(lines.join('\n')).toContain('usage:read');
+    expect(lines.join('\n')).toContain('report:read');
   });
 
   it('shows "(none)" for role with no permissions', async () => {
@@ -96,11 +96,11 @@ describe('role add', () => {
     mockApi.mockResolvedValueOnce(baseRole);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
-    await makeCmd().parseAsync(['node', 'role', 'add', '--id', 'viewer', '--name', 'Viewer', '--permissions', 'usage:read']);
+    await makeCmd().parseAsync(['node', 'role', 'add', '--id', 'viewer', '--name', 'Viewer', '--permissions', 'report:read']);
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/roles', {
       id: 'viewer',
       name: 'Viewer',
-      permissions: ['usage:read'],
+      permissions: ['report:read'],
     });
     expect(lines.join('\n')).toContain('created');
   });
@@ -114,9 +114,9 @@ describe('role add', () => {
 
   it('parses comma-separated permissions', async () => {
     mockApi.mockResolvedValueOnce(baseRole);
-    await makeCmd().parseAsync(['node', 'role', 'add', '--id', 'dev', '--name', 'Dev', '--permissions', 'usage:read,models:read']);
+    await makeCmd().parseAsync(['node', 'role', 'add', '--id', 'dev', '--name', 'Dev', '--permissions', 'report:read,model:read']);
     const call = mockApi.mock.calls[0]!;
-    expect((call[2] as { permissions: string[] }).permissions).toEqual(['usage:read', 'models:read']);
+    expect((call[2] as { permissions: string[] }).permissions).toEqual(['report:read', 'model:read']);
   });
 
   it('exits 1 on API error', async () => {
@@ -149,8 +149,8 @@ describe('role edit', () => {
 
   it('updates permissions only', async () => {
     mockApi.mockResolvedValueOnce(baseRole);
-    await makeCmd().parseAsync(['node', 'role', 'edit', 'viewer', '--permissions', 'usage:read,models:read']);
-    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/roles/viewer', { permissions: ['usage:read', 'models:read'] });
+    await makeCmd().parseAsync(['node', 'role', 'edit', 'viewer', '--permissions', 'report:read,model:read']);
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/roles/viewer', { permissions: ['report:read', 'model:read'] });
   });
 
   it('clears permissions with empty string', async () => {
@@ -162,8 +162,8 @@ describe('role edit', () => {
 
   it('updates both name and permissions', async () => {
     mockApi.mockResolvedValueOnce(baseRole);
-    await makeCmd().parseAsync(['node', 'role', 'edit', 'viewer', '--name', 'X', '--permissions', 'usage:read']);
-    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/roles/viewer', { name: 'X', permissions: ['usage:read'] });
+    await makeCmd().parseAsync(['node', 'role', 'edit', 'viewer', '--name', 'X', '--permissions', 'report:read']);
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/roles/viewer', { name: 'X', permissions: ['report:read'] });
   });
 
   it('exits 1 with no fields', async () => {
@@ -208,5 +208,20 @@ describe('role remove', () => {
     await expect(makeCmd().parseAsync(['node', 'role', 'remove', 'admin'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('protected'));
+  });
+});
+
+// ── help examples ─────────────────────────────────────────────────────────────
+describe('role add/edit help examples', () => {
+  it('use only permissions that exist in the service ALL_PERMISSIONS', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../../../service/src/modules/auth/roles.ts', import.meta.url), 'utf8');
+    const block = src.slice(src.indexOf('ALL_PERMISSIONS'), src.indexOf('];'));
+    const valid = new Set(block.match(/'[a-z]+:[a-z]+'/g)!.map(s => s.slice(1, -1)));
+    expect(valid.size).toBeGreaterThan(20);
+    const text = readFileSync(new URL('./role.ts', import.meta.url), 'utf8');
+    const used = [...text.matchAll(/--permissions "?([a-z:,]+)"?/g)].flatMap(m => m[1].split(',')).filter(p => p.includes(':'));
+    expect(used.length).toBeGreaterThan(4);
+    for (const p of used) expect(valid.has(p), p).toBe(true);
   });
 });
