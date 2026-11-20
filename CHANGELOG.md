@@ -12,6 +12,9 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+### Fixed
+- Proxy: when every candidate fails with a provider 5xx (e.g. Azure OpenAI or Vertex `mock-500`), the 503 message now carries the provider status and text ("Last provider error: 500 ...") on the OpenAI and Anthropic lanes; `model test`, 4xx and 429 already showed it (ROUT-662).
+
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

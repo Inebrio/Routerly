@@ -12,7 +12,7 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -245,6 +245,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): when no candidate succeeds it is
     // returned as-is (status + body) instead of a generic 503, like a direct provider call.
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    let lastFailure = ''
     const moderation = createModerationFallback(ctx, 'openai')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -279,7 +280,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
         clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body), ...(headers ? { headers } : {}) }
         rememberUpstreamError(router.id, ar.status, ar.body, headers)
-      }
+      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true
       if (model.id === primaryModelId) primaryFailed = true
       return takeAttemptFailure(ctx)
@@ -295,7 +296,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       } else if (clientError) {
         ctx.result = { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
       } else {
-        ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
+        ctx.result = { kind: 'block', status: 503, body: { error: { message: `All candidate models failed or are budget-exhausted.${lastFailure ? ` Last provider error: ${lastFailure}` : ''}`, type: 'server_error' } } }
       }
     }, laneFallbackOptions(ctx))
   },

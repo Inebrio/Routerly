@@ -10,7 +10,7 @@ import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -268,6 +268,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
     // candidate succeeds, instead of a generic 503, like a direct provider call.
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    let lastFailure = ''
     const moderation = createModerationFallback(ctx, 'anthropic')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -286,7 +287,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
         clientError = { status: ar.status, body: upstreamErrorBody('anthropic', ar.status, ar.body), ...(headers ? { headers } : {}) }
         rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
-      }
+      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true
       // The fault (if any) was already recorded once by handleProviderResult inside
       // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
@@ -297,7 +298,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       const refused = moderation.exhausted()
       ctx.result = refused ?? (clientError
         ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } })
+        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: `All candidate models are budget-exhausted or unavailable.${lastFailure ? ` Last provider error: ${lastFailure}` : ''}` } } })
     }, laneFallbackOptions(ctx))
   },
 }
