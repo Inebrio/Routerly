@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth, syncConnection,
+  getConnections, deleteConnection, getModels, getProviders, deleteModel, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -32,7 +32,11 @@ export function ConnectionsPage() {
   const [error, setError] = useState('');
   const [models, setModels] = useState<Model[]>([]);
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // ?connection=ID opens that connection (the way back from "Import from the catalog").
+  const openId = useSearchParams()[0].get('connection');
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(openId ? [openId] : []));
+  // Providers with catalog models: only those get "Import from the catalog" (others list upstream models with the CLI).
+  const [catalogProviders, setCatalogProviders] = useState<Set<string>>(new Set());
   const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const [syncing, setSyncing] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -48,6 +52,7 @@ export function ConnectionsPage() {
       setConnections(conns);
       // Models and health only enrich the tree: a failure here must not hide the connections.
       if (canReadModels) getModels().then(setModels).catch(() => {});
+      if (canReadModels) getProviders().then(p => setCatalogProviders(new Set(Object.entries(p).filter(([, v]) => v.models.some(m => !m.deprecated)).map(([k]) => k)))).catch(() => {});
       if (canReadModels && canReadHealth) {
         getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(() => {});
       }
@@ -120,7 +125,7 @@ export function ConnectionsPage() {
   const knownIds = new Set(connections.map(c => c.id));
   const modelsOf = (connId: string) => models.filter(m => (connId === ORPHAN ? !m.connectionId || !knownIds.has(m.connectionId) : m.connectionId === connId));
 
-  function renderModels(connId: string, connEnabled = true) {
+  function renderModels(connId: string, connEnabled = true, providerId?: string) {
     const list = modelsOf(connId);
     const addHref = connId === ORPHAN ? '/dashboard/models/new' : `/dashboard/models/new?connection=${encodeURIComponent(connId)}`;
     return (
@@ -167,7 +172,11 @@ export function ConnectionsPage() {
         {canWriteModels && (
           <div className="tree-add">
             <Link to={addHref} className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
-            <Link to={connId === ORPHAN ? '/dashboard/models/discover' : `/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+            {connId === ORPHAN
+              ? <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+              : providerId && catalogProviders.has(providerId) && can('connections:manage') && (
+                <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
+              )}
           </div>
         )}
       </div>
@@ -294,7 +303,7 @@ export function ConnectionsPage() {
                         )}
                       </div>
                     </div>
-                    {canReadModels && expanded.has(conn.id) && renderModels(conn.id, conn.enabled)}
+                    {canReadModels && expanded.has(conn.id) && renderModels(conn.id, conn.enabled, conn.providerId)}
                   </li>
                 ))}
               </ul>

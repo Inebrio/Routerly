@@ -124,3 +124,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `honorRequestedModel` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
+
+## Added by ROUT-768 (import from the catalog per connection, 20/11/2026)
+- Model Discovery (global mode) — `isConfigured` is computed on the upstream id only: with two accounts of one provider it shows "configured" for both. Good looks like: Discovery global derives from the per-connection `present` (or shows the accounts that have it). Where: `GET /api/models/catalog` in `modules/api/api.ts`. Status: open.
+- Model Discovery / tables at 390px — wide tables scroll inside `.table-wrap` with no cue (provider and price columns are out of view, the select-all box and the action bar are not seen before scrolling). Where: Model Discovery in import mode, shared `.table-wrap`. Evidence: `/opt/routerly/evidence/ROUT-768/ui-admin-light-390.png`. Status: open.
+- Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
+- Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
+- i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.

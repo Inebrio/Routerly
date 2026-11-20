@@ -7,6 +7,7 @@ vi.mock('../api', () => ({
   getConnections: vi.fn(),
   deleteConnection: vi.fn(),
   getModels: vi.fn(),
+  getProviders: vi.fn(),
   deleteModel: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
@@ -34,12 +35,13 @@ vi.mock('../components/ConfirmDialog', () => ({
 }));
 
 import { ConnectionsPage } from './ConnectionsPage';
-import { getConnections, deleteConnection, getModels, getProviderHealth, syncConnection } from '../api';
+import { getConnections, deleteConnection, getModels, getProviders, getProviderHealth, syncConnection } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockDeleteConnection = vi.mocked(deleteConnection as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
+const mockGetProviders = vi.mocked(getProviders as () => Promise<unknown>);
 const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
@@ -62,6 +64,7 @@ function renderPage() {
 beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockDeleteConnection.mockResolvedValue(undefined);
   mockGetModels.mockResolvedValue([]);
@@ -410,5 +413,39 @@ describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
     expect(screen.queryByTitle('Sync models from the catalog')).toBeNull();
     expect(screen.queryByTitle(/Catalog sync is off/)).toBeNull();
     expect(screen.getByText(/^3 models/)).not.toBeNull();
+  });
+});
+
+describe('ConnectionsPage — import from the catalog (ROUT-768)', () => {
+  const open = () => screen.findByRole('button', { name: /Show or hide models of/ }).then(b => userEvent.click(b));
+
+  it('offers "Import from the catalog" only on a connection whose provider has a catalog', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection(), makeConnection({ id: 'c9', providerId: 'custom', label: 'Mine' })]);
+    renderPage();
+    const toggles = await screen.findAllByRole('button', { name: /Show or hide models of/ });
+    await userEvent.click(toggles[0]!);
+    await userEvent.click(toggles[1]!);
+    const links = await screen.findAllByRole('link', { name: 'Import from the catalog' });
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute('href')).toBe('/dashboard/models/discover?connection=c1');
+  });
+
+  it('does not offer it without connections:manage', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    mockUseAuth.mockReturnValue({
+      user: { id: 'u1', email: 'u@test.com', role: 'member' }, isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
+      can: vi.fn((p: string) => ['connections:read', 'model:read', 'model:write'].includes(p)),
+    });
+    renderPage();
+    await open();
+    await screen.findByText('Add model');
+    expect(screen.queryByRole('link', { name: 'Import from the catalog' })).toBeNull();
+  });
+
+  it('?connection=ID opens that connection (the way back from the import)', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    mockGetModels.mockResolvedValue([{ id: 'My OpenAI/gpt-a', connectionId: 'c1', cost: {} }]);
+    render(<MemoryRouter initialEntries={['/dashboard/connections?connection=c1']}><ConnectionsPage /></MemoryRouter>);
+    expect(await screen.findByText('My OpenAI/gpt-a')).not.toBeNull();
   });
 });

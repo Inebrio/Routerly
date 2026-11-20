@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getModelCatalog: vi.fn(),
+  getConnectionCatalog: vi.fn(),
   getConnections: vi.fn(),
   importCatalogModels: vi.fn(),
 }));
@@ -46,7 +47,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ModelDiscoveryPage } from './ModelDiscoveryPage';
-import { getModelCatalog, getConnections, importCatalogModels } from '../api';
+import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels } from '../api';
 
 const mockGetCatalog = vi.mocked(getModelCatalog as () => Promise<unknown>);
 
@@ -732,6 +733,9 @@ describe('ModelDiscoveryPage — pagination', () => {
 // ── Import mode (?connection=ID, ROUT-768) ─────────────────────────────────────
 
 describe('ModelDiscoveryPage — import into a connection', () => {
+  const mockConnCatalog = vi.mocked(getConnectionCatalog as () => Promise<unknown>);
+  const imp = () => vi.mocked(importCatalogModels as () => Promise<unknown>);
+  const entry = (id: string, present = false) => { const { isConfigured: _x, ...e } = makeEntry({ id }) as Record<string, unknown>; return { ...e, present }; };
   function renderImport() {
     return render(
       <MemoryRouter initialEntries={['/dashboard/models/discover?connection=c1']}>
@@ -740,47 +744,75 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     );
   }
   beforeEach(() => {
+    canMock.mockImplementation(() => true);
     vi.mocked(getConnections as () => Promise<unknown>).mockResolvedValue([{ id: 'c1', label: 'Main', providerId: 'openai', enabled: true }]);
-    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'a' }), makeEntry({ id: 'b' }), makeEntry({ id: 'done', isConfigured: true })]);
+    mockConnCatalog.mockResolvedValue([entry('a'), entry('b'), entry('done', true)]);
   });
 
-  it('asks the catalog of the connection, selects several rows, imports and stays on the page', async () => {
-    const imp = vi.mocked(importCatalogModels as () => Promise<unknown>);
-    imp.mockResolvedValue({ added: ['Main/a', 'Main/b'], skipped: [] });
+  it('asks the catalog of the connection, selects several rows, imports enabled and stays on the page', async () => {
+    imp().mockResolvedValue({ added: ['Main/a', 'Main/b'], skipped: [] });
     const user = userEvent.setup();
     renderImport();
     expect(await screen.findByText('Import into Main')).toBeTruthy();
-    expect(mockGetCatalog).toHaveBeenCalledWith('c1');
+    expect(mockConnCatalog).toHaveBeenCalledWith('c1');
+    expect(mockGetCatalog).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Select done') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText('Already imported')).toBeTruthy();
     await user.click(screen.getByLabelText('Select a'));
     await user.click(screen.getByLabelText('Select b'));
     expect(screen.getByText('2 selected')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /import selected/i }));
-    expect(imp).toHaveBeenCalledWith('c1', ['a', 'b']);
+    expect(imp()).toHaveBeenCalledWith('c1', ['a', 'b'], true);
     expect(await screen.findByText(/2 models imported into Main/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Go to the models of this connection' }).getAttribute('href')).toBe('/dashboard/connections?connection=c1');
     expect(navigateFn).not.toHaveBeenCalled();
-    expect(mockGetCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
+    expect(mockConnCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
     expect(screen.queryByText('2 selected')).toBeNull();
   });
 
+  it('"Enable right away" off imports the models disabled', async () => {
+    imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(screen.getByRole('switch', { name: 'Enable right away' }));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp()).toHaveBeenCalledWith('c1', ['a'], false);
+  });
+
+  it('select-page takes only the rows that are not on the connection yet', async () => {
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select the models of this page'));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+  });
+
   it('shows skipped models and the error of a failed import', async () => {
-    const imp = vi.mocked(importCatalogModels as () => Promise<unknown>);
-    imp.mockResolvedValueOnce({ added: [], skipped: [{ upstreamModelId: 'a', reason: 'id_taken' }] });
+    imp().mockResolvedValueOnce({ added: [], skipped: [{ upstreamModelId: 'a', reason: 'id_taken' }] });
     const user = userEvent.setup();
     renderImport();
     await user.click(await screen.findByLabelText('Select a'));
     await user.click(screen.getByRole('button', { name: /import selected/i }));
     expect(await screen.findByText(/No model imported\. Skipped: a \(id already used\)/)).toBeTruthy();
-    imp.mockRejectedValueOnce(new Error('boom'));
+    imp().mockRejectedValueOnce(new Error('boom'));
     await user.click(screen.getByLabelText('Select b'));
     await user.click(screen.getByRole('button', { name: /import selected/i }));
     expect(await screen.findByText('Import failed: boom')).toBeTruthy();
   });
 
-  it('without model:write there are no checkboxes', async () => {
-    canMock.mockImplementation(p => p !== 'model:write');
+  it('a provider without catalog shows the service error, no table', async () => {
+    mockConnCatalog.mockRejectedValue(new Error('The catalog has no models for provider "custom"'));
+    renderImport();
+    expect(await screen.findByText(/catalog has no models/)).toBeTruthy();
+    expect(screen.queryByLabelText('Select a')).toBeNull();
+  });
+
+  it.each([['model:write'], ['connections:manage']])('without %s there are no checkboxes and the reason is shown', async (missing) => {
+    canMock.mockImplementation(p => p !== missing);
     renderImport();
     await screen.findByText('Import into Main');
     expect(screen.queryByLabelText('Select a')).toBeNull();
+    expect(screen.getByText(/Read-only: importing needs/)).toBeTruthy();
+    expect(screen.queryByText('Add')).toBeNull();
   });
 });

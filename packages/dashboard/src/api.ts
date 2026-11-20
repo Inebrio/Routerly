@@ -317,13 +317,15 @@ export interface CatalogEntry {
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
 export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
-/** `connectionId`: only that connection's provider; `isConfigured` = already on that connection. */
-export const getModelCatalog = (connectionId?: string) =>
-  request<CatalogEntry[]>(connectionId ? `/models/catalog?connection=${encodeURIComponent(connectionId)}` : '/models/catalog');
-/** Imports catalog models (upstream ids) into a connection, enabled. Partial: what cannot be imported comes back in `skipped`. */
-export const importCatalogModels = (connectionId: string, models: string[]) =>
-  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_configured' | 'id_taken' }[] }>(
-    `/connections/${encodeURIComponent(connectionId)}/import-models`, { method: 'POST', body: JSON.stringify({ models }) });
+export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
+/** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
+export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { present: boolean };
+export const getConnectionCatalog = (connectionId: string) =>
+  request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
+/** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
+export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
+    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
   endpoint: string;

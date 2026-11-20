@@ -35,7 +35,8 @@ Each model row shows its health (text and dot, with `report:read`), its state
 Models page), prices per 1M tokens (a dash when unpriced) and context window,
 plus a test button. With `model:write` you can also edit or remove a model
 (removal asks for confirmation), **Add model** (opens the model form with the
-connection preselected) and **Discover models**. A connection without models
+connection preselected) and, when the connection's provider has catalog models and you also have
+`connections:manage`, **Import from the catalog** (see below). A connection without models
 shows an empty state.
 
 Models with no `connectionId` (for example created in the model form with an
@@ -126,6 +127,10 @@ settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigu
 The connection form has a **Privacy** section with three rows: **Retention**, **Training** and **Region**. Each row has a value (**Unknown** by default, which declares nothing), a **Source** (**Verified** or **Operator**), a **Verified on** date, an optional **Expires on** date (empty means 365 days after verification) and an optional **Reference** (URL or note, never a secret). **Verified on** is required once a value is set; a region must be 2 to 32 lowercase letters, digits or hyphens. An error blocks saving.
 
 An unset property is unknown and never satisfies a router's [privacy requirements](../concepts/privacy.md). A selection on declared metadata is not a legal certification. Without `connections:manage` the section is read-only.
+### Import from the Catalog
+
+**Import from the catalog** (on the connection's node) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection's models (`/dashboard/connections?connection=<id>` opens that connection). Imported models are not marked **New** (you chose them). Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. Providers with no catalog (`custom`, `azure-openai`...) do not offer the button: use `routerly connections models <connection>` to see what the upstream offers. CLI: `routerly connections catalog` and `routerly connections import`.
+
 ### Catalog Sync
 
 The **Catalog sync** switch makes the connection load its provider's models from the Routerly catalog and keep their availability up to date. It is on by default for new connections, except `ollama`, `custom` and `azure-openai`; connections that existed before stay off until you turn it on. Loaded models arrive disabled and marked **New** (see [Models](models.md)). **Sync now** re-checks the catalog on demand (needs `connections:manage`); the catalog is also checked every 6 hours and with `routerly catalog refresh`. When a model disappears from the catalog, the `config.model_unavailable` notification names the routers that use it; `config.model_restored` follows when it returns.

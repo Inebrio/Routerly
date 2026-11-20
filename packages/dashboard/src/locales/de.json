@@ -2043,7 +2043,8 @@
       "price": "${{input}} in / ${{output}} out pro 1M",
       "addModel": "Modell hinzufügen",
       "discover": "Modelle ermitteln",
-      "orphans": "Modelle ohne Verbindung ({{count}})"
+      "orphans": "Modelle ohne Verbindung ({{count}})",
+      "importFromCatalog": "Import from the catalog"
     }
   },
   "models": {
@@ -2120,10 +2121,14 @@
         "importFailed": "Import failed: {{error}}",
         "skipReason": {
           "not_in_catalog": "not in the catalog",
-          "already_configured": "already on this connection",
-          "id_taken": "id already used"
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
         },
-        "connectionNotFound": "Connection not found."
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
