@@ -91,7 +91,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Main', credentials: { apiKey: 'sk' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('creates a connection when connections.json holds entries without a label (ROUT-359)', async () => {
@@ -105,7 +105,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'x', credentials: { apiKey: 'sk' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('forbids POST /api/connections without permission', async () => {
@@ -135,7 +135,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Main', credentials: { apiKey: 'sk-secret' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     expect(body.credentials).toBeUndefined()
     expect(JSON.stringify(body)).not.toContain('sk-secret')
@@ -151,7 +151,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(JSON.parse(res.body).providerName).toBe('deepseek')
     const [, stored] = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')!
     expect(stored[0].providerName).toBe('deepseek')
@@ -169,7 +169,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'anthropic-web', label: 'x', credentials: { cookiePlain: 'sk-ant-sid01-x' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('allows oauth connections when provider-oauth module has no record (defaults enabled)', async () => {
@@ -179,7 +179,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: 'tok' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('rejects an anthropic-oauth connection with an empty token (400)', async () => {
@@ -213,7 +213,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'x', credentials: {}, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(mockReadConfig).not.toHaveBeenCalledWith('modules')
   })
 
@@ -230,7 +230,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     expect(body.credentials).toBeUndefined()
     expect(JSON.stringify(body)).not.toContain('live-access-token')
@@ -255,7 +255,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -272,7 +272,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Native Conn', credentials: { apiKey: 'sk-plaintext-abc' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -290,7 +290,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -317,7 +317,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     // Non-secret cloud fields are returned (so the edit form can prefill them); secrets are not.
     expect(body.credentials).toEqual({ awsRegion: 'us-east-1', awsAccessKeyId: 'AKIA-x' })
@@ -709,7 +709,7 @@ describe('connection labels are generated and unique', () => {
       payload: { providerId: 'openai', credentials: {}, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(JSON.parse(res.body).label).toBe('openai')
   })
 
@@ -1077,7 +1077,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       seed(['connections:manage'])
       mockSync.mockResolvedValue(summary)
       const res = await create('openai')
-      expect(res.statusCode).toBe(200)
+      expect(res.statusCode).toBe(201)
       expect(res.json().sync).toEqual(summary)
       expect(res.json().catalogSync).toBe(true)
       expect(writtenConnection().catalogSync).toBe(true)
@@ -1087,7 +1087,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
     it.each(['ollama', 'custom', 'azure-openai'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
       seed(['connections:manage'])
       const res = await create(providerId)
-      expect(res.statusCode).toBe(200)
+      expect(res.statusCode).toBe(201)
       expect(res.json().catalogSync).toBe(false)
       expect(res.json().sync).toEqual({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false })
       expect(mockSync).not.toHaveBeenCalled()
@@ -1104,7 +1104,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       seed(['connections:manage'])
       mockSync.mockRejectedValue(new Error('catalog down'))
       const res = await create('openai')
-      expect(res.statusCode).toBe(200)
+      expect(res.statusCode).toBe(201)
       expect(res.json().sync.catalogAvailable).toBe(false)
       expect(writtenConnection().id).toBe('test-uuid-1234')
     })

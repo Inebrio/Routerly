@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- `POST /api/connections` answers `201 Created` (was 200); secrets in provider error text (usage `errorMessage`, service log) are masked with `[redacted]`; `routerly model show` prints every limit window and the catalog limits with their source (ROUT-484).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

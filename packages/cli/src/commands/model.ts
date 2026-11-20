@@ -373,11 +373,15 @@ Examples:
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
-      const modelLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
-      console.log(chalk.bold('\nLimits:'));
+      // Own limits win; otherwise the ones the catalog declares (with their source), like the dashboard.
+      const ownLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
+      const catalogLimits = m.catalogDefaults?.limits ?? [];
+      const modelLimits = ownLimits.length > 0 ? ownLimits : catalogLimits;
+      console.log(chalk.bold(`\nLimits${ownLimits.length === 0 && catalogLimits.length > 0 ? ' (from catalog)' : ''}:`));
       if (modelLimits.length === 0) console.log(line('Limits', '-'));
       for (const l of modelLimits) {
-        console.log(`  ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}`);
+        const ref = ownLimits.length === 0 && l.reference ? chalk.gray(` (${l.reference})`) : '';
+        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ref}`);
       }
 
       // Catalog tracking section
