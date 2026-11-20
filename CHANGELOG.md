@@ -106,6 +106,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 
+- **Removed the unused `modules:manage` permission.** Since modules cannot be disabled, no route checked it. It is gone from the permission list, the Roles page and notification targets; at startup it is stripped from saved custom roles and channel targets (backup first, log line `[startup] removed the obsolete modules:manage permission …`). Existing roles keep loading.
 - **Catalog capabilities match the product.** The Routerly-Providers catalog declares `tools` (was `functionCalling`), `thinking`, `vision`, `json`, `embedding`, `streaming` and `audio`, each value with an official source in `capabilities-sources.json`; an absent flag is unknown. A check (`scripts/check-capabilities.mjs`, also in CI) fails on unknown or legacy flags, wrong types and values without a source. Catalog files for Routerly 0.6.0 and earlier keep the old name `functionCalling`. The daily catalog run writes the source of every capability it applies into the same register.
 - **README as landing page.** New positioning, a first proof with a decision-trace image, three routing recipes, a benchmark with its limits, a dated comparison with sources and a list of known limits. Install commands, comparison and tagline in `docs/intro.md` and the quick-start pins aligned to 0.6.1 (ROUT-731).
 

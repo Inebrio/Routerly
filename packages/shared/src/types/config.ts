@@ -1162,7 +1162,6 @@ export type Permission =
   | 'token:write'
   | 'role:write'
   | 'modules:read'
-  | 'modules:manage'
   | 'audit:read'
   | 'connections:read'
   | 'connections:manage'
