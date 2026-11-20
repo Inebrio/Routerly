@@ -2046,7 +2046,11 @@
       "price": "${{input}} vstup / ${{output}} výstup za 1M",
       "addModel": "Pridať model",
       "discover": "Objaviť modely",
-      "orphans": "Modely bez pripojenia ({{count}})"
+      "orphans": "Modely bez pripojenia ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {

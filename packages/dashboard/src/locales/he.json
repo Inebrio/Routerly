@@ -2046,7 +2046,11 @@
       "price": "${{input}} קלט / ${{output}} פלט לכל 1M",
       "addModel": "הוסף מודל",
       "discover": "גלה מודלים",
-      "orphans": "מודלים ללא חיבור ({{count}})"
+      "orphans": "מודלים ללא חיבור ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
     }
   },
   "models": {

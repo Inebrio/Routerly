@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Search, X } from 'lucide-react';
 import {
   getConnections, deleteConnection, getModels, deleteModel, testModel, getProviderHealth, syncConnection,
   type Connection, type Model, type ProviderHealth,
@@ -9,12 +9,19 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
+import { useFilterState } from '../hooks/useFilterState';
 import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
 
 const ORPHAN = '__none__';
 const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
   healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)',
 };
+
+// Worst first: a connection shows the most severe health among its models.
+const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy'];
+const EXPANDED_KEY = 'connections-tree-expanded';
+const serializeIds = (v: Set<string>) => JSON.stringify([...v]);
+const deserializeIds = (v: string) => new Set<string>(JSON.parse(v) as string[]);
 
 export function ConnectionsPage() {
   const { t } = useTranslation();
@@ -32,7 +39,9 @@ export function ConnectionsPage() {
   const [error, setError] = useState('');
   const [models, setModels] = useState<Model[]>([]);
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // Remembered across reloads, like the other list filters (useFilterState).
+  const [expanded, setExpanded] = useFilterState<Set<string>>({ key: EXPANDED_KEY, defaultValue: new Set(), serialize: serializeIds, deserialize: deserializeIds });
+  const [search, setSearch] = useState('');
   const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const [syncing, setSyncing] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -47,9 +56,10 @@ export function ConnectionsPage() {
       const conns = await getConnections();
       setConnections(conns);
       // Models and health only enrich the tree: a failure here must not hide the connections.
-      if (canReadModels) getModels().then(setModels).catch(() => {});
+      const enrichFailed = () => setError(t('connections.tree.loadFailed'));
+      if (canReadModels) getModels().then(setModels).catch(enrichFailed);
       if (canReadModels && canReadHealth) {
-        getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(() => {});
+        getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed'));
@@ -120,8 +130,26 @@ export function ConnectionsPage() {
   const knownIds = new Set(connections.map(c => c.id));
   const modelsOf = (connId: string) => models.filter(m => (connId === ORPHAN ? !m.connectionId || !knownIds.has(m.connectionId) : m.connectionId === connId));
 
-  function renderModels(connId: string, connEnabled = true) {
-    const list = modelsOf(connId);
+  const q = search.trim().toLowerCase();
+  const connMatches = (c: Connection) =>
+    [c.label, providerLabel(c.providerId), c.providerName, c.endpoint].some(v => v?.toLowerCase().includes(q));
+  const modelMatches = (m: Model) => m.id.toLowerCase().includes(q);
+  /** With a filter on, a connection that matches itself keeps all its models; otherwise only the matching ones. */
+  const shownModels = (connId: string, ownMatch: boolean) =>
+    !q || ownMatch ? modelsOf(connId) : modelsOf(connId).filter(modelMatches);
+  const visibleConnections = q
+    ? connections.filter(c => connMatches(c) || (canReadModels && modelsOf(c.id).some(modelMatches)))
+    : connections;
+  const visibleOrphans = shownModels(ORPHAN, false);
+
+  /** Worst health among the models of a connection; nothing when no model reports health. */
+  function connectionHealth(connId: string): ProviderHealth['status'] | null {
+    const found = modelsOf(connId).map(m => health.get(m.id)?.status).filter((x): x is ProviderHealth['status'] => !!x);
+    return HEALTH_SEVERITY.find(s => found.includes(s)) ?? null;
+  }
+
+  function renderModels(connId: string, connEnabled = true, ownMatch = false) {
+    const list = shownModels(connId, ownMatch);
     const addHref = connId === ORPHAN ? '/dashboard/models/new' : `/dashboard/models/new?connection=${encodeURIComponent(connId)}`;
     return (
       <div className="tree-models">
@@ -179,9 +207,11 @@ export function ConnectionsPage() {
     const own = modelsOf(connId);
     const fresh = own.filter(m => m.isNew).length;
     const unavailable = own.filter(m => m.unavailable).length;
+    const h = connectionHealth(connId);
     return (
       <span className="tree-count">
         {t('connections.tree.modelCount', { count: own.length })}
+        {h && <span style={{ color: HEALTH_COLOR[h] }}> · <span className="tree-health-dot" style={{ background: HEALTH_COLOR[h] }} /> {t(`models.page.health.status.${h}`)}</span>}
         {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
         {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
       </span>
@@ -224,18 +254,42 @@ export function ConnectionsPage() {
               <span className="toolbar-title">
                 {t('connections.list.count', { count: connections.length })}
               </span>
+              <div className="toolbar-actions">
+                <div style={{ position: 'relative' }}>
+                  <Search size={14} style={{ position: 'absolute', insetInlineStart: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder={t('connections.tree.search')}
+                    aria-label={t('connections.tree.search')}
+                    style={{ paddingInlineStart: 28, paddingInlineEnd: search ? 28 : 10, height: 32, fontSize: '0.85rem', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', width: '100%', maxWidth: 280, minWidth: 0 }}
+                  />
+                  {search && (
+                    <button className="btn-icon" onClick={() => setSearch('')} aria-label={t('connections.tree.searchClear')} style={{ position: 'absolute', insetInlineEnd: 2, top: '50%', transform: 'translateY(-50%)' }}>
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
               {canManage && (
                 <button className="btn btn-primary" onClick={() => navigate('/dashboard/connections/new')}>
                   <Plus size={16} /> {t('connections.list.addConnection')}
                 </button>
               )}
+              </div>
             </div>
 
             {connections.length === 0 ? (
               <div className="empty-state"><Plug size={40} /><p>{t('connections.list.empty')}</p></div>
+            ) : visibleConnections.length === 0 && visibleOrphans.length === 0 ? (
+              <div className="empty-state"><Search size={40} /><p>{t('connections.tree.noMatch')}</p></div>
             ) : (
               <ul className="tree">
-                {connections.map(conn => (
+                {visibleConnections.map(conn => {
+                  const ownMatch = !q || connMatches(conn);
+                  // A filter opens the nodes whose models matched, without touching the remembered state.
+                  const open = expanded.has(conn.id) || (!!q && !ownMatch);
+                  return (
                   <li key={conn.id} className="tree-node">
                     <div
                       className={`tree-row${canManage ? ' is-clickable' : ''}`}
@@ -249,11 +303,11 @@ export function ConnectionsPage() {
                         {canReadModels && (
                           <button
                             className="btn-icon"
-                            aria-expanded={expanded.has(conn.id)}
+                            aria-expanded={open}
                             aria-label={t('connections.tree.toggle', { label: conn.label })}
                             onClick={e => { e.stopPropagation(); toggle(conn.id); }}
                           >
-                            {expanded.has(conn.id) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                            {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                           </button>
                         )}
                         <span className="tree-title">
@@ -298,12 +352,13 @@ export function ConnectionsPage() {
                         )}
                       </div>
                     </div>
-                    {canReadModels && expanded.has(conn.id) && renderModels(conn.id, conn.enabled)}
+                    {canReadModels && open && renderModels(conn.id, conn.enabled, ownMatch)}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
-            {canReadModels && modelsOf(ORPHAN).length > 0 && (
+            {canReadModels && visibleOrphans.length > 0 && (
               <div className="tree-orphans">
                 <h3>{t('connections.tree.orphans', { count: modelsOf(ORPHAN).length })}</h3>
                 {renderModels(ORPHAN)}
