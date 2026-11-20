@@ -492,6 +492,19 @@ describe('clients configure', () => {
     vi.doUnmock('inquirer');
   });
 
+  it('declined consent with --json prints {"aborted":true}', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockRequireAccount.mockResolvedValueOnce(account);
+    vi.doMock('inquirer', () => ({
+      default: { prompt: vi.fn().mockResolvedValueOnce({ proceed: false }) },
+    }));
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--json']);
+    expect(mockAcquireToken).not.toHaveBeenCalled();
+    expect(JSON.parse(lines.join('\n'))).toEqual({ aborted: true });
+    vi.doUnmock('inquirer');
+  });
+
   it('--token supplied skips the consent prompt entirely', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockRequireAccount.mockResolvedValueOnce(account);

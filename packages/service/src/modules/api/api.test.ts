@@ -5673,7 +5673,6 @@ describe('GET /api/clients', () => {
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
-      if (t === 'settings') return { logLevel: 'info' }
       return []
     })
 
@@ -5693,6 +5692,9 @@ describe('GET /api/clients', () => {
       expect(client['baseUrl']).toBe('http://localhost:3000')
       expect(Array.isArray(client['modes'])).toBe(true)
     }
+    // ...meta spread keeps the registry fields
+    const first = CLIENT_REGISTRY[0]!
+    expect(body.clients[0]).toMatchObject({ id: first.id, label: first.label })
   })
 
   it('uses the configured publicUrl (trailing slash stripped) as baseUrl (ROUT-459)', async () => {

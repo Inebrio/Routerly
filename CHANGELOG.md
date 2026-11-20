@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- CLI: `clients configure --json` prints `{"aborted":true}` when the consent prompt is declined; one error-message helper in `clients.ts`; `GET /api/clients` test no longer mocks unused settings (ROUT-590, GitHub #125).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
