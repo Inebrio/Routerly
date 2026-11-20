@@ -102,7 +102,7 @@ describe('ROUT-683: units, scope, provider source', () => {
     const m = snapshotLimits([lim], [], later, { connectionId: 'c9', quota })[0]!
     expect(m).toMatchObject({ source: 'estimated', quotaSource: 'measured', stale: true })
     // limits without providerWindow carry no quota fields
-    expect(snapshotLimits([{ ...lim, providerWindow: undefined } as Limit], [], new Date())[0]).not.toHaveProperty('quotaSource')
+    expect(snapshotLimits([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 100 }], [], new Date())[0]).not.toHaveProperty('quotaSource')
   })
 
   it('exhausted session readmits the model exactly at resetsAt (simulated time)', () => {
