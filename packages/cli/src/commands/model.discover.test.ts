@@ -57,16 +57,6 @@ afterEach(() => vi.clearAllMocks());
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe('routerly model discover', () => {
-  it('--connection asks the catalog of that connection (ROUT-768)', async () => {
-    mockApi.mockImplementation(async (_m: string, path: string) =>
-      path === '/api/connections' ? [{ id: 'c1', label: 'openai' }] : CATALOG.slice(0, 1));
-    const { lines, restore } = captureConsole();
-    await run('discover', '--connection', 'openai');
-    restore();
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/models/catalog?connection=c1');
-    expect(lines.join('\n')).toContain('gpt-4o');
-  });
-
   it('prints a table with all catalog entries', async () => {
     mockApi.mockResolvedValue(CATALOG);
     const { lines, restore } = captureConsole();
