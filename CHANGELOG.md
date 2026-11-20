@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Service: a call to a router with no available model (503 or last upstream error) now writes a usage row (outcome `error`, `no_models_available` / `all_models_excluded_by_policies`), so Usage and Reliability count it (ROUT-794).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
