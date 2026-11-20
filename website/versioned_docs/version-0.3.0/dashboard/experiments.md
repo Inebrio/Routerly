@@ -15,7 +15,7 @@ The **Experiments** entry appears in the sidebar only when the `experiments`
 module is enabled and your role has `experiments:read`. With the module off
 the entry is hidden; modules are turned on from the CLI
 (`routerly modules enable experiments`, then restart the service). See
-[Settings: Modules](./settings.md#modules-tab).
+[Settings: Modules](./settings.md).
 
 ---
 
@@ -172,5 +172,5 @@ billed to that variant's project.
 ## Surfaces
 
 - Concepts: [Experiments](../concepts/experiments.md)
-- CLI: [`routerly experiments`](../cli/commands.md#routerly-experiments)
-- API: [Experiments](../api/management.md#experiments)
+- CLI: [`routerly experiments`](../cli/commands.md)
+- API: [Experiments](../api/management.md)
