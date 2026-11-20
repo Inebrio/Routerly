@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, ChevronRight, ChevronDown, FlaskConical, Telescope, RefreshCw, Search, X } from 'lucide-react';
@@ -225,7 +225,7 @@ export function ConnectionsPage() {
         {canWriteModels && (
           <div className="tree-add">
             <button type="button" className="btn btn-sm" onClick={() => openDrawer({ kind: 'model', ...(connId === ORPHAN ? {} : { connectionId: connId }) })}><Plus size={14} /> {t('connections.tree.addModel')}</button>
-            <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+            <Link to={connId === ORPHAN ? '/dashboard/models/discover' : `/dashboard/models/discover?connection=${encodeURIComponent(connId)}`} className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
           </div>
         )}
       </div>
@@ -323,7 +323,11 @@ export function ConnectionsPage() {
                   <li key={conn.id} className="tree-node">
                     <div
                       className={`tree-row${canManage ? ' is-clickable' : ''}`}
-                      {...(canManage ? { onClick: () => openDrawer({ kind: 'connection', id: conn.id }) } : {})}
+                      {...(canManage ? {
+                        tabIndex: 0,
+                        onClick: () => openDrawer({ kind: 'connection', id: conn.id }),
+                        onKeyDown: (e: KeyboardEvent) => { if (e.target === e.currentTarget && e.key === 'Enter') openDrawer({ kind: 'connection', id: conn.id }); },
+                      } : {})}
                     >
                       <div className="tree-main">
                         {canReadModels && (

@@ -172,6 +172,20 @@ describe('routing module', () => {
   })
 
   describe('routing.memory processor', () => {
+    it('remembers the first-round model for keepModelInToolLoop on both lanes, not on a continuation (ROUT-764)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
+      const first: any = { model: 'x', messages: [{ role: 'user', content: 'q-764' }] }
+      const router: any = { id: 'r764', policies: [], keepModelInToolLoop: true }
+      proc.run(baseCtx({ protocol: 'anthropic', router, request: first, candidates: [{ model: 'm1', weight: 1 }] }))
+      expect(recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
+      const cont: any = { model: 'x', messages: [...first.messages, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm2', weight: 1 }] }))
+      expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m1')
+    })
+
     it('does nothing for the anthropic protocol', async () => {
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
