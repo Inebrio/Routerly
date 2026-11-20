@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
 import { getModelCatalog, type CatalogEntry } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
@@ -55,6 +55,9 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const connection = useSearchParams()[0].get('connection');
+  // Carry the connection through the form and back so several models can be added in a row.
+  const connQs = connection ? `&connection=${encodeURIComponent(connection)}&from=discover` : '';
   const canRead = useAuth().can('model:read');
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -289,7 +292,7 @@ export function ModelDiscoveryPage() {
                     <tr
                       key={`${e.provider}/${e.id}`}
                       style={{ cursor: 'pointer' }}
-                      onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
+                      onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}${connQs}`, { state: { catalogEntry: e } })}
                     >
                       <td>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -330,7 +333,7 @@ export function ModelDiscoveryPage() {
                       <td onClick={ev => ev.stopPropagation()}>
                         <button
                           className={`btn btn-sm${e.isConfigured ? ' btn-secondary' : ''}`}
-                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
+                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}${connQs}`, { state: { catalogEntry: e } })}
                           style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
                           <Globe size={12} /> {e.isConfigured ? t('models.discovery.addAgain') : t('models.discovery.add')}
