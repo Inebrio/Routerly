@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "المستخدم",
         "role": "الدور",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "تعذّر تحميل المستخدمين",
         "addFailed": "خطأ في إضافة العضو",
         "updateFailed": "خطأ في تحديث العضو",
         "removeFailed": "خطأ في إزالة العضو"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

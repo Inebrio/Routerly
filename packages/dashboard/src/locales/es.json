@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "Usuario",
         "role": "Rol",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "No se pudieron cargar los usuarios",
         "addFailed": "Error al añadir miembro",
         "updateFailed": "Error al actualizar miembro",
         "removeFailed": "Error al eliminar miembro"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

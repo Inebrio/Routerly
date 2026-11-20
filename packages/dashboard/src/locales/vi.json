@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "Người dùng",
         "role": "Vai trò",
-        "actions": "Hành động"
+        "actions": "Hành động",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Không thể tải người dùng",
         "addFailed": "Lỗi khi thêm thành viên",
         "updateFailed": "Lỗi khi cập nhật thành viên",
         "removeFailed": "Lỗi khi xóa thành viên"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

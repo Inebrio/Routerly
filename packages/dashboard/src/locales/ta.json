@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "பயனர்களை ஏற்றுவதில் தோல்வி",
         "addFailed": "உறுப்பினரைச் சேர்க்கும் போது பிழை",
         "updateFailed": "உறுப்பினரைப் புதுப்பிக்கும் போது பிழை",
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

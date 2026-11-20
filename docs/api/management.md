@@ -1368,11 +1368,14 @@ getting `401`. Move those clients to a router token first.
 GET /api/routers
 ```
 
-The list is not filtered by router membership: every caller holding
-`router:read` sees every router (name, kind, token snippets, never full tokens).
-Membership (`/api/routers/:id/members`) records who administers a router and
-scopes MCP access; it does not hide routers. To keep a router out of someone's
-view, do not grant them `router:read`.
+The list follows the one router scope shared by API, trace, MCP and inbox. A user
+with no `routerIds` and no *assigned* membership sees every router. A user with
+`routerIds`, or with a membership added through `POST /api/routers/:id/members`
+(`origin: "assigned"`), sees only those routers plus every router they are a
+member of. The membership added automatically to the creator of a router
+(`origin: "creator"`) never limits anyone: an unrestricted admin who creates a
+router stays unrestricted. Memberships written before `origin` existed are
+migrated at startup (first admin member = creator, the rest = assigned).
 
 Each router of kind `router` carries a read-only `effectiveRouting` object, computed
 by the service with the same resolvers the routing uses and never stored (so a `PUT`
@@ -2015,6 +2018,8 @@ POST /api/routers/:id/members
 ```json
 { "userId": "user-uuid", "role": "viewer" }
 ```
+
+The stored member gets `origin: "assigned"`; `GET /api/routers/:id/members` data and `routerly router member list` show it.
 
 ### Update Member Role
 

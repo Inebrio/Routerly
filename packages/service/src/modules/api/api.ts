@@ -56,7 +56,7 @@ import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
-import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
+import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
@@ -890,7 +890,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
-      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
+      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
       const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
       if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
         return notAssigned(reply);
@@ -909,7 +909,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!user) return unauth();
 
     const allRoles = getEffectiveRoles(customRoles);
-    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: user.routerIds?.length ? new Set(user.routerIds) : null };
+    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
 
     // A user assigned to specific routers cannot touch the others (ROUT-596).
     const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
@@ -1668,7 +1668,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         tokenSnippet: rawToken.substring(0, 10),
         createdAt: new Date().toISOString()
       }],
-      members: [{ userId, role: 'admin' }],
+      members: [{ userId, role: 'admin', origin: 'creator' }],
       ...(req.body.routingModelId !== undefined ? { routingModelId: req.body.routingModelId } : {}),
       autoRouting: req.body.autoRouting ?? true,
       ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
@@ -2309,7 +2309,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const next = [...routers];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any }] };
+      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any, origin: 'assigned' }] };
       return next;
     });
     return reply.status(201).send({ userId: req.body.userId, role: req.body.role });

@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "Uživatel",
         "role": "Role",
-        "actions": "Akce"
+        "actions": "Akce",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nepodařilo se načíst uživatele",
         "addFailed": "Chyba při přidávání člena",
         "updateFailed": "Chyba při aktualizaci člena",
         "removeFailed": "Chyba při odstraňování člena"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

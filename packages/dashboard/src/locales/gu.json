@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "વપરાશકર્તા",
         "role": "ભૂમિકા",
-        "actions": "ક્રિયાઓ"
+        "actions": "ક્રિયાઓ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "વપરાશકર્તાઓ લોડ નિષ્ફળ",
         "addFailed": "સભ્ય ઉમેરવામાં ભૂલ",
         "updateFailed": "સભ્ય અપડેટ નિષ્ફળ",
         "removeFailed": "સભ્ય દૂર કરવું નિષ્ફળ"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {

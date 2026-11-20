@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "ユーザー",
         "role": "ロール",
-        "actions": "アクション"
+        "actions": "アクション",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ユーザーの読み込みに失敗しました",
         "addFailed": "メンバー追加エラー",
         "updateFailed": "メンバー更新エラー",
         "removeFailed": "メンバー削除エラー"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
