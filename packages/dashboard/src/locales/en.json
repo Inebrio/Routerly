@@ -1192,7 +1192,7 @@
         },
         "otel": {
           "endpoint": "Collector endpoint",
-          "description": "Base URL of your OTLP receiver. Routerly appends <code>/v1/metrics</code>, and <code>/v1/traces</code> when trace export is on. Default HTTP port is 4318, gRPC is 4317.",
+          "description": "Base URL of your OTLP receiver, without the signal path (a trailing <code>/v1/traces</code> is removed). Routerly appends <code>/v1/metrics</code>, and <code>/v1/traces</code> when trace export is on. Default HTTP port is 4318, gRPC is 4317.",
           "protocol": "Protocol",
           "headers": "Headers"
         },

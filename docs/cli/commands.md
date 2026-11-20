@@ -1348,7 +1348,7 @@ routerly integrations add --type otel --name "OTEL Collector" \
 
 | Option | Description |
 |--------|-------------|
-| `--endpoint <url>` | Required. Base URL of the OTLP receiver (e.g. `http://localhost:4318`). Routerly appends `/v1/metrics`, and `/v1/traces` when trace export is on. |
+| `--endpoint <url>` | Required. Base URL of the OTLP receiver (e.g. `http://localhost:4318`). Routerly appends `/v1/metrics`, and `/v1/traces` when trace export is on. A trailing `/v1/traces` or `/v1/metrics` pasted by mistake is removed. |
 | `--protocol <proto>` | Required. `http` or `grpc` (default: `http`) |
 | `--header <key=value>` | Optional custom header (repeatable, format: `Key: Value`) |
 
