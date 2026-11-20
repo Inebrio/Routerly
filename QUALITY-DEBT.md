@@ -132,3 +132,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-689 (provider deepinfra, 20/11/2026)
+- Providers fireworks and cerebras (ROUT-367) have an adapter and default endpoint but no provider descriptor and no entry in `providers.json`, so they do not show in the catalog picker; deepinfra was added complete. Status: open. Where: `provider/descriptor.ts`, `shared/src/conf/providers.json`.

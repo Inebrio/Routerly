@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Provider DeepInfra (`deepinfra`): OpenAI-compatible, default endpoint `https://api.deepinfra.com/v1/openai`, entry in the model catalog (DeepSeek-V4-Flash-0731, 0.06/0.18 USD per 1M tokens, context 1048576) so it appears in the dashboard and `routerly model` pickers (ROUT-689).
+
 ### Changed
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).

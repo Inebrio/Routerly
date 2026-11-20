@@ -21,6 +21,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   cohere: 'https://api.cohere.ai/compatibility/v1',
   fireworks: 'https://api.fireworks.ai/inference/v1',
   cerebras: 'https://api.cerebras.ai/v1',
+  deepinfra: 'https://api.deepinfra.com/v1/openai',
   typesafe: 'https://api.typesafe.ai/v1',
 };
 
