@@ -70,6 +70,30 @@ routerly catalog repos disable <url>
 
 Disable a repository without removing it from the list. Disabled repos are not fetched.
 
+### `routerly catalog repos probe`
+
+```
+routerly catalog repos probe <url> [--json]
+```
+
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+
+### `routerly catalog repos edit`
+
+```
+routerly catalog repos edit <url> [--url <newUrl>] [--channel <channel>] [--clear-channel]
+```
+
+Change the URL or channel of a repository. Its position and enabled state are kept. Requires `settings:write` permission.
+
+### `routerly catalog repos move`
+
+```
+routerly catalog repos move <url> (--to <position> | --up | --down | --first | --last)
+```
+
+Reorder repositories. Order is priority: the first repository is checked first. `--to` is 1-based.
+
 ### `routerly catalog refresh`
 
 ```

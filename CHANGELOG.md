@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- CLI (ROUT-792): `routerly catalog repos probe <url>` (ok / `error: <cause>`, exit 1 on failure, `--json`), `repos edit <url> [--url] [--channel] [--clear-channel]` and `repos move <url> (--to <n> | --up | --down | --first | --last)`: same power as the dashboard Settings > Catalog, on the existing endpoints.
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
