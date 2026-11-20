@@ -104,7 +104,7 @@ List all modules with version and dependencies.
 [
   {
     "id": "guardrails",
-    "version": "0.5.4",
+    "version": "0.6.1",
     "enabled": true,
     "alwaysOn": true,
     "dependsOn": []
