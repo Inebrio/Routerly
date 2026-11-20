@@ -329,6 +329,20 @@ describe('ModelFormPage — ?connection prefill', () => {
     expect(connSelect.value).toBe('conn-1');
   });
 
+  it('ignores a ?connection of another provider than ?provider (Discovery, other row)', async () => {
+    mockGetConnections.mockResolvedValue([
+      { id: 'conn-1', label: 'My OpenAI', providerId: 'openai', enabled: true, endpoint: '' },
+    ]);
+    renderPage('/dashboard/models/new?provider=anthropic&connection=conn-1&from=discover');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('anthropic');
+    });
+    expect(screen.getByText('Custom').className).toContain('active');
+    expect(screen.queryByTestId('searchable-— select a connection —')).toBeNull();
+  });
+
   it('unknown ?connection is ignored, falls back to openai default and Custom mode', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderPage('/dashboard/models/new?connection=nope');
@@ -1533,6 +1547,28 @@ describe('ModelFormPage — save edit', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
+  it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
+    denied.push('model:write');
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={vi.fn()} onCancel={vi.fn()} /></MemoryRouter>);
+    expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('model:write');
+    expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: /Save Changes/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
+  }, 30000);
+
+  it('embedded (drawer): edits by prop, onSaved instead of navigate, no page header', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    await user.click(await screen.findByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(mockUpdateModel).toHaveBeenCalledWith('openai/gpt-5.2', expect.anything());
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(document.querySelector('.page-header')).toBeNull();
+  });
+
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {
     const model = makeModel({ id: 'openai/gpt-5.2' });
     mockGetModels.mockResolvedValue([model]);
@@ -2091,6 +2127,14 @@ describe('ModelFormPage — navigation', () => {
 
     await user.click(screen.getByRole('button', { name: /Cancel/ }));
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
+  });
+
+  it('Cancel returns to Discovery with the connection when opened from it', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new?connection=c1&from=discover');
+    await waitFor(() => { expect(screen.getAllByRole('combobox').length).toBeGreaterThan(0); });
+    await user.click(screen.getByRole('button', { name: /Cancel/ }));
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models/discover?connection=c1');
   });
 
   it('Back to Models arrow button navigates back', async () => {

@@ -19,7 +19,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Profiles — fake "none" options in call config, checkpoints, test page — clearable controls (`SearchableSelect` now has `clearable`). Optimizer and security corrected by ROUT-696 (built-in "none" presets removed; `null` = no profile).
 - Settings › Catalog — reorder with arrows — shared sortable list.
 - Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes.
-- Permissions — Model and Connection forms lack write checks; several router tabs and menu entries not filtered.
+- Permissions — several router tabs and menu entries not filtered. The Model and Connection forms are read-only (locked fieldset, no save, reason shown) without `model:write` / `connections:manage` (ROUT-767).
 - Silent errors — swallowed errors on data loads and actions in many files — visible, actionable messages.
 - Unsaved-changes guard missing on several forms.
 - Style — many inline styles, unclassed buttons, labels and checkboxes, literal colors, a non-existent `--error` token, duplicated local helpers and formatters.
@@ -124,3 +124,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `honorRequestedModel` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
+- Drawer and row menu (ROUT-767) — `Drawer` and `ActionMenu` are shared, first used by the connections tree. Open: (a) the notification detail drawer in `ProfilePage` is a local implementation and should adopt `Drawer`; (b) the Models page and other lists still show a row of icon buttons and should adopt `ActionMenu`; (c) the drawer's unsaved-changes guard watches `input` events inside it, so changes made only through custom pickers (`SearchableSelect`, tiles) do not mark it dirty — forms should expose a real dirty flag. The drawer traps Tab inside the panel and returns focus to the opener (the row menu trigger when opened from a menu). Where: `components/Drawer.tsx`, `components/ActionMenu.tsx`, `pages/ConnectionsPage.tsx`. Status: open.
+
+## Added by ROUT-768 (import from the catalog per connection, 20/11/2026)
+- Model Discovery (global mode) — `isConfigured` is computed on the upstream id only: with two accounts of one provider it shows "configured" for both. Good looks like: Discovery global derives from the per-connection `present` (or shows the accounts that have it). Where: `GET /api/models/catalog` in `modules/api/api.ts`. Status: open.
+- Model Discovery / tables at 390px — wide tables scroll inside `.table-wrap` with no cue (provider and price columns are out of view, the select-all box and the action bar are not seen before scrolling). Where: Model Discovery in import mode, shared `.table-wrap`. Evidence: `/opt/routerly/evidence/ROUT-768/ui-admin-light-390.png`. Status: open.
+- Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
+- Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
+- i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.

@@ -166,6 +166,8 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
+The connections tree (**Connections**) has the same per-model **Enable/Disable** button next to Edit and Remove.
+
 Viewers without `model:write` see the statuses but not the controls.
 
 ### Removing a Model
@@ -205,6 +207,8 @@ Click any column header to sort ascending; click again to reverse. All five colu
 - **Show** -- All, Configured only (models already added to Routerly), Embedding only
 
 Click **Reset filters** to clear all filters at once.
+
+Opened from a connection (**Import from the catalog** on the Providers page) the page works in *import mode*: it shows only that connection's provider, with checkboxes for a multi-select import and **Already imported** for what the connection has. See [Connections › Import from the Catalog](connections.md#import-from-the-catalog).
 
 Discovery does not show a cache price (`GET /api/providers` returns it, with the price bands) or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
 

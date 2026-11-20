@@ -465,6 +465,32 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
+### Catalog of a Connection
+
+```
+GET /api/connections/:id/catalog
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
+
+The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+
+**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; list the upstream with `GET /api/connections/:id/models`) · `403`
+
+### Import Catalog Models into a Connection
+
+```
+POST /api/connections/:id/models/import
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage` **and** `model:write`)
+
+Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
+
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken`.
+
+**Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
+
 ### List the Upstream Models of a Connection
 
 ```
@@ -1342,11 +1368,14 @@ getting `401`. Move those clients to a router token first.
 GET /api/routers
 ```
 
-The list is not filtered by router membership: every caller holding
-`router:read` sees every router (name, kind, token snippets, never full tokens).
-Membership (`/api/routers/:id/members`) records who administers a router and
-scopes MCP access; it does not hide routers. To keep a router out of someone's
-view, do not grant them `router:read`.
+The list follows the one router scope shared by API, trace, MCP and inbox. A user
+with no `routerIds` and no *assigned* membership sees every router. A user with
+`routerIds`, or with a membership added through `POST /api/routers/:id/members`
+(`origin: "assigned"`), sees only those routers plus every router they are a
+member of. The membership added automatically to the creator of a router
+(`origin: "creator"`) never limits anyone: an unrestricted admin who creates a
+router stays unrestricted. Memberships written before `origin` existed are
+migrated at startup (first admin member = creator, the rest = assigned).
 
 Each router of kind `router` carries a read-only `effectiveRouting` object, computed
 by the service with the same resolvers the routing uses and never stored (so a `PUT`
@@ -1989,6 +2018,8 @@ POST /api/routers/:id/members
 ```json
 { "userId": "user-uuid", "role": "viewer" }
 ```
+
+The stored member gets `origin: "assigned"`; `GET /api/routers/:id/members` data and `routerly router member list` show it.
 
 ### Update Member Role
 
