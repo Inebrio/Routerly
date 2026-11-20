@@ -886,8 +886,8 @@ export function UsagePage() {
                                 </span>
                               )}
                             </td>
-                            <td style={numTd}>{r.inputTokens ?? 0}</td>
-                            <td style={numTd}>{r.outputTokens ?? 0}</td>
+                            <td style={numTd}>{r.tokensUnknown ? t('usage.record.sections.tokensUnknown') : (r.inputTokens ?? 0)}</td>
+                            <td style={numTd}>{r.tokensUnknown ? t('usage.record.sections.tokensUnknown') : (r.outputTokens ?? 0)}</td>
                             <td className="mono" style={{ ...numTd, fontSize: '0.78rem' }}>{formatCallCost(r.cost)}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.latencyMs != null ? `${r.latencyMs}ms` : '—'}</td>
                             <td style={{ ...numTd, color: 'var(--text-muted)' }}>{r.ttftMs != null ? `${r.ttftMs}ms` : '—'}</td>

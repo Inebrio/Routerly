@@ -567,8 +567,9 @@ export async function llmChat(
     await trackUsage({
       routerId,
       model,
-      inputTokens: response.usage?.prompt_tokens ?? 0,
-      outputTokens: response.usage?.completion_tokens ?? 0,
+      inputTokens,
+      outputTokens,
+      ...(response.usage === undefined ? { tokensUnknown: true } : {}),
       ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
       ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
       latencyMs,
@@ -828,7 +829,9 @@ export async function llmStream(
     } finally {
       const latencyMs = Date.now() - t0;
       // ponytail: chars/4 estimate when the provider sent no usage (client did not ask for it)
-      if (outcome === 'success' && !usageSeen) {
+      // Web providers cannot report usage: the record says "unknown" rather than carrying an invented number.
+      const tokensUnknown = outcome === 'success' && !usageSeen && getProviderDescriptor(model.provider)?.supportLevel === 'web';
+      if (outcome === 'success' && !usageSeen && !tokensUnknown) {
         inputTokens = estimateTokens(JSON.stringify(request.messages ?? []));
         outputTokens = estimateTokens(contentAccum + thinkingAccum);
       }
@@ -866,7 +869,7 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
-        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
+        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(tokensUnknown ? { tokensUnknown: true } : {}),        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),

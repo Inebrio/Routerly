@@ -149,9 +149,9 @@ export function UsageRecordPage() {
               {t('usage.record.sections.tokensAndCost')}
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 20 }}>
-              <Field label={t('usage.record.fields.inputTokens')} value={record.inputTokens.toLocaleString()} />
-              <Field label={t('usage.record.fields.outputTokens')} value={record.outputTokens.toLocaleString()} />
-              <Field label={t('usage.record.fields.totalTokens')} value={totalTokens.toLocaleString()} />
+              <Field label={t('usage.record.fields.inputTokens')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : record.inputTokens.toLocaleString()} />
+              <Field label={t('usage.record.fields.outputTokens')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : record.outputTokens.toLocaleString()} />
+              <Field label={t('usage.record.fields.totalTokens')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : totalTokens.toLocaleString()} />
               <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost == null ? t('usage.record.fields.costUnknown') : `$${record.cost.toFixed(8)}`}</span>} />
             </div>
           </div>

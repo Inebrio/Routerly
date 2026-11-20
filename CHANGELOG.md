@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Web providers (anthropic-web, openai-web) no longer record 0 tokens as if measured: the usage record is marked `tokensUnknown` and the record page, the Usage Calls table and `routerly report calls` show n/a (ROUT-663).
+
 ### Changed
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).

@@ -620,7 +620,7 @@ export interface TraceEntry {
 
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
-  inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;

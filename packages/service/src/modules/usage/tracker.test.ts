@@ -47,6 +47,14 @@ describe('trackUsage', () => {
     expect(record.id).toBe('test-uuid')
   })
 
+  it('marks the record when the provider reported no token counts (ROUT-663)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success', tokensUnknown: true })
+    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].tokensUnknown).toBe(true)
+    expect(mockAppendUsageRecord.mock.calls[1]![0].tokensUnknown).toBeUndefined()
+  })
+
   it('calculates cost correctly', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({

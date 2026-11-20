@@ -13,6 +13,8 @@ export interface TrackUsageParams {
   /** Model id to record when `model` is absent. Defaults to 'unknown' when neither is given. */
   modelId?: string;
   inputTokens: number;
+  /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
+  tokensUnknown?: boolean;
   outputTokens: number;
   /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
   cachedInputTokens?: number;
@@ -94,6 +96,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     modelId: model ? model.id : (params.modelId ?? 'unknown'),
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
+    ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
     ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
     cost,

@@ -289,7 +289,6 @@ export class AnthropicWebAdapter implements ProviderAdapter {
           finish_reason: 'stop',
         },
       ],
-      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     };
   }
 

@@ -57,6 +57,8 @@ interface UsageResponse {
     modelId: string;
     inputTokens: number;
     outputTokens: number;
+    /** Provider reported no token counts: show n/a, not 0. */
+    tokensUnknown?: true;
     cost: number;
     latencyMs: number;
     outcome: string;
@@ -366,8 +368,8 @@ Examples:
             requestTypeLabel((r.requestType ?? 'chat') as RequestType),
             // Same for callType: back then everything tracked was a completion.
             r.callType ?? 'completion',
-            r.inputTokens,
-            r.outputTokens,
+            r.tokensUnknown ? 'n/a' : r.inputTokens,
+            r.tokensUnknown ? 'n/a' : r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
             // Same configuration the dashboard shows; '-' when no call configuration applied.
