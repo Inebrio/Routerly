@@ -750,7 +750,9 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
         ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
         inputPerMillion: parseFloat(form.inputPerMillion) || 0,
         outputPerMillion: parseFloat(form.outputPerMillion) || 0,
-        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) } : {}),
+        // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
+        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
+          : editingModelId && models.find(m => m.id === editingModelId)?.cost.cachePerMillion != null ? { cachePerMillion: null } : {}),
         ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.

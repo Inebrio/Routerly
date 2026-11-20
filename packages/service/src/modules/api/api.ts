@@ -150,7 +150,7 @@ const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Num
  */
 function inferFieldOverrides(
   body: {
-    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number;
+    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null;
     pricingTiers?: PricingTier[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
@@ -1137,7 +1137,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       vertexProjectId?: string; vertexLocation?: string; vertexServiceAccountKey?: string;
       connectionId?: string;
       inputPerMillion?: number; outputPerMillion?: number;
-      cachePerMillion?: number;
+      /** PUT: omitted keeps the stored value, null removes it */
+      cachePerMillion?: number | null;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1299,21 +1300,21 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // upstreamModelId is required on ModelInstance: an explicit body value always wins, otherwise
       // the existing value is kept (unlike ModelConfig, it cannot be cleared to "derive from id").
       upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
-      // Full pricing body = replace; partial = merge onto the stored cost.
-      cost: req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined
-        ? {
-          inputPerMillion: req.body.inputPerMillion,
-          outputPerMillion: req.body.outputPerMillion,
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
-        }
-        : {
-          ...existing.cost,
+      // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
+      // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
+      cost: (() => {
+        const { cachePerMillion: _c, pricingTiers: _t, ...rest } = existing.cost;
+        const fullBody = req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined;
+        const cache = req.body.cachePerMillion === undefined ? _c : req.body.cachePerMillion ?? undefined;
+        const tiers = req.body.pricingTiers !== undefined ? req.body.pricingTiers : fullBody ? undefined : _t;
+        return {
+          ...rest,
           ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
           ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers !== undefined ? { pricingTiers: req.body.pricingTiers } : {}),
-        },
+          ...(cache !== undefined ? { cachePerMillion: cache } : {}),
+          ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+        };
+      })(),
       contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
       // timeout: omitted keeps the existing value, null resets to the default.
       ...(req.body.timeout === undefined
