@@ -124,3 +124,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `honorRequestedModel` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
+
+## Added by ROUT-807 (18/11/2026)
+- CLI role help — `--help` examples of `role add/edit` in `packages/cli/src/commands/role.ts` (and `role.test.ts`) use `usage:read`, `models:read`, `routers:read`, which are not valid permissions (valid: `report:read`, `model:read`, `router:read`, ...). Status: open.
