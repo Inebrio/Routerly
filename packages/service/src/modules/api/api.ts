@@ -50,6 +50,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
+import { playgroundProxyRoutes } from './playground-proxy.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
@@ -625,6 +626,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   await fastify.register(connectionsRoutes);
+  await fastify.register(playgroundProxyRoutes);
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(mcpApiRoutes);

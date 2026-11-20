@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Playground: router selector that uses the router's token without pasting it; new `POST /api/routers/{id}/playground/chat/completions` (`router:read` + `token:read`, token added server-side, streaming supported, error `router_has_no_token`) and CLI `routerly router chat` (ROUT-589).
+
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 

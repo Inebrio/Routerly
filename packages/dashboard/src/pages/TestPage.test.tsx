@@ -17,6 +17,8 @@ let layoutStore: { width: number | null; collapsed: boolean } = { width: null, c
 
 vi.mock('../api.js', () => ({
   getRouters: vi.fn(),
+  authHeaders: vi.fn(() => ({ Authorization: 'Bearer session-jwt' })),
+  playgroundChatUrl: (id: string) => `/api/routers/${id}/playground/chat/completions`,
   getPlaygroundPresets: vi.fn(),
   createPlaygroundPreset: vi.fn(),
   deletePlaygroundPreset: vi.fn(),
@@ -3356,5 +3358,32 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
     await waitFor(() =>
       expect(screen.queryByText(/HTTP 503/i)).not.toBeNull(),
     { timeout: 4000 });
+  });
+});
+
+describe('TestPage — router selector (ROUT-589)', () => {
+  it('sends through the service proxy with the session, no token pasted or in the DOM', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Hi from router.'));
+    global.fetch = fetchMock;
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Test' })).not.toBeNull());
+    await userEvent.selectOptions(screen.getByTestId('playground-router-select'), 'proj-1');
+    // the paste field is gone, the router shows as the active one
+    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hello');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.queryByText('Hi from router.')).not.toBeNull(), { timeout: 4000 });
+    const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
+    expect(url).toBe('/api/routers/proj-1/playground/chat/completions');
+    expect(init.headers.Authorization).toBe('Bearer session-jwt');
+    expect(document.body.innerHTML).not.toContain('sk-rt-testABCDE');
+  });
+
+  it('without routers having tokens the selector offers only "paste a token" and pasting works as before', async () => {
+    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
+    renderPage();
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
   });
 });

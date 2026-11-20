@@ -1824,6 +1824,34 @@ Examples:
       }
     });
 
+  // ── router chat ─────────────────────────────────────────────────────────────
+  // Same capability as the dashboard playground router selector: the service adds the router's token.
+  cmd.command('chat <router> <message>')
+    .description('Send one message to a router through the playground proxy (no token needed; uses your login)')
+    .option('--model <id>', 'Model id (default: the router routing model, else its first model)')
+    .option('--json', 'Output the raw response JSON')
+    .addHelpText('after', `
+Needs router:read and token:read; the router must have a valid token.
+
+Examples:
+  routerly router chat my-api "Say hello"
+  routerly router chat my-api "Say hello" --model openai/gpt-4o --json
+`)
+    .action(async (nameOrId: string, message: string, opts: { model?: string; json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const model = opts.model ?? router.routingModelId ?? router.models[0]?.modelId ?? '';
+        const res = await api<{ choices?: Array<{ message?: { content?: string } }> }>(
+          'POST', `/api/routers/${encodeURIComponent(router.id)}/playground/chat/completions`,
+          { model, messages: [{ role: 'user', content: message }], stream: false },
+        );
+        console.log(opts.json ? JSON.stringify(res, null, 2) : (res.choices?.[0]?.message?.content ?? ''));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── router show ─────────────────────────────────────────────────────────────
   cmd.command('show <router>')
     .description('Show full details of a router')

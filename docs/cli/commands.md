@@ -591,6 +591,14 @@ Router commands are organised into sub-groups. The first argument is always a **
 routerly router list [--json]
 ```
 
+### `routerly router chat`
+
+```
+routerly router chat <router> <message> [--model <id>] [--json]
+```
+
+Sends one message to a router through the playground proxy (`POST /api/routers/{id}/playground/chat/completions`): your login is enough, the service adds one of the router's valid tokens and the token is never returned. Needs `router:read` and `token:read`. Error `router_has_no_token` (422) when the router has no valid token.
+
 ### `routerly router create`
 
 ```
