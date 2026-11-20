@@ -147,6 +147,7 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 
 ## Related
 
+- [Concepts: MCP Gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
 - [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`

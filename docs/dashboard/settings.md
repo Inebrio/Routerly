@@ -181,6 +181,23 @@ See [Concepts: Notifications — Cooldowns](../concepts/notifications.md#cooldow
 
 ---
 
+## MCP servers Tab {#mcp-servers-tab}
+
+Route: `/dashboard/settings/mcp-servers`. Needs `mcpgw:read`; adding, editing, turning on/off and removing needs `mcpgw:manage` (without it the page is read-only and says so). Concept: [MCP Gateway](../concepts/mcp-gateway.md).
+
+The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. **Add MCP server** and the row **⋯** menu (Edit, Turn on/off, Delete) open a side panel:
+
+| Field | Meaning |
+|---|---|
+| Name, Identifier | The identifier is fixed at creation and prefixes the tool names (`<id>__<tool>`) |
+| URL | Streamable HTTP endpoint |
+| Allow private network | Off by default; lets Routerly reach a loopback/LAN server |
+| Headers | Sent to the upstream; values are encrypted and never shown again (leave empty to keep) |
+| Timeout, Calls limit | Per call; the limit uses the same editor as model limits, `calls` only |
+| Tools | **Discover tools** lists what the upstream offers; each tool is Off / Read / Write. Off until you choose |
+
+An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in [Usage › Timeline](usage.md) as MCP events.
+
 ## Provider Catalog Tab {#catalog-tab}
 
 Configure the provider and model catalog repositories. Routerly fetches the catalog dynamically from one or more remote repositories at runtime, enabling rapid updates without service restarts.

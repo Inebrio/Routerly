@@ -2358,6 +2358,31 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ---
 
+## `routerly mcp-server`
+
+Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+
+```bash
+routerly mcp-server list [--json]
+routerly mcp-server show <id> [--json]
+routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server remove <id>
+routerly mcp-server discover <id>
+routerly mcp-server tool enable <id> <tool> [--write]
+routerly mcp-server tool disable <id> <tool>
+```
+
+Example:
+
+```bash
+routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
+routerly mcp-server discover files
+routerly mcp-server tool enable files read_file
+```
+
+Clients then see `files__read_file` on `/mcp`.
+
 ## `routerly experiments`
 
 Run A/B tests that route each call to one of several routers. A variant is

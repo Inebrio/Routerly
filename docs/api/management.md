@@ -3131,6 +3131,21 @@ Returns `200 OK` on success or an error with details. Prefer `POST /api/notifica
 
 ---
 
+## MCP servers
+
+Upstream MCP servers of the [MCP gateway](../concepts/mcp-gateway.md). Header values are never returned: responses carry `headerNames` only. Errors follow `{ error, message, fields? }`.
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
+| `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, allowPrivateNetwork?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked`, `400 validation_failed` |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off. `limits`: `calls` metric only |
+| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204` |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable`, `422 mcp_server_url_blocked` |
+
+Create, update, delete and discover are audited (`mcp-server:*`). Calls through the gateway are logged as activity events with `serverId`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
+
 ## Integrations
 
 Export Routerly metrics to external monitoring systems (Prometheus, OpenTelemetry, Datadog, Grafana Cloud, InfluxDB, Webhooks).

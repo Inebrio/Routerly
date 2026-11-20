@@ -132,3 +132,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-588 (MCP gateway, 20/11/2026)
+- MCP gateway limits are per server only; a limit per token (as models have) is not built. Good looks like: `limits` on the token's gateway scope, same `snapshotLimits`. Status: open.
+- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket (DNS rebind between check and connect is not covered); `ponytail:` note in `modules/mcp/gateway/ssrf.ts`. Good looks like: a custom agent/`lookup` that refuses non-public addresses at connect. Status: open.
+- MCP gateway calls limit reads the whole activity file per call and counts successes after the fact: a burst can overshoot by the in-flight calls. Good looks like: an indexed counter or a reservation. Status: open.
+- Dashboard permission labels exist twice (`utils/permissionLabels.ts` and `PERM_KEYS` in `notificationChannelFields.tsx`, two locale blocks); ROUT-588 had to add `mcpgw:*` in both. Good looks like: one source. Status: open.
+- i18n — the new `mcpServers.*` and `roles.permissions.mcpgw*` keys are translated only in `en` and `it`; the other locales fall back to English. Status: open (run `npm run i18n:translate`).
+- MCP gateway: a server's tool list is a snapshot from the last **Discover**; upstream changes are not picked up automatically, and the `usage` page has no server filter yet (the Timeline shows the MCP event with name `<server>__<tool>`). Status: open.
