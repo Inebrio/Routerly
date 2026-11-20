@@ -4694,6 +4694,28 @@ describe('PUT /api/models/:id', () => {
     expect(res.statusCode).toBe(200)
   })
 
+  it('ROUT-791: full pricing body keeps cache prices it omits; null removes cachePerMillion; tiers are replaced', async () => {
+    const tier = { metric: 'context_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }
+    const run = async (payload: Record<string, unknown>) => {
+      setupAdminAuth()
+      const inst = { id: 'gpt4', connectionId: 'c', upstreamModelId: 'gpt4', contextWindow: 0,
+        cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5, cacheWritePerMillion: 1, pricingTiers: [tier] } }
+      const conn = { id: 'c', providerId: 'openai', label: 'G', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+      mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+      mockWriteConfig.mockResolvedValue(undefined)
+      mockWriteConfig.mockClear()
+      const app = await buildApp()
+      const res = await app.inject({ method: 'PUT', url: '/api/models/gpt4', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      return (mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1] as Array<{ cost: Record<string, unknown> }>)[0]!.cost
+    }
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30 })).toEqual({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: 0.5, cacheWritePerMillion: 1 })
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: null })).toEqual({ inputPerMillion: 10, outputPerMillion: 30, cacheWritePerMillion: 1 })
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: 0.7 })).toMatchObject({ cachePerMillion: 0.7 })
+    expect(await run({ outputPerMillion: 30 })).toMatchObject({ inputPerMillion: 5, cachePerMillion: 0.5, pricingTiers: [tier] })
+  })
+
   it('keeps connection providerId/endpoint when the body omits provider and endpoint', async () => {
     setupAdminAuth()
     const existingInstance = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 0 }
