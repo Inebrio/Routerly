@@ -61,7 +61,7 @@ change, not every two seconds.
 | **Router** | Filter to a specific router |
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
-| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, or the compactor (`Compaction`) |
+| **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |

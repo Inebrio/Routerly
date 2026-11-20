@@ -7,9 +7,9 @@ import type { CallOutcome, TraceEntry } from './config.js';
 import type { RequestType } from './usage.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
-export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'mcp' | 'proxy';
+export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
 
-export const TIMELINE_EVENT_KINDS = ['attempt', 'routing', 'guardrail', 'judge', 'compaction', 'mcp', 'proxy'] as const;
+export const TIMELINE_EVENT_KINDS = ['attempt', 'routing', 'guardrail', 'judge', 'compaction', 'rewrite', 'mcp', 'proxy'] as const;
 
 export type ActivityKind = 'mcp' | 'proxy';
 

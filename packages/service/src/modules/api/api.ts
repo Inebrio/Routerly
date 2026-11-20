@@ -12,7 +12,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -61,7 +61,7 @@ import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -115,6 +115,18 @@ async function unknownModelError(models: { modelId: string }[], alreadyStored: s
   const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
   const bad = [...new Set(models.map(m => m.modelId))].filter(id => id !== PASSTHROUGH_MODEL_ID && !known.has(id) && !alreadyStored.includes(id));
   return bad.length ? `Unknown model id: ${bad.join(', ')}` : undefined;
+}
+
+/** Validates a router's `rewrite` body: the shape, then that an enabled rewrite names a known model. */
+async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { error: Record<string, unknown> }> {
+  const parsed = rewriteConfigSchema.safeParse(raw);
+  if (!parsed.success) return { error: validationFailedBody('Invalid rewrite config', parsed.error) };
+  const cfg = parsed.data as RewriteConfig;
+  if (cfg.enabled && cfg.modelId) {
+    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.modelId);
+    if (!known) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+  }
+  return { data: cfg };
 }
 
 /** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
@@ -1582,6 +1594,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
+      rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       kind?: RouterKind;
@@ -1607,6 +1620,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.optimizers != null && !requirePerm(req, 'optimizers:manage', reply)) return;
     // Same gate for the compactor: it rewrites prompts the way an optimizer does.
     if (req.body.compactor != null && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // The rewrite sends response text to a model: it needs the same privilege.
+    if (req.body.rewrite != null && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -1643,6 +1658,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = await parseCompactor(req.body.compactor);
       if ('error' in parsed) return reply.status(400).send(parsed.error);
       compactor = parsed.data;
+    }
+    let rewrite: RewriteConfig | undefined;
+    if (req.body.rewrite != null) {
+      const parsed = await parseRewrite(req.body.rewrite);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      rewrite = parsed.data;
     }
 
     const userId = req.dashUser!.id;
@@ -1696,6 +1717,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(compactor ? { compactor } : {}),
+      ...(rewrite ? { rewrite } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(kind !== 'router' ? { kind } : {}),
@@ -1761,6 +1783,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
+      rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       notifications?: { channels: string[] } | null;
@@ -1804,12 +1827,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Changing the optimizers pipeline (set or clear) is a privileged sub-operation.
     if (req.body.optimizers !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    if (req.body.rewrite !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
     let compactorUpdate: CompactorConfig | undefined;
     if (req.body.compactor != null) {
       const parsed = await parseCompactor(req.body.compactor);
       if ('error' in parsed) return reply.status(400).send(parsed.error);
       compactorUpdate = parsed.data;
+    }
+    // undefined keeps the stored rewrite, null clears it, an object is validated and replaces it.
+    let rewriteUpdate: RewriteConfig | undefined;
+    if (req.body.rewrite != null) {
+      const parsed = await parseRewrite(req.body.rewrite);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      rewriteUpdate = parsed.data;
     }
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     if (req.body.moderationFallback !== undefined && typeof req.body.moderationFallback !== 'boolean') {
@@ -1970,6 +2001,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };
       }
       const compactorNext = req.body.compactor === null ? undefined : compactorUpdate ?? routers[index]!.compactor;
+      const rewriteNext = req.body.rewrite === null ? undefined : rewriteUpdate ?? routers[index]!.rewrite;
 
       // undefined = keep stored override; null or [] = clear; array = replace.
       const notifChannels = req.body.notifications === null ? [] : notificationChannels ?? routers[index]!.notifications?.channels ?? [];
@@ -1983,7 +2015,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
         traceCaptureChange = req.body.traceContent;
       }
-      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
@@ -2008,6 +2040,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...piiUpdate,
         ...optimizersUpdate,
         ...(compactorNext ? { compactor: compactorNext } : {}),
+        ...(rewriteNext ? { rewrite: rewriteNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
         ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}),
         ...notificationsUpdate,

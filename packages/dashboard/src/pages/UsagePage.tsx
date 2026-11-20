@@ -46,13 +46,13 @@ function fmtCost(n: number): string {
   return `$${n.toFixed(n < 1 ? 3 : 2)}`;
 }
 
-/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction). */
+/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction, rewrite). */
 function callerFilterLabel(t: TFunction, key: 'all' | CallType): string {
   return t(`usage.page.caller.${key}`);
 }
 /** Only the calls Routerly makes on its own behalf are colour-coded: most rows
  *  are completions, so badging those too would just tint the whole table. */
-const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)' };
+const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)', rewrite: 'var(--info, var(--accent))' };
 
 /** Numbers read as a column only when they are right-aligned and same-width. */
 const numTh: React.CSSProperties = { textAlign: 'right' };
