@@ -7104,6 +7104,34 @@ describe('PUT /api/models/:id — optional fields', () => {
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4')?.credentials.apiKey).toBe('new-key')
   })
 
+  it('POST then PUT persist cacheWritePerMillion and pin it against catalog sync', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'claude-x', provider: 'anthropic', endpoint: 'https://api.anthropic.com', apiKey: 'k', inputPerMillion: 2, outputPerMillion: 10, cacheWritePerMillion: 2.5 }),
+    })
+    expect(post.statusCode).toBe(201)
+    const created = JSON.parse(post.body)
+    expect(created.cost.cacheWritePerMillion).toBe(2.5)
+    expect(created.fieldOverrides?.cacheWritePerMillion).toBe(true)
+    await app.close()
+
+    seedGpt4()
+    const app2 = await buildApp()
+    const put = await app2.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ cacheWritePerMillion: 7 }),
+    })
+    await app2.close()
+    expect(put.statusCode).toBe(200)
+    expect(JSON.parse(put.body).cost.cacheWritePerMillion).toBe(7)
+  })
+
   it('preserves existing contextWindow when body omits it', async () => {
     setupAdminAuth()
     seedGpt4({ contextWindow: 128000 })

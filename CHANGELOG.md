@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- `cacheWritePerMillion` is now accepted by `POST/PUT /api/models` (it was silently ignored, so the dashboard field never saved) and pinned against catalog sync; CLI: `model add --cache-price/--cache-write-price` and `model edit --cache-write-price` (ROUT-679).
+
 ### Changed
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).

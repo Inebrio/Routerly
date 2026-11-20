@@ -150,7 +150,7 @@ const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Num
  */
 function inferFieldOverrides(
   body: {
-    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number;
+    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number; cacheWritePerMillion?: number;
     pricingTiers?: PricingTier[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
@@ -164,6 +164,7 @@ function inferFieldOverrides(
   if (body.inputPerMillion !== undefined && body.inputPerMillion !== existing?.cost.inputPerMillion) pinned.inputPerMillion = true;
   if (body.outputPerMillion !== undefined && body.outputPerMillion !== existing?.cost.outputPerMillion) pinned.outputPerMillion = true;
   if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost.cachePerMillion) pinned.cachePerMillion = true;
+  if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
   if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost.pricingTiers)) pinned.pricingTiers = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
   if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
@@ -993,6 +994,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       connectionId?: string;
       inputPerMillion: number; outputPerMillion: number;
       cachePerMillion?: number;
+      cacheWritePerMillion?: number;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1106,6 +1108,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         inputPerMillion: req.body.inputPerMillion,
         outputPerMillion: req.body.outputPerMillion,
         ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
+        ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
         ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
       },
       contextWindow: req.body.contextWindow ?? 0,
@@ -1138,6 +1141,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       connectionId?: string;
       inputPerMillion?: number; outputPerMillion?: number;
       cachePerMillion?: number;
+      cacheWritePerMillion?: number;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1305,6 +1309,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           inputPerMillion: req.body.inputPerMillion,
           outputPerMillion: req.body.outputPerMillion,
           ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
+          ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
           ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
         }
         : {
@@ -1312,6 +1317,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
           ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
           ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
+          ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
           ...(req.body.pricingTiers !== undefined ? { pricingTiers: req.body.pricingTiers } : {}),
         },
       contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
