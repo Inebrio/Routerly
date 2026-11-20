@@ -45,6 +45,14 @@ function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): v
   console.log(`${sync.added.length} model${sync.added.length === 1 ? '' : 's'} loaded from the catalog (disabled). Enable with: routerly model enable --connection ${label} --new`);
 }
 
+function printQuota(q: ProviderConnection['quota']): void {
+  console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
+  if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
+  for (const w of q.declared) {
+    console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);
+  }
+}
+
 const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green('on') : chalk.gray('off'));
 
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
@@ -119,7 +127,8 @@ Examples:
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
-      .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path'),
+      .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
   )
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
@@ -141,7 +150,7 @@ Examples:
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
     .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; json?: boolean;
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -166,6 +175,17 @@ Examples:
         }
       }
 
+      let quota: unknown;
+      if (opts.quota !== undefined) {
+        try {
+          quota = readPrivacyArg(opts.quota, 'quota');
+        } catch (err) {
+          console.error(chalk.red(`--quota: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
+
       const body = {
         providerId: opts.providerId,
         ...(opts.providerName ? { providerName: opts.providerName } : {}),
@@ -175,6 +195,7 @@ Examples:
         ...(opts.endpoint ? { endpoint: opts.endpoint } : {}),
         enabled,
         ...(privacy !== undefined ? { privacy } : {}),
+        ...(quota !== undefined ? { quota } : {}),
         // Omitted when not given: the server picks the default for the provider.
         ...(opts.catalogSync !== undefined ? { catalogSync: opts.catalogSync } : {}),
       };
@@ -203,7 +224,9 @@ Examples:
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek)')
       .option('--endpoint <url>', 'Custom API endpoint')
       .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
-      .option('--clear-privacy', 'Remove the privacy metadata'),
+      .option('--clear-privacy', 'Remove the privacy metadata')
+      .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
+      .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
     .option('--enabled', 'Enable the connection')
     .option('--no-enabled', 'Disable the connection')
@@ -218,11 +241,28 @@ Examples:
   routerly connections edit c1 --aws-region us-west-2 --aws-access-key-id AKIA...
   routerly connections edit c1 --privacy @privacy.json
   routerly connections edit c1 --clear-privacy
+  routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
+  routerly connections edit c1 --clear-quota
 `)
     .action(async (idOrLabel: string, opts: CredentialOpts & {
-      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean;
+      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      if (opts.quota !== undefined && opts.clearQuota) {
+        console.error(chalk.red('--quota and --clear-quota are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuota) body['quota'] = null;
+      else if (opts.quota !== undefined) {
+        try {
+          body['quota'] = readPrivacyArg(opts.quota, 'quota');
+        } catch (err) {
+          console.error(chalk.red(`--quota: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
       if (opts.privacy !== undefined && opts.clearPrivacy) {
         console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
         process.exit(1);
@@ -313,6 +353,8 @@ Examples:
         console.log(table.toString());
         console.log(chalk.bold('\nPrivacy:'));
         printPrivacy(safe.privacy);
+        console.log(chalk.bold('\nQuota sources:'));
+        printQuota((safe as ProviderConnection).quota);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

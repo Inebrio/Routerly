@@ -132,11 +132,11 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, modelId: string): CallOptions {
+function callOptions(ctx: LLMCallContext, connectionId: string | undefined): CallOptions {
   return {
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
-    onResponseHeaders: (h) => { recordProviderQuota(modelId, h); ctx.onUpstreamHeaders?.(h); },
+    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
   };
 }
@@ -502,7 +502,7 @@ export async function llmChat(
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const call = adapter.chatCompletion(request, model, callOptions(ctx, model.id));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
     const response = chatTimeoutMs
       ? await Promise.race([
           call,
@@ -696,7 +696,7 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id))[Symbol.asyncIterator]();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, (model as { connectionId?: string }).connectionId))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".

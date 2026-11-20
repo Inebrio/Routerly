@@ -440,6 +440,42 @@ describe('connections sync', () => {
   });
 });
 
+describe('connections --quota', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  const q = '{"header":false}';
+
+  it('edit sends the parsed quota', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', q]);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { quota: { header: false } });
+  });
+
+  it('edit --clear-quota sends null', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--clear-quota']);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { quota: null });
+  });
+
+  it('add sends quota; omits it when not given', async () => {
+    mockApi.mockResolvedValue({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--quota', q]);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quota: { header: false } });
+    mockApi.mockClear();
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('quota');
+  });
+
+  it('rejects invalid JSON and --quota with --clear-quota', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', '{nope'])).rejects.toThrow('exit');
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', q, '--clear-quota'])).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

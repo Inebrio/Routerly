@@ -1093,6 +1093,22 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(mockSync).not.toHaveBeenCalled()
     })
 
+    it('stores a valid quota and rejects a units window without limit', async () => {
+      seed(['connections:manage'])
+      const quota = { header: false, declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }] }
+      const ok = await create('openai', { quota })
+      expect(ok.statusCode).toBe(200)
+      expect(writtenConnection().quota).toEqual(quota)
+      const bad = await create('openai', { quota: { declared: [{ window: 'requests', unit: 'units', used: 1, declaredAt: '2026-01-15T10:00:00Z' }] } })
+      expect(bad.statusCode).toBe(400)
+    })
+
+    it('a connection without quota stays without it (backward compatible)', async () => {
+      seed(['connections:manage'])
+      await create('openai')
+      expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
     it('honours an explicit catalogSync: false', async () => {
       seed(['connections:manage'])
       const res = await create('openai', { catalogSync: false })
@@ -1124,6 +1140,24 @@ describe('catalog sync on connections (ROUT-437)', () => {
       await app.close()
       return res
     }
+
+    it('PATCH quota replaces it, null clears it, and omitting it keeps it', async () => {
+      const stored = { header: false }
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ enabled: true })
+      expect(writtenConnection().quota).toEqual(stored)
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ quota: { headerMaxAgeSec: 60 } })
+      expect(writtenConnection().quota).toEqual({ headerMaxAgeSec: 60 })
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ quota: null })
+      expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it('PATCH quota needs connections:manage', async () => {
+      seed(['connections:read'], { connections: [conn()] })
+      expect((await patch({ quota: { header: false } })).statusCode).toBe(403)
+    })
 
     it.each([[undefined], [false]])('syncs and returns the summary when catalogSync goes from %s to true', async (before) => {
       seed(['connections:manage'], { connections: [conn(before === undefined ? { catalogSync: undefined } : { catalogSync: before })] })

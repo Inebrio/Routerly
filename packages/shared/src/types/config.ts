@@ -97,6 +97,48 @@ export interface ProviderConnection {
   catalogSync?: boolean;
   /** Upstream model ids the catalog sync already offered on this connection; a deleted model is not re-added. */
   catalogSeen?: string[];
+  /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
+  quota?: ConnectionQuota;
+}
+
+/** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
+export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
+
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+
+/** Operator-declared reading of one provider window (typed in from the provider's own page). */
+export interface DeclaredQuotaWindow {
+  /** Window key, the same as `Limit.providerWindow` (`unified-5h`, `unified-7d`, `requests`, ...). */
+  window: string;
+  unit: 'percent' | 'units';
+  /** Consumed so far, in `unit`. */
+  used: number;
+  /** Allowance in `unit`; omitted for `percent` (the limit is 100). */
+  limit?: number;
+  /** When the provider resets the window (ISO). The declaration is not used after it. */
+  resetsAt?: string;
+  /** When the operator read the value (ISO). */
+  declaredAt: string;
+  /** Seconds the declaration stays valid after `declaredAt`. Absent = 86400. */
+  ttlSec?: number;
+}
+
+export interface ConnectionQuota {
+  /** Read the provider's limit headers from every response. Absent = true. */
+  header?: boolean;
+  /** Seconds a header reading stays valid after it was read. Absent = until the provider's reset. */
+  headerMaxAgeSec?: number;
+  declared?: DeclaredQuotaWindow[];
+}
+
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+export function quotaWindowKind(key: string): QuotaWindowKind {
+  if (key === 'unified-5h' || key === 'session') return 'session';
+  if (key === 'unified-7d' || key === 'weekly') return 'weekly';
+  if (key === 'daily') return 'daily';
+  if (key === 'monthly') return 'monthly';
+  return 'rolling';
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */

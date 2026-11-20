@@ -73,23 +73,36 @@ describe('ROUT-683: units, scope, provider source', () => {
 
   it('provider-reported data wins over the estimate and is marked as provider', () => {
     const resetSec = Math.floor(Date.now() / 1000) + 3600
-    recordProviderQuota('m', {
+    recordProviderQuota('c1', {
       'anthropic-ratelimit-unified-5h-utilization': '1',
       'anthropic-ratelimit-unified-5h-reset': String(resetSec),
     })
     const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' }
     const t = new Date()
-    const p = snapshotLimits([lim], [], t, { modelId: 'm' })[0]!
+    const p = snapshotLimits([lim], [], t, { connectionId: 'c1' })[0]!
     expect(p.source).toBe('provider')
     expect(p.remaining).toBe(0)
     expect(p.resetsAt).toBe(new Date(resetSec * 1000).toISOString())
     // without model scope -> estimate
     expect(snapshotLimits([lim], [], t)[0]!.source).toBe('estimated')
     // after the provider's reset the stale data is ignored: model readmitted on the estimate
-    const after = snapshotLimits([lim], [], new Date(resetSec * 1000 + 1000), { modelId: 'm' })[0]!
+    const after = snapshotLimits([lim], [], new Date(resetSec * 1000 + 1000), { connectionId: 'c1' })[0]!
     expect(after.source).toBe('estimated')
     expect(after.remaining).toBe(100)
     clearProviderQuota()
+  })
+
+  it('declared value feeds the snapshot with quotaSource, and expired sources report stale', () => {
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' }
+    const quota = { declared: [{ window: 'unified-5h', unit: 'percent' as const, used: 25, declaredAt: new Date().toISOString() }] }
+    const d = snapshotLimits([lim], [], new Date(), { connectionId: 'c9', quota })[0]!
+    expect(d).toMatchObject({ source: 'provider', quotaSource: 'declared', current: 25 })
+    expect(d.stale).toBeUndefined()
+    const later = new Date(Date.now() + 2 * 86_400_000)
+    const m = snapshotLimits([lim], [], later, { connectionId: 'c9', quota })[0]!
+    expect(m).toMatchObject({ source: 'estimated', quotaSource: 'measured', stale: true })
+    // limits without providerWindow carry no quota fields
+    expect(snapshotLimits([{ ...lim, providerWindow: undefined } as Limit], [], new Date())[0]).not.toHaveProperty('quotaSource')
   })
 
   it('exhausted session readmits the model exactly at resetsAt (simulated time)', () => {

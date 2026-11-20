@@ -465,6 +465,8 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[] }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`.
+
 ### List the Upstream Models of a Connection
 
 ```

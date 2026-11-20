@@ -125,3 +125,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
 - Drawer and row menu (ROUT-767) — `Drawer` and `ActionMenu` are shared, first used by the connections tree. Open: (a) the notification detail drawer in `ProfilePage` is a local implementation and should adopt `Drawer`; (b) the Models page and other lists still show a row of icon buttons and should adopt `ActionMenu`; (c) the drawer's unsaved-changes guard watches `input` events inside it, so changes made only through custom pickers (`SearchableSelect`, tiles) do not mark it dirty — forms should expose a real dirty flag. The drawer traps Tab inside the panel and returns focus to the opener (the row menu trigger when opened from a menu). Where: `components/Drawer.tsx`, `components/ActionMenu.tsx`, `pages/ConnectionsPage.tsx`. Status: open.
+
+## Added by ROUT-570 (real provider quota foundation, 20/11/2026)
+- Quota sources — the `provider` origin (a read endpoint with cache and minimum interval) is not implemented: no documented endpoint works with the credentials already on a connection (docs/reference/quota-sources.md). Open until a provider offers one.
+- Quota header store — in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
+- i18n — the new `connections.form.quota.*` keys carry the English text in every locale except where already translated (only `en`). Status: open.
+- Quota display — limit snapshots expose `quotaSource` and `stale`, but the dashboard model limits view and `model limits` table do not show `stale` yet. Status: open.

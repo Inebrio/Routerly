@@ -183,3 +183,7 @@ same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 
 For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.
+
+## Real quota (connection form)
+
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Sources and expiry: [real-quota sources](../reference/quota-sources.md).
