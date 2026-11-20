@@ -589,13 +589,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     throw err;
   });
 
-  // ─── Permission hard-block hook (RTR-04) ──────────────────────────────────
+  // ─── Permission hard-block (RTR-04, ROUT-793) ─────────────────────────────
   // Re-stats the secrets files on every /api/* request (except the exempt paths
-  // above) and hard-blocks with 423 while any is unsafe. Runs as `onRequest`,
-  // before the auth `preHandler` hook below, so it also blocks unauthenticated
-  // requests to unknown/public paths under /api/*.
-  fastify.addHook('onRequest', async (req, reply) => {
-    if (!req.url.startsWith('/api/')) return;
+  // above) and hard-blocks while any is unsafe. Requests without a bearer token
+  // (and the pre-auth paths) are blocked here with 423, before routing. Authenticated
+  // requests are blocked after the auth `preHandler`, so a caller who cannot fix the
+  // problem (no settings:write) gets 403 without the file list, not 423.
+  const guardBlocked = async (req: FastifyRequest, reply: FastifyReply) => {
     const path = req.url.split('?')[0]!;
     // The inbox must stay readable: it is where operators learn about this very block.
     if (PERMISSION_GUARD_EXEMPT_PATHS.has(path) || path.startsWith('/api/notifications/inbox')) return;
@@ -617,11 +617,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       void emitEvent('system.permissions_unsafe', 'critical', { files }, { log: req.log });
     }
     fastify.log.warn(`[permission-guard] Blocking ${req.method} ${req.url} — unsafe permissions on secrets file(s): ${files.join(', ')}.`);
+    if (req.dashUser && !req.dashUser.permissions.includes('settings:write')) {
+      return reply.status(403).send({ error: 'Forbidden', message: 'Required permission: settings:write' });
+    }
     return reply.status(423).send({
       error: 'unsafe_permissions',
       message: `Unsafe permissions on secrets file(s): ${files.join(', ')}. An operator must confirm a fix via POST /api/system/permissions/fix.`,
       files,
     });
+  };
+
+  // Paths the auth preHandler does not authenticate: guarded here, pre-routing.
+  const isPreAuthPath = (url: string) => url === '/api/auth/2fa/verify' || url.startsWith('/api/setup/');
+  fastify.addHook('onRequest', async (req, reply) => {
+    if (!req.url.startsWith('/api/')) return;
+    if (req.headers.authorization?.startsWith('Bearer ') && !isPreAuthPath(req.url)) return; // guarded after auth
+    return guardBlocked(req, reply);
   });
 
   await fastify.register(connectionsRoutes);
@@ -866,7 +877,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   const MFA_ENROLMENT_PATHS = /^\/api\/(me(\/language)?|auth\/2fa\/(setup|confirm))$/;
 
   // ─── Auth middleware for /api/* (except login and setup) ─────────────────────
-  fastify.addHook('preHandler', async (req, reply) => {
+  const authenticate = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!req.url.startsWith('/api/')) return;
     if (req.url === '/api/auth/login') return;
     if (req.url === '/api/auth/refresh') return;
@@ -927,6 +938,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
     }
+  };
+  fastify.addHook('preHandler', async (req, reply) => {
+    await authenticate(req, reply);
+    if (reply.sent || !req.url.startsWith('/api/') || isPreAuthPath(req.url)) return;
+    return guardBlocked(req, reply);
   });
 
   // ══════════════════════════════════════════════════════════════════════════════
