@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- openai-oauth: missing or unreadable auth file now returns a clear message ("credenziali OAuth non disponibili... Ricollega la connessione") without the server path, and counts as an auth fault (ROUT-659).
+
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
