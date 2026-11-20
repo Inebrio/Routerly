@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Docs: `telemetry.md` now states the two `installId` formats (32 hex from the installer, UUID from the dashboard/CLI toggle) and documents `ROUTERLY_TELEMETRY_DISABLED` as an opt-out (ROUT-637).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
