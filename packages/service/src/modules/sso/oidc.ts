@@ -1,0 +1,79 @@
+import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto'
+
+/** Minimal OIDC relying party: authorization code + PKCE, ID token checked against the IdP's JWKS. No dependency. */
+
+export interface OidcMetadata {
+  issuer: string
+  authorization_endpoint: string
+  token_endpoint: string
+  jwks_uri: string
+}
+
+const b64u = (b: Buffer) => b.toString('base64url')
+
+export class OidcError extends Error {}
+
+async function getJson(url: string, init?: RequestInit): Promise<Record<string, unknown>> {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(10_000) })
+  if (!res.ok) throw new OidcError(`${new URL(url).pathname} answered HTTP ${res.status}`)
+  return (await res.json()) as Record<string, unknown>
+}
+
+export async function discover(issuer: string): Promise<OidcMetadata> {
+  const url = `${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`
+  const m = await getJson(url)
+  for (const k of ['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri']) {
+    if (typeof m[k] !== 'string') throw new OidcError(`discovery document has no ${k}`)
+  }
+  if ((m['issuer'] as string).replace(/\/+$/, '') !== issuer.replace(/\/+$/, '')) throw new OidcError('issuer in the discovery document differs from the configured one')
+  return m as unknown as OidcMetadata
+}
+
+export function pkcePair() {
+  const verifier = b64u(randomBytes(32))
+  return { verifier, challenge: b64u(createHash('sha256').update(verifier).digest()) }
+}
+
+export function authorizationUrl(meta: OidcMetadata, p: { clientId: string; redirectUri: string; state: string; nonce: string; challenge: string }): string {
+  const u = new URL(meta.authorization_endpoint)
+  u.search = new URLSearchParams({
+    response_type: 'code', client_id: p.clientId, redirect_uri: p.redirectUri, scope: 'openid email profile',
+    state: p.state, nonce: p.nonce, code_challenge: p.challenge, code_challenge_method: 'S256',
+  }).toString()
+  return u.toString()
+}
+
+export async function exchangeCode(meta: OidcMetadata, p: { clientId: string; clientSecret?: string; redirectUri: string; code: string; verifier: string }): Promise<string> {
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code: p.code, redirect_uri: p.redirectUri, client_id: p.clientId, code_verifier: p.verifier })
+  if (p.clientSecret) body.set('client_secret', p.clientSecret)
+  const res = await getJson(meta.token_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body })
+  if (typeof res['id_token'] !== 'string') throw new OidcError('token endpoint returned no id_token')
+  return res['id_token']
+}
+
+/** Verify signature (RS256 / ES256 against the JWKS), issuer, audience, expiry and nonce. Returns the claims. */
+export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { clientId: string; nonce: string }): Promise<Record<string, unknown>> {
+  const [h, c, s] = idToken.split('.')
+  if (!h || !c || !s) throw new OidcError('malformed id_token')
+  const header = JSON.parse(Buffer.from(h, 'base64url').toString()) as { alg?: string; kid?: string }
+  if (header.alg !== 'RS256' && header.alg !== 'ES256') throw new OidcError(`unsupported id_token algorithm ${String(header.alg)}`)
+  const jwks = (await getJson(meta.jwks_uri))['keys'] as Array<Record<string, string> & { kid?: string; use?: string }> | undefined
+  const candidates = (jwks ?? []).filter((k) => (!header.kid || k.kid === header.kid) && k.use !== 'enc')
+  const data = Buffer.from(`${h}.${c}`)
+  const sig = Buffer.from(s, 'base64url')
+  const ok = candidates.some((jwk) => {
+    try {
+      const key = createPublicKey({ key: jwk as never, format: 'jwk' })
+      return verify('sha256', data, header.alg === 'ES256' ? { key, dsaEncoding: 'ieee-p1363' } : key, sig)
+    } catch { return false }
+  })
+  if (!ok) throw new OidcError('id_token signature is not valid')
+  const claims = JSON.parse(Buffer.from(c, 'base64url').toString()) as Record<string, unknown>
+  if ((claims['iss'] as string | undefined)?.replace(/\/+$/, '') !== meta.issuer.replace(/\/+$/, '')) throw new OidcError('id_token issuer mismatch')
+  const aud = claims['aud']
+  if (!(Array.isArray(aud) ? aud.includes(p.clientId) : aud === p.clientId)) throw new OidcError('id_token audience mismatch')
+  if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 < Date.now()) throw new OidcError('id_token expired')
+  if (claims['nonce'] !== p.nonce) throw new OidcError('id_token nonce mismatch')
+  if (typeof claims['sub'] !== 'string' || !claims['sub']) throw new OidcError('id_token has no sub')
+  return claims
+}

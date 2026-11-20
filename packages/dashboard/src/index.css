@@ -1529,3 +1529,14 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
 .drawer-body form { max-width: none !important; }
 .tree-model .action-menu { margin-inline-start: auto; }
+
+/* Login: separator before the single sign-on button (ROUT-626) */
+.login-divider {
+  display: flex; align-items: center; gap: 10px; margin: 16px 0 12px;
+  color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Settings › Security › Single sign-on: one rule per IdP group (ROUT-626) */
+.sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }

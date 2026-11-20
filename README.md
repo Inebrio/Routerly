@@ -98,7 +98,7 @@ Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex,
 
 - **Developers.** One local endpoint for every provider, a trace for every decision, no database to run.
 - **Small teams.** A router per app or tenant, each with its own token and spend limit. Roles and permissions decide who changes what.
-- **Organizations.** Audit log, guardrails, PII scrubbing (redaction of e-mail, phone, card, SSN, IBAN and custom patterns, streaming included, plus a reversible mode that restores the values in the answer on `release/0.6.1`; [what is covered](docs/guides/pii-protection.md)) and notifications on every request. Organization-wide budgets and SSO are not available yet (see [Known limits](#known-limits)).
+- **Organizations.** Audit log, guardrails, PII scrubbing (redaction of e-mail, phone, card, SSN, IBAN and custom patterns, streaming included, plus a reversible mode that restores the values in the answer on `release/0.6.1`; [what is covered](docs/guides/pii-protection.md)) and notifications on every request. Single sign-on with OIDC and group mapping to roles and routers is available ([guide](docs/guides/single-sign-on.md)); organization-wide budgets are not available yet (see [Known limits](#known-limits)).
 
 ---
 
@@ -146,7 +146,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
 | MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
-| SSO | not yet | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
+| SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
@@ -156,7 +156,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 ## Known limits
 
-- No SSO: dashboard users are local accounts.
+- SSO is OIDC only (authorization code + PKCE): no SAML or LDAP, and no automatic de-provisioning (a user removed at the identity provider keeps the Routerly account and any open session until it expires; remove the account in Users).
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.

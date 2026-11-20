@@ -132,3 +132,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-626 (single sign-on OIDC, 20/11/2026)
+- i18n — the new `settings.sso.*`, `login.sso.*`, `users.ssoBadge*` and `userEdit.ssoManaged` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+- Single sign-on — no de-provisioning: a user removed at the identity provider (or whose groups no longer match any rule) keeps the account and any session until it expires, and cannot get a new one only if it cannot log in again; Routerly never asks the provider. Good looks like: refresh checks the provider (or a SCIM-like sync), and a refused login removes the stored refresh token. Where: `modules/sso/routes.ts`. Status: open.
+- Single sign-on — login attempts and one-time tickets are in memory (one service instance); clustered runs need a shared store. Where: `modules/sso/routes.ts`. Status: open.
+- Single sign-on — tested against a local OIDC server in the test (real discovery, JWKS, RS256 token), not yet against a real identity provider such as Keycloak: it is the Test phase's job (AC1-AC3). Group claims are read only from the ID token (no userinfo endpoint, no nested groups). Status: to verify.
+- Router isolation — `PUT /api/routers/:id/profiles` scope check (see above) is covered for SSO-restricted users only through `/api/routers/:id/*` routes; the profiles route stays open as recorded. Status: open.
+

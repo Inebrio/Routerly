@@ -1133,6 +1133,33 @@ export interface UserConfig {
   backupCodes?: string[];
   /** Dashboard display-language preference. Absent means "never chosen". Dashboard-owned list. */
   language?: string;
+  /** Where the account comes from. Absent = local (password). `oidc` = created and kept in sync by SSO (ROUT-626). */
+  source?: 'local' | 'oidc';
+  /** OIDC `sub` claim: the intrinsic identity of an SSO account (the email is display only and may change at the IdP). */
+  externalId?: string;
+}
+
+/** One rule: members of the IdP group get this role and these routers (empty = every router). */
+export interface SsoGroupMapping {
+  group: string;
+  roleId: string;
+  routerIds: string[];
+}
+
+/** OIDC single sign-on (authorization code + PKCE). Stored in `settings.sso`; managed via `/api/sso/config`. */
+export interface SsoConfig {
+  enabled: boolean;
+  /** Issuer URL; `<issuer>/.well-known/openid-configuration` must be reachable. */
+  issuer: string;
+  clientId: string;
+  /** Absent = public client (PKCE only). Never returned by the API (`clientSecretSet`). */
+  clientSecret?: string;
+  /** Claim that lists the user's groups. Default `groups`. */
+  groupsClaim?: string;
+  /** Rules in order: the first matching rule gives the role, matching rules together give the routers. */
+  mappings: SsoGroupMapping[];
+  /** Role for a user whose groups match no rule. Absent = login refused (`sso_no_group`). */
+  defaultRoleId?: string;
 }
 
 export interface RoleConfig {
@@ -1347,6 +1374,8 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
   traceContentRetentionHours?: number;
+  /** OIDC single sign-on (ROUT-626). */
+  sso?: SsoConfig;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */

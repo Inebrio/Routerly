@@ -1344,6 +1344,42 @@
       "roles": "ભૂમિકાઓ",
       "audit": "અડિટ લોગ",
       "about": "વિશે"
+    },
+    "sso": {
+      "title": "Single sign-on (OIDC)",
+      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
+      "enabled": "Enable single sign-on",
+      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
+      "issuer": "Issuer URL",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Saved — leave empty to keep it",
+      "secretNone": "None (public client, PKCE)",
+      "removeSecret": "Remove the saved secret",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
+      "defaultRole": "Role when no group matches",
+      "defaultRoleNone": "None — refuse the login",
+      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
+      "mappings": "Group mapping",
+      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
+      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
+      "group": "Identity provider group",
+      "role": "Role",
+      "allRouters": "All routers",
+      "addRule": "Add rule",
+      "removeRule": "Remove the rule for {{group}}",
+      "save": "Save",
+      "test": "Test connection",
+      "saved": "Single sign-on settings saved.",
+      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "errors": {
+        "loadFailed": "Could not load the single sign-on settings",
+        "saveFailed": "Could not save the single sign-on settings",
+        "testFailed": "The identity provider could not be reached"
+      }
     }
   },
   "routers": {
@@ -2615,6 +2651,11 @@
       "verify": "પુષ્ટિ કરો",
       "useAuthenticatorInstead": "બદલે પ્રમાણીકરણ એપ વાપર",
       "useBackupInstead": "બદલે બેકઅપ કોડ વાપર"
+    },
+    "sso": {
+      "button": "Sign in with single sign-on",
+      "or": "or",
+      "failed": "Single sign-on failed"
     }
   },
   "setup": {
@@ -3084,7 +3125,9 @@
     "errors": {
       "loadFailed": "વપરાશકર્તાઓ લોડ નિષ્ફળ",
       "addFailed": "ભૂલ"
-    }
+    },
+    "ssoBadge": "SSO",
+    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
   },
   "userEdit": {
     "title": "વપરાશકર્તા સંપાદિત કરો",
@@ -3099,7 +3142,8 @@
     "errors": {
       "loadFailed": "વપરાશકર્તા લોડ નિષ્ફળ",
       "saveFailed": "સાચવવું નિષ્ફળ"
-    }
+    },
+    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
   },
   "roles": {
     "toolbarTitle": "ભૂમિકાઓ અને પરવાનગીઓ સંચાલિત કરો. અંતર્નિર્મિત ભૂમિકાઓ સંશોધિત કરી શકાય નહીં.",

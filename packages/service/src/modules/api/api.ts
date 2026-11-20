@@ -44,7 +44,7 @@ import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { isVisibleToUser, loadInboxScope } from './inbox-access.js';
-import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles } from '../auth/roles.js';
+import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { updateChecker } from '../update-checker/update-checker.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -56,6 +56,7 @@ import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
+import { ssoRoutes } from '../sso/routes.js';
 import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -417,10 +418,6 @@ declare module 'fastify' {
   }
 }
 
-function resolvePermissions(roleId: string, allRoles: RoleConfig[]): Permission[] {
-  return allRoles.find(r => r.id === roleId)?.permissions ?? [];
-}
-
 /** Anti-escalation: caller may only grant/touch permissions it holds itself (admin holds all). */
 function requireCovers(req: FastifyRequest, needed: Permission[], reply: FastifyReply): boolean {
   const have = req.dashUser?.permissions ?? [];
@@ -629,6 +626,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(experimentsRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
+  await fastify.register(ssoRoutes);
 
   // Mount routes contributed via the API_ROUTES registry (e.g. resilience/routes.ts).
   // tryResolve, not resolve: the registry is only present once apiModule has registered
@@ -652,7 +650,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { email, password } = req.body;
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.email === email);
-    if (userIndex === -1) return reply.status(401).send({ error: 'Invalid credentials' });
+    if (userIndex === -1 || !users[userIndex]!.passwordHash) return reply.status(401).send({ error: 'Invalid credentials' }); // SSO accounts have no password
     const { ok, upgradedHash } = await verifyPassword(password, users[userIndex]!.passwordHash);
     if (!ok) {
       void emitEvent('auth.login_failed', 'warning', { email, userId: users[userIndex]!.id }, { log: req.log });
@@ -872,6 +870,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.url === '/api/auth/refresh') return;
     if (req.url === '/api/auth/2fa/verify') return;
     if (req.url.startsWith('/api/setup/')) return;
+    if (req.url.startsWith('/api/auth/sso/')) return; // SSO login flow (ROUT-626)
     // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
     const isInfo = req.url.split('?')[0] === '/api/system/info';
     const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
@@ -918,7 +917,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && user.source !== 'oidc' && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -2510,6 +2509,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (idx === -1) return reply.status(404).send({ error: 'User not found' });
     const user = users[idx]!;
     const { email, roleId, newPassword } = req.body;
+    // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
+    if (user.source === 'oidc' && (email || roleId || newPassword)) {
+      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Single sign-on.' });
+    }
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) return;
     if (roleId && !requireCovers(req, resolvePermissions(roleId, allRoles), reply)) return;

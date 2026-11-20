@@ -259,3 +259,16 @@ describe('UserEditPage — back navigation', () => {
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users');
   });
 });
+
+describe('SSO account (ROUT-626)', () => {
+  it('is read-only: explains why, no password section, no save', async () => {
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc' })]);
+    mockGetRoles.mockResolvedValue([makeRole()]);
+    renderPage();
+    expect(await screen.findByText(/managed by single sign-on/i)).toBeTruthy();
+    expect((screen.getByDisplayValue('alice@x.com') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByPlaceholderText('••••••••')).toBeNull();
+    expect((screen.getByRole('button', { name: /save/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+

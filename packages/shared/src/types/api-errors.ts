@@ -12,6 +12,10 @@ export const API_ERROR_CODES = [
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
   'connection_without_catalog',
+  'sso_disabled',
+  'sso_failed',
+  'sso_no_group',
+  'sso_managed',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

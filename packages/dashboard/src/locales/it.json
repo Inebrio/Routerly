@@ -1344,6 +1344,42 @@
       "roles": "Ruoli",
       "audit": "Log di audit",
       "about": "Informazioni"
+    },
+    "sso": {
+      "title": "Single sign-on (OIDC)",
+      "intro": "Permette di accedere con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Gli account locali continuano a funzionare.",
+      "enabled": "Attiva il single sign-on",
+      "enabledHint": "Aggiunge il pulsante «Accedi con single sign-on» alla pagina di accesso.",
+      "issuer": "URL dell'issuer",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Salvato — lascia vuoto per mantenerlo",
+      "secretNone": "Nessuno (client pubblico, PKCE)",
+      "removeSecret": "Rimuovi il secret salvato",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
+      "groupsClaim": "Claim dei gruppi",
+      "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
+      "defaultRole": "Ruolo se nessun gruppo corrisponde",
+      "defaultRoleNone": "Nessuno — rifiuta l'accesso",
+      "defaultRoleHint": "Con un ruolo impostato, chi non ha gruppi mappati lo riceve su tutti i router.",
+      "mappings": "Mappatura dei gruppi",
+      "mappingsHint": "La prima regola che corrisponde dà il ruolo; tutte le regole che corrispondono insieme danno i router. Una regola senza router dà tutti i router. Ruolo e router si aggiornano a ogni accesso.",
+      "noMappings": "Nessuna regola: nessuno può accedere se non c'è un ruolo predefinito.",
+      "group": "Gruppo dell'identity provider",
+      "role": "Ruolo",
+      "allRouters": "Tutti i router",
+      "addRule": "Aggiungi regola",
+      "removeRule": "Rimuovi la regola per {{group}}",
+      "save": "Salva",
+      "test": "Prova la connessione",
+      "saved": "Impostazioni del single sign-on salvate.",
+      "testOk": "{{issuer}} risponde e pubblica un documento di discovery valido.",
+      "errors": {
+        "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
+        "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
+        "testFailed": "Impossibile raggiungere l'identity provider"
+      }
     }
   },
   "routers": {
@@ -2615,6 +2651,11 @@
       "verify": "Verifica",
       "useAuthenticatorInstead": "Usa invece l'app di autenticazione",
       "useBackupInstead": "Usa invece un codice di backup"
+    },
+    "sso": {
+      "button": "Accedi con single sign-on",
+      "or": "oppure",
+      "failed": "Single sign-on non riuscito"
     }
   },
   "setup": {
@@ -3084,7 +3125,9 @@
     "errors": {
       "loadFailed": "Impossibile caricare gli utenti",
       "addFailed": "Errore"
-    }
+    },
+    "ssoBadge": "SSO",
+    "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password."
   },
   "userEdit": {
     "title": "Modifica utente",
@@ -3099,7 +3142,8 @@
     "errors": {
       "loadFailed": "Impossibile caricare l'utente",
       "saveFailed": "Salvataggio non riuscito"
-    }
+    },
+    "ssoManaged": "Questo account è gestito dal single sign-on. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; modifica la mappatura dei gruppi in Impostazioni › Sicurezza."
   },
   "roles": {
     "toolbarTitle": "Gestisci ruoli e permessi. I ruoli integrati non possono essere modificati.",

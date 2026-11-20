@@ -94,7 +94,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
-  if (res.status === 401 && path !== '/auth/login') {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange') {
     // Try refresh once, then retry the original request
     const refreshed = await trySilentRefresh();
     if (refreshed) {
@@ -173,6 +173,23 @@ export const login = (email: string, password: string) =>
   request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] }; requiresTotp?: boolean; userId?: string }>(
     '/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }
   );
+
+// ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
+export interface SsoMapping { group: string; roleId: string; routerIds: string[] }
+export interface SsoConfigView {
+  enabled: boolean; issuer: string; clientId: string; clientSecretSet: boolean; groupsClaim: string;
+  defaultRoleId?: string; mappings: SsoMapping[]; redirectUri: string;
+}
+export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri'> & { clientSecret?: string };
+export const getSsoStatus = () => request<{ enabled: boolean }>('/auth/sso/config');
+export const ssoExchange = (ticket: string) =>
+  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] } }>(
+    '/auth/sso/exchange', { method: 'POST', body: JSON.stringify({ ticket }) }
+  );
+export const getSsoConfig = () => request<SsoConfigView>('/sso/config');
+export const saveSsoConfig = (c: SsoConfigInput) => request<SsoConfigView>('/sso/config', { method: 'PUT', body: JSON.stringify(c) });
+export const testSso = (issuer: string) =>
+  request<{ ok: true; issuer: string; authorizationEndpoint: string }>('/sso/test', { method: 'POST', body: JSON.stringify({ issuer }) });
 
 // ── 2FA ───────────────────────────────────────────────────────────────────
 export const verify2fa = (userId: string, token?: string, backupCode?: string) =>
@@ -549,6 +566,8 @@ export interface User {
   id: string; email: string; roleId: string; routerIds: string[];
   permissions?: string[];
   totpEnabled?: boolean;
+  /** `oidc` = created and kept in sync by single sign-on (role, routers and email follow the identity provider). */
+  source?: 'local' | 'oidc';
 }
 
 export const getUsers = () => request<User[]>('/users');

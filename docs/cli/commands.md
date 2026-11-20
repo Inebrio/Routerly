@@ -288,6 +288,7 @@ routerly auth login [options]
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
+| `--sso` | Log in through the single sign-on identity provider: opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. See [Single sign-on](../guides/single-sign-on.md) |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
 With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
@@ -353,6 +354,25 @@ routerly auth whoami [--json]
 Prints the active account alias, email, role, and server URL. With `--json`, prints `id`, `email`, `roleId`, `language` (`null` if the user has not chosen one), `serverUrl`, `alias`, and `expiresAt`.
 
 ---
+
+## `routerly sso`
+
+Single sign-on (OIDC): identity provider and group mapping. Needs `settings:read` (show) or `settings:write` (the rest). Guide: [Single sign-on](../guides/single-sign-on.md).
+
+| Command | Description |
+|---------|-------------|
+| `sso show` | Status, issuer, client, groups claim, default role, redirect URI to register, and the mapping table. The secret is never printed |
+| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--enable \| --disable]` | Change only the given options |
+| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document |
+| `sso map add <group> --role <role> [--router <id...>]` | Add or replace the rule of an IdP group (no `--router` = all routers) |
+| `sso map remove <group>` | Remove the rule. Existing accounts change at their next login |
+
+```bash
+routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret --enable
+routerly sso map add platform-admins --role admin
+routerly sso map add team-support --role operator --router support
+routerly auth login --sso
+```
 
 ## `routerly model`
 

@@ -104,7 +104,7 @@ export function UsersPage() {
                     onClick: () => navigate(`/dashboard/settings/users/${u.id}`),
                   } : {})}
                 >
-                  <td><strong style={{ color: 'var(--text-primary)' }}>{u.email}</strong></td>
+                  <td><strong style={{ color: 'var(--text-primary)' }}>{u.email}</strong>{u.source === 'oidc' && <span className="badge badge-ollama" style={{ marginLeft: 8 }} title={t('users.ssoBadgeHint')}>{t('users.ssoBadge')}</span>}</td>
                   <td><span className={`badge ${u.roleId === 'admin' ? 'badge-success' : 'badge-ollama'}`}>{u.roleId}</span></td>
                   <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                     {u.routerIds.length === 0 ? t('users.allRouters') : u.routerIds.join(', ')}

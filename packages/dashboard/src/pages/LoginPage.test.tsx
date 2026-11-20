@@ -6,6 +6,8 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('../api', () => ({
   checkSetupStatus: vi.fn(),
   verify2fa: vi.fn(),
+  getSsoStatus: vi.fn(),
+  ssoExchange: vi.fn(),
 }));
 
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
@@ -13,12 +15,14 @@ vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('../components/Logo', () => ({ Logo: () => <span>Logo</span> }));
 
 import { LoginPage } from './LoginPage';
-import { checkSetupStatus, verify2fa } from '../api';
+import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockCheckSetup = vi.mocked(checkSetupStatus as () => Promise<unknown>);
 const mockVerify2fa  = vi.mocked(verify2fa as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth    = vi.mocked(useAuth);
+const mockSsoStatus  = vi.mocked(getSsoStatus as () => Promise<unknown>);
+const mockSsoExchange = vi.mocked(ssoExchange as (...a: unknown[]) => Promise<unknown>);
 
 const loginFn       = vi.fn();
 const loginDirectFn = vi.fn();
@@ -42,6 +46,7 @@ function renderLogin(search = '') {
 
 beforeEach(() => {
   mockCheckSetup.mockResolvedValue({ needsSetup: false });
+  mockSsoStatus.mockResolvedValue({ enabled: false });
   mockUseAuth.mockReturnValue({
     user: null,
     isLoading: false,
@@ -318,5 +323,35 @@ describe('LoginPage — 2FA flow', () => {
     renderLogin();
     await waitFor(() => expect(screen.getByText('Unsafe permissions on secrets file(s): secret')).toBeTruthy());
     expect(sessionStorage.getItem('lr_login_notice')).toBeNull();
+  });
+});
+
+describe('single sign-on (ROUT-626)', () => {
+  it('shows the SSO button only when enabled, pointing to the service start address', async () => {
+    mockSsoStatus.mockResolvedValue({ enabled: true });
+    renderLogin('?to=/dashboard/models');
+    const link = await screen.findByRole('link', { name: /single sign-on/i });
+    const href = link.getAttribute('href')!;
+    expect(href.startsWith('/api/auth/sso/start?return=')).toBe(true);
+    expect(decodeURIComponent(href.split('return=')[1]!)).toBe('/dashboard/login?to=%2Fdashboard%2Fmodels');
+  });
+
+  it('no SSO button when disabled', async () => {
+    renderLogin();
+    await screen.findByLabelText(/email/i);
+    expect(screen.queryByRole('link', { name: /single sign-on/i })).toBeNull();
+  });
+
+  it('exchanges the ticket for a session, keeps the refresh token and goes to the page', async () => {
+    mockSsoExchange.mockResolvedValue({ token: 't', refreshToken: 'r', user: { id: 'u', email: 'a@x', role: 'viewer', permissions: [] } });
+    renderLogin('?to=/dashboard/models&sso_ticket=TICKET');
+    await waitFor(() => expect(loginDirectFn).toHaveBeenCalledWith('t', expect.objectContaining({ email: 'a@x' }), 'r'));
+    expect(mockSsoExchange).toHaveBeenCalledWith('TICKET');
+    expect(navigateFn).toHaveBeenCalledWith('/dashboard/models', { replace: true });
+  });
+
+  it('shows the reason when the service refused the login', async () => {
+    renderLogin('?sso_error=sso_no_group&sso_message=Your%20groups%20are%20not%20mapped');
+    expect(await screen.findByText('Your groups are not mapped')).toBeTruthy();
   });
 });

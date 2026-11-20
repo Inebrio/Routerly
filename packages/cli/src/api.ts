@@ -17,6 +17,8 @@ const PERMISSION_EXEMPT_PATHS = new Set([
   '/api/auth/login',
   '/api/auth/2fa/verify',
   '/api/auth/refresh',
+  '/api/auth/sso/config',
+  '/api/auth/sso/exchange',
   '/api/system/permissions',
   '/api/system/permissions/fix',
 ]);
