@@ -265,6 +265,25 @@ describe('pii list', () => {
     expect(out).not.toContain('Name');
   });
 
+  it('reversible shows - for target and buffer; redact/request shows - buffer (ROUT-810)', async () => {
+    const router = { ...baseRouter, pii: { policies: [
+      { enabled: true, mode: 'reversible' as const, target: 'request' as const, entities: ['EMAIL'] },
+      { enabled: true, target: 'request' as const, entities: ['PHONE'] },
+      { enabled: true, target: 'both' as const, entities: ['IBAN'] },
+    ] } };
+    mockApi.mockResolvedValueOnce([router]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
+    const rows = lines.join('\n').split('\n');
+    const row = (e: string) => rows.find(r => r.includes(e))!;
+    expect(row('EMAIL')).not.toContain('request');
+    expect(row('EMAIL')).toMatch(/reversible │ -\s+│.*│\s+-\s+│$/);
+    expect(row('PHONE')).toContain('request');
+    expect(row('PHONE')).not.toContain('30');
+    expect(row('IBAN')).toContain('30');
+  });
+
   it('outputs raw JSON with --json', async () => {
     const pii = { policies: [{ enabled: true, target: 'request' as const }] };
     mockApi.mockResolvedValueOnce([{ ...baseRouter, pii }]);
@@ -857,7 +876,8 @@ describe('router show', () => {
     const out = lines.join('\n');
     expect(out).toContain('Strict (sec-1)');
     expect(out).toContain('regex (input, blocking), topic (both, disabled)');
-    expect(out).toContain('redaction (input), reversible masking (both)');
+    expect(out).toContain('redaction (input), reversible masking');
+    expect(out).not.toContain('reversible masking (both)');
   });
 
   it('security section says not readable when the preview fails', async () => {
@@ -3575,7 +3595,7 @@ describe('branch coverage extras', () => {
       ...baseRouter,
       pii: {
         policies: [
-          { enabled: false, target: 'request' as const, customPatterns: ['\\d+'], outputBufferSize: 100 },
+          { enabled: false, target: 'both' as const, customPatterns: ['\\d+'], outputBufferSize: 100 },
         ],
       },
     };
@@ -3584,7 +3604,7 @@ describe('branch coverage extras', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
     const out = lines.join('\n');
-    expect(out).toContain('request');
+    expect(out).toContain('both');
     expect(out).toContain('1'); // customPatterns.length
     expect(out).toContain('100'); // outputBufferSize
   });
