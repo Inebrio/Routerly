@@ -361,7 +361,7 @@ export const createModel = (data: {
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -377,7 +377,8 @@ export const updateModel = (id: string, data: {
   connectionId?: string;
   upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  /** null removes the stored price (omitted keeps it) */
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
