@@ -1996,6 +1996,7 @@
       "backToConnections": "Quay lại kết nối",
       "editTitle": "Chỉnh sửa kết nối",
       "addTitle": "Thêm kết nối",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Được bật",
       "editSubtitle": "Cập nhật cài đặt tài khoản nhà cung cấp",
       "addSubtitle": "Đăng ký tài khoản nhà cung cấp mới",

@@ -1996,6 +1996,7 @@
       "backToConnections": "Tillbaka till anslutningar",
       "editTitle": "Redigera anslutning",
       "addTitle": "Lägg till anslutning",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Aktiverad",
       "editSubtitle": "Uppdatera leverantörskontoinställningarna",
       "addSubtitle": "Registrera ett nytt leverantörkonto",

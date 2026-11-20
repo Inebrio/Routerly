@@ -1996,6 +1996,7 @@
       "backToConnections": "కనెక్షన్‌లకు వెనుకకు",
       "editTitle": "కనెక్షన్ సవరించండి",
       "addTitle": "కనెక్షన్ జోడించండి",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "ప్రారంభం చేయబడింది",
       "editSubtitle": "ప్రదాత ఖాతా సెట్టింగ్‌లు నవీకరించండి",
       "addSubtitle": "నవీన ప్రదాత ఖాతాను నమోదు చేయండి",

@@ -1996,6 +1996,7 @@
       "backToConnections": "返回连接",
       "editTitle": "编辑连接",
       "addTitle": "添加连接",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "已启用",
       "editSubtitle": "更新提供商账户设置",
       "addSubtitle": "注册新提供商账户",

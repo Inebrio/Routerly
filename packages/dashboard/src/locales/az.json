@@ -1996,6 +1996,7 @@
       "backToConnections": "Bağlantılara qayıt",
       "editTitle": "Bağlantını Redaktə Et",
       "addTitle": "Bağlantı Əlavə Et",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Aktiv",
       "editSubtitle": "Provayder hesabı parametrlərini yeniləyin",
       "addSubtitle": "Yeni provayder hesabı qeydiyyatdan keçirin",

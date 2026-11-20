@@ -1996,6 +1996,7 @@
       "backToConnections": "कनेक्शन्सकडे परत",
       "editTitle": "कनेक्शन संपादित करा",
       "addTitle": "कनेक्शन जोडा",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Enabled",
       "editSubtitle": "प्रदाता खाता सेटिंग्स अपडेट करा",
       "addSubtitle": "नवीन प्रदाता खाता नोंदणीकृत करा",

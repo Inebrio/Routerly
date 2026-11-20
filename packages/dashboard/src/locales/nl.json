@@ -1996,6 +1996,7 @@
       "backToConnections": "Terug naar verbindingen",
       "editTitle": "Verbinding bewerken",
       "addTitle": "Verbinding toevoegen",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Ingeschakeld",
       "editSubtitle": "Werk de provideraccountinstellingen bij",
       "addSubtitle": "Registreer een nieuw provideraccount",

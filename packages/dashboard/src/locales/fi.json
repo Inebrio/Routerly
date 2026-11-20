@@ -1996,6 +1996,7 @@
       "backToConnections": "Takaisin yhteyksiin",
       "editTitle": "Muokkaa yhteyttä",
       "addTitle": "Lisää yhteys",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Käytössä",
       "editSubtitle": "Päivitä palveluntarjoajatilin asetukset",
       "addSubtitle": "Rekisteröi uusi palveluntarjoajatili",

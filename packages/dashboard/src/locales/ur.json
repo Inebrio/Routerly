@@ -1996,6 +1996,7 @@
       "backToConnections": "کنکشنز پر واپس",
       "editTitle": "کنکشن ترمیم کریں",
       "addTitle": "کنکشن شامل کریں",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "فعال شدہ",
       "editSubtitle": "فراہم کنندہ اکاؤنٹ سیٹنگز اپ ڈیٹ کریں",
       "addSubtitle": "نیا فراہم کنندہ اکاؤنٹ رجسٹر کریں",

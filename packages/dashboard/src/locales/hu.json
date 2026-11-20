@@ -1996,6 +1996,7 @@
       "backToConnections": "Vissza a Kapcsolatokhoz",
       "editTitle": "Kapcsolat Szerkesztése",
       "addTitle": "Kapcsolat Hozzáadása",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Engedélyezve",
       "editSubtitle": "Frissítse a szolgáltató fiók beállításait",
       "addSubtitle": "Regisztráljon egy új szolgáltató fiókot",

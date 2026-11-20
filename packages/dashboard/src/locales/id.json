@@ -1996,6 +1996,7 @@
       "backToConnections": "Kembali ke Koneksi",
       "editTitle": "Edit Koneksi",
       "addTitle": "Tambah Koneksi",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Diaktifkan",
       "editSubtitle": "Perbarui pengaturan akun penyedia",
       "addSubtitle": "Daftarkan akun penyedia baru",

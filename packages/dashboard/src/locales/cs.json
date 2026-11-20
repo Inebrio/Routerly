@@ -1996,6 +1996,7 @@
       "backToConnections": "Zpět na Připojení",
       "editTitle": "Upravit připojení",
       "addTitle": "Přidat připojení",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Povoleno",
       "editSubtitle": "Aktualizace nastavení účtu poskytovatele",
       "addSubtitle": "Registrace nového účtu poskytovatele",

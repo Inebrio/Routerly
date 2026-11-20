@@ -1996,6 +1996,7 @@
       "backToConnections": "חזרה לחיבורים",
       "editTitle": "ערוך חיבור",
       "addTitle": "הוסף חיבור",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "מופעל",
       "editSubtitle": "עדכן את הגדרות חשבון הספק",
       "addSubtitle": "רשום חשבון ספק חדש",

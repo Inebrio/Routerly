@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Dashboard: `/dashboard/connections/new` opened by a role without `connections:manage` shows a permission empty-state (same as the notification-channel create page) instead of a locked, useless form; the API is untouched (ROUT-660).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

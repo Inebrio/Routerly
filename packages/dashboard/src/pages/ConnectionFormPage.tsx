@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, X } from 'lucide-react';
+import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
 import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
@@ -79,9 +79,12 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
   const [err, setErr] = useState('');
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
-  const canManage = useAuth().can('connections:manage');
+  const canManage = can('connections:manage');
+  // Creating needs manage: a read-only role has nothing to look at in an empty create form.
+  const createDenied = !isEditing && !canManage;
 
   useEffect(() => {
+    if (createDenied) return;
     async function init() {
       setLoading(true);
       setErr('');
@@ -128,7 +131,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
       }
     }
     init();
-  }, [id, isEditing]);
+  }, [id, isEditing, createDenied]);
 
   async function handleTestOAuth() {
     setOauthTest({ status: 'testing' });
@@ -231,6 +234,15 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
       {t('connections.form.enabled')}
     </label>
   );
+
+  if (createDenied) {
+    return (
+      <div className="empty-state">
+        <ShieldOff size={40} />
+        <p>{can('connections:read') ? t('connections.form.createNoPermission') : t('connections.list.noPermission')}</p>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

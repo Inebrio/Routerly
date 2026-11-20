@@ -1996,6 +1996,7 @@
       "backToConnections": "সংযোগে ফিরুন",
       "editTitle": "সংযোগ সম্পাদনা করুন",
       "addTitle": "সংযোগ যোগ করুন",
+      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "সক্ষম",
       "editSubtitle": "প্রদানকারী অ্যাকাউন্ট সেটিংস আপডেট করুন",
       "addSubtitle": "একটি নতুন প্রদানকারী অ্যাকাউন্ট নিবন্ধন করুন",
