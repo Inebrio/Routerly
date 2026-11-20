@@ -2187,6 +2187,9 @@
         "decisionModel": "Beslutningsmodell",
         "decisionModelHint": "Denne modellen svarer på spørsmål med forhåndsdefinerte valg (den genererer ikke tekst). Den kan ikke brukes til chatteforespørsler og er utelukket fra chattemodellister.",
         "notDeclared": "Ikke oppgitt",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nei",
         "declaredHint": "Ikke oppgitt = ukjent: modellen forblir aktuell. Velg Nei bare hvis modellen ikke kan: forespørsler som trenger det hopper over modellen."

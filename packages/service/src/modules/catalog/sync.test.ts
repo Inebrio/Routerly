@@ -798,3 +798,11 @@ describe('catalog limits (ROUT-683)', () => {
     }
   })
 })
+
+describe('toCatalogDefaults capabilitySources', () => {
+  it('keeps only known keys with a non-empty URL, omits the field otherwise', () => {
+    const base = { id: 'm', input: 1, output: 2 };
+    expect(toCatalogDefaults({ ...base, capabilitySources: { tools: ' https://x/y ', bogus: 'z', vision: '' } }).capabilitySources).toEqual({ tools: 'https://x/y' });
+    expect(toCatalogDefaults(base)).not.toHaveProperty('capabilitySources');
+  });
+});

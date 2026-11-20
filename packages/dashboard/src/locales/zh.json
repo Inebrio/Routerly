@@ -2187,6 +2187,9 @@
         "decisionModel": "决策模型",
         "decisionModelHint": "此模型通过预定义选项回答问题（不生成文本）。无法处理聊天请求，且不包含在聊天模型列表中。",
         "notDeclared": "未声明",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "是",
         "no": "否",
         "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"

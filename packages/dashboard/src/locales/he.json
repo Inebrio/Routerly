@@ -2187,6 +2187,9 @@
         "decisionModel": "מודל החלטה",
         "decisionModelHint": "מודל זה עונה על שאלות עם אפשרויות מוגדרות מראש (אינו מייצר טקסט). אינו יכול לשרת בקשות צ'אט ויוצא מרשימות מודלי צ'אט.",
         "notDeclared": "לא הוצהר",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "כן",
         "no": "לא",
         "declaredHint": "לא הוצהר = לא ידוע: המודל נשאר זכאי. בחרו לא רק אם המודל אינו מסוגל: בקשות שדורשות זאת ידלגו על מודל זה."

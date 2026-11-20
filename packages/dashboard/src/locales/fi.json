@@ -2187,6 +2187,9 @@
         "decisionModel": "Päätösmalli",
         "decisionModelHint": "Tämä malli vastaa kysymyksiin ennalta määritellyillä vaihtoehdoilla (se ei generoi tekstiä). Se ei voi palvella chat-pyyntöjä ja se on poissuljettu chat-mallilistauksista.",
         "notDeclared": "Ei ilmoitettu",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "Kyllä",
         "no": "Ei",
         "declaredHint": "Ei ilmoitettu = tuntematon: malli pysyy kelpoisena. Valitse Ei vain, jos malli ei osaa: sitä vaativat pyynnöt ohittavat tämän mallin."

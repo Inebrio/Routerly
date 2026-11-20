@@ -977,6 +977,13 @@ export function ModelFormPage() {
                       <option value="yes">{t('models.form.capabilities.yes')}</option>
                       <option value="no">{t('models.form.capabilities.no')}</option>
                     </select>
+                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (
+                      <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        {catalogDefaults.capabilitySources?.[k]
+                          ? <>{t('models.form.capabilities.source')}: <a href={catalogDefaults.capabilitySources[k]} target="_blank" rel="noopener noreferrer">{t('models.form.capabilities.sourceLink')}</a></>
+                          : t('models.form.capabilities.sourceUndeclared')}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

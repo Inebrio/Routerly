@@ -2187,6 +2187,9 @@
         "decisionModel": "Beslutningsmodel",
         "decisionModelHint": "Denne model svarer på spørgsmål med foruddefinerede muligheder (den genererer ikke tekst). Den kan ikke håndtere chat-forespørgsler og er udelukket fra chatmodellister.",
         "notDeclared": "Ikke angivet",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nej",
         "declaredHint": "Ikke angivet = ukendt: modellen forbliver egnet. Vælg Nej kun hvis modellen ikke kan: forespørgsler, der kræver det, springer modellen over."

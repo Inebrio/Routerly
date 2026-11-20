@@ -2187,6 +2187,9 @@
         "decisionModel": "Model keputusan",
         "decisionModelHint": "Model ini menjawab soalan dengan pilihan yang ditetapkan (tidak menjana teks). Ia tidak boleh melayani permintaan sembang dan dikecualikan dari senarai model sembang.",
         "notDeclared": "Tidak diisytiharkan",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
         "declaredHint": "Tidak diisytiharkan = tidak diketahui: model kekal layak. Pilih Tidak hanya jika model tidak mampu: permintaan yang memerlukannya akan melangkau model ini."

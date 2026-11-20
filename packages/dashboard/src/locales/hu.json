@@ -2187,6 +2187,9 @@
         "decisionModel": "Döntési modell",
         "decisionModelHint": "Ez a modell előre meghatározott válaszlehetőségekkel válaszol (nem generál szöveget). Nem használható chat-kérésekhez, és ki van zárva a chat modell listákból.",
         "notDeclared": "Nincs megadva",
+        "source": "Source",
+        "sourceLink": "Official page",
+        "sourceUndeclared": "Source not declared",
         "yes": "Igen",
         "no": "Nem",
         "declaredHint": "Nincs megadva = ismeretlen: a modell továbbra is választható. Csak akkor válaszd a Nemet, ha a modell nem képes rá: az ezt igénylő kérések kihagyják ezt a modellt."

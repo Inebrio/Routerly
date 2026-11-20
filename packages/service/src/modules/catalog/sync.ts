@@ -1,5 +1,5 @@
-import { routerUsesModel, normalizeCapabilities } from '@routerly/shared';
-import type { CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, CAPABILITY_KEYS } from '@routerly/shared';
+import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
 import { catalogFetcher } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
@@ -30,8 +30,19 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
     ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
+    ...(capabilitySources(entry) ? { capabilitySources: capabilitySources(entry) } : {}),
     ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
   };
+}
+
+/** Capability sources of a catalog entry: only known keys with a non-empty string URL; never invented. */
+function capabilitySources(entry: CatalogModel): Partial<Record<CapabilityKey, string>> | undefined {
+  const out: Partial<Record<CapabilityKey, string>> = {};
+  for (const k of CAPABILITY_KEYS) {
+    const v = entry.capabilitySources?.[k];
+    if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
