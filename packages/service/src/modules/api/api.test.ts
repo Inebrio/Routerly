@@ -7165,6 +7165,16 @@ describe('PUT /api/models/:id — optional fields', () => {
       expect(storedInstance().capabilities).toBeUndefined()
     })
 
+    it('ROUT-413: PUT {vision,functionCalling} then PUT null leaves the response without capabilities', async () => {
+      setupAdminAuth(); seedGpt4()
+      const set = await putModel({ capabilities: { vision: true, functionCalling: false } })
+      expect(JSON.parse(set.body).capabilities).toMatchObject({ vision: true, tools: false })
+      seedGpt4({ capabilities: { vision: true, tools: false } })
+      const cleared = await putModel({ capabilities: null })
+      expect(cleared.statusCode).toBe(200)
+      expect(JSON.parse(cleared.body).capabilities ?? null).toBeNull()
+    })
+
     it('keeps stored capabilities when the body carries only the derived decision key', async () => {
       setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
       expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
