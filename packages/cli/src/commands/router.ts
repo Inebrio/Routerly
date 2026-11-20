@@ -126,6 +126,18 @@ async function resolveUserEmail(userId: string, users: UserConfig[]): Promise<st
   return users.find(u => u.id === userId)?.email ?? chalk.gray(`(${userId.slice(0, 8)}…)`);
 }
 
+// Users list needs user:read; a viewer (profiles:read only) gets 403 → degrade to ids.
+async function listUsersOrNone(): Promise<{ users: UserConfig[]; readable: boolean }> {
+  try {
+    return { users: await api<UserConfig[]>('GET', '/api/users'), readable: true };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { users: [], readable: false };
+    throw err;
+  }
+}
+
+const EMAILS_NOT_READABLE = '    (emails not readable: user:read missing)';
+
 // ─── Helper: parse limit spec  ────────────────────────────────────────────────
 // format: <model-id>:<metric>:<windowType>:<period-or-rolling>:<value>
 // examples:
@@ -1047,7 +1059,7 @@ Examples:
           console.log(chalk.yellow('No members in this router.'));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
         const table = new Table({
           head: ['Email', 'Role', 'User ID'].map(h => chalk.cyan(h)),
         });
@@ -1056,6 +1068,7 @@ Examples:
           table.push([email, m.role, chalk.gray(m.userId)]);
         }
         console.log(table.toString());
+        if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE.trim()));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1841,7 +1854,7 @@ Examples:
           console.log(JSON.stringify(router, null, 2));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
 
         console.log(chalk.bold(`\n── ${router.name} ──────────────────────────────────`));
         console.log(chalk.gray(`  ID:      `) + router.id);
@@ -1923,6 +1936,7 @@ Examples:
             const email = await resolveUserEmail(m.userId, users);
             console.log(`    • ${email} — ${m.role}`);
           }
+          if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE));
         }
         console.log('');
       } catch (err) {
