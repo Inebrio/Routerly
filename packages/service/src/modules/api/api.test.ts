@@ -4173,6 +4173,45 @@ describe('Permission hard-block hook (RTR-04)', () => {
     })
   })
 
+  it('answers 403 without the file list to an authenticated user lacking settings:write (ROUT-793)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'noperm-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'noperm-id', email: 'noperm@example.com', passwordHash: 'hashed', roleId: 'noperm', projectIds: [] }]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoPerm', permissions: ['settings:read'] }]
+      return []
+    })
+    mockCheckPermissions.mockResolvedValueOnce({
+      blocked: true, bypassActive: false,
+      unsafe: [{ file: 'users', path: '/x/users.json', mode: '644', severity: 'secret' }],
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/settings', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(res.body).not.toContain('users.json')
+    expect(res.json().files).toBeUndefined()
+  })
+
+  it('answers 401 without the file list to a request without a token (ROUT-793)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/settings' })
+    await app.close()
+    expect(res.statusCode).toBe(401)
+    expect(res.body).not.toContain('users')
+    expect(mockCheckPermissions).not.toHaveBeenCalled()
+  })
+
+  it('still answers 423 on the public pre-auth setup route', async () => {
+    mockCheckPermissions.mockResolvedValueOnce({
+      blocked: true, bypassActive: false,
+      unsafe: [{ file: 'users', path: '/x/users.json', mode: '644', severity: 'secret' }],
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/setup/first-admin', payload: {} })
+    await app.close()
+    expect(res.statusCode).toBe(423)
+  })
+
   it('keeps the notification inbox reachable while a secrets file is unsafe', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
