@@ -591,10 +591,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── Permission hard-block (RTR-04, ROUT-793) ─────────────────────────────
   // Re-stats the secrets files on every /api/* request (except the exempt paths
-  // above) and hard-blocks while any is unsafe. Requests without a bearer token
-  // (and the pre-auth paths) are blocked here with 423, before routing. Authenticated
-  // requests are blocked after the auth `preHandler`, so a caller who cannot fix the
-  // problem (no settings:write) gets 403 without the file list, not 423.
+  // above) and hard-blocks while any is unsafe. Pre-auth paths are blocked in an
+  // `onRequest` hook with 423. Everything else is blocked after the auth `preHandler`:
+  // anonymous callers get 401 (no file names), callers who cannot fix the problem
+  // (no settings:write) get 403 without the file list, the others 423.
   const guardBlocked = async (req: FastifyRequest, reply: FastifyReply) => {
     const path = req.url.split('?')[0]!;
     // The inbox must stay readable: it is where operators learn about this very block.
@@ -630,9 +630,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // Paths the auth preHandler does not authenticate: guarded here, pre-routing.
   const isPreAuthPath = (url: string) => url === '/api/auth/2fa/verify' || url.startsWith('/api/setup/');
   fastify.addHook('onRequest', async (req, reply) => {
-    if (!req.url.startsWith('/api/')) return;
-    if (req.headers.authorization?.startsWith('Bearer ') && !isPreAuthPath(req.url)) return; // guarded after auth
-    return guardBlocked(req, reply);
+    if (isPreAuthPath(req.url)) return guardBlocked(req, reply);
   });
 
   await fastify.register(connectionsRoutes);

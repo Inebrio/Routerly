@@ -12,7 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
-- Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests still get 423 (ROUT-793).
+- Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests get 401 with no file names; the public pre-auth setup routes keep 423 (ROUT-793).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
