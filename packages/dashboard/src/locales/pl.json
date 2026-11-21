@@ -2225,6 +2225,8 @@
         "decisionModel": "Model decyzyjny",
         "decisionModelHint": "Ten model odpowiada na pytania z predefiniowanymi opcjami (nie generuje tekstu). Nie może obsługiwać zapytań czatu i jest wykluczony z list modeli czatu.",
         "notDeclared": "Nie zadeklarowano",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Tak",
         "no": "Nie",
         "declaredHint": "Nie zadeklarowano = nieznane: model pozostaje dostępny. Wybierz Nie tylko wtedy, gdy model tego nie potrafi: żądania, które tego wymagają, pominą ten model."

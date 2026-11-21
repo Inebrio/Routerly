@@ -2225,6 +2225,8 @@
         "decisionModel": "Model de decizie",
         "decisionModelHint": "Acest model răspunde la întrebări cu opțiuni predefinite (nu generează text). Nu poate servi cereri de chat și este exclus din listele de modele de chat.",
         "notDeclared": "Nedeclarată",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Da",
         "no": "Nu",
         "declaredHint": "Nedeclarată = necunoscută: modelul rămâne eligibil. Alege Nu doar dacă modelul nu poate: cererile care o necesită vor sări peste acest model."

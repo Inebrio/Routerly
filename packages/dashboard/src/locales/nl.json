@@ -2225,6 +2225,8 @@
         "decisionModel": "Beslissingsmodel",
         "decisionModelHint": "Dit model beantwoordt vragen met vooraf gedefinieerde opties (het genereert geen tekst). Het kan geen chatverzoeken afhandelen en wordt uitgesloten van chatmodellenlijsten.",
         "notDeclared": "Niet opgegeven",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nee",
         "declaredHint": "Niet opgegeven = onbekend: het model blijft geschikt. Kies alleen Nee als het model het niet kan: verzoeken die het nodig hebben slaan dit model over."

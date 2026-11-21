@@ -284,6 +284,7 @@ export interface Model {
     pricingTiers?: PricingTier[];
     contextWindow?: number;
     capabilities?: ModelCapabilities;
+    capabilitySources?: Partial<Record<string, string>>;
   };
   /** Absent/true = routable; false = disabled by the operator or not yet enabled. */
   enabled?: boolean;

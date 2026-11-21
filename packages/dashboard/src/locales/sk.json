@@ -2225,6 +2225,8 @@
         "decisionModel": "Rozhodovací model",
         "decisionModelHint": "Tento model odpovedá na otázky s preddefinovanými možnosťami (nevytvára text). Nemôže slúžiť chatovým požiadavkám a je vylúčený zo zoznamov chatových modelov.",
         "notDeclared": "Neuvedené",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Áno",
         "no": "Nie",
         "declaredHint": "Neuvedené = neznáme: model zostáva vhodný. Nie zvoľte iba vtedy, keď to model nevie: požiadavky, ktoré to vyžadujú, tento model preskočia."

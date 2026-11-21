@@ -2225,6 +2225,8 @@
         "decisionModel": "Karar modeli",
         "decisionModelHint": "Bu model, önceden tanımlanmış seçeneklerle soruları yanıtlar (metin üretmez). Sohbet isteklerine hizmet veremez ve sohbet model listelerinden hariç tutulur.",
         "notDeclared": "Beyan edilmedi",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Evet",
         "no": "Hayır",
         "declaredHint": "Beyan edilmedi = bilinmiyor: model uygun kalır. Hayır'ı yalnızca model yapamıyorsa seçin: buna ihtiyaç duyan istekler bu modeli atlar."

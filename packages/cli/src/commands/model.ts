@@ -359,6 +359,12 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (caps && m.catalogDefaults?.capabilities && !m.fieldOverrides?.capabilities) {
+        const srcs = m.catalogDefaults.capabilitySources ?? {};
+        for (const k of CAPABILITY_KEYS) {
+          if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
+        }
+      }
       if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
