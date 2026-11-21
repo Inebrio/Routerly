@@ -12,7 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
-- Streaming: when the client disconnects, the service stops reading and aborts the upstream request (OpenAI, Anthropic, custom adapters); the usage record keeps `outcome=success` with `clientAborted` (ROUT-809).
+- Streaming: when the client disconnects, the service stops reading and aborts the upstream request (OpenAI, Anthropic, custom adapters, the Anthropic API-key and OAuth passthrough on `/v1/messages`, openai-oauth); the usage record keeps `outcome=success` with `clientAborted` (ROUT-809).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

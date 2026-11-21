@@ -160,6 +160,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
         const chunks = streamOpenAIOAuthChunks(body as Record<string, unknown>, model, log, {
           traceId: ctx.traceId,
           routerId: router.id,
+          clientGone: () => ctx.reply.raw.destroyed,
           ...(router.pii ? { pii: router.pii } : {}),
           ...(ctx.token ? { tokenId: ctx.token.id } : {}),
           ...(ctx.emit ? { emit: ctx.emit } : {}),

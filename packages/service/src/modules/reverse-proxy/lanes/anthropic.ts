@@ -162,6 +162,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'openai-oauth') {
       try {
         const chunks = streamOpenAIOAuthChunks(toChat(body), model, log, {
+          clientGone: () => ctx.reply.raw.destroyed,
           traceId: ctx.traceId,
           routerId: router.id,
           ...(router.pii ? { pii: router.pii } : {}),
