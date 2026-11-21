@@ -167,6 +167,8 @@ The **Status** badge in the table uses colour coding:
 Click any row to open the full **Trace view** (`/dashboard/usage/<record id>`),
 where the same token appears as its own **Token** field in the Identity card.
 
+A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card.
+
 ### Trace View
 
 The trace view reads on two levels: a **summary card** at the top of the page,
@@ -188,6 +190,10 @@ request finishes, so it never disagrees with the log below it. It carries:
 | Errors | One row per failed attempt: model and error |
 
 A section only appears when that part of the pipeline did something.
+
+#### Call configuration
+
+When the router applied a [call configuration](../concepts/call-configuration.md), the record page has a **Call configuration** row: the tier and whether it came from the router or a profile, the settings sent (effort, max output tokens, verbosity) and, when something was not sent, the setting with the reason (`client value kept`, `not supported by the model`, `invalid value`). Records without one show no row.
 
 #### Trace log
 

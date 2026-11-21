@@ -8,8 +8,8 @@ export function protocolForUrl(url: string): ErrorProtocol {
   return url.split('?')[0]!.startsWith('/v1/messages') ? 'anthropic' : 'openai';
 }
 
-/** Upstream statuses that are deterministic for the request/credential: returned to the client when no candidate succeeds (429/5xx stay a generic 503 so fallback semantics are unchanged). */
-export const UPSTREAM_PASSTHROUGH_STATUS = [400, 401, 403, 404, 413, 422];
+/** Upstream statuses that are deterministic for the request/credential: returned to the client when no candidate succeeds, with 429 so SDK clients can back off (5xx stays a generic 503). Fallback between candidates is unchanged. */
+export const UPSTREAM_PASSTHROUGH_STATUS = [400, 401, 403, 404, 413, 422, 429];
 
 const ANTHROPIC_TYPES: Record<number, string> = {
   400: 'invalid_request_error',
@@ -54,6 +54,6 @@ export function upstreamErrorBody(protocol: ErrorProtocol, status: number, body:
   if (protocol === 'openai' && inner === undefined && typeof b?.['message'] === 'string') return { error: b };
   const isAnthropicShape = b?.['type'] === 'error' && inner !== undefined;
   if (inner !== undefined && (protocol === 'anthropic') === isAnthropicShape) return b;
-  const msg = typeof inner?.['message'] === 'string' ? inner['message'] : typeof b?.['message'] === 'string' ? b['message'] : typeof b?.['detail'] === 'string' ? b['detail'] : typeof body === 'string' ? body : 'Upstream provider error';
+  const msg = typeof inner?.['message'] === 'string' ? inner['message'] : typeof b?.['message'] === 'string' ? b['message'] : typeof b?.['detail'] === 'string' ? b['detail'] : typeof body === 'string' ? body : `Upstream provider returned HTTP ${status} with no error body`;
   return protocolError(protocol, status, msg);
 }
