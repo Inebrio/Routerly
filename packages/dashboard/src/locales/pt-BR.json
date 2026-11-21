@@ -3493,13 +3493,19 @@
       "reference": "Referência",
       "regionPlaceholder": "ex: eu, us, eu-west-1",
       "referencePlaceholder": "URL ou nota (nunca um segredo)",
-      "expiresPlaceholder": "padrão: 365 dias após verificação"
+      "expiresPlaceholder": "padrão: 365 dias após verificação",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "O que o provedor assume para esta conexão. Uma propriedade não definida é desconhecida e nunca satisfaz um requisito.",
       "inherited": "Herdado da conexão: {{value}}",
       "inheritedNone": "Não declarado na conexão (desconhecido)",
-      "ownHint": "Declarar um valor aqui substitui a conexão para este modelo."
+      "ownHint": "Declarar um valor aqui substitui a conexão para este modelo.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Corrija os erros nos metadados de privacidade antes de salvar.",
@@ -3578,6 +3584,16 @@
       "excluded": "Excluído",
       "none": "nenhum",
       "call": "Chamada"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

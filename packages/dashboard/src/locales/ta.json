@@ -3493,13 +3493,19 @@
       "reference": "குறிப்பு",
       "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
       "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
-      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்"
+      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
-      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
@@ -3578,6 +3584,16 @@
       "excluded": "விலக்கு",
       "none": "எதுவும் இல்லை",
       "call": "அழைப்பு"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

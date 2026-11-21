@@ -3493,13 +3493,19 @@
       "reference": "સંદર્ભ",
       "regionPlaceholder": "ઉદા. eu, us, eu-west-1",
       "referencePlaceholder": "URL કે ટિપ્પણી (ક્યારેય ગુપ્ત નહી)",
-      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ"
+      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "આ કનેક્શન માટે પ્રદાતા જે બાંધેણો આપે છે તે. અનસેટ પ્રોપર્ટી અજાણી માનવામાં આવે છે અને જરૂરીયાતો પૂરી ન પાડે.",
       "inherited": "કનેક્શનમાંથી વારસાગત: {{value}}",
       "inheritedNone": "કનેક્શનમાં જાહેર થઈ નથી (અજ્ઞાત)",
-      "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે."
+      "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "સાચવતા પહેલા privacy મેટાડેટા ત્રુટિઓકેટ કરો.",
@@ -3578,6 +3584,16 @@
       "excluded": "બહાર પાડેલ",
       "none": "કોઈ પણ નહીં",
       "call": "કૉલ"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -3493,13 +3493,19 @@
       "reference": "Referentie",
       "regionPlaceholder": "bijv. eu, us, eu-west-1",
       "referencePlaceholder": "URL of notitie (nooit een geheim)",
-      "expiresPlaceholder": "standaard: 365 dagen na verificatie"
+      "expiresPlaceholder": "standaard: 365 dagen na verificatie",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Wat de provider voor deze verbinding toezegt. Een niet ingestelde eigenschap is onbekend en voldoet nooit aan een eis.",
       "inherited": "Overgeërfd van de verbinding: {{value}}",
       "inheritedNone": "Niet gedeclareerd op de verbinding (onbekend)",
-      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model."
+      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Los de fouten in de privacymetadata op voordat u opslaat.",
@@ -3578,6 +3584,16 @@
       "excluded": "Uitgesloten",
       "none": "geen",
       "call": "Oproep"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

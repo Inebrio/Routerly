@@ -3493,13 +3493,19 @@
       "reference": "참고",
       "regionPlaceholder": "예: eu, us, eu-west-1",
       "referencePlaceholder": "URL 또는 메모 (비밀 정보 아님)",
-      "expiresPlaceholder": "기본값: 검증 후 365일"
+      "expiresPlaceholder": "기본값: 검증 후 365일",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "이 연결에 대해 제공자가 약속한 내용입니다. 속성이 설정되지 않으면 알 수 없으며 요구사항을 충족하지 않습니다.",
       "inherited": "연결에서 상속됨: {{value}}",
       "inheritedNone": "연결에 선언되지 않음 (알 수 없음)",
-      "ownHint": "여기에 값을 선언하면 이 모델의 연결 설정을 덮어씁니다."
+      "ownHint": "여기에 값을 선언하면 이 모델의 연결 설정을 덮어씁니다.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "저장하기 전에 개인정보 메타데이터 오류를 수정하세요.",
@@ -3578,6 +3584,16 @@
       "excluded": "제외됨",
       "none": "없음",
       "call": "호출"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
