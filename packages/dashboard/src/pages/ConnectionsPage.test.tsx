@@ -167,7 +167,6 @@ describe('ConnectionsPage — navigation to dedicated pages', () => {
   });
 
   it('opens the edit drawer from the row menu', async () => {
-    const user = userEvent.setup();
     mockGetConnections.mockResolvedValue([makeConnection()]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
