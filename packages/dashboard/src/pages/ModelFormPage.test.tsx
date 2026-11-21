@@ -1578,7 +1578,7 @@ describe('ModelFormPage — save edit', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
     await user.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
-    expect(mockUpdateModel.mock.calls.at(-1)![1]).toMatchObject({ privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } });
+    expect(mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]![1]).toMatchObject({ privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } });
   });
 
   it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
