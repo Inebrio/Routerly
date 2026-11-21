@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "empty": "Không có bản ghi sử dụng cho khoảng thời gian này.",
+        "pending": "Pending",
         "columns": {
           "time": "Thời gian",
           "router": "Bộ định tuyến",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Trạng thái",
           "callConfig": "Cấu hình lệnh gọi"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Trước",

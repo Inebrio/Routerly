@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "最近调用",
         "empty": "此周期无使用记录。",
+        "pending": "Pending",
         "columns": {
           "time": "时间",
           "router": "路由器",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "状态",
           "callConfig": "调用配置"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "前一个",

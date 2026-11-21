@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Simu za Karibuni",
         "empty": "Hakuna kukamatia matumizi kwa kipindi hiki.",
+        "pending": "Pending",
         "columns": {
           "time": "Saa",
           "router": "Njia",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Hali",
           "callConfig": "Usanidi wa simu"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Ililopita",

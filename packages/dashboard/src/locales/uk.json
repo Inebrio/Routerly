@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Недавні виклики",
         "empty": "Немає записів про використання за цей період.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Маршрутизатор",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Токени/с",
           "status": "Статус",
           "callConfig": "Конфіг. виклику"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Попередня",

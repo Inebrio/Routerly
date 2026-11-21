@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Senaste samtal",
         "empty": "Inga användningsposter för denna period.",
+        "pending": "Pending",
         "columns": {
           "time": "Tid",
           "router": "Router",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Anropskonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Föregående",

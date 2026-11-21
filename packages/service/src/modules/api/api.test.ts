@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
@@ -103,7 +103,7 @@ import { loadCredentialKey } from '../../lib/crypto-cred.js'
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js'
 import { createSessionToken, verifyToken } from '../auth/jwt.js'
 import { sendTestNotification } from '../notifications/sender.js'
-import { getTrace } from '../trace/store.js'
+import { getTrace, listOpenTraces } from '../trace/store.js'
 import bcrypt from 'bcrypt'
 import { resolveCodexToken } from '../reverse-proxy/lanes/openaiOAuthForward.js'
 import { verifyTotp, generateTotpSecret, generateBackupCodes, hashBackupCode } from '../auth/totp.js'
@@ -2671,6 +2671,43 @@ describe('PUT /api/routers/:id — orchestrator kind (RTR-02)', () => {
 // ─── Usage ────────────────────────────────────────────────────────────────────
 
 describe('GET /api/usage', () => {
+  it('lists in-flight requests apart from the records, scoped by router filter (ROUT-296)', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    vi.mocked(listOpenTraces).mockReturnValueOnce([
+      { traceId: 't1', routerId: 'p1', startedAt: Date.now() - 1000, entries: [{ panel: 'request', message: 'model:request', details: { modelId: 'slow', provider: 'ollama' } }] },
+      { traceId: 't2', routerId: 'p2', startedAt: Date.now(), entries: [] },
+    ])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage?routerId=p1', headers: adminAuthHeaders() })
+    await app.close()
+    const body = JSON.parse(res.body)
+    expect(body.inFlight).toHaveLength(1)
+    expect(body.inFlight[0]).toMatchObject({ traceId: 't1', modelId: 'slow', provider: 'ollama' })
+    expect(body.records).toEqual([])
+    expect(body.summary.totalCalls).toBe(0)
+  })
+
+  it('applies the caller filters to in-flight requests and drops them on outcome filters (ROUT-296)', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    const open = () => [
+      { traceId: 'a', routerId: 'p1', startedAt: Date.now(), entries: [], caller: { tokenId: 'tok1', endUserId: 'alice' } },
+      { traceId: 'b', routerId: 'p1', startedAt: Date.now(), entries: [], caller: { tokenId: 'tok2' } },
+    ]
+    vi.mocked(listOpenTraces).mockImplementation(open)
+    const app = await buildApp()
+    const get = async (q: string) => JSON.parse((await app.inject({ method: 'GET', url: `/api/usage?${q}`, headers: adminAuthHeaders() })).body)
+    expect((await get('tokenIds=tok1')).inFlight.map((f: { traceId: string }) => f.traceId)).toEqual(['a'])
+    expect((await get('endUserId=alice')).inFlight).toHaveLength(1)
+    expect((await get('outcome=success')).inFlight).toEqual([])
+    const all = (await get('')).inFlight
+    await app.close()
+    vi.mocked(listOpenTraces).mockImplementation(() => [])
+    expect(all).toHaveLength(2)
+    expect(all.find((f: { traceId: string }) => f.traceId === 'a')).toMatchObject({ tokenId: 'tok1', endUserId: 'alice' })
+  })
+
   it('returns usage stats', async () => {
     setupAdminAuth()
     const records = [

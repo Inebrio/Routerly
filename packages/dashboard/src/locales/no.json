@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Nylige anrop",
         "empty": "Ingen brukspostene denne perioden.",
+        "pending": "Pending",
         "columns": {
           "time": "Tid",
           "router": "Ruter",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/sek",
           "status": "Status",
           "callConfig": "Kallkonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Forrige",

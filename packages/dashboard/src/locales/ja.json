@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "最近の呼び出し",
         "empty": "この期間の使用状況レコードがありません。",
+        "pending": "Pending",
         "columns": {
           "time": "時刻",
           "router": "ルーター",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "トークン/秒",
           "status": "ステータス",
           "callConfig": "呼び出し設定"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "前へ",

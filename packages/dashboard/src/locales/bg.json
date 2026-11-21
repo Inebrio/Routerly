@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Скорошни заявки",
         "empty": "Няма записи за използване за този период.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Рутер",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Токени/сек",
           "status": "Статус",
           "callConfig": "Конфигурация на заявката"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предишна",

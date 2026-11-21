@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "empty": "لا توجد سجلات استخدام لهذه الفترة.",
+        "pending": "Pending",
         "columns": {
           "time": "الوقت",
           "router": "الموجّه",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "رمز/ثانية",
           "status": "الحالة",
           "callConfig": "إعداد الاستدعاء"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "السابق",

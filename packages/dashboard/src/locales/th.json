@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "การโทรล่าสุด",
         "empty": "ไม่มีเรกคอร์ดการใช้งานสำหรับช่วงนี้",
+        "pending": "Pending",
         "columns": {
           "time": "เวลา",
           "router": "เราเตอร์",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "สถานะ",
           "callConfig": "คอนฟิกการเรียก"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "ก่อนหน้า",

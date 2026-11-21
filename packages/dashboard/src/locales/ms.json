@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "empty": "Tidak ada catatan penggunaan untuk periode ini.",
+        "pending": "Pending",
         "columns": {
           "time": "Waktu",
           "router": "Router",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/d",
           "status": "Status",
           "callConfig": "Konfigurasi panggilan"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Sebelumnya",

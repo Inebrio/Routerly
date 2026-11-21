@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "حالیہ کالیں",
         "empty": "اس مدت کے لیے کوئی استعمال ریکارڈز نہیں۔",
+        "pending": "Pending",
         "columns": {
           "time": "وقت",
           "router": "روٹر",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "حالت",
           "callConfig": "کال کنفیگریشن"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "پچھلا",

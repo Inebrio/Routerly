@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "empty": "Ei käyttötietueita tälle jaksolle.",
+        "pending": "Pending",
         "columns": {
           "time": "Aika",
           "router": "Reititin",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Tila",
           "callConfig": "Kutsun asetukset"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Edellinen",

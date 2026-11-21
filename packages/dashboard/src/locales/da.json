@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Seneste opkald",
         "empty": "Ingen forbrugsposter for denne periode.",
+        "pending": "Pending",
         "columns": {
           "time": "Tidspunkt",
           "router": "Router",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Kaldskonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Forrige",

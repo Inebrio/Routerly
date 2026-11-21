@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Közelmúlt Hívások",
         "empty": "Nincsenek használat rekordok az időszakban.",
+        "pending": "Pending",
         "columns": {
           "time": "Idő",
           "router": "Útválasztó",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/mp",
           "status": "Állapot",
           "callConfig": "Hívásbeállítás"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Előző",

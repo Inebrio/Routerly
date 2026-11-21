@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Son Çağrılar",
         "empty": "Bu dönem için kullanım kaydı yok.",
+        "pending": "Pending",
         "columns": {
           "time": "Zaman",
           "router": "Yönlendirici",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Jeton/sn",
           "status": "Durum",
           "callConfig": "Çağrı yapılandırması"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Önceki",

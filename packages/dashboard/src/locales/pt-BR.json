@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Chamadas Recentes",
         "empty": "Nenhum registro de uso neste período.",
+        "pending": "Pending",
         "columns": {
           "time": "Hora",
           "router": "Roteador",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Config. da chamada"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Anterior",

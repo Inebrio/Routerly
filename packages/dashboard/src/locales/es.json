@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Llamadas recientes",
         "empty": "No hay registros de uso para este periodo.",
+        "pending": "Pending",
         "columns": {
           "time": "Hora",
           "router": "Enrutador",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Estado",
           "callConfig": "Config. de llamada"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Anterior",

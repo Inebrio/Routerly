@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "최근 호출",
         "empty": "이 기간의 사용 기록이 없습니다.",
+        "pending": "Pending",
         "columns": {
           "time": "시간",
           "router": "라우터",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "상태",
           "callConfig": "호출 설정"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "이전",

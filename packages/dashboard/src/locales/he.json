@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "קריאות אחרונות",
         "empty": "אין רשומות שימוש לתקופה זו.",
+        "pending": "Pending",
         "columns": {
           "time": "זמן",
           "router": "נתב",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "טוק/ש",
           "status": "סטטוס",
           "callConfig": "הגדרות קריאה"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "הקודם",

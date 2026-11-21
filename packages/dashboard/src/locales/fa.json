@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
         "empty": "رکورد مصرفی برای این دوره وجود ندارد.",
+        "pending": "Pending",
         "columns": {
           "time": "زمان",
           "router": "روتر",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "توکن/ثانیه",
           "status": "وضعیت",
           "callConfig": "پیکربندی فراخوانی"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "قبلی",

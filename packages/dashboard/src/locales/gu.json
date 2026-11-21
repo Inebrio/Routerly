@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
         "empty": "આ સમયગાળા માટે કોઈ ઉપયોગ રેકોર્ડ્સ નથી.",
+        "pending": "Pending",
         "columns": {
           "time": "સમય",
           "router": "રાઉટર",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "સ્થિતિ",
           "callConfig": "કૉલ કોન્ફિગ"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "પાછલું",

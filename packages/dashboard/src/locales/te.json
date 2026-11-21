@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
         "empty": "ఈ కాలంలో ఎటువంటి ఉపయోగ రికార్డ్‌లు లేవు.",
+        "pending": "Pending",
         "columns": {
           "time": "సమయం",
           "router": "రౌటర్",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "టోక్/సె",
           "status": "స్థితి",
           "callConfig": "కాల్ కాన్ఫిగ్"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "మునుపటి",

@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "empty": "इस अवधि के लिए कोई उपयोग रिकॉर्ड नहीं।",
+        "pending": "Pending",
         "columns": {
           "time": "समय",
           "router": "रूटर",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "स्थिति",
           "callConfig": "அழைப்பு கட்டமைப்பு"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "पूर्व",

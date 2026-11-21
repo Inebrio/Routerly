@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Nedávná volání",
         "empty": "Za toto období nejsou žádné záznamy o využití.",
+        "pending": "Pending",
         "columns": {
           "time": "Čas",
           "router": "Router",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Stav",
           "callConfig": "Konfigurace volání"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Předchozí",

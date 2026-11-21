@@ -3347,6 +3347,8 @@ routerly report calls --caller routing --limit 10
 routerly report calls --token 3f2b1c4d-9a8b-4c7d-8e6f-1a2b3c4d5e6f
 ```
 
+Requests still being served are listed first with the status `pending`. The row shows the token, the model being tried, the models lined up after it (`then: …`) and whether the compactor summary came from the cache (`summary: cached`). Tokens and cost show `-` until the call ends. `--type` and `--caller` hide pending rows, because those values are not known yet. `--json` prints only the finished records. The pending entries are in `inFlight` of `GET /api/usage`.
+
 An unknown `--type` or `--caller` value exits 1 with the list of accepted values, rather than returning an empty report.
 
 ### `routerly report savings`

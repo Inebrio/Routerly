@@ -2775,6 +2775,7 @@
       "recentCalls": {
         "title": "Nedávne volania",
         "empty": "Žiadne záznamy používania pre túto dobu.",
+        "pending": "Pending",
         "columns": {
           "time": "Čas",
           "router": "Smerovací modul",
@@ -2789,7 +2790,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Stav",
           "callConfig": "Konfig. volania"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Predchádzajúce",
