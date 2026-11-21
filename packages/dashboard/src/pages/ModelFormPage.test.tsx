@@ -1901,6 +1901,13 @@ describe('ModelFormPage — edit provider-specific models', () => {
     expect(payload.capabilities).toEqual({});
   });
 
+  it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const sel = await screen.findByLabelText('vision') as HTMLSelectElement;
+    expect(sel.value).toBe('');
+  });
+
   it('loads model with fieldOverrides and catalogDefaults', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',

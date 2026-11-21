@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- API: `GET /api/models` (and the model in `POST`/`PUT` responses) returns `capabilities: null` when none are declared, so a `PUT` with `capabilities: null` reads back as `null` like `contextWindow` (ROUT-413). Dashboard and CLI accept the `null`.
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

@@ -34,7 +34,7 @@ export function limitWindowLabel(l: Limit): string {
 export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
-function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
+function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');

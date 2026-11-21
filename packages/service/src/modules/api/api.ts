@@ -194,6 +194,8 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
     if (model[f] !== undefined) out[f] = model[f];
   }
   out['enabled'] = model.enabled !== false;
+  // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
+  out['capabilities'] = model.capabilities ?? null;
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
   if (model.conformance) {
     out.verifiedCapabilities = model.conformance.verified;

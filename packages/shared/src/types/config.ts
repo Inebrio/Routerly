@@ -370,17 +370,18 @@ export interface ModelCapabilities {
 }
 
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
-export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
 /** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | undefined }, v: number | null | undefined): number | undefined =>
+export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
   v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
-  if (caps === undefined || caps.functionCalling === undefined) return caps;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined {
+  if (caps == null) return undefined;
+  if (caps.functionCalling === undefined) return caps;
   const { functionCalling, ...rest } = caps;
   return { ...rest, tools: rest.tools ?? functionCalling };
 }
