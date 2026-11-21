@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Jeton/sn",
           "status": "Durum",
           "callConfig": "Çağrı yapılandırması"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Önceki",

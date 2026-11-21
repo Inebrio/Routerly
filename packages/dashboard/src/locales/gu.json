@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Tok/s",
           "status": "સ્થિતિ",
           "callConfig": "કૉલ કોન્ફિગ"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "પાછલું",

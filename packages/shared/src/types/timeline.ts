@@ -104,4 +104,22 @@ export interface InFlightRequest {
   attempts: number;
   /** Last trace step reached, e.g. `model:request` */
   stage: string;
+  /** Who is calling: same meaning as on the finished record (`UsageRecord`). Known at ingress. */
+  tokenId?: string;
+  endUserId?: string;
+  sessionId?: string;
+  /**
+   * Routing decision already taken: the models in the order they will be tried
+   * (first = chosen, rest = fallbacks) and, when the policies were skipped, why
+   * (`single_candidate_bypass`, `tool_loop_model_kept`). Absent until routing ran.
+   */
+  routing?: { models: string[]; note?: string };
+  /** Diverted by a passthrough exception rule, as on the finished record. */
+  routedBy?: 'exception';
+  /**
+   * Cache known before the answer: true when the compactor reused a cached summary,
+   * false when it had to summarise. Absent when no summary was involved. Prompt-cache
+   * tokens come with the provider's answer, so they appear only on the finished record.
+   */
+  summaryCached?: boolean;
 }

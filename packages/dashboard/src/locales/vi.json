@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Trạng thái",
           "callConfig": "Cấu hình lệnh gọi"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Trước",

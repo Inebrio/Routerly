@@ -2756,7 +2756,10 @@
           "tokensPerSec": "توکن/ثانیه",
           "status": "وضعیت",
           "callConfig": "پیکربندی فراخوانی"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "قبلی",

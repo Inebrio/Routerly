@@ -834,8 +834,23 @@ export function UsagePage() {
                           <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{new Date(f.timestamp).toLocaleString()}</td>
                           <td style={{ fontSize: '0.78rem' }}>
                             {routers.find(p => p.id === f.routerId)?.name ?? <span className="mono" style={{ fontSize: '0.72rem' }}>{f.routerId ?? '—'}</span>}
+                            {f.tokenId && (
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                                {tokenNames[f.tokenId] ?? f.tokenId}
+                              </div>
+                            )}
                           </td>
-                          <td><span className="mono" style={{ fontSize: '0.78rem' }}>{f.modelId ?? '—'}</span></td>
+                          <td>
+                            <span className="mono" style={{ fontSize: '0.78rem' }}>{f.modelId ?? '—'}</span>
+                            {f.routedBy === 'exception' && <div className="field-hint">{t('usage.record.routedByException')}</div>}
+                            {/* Routing decision already taken: the models still lined up after the current one. */}
+                            {f.routing && f.routing.models.length > 1 && (
+                              <div className="field-hint">{t('usage.page.recentCalls.pendingFallbacks', { models: f.routing.models.filter(m => m !== f.modelId).join(', ') })}</div>
+                            )}
+                            {f.summaryCached !== undefined && (
+                              <div className="field-hint">{t(f.summaryCached ? 'usage.page.recentCalls.pendingSummaryCached' : 'usage.page.recentCalls.pendingSummaryComputed')}</div>
+                            )}
+                          </td>
                           <td style={{ color: 'var(--text-muted)' }}>—</td>
                           <td style={{ color: 'var(--text-muted)' }}>—</td>
                           <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>

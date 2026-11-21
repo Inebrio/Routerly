@@ -2756,7 +2756,10 @@
           "tokensPerSec": "رمز/ثانية",
           "status": "الحالة",
           "callConfig": "إعداد الاستدعاء"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "السابق",

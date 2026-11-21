@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Tok/s",
           "status": "상태",
           "callConfig": "호출 설정"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "이전",

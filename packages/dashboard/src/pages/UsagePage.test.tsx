@@ -155,6 +155,23 @@ describe('UsagePage — per-model table enriched columns', () => {
     expect(screen.getByTestId('usage-pending-row').textContent).toContain('Pending');
   });
 
+  it('shows the routing decision, caller token and summary cache on the pending row (ROUT-296 AC2)', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats(),
+      records: [],
+      inFlight: [{
+        traceId: 't1', routerId: 'r', timestamp: new Date().toISOString(), elapsedMs: 900, modelId: 'm1', attempts: 1, stage: 'model:request',
+        tokenId: 'tok-xyz', routing: { models: ['m1', 'm2', 'm3'] }, summaryCached: true,
+      }],
+    } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('usage-pending-row').textContent).toContain('m2, m3'));
+    const row = screen.getByTestId('usage-pending-row').textContent ?? '';
+    expect(row).toContain('tok-xyz');
+    expect(row).toContain('Compactor summary from cache');
+    expect(row).not.toMatch(/undefined|NaN/);
+  });
+
   it('tags a deleted model in the per-model table (ROUT-292)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),

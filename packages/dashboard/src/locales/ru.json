@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Тек/с",
           "status": "Статус",
           "callConfig": "Конфигурация вызова"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предыдущая",

@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Tok/sek",
           "status": "Status",
           "callConfig": "Kallkonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Forrige",

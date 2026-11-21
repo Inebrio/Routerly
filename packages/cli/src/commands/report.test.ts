@@ -317,10 +317,12 @@ describe('report calls pending', () => {
     expect(text).toContain('slow-model');
   });
 
-  it('leaves pending out when a type filter is set', async () => {
-    mockWithRouters({ ...usageFixture, records: [], inFlight });
-    const text = stripAnsi((await run('calls', '--type', 'chat')).out.join('\n'));
-    expect(text).not.toContain('pending');
+  it('shows the caller token and the routing decision of a pending request (ROUT-296 AC2)', async () => {
+    mockWithRouters({ ...usageFixture, records: [], inFlight: [{ ...inFlight[0], tokenId: 'tok12345678', routing: { models: ['slow-model', 'backup'] }, summaryCached: true }] });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('tok12345');
+    expect(text).toContain('then: backup');
+    expect(text).toContain('summary: cached');
   });
 });
 

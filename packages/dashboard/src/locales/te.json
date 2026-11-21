@@ -2756,7 +2756,10 @@
           "tokensPerSec": "టోక్/సె",
           "status": "స్థితి",
           "callConfig": "కాల్ కాన్ఫిగ్"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "మునుపటి",

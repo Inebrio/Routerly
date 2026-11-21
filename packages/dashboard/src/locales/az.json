@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Token/san",
           "status": "Vəziyyət",
           "callConfig": "Çağırış konfiqurasiyası"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Əvvəlki",

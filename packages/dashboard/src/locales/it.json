@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Stato",
           "callConfig": "Config. chiamata"
-        }
+        },
+        "pendingFallbacks": "Poi: {{models}}",
+        "pendingSummaryCached": "Riassunto compactor da cache",
+        "pendingSummaryComputed": "Riassunto compactor calcolato"
       },
       "pagination": {
         "previous": "Precedente",

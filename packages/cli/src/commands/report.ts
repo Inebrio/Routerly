@@ -356,11 +356,16 @@ Examples:
           head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
-        // In-flight requests carry no type, caller or token yet, so any of those filters leaves them out.
-        const pending = opts.type || opts.caller || opts.token ? [] : data.inFlight ?? [];
-        for (const f of pending) {
+        // The service already applies the filters to in-flight requests (type and caller leave them out).
+        for (const f of data.inFlight ?? []) {
+          const then = (f.routing?.models ?? []).filter(m => m !== f.modelId);
+          const model = [
+            `${f.modelId ?? '-'}${f.routedBy === 'exception' ? ' (exception)' : ''}`,
+            ...(then.length > 0 ? [chalk.dim(`then: ${then.join(', ')}`)] : []),
+            ...(f.summaryCached !== undefined ? [chalk.dim(f.summaryCached ? 'summary: cached' : 'summary: computed')] : []),
+          ].join('\n');
           table.push([
-            new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), '-', f.modelId ?? '-', '-', '-',
+            new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, '-', '-',
             '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
           ]);
         }

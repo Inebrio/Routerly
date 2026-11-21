@@ -2756,7 +2756,10 @@
           "tokensPerSec": "Jet/s",
           "status": "Stare",
           "callConfig": "Config. apel"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Anterior",
