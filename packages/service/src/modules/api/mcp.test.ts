@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { Permission } from '@routerly/shared'
 import { ServiceContainer, type Token } from '../../core/index.js'

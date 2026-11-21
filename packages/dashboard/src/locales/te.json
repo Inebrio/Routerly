@@ -426,6 +426,7 @@
       "weight": "బరువు {{value}}",
       "allScores": "అన్ని స్కోర్‌లు",
       "noPolicyData": "విధాన డేటా లేదు (రికార్డ్ చెడిపోయి ఉండవచ్చు లేదా పాత సంస్కరణ నుండి)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "అభ్యర్థన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",
       "requestGuardrailTriggered": "అభ్యర్థన గార్డ్‌రెయిల్ ట్రిగర్ చేసారు",
       "responseGuardrailBlocked": "ప్రతిస్పందన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "ఆర్డర",
         "role": "పాత్ర",
-        "actions": "చర్యలు"
+        "actions": "చర్యలు",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ఆర్డరను లోడ్ చేయడం విఫలమైంది",
         "addFailed": "సభ్యుని జోడించటంలో ఉద్దాటన",
         "updateFailed": "సభ్యుని నవీకరించటంలో ఉద్దాటన",
         "removeFailed": "సభ్యుని తీసివేయటంలో ఉద్దాటన"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2051,6 +2057,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2112,6 +2119,31 @@
         "prev": "మునుపటి",
         "next": "తదుపరి",
         "range": "{{start}}–{{end}} / {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2193,6 +2225,8 @@
         "decisionModel": "నిర్ణయ మోడల్",
         "decisionModelHint": "ఈ మోడల్ ముందే నిర్ణీత ఎంపికలతో ప్రశ్నలకు సమాధానం ఇస్తుంది (పాఠ్యాన్ని సృష్టించదు). ఇది చాట్ అభ్యర్థనలను అందించలేని కారణంగా చాట్ మోడల్ జాబితాల నుండి మినహాయించబడింది.",
         "notDeclared": "ప్రకటించలేదు",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "అవును",
         "no": "కాదు",
         "declaredHint": "ప్రకటించలేదు = తెలియదు: మోడల్ అర్హతగానే ఉంటుంది. మోడల్ చేయలేనప్పుడే కాదు ఎంచుకోండి: దీనిని కోరే అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి."
@@ -2740,6 +2774,7 @@
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
         "empty": "ఈ కాలంలో ఎటువంటి ఉపయోగ రికార్డ్‌లు లేవు.",
+        "pending": "Pending",
         "columns": {
           "time": "సమయం",
           "router": "రౌటర్",
@@ -2754,7 +2789,10 @@
           "tokensPerSec": "టోక్/సె",
           "status": "స్థితి",
           "callConfig": "కాల్ కాన్ఫిగ్"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "మునుపటి",

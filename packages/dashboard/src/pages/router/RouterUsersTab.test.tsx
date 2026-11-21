@@ -153,6 +153,11 @@ describe('RouterUsersTab — initial render', () => {
     await waitFor(() => expect(screen.getByText('editor')).toBeTruthy());
   });
 
+  it('shows how the membership came about (ROUT-781)', async () => {
+    renderTab({ ...mockRouter, members: [{ userId: 'u1', role: 'admin', origin: 'creator' }, { userId: 'u2', role: 'viewer', origin: 'assigned' }] });
+    await waitFor(() => expect(screen.getAllByTestId('member-access').map(e => e.textContent)).toEqual(['Creator (does not restrict)', 'Assigned (limits to its routers)']));
+  });
+
   it('shows empty state when no members', async () => {
     renderTab({ ...mockRouter, members: [] });
     await waitFor(() => expect(screen.getByText('No members found.')).toBeTruthy());

@@ -121,8 +121,8 @@ routerly user remove --email ops@example.com
 routerly role list
 
 # Add a custom role
-routerly role add --name billing_reviewer --permissions report:read
+routerly role add --id billing_reviewer --name "Billing Reviewer" --permissions report:read
 
 # Remove a custom role
-routerly role remove --name billing_reviewer
+routerly role remove billing_reviewer
 ```
