@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -317,7 +317,7 @@ export interface CatalogEntry {
 }
 
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
-export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 /** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
@@ -1202,6 +1202,8 @@ export interface Connection {
   /** Models of this connection are loaded from the provider catalog (absent = off). */
   catalogSync?: boolean;
   catalogSeen?: string[];
+  /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
+  quota?: ConnectionQuota;
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
@@ -1211,11 +1213,11 @@ export const getConnectionModels = (id: string) =>
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata;
+  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota;
 }) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null;
+  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null;
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });

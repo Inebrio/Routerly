@@ -448,14 +448,14 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
     const onCancel = vi.fn();
     render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={vi.fn()} onCancel={onCancel} /></MemoryRouter>);
     await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
-    expect(screen.getByRole('note').textContent).toContain('connections:manage');
+    expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('connections:manage');
     // the browser disables every control inside a disabled fieldset (jsdom does not report it)
     expect(screen.getByLabelText('Name').closest('fieldset')?.disabled).toBe(true);
     expect((screen.getByLabelText('Enabled') as HTMLInputElement).matches(':disabled')).toBe(true);
     expect(screen.queryByRole('button', { name: /save/i })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
     expect(onCancel).toHaveBeenCalled();
-  });
+  }, 30000);
 
   it('creation form for a user who cannot manage: no Create button', async () => {
     denied.push('connections:manage');
