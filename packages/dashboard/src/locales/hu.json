@@ -426,6 +426,7 @@
       "weight": "súly {{value}}",
       "allScores": "összes pontszám",
       "noPolicyData": "Nincs szabályzatadat (a rekord megsérült vagy régebbi verzióból származhat)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "KÉRÉS ÖRTORNY LETILTVA",
       "requestGuardrailTriggered": "KÉRÉS ÖRTORNY AKTIVÁLÓDOTT",
       "responseGuardrailBlocked": "VÁLASZ ÖRTORNY LETILTVA",
@@ -945,7 +946,6 @@
         "roleWrite": "Szerepkörök – Írás",
         "auditRead": "Auditnaplózás – Olvasás",
         "modulesRead": "Modulok – Olvasás",
-        "modulesManage": "Modulok – Kezelés",
         "connectionsRead": "Kapcsolatok – Olvasás",
         "connectionsManage": "Kapcsolatok – Kezelés",
         "resilienceRead": "Rugalmasság – Olvasás",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "{{total}} szabály {{n}}-e",
         "readOnly": "Megtekintheted ezeket a szabályokat, de nem módosíthatod őket: ehhez szükséges a router:write jogosultság."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Felhasználó",
         "role": "Szerepkör",
-        "actions": "Műveletek"
+        "actions": "Műveletek",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Az felhasználók betöltése sikertelen",
         "addFailed": "Hiba a tag hozzáadásánál",
         "updateFailed": "Hiba a tag frissítésénél",
         "removeFailed": "Hiba a tag eltávolításánál"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2065,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2127,31 @@
         "prev": "Előz",
         "next": "Követ",
         "range": "{{start}}–{{end}} / {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2233,8 @@
         "decisionModel": "Döntési modell",
         "decisionModelHint": "Ez a modell előre meghatározott válaszlehetőségekkel válaszol (nem generál szöveget). Nem használható chat-kérésekhez, és ki van zárva a chat modell listákból.",
         "notDeclared": "Nincs megadva",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Igen",
         "no": "Nem",
         "declaredHint": "Nincs megadva = ismeretlen: a modell továbbra is választható. Csak akkor válaszd a Nemet, ha a modell nem képes rá: az ezt igénylő kérések kihagyják ezt a modellt."
@@ -2741,6 +2782,7 @@
       "recentCalls": {
         "title": "Közelmúlt Hívások",
         "empty": "Nincsenek használat rekordok az időszakban.",
+        "pending": "Pending",
         "columns": {
           "time": "Idő",
           "router": "Útválasztó",
@@ -2755,7 +2797,10 @@
           "tokensPerSec": "Tok/mp",
           "status": "Állapot",
           "callConfig": "Hívásbeállítás"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Előző",
@@ -3107,7 +3152,6 @@
       "roleWrite": "Szerepkörök – Írás",
       "auditRead": "Auditnaplózás – Olvasás",
       "modulesRead": "Modulok – Olvasás",
-      "modulesManage": "Modulok – Kezelés",
       "connectionsRead": "Kapcsolatok – Olvasás",
       "connectionsManage": "Kapcsolatok – Kezelés",
       "resilienceRead": "Rugalmasság – Olvasás",

@@ -262,3 +262,96 @@ describe('catalog refresh', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
+
+// ── repos probe / edit / move ─────────────────────────────────────────────────
+
+describe('catalog repos probe/edit/move', () => {
+  const A = { url: 'https://a.example/', enabled: true, channel: 'stable' };
+  const B = { url: 'https://b.example/', enabled: false };
+  const C = { url: 'https://c.example/', enabled: true };
+  let exit: ReturnType<typeof vi.spyOn>;
+  const run = (...a: string[]) => makeCatalogCommand().parseAsync(['node', 'routerly', 'repos', ...a]);
+  const put = () => mockApi.mock.calls.find(c => c[0] === 'PUT')?.[2] as { providerRepos: { url: string }[] } | undefined;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+  });
+  afterEach(() => exit.mockRestore());
+
+  it('probe ok', async () => {
+    mockApi.mockResolvedValueOnce({ ok: true });
+    await run('probe', 'https://a.example/');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/catalog/probe?url=' + encodeURIComponent('https://a.example/'));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('ok'));
+  });
+
+  it('probe failure exits 1', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'HTTP 404' });
+    await expect(run('probe', 'https://a.example/')).rejects.toThrow('exit');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('error: HTTP 404'));
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('probe rejects non-http url without calling the API', async () => {
+    await expect(run('probe', 'ftp://x')).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('edit changes url and keeps position/enabled', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockResolvedValueOnce({});
+    await run('edit', 'https://a.example/', '--url', 'https://n.example/');
+    expect(put()?.providerRepos).toEqual([{ url: 'https://n.example/', enabled: true, channel: 'stable' }, B]);
+  });
+
+  it('edit --clear-channel removes channel', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] }).mockResolvedValueOnce({});
+    await run('edit', 'https://a.example/', '--clear-channel');
+    expect(put()?.providerRepos).toEqual([{ url: 'https://a.example/', enabled: true }]);
+  });
+
+  it('edit errors: nothing to change, duplicate, not found, bad url', async () => {
+    await expect(run('edit', 'https://a.example/')).rejects.toThrow('exit');
+    await expect(run('edit', 'https://a.example/', '--url', 'nope')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] });
+    await expect(run('edit', 'https://a.example/', '--url', 'https://b.example/')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('edit', 'https://zzz/', '--channel', 'x')).rejects.toThrow('exit');
+    expect(put()).toBeUndefined();
+  });
+
+  it.each([
+    [['--to', '3'], 'https://a.example/', ['b', 'c', 'a']],
+    [['--last'], 'https://a.example/', ['b', 'c', 'a']],
+    [['--first'], 'https://c.example/', ['c', 'a', 'b']],
+    [['--up'], 'https://c.example/', ['a', 'c', 'b']],
+    [['--down'], 'https://a.example/', ['b', 'a', 'c']],
+  ])('move %j', async (flags, url, order) => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }, { ...C }] }).mockResolvedValueOnce({});
+    await run('move', url, ...flags);
+    expect(put()?.providerRepos.map(r => r.url[8])).toEqual(order);
+  });
+
+  it('move to same position still calls the service (permission enforced server-side)', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockResolvedValueOnce({});
+    await run('move', 'https://a.example/', '--up');
+    expect(put()?.providerRepos.map(r => r.url[8])).toEqual(['a', 'b']);
+  });
+
+  it('move with a refused write (viewer) exits 1 even when position is unchanged', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockRejectedValueOnce(new Error('Required permission: settings:write'));
+    await expect(run('move', 'https://a.example/', '--first')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('move errors: no/many flags, bad position, not found', async () => {
+    await expect(run('move', 'https://a.example/')).rejects.toThrow('exit');
+    await expect(run('move', 'https://a.example/', '--up', '--down')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('move', 'https://a.example/', '--to', '5')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('move', 'https://zzz/', '--first')).rejects.toThrow('exit');
+    expect(put()).toBeUndefined();
+  });
+});

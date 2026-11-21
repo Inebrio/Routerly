@@ -35,8 +35,9 @@ vi.mock('recharts', () => ({
 }));
 
 let mockCan = true;
+let mockDenied: string[] = [];
 vi.mock('../AuthContext', () => ({
-  useAuth: () => ({ can: () => mockCan }),
+  useAuth: () => ({ can: (p: string) => mockCan && !mockDenied.includes(p) }),
 }));
 
 vi.mock('../api', () => ({
@@ -100,6 +101,7 @@ function renderPage() {
 
 beforeEach(() => {
   mockCan = true;
+  mockDenied = [];
   mockUseTheme.mockReturnValue({ theme: 'light', setTheme: vi.fn() });
   mockGetUsage.mockResolvedValue(makeStats());
   mockGetModels.mockResolvedValue([{ id: 'm1' }, { id: 'm2' }]);
@@ -382,6 +384,20 @@ describe('OverviewPage — cost by model', () => {
     mockCan = false;
     renderPage();
     await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
+    expect(vi.mocked(getUsage)).not.toHaveBeenCalled();
+  });
+
+  it('without report:read still renders Models/Routers cards, no usage cards, no usage link', async () => {
+    mockDenied = ['report:read'];
+    mockGetModels.mockResolvedValue([]);
+    mockGetRouters.mockResolvedValue([{ id: 'r1' }]);
+    const { container } = renderPage();
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
+    expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull();
+    expect(screen.queryByText('Total Cost')).toBeNull();
+    expect(container.querySelector('a[href="/dashboard/usage"]')).toBeNull();
+    expect(container.querySelector('a[href="/dashboard/models"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/dashboard/routers"]')).not.toBeNull();
     expect(vi.mocked(getUsage)).not.toHaveBeenCalled();
   });
 

@@ -426,6 +426,7 @@
       "weight": "waga {{value}}",
       "allScores": "wszystkie wyniki",
       "noPolicyData": "Brak danych polityki (rekord może być uszkodzony lub ze starszej wersji)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ZABEZPIECZENIE ŻĄDANIA ZABLOKOWANE",
       "requestGuardrailTriggered": "ZABEZPIECZENIE ŻĄDANIA WYZWOLONE",
       "responseGuardrailBlocked": "ZABEZPIECZENIE ODPOWIEDZI ZABLOKOWANE",
@@ -945,7 +946,6 @@
         "roleWrite": "Role – Pisz",
         "auditRead": "Dziennik audytu – Czytaj",
         "modulesRead": "Moduły – Czytaj",
-        "modulesManage": "Moduły – Zarządzaj",
         "connectionsRead": "Połączenia – Czytaj",
         "connectionsManage": "Połączenia – Zarządzaj",
         "resilienceRead": "Odporność – Czytaj",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Reguła {{n}} z {{total}}",
         "readOnly": "Możesz przeglądać te reguły, ale nie możesz ich zmieniać: wymaga to uprawnienia router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Użytkownik",
         "role": "Rola",
-        "actions": "Akcje"
+        "actions": "Akcje",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nie udało się załadować użytkowników",
         "addFailed": "Błąd podczas dodawania członka",
         "updateFailed": "Błąd podczas aktualizacji członka",
         "removeFailed": "Błąd podczas usuwania członka"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2065,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2127,31 @@
         "prev": "Poprz",
         "next": "Następ",
         "range": "{{start}}–{{end}} z {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2233,8 @@
         "decisionModel": "Model decyzyjny",
         "decisionModelHint": "Ten model odpowiada na pytania z predefiniowanymi opcjami (nie generuje tekstu). Nie może obsługiwać zapytań czatu i jest wykluczony z list modeli czatu.",
         "notDeclared": "Nie zadeklarowano",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Tak",
         "no": "Nie",
         "declaredHint": "Nie zadeklarowano = nieznane: model pozostaje dostępny. Wybierz Nie tylko wtedy, gdy model tego nie potrafi: żądania, które tego wymagają, pominą ten model."
@@ -2741,6 +2782,7 @@
       "recentCalls": {
         "title": "Ostatnie połączenia",
         "empty": "Brak rekordów użycia dla tego okresu.",
+        "pending": "Pending",
         "columns": {
           "time": "Czas",
           "router": "Router",
@@ -2755,7 +2797,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Konfig. wywołania"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Poprzednia",
@@ -3107,7 +3152,6 @@
       "roleWrite": "Role – Pisz",
       "auditRead": "Dziennik audytu – Czytaj",
       "modulesRead": "Moduły – Czytaj",
-      "modulesManage": "Moduły – Zarządzaj",
       "connectionsRead": "Połączenia – Czytaj",
       "connectionsManage": "Połączenia – Zarządzaj",
       "resilienceRead": "Odporność – Czytaj",
