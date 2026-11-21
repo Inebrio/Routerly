@@ -426,6 +426,7 @@
       "weight": "вес {{value}}",
       "allScores": "все оценки",
       "noPolicyData": "Нет данных политики (запись может быть повреждена или из более старой версии)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ЗАПРОСА",
       "requestGuardrailTriggered": "ТРИГГЕР ЗАЩИТЫ ЗАПРОСА",
       "responseGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ОТВЕТА",
@@ -945,7 +946,6 @@
         "roleWrite": "Роли – Запись",
         "auditRead": "Журнал аудита – Чтение",
         "modulesRead": "Модули – Чтение",
-        "modulesManage": "Модули – Управление",
         "connectionsRead": "Соединения – Чтение",
         "connectionsManage": "Соединения – Управление",
         "resilienceRead": "Устойчивость – Чтение",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} из {{total}}",
         "readOnly": "Вы можете просматривать эти правила, но не изменять их: для этого требуется разрешение router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Пользователь",
         "role": "Роль",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не удалось загрузить пользователей",
         "addFailed": "Ошибка добавления члена",
         "updateFailed": "Ошибка обновления члена",
         "removeFailed": "Ошибка удаления члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Модель принятия решений",
         "decisionModelHint": "Эта модель отвечает на вопросы с заранее определёнными вариантами (не генерирует текст). Она не может обслуживать чат-запросы и исключена из списка чат-моделей.",
         "notDeclared": "Не заявлено",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Нет",
         "declaredHint": "Не заявлено = неизвестно: модель остаётся доступной. Выбирайте «Нет», только если модель этого не умеет: запросы, которым это нужно, пропустят эту модель."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Недавние вызовы",
         "empty": "Нет записей об использовании за этот период.",
+        "pending": "Pending",
         "columns": {
           "time": "Время",
           "router": "Маршрутизатор",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Тек/с",
           "status": "Статус",
           "callConfig": "Конфигурация вызова"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предыдущая",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Роли – Запись",
       "auditRead": "Журнал аудита – Чтение",
       "modulesRead": "Модули – Чтение",
-      "modulesManage": "Модули – Управление",
       "connectionsRead": "Соединения – Чтение",
       "connectionsManage": "Соединения – Управление",
       "resilienceRead": "Устойчивость – Чтение",

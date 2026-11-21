@@ -426,6 +426,7 @@
       "weight": "тежест {{value}}",
       "allScores": "всички оценки",
       "noPolicyData": "Няма данни за политики (записът може да е повреден или от по-стара версия)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА БЛОКИРА",
       "requestGuardrailTriggered": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА СЕ АКТИВИРА",
       "responseGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ОТГОВОРА БЛОКИРА",
@@ -945,7 +946,6 @@
         "roleWrite": "Роли – Промяна",
         "auditRead": "Одитен лог – Преглед",
         "modulesRead": "Модули – Преглед",
-        "modulesManage": "Модули – Управление",
         "connectionsRead": "Връзки – Преглед",
         "connectionsManage": "Връзки – Управление",
         "resilienceRead": "Устойчивост – Преглед",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} от {{total}}",
         "readOnly": "Можеш само да преглеждаш тези правила, не и да ги променяш: необходимо е разрешение router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Потребител",
         "role": "Роля",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Зареждането на потребители е неуспешно",
         "addFailed": "Грешка при добавяне на член",
         "updateFailed": "Грешка при актуализиране на член",
         "removeFailed": "Грешка при премахване на член"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Модел за решение",
         "decisionModelHint": "Този модел отговаря на въпроси с предварително зададени опции (не генерира текст). Не може да обслужва чат заявки и е изключен от списъците с чат модели.",
         "notDeclared": "Не е декларирано",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Не",
         "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Скорошни заявки",
         "empty": "Няма записи за използване за този период.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Рутер",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Токени/сек",
           "status": "Статус",
           "callConfig": "Конфигурация на заявката"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предишна",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Роли – Промяна",
       "auditRead": "Одитен лог – Преглед",
       "modulesRead": "Модули – Преглед",
-      "modulesManage": "Модули – Управление",
       "connectionsRead": "Връзки – Преглед",
       "connectionsManage": "Връзки – Управление",
       "resilienceRead": "Устойчивост – Преглед",

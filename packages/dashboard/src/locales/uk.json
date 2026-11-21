@@ -426,6 +426,7 @@
       "weight": "вага {{value}}",
       "allScores": "всі оцінки",
       "noPolicyData": "Немає даних політики (запис може бути пошкоджений або з старої версії)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ОХОРОННА СИСТЕМА ЗАПИТУ ЗАБЛОКОВАНА",
       "requestGuardrailTriggered": "ОХОРОННА СИСТЕМА ЗАПИТУ АКТИВОВАНА",
       "responseGuardrailBlocked": "ОХОРОННА СИСТЕМА ВІДПОВІДІ ЗАБЛОКОВАНА",
@@ -945,7 +946,6 @@
         "roleWrite": "Ролі запис",
         "auditRead": "Журнал аудиту читання",
         "modulesRead": "Модулі читання",
-        "modulesManage": "Модулі керування",
         "connectionsRead": "Підключення читання",
         "connectionsManage": "Підключення керування",
         "resilienceRead": "Стійкість читання",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} з {{total}}",
         "readOnly": "Ви можете переглядати ці правила, але не змінювати їх: потрібен дозвіл router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Користувач",
         "role": "Роль",
-        "actions": "Дії"
+        "actions": "Дії",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не вдалося завантажити користувачів",
         "addFailed": "Помилка додавання члена",
         "updateFailed": "Помилка оновлення члена",
         "removeFailed": "Помилка видалення члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Модель прийняття рішень",
         "decisionModelHint": "Ця модель відповідає на питання з визначеними варіантами (не генерує текст). Не може обслуговувати запити чату і виключена зі списків чат-моделей.",
         "notDeclared": "Не заявлено",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Так",
         "no": "Ні",
         "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Недавні виклики",
         "empty": "Немає записів про використання за цей період.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Маршрутизатор",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Токени/с",
           "status": "Статус",
           "callConfig": "Конфіг. виклику"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Попередня",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Ролі запис",
       "auditRead": "Журнал аудиту читання",
       "modulesRead": "Модулі читання",
-      "modulesManage": "Модулі керування",
       "connectionsRead": "Підключення читання",
       "connectionsManage": "Підключення керування",
       "resilienceRead": "Стійкість читання",

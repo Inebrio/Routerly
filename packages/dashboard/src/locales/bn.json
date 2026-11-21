@@ -426,6 +426,7 @@
       "weight": "ওজন {{value}}",
       "allScores": "সমস্ত স্কোর",
       "noPolicyData": "কোন নীতি ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "অনুরোধ গার্ডরেইল ব্লক করা",
       "requestGuardrailTriggered": "অনুরোধ গার্ডরেইল ট্রিগার করা",
       "responseGuardrailBlocked": "প্রতিক্রিয়া গার্ডরেইল ব্লক করা",
@@ -945,7 +946,6 @@
         "roleWrite": "ভূমিকা - লেখা",
         "auditRead": "অডিট লগ - পড়া",
         "modulesRead": "মডিউল - পড়া",
-        "modulesManage": "মডিউল - পরিচালনা",
         "connectionsRead": "সংযোগ - পড়া",
         "connectionsManage": "সংযোগ - পরিচালনা",
         "resilienceRead": "স্থিতিস্থাপকতা - পড়া",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "নিয়ম {{n}} এর মধ্যে {{total}}",
         "readOnly": "আপনি এই নিয়মগুলি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অনুমতি লাগে।"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "ব্যবহারকারী",
         "role": "ভূমিকা",
-        "actions": "পদক্ষেপ"
+        "actions": "পদক্ষেপ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "সিদ্ধান্তমূলক মডেল",
         "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
         "notDeclared": "ঘোষিত নয়",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "হ্যাঁ",
         "no": "না",
         "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "সম্প্রতি কল",
         "empty": "এই সময়কালে কোন ব্যবহার রেকর্ড নেই।",
+        "pending": "Pending",
         "columns": {
           "time": "সময়",
           "router": "রাউটার",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "অবস্থা",
           "callConfig": "কল কনফিগ"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "আগেরটি",
@@ -3154,7 +3173,6 @@
       "roleWrite": "ভূমিকা - লেখা",
       "auditRead": "অডিট লগ - পড়া",
       "modulesRead": "মডিউল - পড়া",
-      "modulesManage": "মডিউল - পরিচালনা",
       "connectionsRead": "সংযোগ - পড়া",
       "connectionsManage": "সংযোগ - পরিচালনা",
       "resilienceRead": "স্থিতিস্থাপকতা - পড়া",

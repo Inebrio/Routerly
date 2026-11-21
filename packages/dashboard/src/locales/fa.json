@@ -426,6 +426,7 @@
       "weight": "وزن {{value}}",
       "allScores": "همه امتیازها",
       "noPolicyData": "داده سیاست موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "محافظ درخواست مسدود کرد",
       "requestGuardrailTriggered": "محافظ درخواست فعال شد",
       "responseGuardrailBlocked": "محافظ پاسخ مسدود کرد",
@@ -945,7 +946,6 @@
         "roleWrite": "نقش‌ها – نوشتن",
         "auditRead": "گزارش رسیدگی – خوانده",
         "modulesRead": "ماژول‌ها – خوانده",
-        "modulesManage": "ماژول‌ها – مدیریت",
         "connectionsRead": "اتصالات – خوانده",
         "connectionsManage": "اتصالات – مدیریت",
         "resilienceRead": "تاب‌آوری – خوانده",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "قاعده {{n}} از {{total}}",
         "readOnly": "شما می‌توانید این قواعد را مشاهده کنید اما تغییر ندهید: این نیاز به مجوز router:write دارد."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "کاربر",
         "role": "نقش",
-        "actions": "عملیات"
+        "actions": "عملیات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "بارگذاری کاربران ناموفق بود",
         "addFailed": "خطا در افزودن عضو",
         "updateFailed": "خطا در به‌روزرسانی عضو",
         "removeFailed": "خطا در حذف عضو"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "مدل تصمیم‌گیر",
         "decisionModelHint": "این مدل به سوالات با گزینه‌های از پیش تعریف شده پاسخ می‌دهد (متن تولید نمی‌کند). نمی‌تواند درخواست‌های چت را دریافت کند و از لیست مدل‌های چت حذف شده است.",
         "notDeclared": "اعلام نشده",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "بله",
         "no": "خیر",
         "declaredHint": "اعلام نشده = ناشناخته: مدل همچنان واجد شرایط است. فقط اگر مدل نمی‌تواند، خیر را انتخاب کنید: درخواست‌هایی که به آن نیاز دارند این مدل را رد می‌کنند."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
         "empty": "رکورد مصرفی برای این دوره وجود ندارد.",
+        "pending": "Pending",
         "columns": {
           "time": "زمان",
           "router": "روتر",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "توکن/ثانیه",
           "status": "وضعیت",
           "callConfig": "پیکربندی فراخوانی"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "قبلی",
@@ -3154,7 +3173,6 @@
       "roleWrite": "نقش‌ها – نوشتن",
       "auditRead": "گزارش رسیدگی – خوانده",
       "modulesRead": "ماژول‌ها – خوانده",
-      "modulesManage": "ماژول‌ها – مدیریت",
       "connectionsRead": "اتصالات – خوانده",
       "connectionsManage": "اتصالات – مدیریت",
       "resilienceRead": "تاب‌آوری – خوانده",

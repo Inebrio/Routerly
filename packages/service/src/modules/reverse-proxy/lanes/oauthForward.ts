@@ -266,6 +266,7 @@ export async function forwardAnthropicOAuth(
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
       ...(tokenId ? { tokenId } : {}),
@@ -293,6 +294,8 @@ export async function forwardAnthropicOAuth(
   if (upstream.body) {
     const ct = upstream.headers.get('content-type');
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
+    // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
+    reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
         .pipe(createUsageTap(ct, record, trace?.captureContent === true)),
@@ -385,6 +388,7 @@ export async function forwardAnthropicApiKey(
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
       ...(tokenId ? { tokenId } : {}),
@@ -429,6 +433,8 @@ export async function forwardAnthropicApiKey(
   if (upstream.body) {
     const ct = upstream.headers.get('content-type');
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
+    // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
+    reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
         .pipe(createUsageTap(ct, record, trace?.captureContent === true)),

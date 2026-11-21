@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -270,7 +270,8 @@ export interface Model {
   timeout?: number;
   limits?: Limit[];
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
-  capabilities?: ModelCapabilities;
+  /** `null` = not declared (what a PUT with `null` leaves). */
+  capabilities?: ModelCapabilities | null;
   conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
@@ -284,6 +285,7 @@ export interface Model {
     pricingTiers?: PricingTier[];
     contextWindow?: number;
     capabilities?: ModelCapabilities;
+    capabilitySources?: Partial<Record<string, string>>;
   };
   /** Absent/true = routable; false = disabled by the operator or not yet enabled. */
   enabled?: boolean;
@@ -361,7 +363,7 @@ export const createModel = (data: {
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -377,7 +379,8 @@ export const updateModel = (id: string, data: {
   connectionId?: string;
   upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  /** null removes the stored price (omitted keeps it) */
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -569,7 +572,7 @@ export const ALL_PERMISSIONS = [
   'token:read', 'token:write',
   'role:write',
   'audit:read',
-  'modules:read', 'modules:manage',
+  'modules:read',
   'connections:read', 'connections:manage',
   'resilience:read', 'resilience:manage',
   'profiles:read', 'profiles:manage',
@@ -665,6 +668,8 @@ export interface UsageStats {
   byRequestType?: Record<string, number>;
   timeline: [string, number][];
   records: Array<UsageRecord>;
+  /** Requests still being served: no tokens or cost yet. */
+  inFlight?: InFlightRequest[];
   pagination?: { page: number; pageSize: number; totalRecords: number; totalPages: number };
   /** Only present when the call asked for it with `savings: true`. */
   savings?: SavingsSummary;

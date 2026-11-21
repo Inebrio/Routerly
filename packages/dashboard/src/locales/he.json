@@ -426,6 +426,7 @@
       "weight": "משקל {{value}}",
       "allScores": "כל הניקודים",
       "noPolicyData": "אין נתוני מדיניות (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "מעקה בקשה חסם",
       "requestGuardrailTriggered": "מעקה בקשה הופעל",
       "responseGuardrailBlocked": "מעקה תגובה חסם",
@@ -945,7 +946,6 @@
         "roleWrite": "תפקידים – כתיבה",
         "auditRead": "יומן ביקורת – קריאה",
         "modulesRead": "מודולים – קריאה",
-        "modulesManage": "מודולים – ניהול",
         "connectionsRead": "חיבורים – קריאה",
         "connectionsManage": "חיבורים – ניהול",
         "resilienceRead": "עמידות – קריאה",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "כלל {{n}} מתוך {{total}}",
         "readOnly": "אפשר רק לצפות בכלליים אלה, לא לשנות: נדרש הרשאת router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "משתמש",
         "role": "תפקיד",
-        "actions": "פעולות"
+        "actions": "פעולות",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "טעינת המשתמשים נכשלה",
         "addFailed": "שגיאה בהוספת חבר",
         "updateFailed": "שגיאה בעדכון חבר",
         "removeFailed": "שגיאה בהסרת חבר"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "מודל החלטה",
         "decisionModelHint": "מודל זה עונה על שאלות עם אפשרויות מוגדרות מראש (אינו מייצר טקסט). אינו יכול לשרת בקשות צ'אט ויוצא מרשימות מודלי צ'אט.",
         "notDeclared": "לא הוצהר",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "כן",
         "no": "לא",
         "declaredHint": "לא הוצהר = לא ידוע: המודל נשאר זכאי. בחרו לא רק אם המודל אינו מסוגל: בקשות שדורשות זאת ידלגו על מודל זה."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "קריאות אחרונות",
         "empty": "אין רשומות שימוש לתקופה זו.",
+        "pending": "Pending",
         "columns": {
           "time": "זמן",
           "router": "נתב",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "טוק/ש",
           "status": "סטטוס",
           "callConfig": "הגדרות קריאה"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "הקודם",
@@ -3154,7 +3173,6 @@
       "roleWrite": "תפקידים – כתיבה",
       "auditRead": "יומן ביקורת – קריאה",
       "modulesRead": "מודולים – קריאה",
-      "modulesManage": "מודולים – ניהול",
       "connectionsRead": "חיבורים – קריאה",
       "connectionsManage": "חיבורים – ניהול",
       "resilienceRead": "עמידות – קריאה",

@@ -160,7 +160,7 @@ and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
 There is no single-model `GET /api/models/:id`; read one model from this list.
 Each entry may also carry:
-- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
+- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`, `capabilitySources` (official page URL per capability, absent when not declared) (whichever were synced from the catalog)
 - `fieldOverrides` (if any): object with field names as keys, all values set to `true`
 - `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
 - `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
@@ -190,6 +190,7 @@ POST /api/models
 - `connectionId` (optional): bind the model to an existing connection instead of supplying credentials inline. When present, `apiKey`/`endpoint`/`cfClearance` and the other credential fields are ignored; the connection's provider must match `provider` (`400` otherwise, `404` if `connectionId` does not exist).
 - When `connectionId` is **absent**, `apiKey`/`endpoint`/`cfClearance` (and any provider-specific credential fields) are used to create a dedicated, single-model connection with id `conn-for-<id>`, and the model binds to it. This is the same wire shape the endpoint accepted before the connections cutover, so existing integrations are unaffected.
 - `timeout` (optional): upstream request timeout in milliseconds, positive integer (default `60000` when omitted). Non-integer or non-positive values return `400`. Returned on the model. On `PUT`, omitting it keeps the current value and `null` resets it to the default.
+- On `PUT`, `cachePerMillion` omitted keeps the stored price (also when `inputPerMillion`+`outputPerMillion` are sent); `null` removes it. `pricingTiers` omitted in a full pricing body clears the tiers.
 - `fieldOverrides` (optional): object mapping field names to `true` to lock them against catalog sync. Supported fields: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`.
 
 **Response `201`:** the created model (redacted), including `connectionId`.
@@ -397,6 +398,8 @@ POST /api/connections
 - `endpoint` - override base URL, e.g. for `custom`/Azure-style deployments (optional)
 - `enabled` - whether the connection is usable by routing (required)
 
+Responds `201 Created` with the connection (secrets redacted) and the first catalog `sync` summary.
+
 **Credential encryption (oauth/web providers):**
 
 For providers with `supportLevel: "oauth"` or `"web"`, plaintext credential
@@ -577,7 +580,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. Requires `model:write` (models) or `connections:manage` (instances).
+- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. `GET /api/models` (and the model returned by `POST`/`PUT`) reports `capabilities: null` when none are declared. Requires `model:write` (models) or `connections:manage` (instances).
 
 **Response `200`:** the created instance.
 
@@ -1370,11 +1373,14 @@ getting `401`. Move those clients to a router token first.
 GET /api/routers
 ```
 
-The list is not filtered by router membership: every caller holding
-`router:read` sees every router (name, kind, token snippets, never full tokens).
-Membership (`/api/routers/:id/members`) records who administers a router and
-scopes MCP access; it does not hide routers. To keep a router out of someone's
-view, do not grant them `router:read`.
+The list follows the one router scope shared by API, trace, MCP and inbox. A user
+with no `routerIds` and no *assigned* membership sees every router. A user with
+`routerIds`, or with a membership added through `POST /api/routers/:id/members`
+(`origin: "assigned"`), sees only those routers plus every router they are a
+member of. The membership added automatically to the creator of a router
+(`origin: "creator"`) never limits anyone: an unrestricted admin who creates a
+router stays unrestricted. Memberships written before `origin` existed are
+migrated at startup (first admin member = creator, the rest = assigned).
 
 Each router of kind `router` carries a read-only `effectiveRouting` object, computed
 by the service with the same resolvers the routing uses and never stored (so a `PUT`
@@ -2017,6 +2023,8 @@ POST /api/routers/:id/members
 ```json
 { "userId": "user-uuid", "role": "viewer" }
 ```
+
+The stored member gets `origin: "assigned"`; `GET /api/routers/:id/members` data and `routerly router member list` show it.
 
 ### Update Member Role
 

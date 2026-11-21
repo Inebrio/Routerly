@@ -426,6 +426,7 @@
       "weight": "váha {{value}}",
       "allScores": "všechna skóre",
       "noPolicyData": "Žádná data o politikách (záznam může být poškozený nebo ze starší verze)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "OCHRANNÝ MECHANISMUS POŽADAVKU BLOKOVAL",
       "requestGuardrailTriggered": "OCHRANNÝ MECHANISMUS POŽADAVKU SPUŠTĚN",
       "responseGuardrailBlocked": "OCHRANNÝ MECHANISMUS ODPOVĚDI BLOKOVAL",
@@ -945,7 +946,6 @@
         "roleWrite": "Role – Zápis",
         "auditRead": "Audit log – Čtení",
         "modulesRead": "Moduly – Čtení",
-        "modulesManage": "Moduly – Správa",
         "connectionsRead": "Připojení – Čtení",
         "connectionsManage": "Připojení – Správa",
         "resilienceRead": "Odolnost – Čtení",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Pravidlo {{n}} z {{total}}",
         "readOnly": "Tato pravidla můžete zobrazit, ale nemůžete je měnit: vyžaduje se oprávnění router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Uživatel",
         "role": "Role",
-        "actions": "Akce"
+        "actions": "Akce",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nepodařilo se načíst uživatele",
         "addFailed": "Chyba při přidávání člena",
         "updateFailed": "Chyba při aktualizaci člena",
         "removeFailed": "Chyba při odstraňování člena"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Model rozhodování",
         "decisionModelHint": "Tento model odpovídá na otázky s předdefinovanými možnostmi (negeneruje text). Nemůže obsluhovat chatové požadavky a je vyjmut ze seznamu chat modelů.",
         "notDeclared": "Neuvedeno",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ano",
         "no": "Ne",
         "declaredHint": "Neuvedeno = neznámé: model zůstává způsobilý. Ne zvolte jen tehdy, když to model neumí: požadavky, které to vyžadují, tento model přeskočí."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Nedávná volání",
         "empty": "Za toto období nejsou žádné záznamy o využití.",
+        "pending": "Pending",
         "columns": {
           "time": "Čas",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Stav",
           "callConfig": "Konfigurace volání"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Předchozí",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Role – Zápis",
       "auditRead": "Audit log – Čtení",
       "modulesRead": "Moduly – Čtení",
-      "modulesManage": "Moduly – Správa",
       "connectionsRead": "Připojení – Čtení",
       "connectionsManage": "Připojení – Správa",
       "resilienceRead": "Odolnost – Čtení",

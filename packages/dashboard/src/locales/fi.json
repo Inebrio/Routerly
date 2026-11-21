@@ -426,6 +426,7 @@
       "weight": "paino {{value}}",
       "allScores": "kaikki pisteet",
       "noPolicyData": "Ei käytäntötietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PYYNNÖN SUOJAKAIDE ESTI",
       "requestGuardrailTriggered": "PYYNNÖN SUOJAKAIDE LAUKESI",
       "responseGuardrailBlocked": "VASTAUKSEN SUOJAKAIDE ESTI",
@@ -945,7 +946,6 @@
         "roleWrite": "Roolit – Kirjoitus",
         "auditRead": "Auditointiloki – Luku",
         "modulesRead": "Moduulit – Luku",
-        "modulesManage": "Moduulit – Hallinta",
         "connectionsRead": "Yhteydet – Luku",
         "connectionsManage": "Yhteydet – Hallinta",
         "resilienceRead": "Sietokyky – Luku",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Sääntö {{n}} / {{total}}",
         "readOnly": "Voit katsella näitä sääntöjä, mutta et muuttaa niitä: se vaatii router:write-oikeuden."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Käyttäjä",
         "role": "Rooli",
-        "actions": "Toiminnot"
+        "actions": "Toiminnot",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Käyttäjien lataaminen epäonnistui",
         "addFailed": "Virhe lisättäessä jäsentä",
         "updateFailed": "Virhe päivitettäessä jäsentä",
         "removeFailed": "Virhe poistettaessa jäsentä"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Päätösmalli",
         "decisionModelHint": "Tämä malli vastaa kysymyksiin ennalta määritellyillä vaihtoehdoilla (se ei generoi tekstiä). Se ei voi palvella chat-pyyntöjä ja se on poissuljettu chat-mallilistauksista.",
         "notDeclared": "Ei ilmoitettu",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Kyllä",
         "no": "Ei",
         "declaredHint": "Ei ilmoitettu = tuntematon: malli pysyy kelpoisena. Valitse Ei vain, jos malli ei osaa: sitä vaativat pyynnöt ohittavat tämän mallin."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "empty": "Ei käyttötietueita tälle jaksolle.",
+        "pending": "Pending",
         "columns": {
           "time": "Aika",
           "router": "Reititin",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Tila",
           "callConfig": "Kutsun asetukset"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Edellinen",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Roolit – Kirjoitus",
       "auditRead": "Auditointiloki – Luku",
       "modulesRead": "Moduulit – Luku",
-      "modulesManage": "Moduulit – Hallinta",
       "connectionsRead": "Yhteydet – Luku",
       "connectionsManage": "Yhteydet – Hallinta",
       "resilienceRead": "Sietokyky – Luku",

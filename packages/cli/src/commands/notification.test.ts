@@ -458,13 +458,13 @@ describe('notification channel add', () => {
       'add', '--type', 'slack', '--name', 'eng',
       '--bot-token', 'xoxb-x', '--channel-id', 'C999',
       '--events', 'model.*',
-      '--target-permissions', 'models:read',
+      '--target-permissions', 'model:read',
       '--target-users', 'u1,u2',
     );
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/notifications/channels', expect.objectContaining({
       provider: 'slack',
       events: ['model.*'],
-      targets: { permissions: ['models:read'], users: ['u1', 'u2'] },
+      targets: { permissions: ['model:read'], users: ['u1', 'u2'] },
     }));
     expect(out.join(' ')).toContain('added');
   });
@@ -690,12 +690,12 @@ describe('notification channel edit', () => {
     const { out } = await runChannel(
       'edit', 'ch1', '--name', 'new',
       '--events', 'budget.*,model.added',
-      '--target-roles', 'admin', '--target-permissions', 'models:read', '--target-users', 'u1',
+      '--target-roles', 'admin', '--target-permissions', 'model:read', '--target-users', 'u1',
     );
     expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/notifications/channels/ch1', expect.objectContaining({
       name: 'new',
       events: ['budget.*', 'model.added'],
-      targets: { roles: ['admin'], permissions: ['models:read'], users: ['u1'] },
+      targets: { roles: ['admin'], permissions: ['model:read'], users: ['u1'] },
     }));
     expect(out.join(' ')).toContain('updated');
   });
@@ -1087,7 +1087,7 @@ describe('notification channel edit — username and clearing targets', () => {
     ['--target-users', 'users'],
     ['--target-permissions', 'permissions'],
   ])('%s "" clears only that list and keeps the others', async (flag, key) => {
-    const stored = { roles: ['admin'], users: ['u1'], permissions: ['models:read'] };
+    const stored = { roles: ['admin'], users: ['u1'], permissions: ['model:read'] };
     mockApi.mockResolvedValue({ id: 'ch1', provider: 'dashboard', name: 'x', targets: stored });
     await runChannel('edit', 'ch1', flag, '');
     expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/notifications/channels/ch1', {

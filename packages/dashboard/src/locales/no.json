@@ -426,6 +426,7 @@
       "weight": "vekt {{value}}",
       "allScores": "alle poengsum",
       "noPolicyData": "Ingen policydata (posten kan være ødelagt eller fra eldre versjon)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "FORESPØRSELSSIKRING BLOKKERT",
       "requestGuardrailTriggered": "FORESPØRSELSSIKRING UTLØST",
       "responseGuardrailBlocked": "SVARSSIKRING BLOKKERT",
@@ -945,7 +946,6 @@
         "roleWrite": "Roller - Skriv",
         "auditRead": "Revisjonslogg - Les",
         "modulesRead": "Moduler - Les",
-        "modulesManage": "Moduler - Administrere",
         "connectionsRead": "Forbindelser - Les",
         "connectionsManage": "Forbindelser - Administrere",
         "resilienceRead": "Motstandskraft - Les",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Regel {{n}} av {{total}}",
         "readOnly": "Du kan se disse reglene, men ikke endre dem: det krever router:write-tillatelse."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Bruker",
         "role": "Rolle",
-        "actions": "Handlinger"
+        "actions": "Handlinger",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kunne ikke laste brukere",
         "addFailed": "Feil ved tillegg av medlem",
         "updateFailed": "Feil ved oppdatering av medlem",
         "removeFailed": "Feil ved fjerning av medlem"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Beslutningsmodell",
         "decisionModelHint": "Denne modellen svarer på spørsmål med forhåndsdefinerte valg (den genererer ikke tekst). Den kan ikke brukes til chatteforespørsler og er utelukket fra chattemodellister.",
         "notDeclared": "Ikke oppgitt",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nei",
         "declaredHint": "Ikke oppgitt = ukjent: modellen forblir aktuell. Velg Nei bare hvis modellen ikke kan: forespørsler som trenger det hopper over modellen."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Nylige anrop",
         "empty": "Ingen brukspostene denne perioden.",
+        "pending": "Pending",
         "columns": {
           "time": "Tid",
           "router": "Ruter",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/sek",
           "status": "Status",
           "callConfig": "Kallkonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Forrige",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Roller - Skriv",
       "auditRead": "Revisjonslogg - Les",
       "modulesRead": "Moduler - Les",
-      "modulesManage": "Moduler - Administrere",
       "connectionsRead": "Forbindelser - Les",
       "connectionsManage": "Forbindelser - Administrere",
       "resilienceRead": "Motstandskraft - Les",

@@ -426,6 +426,7 @@
       "weight": "น้ำหนัก {{value}}",
       "allScores": "คะแนนทั้งหมด",
       "noPolicyData": "ไม่มีข้อมูลนโยบาย (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "การป้องกันคำขอถูกบล็อก",
       "requestGuardrailTriggered": "เรียกใช้การป้องกันคำขอ",
       "responseGuardrailBlocked": "การป้องกันการตอบกลับถูกบล็อก",
@@ -945,7 +946,6 @@
         "roleWrite": "บทบาท - เขียน",
         "auditRead": "บันทึกการตรวจสอบ - อ่าน",
         "modulesRead": "โมดูล - อ่าน",
-        "modulesManage": "โมดูล - จัดการ",
         "connectionsRead": "การเชื่อมต่อ - อ่าน",
         "connectionsManage": "การเชื่อมต่อ - จัดการ",
         "resilienceRead": "ความยืดหยุ่น - อ่าน",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "กฎข้อที่ {{n}} จากทั้งหมด {{total}}",
         "readOnly": "คุณสามารถดูข้อกฎเหล่านี้ได้แต่ไม่สามารถเปลี่ยนแปลงได้: ต้องมีสิทธิ์ router:write"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "ผู้ใช้",
         "role": "บทบาท",
-        "actions": "การกระทำ"
+        "actions": "การกระทำ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ไม่สามารถโหลดผู้ใช้",
         "addFailed": "ข้อผิดพลาดในการเพิ่มสมาชิก",
         "updateFailed": "ข้อผิดพลาดในการอัปเดตสมาชิก",
         "removeFailed": "ข้อผิดพลาดในการลบสมาชิก"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "โมเดลตัดสินใจ",
         "decisionModelHint": "โมเดลนี้ตอบคำถามด้วยตัวเลือกที่กำหนดล่วงหน้า (ไม่สร้างข้อความ) ไม่รองรับคำขอแชทและจะถูกยกเว้นจากรายการโมเดลแชท",
         "notDeclared": "ไม่ได้ประกาศ",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "ใช่",
         "no": "ไม่",
         "declaredHint": "ไม่ได้ประกาศ = ไม่ทราบ: โมเดลยังคงถูกเลือกได้ เลือก ไม่ เฉพาะเมื่อโมเดลทำไม่ได้: คำขอที่ต้องใช้ความสามารถนี้จะข้ามโมเดลนี้"
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "การโทรล่าสุด",
         "empty": "ไม่มีเรกคอร์ดการใช้งานสำหรับช่วงนี้",
+        "pending": "Pending",
         "columns": {
           "time": "เวลา",
           "router": "เราเตอร์",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "สถานะ",
           "callConfig": "คอนฟิกการเรียก"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "ก่อนหน้า",
@@ -3154,7 +3173,6 @@
       "roleWrite": "บทบาท - เขียน",
       "auditRead": "บันทึกการตรวจสอบ - อ่าน",
       "modulesRead": "โมดูล - อ่าน",
-      "modulesManage": "โมดูล - จัดการ",
       "connectionsRead": "การเชื่อมต่อ - อ่าน",
       "connectionsManage": "การเชื่อมต่อ - จัดการ",
       "resilienceRead": "ความยืดหยุ่น - อ่าน",

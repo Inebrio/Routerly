@@ -426,6 +426,7 @@
       "weight": "timbang {{value}}",
       "allScores": "lahat ng score",
       "noPolicyData": "Walang policy data (maaaring sira ang record o mula sa lumang bersyon)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "NAHARANGAN ANG REQUEST GUARDRAIL",
       "requestGuardrailTriggered": "NAKIPAG-TRIGGER ANG REQUEST GUARDRAIL",
       "responseGuardrailBlocked": "NAHARANGAN ANG RESPONSE GUARDRAIL",
@@ -945,7 +946,6 @@
         "roleWrite": "Mga Papel – Isulat",
         "auditRead": "Audit Log – Basahin",
         "modulesRead": "Mga Module – Basahin",
-        "modulesManage": "Mga Module – Pamahalaan",
         "connectionsRead": "Mga Koneksyon – Basahin",
         "connectionsManage": "Mga Koneksyon – Pamahalaan",
         "resilienceRead": "Resilience – Basahin",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Patakaran {{n}} ng {{total}}",
         "readOnly": "Maaari mong tingnan ang mga patakarang ito ngunit hindi baguhin: nangangailangan ito ng router:write permission."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Mga Aksyon"
+        "actions": "Mga Aksyon",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nabigong i-load ang mga user",
         "addFailed": "Error sa pagdagdag ng miyembro",
         "updateFailed": "Error sa pag-update ng miyembro",
         "removeFailed": "Error sa pag-alis ng miyembro"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Modelong pangdesisyon",
         "decisionModelHint": "Ang modelong ito ay sumasagot sa mga tanong gamit ang mga naunang itinakdang pagpipilian (hindi ito gumagawa ng teksto). Hindi ito maaaring gamitin para sa chat requests at hindi kabilang sa listahan ng mga modelo para sa chat.",
         "notDeclared": "Hindi idineklara",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Oo",
         "no": "Hindi",
         "declaredHint": "Hindi idineklara = hindi alam: kwalipikado pa rin ang model. Piliin ang Hindi kung hindi talaga kaya ng model: lalaktawan ito ng mga request na nangangailangan nito."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Mga Kamakailang Tawag",
         "empty": "Walang usage record para sa panahong ito.",
+        "pending": "Pending",
         "columns": {
           "time": "Oras",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Call config"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Nauna",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Mga Role – Isulat",
       "auditRead": "Audit Log – Basahin",
       "modulesRead": "Mga Module – Basahin",
-      "modulesManage": "Mga Module – Pamahalaan",
       "connectionsRead": "Mga Koneksyon – Basahin",
       "connectionsManage": "Mga Koneksyon – Pamahalaan",
       "resilienceRead": "Resilience – Basahin",

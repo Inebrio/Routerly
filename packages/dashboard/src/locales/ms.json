@@ -426,6 +426,7 @@
       "weight": "berat {{value}}",
       "allScores": "semua skor",
       "noPolicyData": "Tidak ada data kebijakan (catatan mungkin rusak atau dari versi yang lebih lama)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PERMINTAAN PENJAGA DIBLOKIR",
       "requestGuardrailTriggered": "PERMINTAAN PENJAGA DIPICU",
       "responseGuardrailBlocked": "RESPONS PENJAGA DIBLOKIR",
@@ -945,7 +946,6 @@
         "roleWrite": "Peran – Tulis",
         "auditRead": "Log Audit – Baca",
         "modulesRead": "Modul – Baca",
-        "modulesManage": "Modul – Kelola",
         "connectionsRead": "Koneksi – Baca",
         "connectionsManage": "Koneksi – Kelola",
         "resilienceRead": "Ketangguhan – Baca",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Peraturan {{n}} daripada {{total}}",
         "readOnly": "Anda boleh melihat peraturan ini tetapi tidak boleh mengubahnya: ia memerlukan kebenaran router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Pengguna",
         "role": "Peran",
-        "actions": "Tindakan"
+        "actions": "Tindakan",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Gagal memuat pengguna",
         "addFailed": "Kesalahan menambahkan anggota",
         "updateFailed": "Kesalahan memperbarui anggota",
         "removeFailed": "Kesalahan menghapus anggota"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Model keputusan",
         "decisionModelHint": "Model ini menjawab soalan dengan pilihan yang ditetapkan (tidak menjana teks). Ia tidak boleh melayani permintaan sembang dan dikecualikan dari senarai model sembang.",
         "notDeclared": "Tidak diisytiharkan",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
         "declaredHint": "Tidak diisytiharkan = tidak diketahui: model kekal layak. Pilih Tidak hanya jika model tidak mampu: permintaan yang memerlukannya akan melangkau model ini."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "empty": "Tidak ada catatan penggunaan untuk periode ini.",
+        "pending": "Pending",
         "columns": {
           "time": "Waktu",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/d",
           "status": "Status",
           "callConfig": "Konfigurasi panggilan"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Sebelumnya",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Peran – Tulis",
       "auditRead": "Log Audit – Baca",
       "modulesRead": "Modul – Baca",
-      "modulesManage": "Modul – Kelola",
       "connectionsRead": "Koneksi – Baca",
       "connectionsManage": "Koneksi – Kelola",
       "resilienceRead": "Ketangguhan – Baca",

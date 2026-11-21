@@ -426,6 +426,7 @@
       "weight": "weight {{value}}",
       "allScores": "सर्व स्कोर",
       "noPolicyData": "कोणताही धोरण डेटा नाही (रेकॉर्ड दूषित असू शकतो किंवा पुरानी आवृत्तीपासून)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "विनंती संरक्षण अवरुद्ध",
       "requestGuardrailTriggered": "विनंती संरक्षण ट्रिगर",
       "responseGuardrailBlocked": "प्रतिक्रिया संरक्षण अवरुद्ध",
@@ -945,7 +946,6 @@
         "roleWrite": "भूमिका – लिहा",
         "auditRead": "ऑडिट लॉग – वाचा",
         "modulesRead": "मॉड्यूल – वाचा",
-        "modulesManage": "मॉड्यूल – व्यवस्थापित करा",
         "connectionsRead": "कनेक्शन – वाचा",
         "connectionsManage": "कनेक्शन – व्यवस्थापित करा",
         "resilienceRead": "लचक – वाचा",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "नियम {{n}} चा {{total}}",
         "readOnly": "तुम्ही हे नियम पाहू शकता पण बदलू शकत नाही: त्यासाठी router:write अनुमती आवश्यक आहे."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "वापरकर्ते लोड करणे अपयशी",
         "addFailed": "सदस्य जोडतेवेळी त्रुटी",
         "updateFailed": "सदस्य अपडेट करतेवेळी त्रुटी",
         "removeFailed": "सदस्य हटवतेवेळी त्रुटी"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "निर्णय मॉडेल",
         "decisionModelHint": "हे मॉडेल पूर्वनिर्धारित पर्यायांसह प्रश्नांना उत्तर देते (हे मजकूर तयार करत नाही). ते चॅट विनंत्या पूर्ण करू शकत नाही आणि चॅट मॉडेल यादीतून वगळले जाते.",
         "notDeclared": "घोषित नाही",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "होय",
         "no": "नाही",
         "declaredHint": "घोषित नाही = अज्ञात: मॉडेल पात्र राहते. मॉडेल हे करू शकत नसेल तरच नाही निवडा: ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतील."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "अलीकडील कॉल्स",
         "empty": "या कालावधीसाठी कोणतेही वापर रेकॉर्ड नाहीत।",
+        "pending": "Pending",
         "columns": {
           "time": "Time",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "कॉल कॉन्फिग"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Previous",
@@ -3154,7 +3173,6 @@
       "roleWrite": "भूमिकाएं – लेखन",
       "auditRead": "ऑडिट लॉग – वाचा",
       "modulesRead": "मॉड्यूल्स – वाचा",
-      "modulesManage": "मॉड्यूल्स – व्यवस्थापित करा",
       "connectionsRead": "कनेक्शन्स – वाचा",
       "connectionsManage": "कनेक्शन्स – व्यवस्थापित करा",
       "resilienceRead": "स्थितीस्थापकता – वाचा",

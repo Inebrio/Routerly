@@ -426,6 +426,7 @@
       "weight": "وزن {{value}}",
       "allScores": "تمام اسکور",
       "noPolicyData": "کوئی پالیسی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "درخواست کے حفاظات سے حجب شدہ",
       "requestGuardrailTriggered": "درخواست کے حفاظات سے متحرک",
       "responseGuardrailBlocked": "ردعمل کے حفاظات سے حجب شدہ",
@@ -945,7 +946,6 @@
         "roleWrite": "کردار – لکھیں",
         "auditRead": "آڈٹ لاگ – پڑھیں",
         "modulesRead": "ماڈیولز – پڑھیں",
-        "modulesManage": "ماڈیولز – منظم کریں",
         "connectionsRead": "کنکشنز – پڑھیں",
         "connectionsManage": "کنکشنز – منظم کریں",
         "resilienceRead": "لچک – پڑھیں",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "قاعدہ {{n}} میں سے {{total}}",
         "readOnly": "آپ یہ قواعد دیکھ سکتے ہیں لیکن ان میں تبدیلی نہیں کر سکتے: اس کے لیے router:write اجازت درکار ہے۔"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "صارف",
         "role": "کردار",
-        "actions": "اعمال"
+        "actions": "اعمال",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "صارفین لوڈ کرنے میں ناکام",
         "addFailed": "رکن شامل کرنے میں خرابی",
         "updateFailed": "رکن اپ ڈیٹ کرنے میں خرابی",
         "removeFailed": "رکن ہٹانے میں خرابی"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "فیصلہ سازی کا ماڈل",
         "decisionModelHint": "یہ ماڈل پہلے سے متعین اختیارات کے ساتھ سوالات کے جواب دیتا ہے (یہ ٹیکسٹ جنریٹ نہیں کرتا)۔ یہ چیٹ ریکویسٹز کو خدمت نہیں دے سکتا اور چیٹ ماڈل فہرستوں سے خارج ہے۔",
         "notDeclared": "اعلان نہیں کیا",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "ہاں",
         "no": "نہیں",
         "declaredHint": "اعلان نہیں کیا = نامعلوم: ماڈل اہل رہتا ہے۔ نہیں صرف تب منتخب کریں جب ماڈل یہ نہ کر سکے: جن درخواستوں کو یہ درکار ہو وہ اس ماڈل کو چھوڑ دیں گی۔"
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "حالیہ کالیں",
         "empty": "اس مدت کے لیے کوئی استعمال ریکارڈز نہیں۔",
+        "pending": "Pending",
         "columns": {
           "time": "وقت",
           "router": "روٹر",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "حالت",
           "callConfig": "کال کنفیگریشن"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "پچھلا",
@@ -3154,7 +3173,6 @@
       "roleWrite": "کردار – لکھیں",
       "auditRead": "آڈٹ لاگ – پڑھیں",
       "modulesRead": "ماڈیولز – پڑھیں",
-      "modulesManage": "ماڈیولز – منظم کریں",
       "connectionsRead": "کنکشنز – پڑھیں",
       "connectionsManage": "کنکشنز – منظم کریں",
       "resilienceRead": "لچک – پڑھیں",

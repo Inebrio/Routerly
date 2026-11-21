@@ -23,6 +23,15 @@ async function putRepos(repos: ProviderRepo[]): Promise<void> {
   await api<Settings>('PUT', '/api/settings', { providerRepos: repos });
 }
 
+function isHttpUrl(url: string): boolean {
+  try { const p = new URL(url).protocol; return p === 'http:' || p === 'https:'; } catch { return false; }
+}
+
+function fail(msg: string): never {
+  console.error(chalk.red(msg));
+  process.exit(1);
+}
+
 export function makeCatalogCommand(): Command {
   const cmd = new Command('catalog').description('Manage provider catalog repositories');
 
@@ -132,6 +141,86 @@ export function makeCatalogCommand(): Command {
         repo.enabled = false;
         await putRepos(list);
         console.log(chalk.green(`Disabled: ${url}`));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  repos.command('probe <url>')
+    .description('Check that a repository URL serves a valid catalog (does not change the list)')
+    .option('--json', 'Output the probe response as JSON')
+    .action(async (url: string, opts: { json?: boolean }) => {
+      try {
+        if (!isHttpUrl(url)) fail(`Invalid repository URL (http or https required): ${url}`);
+        const res = await api<{ ok: boolean; error?: string }>('GET', `/api/catalog/probe?url=${encodeURIComponent(url)}`);
+        if (opts.json) console.log(JSON.stringify(res, null, 2));
+        else console.log(res.ok ? chalk.green('ok') : chalk.red(`error: ${res.error ?? 'unknown'}`));
+        if (!res.ok) process.exit(1);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  repos.command('edit <url>')
+    .description('Change the URL or channel of a catalog repository (position and enabled state are kept)')
+    .option('--url <newUrl>', 'New repository URL')
+    .option('--channel <channel>', 'Release channel (e.g. stable, latest)')
+    .option('--clear-channel', 'Remove the channel (use the repository default)')
+    .action(async (url: string, opts: { url?: string; channel?: string; clearChannel?: boolean }) => {
+      try {
+        if (opts.url === undefined && opts.channel === undefined && !opts.clearChannel) {
+          fail('Nothing to change: pass --url, --channel or --clear-channel');
+        }
+        if (opts.channel !== undefined && opts.clearChannel) fail('Use either --channel or --clear-channel, not both');
+        if (opts.url !== undefined && !isHttpUrl(opts.url)) fail(`Invalid repository URL (http or https required): ${opts.url}`);
+        const list = await getRepos();
+        const repo = list.find(r => r.url === url);
+        if (!repo) fail(`Repository not found: ${url}`);
+        if (opts.url !== undefined && opts.url !== url && list.some(r => r.url === opts.url)) {
+          fail(`Repository already exists: ${opts.url}`);
+        }
+        if (opts.url !== undefined) repo.url = opts.url;
+        if (opts.channel !== undefined) repo.channel = opts.channel;
+        if (opts.clearChannel) delete repo.channel;
+        await putRepos(list);
+        console.log(chalk.green(`Updated: ${repo.url}`));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  repos.command('move <url>')
+    .description('Reorder a catalog repository (order is priority: the first is checked first)')
+    .option('--to <position>', 'New 1-based position')
+    .option('--up', 'Move one position up')
+    .option('--down', 'Move one position down')
+    .option('--first', 'Move to the first position')
+    .option('--last', 'Move to the last position')
+    .action(async (url: string, opts: { to?: string; up?: boolean; down?: boolean; first?: boolean; last?: boolean }) => {
+      try {
+        const chosen = [opts.to !== undefined, opts.up, opts.down, opts.first, opts.last].filter(Boolean).length;
+        if (chosen !== 1) fail('Pass exactly one of --to, --up, --down, --first, --last');
+        const list = await getRepos();
+        const from = list.findIndex(r => r.url === url);
+        if (from < 0) fail(`Repository not found: ${url}`);
+        let to = from;
+        if (opts.to !== undefined) {
+          const n = Number(opts.to);
+          if (!Number.isInteger(n) || n < 1 || n > list.length) fail(`Invalid position: ${opts.to} (1-${list.length})`);
+          to = n - 1;
+        } else if (opts.up) to = Math.max(0, from - 1);
+        else if (opts.down) to = Math.min(list.length - 1, from + 1);
+        else if (opts.first) to = 0;
+        else to = list.length - 1;
+        // Always write, even when the position is unchanged: the service enforces settings:write
+        // (a viewer must be refused the same way as for probe/edit, not get a silent no-op).
+        const [item] = list.splice(from, 1);
+        list.splice(to, 0, item!);
+        await putRepos(list);
+        console.log(chalk.green(`Moved: ${url} -> position ${to + 1} of ${list.length}`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

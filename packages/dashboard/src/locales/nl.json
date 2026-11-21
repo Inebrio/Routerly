@@ -426,6 +426,7 @@
       "weight": "gewicht {{value}}",
       "allScores": "alle scores",
       "noPolicyData": "Geen beleidsgegevens (record kan beschadigd zijn of van oudere versie)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "VERZOEKGARANTIE GEBLOKKEERD",
       "requestGuardrailTriggered": "VERZOEKGARANTIE GEACTIVEERD",
       "responseGuardrailBlocked": "REACTIEGARANTIE GEBLOKKEERD",
@@ -945,7 +946,6 @@
         "roleWrite": "Rollen - Schrijven",
         "auditRead": "Audit-logboek - Lezen",
         "modulesRead": "Modules - Lezen",
-        "modulesManage": "Modules - Beheren",
         "connectionsRead": "Verbindingen - Lezen",
         "connectionsManage": "Verbindingen - Beheren",
         "resilienceRead": "Veerkracht - Lezen",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Regel {{n}} van {{total}}",
         "readOnly": "U kunt deze regels bekijken maar niet wijzigen: dit vereist de router:write permissie."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Gebruiker",
         "role": "Rol",
-        "actions": "Acties"
+        "actions": "Acties",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kan gebruikers niet laden",
         "addFailed": "Fout bij het toevoegen van lid",
         "updateFailed": "Fout bij het bijwerken van lid",
         "removeFailed": "Fout bij het verwijderen van lid"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Beslissingsmodel",
         "decisionModelHint": "Dit model beantwoordt vragen met vooraf gedefinieerde opties (het genereert geen tekst). Het kan geen chatverzoeken afhandelen en wordt uitgesloten van chatmodellenlijsten.",
         "notDeclared": "Niet opgegeven",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nee",
         "declaredHint": "Niet opgegeven = onbekend: het model blijft geschikt. Kies alleen Nee als het model het niet kan: verzoeken die het nodig hebben slaan dit model over."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Recente oproepen",
         "empty": "Geen gebruiksrecords voor deze periode.",
+        "pending": "Pending",
         "columns": {
           "time": "Tijd",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Aanroepconfiguratie"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Vorige",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Rollen - Schrijven",
       "auditRead": "Audit-logboek - Lezen",
       "modulesRead": "Modules - Lezen",
-      "modulesManage": "Modules - Beheren",
       "connectionsRead": "Verbindingen - Lezen",
       "connectionsManage": "Verbindingen - Beheren",
       "resilienceRead": "Veerkracht - Lezen",

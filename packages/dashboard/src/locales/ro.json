@@ -426,6 +426,7 @@
       "weight": "greutate {{value}}",
       "allScores": "toate scorurile",
       "noPolicyData": "Niciun date de politică (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PROTECȚIE LA CERERE BLOCATĂ",
       "requestGuardrailTriggered": "PROTECȚIE LA CERERE DECLANȘATĂ",
       "responseGuardrailBlocked": "PROTECȚIE LA RĂSPUNS BLOCATĂ",
@@ -945,7 +946,6 @@
         "roleWrite": "Roluri – Scriere",
         "auditRead": "Jurnal audit – Citire",
         "modulesRead": "Module – Citire",
-        "modulesManage": "Module – Gestionare",
         "connectionsRead": "Conexiuni – Citire",
         "connectionsManage": "Conexiuni – Gestionare",
         "resilienceRead": "Reziliență – Citire",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Regula {{n}} din {{total}}",
         "readOnly": "Poți vizualiza aceste reguli, dar nu le poți modifica: este necesară permisiunea router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "Utilizator",
         "role": "Rol",
-        "actions": "Acțiuni"
+        "actions": "Acțiuni",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nu s-a putut încărca utilizatori",
         "addFailed": "Eroare la adăugarea membru",
         "updateFailed": "Eroare la actualizarea membru",
         "removeFailed": "Eroare la eliminarea membru"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "Model de decizie",
         "decisionModelHint": "Acest model răspunde la întrebări cu opțiuni predefinite (nu generează text). Nu poate servi cereri de chat și este exclus din listele de modele de chat.",
         "notDeclared": "Nedeclarată",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Da",
         "no": "Nu",
         "declaredHint": "Nedeclarată = necunoscută: modelul rămâne eligibil. Alege Nu doar dacă modelul nu poate: cererile care o necesită vor sări peste acest model."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "Apeluri recente",
         "empty": "Nicio înregistrare de utilizare pentru această perioadă.",
+        "pending": "Pending",
         "columns": {
           "time": "Timp",
           "router": "Router",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "Jet/s",
           "status": "Stare",
           "callConfig": "Config. apel"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Anterior",
@@ -3154,7 +3173,6 @@
       "roleWrite": "Roluri – Scriere",
       "auditRead": "Jurnal audit – Citire",
       "modulesRead": "Module – Citire",
-      "modulesManage": "Module – Gestionare",
       "connectionsRead": "Conexiuni – Citire",
       "connectionsManage": "Conexiuni – Gestionare",
       "resilienceRead": "Reziliență – Citire",

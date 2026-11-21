@@ -50,9 +50,9 @@ export class OpenAIAdapter implements ProviderAdapter {
     'x-stainless-retry-count', 'x-stainless-timeout',
   ];
 
-  protected requestOptions(opts?: CallOptions): { headers: Record<string, string | null> } {
+  protected requestOptions(opts?: CallOptions): { headers: Record<string, string | null>; signal?: AbortSignal } {
     const headers: Record<string, string | null> = Object.fromEntries(OpenAIAdapter.SDK_HEADERS.map((h) => [h, null]));
-    return { headers: { ...headers, ...opts?.headers } };
+    return { headers: { ...headers, ...opts?.headers }, ...(opts?.signal ? { signal: opts.signal } : {}) };
   }
 
   // o-series (o1, o3, o4-mini, …) and gpt-5 reasoning models support reasoning_effort;

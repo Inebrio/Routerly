@@ -426,6 +426,7 @@
       "weight": "الوزن {{value}}",
       "allScores": "كل الدرجات",
       "noPolicyData": "لا توجد بيانات سياسة (قد يكون السجل تالفًا أو من إصدار أقدم)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "تم حظر الطلب بواسطة الحاجز الأمني",
       "requestGuardrailTriggered": "تم تفعيل الحاجز الأمني للطلب",
       "responseGuardrailBlocked": "تم حظر الاستجابة بواسطة الحاجز الأمني",
@@ -945,7 +946,6 @@
         "roleWrite": "الأدوار – كتابة",
         "auditRead": "سجل التدقيق – قراءة",
         "modulesRead": "الوحدات – قراءة",
-        "modulesManage": "الوحدات – إدارة",
         "connectionsRead": "الاتصالات – قراءة",
         "connectionsManage": "الاتصالات – إدارة",
         "resilienceRead": "المرونة – قراءة",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "القاعدة {{n}} من {{total}}",
         "readOnly": "يمكنك عرض هذه القواعد ولكن لا يمكن تغييرها: يتطلب إذن router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "المستخدم",
         "role": "الدور",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "تعذّر تحميل المستخدمين",
         "addFailed": "خطأ في إضافة العضو",
         "updateFailed": "خطأ في تحديث العضو",
         "removeFailed": "خطأ في إزالة العضو"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2241,6 +2254,8 @@
         "decisionModel": "نموذج اتخاذ القرار",
         "decisionModelHint": "هذا النموذج يجيب عن الأسئلة بخيارات محددة مسبقًا (لا يولد نصًا). لا يمكنه خدمة طلبات الدردشة ويتم استبعاده من قوائم نماذج الدردشة.",
         "notDeclared": "غير معلن",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "نعم",
         "no": "لا",
         "declaredHint": "غير معلن = غير معروف: يبقى النموذج مؤهلاً. اختر لا فقط إذا كان النموذج لا يدعمها: ستتجاوز الطلبات التي تحتاجها هذا النموذج."
@@ -2788,6 +2803,7 @@
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "empty": "لا توجد سجلات استخدام لهذه الفترة.",
+        "pending": "Pending",
         "columns": {
           "time": "الوقت",
           "router": "الموجّه",
@@ -2802,7 +2818,10 @@
           "tokensPerSec": "رمز/ثانية",
           "status": "الحالة",
           "callConfig": "إعداد الاستدعاء"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "السابق",
@@ -3154,7 +3173,6 @@
       "roleWrite": "الأدوار – كتابة",
       "auditRead": "سجل التدقيق – قراءة",
       "modulesRead": "الوحدات – قراءة",
-      "modulesManage": "الوحدات – إدارة",
       "connectionsRead": "الاتصالات – قراءة",
       "connectionsManage": "الاتصالات – إدارة",
       "resilienceRead": "المرونة – قراءة",
