@@ -426,6 +426,7 @@
       "weight": "وزن {{value}}",
       "allScores": "تمام اسکور",
       "noPolicyData": "کوئی پالیسی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "درخواست کے حفاظات سے حجب شدہ",
       "requestGuardrailTriggered": "درخواست کے حفاظات سے متحرک",
       "responseGuardrailBlocked": "ردعمل کے حفاظات سے حجب شدہ",

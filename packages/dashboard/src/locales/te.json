@@ -426,6 +426,7 @@
       "weight": "బరువు {{value}}",
       "allScores": "అన్ని స్కోర్‌లు",
       "noPolicyData": "విధాన డేటా లేదు (రికార్డ్ చెడిపోయి ఉండవచ్చు లేదా పాత సంస్కరణ నుండి)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "అభ్యర్థన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",
       "requestGuardrailTriggered": "అభ్యర్థన గార్డ్‌రెయిల్ ట్రిగర్ చేసారు",
       "responseGuardrailBlocked": "ప్రతిస్పందన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",

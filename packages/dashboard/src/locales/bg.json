@@ -426,6 +426,7 @@
       "weight": "тежест {{value}}",
       "allScores": "всички оценки",
       "noPolicyData": "Няма данни за политики (записът може да е повреден или от по-стара версия)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА БЛОКИРА",
       "requestGuardrailTriggered": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА СЕ АКТИВИРА",
       "responseGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ОТГОВОРА БЛОКИРА",

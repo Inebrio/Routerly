@@ -426,6 +426,7 @@
       "weight": "paino {{value}}",
       "allScores": "kaikki pisteet",
       "noPolicyData": "Ei käytäntötietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PYYNNÖN SUOJAKAIDE ESTI",
       "requestGuardrailTriggered": "PYYNNÖN SUOJAKAIDE LAUKESI",
       "responseGuardrailBlocked": "VASTAUKSEN SUOJAKAIDE ESTI",

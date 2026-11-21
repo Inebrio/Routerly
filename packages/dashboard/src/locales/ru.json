@@ -426,6 +426,7 @@
       "weight": "вес {{value}}",
       "allScores": "все оценки",
       "noPolicyData": "Нет данных политики (запись может быть повреждена или из более старой версии)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ЗАПРОСА",
       "requestGuardrailTriggered": "ТРИГГЕР ЗАЩИТЫ ЗАПРОСА",
       "responseGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ОТВЕТА",

@@ -426,6 +426,7 @@
       "weight": "trọng lượng {{value}}",
       "allScores": "tất cả các điểm",
       "noPolicyData": "Không có dữ liệu chính sách (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "TƯỜNG LỬA YÊU CẦU ĐƯỢC CHẶN",
       "requestGuardrailTriggered": "TƯỜNG LỬA YÊU CẦU ĐƯỢC KÍCH HOẠT",
       "responseGuardrailBlocked": "TƯỜNG LỬA PHẢN HỒI ĐƯỢC CHẶN",

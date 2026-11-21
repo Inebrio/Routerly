@@ -426,6 +426,7 @@
       "weight": "poids {{value}}",
       "allScores": "tous les scores",
       "noPolicyData": "Aucune donnée de politique (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "GARDE-FOU DE REQUÊTE BLOQUÉ",
       "requestGuardrailTriggered": "GARDE-FOU DE REQUÊTE DÉCLENCHÉ",
       "responseGuardrailBlocked": "GARDE-FOU DE RÉPONSE BLOQUÉ",

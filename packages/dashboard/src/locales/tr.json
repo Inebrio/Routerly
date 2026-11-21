@@ -426,6 +426,7 @@
       "weight": "ağırlık {{value}}",
       "allScores": "tüm puanlar",
       "noPolicyData": "İlke verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ISTEK GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "ISTEK GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "YANIT GUARDRAIL BLOCKED",

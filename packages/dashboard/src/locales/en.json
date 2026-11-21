@@ -425,6 +425,7 @@
       "weight": "weight {{value}}",
       "allScores": "all scores",
       "noPolicyData": "No policy data (record may be corrupted or from older version)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "REQUEST GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "REQUEST GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "RESPONSE GUARDRAIL BLOCKED",

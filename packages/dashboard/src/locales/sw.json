@@ -426,6 +426,7 @@
       "weight": "uzani {{value}}",
       "allScores": "alama zote",
       "noPolicyData": "Hakuna data ya sera (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "OMBI LA NGITI LILIZUILIWA",
       "requestGuardrailTriggered": "NGITI YA OMBI ILIBORESHWA",
       "responseGuardrailBlocked": "NGITI YA JIBU ILIZUILIWA",

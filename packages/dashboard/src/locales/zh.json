@@ -426,6 +426,7 @@
       "weight": "权重 {{value}}",
       "allScores": "所有分数",
       "noPolicyData": "无策略数据(记录可能损坏或来自较早版本)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "请求防护栏已阻止",
       "requestGuardrailTriggered": "请求防护栏已触发",
       "responseGuardrailBlocked": "响应防护栏已阻止",

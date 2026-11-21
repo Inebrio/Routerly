@@ -426,6 +426,7 @@
       "weight": "peso {{value}}",
       "allScores": "todas as pontuações",
       "noPolicyData": "Nenhum dado de política (registro pode estar corrompido ou de versão anterior)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "GUARDRAIL DE SOLICITAÇÃO BLOQUEOU",
       "requestGuardrailTriggered": "GUARDRAIL DE SOLICITAÇÃO ACIONADO",
       "responseGuardrailBlocked": "GUARDRAIL DE RESPOSTA BLOQUEOU",
