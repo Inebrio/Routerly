@@ -18,11 +18,11 @@ import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
 
 const ORPHAN = '__none__';
 const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
-  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)',
+  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)', nodata: 'var(--text-muted)',
 };
 
 // Worst first: a connection shows the most severe health among its models.
-const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy'];
+const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy', 'nodata'];
 const EXPANDED_KEY = 'connections-tree-expanded';
 type DrawerState =
   | { kind: 'connection'; id?: string }

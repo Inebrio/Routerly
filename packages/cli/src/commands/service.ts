@@ -221,7 +221,7 @@ Examples:
         const data = await api<Array<{
           modelId: string;
           provider: string;
-          status: 'healthy' | 'degraded' | 'unavailable';
+          status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
           errorRate?: number;
           p95LatencyMs?: number;
           requestsPerHour?: number;
@@ -244,7 +244,9 @@ Examples:
             ? chalk.green(p.status)
             : p.status === 'degraded'
               ? chalk.yellow(p.status)
-              : chalk.red(p.status);
+              : p.status === 'nodata'
+                ? chalk.gray('no data')
+                : chalk.red(p.status);
           table.push([
             p.modelId,
             p.provider,
