@@ -27,12 +27,16 @@ const PLACEHOLDER = /\[[A-Z][A-Z_]*_\d+\]/g
 // A capitalised word in the middle of a sentence: a name. Sentence starts are ignored.
 const NAME = /(?<=[a-zà-ÿ0-9,;:] )[A-ZÀ-Þ][\p{L}'’-]{2,}/gu
 
+// Markdown structure a rewrite of prose must not add: headings, bold/underline emphasis, list items.
+const MARKUP = /^\s{0,3}#{1,6}\s|\*\*|__|^\s*(?:[-*+]|\d+[.)])\s/gm
+
 const matches = (re: RegExp, s: string): string[] => s.match(re) ?? []
 const count = (re: RegExp, s: string): number => matches(re, s).length
 
 /**
  * Deterministic check that the rewrite kept what must not move: numbers and dates, URLs and
- * e-mails, PII placeholders, names, and the number of negations. Returns the lost categories
+ * e-mails, PII placeholders, names, the number of negations, and no added markdown
+ * (headings, bold, list items). Returns the lost categories
  * (empty = ok). Case and punctuation around a value may change; the value itself may not.
  */
 export function lostProtectedValues(original: string, rewritten: string): string[] {
@@ -44,7 +48,10 @@ export function lostProtectedValues(original: string, rewritten: string): string
   if (missing(NUMBER)) lost.push('numbers')
   if (missing(URL_OR_EMAIL)) lost.push('urls')
   if (missing(PLACEHOLDER)) lost.push('placeholders')
-  if (missing(NAME)) lost.push('names')
+  // A name may move to the start of a sentence (where NAME does not look): it only has to appear.
+  const lower = rewritten.toLowerCase()
+  if (matches(NAME, original).some((n) => !lower.includes(n.toLowerCase()))) lost.push('names')
   if (count(NEGATION, rewritten) < count(NEGATION, original)) lost.push('negations')
+  if (count(MARKUP, rewritten) > count(MARKUP, original)) lost.push('formatting')
   return lost
 }

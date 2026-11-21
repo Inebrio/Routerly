@@ -8,7 +8,7 @@
  */
 
 /** Version of the transformation (prompt + eligibility rules). A future response cache keys on it plus the backend. */
-export const REWRITE_VERSION = 1;
+export const REWRITE_VERSION = 2;
 
 /** Backends a rewrite can use. `llm`: a chat model already configured in Routerly (local/Ollama or an OpenAI-compatible connection). */
 export const REWRITE_BACKENDS = ['llm'] as const;

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.js'
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
-import type { RewriteConfig } from '@routerly/shared'
+import { REWRITE_VERSION, type RewriteConfig } from '@routerly/shared'
 
 const checkGuardrailsMock = vi.fn()
 vi.mock('../guardrails/guardrails.js', () => ({
@@ -95,6 +95,16 @@ describe('eligibility and protected values', () => {
     expect(lostProtectedValues(TEXT, REWRITTEN.replace('not restart', 'restart'))).toContain('negations')
     expect(lostProtectedValues('Mail [EMAIL_1] now', 'Send a mail now')).toContain('placeholders')
     expect(lostProtectedValues('Non è vero, mai', 'È vero')).toContain('negations')
+    expect(lostProtectedValues(TEXT, `# Update\n\n${REWRITTEN}`)).toEqual(['formatting'])
+    expect(lostProtectedValues('Yesterday Maria Lopez said no.', 'Maria Lopez said no yesterday.')).toEqual([])
+    expect(lostProtectedValues(TEXT, REWRITTEN.replace('12/03/2026', '**12/03/2026**'))).toEqual(['formatting'])
+    expect(lostProtectedValues(`# A\n- ${TEXT}`, `# B\n- ${REWRITTEN}`)).toEqual([])
+  })
+  it('reasoning models get no temperature and extra output budget', async () => {
+    const { rewriteSampling } = await import('./backend.js')
+    expect(rewriteSampling({ id: 'openai/gpt-5-nano', upstreamModelId: 'gpt-5-nano' }, 400)).toEqual({ max_tokens: 2456, reasoning_effort: 'minimal' })
+    expect(rewriteSampling({ id: 'openai/o4-mini' }, 400)).toEqual({ max_tokens: 2456, reasoning_effort: 'low' })
+    expect(rewriteSampling({ id: 'anthropic/claude-haiku-4-5' }, 400)).toEqual({ max_tokens: 456, temperature: 0.7 })
   })
 })
 
@@ -128,7 +138,7 @@ describe('rewrite processor, non streaming', () => {
     expect(calls).toHaveBeenCalledTimes(1)
     expect(traces).toHaveLength(1)
     expect(traces[0]!.message).toBe('rewrite:applied')
-    expect(traces[0]!.details).toMatchObject({ version: 1, backend: 'llm', modelId: 'local/rewriter', verification: 'unavailable', inputTokens: 10, outputTokens: 12, costUsd: 0.0002 })
+    expect(traces[0]!.details).toMatchObject({ version: REWRITE_VERSION, backend: 'llm', modelId: 'local/rewriter', verification: 'unavailable', inputTokens: 10, outputTokens: 12, costUsd: 0.0002 })
   })
 
   it('rewrites once even if the processor runs twice on the same request', async () => {
@@ -311,5 +321,18 @@ describe('ordering', () => {
     for (const m of [rewriteModule, piiModule, guardrailsModule]) await m.register({ container, events })
     const ids = container.resolve(PROXY_PIPELINE).orderedFor('response.postprocess').map((p) => p.id)
     expect(ids).toEqual(['pii.output', 'guardrail.response', 'response.rewrite', 'pii.restore'])
+  })
+  it('rewrites the final answer an earlier postprocessor (escalation) selected, once', async () => {
+    // ROUT-248 is not implemented yet: a stand-in escalation processor replaces the answer at a lower weight.
+    const container = new ServiceContainer()
+    const registry = new ProcessorRegistry<ProxyContext>()
+    container.register(PROXY_PIPELINE, registry)
+    await rewriteModule.register({ container, events: new EventBus() })
+    const ESCALATED = 'The stronger model answered on 12/03/2026: it will not restart.'
+    registry.contribute({ id: 'escalation.fake', phase: 'response.postprocess', weight: 0, run: async (c) => { c.result = { kind: 'json', body: json(ESCALATED) } as never } })
+    const { ctx, traces } = ctxOf({ kind: 'json', body: json(TEXT) }, cfg())
+    for (const p of registry.orderedFor('response.postprocess')) await p.run(ctx)
+    expect(calls.mock.calls).toEqual([[ESCALATED]])
+    expect(traces.filter((t) => t.message === 'rewrite:applied')).toHaveLength(1)
   })
 })

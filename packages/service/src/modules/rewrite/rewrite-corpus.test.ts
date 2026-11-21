@@ -36,6 +36,7 @@ const MUTATIONS: Array<[string, (t: string) => string]> = [
   ['number changed', (t) => t.replace(/\d+/, (n) => String(Number(n) + 1))],
   ['url dropped', (t) => t.replace(/https?:\/\/\S+/, 'il sito')],
   ['negation dropped', (t) => t.replace(/\b(non|not|never|no)\b/i, 'sempre')],
+  ['markdown added', (t) => `## Summary\n\n${t}`],
 ]
 
 let produce: (t: string) => string = paraphrase
