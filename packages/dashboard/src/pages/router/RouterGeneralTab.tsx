@@ -5,7 +5,6 @@ import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterK
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
-import { CopyBlock } from '../../components/CopyBlock';
 import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
