@@ -2225,6 +2225,8 @@
         "decisionModel": "Model keputusan",
         "decisionModelHint": "Model ini menjawab pertanyaan dengan opsi yang telah ditentukan (tidak menghasilkan teks). Tidak dapat melayani permintaan obrolan dan dikecualikan dari daftar model obrolan.",
         "notDeclared": "Tidak dinyatakan",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
         "declaredHint": "Tidak dinyatakan = tidak diketahui: model tetap memenuhi syarat. Pilih Tidak hanya jika model tidak mampu: permintaan yang membutuhkannya akan melewati model ini."

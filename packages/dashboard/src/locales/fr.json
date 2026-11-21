@@ -2225,6 +2225,8 @@
         "decisionModel": "Modèle de décision",
         "decisionModelHint": "Ce modèle répond à des questions avec des options prédéfinies (il ne génère pas de texte). Il ne peut pas servir pour les requêtes de chat et est exclu des listes de modèles de chat.",
         "notDeclared": "Non déclarée",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Oui",
         "no": "Non",
         "declaredHint": "Non déclarée = inconnue : le modèle reste éligible. Choisissez Non seulement si le modèle en est incapable : les requêtes qui en ont besoin ignoreront ce modèle."

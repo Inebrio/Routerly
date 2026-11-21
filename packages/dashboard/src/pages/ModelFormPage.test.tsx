@@ -1898,6 +1898,42 @@ describe('ModelFormPage — edit provider-specific models', () => {
     await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
+  it('shows the catalog source of a capability, or that it is not declared', async () => {
+    const caps = { tools: true, vision: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps,
+      catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const link = await screen.findByRole('link', { name: 'docs.example' });
+    expect(link.getAttribute('href')).toBe('https://docs.example/tools');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.getAllByText('Source not declared')).toHaveLength(1);
+  });
+
+  it('never renders a non-http(s) capability source as a link', async () => {
+    const caps = { vision: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps,
+      catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'javascript:alert(1)' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await screen.findByText('Source not declared');
+    expect(screen.queryAllByRole('link').some(a => a.getAttribute('href')?.startsWith('javascript:'))).toBe(false);
+  });
+
+  it('hides the catalog source when capabilities are overridden', async () => {
+    const caps = { tools: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps, fieldOverrides: { capabilities: true },
+      catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect((screen.getByLabelText('tools') as HTMLSelectElement).value).toBe('yes'));
+    expect(screen.queryByRole('link', { name: 'docs.example' })).toBeNull();
+    expect(screen.queryByText('Source not declared')).toBeNull();
+  });
+
   it('loads model with fieldOverrides and catalogDefaults', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',
