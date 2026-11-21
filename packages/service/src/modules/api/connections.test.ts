@@ -1098,7 +1098,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       seed(['connections:manage'])
       const quota = { header: false, declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }] }
       const ok = await create('openai', { quota })
-      expect(ok.statusCode).toBe(200)
+      expect(ok.statusCode).toBe(201)
       expect(writtenConnection().quota).toEqual(quota)
       const bad = await create('openai', { quota: { declared: [{ window: 'requests', unit: 'units', used: 1, declaredAt: '2026-01-15T10:00:00Z' }] } })
       expect(bad.statusCode).toBe(400)
