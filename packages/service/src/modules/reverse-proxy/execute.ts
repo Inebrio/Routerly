@@ -13,7 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
-import { redactSecrets } from '../../lib/redact-secrets.js';
+import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -596,6 +596,7 @@ export async function llmChat(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
+    redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
@@ -720,6 +721,7 @@ export async function llmStream(
   } catch (err: unknown) {
     void iter.return?.();
     const latencyMs = Date.now() - t0;
+    redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
     log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
@@ -813,6 +815,7 @@ export async function llmStream(
       }
     } catch (err: unknown) {
       outcome = 'error';
+      redactErrorInPlace(err, [model.apiKey]);
       errorMessage = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
       log?.error({ error: errorMessage, modelId: model.id }, 'llm executor: stream error mid-stream');
       emit?.({
@@ -999,6 +1002,7 @@ export async function llmMessages(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
+    redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
