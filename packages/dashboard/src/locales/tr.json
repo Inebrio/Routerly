@@ -3499,7 +3499,8 @@
       "hint": "Sağlayıcının bu bağlantı için taahhüt ettiği şey. Ayarlanmamış bir özellik bilinmiyor ve asla bir gereksinimi karşılamaz.",
       "inherited": "Bağlantıdan miras alındı: {{value}}",
       "inheritedNone": "Bağlantı üzerinde beyan edilmemiş (bilinmiyor)",
-      "ownHint": "Burada bir değer beyan etmek, bu model için bağlantıyı geçersiz kılar."
+      "ownHint": "Burada bir değer beyan etmek, bu model için bağlantıyı geçersiz kılar.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "Kaydetmeden önce gizlilik meta verisi hatalarını düzeltin.",
@@ -3528,7 +3529,8 @@
       "none": "Hiçbir gereklilik yok: her hedef uygundur.",
       "fromProfile": "Profilden",
       "fromProfileHint": "Bağlı \"{{label}}\" profili bu gereklilikleri ekler. Bunlar Routerly'nin kendi gereksinimleri ile birleştirilir: en katı kombinasyon geçerlidir.",
-      "mergeNote": "Routerly'nin ve bağlı profilinin gereksinimleri birleştirilir; en katı olan uygulanır."
+      "mergeNote": "Routerly'nin ve bağlı profilinin gereksinimleri birleştirilir; en katı olan uygulanır.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Hedef uygunluğu",
@@ -3552,7 +3554,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet"
       },
-      "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur."
+      "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Saklama süresi bilinmiyor",

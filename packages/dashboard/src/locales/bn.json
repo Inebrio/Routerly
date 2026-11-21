@@ -3499,7 +3499,8 @@
       "hint": "এই সংযোগের জন্য প্রদানকারী যা প্রতিশ্রুতি দেয়। একটি সেট না করা বৈশিষ্ট্য অজানা এবং কখনও একটি প্রয়োজন পূরণ করে না।",
       "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
       "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
-      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।"
+      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "সংরক্ষণের আগে গোপনীয়তা মেটাডেটা এররগুলি সংশোধন করুন।",
@@ -3528,7 +3529,8 @@
       "none": "কোনও প্রয়োজন নেই: প্রতিটি গন্তব্য যোগ্য।",
       "fromProfile": "প্রোফাইল থেকে",
       "fromProfileHint": "সংযুক্ত প্রোফাইল \"{{label}}\" এই প্রয়োজনীয়তাগুলো যোগ করে। সেগুলো রাউটারের নিজস্ব প্রয়োজনীয়তার সাথে মিশ্রিত হয়: সবচেয়ে কঠোর সংমিশ্রণ প্রযোজ্য হয়।",
-      "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।"
+      "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "গন্তব্য যোগ্যতা",
@@ -3552,7 +3554,14 @@
         "guardrail": "গার্ড্রেল",
         "semantic-intent": "সেমানটিক ইন্টেন্ট"
       },
-      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।"
+      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "রিটেনশন অজানা",

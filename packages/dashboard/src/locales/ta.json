@@ -3499,7 +3499,8 @@
       "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
-      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
@@ -3528,7 +3529,8 @@
       "none": "எந்த தேவைகளும் இல்லை: ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
       "fromProfile": "சுயவிவரத்திலிருந்து",
       "fromProfileHint": "இணைக்கப்பட்ட சுயவிவரம் \"{{label}}\" இந்த தேவைகளைக் கூட்டுகிறது. அவை ராட்டரின் சொந்த தேவைகளுடன் இணைக்கப்படுகின்றன: கடுமையானது பொருந்தும்.",
-      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்."
+      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "இலக்க destinuym தகுதி",
@@ -3552,7 +3554,14 @@
         "guardrail": "பாதுகாவல்துறை",
         "semantic-intent": "அர்த்த நோக்கம்"
       },
-      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன."
+      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "வைத்திருப்பு தெரியவில்லை",

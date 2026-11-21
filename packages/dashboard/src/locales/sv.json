@@ -3499,7 +3499,8 @@
       "hint": "Vad leverantören åtar sig för denna anslutning. En ej angiven egenskap är okänd och uppfyller aldrig ett krav.",
       "inherited": "Ärvd från anslutningen: {{value}}",
       "inheritedNone": "Ej angiven på anslutningen (okänd)",
-      "ownHint": "Att ange ett värde här åsidosätter anslutningen för denna modell."
+      "ownHint": "Att ange ett värde här åsidosätter anslutningen för denna modell.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "Åtgärda felen i sekretessmetadata innan du sparar.",
@@ -3528,7 +3529,8 @@
       "none": "Inga krav: alla destinationer är godkända.",
       "fromProfile": "Från profil",
       "fromProfileHint": "Den bundna profilen \"{{label}}\" lägger till dessa krav. De sammanslås med routerns egna: den striktaste kombinationen gäller.",
-      "mergeNote": "Krav från routern och dess bundna profil sammanslås; det striktaste gäller."
+      "mergeNote": "Krav från routern och dess bundna profil sammanslås; det striktaste gäller.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Destinationens behörighet",
@@ -3552,7 +3554,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk avsikt"
       },
-      "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga."
+      "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Lagringstid okänd",

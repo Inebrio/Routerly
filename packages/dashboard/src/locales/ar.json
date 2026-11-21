@@ -3499,7 +3499,8 @@
       "hint": "ما يلتزم به المزود لهذا الاتصال. الخاصية غير المحددة غير معروفة ولا تُلبي أي متطلب.",
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
-      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج."
+      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "صحّح أخطاء بيانات الخصوصية قبل الحفظ.",
@@ -3528,7 +3529,8 @@
       "none": "لا متطلبات: كل وجهة مؤهلة.",
       "fromProfile": "من الملف الشخصي",
       "fromProfileHint": "الملف المرتبط \"{{label}}\" يضيف هذه المتطلبات. يتم دمجها مع متطلبات Router الخاصة به: تُطبق أقوى المتطلبات.",
-      "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات."
+      "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "أهلية الوجهة",
@@ -3552,7 +3554,14 @@
         "guardrail": "إطار الحماية",
         "semantic-intent": "نية دلالية"
       },
-      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة."
+      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "الاحتفاظ غير معروف",

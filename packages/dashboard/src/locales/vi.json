@@ -3499,7 +3499,8 @@
       "hint": "Những cam kết của nhà cung cấp cho kết nối này. Thuộc tính không đặt được coi là không rõ và không bao giờ đáp ứng yêu cầu.",
       "inherited": "Kế thừa từ kết nối: {{value}}",
       "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
-      "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này."
+      "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "Sửa lỗi metadata quyền riêng tư trước khi lưu.",
@@ -3528,7 +3529,8 @@
       "none": "Không có yêu cầu: mọi đích đến đều đủ điều kiện.",
       "fromProfile": "Từ hồ sơ",
       "fromProfileHint": "Hồ sơ ràng buộc \"{{label}}\" thêm các yêu cầu này. Chúng được hợp nhất với yêu cầu riêng của router: áp dụng tổ hợp nghiêm ngặt nhất.",
-      "mergeNote": "Yêu cầu của router và hồ sơ ràng buộc được hợp nhất; áp dụng yêu cầu nghiêm ngặt nhất."
+      "mergeNote": "Yêu cầu của router và hồ sơ ràng buộc được hợp nhất; áp dụng yêu cầu nghiêm ngặt nhất.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Tình trạng đủ điều kiện của đích đến",
@@ -3552,7 +3554,14 @@
         "guardrail": "Hàng rào bảo vệ",
         "semantic-intent": "Ý định ngữ nghĩa"
       },
-      "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện."
+      "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Không rõ lưu giữ",

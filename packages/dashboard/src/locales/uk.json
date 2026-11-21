@@ -3499,7 +3499,8 @@
       "hint": "Що постачальник обіцяє для цього з’єднання. Неназначене властивість невідоме і ніколи не задовольняє вимогам.",
       "inherited": "Успадковано від підключення: {{value}}",
       "inheritedNone": "Не задекларовано для підключення (невідомо)",
-      "ownHint": "Оголошення значення тут замінює з’єднання для цієї моделі."
+      "ownHint": "Оголошення значення тут замінює з’єднання для цієї моделі.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "Виправте помилки метаданих конфіденційності перед збереженням.",
@@ -3528,7 +3529,8 @@
       "none": "Відсутні вимоги: кожне призначення є допустимим.",
       "fromProfile": "З профілю",
       "fromProfileHint": "Пов’язаний профіль «{{label}}» додає ці вимоги. Вони об’єднуються з власними вимогами роутера: застосовується найсуворіше поєднання.",
-      "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша."
+      "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Право на призначення",
@@ -3552,7 +3554,14 @@
         "guardrail": "Обмежувач",
         "semantic-intent": "Семантичний намір"
       },
-      "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними."
+      "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Зберігання невідоме",
