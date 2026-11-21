@@ -57,6 +57,20 @@ describe('TimelineTab', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
+  it('counts only model requests and names MCP calls in the collapsed row (ROUT-588)', async () => {
+    const data = makeData();
+    data.totals = { groups: 2, requests: 1, events: 3, cost: null, eventsByKind: { attempt: 2, mcp: 1 } } as never;
+    vi.mocked(getTimeline).mockResolvedValue(data as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    const requests = screen.getByText('Requests').parentElement!;
+    expect(within(requests).getByText('1')).toBeTruthy();
+    expect(within(requests).getByText('1 MCP / proxy call not counted')).toBeTruthy();
+    const mcpRow = screen.getAllByTestId('timeline-group')[1]!;
+    expect(within(mcpRow).getByText('MCP')).toBeTruthy();
+    expect(within(mcpRow).getByText('list_models')).toBeTruthy();
+  });
+
   it('flags a request whose client dropped the stream (ROUT-563)', async () => {
     const groups = defaultGroups();
     vi.mocked(getTimeline).mockResolvedValue(makeData([{ ...groups[0], clientAborted: true }]) as never);

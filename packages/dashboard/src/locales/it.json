@@ -129,12 +129,12 @@
         "rolling": "Scorrevole"
       },
       "fmt": {
-        "requests": "{{value}} richieste",
+        "requests": "{{value}} chiamate",
         "inputTokens": "{{value}} token in ingresso",
         "outputTokens": "{{value}} token in uscita",
         "totalTokens": "{{value}} token totali",
         "everyRolling": "{{metric}} ogni {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -2881,7 +2881,9 @@
     "summary": {
       "requests": "Requests",
       "events": "Events",
-      "cost": "Cost"
+      "cost": "Cost",
+      "activityNotCounted_one": "{{count}} chiamata MCP / proxy non conteggiata",
+      "activityNotCounted_other": "{{count}} chiamate MCP / proxy non conteggiate"
     },
     "list": {
       "title": "Requests",

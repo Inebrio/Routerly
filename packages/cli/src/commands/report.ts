@@ -100,7 +100,7 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -623,7 +623,11 @@ Examples:
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
+        // MCP / proxy activity is listed and counted as events, never as model requests (ROUT-588).
+        const activity = (data.totals.eventsByKind.mcp ?? 0) + (data.totals.eventsByKind.proxy ?? 0);
+        console.log(chalk.gray(`${data.totals.requests ?? data.totals.groups} requests, ${data.totals.events} events`
+          + (activity > 0 ? ` (${activity} MCP/proxy not counted as requests)` : '')
+          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

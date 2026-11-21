@@ -305,12 +305,12 @@ The Period, Router, Token, Session ID and End user filters are the ones of the C
 | **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
 | **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
 
-The cards above the list show the requests, events and cost for every matching request, not only the current page.
+The cards above the list show the requests, events and cost for every matching request, not only the current page. **Requests** counts model requests only: MCP tool calls and proxy routes are listed and counted in **Events**, and the Requests card says how many it left out. They have no tokens and no price, so they never appear in the cost or as unpriced calls.
 
 
 ### Reading the list
 
-Newest request first, 25 per page. Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
+Newest request first, 25 per page. Each row shows the start time, router, the kind and tool or route name for an MCP or proxy event, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 

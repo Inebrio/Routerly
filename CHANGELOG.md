@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Usage › Timeline (ROUT-588): the **Requests** card, `routerly report timeline` and `GET /api/timeline` `totals.requests` count model requests only; MCP tool calls and proxy routes stay in Events and no longer enter `unpricedCalls` or make the cost unknown. MCP/proxy rows show their kind and name without expanding. Limit summaries read "2 calls, hourly" instead of "2 requests per hourly".
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added

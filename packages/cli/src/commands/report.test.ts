@@ -790,6 +790,15 @@ describe('report timeline', () => {
     expect(text).toContain('1 requests, 3 events, cost unknown');
   });
 
+  it('does not count MCP / proxy activity as requests (ROUT-588)', async () => {
+    const mcp = { ...timelineGroup, id: 'a1', attempts: 0, fallback: false, correlated: false, cost: null,
+      events: [{ id: 'a1', timestamp: '2026-01-01T11:00:00.000Z', kind: 'mcp', name: 'demo__echo', outcome: 'success', durationMs: 20, cost: null }] };
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [timelineGroup, mcp],
+      totals: { groups: 2, requests: 1, events: 4, cost: 0.0123, unpricedCalls: 0, eventsByKind: { routing: 1, attempt: 2, mcp: 1 } } });
+    const text = stripAnsi((await run('timeline')).out.join('\n'));
+    expect(text).toContain('1 requests, 4 events (1 MCP/proxy not counted as requests)');
+  });
+
   it('prints parseable JSON with --json', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out } = await run('timeline', '--json');

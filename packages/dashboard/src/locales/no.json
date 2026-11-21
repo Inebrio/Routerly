@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} utskrevne tokens",
         "totalTokens": "{{value}} totalt antall tokens",
         "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -2881,7 +2881,9 @@
     "summary": {
       "requests": "Requests",
       "events": "Events",
-      "cost": "Cost"
+      "cost": "Cost",
+      "activityNotCounted_one": "{{count}} MCP / proxy call not counted",
+      "activityNotCounted_other": "{{count}} MCP / proxy calls not counted"
     },
     "list": {
       "title": "Requests",

@@ -65,6 +65,8 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
 function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // An MCP / proxy event is its own group: name it in the header, not only once expanded.
+  const activity = g.events.length === 1 && (g.events[0]!.kind === 'mcp' || g.events[0]!.kind === 'proxy') ? g.events[0]! : undefined;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <button
@@ -78,6 +80,8 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(g.startedAt).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
+        {activity && <span className={`badge ${KIND_BADGE[activity.kind] ?? 'badge-neutral'}`}>{t(`timeline.kinds.${activity.kind}`)}</span>}
+        {activity?.name && <span className="mono" style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>{activity.name}</span>}
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
@@ -146,12 +150,14 @@ export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUser
     );
   }
   if (!data) return null;
+  const activityEvents = (data.totals.eventsByKind.mcp ?? 0) + (data.totals.eventsByKind.proxy ?? 0);
   return (
     <>
       <div className="stats-grid" style={{ marginBottom: 20 }}>
         <div className="stat-card">
           <div className="stat-label">{t('timeline.summary.requests')}</div>
-          <div className="stat-value">{data.totals.groups}</div>
+          <div className="stat-value">{data.totals.requests ?? data.totals.groups}</div>
+          {activityEvents > 0 && <div className="stat-sub">{t('timeline.summary.activityNotCounted', { count: activityEvents })}</div>}
         </div>
         <div className="stat-card">
           <div className="stat-label">{t('timeline.summary.events')}</div>
