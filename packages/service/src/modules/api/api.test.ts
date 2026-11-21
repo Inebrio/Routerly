@@ -4193,15 +4193,12 @@ describe('Permission hard-block hook (RTR-04)', () => {
   })
 
   it('answers 401 without the file list to a request without a token (ROUT-793)', async () => {
-    mockCheckPermissions.mockResolvedValueOnce({
-      blocked: true, bypassActive: false,
-      unsafe: [{ file: 'users', path: '/x/users.json', mode: '644', severity: 'secret' }],
-    })
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/settings' })
     await app.close()
     expect(res.statusCode).toBe(401)
     expect(res.body).not.toContain('users')
+    expect(mockCheckPermissions).not.toHaveBeenCalled()
   })
 
   it('still answers 423 on the public pre-auth setup route', async () => {
