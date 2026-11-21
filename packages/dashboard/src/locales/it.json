@@ -1973,10 +1973,6 @@
       "title": "Riscrittura delle risposte",
       "description": "Riscrive il testo finale della risposta con un modello a tua scelta, per attenuare le filigrane statistiche. Disattivata di default. Gira una sola volta, dopo gli altri controlli sulla risposta, e non dimostra mai che la filigrana sia sparita: non esiste un detector ufficiale, quindi il trace riporta \"verifica non disponibile\".",
       "noPermission": "Non hai il permesso di vedere la riscrittura delle risposte.",
-      "off": "Riscrittura disattivata",
-      "offHint": "Le risposte sono consegnate com'e': nessuna chiamata aggiuntiva, nessun costo aggiuntivo.",
-      "enable": "Attiva la riscrittura",
-      "turnOff": "Disattiva",
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
       "modelHint": "Usa un modello il cui serving non aggiunge filigrana, ad esempio un modello Ollama locale. Il testo della risposta gli viene inviato.",
@@ -2004,6 +2000,37 @@
         "saveFailed": "Errore nel salvataggio della riscrittura",
         "modelRequired": "Scegli un modello di riscrittura.",
         "invalidNumber": "Inserisci un numero positivo."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "enableAria": "Enable response rewrite",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
     }
   },

@@ -14,6 +14,7 @@ import { updateRouter, getModels, type Model } from '../../api';
 import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
+import { PolicyRow } from '../../components/PolicyRow';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
 
@@ -268,42 +269,36 @@ export function RouterCompactorTab() {
             renderItem={(p, idx) => {
               const meta = COMPACTOR_CATALOG[p.id];
               return (
-                <div data-testid={`compactor-policy-${p.id}`} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                  <input
-                    type="checkbox"
-                    aria-label={t('routers.compactor.policies.enableAria', { label: meta.label })}
-                    checked={p.enabled}
-                    disabled={disabled}
-                    onChange={() => patchPolicy(idx, { enabled: !p.enabled })}
-                    style={{ width: 15, height: 15, marginTop: 2, accentColor: 'var(--primary)' }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>{meta.label}</span>
-                      <span style={{
-                        fontSize: '0.62rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', color: KLASS_COLOR[meta.klass],
-                      }}>{meta.klass}</span>
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>{meta.description}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                      <label htmlFor={`compactor-keep-${p.id}`} style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
-                        {t('routers.compactor.policies.keep')}
-                      </label>
-                      <input
-                        id={`compactor-keep-${p.id}`}
-                        type="number"
-                        min={0}
-                        step={1}
-                        className="form-input"
-                        placeholder={t('routers.compactor.policies.keepAuto')}
-                        disabled={disabled}
-                        style={{ width: 84, padding: '4px 8px', fontSize: '0.8rem' }}
-                        value={p.keep ?? ''}
-                        onChange={e => setKeep(idx, e.target.value)}
-                      />
-                    </div>
+                <PolicyRow
+                  testId={`compactor-policy-${p.id}`}
+                  ariaLabel={t('routers.compactor.policies.enableAria', { label: meta.label })}
+                  enabled={p.enabled}
+                  disabled={disabled}
+                  onToggle={() => patchPolicy(idx, { enabled: !p.enabled })}
+                  title={meta.label}
+                  badge={<span style={{
+                    fontSize: '0.62rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', color: KLASS_COLOR[meta.klass],
+                  }}>{meta.klass}</span>}
+                  description={meta.description}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                    <label htmlFor={`compactor-keep-${p.id}`} style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
+                      {t('routers.compactor.policies.keep')}
+                    </label>
+                    <input
+                      id={`compactor-keep-${p.id}`}
+                      type="number"
+                      min={0}
+                      step={1}
+                      className="form-input"
+                      placeholder={t('routers.compactor.policies.keepAuto')}
+                      disabled={disabled}
+                      style={{ width: 84, padding: '4px 8px', fontSize: '0.8rem' }}
+                      value={p.keep ?? ''}
+                      onChange={e => setKeep(idx, e.target.value)}
+                    />
                   </div>
-                </div>
+                </PolicyRow>
               );
             }}
             renderActions={(p, idx) => !disabled && (

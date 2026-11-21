@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Dashboard: the router Rewrite tab is a list of policies like Compactor (row with state checkbox, description and own settings; settings grouped by purpose with defaults visible); the Enable/Turn off block is gone. Shared `PolicyRow` component, also used by Compactor. Same data, API and CLI (ROUT-844).
+
 ### Fixed
 - openai-oauth: non-stream `model` is the upstream id like the stream; the 503 "all candidates failed" names the last failure (HTTP status or error code, never path or message), also on the Anthropic lane; the OpenAI (OAuth) form has a Copy button for `codex login` (ROUT-477).
 
