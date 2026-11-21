@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "Modely",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nemáte oprávnění zobrazit modely.",
       "tabs": {
         "models": "Modely",

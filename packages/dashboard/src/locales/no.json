@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "Modeller",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Du har ikke tillatelse til å se modeller.",
       "tabs": {
         "models": "Modeller",

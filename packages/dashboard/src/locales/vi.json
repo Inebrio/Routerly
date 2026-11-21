@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "Mô hình",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Bạn không có quyền xem mô hình.",
       "tabs": {
         "models": "Mô hình",

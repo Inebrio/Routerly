@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "मॉडल",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "आपके पास मॉडल देखने की अनुमति नहीं है।",
       "tabs": {
         "models": "मॉडल",

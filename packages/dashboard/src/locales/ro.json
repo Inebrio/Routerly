@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "Modele",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nu aveți permisiunea de a vizualiza modelele.",
       "tabs": {
         "models": "Modele",

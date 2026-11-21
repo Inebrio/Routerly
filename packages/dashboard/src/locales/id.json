@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "Model",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Anda tidak memiliki izin untuk melihat model.",
       "tabs": {
         "models": "Model",

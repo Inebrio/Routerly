@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "மாதிரிகள்",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "நீங்கள் மாடல்களை பார்ப்பதற்கான அனுமதி இல்லை.",
       "tabs": {
         "models": "மாதிரிகள்",

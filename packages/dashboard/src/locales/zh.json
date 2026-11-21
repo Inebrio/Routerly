@@ -2368,6 +2368,7 @@
     },
     "page": {
       "title": "模型",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",
