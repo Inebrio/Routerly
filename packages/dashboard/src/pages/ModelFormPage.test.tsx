@@ -1562,23 +1562,20 @@ describe('ModelFormPage — save edit', () => {
   it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
-    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={vi.fn()} onCancel={vi.fn()} /></MemoryRouter>);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
     expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('model:write');
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
     expect(screen.queryByRole('button', { name: /Save Changes/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
   }, 30000);
 
-  it('embedded (drawer): edits by prop, onSaved instead of navigate, no page header', async () => {
+  it('opened from a connection: save returns to that connection page', async () => {
     const user = userEvent.setup();
-    const onSaved = vi.fn();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
-    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2?from=connection&connection=c1');
     await user.click(await screen.findByRole('button', { name: /Save Changes/ }));
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(mockUpdateModel).toHaveBeenCalledWith('openai/gpt-5.2', expect.anything());
-    expect(mockNavigate).not.toHaveBeenCalled();
-    expect(document.querySelector('.page-header')).toBeNull();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
+    expect(document.querySelector('.drawer')).toBeNull();
   });
 
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {
