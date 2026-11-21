@@ -572,7 +572,7 @@ export const ALL_PERMISSIONS = [
   'token:read', 'token:write',
   'role:write',
   'audit:read',
-  'modules:read', 'modules:manage',
+  'modules:read',
   'connections:read', 'connections:manage',
   'resilience:read', 'resilience:manage',
   'profiles:read', 'profiles:manage',

@@ -14830,7 +14830,7 @@ describe('modules endpoints', () => {
     expect(res.statusCode).toBe(403)
   })
 
-  // Permission separation: modules:read must not imply modules:manage. The
+  // Permission separation: modules:read is the only modules permission. The
   // built-in 'viewer' role has modules:read only (see auth/roles.ts) — proves
   // GET is allowed while enable/disable are specifically gated on a
   // different permission, not just "any permission granted".
