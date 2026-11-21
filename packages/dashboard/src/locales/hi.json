@@ -426,6 +426,7 @@
       "weight": "वजन {{value}}",
       "allScores": "सभी स्कोर",
       "noPolicyData": "कोई नीति डेटा नहीं (रिकॉर्ड भ्रष्ट हो सकता है या पुराने संस्करण से हो सकता है)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "अनुरोध गार्डरेल अवरुद्ध",
       "requestGuardrailTriggered": "अनुरोध गार्डरेल ट्रिगर किया गया",
       "responseGuardrailBlocked": "प्रतिक्रिया गार्डरेल अवरुद्ध",
@@ -945,7 +946,6 @@
         "roleWrite": "भूमिकाएं — लिखें",
         "auditRead": "ऑडिट लॉग — पढ़ें",
         "modulesRead": "मॉड्यूल — पढ़ें",
-        "modulesManage": "मॉड्यूल — प्रबंधन",
         "connectionsRead": "कनेक्शन — पढ़ें",
         "connectionsManage": "कनेक्शन — प्रबंधन",
         "resilienceRead": "लचीलापन — पढ़ें",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "रूल {{n}} में से {{total}}",
         "readOnly": "आप इन नियमों को देख सकते हैं लेकिन उन्हें बदल नहीं सकते: इसके लिए router:write अनुमति आवश्यक है।"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "उपयोगकर्ता",
         "role": "भूमिका",
-        "actions": "कार्य"
+        "actions": "कार्य",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "उपयोगकर्ता लोड करने में विफल",
         "addFailed": "सदस्य जोड़ने में त्रुटि",
         "updateFailed": "सदस्य अपडेट करने में त्रुटि",
         "removeFailed": "सदस्य हटाने में त्रुटि"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2065,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2127,31 @@
         "prev": "पिछला",
         "next": "अगला",
         "range": "{{count}} का {{start}}–{{end}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2233,8 @@
         "decisionModel": "निर्णय मॉडल",
         "decisionModelHint": "यह मॉडल पूर्वनिर्धारित विकल्पों के साथ प्रश्नों का उत्तर देता है (यह पाठ उत्पन्न नहीं करता)। यह चैट अनुरोधों की सेवा नहीं कर सकता और चैट मॉडल सूचियों से बाहर रखा गया है।",
         "notDeclared": "घोषित नहीं",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "हाँ",
         "no": "नहीं",
         "declaredHint": "घोषित नहीं = अज्ञात: मॉडल पात्र रहता है। नहीं तभी चुनें जब मॉडल यह न कर सके: जिन अनुरोधों को यह चाहिए वे इस मॉडल को छोड़ देंगे।"
@@ -2741,6 +2782,7 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "empty": "इस अवधि के लिए कोई उपयोग रिकॉर्ड नहीं।",
+        "pending": "Pending",
         "columns": {
           "time": "समय",
           "router": "राउटर",
@@ -2755,7 +2797,10 @@
           "tokensPerSec": "Tok/s",
           "status": "स्थिति",
           "callConfig": "कॉल कॉन्फ़िग"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "पिछला",
@@ -3107,7 +3152,6 @@
       "roleWrite": "भूमिकाएं — लिखें",
       "auditRead": "ऑडिट लॉग — पढ़ें",
       "modulesRead": "मॉड्यूल — पढ़ें",
-      "modulesManage": "मॉड्यूल — प्रबंधन",
       "connectionsRead": "कनेक्शन — पढ़ें",
       "connectionsManage": "कनेक्शन — प्रबंधन",
       "resilienceRead": "लचीलापन — पढ़ें",

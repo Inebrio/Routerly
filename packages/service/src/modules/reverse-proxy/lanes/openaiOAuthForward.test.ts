@@ -968,3 +968,27 @@ describe('ROUT-477', () => {
     expect(err.message).not.toContain('/secret/path')
   })
 })
+
+describe('streamOpenAIOAuthChunks — client disconnect (ROUT-809)', () => {
+  it('cancels the upstream and records success + clientAborted when the consumer stops because the client left', async () => {
+    let cancelled = false
+    const body = new ReadableStream<Uint8Array>({
+      start(c) { c.enqueue(new TextEncoder().encode('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n')) },
+      cancel() { cancelled = true },
+    })
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', clientGone: () => true })) break
+    expect(cancelled).toBe(true)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true }))
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('an early stop with the client still connected stays an error, without clientAborted', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n') })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', clientGone: () => false })) break
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).toMatchObject({ outcome: 'error' })
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('clientAborted')
+  })
+})

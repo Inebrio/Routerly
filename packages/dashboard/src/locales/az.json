@@ -426,6 +426,7 @@
       "weight": "çəki {{value}}",
       "allScores": "bütün ballar",
       "noPolicyData": "Siyasət məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "SORĞU MÜHAFİZƏSİ BLOKLADI",
       "requestGuardrailTriggered": "SORĞU MÜHAFİZƏSİ İŞƏ DÜŞDÜ",
       "responseGuardrailBlocked": "CAVAB MÜHAFİZƏSİ BLOKLADI",
@@ -945,7 +946,6 @@
         "roleWrite": "Rollar – Yazı",
         "auditRead": "Audit Jurnalı – Oxu",
         "modulesRead": "Modullar – Oxu",
-        "modulesManage": "Modullar – İdarə et",
         "connectionsRead": "Bağlantılar – Oxu",
         "connectionsManage": "Bağlantılar – İdarə et",
         "resilienceRead": "Dözümlülük – Oxu",
@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Qaydalar {{n}} / {{total}}",
         "readOnly": "Bu qaydaları görə bilərsiniz, amma dəyişə bilməzsiniz: router:write icazəsi tələb olunur."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1821,18 @@
       "columns": {
         "user": "İstifadəçi",
         "role": "Rol",
-        "actions": "Əməliyyatlar"
+        "actions": "Əməliyyatlar",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "İstifadəçiləri yükləmək alınmadı",
         "addFailed": "Üzv əlavə etmə xətası",
         "updateFailed": "Üzv yeniləmə xətası",
         "removeFailed": "Üzv silmə xətası"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2065,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2127,31 @@
         "prev": "Əvvəlki",
         "next": "Növbəti",
         "range": "{{count}}-dən {{start}}–{{end}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2233,8 @@
         "decisionModel": "Qərar modeli",
         "decisionModelHint": "Bu model əvvəlcədən təyin edilmiş seçimlərlə suallara cavab verir (mətin yaratmır). Chat sorğularına xidmət edə bilməz və chat modeli siyahılarından çıxarılır.",
         "notDeclared": "Bəyan edilməyib",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Bəli",
         "no": "Xeyr",
         "declaredHint": "Bəyan edilməyib = naməlum: model uyğun qalır. Yalnız model bunu bacarmırsa Xeyr seçin: buna ehtiyacı olan sorğular bu modeli keçəcək."
@@ -2741,6 +2782,7 @@
       "recentCalls": {
         "title": "Son Çağırışlar",
         "empty": "Bu dövr üçün istifadə qeydi yoxdur.",
+        "pending": "Pending",
         "columns": {
           "time": "Vaxt",
           "router": "Router",
@@ -2755,7 +2797,10 @@
           "tokensPerSec": "Token/san",
           "status": "Vəziyyət",
           "callConfig": "Çağırış konfiqurasiyası"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Əvvəlki",
@@ -3107,7 +3152,6 @@
       "roleWrite": "Rollar – Yazı",
       "auditRead": "Audit Jurnalı – Oxu",
       "modulesRead": "Modullar – Oxu",
-      "modulesManage": "Modullar – İdarə et",
       "connectionsRead": "Bağlantılar – Oxu",
       "connectionsManage": "Bağlantılar – İdarə et",
       "resilienceRead": "Dözümlülük – Oxu",

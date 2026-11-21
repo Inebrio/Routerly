@@ -40,7 +40,6 @@ export function TokenNewPage() {
 
   useEffect(() => {
     getMe().then(me => setHeld(me.permissions ?? [])).catch(e => { setHeld([]); setError(errorText(e)); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function errorText(e: unknown): string {

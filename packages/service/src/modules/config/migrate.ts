@@ -158,6 +158,25 @@ export async function migrateUserRouterIds(): Promise<number> {
   return count;
 }
 
+/**
+ * ROUT-781: marks the `origin` of router memberships written before the field
+ * existed. POST /api/routers always put the creator first as admin, so a first
+ * admin member is 'creator'; every other member was assigned by hand.
+ * Idempotent: members that already have an origin are untouched. Returns the
+ * number of routers rewritten.
+ */
+export async function migrateMemberOrigin(): Promise<number> {
+  const routers = await readConfig('routers');
+  let count = 0;
+  const updated = routers.map((r) => {
+    if (!r.members?.some((m) => !m.origin)) return r;
+    count++;
+    return { ...r, members: r.members.map((m, i) => m.origin ? m : { ...m, origin: (i === 0 && m.role === 'admin' ? 'creator' : 'assigned') as 'creator' | 'assigned' }) };
+  });
+  if (count > 0) await writeConfig('routers', updated);
+  return count;
+}
+
 // Legacy shapes (only what we need to detect/convert — not exported to callers)
 interface LegacyGuardrailConfig {
   action?: string;

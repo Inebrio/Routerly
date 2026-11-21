@@ -34,7 +34,7 @@ export function limitWindowLabel(l: Limit): string {
 export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
-function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
+function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
@@ -359,6 +359,12 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (caps && m.catalogDefaults?.capabilities && !m.fieldOverrides?.capabilities) {
+        const srcs = m.catalogDefaults.capabilitySources ?? {};
+        for (const k of CAPABILITY_KEYS) {
+          if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
+        }
+      }
       if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
@@ -802,7 +808,7 @@ Examples:
       const updatedCost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
-        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : opts.cachePrice !== '' && existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 

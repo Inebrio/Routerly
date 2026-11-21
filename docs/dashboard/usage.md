@@ -173,6 +173,19 @@ where the same token appears as its own **Token** field in the Identity card.
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card. In the Recent calls list the same label appears under the model id.
 
+### Requests in progress
+
+A request that Routerly is still serving shows at the top of the first page with an
+amber **Pending** status, from the moment it arrives. The row has what is already
+known: the router and the token the call came in on, the model being tried, the
+models lined up after it (**Then: …**), whether the compactor reused a cached
+summary, and how long the request has been running. Tokens, cost and the
+prompt-cache counts are **—** until the provider answers. When the request ends,
+the pending row is gone and the finished record takes its place. A request that
+fails or that the client drops ends the same way. A request lost without an end
+leaves the list after 5 minutes. A pending row is not a call yet: it is never
+counted in the totals. A filter on outcome, type, caller or tags hides it.
+
 ### Trace View
 
 The trace view reads on two levels: a **summary card** at the top of the page,

@@ -70,6 +70,30 @@ routerly catalog repos disable <url>
 
 Disable a repository without removing it from the list. Disabled repos are not fetched.
 
+### `routerly catalog repos probe`
+
+```
+routerly catalog repos probe <url> [--json]
+```
+
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+
+### `routerly catalog repos edit`
+
+```
+routerly catalog repos edit <url> [--url <newUrl>] [--channel <channel>] [--clear-channel]
+```
+
+Change the URL or channel of a repository. Its position and enabled state are kept. Requires `settings:write` permission.
+
+### `routerly catalog repos move`
+
+```
+routerly catalog repos move <url> (--to <position> | --up | --down | --first | --last)
+```
+
+Reorder repositories. Order is priority: the first repository is checked first. `--to` is 1-based. Requires `settings:write` permission, also when the position does not change (the command always writes).
+
 ### `routerly catalog refresh`
 
 ```
@@ -104,10 +128,10 @@ List all modules with version and dependencies.
 [
   {
     "id": "guardrails",
-    "version": "0.5.4",
+    "version": "0.6.0",
     "enabled": true,
     "alwaysOn": true,
-    "dependsOn": []
+    "dependsOn": ["reverse-proxy"]
   }
 ]
 ```
@@ -219,6 +243,22 @@ routerly connections models <idOrLabel> [--json]
 ```
 
 List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
+
+### `routerly connections catalog`
+
+```
+routerly connections catalog <id|label> [--json]
+```
+
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens and whether the model is already on **this** connection (`present` in `--json`). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: use `routerly connections models` for its upstream models.
+
+### `routerly connections import`
+
+```
+routerly connections import <id|label> [model...] [--all] [--no-enable] [--json]
+```
+
+Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
 
 ### `routerly connections show`
 
@@ -379,6 +419,7 @@ Display all details of a model, including pricing, context window, capabilities,
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
 - Pricing (input/output/cache rates, pricing tiers, context window)
 - Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision) and, for a decision model, its kind and the third-party data notice
+- For capabilities taken from the catalog (not overridden), one `<capability> source` line per declared value: the official page URL, or `not declared`
 - Catalog tracking section (only if the model is linked to a catalog entry):
   - **Auto-synced fields** - fields currently tracking the catalog
   - **Overridden fields** - locked fields with their catalog defaults shown
@@ -548,6 +589,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
+| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
@@ -910,7 +952,7 @@ removed. Reorder it like any other entry with `model reorder`.
 
 #### `routerly router model list <router>`
 
-List target models configured in the router, with their routing guidance. On a
+List the models configured in the router, with their type (`chat` or `embedding`) and routing guidance. Embedding models are for clients calling `/v1/embeddings` and are never used for chat. On a
 passthrough router, the pass-through entry is shown as `(pass-through)
 __passthrough__`.
 
@@ -1553,21 +1595,21 @@ routerly role list [--json]
 ### `routerly role add`
 
 ```
-routerly role add --name <name> --permissions <perm1,perm2,...>
+routerly role add --id <id> --name <name> [--permissions <perm1,perm2,...>]
 ```
 
-Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `role:write`, `report:read`, `audit:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`.
 
 ### `routerly role edit`
 
 ```
-routerly role edit --name <name> --permissions <perm1,perm2,...>
+routerly role edit <id> [--name <name>] [--permissions <perm1,perm2,...>]
 ```
 
 ### `routerly role remove`
 
 ```
-routerly role remove --name <name>
+routerly role remove <id>
 ```
 
 ---
@@ -3304,6 +3346,8 @@ routerly report calls --type embedding --limit 10
 routerly report calls --caller routing --limit 10
 routerly report calls --token 3f2b1c4d-9a8b-4c7d-8e6f-1a2b3c4d5e6f
 ```
+
+Requests still being served are listed first with the status `pending`. The row shows the token, the model being tried, the models lined up after it (`then: …`) and whether the compactor summary came from the cache (`summary: cached`). Tokens and cost show `-` until the call ends. `--type` and `--caller` hide pending rows, because those values are not known yet. `--json` prints only the finished records. The pending entries are in `inFlight` of `GET /api/usage`.
 
 An unknown `--type` or `--caller` value exits 1 with the list of accepted values, rather than returning an empty report.
 
