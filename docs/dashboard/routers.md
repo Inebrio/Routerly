@@ -61,8 +61,13 @@ Shows and lets you edit:
 - **Tool-call loops** — off by default (router kind only). On: when the client sends tool results back, the model chosen at the first round of the turn is kept and routing is not run again (no extra routing-model call, no model switch inside the turn). CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
-- **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
+
+---
+
+## Connect Tab
+
+**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list. CLI equivalent: `routerly clients endpoints`.
 
 ---
 

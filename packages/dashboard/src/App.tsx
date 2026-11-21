@@ -27,6 +27,7 @@ import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterRewriteTab } from './pages/router/RouterRewriteTab';
+import { RouterConnectTab } from './pages/router/RouterConnectTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
@@ -645,6 +646,7 @@ const router = createBrowserRouter([
               { index: true, element: <RouterDashboardTab /> },
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
+              { path: 'connect', element: <RouterConnectTab /> },
               { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },

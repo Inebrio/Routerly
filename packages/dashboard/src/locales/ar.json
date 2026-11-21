@@ -1374,6 +1374,7 @@
       "tokenCount": "رمز واحد",
       "tokenCount_other": "{{count}} رموز",
       "editRouter": "تعديل الموجّه",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف الموجّه",
       "deleteConfirm": "هل تريد حذف هذا الموجّه؟",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "الموجّه غير موجود",
       "tabs": {
         "dashboard": "لوحة التحكم",
+        "connect": "Connect",
         "general": "عام",
         "orchestrator": "المنسّق",
         "routing": "التوجيه",

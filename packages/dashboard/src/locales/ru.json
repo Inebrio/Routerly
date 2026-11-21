@@ -1374,6 +1374,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токенов",
       "editRouter": "Редактировать маршрутизатор",
+      "connectRouter": "How to connect",
       "deleteRouter": "Удалить маршрутизатор",
       "deleteConfirm": "Удалить этот маршрутизатор?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Маршрутизатор не найден",
       "tabs": {
         "dashboard": "Панель",
+        "connect": "Connect",
         "general": "Общие",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизация",

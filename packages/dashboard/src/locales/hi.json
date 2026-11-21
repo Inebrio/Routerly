@@ -1374,6 +1374,7 @@
       "tokenCount": "1 टोकन",
       "tokenCount_other": "{{count}} टोकन",
       "editRouter": "राउटर संपादित करें",
+      "connectRouter": "How to connect",
       "deleteRouter": "राउटर हटाएं",
       "deleteConfirm": "इस राउटर को हटाएं?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "राउटर नहीं मिला",
       "tabs": {
         "dashboard": "डैशबोर्ड",
+        "connect": "Connect",
         "general": "सामान्य",
         "orchestrator": "ऑर्केस्ट्रेटर",
         "routing": "राउटिंग",

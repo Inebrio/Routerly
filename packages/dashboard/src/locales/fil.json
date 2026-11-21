@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} na token",
       "editRouter": "I-edit ang router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Burahin ang router",
       "deleteConfirm": "Burahin ang router na ito?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Hindi natagpuan ang router",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Pangkalahatan",
         "orchestrator": "Orchestrator",
         "routing": "Routing",

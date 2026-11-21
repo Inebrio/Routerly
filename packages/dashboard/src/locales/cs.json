@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenů",
       "editRouter": "Upravit router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Smazat router",
       "deleteConfirm": "Smazat tento router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router nenalezen",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Obecné",
         "orchestrator": "Orchestrátor",
         "routing": "Směrování",

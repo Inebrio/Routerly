@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenów",
       "editRouter": "Edytuj router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Usuń router",
       "deleteConfirm": "Usunąć ten router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router nie znaleziony",
       "tabs": {
         "dashboard": "Deska rozdzielcza",
+        "connect": "Connect",
         "general": "Ogólne",
         "orchestrator": "Orkiestrator",
         "routing": "Routing",

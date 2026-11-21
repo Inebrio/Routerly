@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Redigera router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Ta bort router",
       "deleteConfirm": "Ta bort denna router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router hittades inte",
       "tabs": {
         "dashboard": "Instrumentpanel",
+        "connect": "Connect",
         "general": "Allmänt",
         "orchestrator": "Orkestrator",
         "routing": "Routning",

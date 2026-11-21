@@ -1374,6 +1374,7 @@
       "tokenCount": "1 டோகன்",
       "tokenCount_other": "{{count}} டோகன்கள்",
       "editRouter": "திசையாக்குபவர் தொகு",
+      "connectRouter": "How to connect",
       "deleteRouter": "திசையாக்குபவர் நீக்க",
       "deleteConfirm": "இந்த திசையாக்குபவர் நீக்க?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "திசையாக்குபவர் கண்டுபிடிக்கப்படவில்லை",
       "tabs": {
         "dashboard": "பாணி",
+        "connect": "Connect",
         "general": "பொதுவை",
         "orchestrator": "அயஸ்கரணி",
         "routing": "திசையாக்கல்",
