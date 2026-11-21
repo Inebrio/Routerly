@@ -1919,10 +1919,8 @@
       "title": "Compactor",
       "description": "Vejde požadavek do kontextového okna modelu zvoleného pro každý pokus. Spouští se po směrování, samostatně od optimalizátorů.",
       "noPermission": "Nemáte oprávnění zobrazit kompaktér.",
-      "off": "Kompaktér vypnut",
       "offHint": "Požadavky se posílají tak, jak jsou. Zapněte ho pro zmenšení požadavků, které se nevejdou do kontextového okna zvoleného modelu.",
       "enable": "Zapnout kompaktér",
-      "turnOff": "Vypnout",
       "contextCheck": {
         "label": "Kontrola kontextu",
         "hint": "Přeskočit kandidáta, jehož okno nemůže pojmout požadavek (žádný hovor poskytovateli)"
@@ -1951,7 +1949,10 @@
         "keep": "Ponechat poslední",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Přidat zásadu"
+        "add": "+ Přidat zásadu",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1962,48 @@
         "saveFailed": "Chyba při ukládání kompaktoru",
         "targetRange": "Cíl musí být celé číslo od 10 do 100.",
         "summaryModelRequired": "Vyberte model shrnutí: je povolena zásada LLM shrnutí."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {

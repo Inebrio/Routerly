@@ -342,20 +342,19 @@ Fit requests into the context window of the model chosen for each attempt. Shown
 
 **Required permission:** `optimizers:read` to view the tab; `router:write` and `optimizers:manage` to edit. Without both write permissions the form is disabled and there is no Save button.
 
-When the router has no compactor, the tab shows **Compactor off** and an **Enable compactor** button. Requests are sent as they are, and only the context check runs.
+The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router has no compactor: requests are sent as they are and only the context check runs. There is no separate Enable or Turn off button.
 
-When enabled, the tab has:
+When enabled, settings are grouped by purpose. Each group has a note, and defaults are shown next to the field:
 
-| Field | Meaning |
-|-------|---------|
-| **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
-| **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always` |
-| **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
-| **Summary model** | Model for the LLM summary policy. Enabled only when that policy is on |
-| **Allowed loss classes** | Lossless, Recoverable, Lossy. Lossy is off by default |
-| **Policies** | Ordered list, run top to bottom, least to most destructive. Each row has an enable switch, its class badge, a **Keep last** field, move up and down, and remove. **+ Add policy** adds a missing one |
+| Group | Field | Meaning |
+|-------|-------|---------|
+| **Request check** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
+| **When and how much** | **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always`. Default: Only if needed |
+| | **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
+| **Allowed loss classes** | Lossless, Recoverable, Lossy | One switch each, with what the class means. Lossy is off by default |
+| **Policies** | one row per policy | Run top to bottom, least to most destructive. Each row has a switch, state, class badge, description, a **Keep last** field (default automatic), move up and down, and remove. **LLM summary** also has its **Summary model**, enabled only when the policy is on. **+ Add policy** adds a missing one |
 
-**Save** stores the compactor. **Turn off** removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
+**Save** stores the compactor; switching off and saving removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
 The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
 

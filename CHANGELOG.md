@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Dashboard, router Compactor tab: same layout as Call configuration (title, note, "Enable compactor" switch); settings grouped by purpose with a line each and visible defaults; each policy is a row with switch, class badge, description, its own "Keep last" and, for LLM summary, its own summary model. Policy names and descriptions are translated. No change in behavior.
+
 ### Fixed
 - openai-oauth: non-stream `model` is the upstream id like the stream; the 503 "all candidates failed" names the last failure (HTTP status or error code, never path or message), also on the Anthropic lane; the OpenAI (OAuth) form has a Copy button for `codex login` (ROUT-477).
 

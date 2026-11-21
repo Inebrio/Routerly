@@ -1919,10 +1919,8 @@
       "title": "Compactor",
       "description": "각 시도마다 선택된 모델의 컨텍스트 창에 요청을 맞춥니다. 라우팅 후 최적화 프로그램과 별도로 실행됩니다.",
       "noPermission": "컴팩터를 볼 권한이 없습니다.",
-      "off": "컴팩터 끔",
       "offHint": "요청이 있는 그대로 전송됩니다. 선택한 모델의 컨텍스트 창에 맞지 않는 요청을 압축하려면 활성화하세요.",
       "enable": "컴팩터 활성화",
-      "turnOff": "끄기",
       "contextCheck": {
         "label": "컨텍스트 검사",
         "hint": "요청을 수용할 수 없는 창 후보는 건너뜁니다(공급자 호출 없음)"
@@ -1951,7 +1949,10 @@
         "keep": "마지막 유지",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ 정책 추가"
+        "add": "+ 정책 추가",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1962,48 @@
         "saveFailed": "컴팩터 저장 오류",
         "targetRange": "목표는 10에서 100까지의 정수여야 합니다.",
         "summaryModelRequired": "요약 모델을 선택하세요: LLM 요약 정책이 활성화되어 있습니다."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
