@@ -5,7 +5,7 @@ import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@route
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop, hasLaterCandidate, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { runCandidateLoop, hasLaterCandidate, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
@@ -163,6 +163,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'openai-oauth') {
       try {
         const chunks = streamOpenAIOAuthChunks(toChat(body), model, log, {
+          clientGone: () => ctx.reply.raw.destroyed,
           traceId: ctx.traceId,
           routerId: router.id,
           ...(router.pii ? { pii: router.pii } : {}),
@@ -269,6 +270,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
     // candidate succeeds, instead of a generic 503, like a direct provider call.
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'anthropic')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -292,13 +294,14 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       // The fault (if any) was already recorded once by handleProviderResult inside
       // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
       // candidate here; clearing the stash keeps it from leaking into the next iteration.
+      lastFailure = describeAttemptFailure(ctx) ?? lastFailure
       return takeAttemptFailure(ctx)
     }, () => {
       // Exhausted, no events on the Anthropic lane (decision #8).
       const refused = moderation.exhausted()
       ctx.result = refused ?? (clientError
         ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } })
+        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: `All candidate models are budget-exhausted or unavailable.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}` } } })
     }, laneFallbackOptions(ctx))
   },
 }
@@ -356,6 +359,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
     let failure: string | undefined
     try {
       for await (const line of openAIChunksToAnthropicSSE(result.body as AsyncIterable<StreamChunk>, `msg_${ctx.traceId}`, body.model)) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         reply.raw.write(line)
         frames++
         bytes += line.length

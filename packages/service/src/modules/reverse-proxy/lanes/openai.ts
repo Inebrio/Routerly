@@ -5,7 +5,7 @@ import type { ChatCompletionRequest, ChatCompletionResponse, StreamChunk } from 
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
@@ -161,6 +161,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
         const chunks = streamOpenAIOAuthChunks(body as Record<string, unknown>, model, log, {
           traceId: ctx.traceId,
           routerId: router.id,
+          clientGone: () => ctx.reply.raw.destroyed,
           ...(router.pii ? { pii: router.pii } : {}),
           ...(ctx.token ? { tokenId: ctx.token.id } : {}),
           ...(ctx.emit ? { emit: ctx.emit } : {}),
@@ -246,6 +247,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): when no candidate succeeds it is
     // returned as-is (status + body) instead of a generic 503, like a direct provider call.
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'openai')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -283,6 +285,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       }
       if (moderation.onFailure(model)) return true
       if (model.id === primaryModelId) primaryFailed = true
+      lastFailure = describeAttemptFailure(ctx) ?? lastFailure
       return takeAttemptFailure(ctx)
     }, () => {
       // All candidates exhausted.
@@ -296,7 +299,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       } else if (clientError) {
         ctx.result = { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
       } else {
-        ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
+        ctx.result = { kind: 'block', status: 503, body: { error: { message: `All candidate models failed or are budget-exhausted.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}`, type: 'server_error' } } }
       }
     }, laneFallbackOptions(ctx))
   },
@@ -378,6 +381,7 @@ export const openaiEgress: Processor<ProxyContext> = {
           result.body as AsyncIterable<StreamChunk>, ctx.traceId, ctx.request.model ?? '', ctx.original as ResponsesRequest,
         )
         for await (const line of events) {
+          if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
           reply.raw.write(line)
           frames++
           bytes += line.length
@@ -394,6 +398,7 @@ export const openaiEgress: Processor<ProxyContext> = {
 
     try {
       for await (const chunk of result.body as AsyncIterable<unknown>) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         const line = `data: ${JSON.stringify(chunk)}\n\n`
         reply.raw.write(line)
         frames++

@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Server, Edit2, Copy, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Telescope, FlaskConical, RotateCcw, ShieldOff, ShieldCheck, Power, PowerOff } from 'lucide-react';
 import { isModelRoutable, listedPrice } from '@routerly/shared';
 import { getModels, deleteModel, testModel, runModelConformance, getProviderHealth, resetResilience, getConnections, getRouters, setModelsEnabled, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
+import { useRowSelection } from '../hooks/useRowSelection';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -177,7 +178,7 @@ export function ModelsPage() {
   // Set by the connection form after the catalog loaded models into a new connection.
   const loadedCount = Number(searchParams.get('loaded')) || 0;
   const [routers, setRouters] = useState<Router[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const { selected, toggle: toggleSelected, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
   const [stateBusy, setStateBusy] = useState(false);
   const [stateError, setStateError] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('id');
@@ -240,7 +241,7 @@ export function ModelsPage() {
       const { models: updated } = await setModelsEnabled(ids, enabled);
       const byId = new Map(updated.map(u => [u.id, u]));
       setModels(ms => ms.map(m => byId.get(m.id) ?? m));
-      setSelected(new Set());
+      clearSelected();
     } catch (e) {
       setStateError(e instanceof Error ? e.message : t('models.page.state.failed'));
     } finally {
@@ -366,7 +367,7 @@ export function ModelsPage() {
   }
 
   // Reset page when filters change
-  useEffect(() => { setPage(1); setSelected(new Set()); }, [search, providerFilter, connectionFilter, statusFilter]);
+  useEffect(() => { setPage(1); clearSelected(); }, [search, providerFilter, connectionFilter, statusFilter]);
 
   const providerOptions = useMemo(
     () => Array.from(new Set(models.map(m => m.provider))).sort(),
@@ -406,17 +407,8 @@ export function ModelsPage() {
 
   // "Enable all new" acts on what the active filters show, not on the whole fleet.
   const newIds = useMemo(() => filtered.filter(m => m.isNew && m.enabled === false).map(m => m.id), [filtered]);
-  const pageAllSelected = paginated.length > 0 && paginated.every(m => selected.has(m.id));
-  function toggleSelected(id: string) {
-    setSelected(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  }
-  function togglePage() {
-    setSelected(s => {
-      const n = new Set(s);
-      for (const m of paginated) { if (pageAllSelected) n.delete(m.id); else n.add(m.id); }
-      return n;
-    });
-  }
+  const pageIds = paginated.map(m => m.id);
+  const pageAllSelected = isPageSelected(pageIds);
   function usedByTitle(m: Model): string | undefined {
     if (!can('router:read')) return undefined;
     const names = routers.filter(r => routerReferencesModel(r, m.id)).map(r => r.name);
@@ -601,7 +593,7 @@ export function ModelsPage() {
                 <button className="btn btn-sm btn-secondary" disabled={stateBusy} onClick={() => void applyEnabled([...selected], false)}>
                   <PowerOff size={14} /> {t('models.page.state.disable')}
                 </button>
-                <button className="btn btn-sm btn-secondary" disabled={stateBusy} onClick={() => setSelected(new Set())}>
+                <button className="btn btn-sm btn-secondary" disabled={stateBusy} onClick={() => clearSelected()}>
                   <X size={14} /> {t('models.page.state.clear')}
                 </button>
               </div>
@@ -620,7 +612,7 @@ export function ModelsPage() {
                       <tr>
                         {canWriteModels && (
                           <th style={{ width: 32 }}>
-                            <input type="checkbox" aria-label={t('models.page.state.selectPage')} checked={pageAllSelected} onChange={togglePage} />
+                            <input type="checkbox" aria-label={t('models.page.state.selectPage')} checked={pageAllSelected} onChange={() => togglePage(pageIds)} />
                           </th>
                         )}
                         <th style={thStyle}>{thInner(t('models.page.columns.id'), 'id')}</th>
