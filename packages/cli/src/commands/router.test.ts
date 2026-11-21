@@ -724,6 +724,36 @@ describe('router show', () => {
     expect(out).toContain('health');
   });
 
+  it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
+    const { ApiError } = await import('../api.js');
+    const router = { ...baseRouter, members: [{ userId: 'u1234567890', role: 'editor' }] };
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'Required permission: user:read'));
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('my-api');
+    expect(out).toContain('u1234567');
+    expect(out).toContain('emails not readable');
+  });
+
+  it('member list: 403 on /api/users degrades to ids (ROUT-801)', async () => {
+    const { ApiError } = await import('../api.js');
+    const router = { ...baseRouter, members: [{ userId: 'u1234567890', role: 'viewer' }] };
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'x'));
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'member', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('emails not readable');
+  });
+
+  it('non-403 error on /api/users stays an error (ROUT-801)', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'editor' }] }]).mockRejectedValueOnce(new Error('boom'));
+    await expect(makeCmd().parseAsync(['node', 'router', 'show', 'my-api'])).rejects.toThrow('exit');
+    exit.mockRestore();
+  });
+
   it('warns on a low timeout with a local provider model', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
     const lines: string[] = [];
@@ -4004,14 +4034,14 @@ describe('branch coverage extras', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
   });
 
-  // ROUT-407: ApiError (403 on /api/users without user:read) must not fail silently
-  it.each([['show'], ['member', 'list']])('router %s prints the API error when GET /api/users is 403', async (...sub) => {
+  // ROUT-407: ApiError on /api/users must not fail silently (403 now degrades, ROUT-801; other statuses stay errors)
+  it.each([['show'], ['member', 'list']])('router %s prints the API error when GET /api/users is 500', async (...sub) => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'editor' }] }])
-           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Required permission: user:read'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'Internal failure'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', ...sub.flat(), 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Required permission: user:read'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Internal failure'));
   });
 });
 
