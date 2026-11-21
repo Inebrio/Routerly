@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Da",
         "no": "Nu",
-        "declaredHint": "Nedeclarată = necunoscută: modelul rămâne eligibil. Alege Nu doar dacă modelul nu poate: cererile care o necesită vor sări peste acest model."
+        "catalog": "Catalog",
+        "legendUnset": "necunoscut, modelul rămâne eligibil",
+        "legendYes": "modelul poate face asta",
+        "legendNo": "cererile care au nevoie de asta ocolesc acest model",
+        "items": {
+          "tools": {
+            "label": "Apelarea instrumentelor",
+            "hint": "Apeluri de funcții și instrumente"
+          },
+          "thinking": {
+            "label": "Gândire",
+            "hint": "Ieșire de raționament extins"
+          },
+          "vision": {
+            "label": "Viziune",
+            "hint": "Intrări de imagine"
+          },
+          "json": {
+            "label": "Ieșire JSON",
+            "hint": "Răspunsuri JSON structurate"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embeddinguri vectoriale în loc de chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Transmiterea token-urilor"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Intrări și ieșiri audio"
+          },
+          "reasoningEffort": {
+            "label": "Efort de raționament",
+            "hint": "Acceptă setarea efortului de raționament"
+          },
+          "verbosity": {
+            "label": "Verbozitate",
+            "hint": "Acceptă setarea verbozității"
+          }
+        }
       },
       "pricing": {
         "title": "Prețuri & context",

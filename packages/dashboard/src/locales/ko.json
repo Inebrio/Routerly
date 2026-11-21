@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "예",
         "no": "아니요",
-        "declaredHint": "선언 안 함 = 알 수 없음: 모델은 계속 후보로 남습니다. 모델이 지원하지 못할 때만 아니요를 선택하세요. 이를 필요로 하는 요청은 이 모델을 건너뜁니다."
+        "catalog": "카탈로그",
+        "legendUnset": "알 수 없음, 모델은 계속 대상에 포함",
+        "legendYes": "모델이 지원함",
+        "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
+        "items": {
+          "tools": {
+            "label": "도구 호출",
+            "hint": "함수 및 도구 호출"
+          },
+          "thinking": {
+            "label": "사고",
+            "hint": "확장된 추론 출력"
+          },
+          "vision": {
+            "label": "비전",
+            "hint": "이미지 입력"
+          },
+          "json": {
+            "label": "JSON 출력",
+            "hint": "구조화된 JSON 응답"
+          },
+          "embedding": {
+            "label": "임베딩",
+            "hint": "채팅 대신 벡터 임베딩"
+          },
+          "streaming": {
+            "label": "스트리밍",
+            "hint": "토큰 스트리밍"
+          },
+          "audio": {
+            "label": "오디오",
+            "hint": "오디오 입력 및 출력"
+          },
+          "reasoningEffort": {
+            "label": "추론 강도",
+            "hint": "추론 강도 설정을 지원"
+          },
+          "verbosity": {
+            "label": "상세도",
+            "hint": "상세도 설정을 지원"
+          }
+        }
       },
       "pricing": {
         "title": "가격 & 문맥",

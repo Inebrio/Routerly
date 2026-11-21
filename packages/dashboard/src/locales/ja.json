@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "はい",
         "no": "いいえ",
-        "declaredHint": "未宣言＝不明：モデルは引き続き候補になります。モデルが対応できない場合のみ「いいえ」を選択してください。必要とするリクエストはこのモデルをスキップします。"
+        "catalog": "カタログ",
+        "legendUnset": "不明、モデルは対象のまま",
+        "legendYes": "モデルが対応している",
+        "legendNo": "これが必要なリクエストはこのモデルをスキップ",
+        "items": {
+          "tools": {
+            "label": "ツール呼び出し",
+            "hint": "関数とツールの呼び出し"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "拡張推論の出力"
+          },
+          "vision": {
+            "label": "ビジョン",
+            "hint": "画像入力"
+          },
+          "json": {
+            "label": "JSON出力",
+            "hint": "構造化されたJSON応答"
+          },
+          "embedding": {
+            "label": "エンベディング",
+            "hint": "チャットではなくベクトル埋め込み"
+          },
+          "streaming": {
+            "label": "ストリーミング",
+            "hint": "トークンのストリーミング"
+          },
+          "audio": {
+            "label": "音声",
+            "hint": "音声の入力と出力"
+          },
+          "reasoningEffort": {
+            "label": "推論の強度",
+            "hint": "推論強度の設定を受け付ける"
+          },
+          "verbosity": {
+            "label": "詳細度",
+            "hint": "詳細度の設定を受け付ける"
+          }
+        }
       },
       "pricing": {
         "title": "価格とコンテキスト",

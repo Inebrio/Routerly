@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nej",
-        "declaredHint": "Inte angiven = okänd: modellen förblir valbar. Välj Nej bara om modellen inte kan: förfrågningar som kräver det hoppar över modellen."
+        "catalog": "Katalog",
+        "legendUnset": "okänt, modellen förblir behörig",
+        "legendYes": "modellen kan göra det",
+        "legendNo": "förfrågningar som kräver det hoppar över modellen",
+        "items": {
+          "tools": {
+            "label": "Verktygsanrop",
+            "hint": "Funktions- och verktygsanrop"
+          },
+          "thinking": {
+            "label": "Tänkande",
+            "hint": "Utökad resonemangsutdata"
+          },
+          "vision": {
+            "label": "Syn",
+            "hint": "Bildinmatning"
+          },
+          "json": {
+            "label": "JSON-utdata",
+            "hint": "Strukturerade JSON-svar"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektorinbäddningar i stället för chatt"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenströmning"
+          },
+          "audio": {
+            "label": "Ljud",
+            "hint": "Ljudinmatning och -utmatning"
+          },
+          "reasoningEffort": {
+            "label": "Resonemangsansträngning",
+            "hint": "Godtar inställningen för resonemangsansträngning"
+          },
+          "verbosity": {
+            "label": "Mångordighet",
+            "hint": "Godtar inställningen för mångordighet"
+          }
+        }
       },
       "pricing": {
         "title": "Prissättning & kontext",

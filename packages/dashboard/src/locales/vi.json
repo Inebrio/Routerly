@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Có",
         "no": "Không",
-        "declaredHint": "Chưa khai báo = chưa rõ: mô hình vẫn đủ điều kiện. Chỉ chọn Không nếu mô hình không làm được: các yêu cầu cần khả năng này sẽ bỏ qua mô hình."
+        "catalog": "Danh mục",
+        "legendUnset": "không rõ, mô hình vẫn đủ điều kiện",
+        "legendYes": "mô hình làm được",
+        "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
+        "items": {
+          "tools": {
+            "label": "Gọi công cụ",
+            "hint": "Lệnh gọi hàm và công cụ"
+          },
+          "thinking": {
+            "label": "Suy luận",
+            "hint": "Đầu ra suy luận mở rộng"
+          },
+          "vision": {
+            "label": "Thị giác",
+            "hint": "Đầu vào hình ảnh"
+          },
+          "json": {
+            "label": "Đầu ra JSON",
+            "hint": "Phản hồi JSON có cấu trúc"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vector thay vì chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Truyền token theo luồng"
+          },
+          "audio": {
+            "label": "Âm thanh",
+            "hint": "Đầu vào và đầu ra âm thanh"
+          },
+          "reasoningEffort": {
+            "label": "Mức nỗ lực suy luận",
+            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
+          },
+          "verbosity": {
+            "label": "Độ chi tiết",
+            "hint": "Chấp nhận cài đặt độ chi tiết"
+          }
+        }
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",

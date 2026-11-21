@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ndiyo",
         "no": "Hapana",
-        "declaredHint": "Haijatangazwa = haijulikani: modeli bado inafaa. Chagua Hapana tu ikiwa modeli haiwezi: maombi yanayoihitaji yataruka modeli hii."
+        "catalog": "Katalogi",
+        "legendUnset": "haijulikani, modeli bado inastahili",
+        "legendYes": "modeli inaweza kufanya hivyo",
+        "legendNo": "maombi yanayoihitaji huruka modeli hii",
+        "items": {
+          "tools": {
+            "label": "Kuita zana",
+            "hint": "Miito ya kazi na zana"
+          },
+          "thinking": {
+            "label": "Kufikiri",
+            "hint": "Matokeo ya hoja ya kina"
+          },
+          "vision": {
+            "label": "Uonaji",
+            "hint": "Ingizo la picha"
+          },
+          "json": {
+            "label": "Matokeo ya JSON",
+            "hint": "Majibu ya JSON yaliyopangwa"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding za vekta badala ya gumzo"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Utiririshaji wa tokeni"
+          },
+          "audio": {
+            "label": "Sauti",
+            "hint": "Ingizo na matokeo ya sauti"
+          },
+          "reasoningEffort": {
+            "label": "Juhudi ya hoja",
+            "hint": "Inakubali mpangilio wa juhudi ya hoja"
+          },
+          "verbosity": {
+            "label": "Wingi wa maneno",
+            "hint": "Inakubali mpangilio wa wingi wa maneno"
+          }
+        }
       },
       "pricing": {
         "title": "Bei & muktadha",

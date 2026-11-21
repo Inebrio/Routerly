@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nei",
-        "declaredHint": "Ikke oppgitt = ukjent: modellen forblir aktuell. Velg Nei bare hvis modellen ikke kan: forespørsler som trenger det hopper over modellen."
+        "catalog": "Katalog",
+        "legendUnset": "ukjent, modellen er fortsatt aktuell",
+        "legendYes": "modellen kan gjøre det",
+        "legendNo": "forespørsler som trenger det hopper over denne modellen",
+        "items": {
+          "tools": {
+            "label": "Verktøykall",
+            "hint": "Funksjons- og verktøykall"
+          },
+          "thinking": {
+            "label": "Tenkning",
+            "hint": "Utvidet resonnementsutdata"
+          },
+          "vision": {
+            "label": "Syn",
+            "hint": "Bildeinndata"
+          },
+          "json": {
+            "label": "JSON-utdata",
+            "hint": "Strukturerte JSON-svar"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektor-embeddings i stedet for chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token-streaming"
+          },
+          "audio": {
+            "label": "Lyd",
+            "hint": "Lydinndata og -utdata"
+          },
+          "reasoningEffort": {
+            "label": "Resonnementsinnsats",
+            "hint": "Godtar innstillingen for resonnementsinnsats"
+          },
+          "verbosity": {
+            "label": "Ordrikhet",
+            "hint": "Godtar innstillingen for ordrikhet"
+          }
+        }
       },
       "pricing": {
         "title": "Prising og kontekst",

@@ -1503,3 +1503,15 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   box-shadow: none;
 }
 
+
+/* ─── Model form › Capabilities (ROUT-836) ─── */
+.capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+.capability-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.capability-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.capability-row:last-child { border-bottom: 0; }
+.capability-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.capability-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+.capability-hint, .capability-source { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.capability-source a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+.capability-row .segmented-item { min-width: 104px; text-align: center; }
+.segmented-item.is-unset, .segmented-item.is-no { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--text-muted); font-weight: 600; }

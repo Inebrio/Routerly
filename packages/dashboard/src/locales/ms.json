@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
-        "declaredHint": "Tidak diisytiharkan = tidak diketahui: model kekal layak. Pilih Tidak hanya jika model tidak mampu: permintaan yang memerlukannya akan melangkau model ini."
+        "catalog": "Katalog",
+        "legendUnset": "tidak diketahui, model kekal layak",
+        "legendYes": "model boleh melakukannya",
+        "legendNo": "permintaan yang memerlukannya melangkau model ini",
+        "items": {
+          "tools": {
+            "label": "Panggilan alat",
+            "hint": "Panggilan fungsi dan alat"
+          },
+          "thinking": {
+            "label": "Pemikiran",
+            "hint": "Output penaakulan lanjutan"
+          },
+          "vision": {
+            "label": "Penglihatan",
+            "hint": "Input imej"
+          },
+          "json": {
+            "label": "Output JSON",
+            "hint": "Respons JSON berstruktur"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vektor selain sembang"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Penstriman token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input dan output audio"
+          },
+          "reasoningEffort": {
+            "label": "Usaha penaakulan",
+            "hint": "Menerima tetapan usaha penaakulan"
+          },
+          "verbosity": {
+            "label": "Keterperincian",
+            "hint": "Menerima tetapan keterperincian"
+          }
+        }
       },
       "pricing": {
         "title": "Harga & konteks",

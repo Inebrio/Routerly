@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Igen",
         "no": "Nem",
-        "declaredHint": "Nincs megadva = ismeretlen: a modell továbbra is választható. Csak akkor válaszd a Nemet, ha a modell nem képes rá: az ezt igénylő kérések kihagyják ezt a modellt."
+        "catalog": "Katalógus",
+        "legendUnset": "ismeretlen, a modell továbbra is alkalmas",
+        "legendYes": "a modell képes rá",
+        "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
+        "items": {
+          "tools": {
+            "label": "Eszközhívás",
+            "hint": "Függvény- és eszközhívások"
+          },
+          "thinking": {
+            "label": "Gondolkodás",
+            "hint": "Kiterjesztett érvelési kimenet"
+          },
+          "vision": {
+            "label": "Látás",
+            "hint": "Képbemenetek"
+          },
+          "json": {
+            "label": "JSON kimenet",
+            "hint": "Strukturált JSON válaszok"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektoros embeddingek csevegés helyett"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenek streamelése"
+          },
+          "audio": {
+            "label": "Hang",
+            "hint": "Hangbemenetek és -kimenetek"
+          },
+          "reasoningEffort": {
+            "label": "Érvelési erőfeszítés",
+            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
+          },
+          "verbosity": {
+            "label": "Bőbeszédűség",
+            "hint": "Elfogadja a bőbeszédűség beállítást"
+          }
+        }
       },
       "pricing": {
         "title": "Ár és kontextus",
