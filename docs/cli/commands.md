@@ -1595,7 +1595,7 @@ routerly role list [--json]
 ### `routerly role add`
 
 ```
-routerly role add --name <name> --permissions <perm1,perm2,...>
+routerly role add --id <id> --name <name> [--permissions <perm1,perm2,...>]
 ```
 
 Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `modules:manage`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`.
@@ -1603,13 +1603,13 @@ Available permissions: `router:read`, `router:write`, `model:read`, `model:write
 ### `routerly role edit`
 
 ```
-routerly role edit --name <name> --permissions <perm1,perm2,...>
+routerly role edit <id> [--name <name>] [--permissions <perm1,perm2,...>]
 ```
 
 ### `routerly role remove`
 
 ```
-routerly role remove --name <name>
+routerly role remove <id>
 ```
 
 ---

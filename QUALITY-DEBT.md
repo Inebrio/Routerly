@@ -137,3 +137,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-788 (capability source, 21/11/2026)
 - Dashboard tests — `ConnectionFormPage.test.tsx` › "read-only without connections:manage (ROUT-767)": both tests failed once in the full suite and once in `npm test -w packages/dashboard -- ConnectionFormPage` at load 8 on 3 CPUs (`Unable to find an accessible element with the role "note"`, i.e. the page rendered with `can()` true), then passed 5 runs in a row, and pass on clean `release/0.6.1`. The file is not touched by ROUT-788. Likely order/timing dependence of the module-level `denied` array shared with the `vi.mock('../AuthContext')` factory. Good looks like: per-test `vi.mocked(useAuth).mockReturnValue(...)` instead of shared mutable state. Where: `packages/dashboard/src/pages/ConnectionFormPage.test.tsx`. Status: open.
+
+## Added by ROUT-807 (18/11/2026)
+- CLI role help — `--help` examples of `role add/edit` in `packages/cli/src/commands/role.ts` (and `role.test.ts`) use `usage:read`, `models:read`, `routers:read`, which are not valid permissions (valid: `report:read`, `model:read`, `router:read`, ...). Status: open.
