@@ -1620,6 +1620,14 @@
         "kindPattern": "Pattern",
         "rank": "Regola {{n}} di {{total}}",
         "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {

@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Embedding models in a router (ROUT-834): the router Routing tab has an **Embedding models for clients** section (for `/v1/embeddings`), chat targets no longer list them; routing never picks an embedding for a chat request (a router with only embeddings fails with `no_models_available: router has only embedding models`); `routerly router model list` shows a `Type` column. Docs: `service/endpoints.md`.
 - Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests get 401 with no file names; the public pre-auth setup routes keep 423 (ROUT-793).
 - CLI (ROUT-792): `routerly catalog repos probe <url>` (ok / `error: <cause>`, exit 1 on failure, `--json`), `repos edit <url> [--url] [--channel] [--clear-channel]` and `repos move <url> (--to <n> | --up | --down | --first | --last)`: same power as the dashboard Settings > Catalog, on the existing endpoints.
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).

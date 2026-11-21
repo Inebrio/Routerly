@@ -1911,6 +1911,23 @@ describe('model list status', () => {
   });
 });
 
+describe('model list type', () => {
+  it('marks embedding models (ROUT-834)', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/instances'
+        ? [{ id: 'llama/emb', capabilities: { embedding: true } }, { id: 'openai/ok' }]
+        : [{ ...baseRouter, models: [{ modelId: 'llama/emb' }, { modelId: 'openai/ok' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Type');
+    expect(out).toContain('embedding');
+    expect(out).toContain('chat');
+    mockApi.mockReset();
+  });
+});
+
 describe('model list', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

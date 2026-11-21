@@ -2555,3 +2555,43 @@ describe('RouterRoutingTab — passthrough exceptions', () => {
     expect(screen.queryByText('Add exception')).toBeNull();
   });
 });
+
+// ── Embedding models for clients (ROUT-834) ───────────────────────────────────
+
+describe('RouterRoutingTab — embedding models for clients', () => {
+  const withEmb = { ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] };
+
+  it('shows a stored embedding in its own section, not among the chat targets, and keeps it on save', async () => {
+    renderTab(withEmb);
+    const section = await screen.findByTestId('embedding-models-section');
+    expect(section.textContent).toContain('openai/text-embedding-3-small');
+    expect(screen.queryAllByTestId('searchable-Select model')).toHaveLength(1);
+  });
+
+  it('adds an embedding from the dedicated select and saves it next to the chat targets', async () => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }] });
+    const sel = await screen.findByTestId('searchable-Add embedding model');
+    // only embedding models are offered
+    expect([...sel.querySelectorAll('option')].map(o => o.getAttribute('value')).filter(Boolean)).toEqual(['openai/text-embedding-3-small']);
+    await userEvent.selectOptions(sel, 'openai/text-embedding-3-small');
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] });
+  });
+
+  it('saves a router with a stored embedding unchanged (same models, same order)', async () => {
+    renderTab(withEmb);
+    await screen.findByTestId('embedding-models-section');
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual(withEmb.models);
+  });
+
+  it('removes an embedding without touching the chat targets', async () => {
+    renderTab(withEmb);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove embedding model' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([{ modelId: 'openai/gpt-4o' }]);
+  });
+});

@@ -108,6 +108,7 @@ export async function scoreCandidates(
   const allModels: ModelConfig[] = await listEffectiveModels();
   const missingModelIds: string[] = [];
   const decisionModelIds: string[] = [];
+  const embeddingModelIds: string[] = [];
   let candidates: CandidateModel[] = router.models
     .filter(ref => ref.modelId !== PASSTHROUGH_MODEL_ID)
     .map(ref => {
@@ -119,6 +120,11 @@ export async function scoreCandidates(
       // A decision model answers predefined questions and cannot serve chat.
       if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
+        return null;
+      }
+      // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
+      if (model.capabilities?.embedding === true) {
+        embeddingModelIds.push(ref.modelId);
         return null;
       }
       return { model, ...(ref.prompt !== undefined ? { prompt: ref.prompt } : {}), ...(ref.thresholds !== undefined ? { thresholds: ref.thresholds } : {}) };
@@ -134,6 +140,10 @@ export async function scoreCandidates(
 
   if (decisionModelIds.length > 0) {
     log?.warn({ routerId: router.id, decisionModelIds }, 'routing: router references decision models, skipped');
+  }
+
+  if (candidates.length === 0 && embeddingModelIds.length > 0) {
+    throw new Error(`no_models_available: router has only embedding models (${embeddingModelIds.join(', ')}); add a chat model to serve chat requests`);
   }
 
   if (candidates.length === 0) {
