@@ -2912,6 +2912,19 @@ describe('ModelFormPage — CopyCode button (anthropic-oauth)', () => {
     expect(writeText).toHaveBeenCalledWith('claude setup-token');
   });
 
+  it('openai-oauth login step has a Copy button for "codex login" (ROUT-477)', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderPage('/dashboard/models/new?provider=openai-oauth');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'openai-oauth') throw new Error('not yet');
+    });
+    await user.click(screen.getByTitle('Copy to clipboard'));
+    expect(writeText).toHaveBeenCalledWith('codex login');
+  });
+
   it('CopyCode copies via execCommand fallback when navigator.clipboard is missing (HTTP)', async () => {
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
