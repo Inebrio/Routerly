@@ -11,9 +11,6 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
-### Fixed
-
-- **Installer respects `--scope user` and never deletes folders it did not create.** `install.mjs` now accepts `--scope user` as well as `--scope=user`, detects a system install only from a real Routerly directory (not any existing `/opt/routerly`), and prunes and uninstalls only files listed in the manifest it wrote (`.routerly-manifest.json`), so foreign folders under the app directory survive (ROUT-581).
 ### Added
 
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
@@ -61,8 +58,6 @@ the change itself — never reconstructed after the fact. See
 ### Fixed
 - **Catalog sync removes dropped fields.** When the catalog no longer carries `cache`, `cacheWrite`, `pricingTiers`, `contextWindow` (reset to 0 = unknown) or `capabilities` for a model, the sync now removes them from the model unless the field is overridden, so cost and `catalogDefaults` no longer diverge (ROUT-645).
 
-- **Installer docs and UAT for the manifest-based update/uninstall.** `scripts/install.mjs` records the copied files in `.routerly-manifest.json`; updates and uninstall remove only manifest files (plus `node_modules`, `dist` and `tsconfig.tsbuildinfo`), not other content of `/opt/routerly`. An existing `/opt/routerly` without a Routerly install no longer selects the `system` scope with `--yes`, `--scope user` (with a space) is honoured like `--scope=user`, and an invalid scope fails with an error (ROUT-579).
-- **Docs 0.6.0 channel wording.** The 0.6.0 breaking-changes entry no longer says `stable` is rejected (it is valid since ROUT-551); the Docker examples in the installation guide use `v0.6.0`; `configuration.md` lists `stable` among the update channels (ROUT-580).
 - **Pass-through traces were empty.** Requests forwarded verbatim to `anthropic-oauth` / `anthropic` models ended with `trace:recap` `incomplete`, 0 attempts and 0 tokens, and the usage record carried no trace. The trace now reports the attempt, the outcome, tokens, cost and latency once the response is relayed, plus prompt and answer text when the router has `traceContent` on. No wire-format change (ROUT-710).
 - **`router show` and `router routing show` display the bound profile.** A router using a routing profile showed "none enabled" / "No routing policies configured" although the profile's policies were in force. The CLI now prints the routing and optimizer profile (label, id, version) and the effective policies; `routing show --json` gains `routingProfile`. The dashboard Routing tab lists the profile's policies read-only and the Routers list shows them in the Policies column. Without `profiles:read` the id is shown instead of an error (ROUT-685).
 
@@ -455,7 +450,7 @@ A Passthrough router's real target models now route, authenticate, and meter exa
 
 - The management surface uses `router` and `routers` instead of `project` and `projects`. API paths, CLI commands, dashboard routes, configuration fields, and usage fields have no backward aliases. Existing `projects.json` data migrates to `routers.json` automatically and idempotently on first start.
 - `router create --candidate`/`router edit --candidate` no longer accepts `<routerId>:<weight>` — use `--candidate <routerId>` (repeatable); order of repetition is now the priority order. The old syntax is rejected with an error naming the replacement, not silently reinterpreted.
-- The `develop` update channel is now a real, distinct channel — the bleeding-edge line — instead of an alias for `next`. An instance with `"develop"` already persisted under the old meaning now tracks the bleeding-edge line the next time it checks for updates, not `next`. `stable` remains a valid channel (see ROUT-551).
+- The update channel's deprecated aliases are retired: `stable` is now rejected outright (400 from the management API, non-zero exit from the CLI and installers) instead of silently resolving to `current`, and `develop` is now a real, distinct channel — the bleeding-edge line — instead of an alias for `next`. An instance with `"develop"` already persisted under the old meaning now tracks the bleeding-edge line the next time it checks for updates, not `next`.
 
 ---
 
