@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type PrivacyMetadata } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -12,6 +12,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
@@ -79,6 +80,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
   const [err, setErr] = useState('');
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
   const canManage = useAuth().can('connections:manage');
 
   useEffect(() => {
@@ -99,6 +101,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
             setLabel(conn.label);
             setEnabled(conn.enabled);
             setPrivacy(conn.privacy);
+            setQuota(conn.quota);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -153,6 +156,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
   }
 
   async function handleSave() {
+    if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
@@ -183,6 +187,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
           privacy: privacyForSave(privacy),
+          quota: quotaForSave(quota),
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
@@ -201,6 +206,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           catalogSync,
           credentials,
           ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
+          ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
         onSaved?.(created.id);
@@ -343,6 +349,10 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
               </label>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
             </div>
+          </div>
+
+          <div className="form-section">
+            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
           </div>
 
           <div className="form-section">

@@ -1170,7 +1170,8 @@ describe('TraceEntryRenderer — router:recap with every policy failed', () => {
       }} />
     );
     expect(screen.queryByText(/No policy data/i)).toBeNull();
-    expect(screen.getAllByText(/Policies failed/i).length).toBe(2);
+    expect(screen.getAllByText(/Policies failed/i).length).toBe(1);
+    expect(screen.getByText('No policy produced scores')).toBeTruthy();
   });
 });
 

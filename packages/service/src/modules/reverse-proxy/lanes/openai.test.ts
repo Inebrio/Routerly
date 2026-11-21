@@ -791,6 +791,27 @@ describe('openai:upstream', () => {
     expect(ctx.result).toBeUndefined()
   })
 
+  it('non-stream failure never logs the provider key echoed in the error (UAT-04-30)', async () => {
+    const keyed = { ...model, apiKey: 'invalid-key' }
+    const sdkErr = Object.assign(new Error('401 Incorrect API key provided: invalid-key'), {
+      status: 401, error: { message: 'Incorrect API key provided: invalid-key', type: 'invalid_request_error' },
+    })
+    mockLlmChat.mockRejectedValueOnce(sdkErr)
+    const log = makeLog()
+    const ctx = {
+      protocol: 'openai', stream: false,
+      attempt: { model: keyed, candidate },
+      request: { model: 'model-a', messages: [] }, log,
+      router: { id: 'p1' }, traceId: 't1',
+    } as unknown as ProxyContext
+    await openaiUpstream.run(ctx)
+    const logged = vi.mocked(log.warn).mock.calls[0]![0] as { err: Error & { error: unknown } }
+    const dump = JSON.stringify({ ...logged.err, message: logged.err.message, stack: logged.err.stack })
+    expect(dump).not.toContain('invalid-key')
+    expect(logged.err.message).toBe('401 Incorrect API key provided: [redacted]')
+    expect(JSON.stringify(ctx.attemptResponse)).not.toContain('invalid-key')
+  })
+
   it('non-stream failure with BudgetExceededError does not warn and leaves ctx.result unset', async () => {
     mockLlmChat.mockRejectedValueOnce(new BudgetExceededError('model-a'))
     const log = makeLog()

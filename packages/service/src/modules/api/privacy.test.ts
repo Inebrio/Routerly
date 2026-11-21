@@ -71,11 +71,11 @@ const instance = { id: 'i1', connectionId: 'c1', upstreamModelId: 'gpt-4o', cost
 describe('privacy on /api/connections', () => {
   const create = { providerId: 'openai', label: 'Main', credentials: { apiKey: 'sk' }, enabled: true }
 
-  it('POST stores the declaration and returns it (connections:manage -> 200)', async () => {
+  it('POST stores the declaration and returns it (connections:manage -> 201)', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/connections', headers: authWith('connections:manage'), payload: { ...create, privacy: decl } })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(res.json().privacy).toEqual(decl)
     expect(written('connections')[0].privacy).toEqual(decl)
   })
@@ -84,7 +84,7 @@ describe('privacy on /api/connections', () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/connections', headers: authWith('connections:manage'), payload: create })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(res.json()).not.toHaveProperty('privacy')
   })
 

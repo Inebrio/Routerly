@@ -35,7 +35,7 @@ sk-rt-mcp-8f3c1d...
 Or from the dashboard: **Profile → MCP → New Token**, which opens
 `/dashboard/profile/mcp/new`. That page shows the value once and, right below
 it, the configuration for the client you pick, with the token already in it
-(see [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab)).
+(see [Dashboard: Profile: MCP tab](../dashboard/profile.md)).
 
 Copy the value immediately: Routerly stores only its hash and never shows it
 again. Revoke it at any time with `routerly mcp token remove <token-id>`, and
@@ -334,5 +334,5 @@ curl -s http://localhost:3000/mcp \
 ## Related
 
 - [Concepts: MCP Server](../concepts/mcp.md): tokens, transports, permissions, and the full tool list
-- [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab): manage your tokens from the browser
+- [CLI: `routerly mcp`](../cli/commands.md): `tools`, `test`, `serve`, `token`
+- [Dashboard: Profile: MCP tab](../dashboard/profile.md): manage your tokens from the browser

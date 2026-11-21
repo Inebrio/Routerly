@@ -64,7 +64,7 @@ export function makeIntegrationsCommand(): Command {
     // prometheus
     .option('--auth-token <token>', 'Bearer auth token (prometheus)')
     // otel
-    .option('--endpoint <url>', 'Endpoint URL (otel, required)')
+    .option('--endpoint <url>', 'Base URL OTLP/HTTP del collector, es. http://host:4318 (otel, required); /v1/metrics e /v1/traces vengono aggiunti dal service')
     .option('--protocol <proto>', 'http|grpc (otel, default: http)')
     .option('--header <key=value>', 'Extra header (otel/webhook, repeatable)', collect, [])
     // datadog

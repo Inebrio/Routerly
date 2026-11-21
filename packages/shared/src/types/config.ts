@@ -2,6 +2,7 @@
 
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
+import type { RewriteConfig } from './rewrite.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
@@ -97,6 +98,48 @@ export interface ProviderConnection {
   catalogSync?: boolean;
   /** Upstream model ids the catalog sync already offered on this connection; a deleted model is not re-added. */
   catalogSeen?: string[];
+  /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
+  quota?: ConnectionQuota;
+}
+
+/** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
+export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
+
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+
+/** Operator-declared reading of one provider window (typed in from the provider's own page). */
+export interface DeclaredQuotaWindow {
+  /** Window key, the same as `Limit.providerWindow` (`unified-5h`, `unified-7d`, `requests`, ...). */
+  window: string;
+  unit: 'percent' | 'units';
+  /** Consumed so far, in `unit`. */
+  used: number;
+  /** Allowance in `unit`; omitted for `percent` (the limit is 100). */
+  limit?: number;
+  /** When the provider resets the window (ISO). The declaration is not used after it. */
+  resetsAt?: string;
+  /** When the operator read the value (ISO). */
+  declaredAt: string;
+  /** Seconds the declaration stays valid after `declaredAt`. Absent = 86400. */
+  ttlSec?: number;
+}
+
+export interface ConnectionQuota {
+  /** Read the provider's limit headers from every response. Absent = true. */
+  header?: boolean;
+  /** Seconds a header reading stays valid after it was read. Absent = until the provider's reset. */
+  headerMaxAgeSec?: number;
+  declared?: DeclaredQuotaWindow[];
+}
+
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+export function quotaWindowKind(key: string): QuotaWindowKind {
+  if (key === 'unified-5h' || key === 'session') return 'session';
+  if (key === 'unified-7d' || key === 'weekly') return 'weekly';
+  if (key === 'daily') return 'daily';
+  if (key === 'monthly') return 'monthly';
+  return 'rolling';
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
@@ -264,6 +307,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
+  capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
   limits?: Limit[];
 }
@@ -370,17 +415,18 @@ export interface ModelCapabilities {
 }
 
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
-export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
 /** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | undefined }, v: number | null | undefined): number | undefined =>
+export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
   v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
-  if (caps === undefined || caps.functionCalling === undefined) return caps;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined {
+  if (caps == null) return undefined;
+  if (caps.functionCalling === undefined) return caps;
   const { functionCalling, ...rest } = caps;
   return { ...rest, tools: rest.tools ?? functionCalling };
 }
@@ -916,6 +962,13 @@ export type RouterRole = 'viewer' | 'editor' | 'admin';
 export interface RouterMember {
   userId: string;
   role: RouterRole;
+  /**
+   * How the membership came about. 'creator' = added automatically when the
+   * user created the router (does not restrict them); 'assigned' = granted by
+   * an admin (restricts the user to their routers). Missing = legacy, read as
+   * 'assigned'.
+   */
+  origin?: 'creator' | 'assigned';
 }
 
 export interface TokenModelRef {
@@ -1054,6 +1107,8 @@ export interface RouterConfig {
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
+  /** Optional rewrite of the final text answer (ROUT-562). Absent or `enabled: false` = no effect. Kind `router` only. */
+  rewrite?: RewriteConfig;
   /**
    * Capture prompts and model answers in this router's traces. Off by default:
    * a trace carries metadata only (models, scores, tokens, cost, latency).
@@ -1162,7 +1217,6 @@ export type Permission =
   | 'token:write'
   | 'role:write'
   | 'modules:read'
-  | 'modules:manage'
   | 'audit:read'
   | 'connections:read'
   | 'connections:manage'
@@ -1666,7 +1720,7 @@ export interface TraceEntry {
 
 export type CallOutcome = 'success' | 'error' | 'budget_exceeded' | 'timeout' | 'blocked';
 
-export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction'] as const;
+export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction', 'rewrite'] as const;
 
 export type CallType = (typeof CALL_TYPES)[number];
 
@@ -1677,7 +1731,7 @@ export type CallType = (typeof CALL_TYPES)[number];
  * then everything tracked was a completion.
  */
 export function isCompletionCall(callType?: CallType): boolean {
-  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction';
+  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction' && callType !== 'rewrite';
 }
 
 /**

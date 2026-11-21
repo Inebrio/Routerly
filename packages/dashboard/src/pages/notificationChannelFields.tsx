@@ -93,7 +93,6 @@ const PERM_KEYS: Record<Permission, string> = {
   'role:write':        'roleWrite',
   'audit:read':        'auditRead',
   'modules:read':      'modulesRead',
-  'modules:manage':    'modulesManage',
   'connections:read':  'connectionsRead',
   'connections:manage': 'connectionsManage',
   'resilience:read':   'resilienceRead',

@@ -38,7 +38,7 @@ export type {
 // Unified call timeline (ROUT-563) — plain data plus types
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments (T70) — plain data plus pure functions
@@ -86,6 +86,8 @@ export type {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729) — plain data
+export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
+export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
 export type {
   CompactorMode,

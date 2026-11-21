@@ -114,7 +114,7 @@ not editable and no save button is shown. Clone one to customize it.
 The selector and the fallback strategy are not editable from the dashboard:
 the engine defaults (`argmax` and `next-best`) apply to every profile created
 here. A profile that already carries other values keeps them when it is
-edited or cloned, and the [API](../api/management.md#profiles) still accepts
+edited or cloned, and the [API](../api/management.md) still accepts
 both fields.
 
 ### Optimizer configuration
@@ -153,7 +153,7 @@ Delete can fail with:
 
 ## Related
 
-- [Concepts: Routing: Routing Profiles](../concepts/routing.md#routing-profiles): what a routing profile is, built-in presets, selectors, fallback strategies
-- [API: Profiles](../api/management.md#profiles): endpoint reference
-- [CLI: profiles](../cli/commands.md#routerly-profiles): the same operations from the terminal
+- [Concepts: Routing: Routing Profiles](../concepts/routing.md): what a routing profile is, built-in presets, selectors, fallback strategies
+- [API: Profiles](../api/management.md): endpoint reference
+- [CLI: profiles](../cli/commands.md): the same operations from the terminal
 - [Dashboard: Projects](./projects.md#routing-tab): assigning profiles to a project

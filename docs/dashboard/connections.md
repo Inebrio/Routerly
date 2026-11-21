@@ -34,7 +34,7 @@ Each model row shows its health (text and dot, with `report:read`), its state
 (`Enabled`, `Disabled`, `New`, `Unavailable` with the reason; same labels as the
 Models page), prices per 1M tokens (a dash when unpriced) and context window,
 plus a **⋯** menu. The menu has **Test** and, with `model:write`, **Edit** (opens
-the model form in a side panel) and **Remove** (asks for confirmation). With
+the model form in a side panel), **Enable** / **Disable** (same action as on the Models page; not offered for models without a connection) and **Remove** (asks for confirmation). With
 `model:write` the node also has **Add model** (opens the model form in a side
 panel with the connection preselected) and, when the connection's provider has catalog models and you also have
 `connections:manage`, **Import from the catalog** (see below). A connection without models
@@ -188,3 +188,7 @@ same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 
 For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.
+
+## Real quota (connection form)
+
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Sources and expiry: [real-quota sources](../reference/quota-sources.md).

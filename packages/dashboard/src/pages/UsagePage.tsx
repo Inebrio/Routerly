@@ -46,13 +46,13 @@ function fmtCost(n: number): string {
   return `$${n.toFixed(n < 1 ? 3 : 2)}`;
 }
 
-/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction). */
+/** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction, rewrite). */
 function callerFilterLabel(t: TFunction, key: 'all' | CallType): string {
   return t(`usage.page.caller.${key}`);
 }
 /** Only the calls Routerly makes on its own behalf are colour-coded: most rows
  *  are completions, so badging those too would just tint the whole table. */
-const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)' };
+const CALLER_COLORS: Record<string, string> = { routing: 'var(--accent)', guardrail: '#ef4444', judge: 'var(--warning)', compaction: 'var(--primary)', rewrite: 'var(--info, var(--accent))' };
 
 /** Numbers read as a column only when they are right-aligned and same-width. */
 const numTh: React.CSSProperties = { textAlign: 'right' };
@@ -313,6 +313,8 @@ export function UsagePage() {
 
   // Server now filters; records are already consistent with active filters.
   const displayRecords = stats?.records ?? [];
+  // Requests still being served: only on the first page, above the finished calls.
+  const inFlight = !stats?.pagination || stats.pagination.page === 1 ? stats?.inFlight ?? [] : [];
 
   const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || outcomeFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = isTimeline
@@ -809,7 +811,7 @@ export function UsagePage() {
                 </span>
               </h3>
 
-              {displayRecords.length === 0 ? (
+              {displayRecords.length === 0 && inFlight.length === 0 ? (
                 <div className="empty-state">
                   <p>{t('usage.page.recentCalls.empty')}</p>
                 </div>
@@ -827,6 +829,40 @@ export function UsagePage() {
                       </tr>
                     </thead>
                     <tbody>
+                      {inFlight.map((f) => (
+                        <tr key={f.traceId} data-testid="usage-pending-row" style={{ borderLeft: '3px solid transparent' }}>
+                          <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{new Date(f.timestamp).toLocaleString()}</td>
+                          <td style={{ fontSize: '0.78rem' }}>
+                            {routers.find(p => p.id === f.routerId)?.name ?? <span className="mono" style={{ fontSize: '0.72rem' }}>{f.routerId ?? '—'}</span>}
+                            {f.tokenId && (
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                                {tokenNames[f.tokenId] ?? f.tokenId}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span className="mono" style={{ fontSize: '0.78rem' }}>{f.modelId ?? '—'}</span>
+                            {f.routedBy === 'exception' && <div className="field-hint">{t('usage.record.routedByException')}</div>}
+                            {/* Routing decision already taken: the models still lined up after the current one. */}
+                            {f.routing && f.routing.models.length > 1 && (
+                              <div className="field-hint">{t('usage.page.recentCalls.pendingFallbacks', { models: f.routing.models.filter(m => m !== f.modelId).join(', ') })}</div>
+                            )}
+                            {f.summaryCached !== undefined && (
+                              <div className="field-hint">{t(f.summaryCached ? 'usage.page.recentCalls.pendingSummaryCached' : 'usage.page.recentCalls.pendingSummaryComputed')}</div>
+                            )}
+                          </td>
+                          <td style={{ color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>{f.elapsedMs}ms</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ ...numTd, color: 'var(--text-muted)' }}>—</td>
+                          <td style={{ color: 'var(--text-muted)' }}>—</td>
+                          <td><span className="badge badge-warning">{t('usage.page.recentCalls.pending')}</span></td>
+                        </tr>
+                      ))}
                       {displayRecords.map((r) => {
                         // Records written before callType existed were all completions.
                         const caller = r.callType ?? 'completion';

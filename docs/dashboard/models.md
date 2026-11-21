@@ -42,7 +42,7 @@ Results are paginated at 20 models per page.
 
 Health columns show a dash when no data is available for the window. The health data refreshes automatically every 30 seconds (visible in the subtitle bar).
 
-With `models:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
+With `model:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
 
 Click any column header to sort.
 
@@ -60,7 +60,9 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Context Window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
    - **Pricing Tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. Decision is shown read-only, as an information notice that also says request and response text goes to the provider (pricing fields are optional for such a provider, since its price may not be published)
+   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. When a value comes from the catalog (not overridden), a line under the selector shows its source: the host name of the official page, as a link that opens in a new tab, or *Source not declared* when the catalog gives none. Only http(s) pages are shown; the line disappears once you override the capabilities. Decision is shown read-only, as an information notice that also says request and response text goes to the provider (pricing fields are optional for such a provider, since its price may not be published)
+
+     ![Edit Model, Capabilities: tools and vision show their catalog source as a link to platform.openai.com; json shows Source not declared](../assets/screenshot-model-capability-source.png)
 
 3. Click **Save**
 
@@ -165,6 +167,8 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 - **Unavailable**, with the reason (removed / deprecated) next to the badge - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
+
+The connections tree (**Connections**) has the same per-model **Enable/Disable** button next to Edit and Remove.
 
 Viewers without `model:write` see the statuses but not the controls.
 

@@ -12,14 +12,14 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { ROUTING_POLICY_TYPES, routerUsesModel, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
@@ -29,6 +29,7 @@ import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
+import { otlpSignalUrl } from '../observability/otel.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { getEmbeddingProvider } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
@@ -57,17 +58,18 @@ import { experimentsRoutes } from './experiments.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
-import { authenticateToken, recordTokenUse, audienceOf } from '../tokens/tokens.js';
+import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, contextPolicyConfigError, validationFailedBody } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
+import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
@@ -118,6 +120,18 @@ async function unknownModelError(models: { modelId: string }[], alreadyStored: s
   return bad.length ? `Unknown model id: ${bad.join(', ')}` : undefined;
 }
 
+/** Validates a router's `rewrite` body: the shape, then that an enabled rewrite names a known model. */
+async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { error: Record<string, unknown> }> {
+  const parsed = rewriteConfigSchema.safeParse(raw);
+  if (!parsed.success) return { error: validationFailedBody('Invalid rewrite config', parsed.error) };
+  const cfg = parsed.data as RewriteConfig;
+  if (cfg.enabled && cfg.modelId) {
+    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.modelId);
+    if (!known) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+  }
+  return { data: cfg };
+}
+
 /** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
 async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } | { error: Record<string, unknown> }> {
   const parsed = compactorConfigSchema.safeParse(raw);
@@ -151,7 +165,7 @@ const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Num
  */
 function inferFieldOverrides(
   body: {
-    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number;
+    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null;
     pricingTiers?: PricingTier[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
@@ -195,6 +209,8 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
     if (model[f] !== undefined) out[f] = model[f];
   }
   out['enabled'] = model.enabled !== false;
+  // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
+  out['capabilities'] = model.capabilities ?? null;
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
   if (model.conformance) {
     out.verifiedCapabilities = model.conformance.verified;
@@ -590,13 +606,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     throw err;
   });
 
-  // ─── Permission hard-block hook (RTR-04) ──────────────────────────────────
+  // ─── Permission hard-block (RTR-04, ROUT-793) ─────────────────────────────
   // Re-stats the secrets files on every /api/* request (except the exempt paths
-  // above) and hard-blocks with 423 while any is unsafe. Runs as `onRequest`,
-  // before the auth `preHandler` hook below, so it also blocks unauthenticated
-  // requests to unknown/public paths under /api/*.
-  fastify.addHook('onRequest', async (req, reply) => {
-    if (!req.url.startsWith('/api/')) return;
+  // above) and hard-blocks while any is unsafe. Pre-auth paths are blocked in an
+  // `onRequest` hook with 423. Everything else is blocked after the auth `preHandler`:
+  // anonymous callers get 401 (no file names), callers who cannot fix the problem
+  // (no settings:write) get 403 without the file list, the others 423.
+  const guardBlocked = async (req: FastifyRequest, reply: FastifyReply) => {
     const path = req.url.split('?')[0]!;
     // The inbox must stay readable: it is where operators learn about this very block.
     if (PERMISSION_GUARD_EXEMPT_PATHS.has(path) || path.startsWith('/api/notifications/inbox')) return;
@@ -618,11 +634,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       void emitEvent('system.permissions_unsafe', 'critical', { files }, { log: req.log });
     }
     fastify.log.warn(`[permission-guard] Blocking ${req.method} ${req.url} — unsafe permissions on secrets file(s): ${files.join(', ')}.`);
+    if (req.dashUser && !req.dashUser.permissions.includes('settings:write')) {
+      return reply.status(403).send({ error: 'Forbidden', message: 'Required permission: settings:write' });
+    }
     return reply.status(423).send({
       error: 'unsafe_permissions',
       message: `Unsafe permissions on secrets file(s): ${files.join(', ')}. An operator must confirm a fix via POST /api/system/permissions/fix.`,
       files,
     });
+  };
+
+  // Paths the auth preHandler does not authenticate: guarded here, pre-routing.
+  const isPreAuthPath = (url: string) => url === '/api/auth/2fa/verify' || url.startsWith('/api/setup/');
+  fastify.addHook('onRequest', async (req, reply) => {
+    if (isPreAuthPath(req.url)) return guardBlocked(req, reply);
   });
 
   await fastify.register(connectionsRoutes);
@@ -868,7 +893,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   const MFA_ENROLMENT_PATHS = /^\/api\/(me(\/language)?|auth\/2fa\/(setup|confirm))$/;
 
   // ─── Auth middleware for /api/* (except login and setup) ─────────────────────
-  fastify.addHook('preHandler', async (req, reply) => {
+  const authenticate = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!req.url.startsWith('/api/')) return;
     if (req.url === '/api/auth/login') return;
     if (req.url === '/api/auth/refresh') return;
@@ -892,7 +917,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
       }
-      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: auth.user.routerIds?.length ? new Set(auth.user.routerIds) : null };
+      req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
       const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
       if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
         return notAssigned(reply);
@@ -911,7 +936,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!user) return unauth();
 
     const allRoles = getEffectiveRoles(customRoles);
-    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: user.routerIds?.length ? new Set(user.routerIds) : null };
+    req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
 
     // A user assigned to specific routers cannot touch the others (ROUT-596).
     const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
@@ -929,6 +954,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
     }
+  };
+  fastify.addHook('preHandler', async (req, reply) => {
+    await authenticate(req, reply);
+    if (reply.sent || !req.url.startsWith('/api/') || isPreAuthPath(req.url)) return;
+    return guardBlocked(req, reply);
   });
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -1139,7 +1169,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       vertexProjectId?: string; vertexLocation?: string; vertexServiceAccountKey?: string;
       connectionId?: string;
       inputPerMillion?: number; outputPerMillion?: number;
-      cachePerMillion?: number;
+      /** PUT: omitted keeps the stored value, null removes it */
+      cachePerMillion?: number | null;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1301,21 +1332,21 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // upstreamModelId is required on ModelInstance: an explicit body value always wins, otherwise
       // the existing value is kept (unlike ModelConfig, it cannot be cleared to "derive from id").
       upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
-      // Full pricing body = replace; partial = merge onto the stored cost.
-      cost: req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined
-        ? {
-          inputPerMillion: req.body.inputPerMillion,
-          outputPerMillion: req.body.outputPerMillion,
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
-        }
-        : {
-          ...existing.cost,
+      // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
+      // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
+      cost: (() => {
+        const { cachePerMillion: _c, pricingTiers: _t, ...rest } = existing.cost;
+        const fullBody = req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined;
+        const cache = req.body.cachePerMillion === undefined ? _c : req.body.cachePerMillion ?? undefined;
+        const tiers = req.body.pricingTiers !== undefined ? req.body.pricingTiers : fullBody ? undefined : _t;
+        return {
+          ...rest,
           ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
           ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
-          ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-          ...(req.body.pricingTiers !== undefined ? { pricingTiers: req.body.pricingTiers } : {}),
-        },
+          ...(cache !== undefined ? { cachePerMillion: cache } : {}),
+          ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+        };
+      })(),
       contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
       // timeout: omitted keeps the existing value, null resets to the default.
       ...(req.body.timeout === undefined
@@ -1571,6 +1602,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
+      rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       kind?: RouterKind;
@@ -1596,6 +1628,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.optimizers != null && !requirePerm(req, 'optimizers:manage', reply)) return;
     // Same gate for the compactor: it rewrites prompts the way an optimizer does.
     if (req.body.compactor != null && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // The rewrite sends response text to a model: it needs the same privilege.
+    if (req.body.rewrite != null && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -1632,6 +1666,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const parsed = await parseCompactor(req.body.compactor);
       if ('error' in parsed) return reply.status(400).send(parsed.error);
       compactor = parsed.data;
+    }
+    let rewrite: RewriteConfig | undefined;
+    if (req.body.rewrite != null) {
+      const parsed = await parseRewrite(req.body.rewrite);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      rewrite = parsed.data;
     }
 
     const userId = req.dashUser!.id;
@@ -1670,7 +1710,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         tokenSnippet: rawToken.substring(0, 10),
         createdAt: new Date().toISOString()
       }],
-      members: [{ userId, role: 'admin' }],
+      members: [{ userId, role: 'admin', origin: 'creator' }],
       ...(req.body.routingModelId !== undefined ? { routingModelId: req.body.routingModelId } : {}),
       autoRouting: req.body.autoRouting ?? true,
       ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
@@ -1685,6 +1725,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(compactor ? { compactor } : {}),
+      ...(rewrite ? { rewrite } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(kind !== 'router' ? { kind } : {}),
@@ -1750,6 +1791,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
       compactor?: CompactorConfig | null;
+      rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       notifications?: { channels: string[] } | null;
@@ -1793,12 +1835,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Changing the optimizers pipeline (set or clear) is a privileged sub-operation.
     if (req.body.optimizers !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    if (req.body.rewrite !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
     let compactorUpdate: CompactorConfig | undefined;
     if (req.body.compactor != null) {
       const parsed = await parseCompactor(req.body.compactor);
       if ('error' in parsed) return reply.status(400).send(parsed.error);
       compactorUpdate = parsed.data;
+    }
+    // undefined keeps the stored rewrite, null clears it, an object is validated and replaces it.
+    let rewriteUpdate: RewriteConfig | undefined;
+    if (req.body.rewrite != null) {
+      const parsed = await parseRewrite(req.body.rewrite);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      rewriteUpdate = parsed.data;
     }
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     if (req.body.moderationFallback !== undefined && typeof req.body.moderationFallback !== 'boolean') {
@@ -1959,6 +2009,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };
       }
       const compactorNext = req.body.compactor === null ? undefined : compactorUpdate ?? routers[index]!.compactor;
+      const rewriteNext = req.body.rewrite === null ? undefined : rewriteUpdate ?? routers[index]!.rewrite;
 
       // undefined = keep stored override; null or [] = clear; array = replace.
       const notifChannels = req.body.notifications === null ? [] : notificationChannels ?? routers[index]!.notifications?.channels ?? [];
@@ -1972,7 +2023,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
         traceCaptureChange = req.body.traceContent;
       }
-      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
@@ -1997,6 +2048,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...piiUpdate,
         ...optimizersUpdate,
         ...(compactorNext ? { compactor: compactorNext } : {}),
+        ...(rewriteNext ? { rewrite: rewriteNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
         ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}),
         ...notificationsUpdate,
@@ -2311,7 +2363,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const next = [...routers];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any }] };
+      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any, origin: 'assigned' }] };
       return next;
     });
     return reply.status(201).send({ userId: req.body.userId, role: req.body.role });
@@ -2776,6 +2828,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       timeline: Object.entries(timeline).sort(([a], [b]) => a.localeCompare(b)).slice(-30),
       // Strip trace from list response to keep payload small
       records: paged.map(({ trace: _trace, ...r }) => r),
+      // Requests still being served: shown above the finished ones, never counted in the totals.
+      // Same router/model/caller filters as the records; a pending request has no outcome, type, caller kind or tags yet, so those filters leave it out.
+      inFlight: (outcome && outcome !== 'all') || (callType && callType !== 'all') || (requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0 ? [] : listInFlight().filter(f =>
+        inRouterScope(req, f.routerId)
+        && (!routerId || f.routerId === routerId)
+        && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
+        && (!modelIdSet || (f.modelId !== undefined && modelIdSet.has(f.modelId)))
+        && (!tokenIdSet || (f.tokenId !== undefined && tokenIdSet.has(f.tokenId)))
+        && (!endUserId || f.endUserId === endUserId)
+        && (!sessionId || f.sessionId === sessionId)),
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),
@@ -3857,7 +3919,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const endpoint = intg['endpoint'] as string;
       const headers = (intg['headers'] as Record<string, string> | undefined) ?? {};
       try {
-        const res = await fetch(`${endpoint}/v1/metrics`, {
+        const res = await fetch(otlpSignalUrl(endpoint, 'metrics'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify({ resourceMetrics: [] }),
