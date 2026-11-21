@@ -184,7 +184,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
             ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
-          const text = 'No model of this router is currently available.'
+          // An embedding-only router (see routing/router.ts) gets an actionable message instead of the generic one.
+          const text = noModels && message.includes('only embedding models')
+            ? 'This router has only embedding models: add a chat model to serve chat requests.'
+            : 'No model of this router is currently available.'
           ctx.result = ctx.protocol === 'anthropic'
             ? { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: text } } }
             : { kind: 'block', status: 503, body: { error: { message: text, type: 'server_error' } } }

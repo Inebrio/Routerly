@@ -138,6 +138,19 @@ describe('routing module', () => {
     })
 
     it.each([
+      ['openai', { error: { message: 'This router has only embedding models: add a chat model to serve chat requests.', type: 'server_error' } }],
+      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'This router has only embedding models: add a chat model to serve chat requests.' } }],
+    ] as const)('returns a clear 503 when the router has only embedding models (%s, ROUT-834)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('no_models_available: router has only embedding models (emb); add a chat model to serve chat requests'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+    })
+
+    it.each([
       ['openai', { error: { message: 'No model of this router is currently available.', type: 'server_error' } }],
       ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router is currently available.' } }],
     ] as const)('returns a provider-shaped 503 when the router has no models (%s)', async (protocol, body) => {
