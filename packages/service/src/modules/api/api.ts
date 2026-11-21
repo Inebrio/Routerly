@@ -29,6 +29,7 @@ import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
+import { otlpSignalUrl } from '../observability/otel.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { getEmbeddingProvider } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
@@ -3883,7 +3884,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const endpoint = intg['endpoint'] as string;
       const headers = (intg['headers'] as Record<string, string> | undefined) ?? {};
       try {
-        const res = await fetch(`${endpoint}/v1/metrics`, {
+        const res = await fetch(otlpSignalUrl(endpoint, 'metrics'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify({ resourceMetrics: [] }),
