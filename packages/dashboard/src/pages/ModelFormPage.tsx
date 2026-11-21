@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
-import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
+import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
@@ -215,6 +215,16 @@ function generateId(provider: string, modelId: string, existingIds: string[]): s
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
+/** Hostname of an http(s) URL, null otherwise: a catalog source is shown as a link only when it is a web page. */
+function httpHost(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
 interface FormProps {
   /** Model to edit (raw id); omitted = the route param, or creation. */
   modelId?: string | undefined;
@@ -740,7 +750,9 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
         ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
         inputPerMillion: parseFloat(form.inputPerMillion) || 0,
         outputPerMillion: parseFloat(form.outputPerMillion) || 0,
-        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) } : {}),
+        // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
+        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
+          : editingModelId && models.find(m => m.id === editingModelId)?.cost.cachePerMillion != null ? { cachePerMillion: null } : {}),
         ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.
@@ -998,6 +1010,17 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
                       <option value="yes">{t('models.form.capabilities.yes')}</option>
                       <option value="no">{t('models.form.capabilities.no')}</option>
                     </select>
+                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (() => {
+                      const src = catalogDefaults.capabilitySources?.[k];
+                      const host = src ? httpHost(src) : null;
+                      return (
+                        <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
+                          {host
+                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{host} <ExternalLink size={11} aria-hidden /></a></>
+                            : t('models.form.capabilities.sourceUndeclared')}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>

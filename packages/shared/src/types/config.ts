@@ -264,6 +264,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
+  capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
   limits?: Limit[];
 }
@@ -917,6 +919,13 @@ export type RouterRole = 'viewer' | 'editor' | 'admin';
 export interface RouterMember {
   userId: string;
   role: RouterRole;
+  /**
+   * How the membership came about. 'creator' = added automatically when the
+   * user created the router (does not restrict them); 'assigned' = granted by
+   * an admin (restricts the user to their routers). Missing = legacy, read as
+   * 'assigned'.
+   */
+  origin?: 'creator' | 'assigned';
 }
 
 export interface TokenModelRef {

@@ -286,7 +286,7 @@
       "contentGuardrailsHint": "Inspect requests and responses against configured rules. Active when at least one rule is configured.",
       "securityPoliciesHeading": "Security Policies",
       "noSecurityPolicies": "No security policies configured.",
-      "piiPoliciesHint": "Detect and redact personal data. Each policy targets request input, model response, or both, and controls its own entity set.",
+      "piiPoliciesHint": "Detect and mask personal data. Redact policies choose request, response or both; reversible policies mask the request and restore the answer. Each policy controls its own entity set.",
       "noPiiPolicies": "No PII policies configured.",
       "addPolicyButton": "+ Add Policy",
       "injectionWarningTitle": "Request payload modified by injection",
@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Failed to load users",
         "addFailed": "Error adding member",
         "updateFailed": "Error updating member",
         "removeFailed": "Error removing member"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2057,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2119,31 @@
         "prev": "Prev",
         "next": "Next",
         "range": "{{start}}–{{end}} of {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2225,8 @@
         "decisionModel": "Decision model",
         "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
         "notDeclared": "Not declared",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Yes",
         "no": "No",
         "declaredHint": "Not declared = unknown: the model stays eligible. Choose No only if the model cannot do it: requests that need it will skip this model."

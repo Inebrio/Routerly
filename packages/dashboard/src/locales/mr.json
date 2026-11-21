@@ -1813,13 +1813,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "वापरकर्ते लोड करणे अपयशी",
         "addFailed": "सदस्य जोडतेवेळी त्रुटी",
         "updateFailed": "सदस्य अपडेट करतेवेळी त्रुटी",
         "removeFailed": "सदस्य हटवतेवेळी त्रुटी"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2052,6 +2057,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2113,6 +2119,31 @@
         "prev": "Prev",
         "next": "Next",
         "range": "{{start}}–{{end}} च्या {{count}} पैकी"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2194,6 +2225,8 @@
         "decisionModel": "निर्णय मॉडेल",
         "decisionModelHint": "हे मॉडेल पूर्वनिर्धारित पर्यायांसह प्रश्नांना उत्तर देते (हे मजकूर तयार करत नाही). ते चॅट विनंत्या पूर्ण करू शकत नाही आणि चॅट मॉडेल यादीतून वगळले जाते.",
         "notDeclared": "घोषित नाही",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "होय",
         "no": "नाही",
         "declaredHint": "घोषित नाही = अज्ञात: मॉडेल पात्र राहते. मॉडेल हे करू शकत नसेल तरच नाही निवडा: ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतील."

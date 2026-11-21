@@ -23,7 +23,7 @@ this file for you.
 
 ## Auto-configure (recommended)
 
-With the [CLI](../../cli/commands.md#routerly-clients) installed and logged in:
+With the [CLI](../../cli/commands.md) installed and logged in:
 
 ```bash
 routerly clients configure continue --project <your-project>
@@ -69,6 +69,6 @@ prior state with:
 routerly clients undo <backupId>
 ```
 
-See [CLI: `routerly clients`](../../cli/commands.md#routerly-clients) for the full command
+See [CLI: `routerly clients`](../../cli/commands.md) for the full command
 reference, including `inspect` (check current status) and `doctor` (check
 service reachability).
