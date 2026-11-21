@@ -480,7 +480,15 @@
         "summaryCost": "custo do resumo",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de ranking",
@@ -1385,7 +1393,8 @@
         "users": "Usuários",
         "usage": "Uso",
         "test": "Testar",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite"
       },
       "backToRouters": "Voltar a Roteadores",
       "backToRoutersTitle": "Voltar a roteadores",
@@ -1959,6 +1968,43 @@
       "optimizerProfile": "Perfil de Otimizador",
       "unresolved": "{{id}} (não encontrado, aplicam-se as políticas padrão)",
       "noPolicies": "Nenhuma política"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "off": "Rewrite off",
+      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
+      "enable": "Enable rewrite",
+      "turnOff": "Turn off",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      }
     }
   },
   "connections": {
@@ -2759,14 +2805,16 @@
         "routing": "Roteador",
         "guardrail": "Guardrail",
         "judge": "Juiz",
-        "compaction": "Compactação"
+        "compaction": "Compactação",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "conclusão",
         "routing": "roteador",
         "guardrail": "guardrail",
         "judge": "juiz",
-        "compaction": "compactação"
+        "compaction": "compactação",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Falha ao carregar dados de uso:",
@@ -2905,7 +2953,8 @@
       "judge": "Judge",
       "compaction": "Compactação",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",

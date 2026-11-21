@@ -1836,6 +1836,22 @@ A rule with `log: true` (and `block` unset) forwards the request to the model wi
 consumer-visible impact; the match is recorded on the usage record for audit purposes.
 `block` and `log` are independent, so a rule may do both: block the request and record the match.
 
+### Response rewrite (router field) {#rewrite-router-field}
+
+A router of kind `router` may carry an optional `rewrite` block, accepted by `POST /api/routers` and `PUT /api/routers/:id` (omit on `PUT` to keep it, `null` clears it, an object is validated and replaces it). Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`. See the [operator guide](../guides/response-rewrite.md).
+
+```json
+{ "rewrite": { "enabled": true, "backend": "llm", "modelId": "ollama/llama3", "intensity": "light", "timeoutMs": 30000, "maxInputChars": 20000, "maxOutputChars": 30000, "maxExtraCostUsd": 0.01, "streamBufferMaxChars": 20000, "streamBufferTimeoutMs": 60000 } }
+```
+
+- `enabled` (required, boolean). Off or absent: no extra call, no trace, response unchanged.
+- `modelId`: required when `enabled`, must be a known model.
+- `backend`: `llm`. `intensity`: `light`, `medium`, `strong`. Numbers are positive; `timeoutMs` 1000 to 300000.
+
+An invalid block returns `400` with the standard contract: `{ "error": "validation_failed", "message": "Invalid rewrite config", "fields": [{ "path": "modelId", "message": "..." }] }`.
+
+Trace entries in the `response` panel: `rewrite:applied` (`{ version, backend, modelId, verification: "unavailable", inputTokens, outputTokens, costUsd, latencyMs, chars }`), `rewrite:skipped` (`{ reason }`) and `rewrite:fallback` (`{ reason }`, the original was delivered). The rewrite call is a usage record with `callType: "rewrite"`.
+
 ### Compactor (router field) {#compactor-router-field}
 
 A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).

@@ -480,7 +480,15 @@
         "summaryCost": "costo della sintesi",
         "cached": "cached"
       },
-      "piiMasked": "PII MASCHERATI (reversibile)"
+      "piiMasked": "PII MASCHERATI (reversibile)",
+      "rewrite": {
+        "title": "Riscrittura",
+        "model": "Modello di riscrittura",
+        "version": "Versione della trasformazione",
+        "cost": "Costo aggiuntivo",
+        "verification": "Verifica filigrana",
+        "unavailable": "non disponibile (nessun detector ufficiale)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -1385,7 +1393,8 @@
         "users": "Utenti",
         "usage": "Utilizzo",
         "test": "Test",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Riscrittura"
       },
       "backToRouters": "Torna ai router",
       "backToRoutersTitle": "Torna ai router",
@@ -1959,6 +1968,43 @@
       "optimizerProfile": "Profilo optimizer",
       "unresolved": "{{id}} (non trovato, valgono le policy predefinite)",
       "noPolicies": "Nessuna policy"
+    },
+    "rewrite": {
+      "title": "Riscrittura delle risposte",
+      "description": "Riscrive il testo finale della risposta con un modello a tua scelta, per attenuare le filigrane statistiche. Disattivata di default. Gira una sola volta, dopo gli altri controlli sulla risposta, e non dimostra mai che la filigrana sia sparita: non esiste un detector ufficiale, quindi il trace riporta \"verifica non disponibile\".",
+      "noPermission": "Non hai il permesso di vedere la riscrittura delle risposte.",
+      "off": "Riscrittura disattivata",
+      "offHint": "Le risposte sono consegnate com'e': nessuna chiamata aggiuntiva, nessun costo aggiuntivo.",
+      "enable": "Attiva la riscrittura",
+      "turnOff": "Disattiva",
+      "model": "Modello di riscrittura",
+      "noModel": "Scegli un modello",
+      "modelHint": "Usa un modello il cui serving non aggiunge filigrana, ad esempio un modello Ollama locale. Il testo della risposta gli viene inviato.",
+      "privacy": "Privacy: il testo della risposta (gia' ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
+      "intensity": "Intensita'",
+      "intensities": {
+        "light": "Leggera",
+        "medium": "Media",
+        "strong": "Forte"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Risposta piu' lunga da riscrivere (caratteri)",
+      "maxOutput": "Riscrittura piu' lunga accettata (caratteri)",
+      "maxCost": "Tetto di costo aggiuntivo per riscrittura (USD)",
+      "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di piu' viene saltata.",
+      "streamMaxChars": "Streaming: caratteri trattenuti prima della riscrittura",
+      "streamTimeout": "Streaming: tempo concesso per raccogliere la risposta (ms)",
+      "streamHint": "In streaming la risposta viene trattenuta finche' non e' riscritta, quindi il primo byte arriva dopo. Oltre un limite si consegna l'originale.",
+      "excluded": "Non si riscrivono: errori, rifiuti, chiamate a strumenti, output JSON, immagini e audio, codice, citazioni e il passthrough nativo Anthropic. Il motivo e' nel trace.",
+      "save": "Salva",
+      "saving": "Salvataggio...",
+      "saved": "Salvato",
+      "errors": {
+        "loadFailed": "Caricamento dei modelli non riuscito",
+        "saveFailed": "Errore nel salvataggio della riscrittura",
+        "modelRequired": "Scegli un modello di riscrittura.",
+        "invalidNumber": "Inserisci un numero positivo."
+      }
     }
   },
   "connections": {
@@ -2759,14 +2805,16 @@
         "routing": "Router",
         "guardrail": "Guardrail",
         "judge": "Valutatore",
-        "compaction": "Compattazione"
+        "compaction": "Compattazione",
+        "rewrite": "Riscrittura"
       },
       "callerBadge": {
         "completion": "Completamento",
         "routing": "Router",
         "guardrail": "Guardrail",
         "judge": "Valutatore",
-        "compaction": "compattazione"
+        "compaction": "compattazione",
+        "rewrite": "riscrittura"
       },
       "errors": {
         "loadFailedPrefix": "Impossibile caricare i dati di utilizzo:",
@@ -2905,7 +2953,8 @@
       "judge": "Judge",
       "compaction": "Compaction",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Riscrittura"
     },
     "outcomes": {
       "success": "Success",

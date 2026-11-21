@@ -2,11 +2,11 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
-import type { PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { instancesById, modelStatus } from '../lib/model-status.js';
 
@@ -1794,6 +1794,150 @@ Examples:
 }
 
 
+// ─── rewrite (ROUT-562) ──────────────────────────────────────────────────────
+
+interface RewriteSetOpts {
+  enable?: boolean; disable?: boolean; model?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
+  maxCost?: string; streamMaxChars?: string; streamTimeout?: string; json?: boolean;
+}
+
+function positiveNumber(flag: string, raw: string, integer = true): number {
+  const n = Number(raw);
+  if (raw.trim() === '' || !Number.isFinite(n) || n <= 0 || (integer && !Number.isInteger(n))) {
+    cliFail(`Error: ${flag} must be a positive ${integer ? 'integer' : 'number'}. Got "${raw}".`);
+  }
+  return n;
+}
+
+/** Merges the `set` options onto the stored rewrite (or a disabled one) and validates the local part. */
+function applyRewriteOptions(stored: RewriteConfig | undefined, opts: RewriteSetOpts): RewriteConfig {
+  if (opts.enable && opts.disable) cliFail('Error: --enable and --disable cannot be used together.');
+  const cfg: RewriteConfig = structuredClone(stored ?? { enabled: false });
+  if (opts.enable) cfg.enabled = true;
+  if (opts.disable) cfg.enabled = false;
+  if (opts.model !== undefined) cfg.modelId = opts.model;
+  if (opts.intensity !== undefined) {
+    if (!(REWRITE_INTENSITIES as readonly string[]).includes(opts.intensity)) cliFail(`Error: --intensity must be one of: ${REWRITE_INTENSITIES.join(', ')}.`);
+    cfg.intensity = opts.intensity as RewriteIntensity;
+  }
+  if (opts.timeout !== undefined) cfg.timeoutMs = positiveNumber('--timeout', opts.timeout);
+  if (opts.maxInput !== undefined) cfg.maxInputChars = positiveNumber('--max-input', opts.maxInput);
+  if (opts.maxOutput !== undefined) cfg.maxOutputChars = positiveNumber('--max-output', opts.maxOutput);
+  if (opts.maxCost !== undefined) cfg.maxExtraCostUsd = positiveNumber('--max-cost', opts.maxCost, false);
+  if (opts.streamMaxChars !== undefined) cfg.streamBufferMaxChars = positiveNumber('--stream-max-chars', opts.streamMaxChars);
+  if (opts.streamTimeout !== undefined) cfg.streamBufferTimeoutMs = positiveNumber('--stream-timeout', opts.streamTimeout);
+  if (cfg.enabled && !cfg.modelId) cliFail('Error: --model is required to enable the rewrite.');
+  return cfg;
+}
+
+function printRewrite(cfg: RewriteConfig | undefined): void {
+  if (!cfg) {
+    console.log('Rewrite not configured (off: no extra call, the response is untouched)');
+    return;
+  }
+  const label = (s: string) => chalk.gray(s.padEnd(20));
+  const d = REWRITE_DEFAULTS;
+  console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off')}`);
+  console.log(`  ${label('Backend:')}${cfg.backend ?? d.backend}`);
+  console.log(`  ${label('Model:')}${cfg.modelId ?? chalk.gray('(none)')}`);
+  console.log(`  ${label('Intensity:')}${cfg.intensity ?? d.intensity}`);
+  console.log(`  ${label('Timeout:')}${cfg.timeoutMs ?? d.timeoutMs} ms`);
+  console.log(`  ${label('Max input:')}${cfg.maxInputChars ?? d.maxInputChars} chars`);
+  console.log(`  ${label('Max output:')}${cfg.maxOutputChars ?? d.maxOutputChars} chars`);
+  console.log(`  ${label('Extra cost cap:')}${cfg.maxExtraCostUsd !== undefined ? `$${cfg.maxExtraCostUsd} per rewrite` : 'none'}`);
+  console.log(`  ${label('Stream buffer:')}${cfg.streamBufferMaxChars ?? d.streamBufferMaxChars} chars, ${cfg.streamBufferTimeoutMs ?? d.streamBufferTimeoutMs} ms`);
+}
+
+/** Router PUT needs the identity fields; mirrors `compactorBody`. */
+function rewriteBody(router: RouterConfig, rewrite: RewriteConfig | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, rewrite };
+}
+
+function makeRewriteCommand(): Command {
+  const cmd = new Command('rewrite').description('Rewrite the final text answer with a model that adds no watermark (off by default; never proves a watermark is gone)');
+
+  cmd.command('show <router>')
+    .description('Show the rewrite configuration of a router')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite show my-api
+  routerly router rewrite show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: router.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.bold(`\nRewrite — ${router.name}`));
+        printRewrite(router.rewrite);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description('Create or modify the router rewrite (only the options you pass change)')
+    .option('--enable', 'Turn the rewrite on (needs --model)')
+    .option('--disable', 'Turn the rewrite off, the configuration is kept')
+    .option('--model <id>', 'Chat model that rewrites: a local/Ollama or OpenAI-compatible model whose serving adds no watermark')
+    .option('--intensity <level>', `How far the text may move: ${REWRITE_INTENSITIES.join(', ')} (default light)`)
+    .option('--timeout <ms>', 'Time allowed to the model call (default 30000)')
+    .option('--max-input <chars>', 'Longer answers are not rewritten (default 20000)')
+    .option('--max-output <chars>', 'A longer rewrite is discarded (default 30000)')
+    .option('--max-cost <usd>', 'Ceiling on the extra cost of one rewrite, USD')
+    .option('--stream-max-chars <chars>', 'Streaming: characters held before the rewrite (default 20000)')
+    .option('--stream-timeout <ms>', 'Streaming: time allowed to collect the stream (default 60000)')
+    .option('--json', 'Output the stored rewrite as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite set my-api --enable --model ollama/llama3 --intensity light
+  routerly router rewrite set my-api --max-cost 0.01 --timeout 20000
+  routerly router rewrite set my-api --disable
+`)
+    .action(async (nameOrId: string, opts: RewriteSetOpts) => {
+      try {
+        if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const router = await resolveRouter(nameOrId);
+        const cfg = applyRewriteOptions(router.rewrite, opts);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, cfg));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: saved.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite saved for "${router.name}" (${cfg.enabled ? 'on' : 'off'}).`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description('Remove the rewrite configuration of a router')
+    .option('--json', 'Output the result as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -2184,6 +2328,7 @@ Examples:
   cmd.addCommand(makeCallConfigCommand());
   cmd.addCommand(makePrivacyCommand());
   cmd.addCommand(makeCompactorCommand());
+  cmd.addCommand(makeRewriteCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makePassthroughCommand());
   cmd.addCommand(makeTokenSubCommand());

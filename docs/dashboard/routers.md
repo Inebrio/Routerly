@@ -361,6 +361,24 @@ The Playground trace and the request log show the outcome under `compactor:check
 
 ---
 
+## Rewrite Tab
+
+Rewrite the final text answer with a model that adds no watermark. Shown for routers of kind `router` to users with `optimizers:read`; editing needs `optimizers:manage` and `router:write`, otherwise the fields are read-only. Twin of the Compactor tab. See [Guide: Response rewrite](../guides/response-rewrite.md).
+
+With no rewrite configured the tab shows **Rewrite off** and **Enable rewrite**: answers are delivered as they are. Enabled, it shows a privacy notice (the answer text goes to the rewrite model; provider terms and AI Act duties) and the fields:
+
+| Field | Meaning |
+|---|---|
+| **Rewrite model** | Chat model that rewrites. Required |
+| **Intensity** | Light, Medium, Strong |
+| **Timeout (ms)**, **Longest answer to rewrite**, **Longest rewrite accepted** | Limits; empty uses the default shown as placeholder |
+| **Extra cost cap per rewrite (USD)** | Empty: no cap |
+| **Streaming: characters held / time allowed** | Hold limits for streams |
+
+**Save** stores it, **Turn off** keeps the settings with the rewrite off. A missing model or a non positive number blocks the save with an inline message. The trace shows a **Rewrite** box (applied, skipped or fallback, with reason, model, transformation version, tokens, cost and "Watermark verification: unavailable"); the Usage page has a **Rewrite** caller and timeline kind for the rewrite calls.
+
+---
+
 ## Tokens Tab
 
 Manage Bearer tokens for this router.

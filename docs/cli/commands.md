@@ -826,6 +826,39 @@ routerly router privacy clear <router> [--json]
 ```
 
 Removes the router's own requirements (a bound profile's stay). Output: `✓ Privacy requirements cleared for "my-api".` Requires `router:write`.
+### Response rewrite - `routerly router rewrite`
+
+Rewrite the final text answer with a model that adds no watermark. Off by default; never proves a watermark is gone. See [Guide: Response rewrite](../guides/response-rewrite.md).
+
+#### `routerly router rewrite show <router>`
+
+Show the rewrite settings. `--json` prints `{ "rewrite": <config> }`, or `{ "rewrite": null }`. Without a config: `Rewrite not configured (off: no extra call, the response is untouched)`.
+
+#### `routerly router rewrite set <router>`
+
+Create or modify the rewrite. Only the options you pass change. At least one option is required; enabling needs a model.
+
+| Option | Description |
+|--------|-------------|
+| `--enable` / `--disable` | Turn it on (needs `--model`) or off; the settings are kept |
+| `--model <id>` | Chat model that rewrites (local/Ollama or OpenAI-compatible, no watermark in its serving) |
+| `--intensity <level>` | `light` (default), `medium`, `strong` |
+| `--timeout <ms>` | Model call timeout (default 30000) |
+| `--max-input <chars>` / `--max-output <chars>` | Longest answer rewritten (20000) / longest rewrite accepted (30000) |
+| `--max-cost <usd>` | Ceiling on the extra cost of one rewrite |
+| `--stream-max-chars <chars>` / `--stream-timeout <ms>` | Streaming hold limits (20000 / 60000) |
+| `--json` | Print the stored rewrite as JSON |
+
+```bash
+routerly router rewrite set my-api --enable --model ollama/llama3 --intensity light
+routerly router rewrite set my-api --max-cost 0.01 --timeout 20000
+routerly router rewrite set my-api --disable
+```
+
+#### `routerly router rewrite clear <router>`
+
+Remove the rewrite settings of a router.
+
 ### Compactor - `routerly router compactor`
 
 Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).

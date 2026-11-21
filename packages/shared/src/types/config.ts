@@ -2,6 +2,7 @@
 
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
+import type { RewriteConfig } from './rewrite.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
@@ -1106,6 +1107,8 @@ export interface RouterConfig {
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
+  /** Optional rewrite of the final text answer (ROUT-562). Absent or `enabled: false` = no effect. Kind `router` only. */
+  rewrite?: RewriteConfig;
   /**
    * Capture prompts and model answers in this router's traces. Off by default:
    * a trace carries metadata only (models, scores, tokens, cost, latency).
@@ -1711,7 +1714,7 @@ export interface TraceEntry {
 
 export type CallOutcome = 'success' | 'error' | 'budget_exceeded' | 'timeout' | 'blocked';
 
-export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction'] as const;
+export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction', 'rewrite'] as const;
 
 export type CallType = (typeof CALL_TYPES)[number];
 
@@ -1722,7 +1725,7 @@ export type CallType = (typeof CALL_TYPES)[number];
  * then everything tracked was a completion.
  */
 export function isCompletionCall(callType?: CallType): boolean {
-  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction';
+  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction' && callType !== 'rewrite';
 }
 
 /**

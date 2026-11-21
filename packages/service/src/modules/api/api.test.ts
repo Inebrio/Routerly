@@ -15204,6 +15204,81 @@ describe('Optimizers API', () => {
     expect(res.statusCode).toBe(403)
   })
 
+  // ── Response rewrite (ROUT-562): same gate as the compactor; enabled needs a known model ──
+  const rewriteOff = { enabled: false, modelId: 'local/rewriter', intensity: 'light', timeoutMs: 20000, maxExtraCostUsd: 0.01 }
+  const putRewrite = (app: Awaited<ReturnType<typeof buildApp>>, rewrite: unknown) => app.inject({
+    method: 'PUT', url: '/api/routers/p1',
+    headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+    payload: JSON.stringify({ name: 'Test', models: [], rewrite }),
+  })
+
+  it('PUT /api/routers/:id persists rewrite, keeps it when absent, clears it on null', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, rewrite: rewriteOff }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const set = await putRewrite(app, { ...rewriteOff, intensity: 'strong' })
+    const keep = await app.inject({
+      method: 'PUT', url: '/api/routers/p1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [] }),
+    })
+    const clear = await putRewrite(app, null)
+    await app.close()
+    expect((set.json() as Record<string, any>)['rewrite'].intensity).toBe('strong')
+    expect((keep.json() as Record<string, unknown>)['rewrite']).toEqual(rewriteOff)
+    expect((clear.json() as Record<string, unknown>)['rewrite']).toBeUndefined()
+  })
+
+  it('PUT /api/routers/:id returns 403 for rewrite without optimizers:manage', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    authAs(pwUser, [pwRole])
+    const app = await buildApp()
+    const res = await putRewrite(app, rewriteOff)
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('PUT /api/routers/:id returns 400 with the error contract for an invalid rewrite', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const bad = [
+      { enabled: true },
+      { ...rewriteOff, intensity: 'extreme' },
+      { ...rewriteOff, backend: 'http' },
+      { ...rewriteOff, timeoutMs: 5 },
+      { ...rewriteOff, maxExtraCostUsd: -1 },
+      { enabled: true, modelId: 'ghost-model' },
+    ]
+    for (const body of bad) {
+      const res = await putRewrite(app, body)
+      expect(res.statusCode).toBe(400)
+      expect((res.json() as { error: string }).error).toBe('validation_failed')
+    }
+    await app.close()
+  })
+
+  it('POST /api/routers persists rewrite (201)', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/routers',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], rewrite: rewriteOff }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect((res.json() as Record<string, unknown>)['rewrite']).toEqual(rewriteOff)
+  })
+
   it('GET /api/optimizers lists installed optimizers with optimizers:read (200)', async () => {
     installFakeRegistry()
     authAs(adminUser)

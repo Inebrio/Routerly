@@ -4652,3 +4652,82 @@ describe('pii add --mode', () => {
     exit.mockRestore();
   });
 });
+
+// ─── router rewrite (ROUT-562) ───────────────────────────────────────────────
+
+describe('router rewrite', () => {
+  const rw = { enabled: true, modelId: 'ollama/llama3', intensity: 'light', maxExtraCostUsd: 0.01 };
+  let out: string[];
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'rewrite', ...args]);
+  const putBody = () => mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as Record<string, unknown>;
+
+  beforeEach(() => {
+    out = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+  });
+  afterEach(() => exitSpy.mockRestore());
+
+  it('show --json prints the stored rewrite, or null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ rewrite: rw });
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ rewrite: null });
+  });
+
+  it('show prints the effective values, defaults included, and the off state when absent', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    await run('show', 'my-api');
+    const text = out.join('\n');
+    expect(text).toContain('ollama/llama3');
+    expect(text).toContain('30000 ms');
+    expect(text).toContain('$0.01 per rewrite');
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('Rewrite not configured');
+  });
+
+  it('set starts from disabled and applies the options', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', '--model', 'ollama/llama3', '--intensity', 'strong', '--timeout', '20000', '--max-cost', '0.02', '--stream-max-chars', '5000');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
+    expect(putBody()).toEqual({
+      name: 'my-api', models: [],
+      rewrite: { enabled: true, modelId: 'ollama/llama3', intensity: 'strong', timeoutMs: 20000, maxExtraCostUsd: 0.02, streamBufferMaxChars: 5000 },
+    });
+  });
+
+  it('set merges onto the stored config and --disable keeps the rest', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--disable');
+    expect(putBody().rewrite).toEqual({ ...rw, enabled: false });
+  });
+
+  it('set refuses enabling without a model, bad numbers and a bad intensity before any request', async () => {
+    for (const args of [['--enable'], ['--intensity', 'extreme'], ['--timeout', '0'], ['--max-cost', 'abc'], ['--enable', '--disable']]) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([baseRouter]);
+      await expect(run('set', 'my-api', ...args)).rejects.toThrow('exit');
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    }
+  });
+
+  it('set with no options fails', async () => {
+    await expect(run('set', 'my-api')).rejects.toThrow('exit');
+  });
+
+  it('clear sends rewrite null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], rewrite: null });
+  });
+});
