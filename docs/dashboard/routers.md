@@ -67,7 +67,7 @@ Shows and lets you edit:
 
 ## Connect Tab
 
-**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list. CLI equivalent: `routerly clients endpoints`.
+**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
 
 ---
 
