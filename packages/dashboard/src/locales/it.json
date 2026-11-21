@@ -3499,7 +3499,8 @@
       "hint": "Ciò a cui il provider si impegna per questa connessione. Una proprietà non impostata è sconosciuta e non soddisfa mai un requisito.",
       "inherited": "Ereditato dalla connessione: {{value}}",
       "inheritedNone": "Non dichiarato sulla connessione (sconosciuto)",
-      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello."
+      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello.",
+      "usedBy": "Questi claim sono verificati sui requisiti privacy di ogni router che usa questo modello (router, scheda Routing). Senza un claim dichiarato il modello è escluso ogni volta che un router lo richiede."
     },
     "errors": {
       "invalid": "Correggi gli errori nei metadati di privacy prima di salvare.",
@@ -3528,7 +3529,8 @@
       "none": "Nessun requisito: ogni destinazione è idonea.",
       "fromProfile": "Dal profilo",
       "fromProfileHint": "Il profilo associato \"{{label}}\" aggiunge questi requisiti. Vengono uniti a quelli del router: vale la combinazione più restrittiva.",
-      "mergeNote": "I requisiti del router e del profilo associato vengono uniti; vale il più restrittivo."
+      "mergeNote": "I requisiti del router e del profilo associato vengono uniti; vale il più restrittivo.",
+      "impact": "Una destinazione che non soddisfa tutti i requisiti non riceve richieste. Se nessuna destinazione è idonea, il router risponde a ogni richiesta con un errore (503). Controlla l'idoneità qui sotto prima di salvare."
     },
     "eligibility": {
       "title": "Idoneità delle destinazioni",
@@ -3552,7 +3554,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Intento semantico"
       },
-      "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router."
+      "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
+      "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",
+      "blockingTitle": "Nessuna destinazione è idonea.",
+      "blocking": "Salvato così, il router rifiuta ogni richiesta con un errore (503). Dichiara i claim mancanti sulle destinazioni qui sotto oppure allenta i requisiti.",
+      "summary": "{{eligible}} destinazioni su {{total}} ricevono richieste.",
+      "otherExcluded": "{{count}} destinazioni escluse con un altro ruolo (routing, guardrail, intento semantico) perdono solo quella funzione.",
+      "fix": "Rimedio",
+      "declare": "Dichiara i claim"
     },
     "reason": {
       "retention_unknown": "Conservazione sconosciuta",

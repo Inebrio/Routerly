@@ -3499,7 +3499,8 @@
       "hint": "What the provider commits to for this connection. An unset property is unknown and never satisfies a requirement.",
       "inherited": "Inherited from the connection: {{value}}",
       "inheritedNone": "Not declared on the connection (unknown)",
-      "ownHint": "Declaring a value here overrides the connection for this model."
+      "ownHint": "Declaring a value here overrides the connection for this model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
     },
     "errors": {
       "invalid": "Fix the privacy metadata errors before saving.",
@@ -3528,7 +3529,8 @@
       "none": "No requirements: every destination is eligible.",
       "fromProfile": "From profile",
       "fromProfileHint": "The bound profile \"{{label}}\" adds these requirements. They are merged with the router's own: the strictest combination applies.",
-      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies."
+      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Destination eligibility",
@@ -3552,7 +3554,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantic intent"
       },
-      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible."
+      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Retention unknown",

@@ -81,7 +81,7 @@ export function PrivacyMetadataEditor({ value, onChange, readOnly = false, inher
   return (
     <div className="form-group" data-testid="privacy-metadata-editor">
       <label className="form-label" style={{ marginBottom: 6 }}>{t('privacy.title')}</label>
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.metadata.hint')}</p>
+      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.metadata.hint')} {t('privacy.metadata.usedBy')}</p>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>{t('privacy.disclaimer')}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {PROPERTIES.map(prop => {

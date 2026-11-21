@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
-import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, type Model, type RoutingProfile } from '../../api';
+import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type Model, type RoutingProfile } from '../../api';
 import { modelsOfKind } from '../../utils/models';
 import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
@@ -124,6 +124,20 @@ export function RouterRoutingTab() {
       .finally(() => { if (live) setDiagLoading(false); });
     return () => { live = false; };
   }, [router, canReadPrivacy]);
+
+  // While the requirements are edited, show what they would do before they are saved (same service computation, nothing stored).
+  const privacyDraftKey = JSON.stringify(privacyRequirementsForSave(privacyReq));
+  const privacySavedKey = JSON.stringify(privacyRequirementsForSave(router?.privacyRequirements));
+  useEffect(() => {
+    if (!router || !canReadPrivacy || privacyDraftKey === privacySavedKey) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      previewRouterPrivacy(router.id, JSON.parse(privacyDraftKey))
+        .then(d => { if (live) { setDiag(d); setDiagError(''); } })
+        .catch(e => { if (live) setDiagError(e instanceof Error ? e.message : t('privacy.errors.loadFailed')); });
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [privacyDraftKey, privacySavedKey, router, canReadPrivacy]);
 
   const isDirty = (() => {
     /* v8 ignore next */
