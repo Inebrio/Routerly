@@ -127,8 +127,13 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
 - i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
 - Drawer and row menu (ROUT-767) — `Drawer` and `ActionMenu` are shared, first used by the connections tree. Open: (a) the notification detail drawer in `ProfilePage` is a local implementation and should adopt `Drawer`; (b) the Models page and other lists still show a row of icon buttons and should adopt `ActionMenu`; (c) the drawer's unsaved-changes guard watches `input` events inside it, so changes made only through custom pickers (`SearchableSelect`, tiles) do not mark it dirty — forms should expose a real dirty flag. The drawer traps Tab inside the panel and returns focus to the opener (the row menu trigger when opened from a menu). Where: `components/Drawer.tsx`, `components/ActionMenu.tsx`, `pages/ConnectionsPage.tsx`. Status: open.
-
 - UAT-04 minor observations (ROUT-484, evidence `/opt/routerly/evidence/ROUT-469/uat-04-NN.txt`) not fixed: icon Remove cut at 1400px on the Models page (UAT-04-12); the UAT-04-08 case text cites `catalog repos refresh` while the real command is `catalog refresh` (the UAT catalog is not in this branch); Vertex from the uat-box fails with UNABLE_TO_VERIFY_LEAF_SIGNATURE because the lab intercepts TLS for oauth2.googleapis.com (environment, UAT-04-27). openai-oauth non-stream `model` and auth errors without circuit breaker are tracked as ROUT-816 and ROUT-817. Status: open.
+
+## Added by ROUT-570 (real provider quota foundation, 20/11/2026)
+- Quota sources — the `provider` origin (a read endpoint with cache and minimum interval) is not implemented: no documented endpoint works with the credentials already on a connection (docs/reference/quota-sources.md). Open until a provider offers one.
+- Quota header store — in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
+- i18n — the new `connections.form.quota.*` keys carry the English text in every locale except where already translated (only `en`). Status: open.
+- Quota display — limit snapshots expose `quotaSource` and `stale`, but the dashboard model limits view and `model limits` table do not show `stale` yet. Status: open.
 
 ## Added by ROUT-768 (import from the catalog per connection, 20/11/2026)
 - Model Discovery (global mode) — `isConfigured` is computed on the upstream id only: with two accounts of one provider it shows "configured" for both. Good looks like: Discovery global derives from the per-connection `present` (or shows the accounts that have it). Where: `GET /api/models/catalog` in `modules/api/api.ts`. Status: open.
