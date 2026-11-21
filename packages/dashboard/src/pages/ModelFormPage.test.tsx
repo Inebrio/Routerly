@@ -1559,6 +1559,28 @@ describe('ModelFormPage — save edit', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
+  it('a failed save shows its error right above the Save button, not at the top of the form (ROUT-837)', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    mockUpdateModel.mockRejectedValueOnce(new Error('Invalid privacy'));
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    const alert = await screen.findByText('Invalid privacy');
+    expect(alert.closest('fieldset')).toBeNull();
+    expect(alert.nextElementSibling?.contains(screen.getByRole('button', { name: /Save Changes/ }))).toBe(true);
+  });
+
+  it('a claim declared on the model is sent with the save (ROUT-837)', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect(mockUpdateModel.mock.calls.at(-1)![1]).toMatchObject({ privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } });
+  });
+
   it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
