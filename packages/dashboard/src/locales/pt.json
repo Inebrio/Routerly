@@ -2120,7 +2120,6 @@
       }
     },
     "tree": {
-      "toggle": "Mostrar ou ocultar modelos de {{label}}",
       "modelCount": "{{count}} modelo",
       "modelCount_other": "{{count}} modelos",
       "noModels": "Ainda não há modelos nesta ligação.",
@@ -2132,9 +2131,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {

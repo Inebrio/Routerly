@@ -46,21 +46,12 @@ function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
   return 'directApi';
 }
 
-interface FormProps {
-  /** Connection to edit; omitted = the route param, or creation. */
-  id?: string | undefined;
-  /** Embedded in a drawer: called with the saved connection id instead of navigating. */
-  onSaved?: (id: string) => void;
-  onCancel?: () => void;
-}
-
-/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
-export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps = {}) {
+/** Dedicated page: create (`/connections/new`) or edit (`/connections/:id/edit`). Back goes to the connection, or the list. */
+export function ConnectionFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams<{ id?: string }>();
-  const id = idProp ?? params.id;
-  const embedded = Boolean(onSaved);
+  const id = params.id;
   const isEditing = Boolean(id);
   const { can } = useAuth();
 
@@ -150,7 +141,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
 
   // Models loaded from the catalog arrive disabled: take the operator to them, filtered to this connection.
   function afterLoad(connectionId: string, loaded: number): boolean {
-    if (embedded || loaded === 0 || !can('model:read')) return false;
+    if (loaded === 0 || !can('model:read')) return false;
     navigate(`/dashboard/models?connection=${encodeURIComponent(connectionId)}&loaded=${loaded}`);
     return true;
   }
@@ -193,7 +184,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         const updated = await updateConnection(id, patch);
         if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
-        onSaved?.(id);
+        navigate(`/dashboard/connections/${encodeURIComponent(id!)}`);
       } else {
         const created = await createConnection({
           providerId,
@@ -209,16 +200,16 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
-        onSaved?.(created.id);
+        navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
       }
-      if (!embedded) navigate('/dashboard/connections');
     } catch (e) {
       setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
       setSaving(false);
     }
   }
 
-  const goBack = () => (onCancel ? onCancel() : navigate('/dashboard/connections'));
+  const backTo = id ? `/dashboard/connections/${encodeURIComponent(id)}` : '/dashboard/connections';
+  const goBack = () => navigate(backTo);
 
   // The exact name the server would generate, so a blank field is a preview and not a guess.
   const suggestedLabel = suggestConnectionLabel(
@@ -248,7 +239,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
 
   return (
     <>
-      {!embedded && <div className="page-header">
+      <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('connections.form.backToConnections')}</span>
         </button>
@@ -261,14 +252,13 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           {enabledToggle}
         </div>
         <p>{isEditing ? t('connections.form.editSubtitle') : t('connections.form.addSubtitle')}</p>
-      </div>}
+      </div>
 
-      <div className={embedded ? undefined : 'page-body'}>
+      <div className="page-body">
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
-          {embedded && <div className="form-group">{enabledToggle}</div>}
 
           <div className="form-section">
             <h3 className="section-title">{t('connections.form.sectionTitle')}</h3>

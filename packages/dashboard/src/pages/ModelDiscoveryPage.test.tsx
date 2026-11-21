@@ -777,7 +777,7 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     await user.click(screen.getByRole('button', { name: /import selected/i }));
     expect(imp()).toHaveBeenCalledWith('c1', ['a', 'b'], true);
     expect(await screen.findByText(/2 models imported into Main/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Go to the models of this connection' }).getAttribute('href')).toBe('/dashboard/connections?connection=c1');
+    expect(screen.getByRole('link', { name: 'Go to the models of this connection' }).getAttribute('href')).toBe('/dashboard/connections/c1');
     expect(navigateFn).not.toHaveBeenCalled();
     expect(mockConnCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
     expect(screen.queryByText('2 selected')).toBeNull();
