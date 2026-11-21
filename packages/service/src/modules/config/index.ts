@@ -12,6 +12,7 @@ import {
   migrateOrchestratorCandidateOrder,
   migratePassthroughPseudoModel,
   migrateUserRouterIds,
+  migrateMemberOrigin,
 } from './migrate.js'
 
 /**
@@ -80,6 +81,11 @@ export const configModule = defineModule({
     if (userRouterIdsMigrated > 0) {
        
       console.log(`[startup] backfilled routerIds on ${userRouterIdsMigrated} user(s) missing it`)
+    }
+    const memberOriginMigrated = await migrateMemberOrigin()
+    if (memberOriginMigrated > 0) {
+
+      console.log(`[startup] marked membership origin on ${memberOriginMigrated} router(s)`)
     }
     const tokensMigrated = await migrateAccessTokens()
     if (tokensMigrated > 0) {

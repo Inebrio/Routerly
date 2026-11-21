@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} секунду тому",
       "secondsAgo_other": "{{count}} секунд тому",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "Користувач",
         "role": "Роль",
-        "actions": "Дії"
+        "actions": "Дії",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не вдалося завантажити користувачів",
         "addFailed": "Помилка додавання члена",
         "updateFailed": "Помилка оновлення члена",
         "removeFailed": "Помилка видалення члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2046,7 +2052,14 @@
       "price": "${{input}} вх. / ${{output}} вих. за 1M",
       "addModel": "Додати модель",
       "discover": "Знайти моделі",
-      "orphans": "Моделі без підключення ({{count}})"
+      "orphans": "Моделі без підключення ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2106,6 +2119,31 @@
         "prev": "Перед",
         "next": "Далі",
         "range": "{{start}}{{end}} з {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2187,6 +2225,8 @@
         "decisionModel": "Модель прийняття рішень",
         "decisionModelHint": "Ця модель відповідає на питання з визначеними варіантами (не генерує текст). Не може обслуговувати запити чату і виключена зі списків чат-моделей.",
         "notDeclared": "Не заявлено",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Так",
         "no": "Ні",
         "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."

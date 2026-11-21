@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} સેકંડ પહેલાં",
       "secondsAgo_other": "{{count}} સેકંડ પહેલાં",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "વપરાશકર્તા",
         "role": "ભૂમિકા",
-        "actions": "ક્રિયાઓ"
+        "actions": "ક્રિયાઓ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "વપરાશકર્તાઓ લોડ નિષ્ફળ",
         "addFailed": "સભ્ય ઉમેરવામાં ભૂલ",
         "updateFailed": "સભ્ય અપડેટ નિષ્ફળ",
         "removeFailed": "સભ્ય દૂર કરવું નિષ્ફળ"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2046,7 +2052,14 @@
       "price": "${{input}} ઇન / ${{output}} આઉટ પ્રતિ 1M",
       "addModel": "મોડેલ ઉમેરો",
       "discover": "મોડેલ શોધો",
-      "orphans": "કનેક્શન વગરના મોડેલ ({{count}})"
+      "orphans": "કનેક્શન વગરના મોડેલ ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2106,6 +2119,31 @@
         "prev": "પાછલું",
         "next": "આગલું",
         "range": "{{start}}–{{end}} નું {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2187,6 +2225,8 @@
         "decisionModel": "નિર્ણય મોડલ",
         "decisionModelHint": "આ મોડલ અગાઉથી નિર્ધારિત વિકલ્પો સાથે પ્રશ્નોના જવાબ આપે છે (તે ટેક્સ્ટ જનરેટ નથી કરતું). તે ચેટ વિનંતીઓ માટે સેવા આપી શકતું નથી અને ચેટ મોડલ સૂચિમાંથી બહાર છે.",
         "notDeclared": "જાહેર નથી",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "હા",
         "no": "ના",
         "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."

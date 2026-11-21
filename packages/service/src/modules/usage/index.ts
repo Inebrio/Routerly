@@ -52,7 +52,26 @@ export const usageModule: RouterlyModule = defineModule({
         // Only the guardrail-blocked usage event lives here (today: trackBlockedRequest in routes/*.ts).
         // Completion / stream / messages / passthrough usage is self-tracked upstream, do not re-record.
         const blockedBy = ctx.blockedBy
-        if (!blockedBy) return
+        if (!blockedBy) {
+          // Router without an available model: 503 (or the last upstream error), nothing was sent upstream (ROUT-794).
+          if (!ctx.noModelsError) return
+          const models = await listEffectiveModelsIncludingDisabled()
+          const firstModelId = ctx.router.models?.[0]?.modelId
+          const model = firstModelId ? models.find((m) => m.id === firstModelId) : undefined
+          await trackUsage({
+            routerId: ctx.router.id,
+            ...(model ? { model } : { modelId: 'unknown' }),
+            inputTokens: 0,
+            outputTokens: 0,
+            latencyMs: 0,
+            outcome: 'error',
+            errorMessage: ctx.noModelsError,
+            callType: 'completion',
+            traceId: ctx.traceId,
+            ...(ctx.token ? { tokenId: ctx.token.id } : {}),
+          }).catch(() => {})
+          return
+        }
         const isBudget = blockedBy === 'budget' // limit rejection, not a guardrail rule
         // usage attribution: still account for disabled-connection models
         const models = await listEffectiveModelsIncludingDisabled()

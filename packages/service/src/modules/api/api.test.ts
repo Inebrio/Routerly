@@ -942,7 +942,7 @@ describe('GET /api/system/info', () => {
 
   it('valid session: effective host and port, for `routerly status` (ROUT-421)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { host: '0.0.0.0', port: 3099 }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -951,7 +951,7 @@ describe('GET /api/system/info', () => {
 
   it('reports a persisted stable channel verbatim and never rewrites the config', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'stable' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'stable' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -964,7 +964,7 @@ describe('GET /api/system/info', () => {
 
   it('reports channel and rawChannel identically for a stored canonical channel (RC-4 AC2)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' ? [] : { channel: 'current' }) as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'roles' || t === 'routers' ? [] : { channel: 'current' }) as any)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/system/info', headers: adminAuthHeaders() })
     await app.close()
@@ -1991,7 +1991,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
       payload: JSON.stringify({ name: 'Orc', kind: 'orchestrator', candidates: [{ routerId: 'r1' }] }),
     })
     await app.close()
-    expect(routersCallCount).toBe(1)
+    expect(routersCallCount).toBe(2) // 1 auth-hook scope read (ROUT-781) + 1 inside the lock
     expect(res.statusCode).toBe(201)
     expect(res.json().candidates).toEqual([{ routerId: 'r1', name: 'Plain Router' }])
   })
@@ -4173,6 +4173,45 @@ describe('Permission hard-block hook (RTR-04)', () => {
     })
   })
 
+  it('answers 403 without the file list to an authenticated user lacking settings:write (ROUT-793)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'noperm-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'noperm-id', email: 'noperm@example.com', passwordHash: 'hashed', roleId: 'noperm', projectIds: [] }]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoPerm', permissions: ['settings:read'] }]
+      return []
+    })
+    mockCheckPermissions.mockResolvedValueOnce({
+      blocked: true, bypassActive: false,
+      unsafe: [{ file: 'users', path: '/x/users.json', mode: '644', severity: 'secret' }],
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/settings', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(res.body).not.toContain('users.json')
+    expect(res.json().files).toBeUndefined()
+  })
+
+  it('answers 401 without the file list to a request without a token (ROUT-793)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/settings' })
+    await app.close()
+    expect(res.statusCode).toBe(401)
+    expect(res.body).not.toContain('users')
+    expect(mockCheckPermissions).not.toHaveBeenCalled()
+  })
+
+  it('still answers 423 on the public pre-auth setup route', async () => {
+    mockCheckPermissions.mockResolvedValueOnce({
+      blocked: true, bypassActive: false,
+      unsafe: [{ file: 'users', path: '/x/users.json', mode: '644', severity: 'secret' }],
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/setup/first-admin', payload: {} })
+    await app.close()
+    expect(res.statusCode).toBe(423)
+  })
+
   it('keeps the notification inbox reachable while a secrets file is unsafe', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
@@ -4692,6 +4731,28 @@ describe('PUT /api/models/:id', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
+  })
+
+  it('ROUT-791: full pricing body keeps cache prices it omits; null removes cachePerMillion; tiers are replaced', async () => {
+    const tier = { metric: 'context_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }
+    const run = async (payload: Record<string, unknown>) => {
+      setupAdminAuth()
+      const inst = { id: 'gpt4', connectionId: 'c', upstreamModelId: 'gpt4', contextWindow: 0,
+        cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5, cacheWritePerMillion: 1, pricingTiers: [tier] } }
+      const conn = { id: 'c', providerId: 'openai', label: 'G', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+      mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+      mockWriteConfig.mockResolvedValue(undefined)
+      mockWriteConfig.mockClear()
+      const app = await buildApp()
+      const res = await app.inject({ method: 'PUT', url: '/api/models/gpt4', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      return (mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1] as Array<{ cost: Record<string, unknown> }>)[0]!.cost
+    }
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30 })).toEqual({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: 0.5, cacheWritePerMillion: 1 })
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: null })).toEqual({ inputPerMillion: 10, outputPerMillion: 30, cacheWritePerMillion: 1 })
+    expect(await run({ inputPerMillion: 10, outputPerMillion: 30, cachePerMillion: 0.7 })).toMatchObject({ cachePerMillion: 0.7 })
+    expect(await run({ outputPerMillion: 30 })).toMatchObject({ inputPerMillion: 5, cachePerMillion: 0.5, pricingTiers: [tier] })
   })
 
   it('keeps connection providerId/endpoint when the body omits provider and endpoint', async () => {
@@ -16087,6 +16148,7 @@ describe('trace content capture (ROUT-439)', () => {
     asRole(['settings:write'], { settings: [] })
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [{ id: 'u1', email: 'u@x.io', passwordHash: 'h', roleId: 'r', routerIds: [] }]
+      if (t === 'routers') return []
       if (t === 'roles') return [{ id: 'r', name: 'R', permissions: ['settings:write'] }]
       return {} as any
     })
