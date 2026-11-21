@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -60,7 +60,11 @@ export const piiPolicySchema = z.object({
   entities: z.array(piiEntityEnum).optional(),
   customPatterns: z.array(z.string()).optional(),
   target: z.enum(['request', 'response', 'both']),
+  mode: z.enum(['redact', 'reversible']).optional(),
   outputBufferSize: z.number().int().min(10).max(500).optional(),
+}).refine((p) => p.mode !== 'reversible' || p.target !== 'response', {
+  path: ['mode'],
+  message: 'A reversible policy masks the request: target must be request or both',
 });
 
 export const piiConfigSchema = z.object({
@@ -113,3 +117,76 @@ export const optimizerConfigSchema = z.object({
     seen.add(step.id);
   });
 });
+
+// Compactor (ROUT-729). policies order = execution order; each id at most once.
+// That summaryModelId exists among the models is checked by the route: it needs an async registry read.
+export const compactorConfigSchema = z.object({
+  contextCheck: z.boolean().optional(),
+  mode: z.enum(['never', 'if-needed', 'over-threshold', 'always']),
+  targetPercent: z.number().min(10).max(100).optional(),
+  allowedClasses: z.array(z.enum(['lossless', 'recoverable', 'lossy'])).optional(),
+  summaryModelId: z.string().min(1).optional(),
+  policies: z.array(z.object({
+    id: z.enum(COMPACTOR_POLICY_IDS),
+    enabled: z.boolean(),
+    keep: z.number().int().min(0).optional(),
+  })),
+}).superRefine((cfg, ctx) => {
+  const seen = new Set<string>();
+  cfg.policies.forEach((p, i) => {
+    if (seen.has(p.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `duplicate compactor policy: ${p.id}`, path: ['policies', i, 'id'] });
+    seen.add(p.id);
+  });
+  if (cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
+  }
+});
+
+// Response rewrite (ROUT-562). That modelId exists among the models is checked by the route: it needs an async registry read.
+export const rewriteConfigSchema = z.object({
+  enabled: z.boolean(),
+  backend: z.enum(REWRITE_BACKENDS).optional(),
+  modelId: z.string().min(1).optional(),
+  intensity: z.enum(REWRITE_INTENSITIES).optional(),
+  timeoutMs: z.number().int().min(1000).max(300_000).optional(),
+  maxInputChars: z.number().int().min(100).max(1_000_000).optional(),
+  maxOutputChars: z.number().int().min(100).max(1_000_000).optional(),
+  maxExtraCostUsd: z.number().min(0).optional(),
+  streamBufferMaxChars: z.number().int().min(100).max(1_000_000).optional(),
+  streamBufferTimeoutMs: z.number().int().min(1000).max(600_000).optional(),
+}).superRefine((cfg, ctx) => {
+  if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
+});
+
+/** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */
+export const contextPolicyConfigSchema = z.object({
+  allowCompaction: z.boolean().optional(),
+  feasibilityRatio: z.number().finite().gt(1).optional(),
+  compactScore: z.number().min(0).max(1).optional(),
+});
+
+/** Error message for the first invalid `context` policy config in a router's policies, or null. */
+export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined): string | null {
+  if (!Array.isArray(policies)) return null;
+  for (const p of policies) {
+    if (p?.type !== 'context' || p.config === undefined || p.config === null) continue;
+    const r = contextPolicyConfigSchema.safeParse(p.config);
+    if (!r.success) return `Invalid context policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
+  }
+  return null;
+}
+
+/**
+ * 400 body of the management API error contract (ARCHITECTURE §4) for a failed zod
+ * parse: `fields[].path` is dotted with `[i]` for indexes, optionally under `prefix`.
+ */
+export function validationFailedBody(message: string, error: z.ZodError, prefix?: string): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } {
+  return {
+    error: 'validation_failed',
+    message,
+    fields: error.issues.map(i => ({
+      path: [...(prefix ? [prefix] : []), ...i.path].reduce<string>((acc, seg) => typeof seg === 'number' ? `${acc}[${seg}]` : acc ? `${acc}.${String(seg)}` : String(seg), ''),
+      message: i.message,
+    })),
+  };
+}

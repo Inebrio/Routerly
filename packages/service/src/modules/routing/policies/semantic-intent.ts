@@ -3,7 +3,9 @@ import { classifyIntent } from '../intent/classifier.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { catalogFetcher } from '../../catalog/fetcher.js';
+import { evaluatePrivacy } from '../privacy.js';
 import type { PolicyFn } from './types.js';
+import { lastUserText } from '../request-content.js';
 
 /** Lookup input cost (per 1M tokens) for an embedding model from the live catalog. */
 async function getEmbeddingInputCost(provider: string, modelId: string): Promise<number> {
@@ -42,6 +44,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   routerId,
   token,
   traceId,
+  privacy,
 }) => {
   const cfg = config as SemanticIntentConfig | undefined;
 
@@ -61,19 +64,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   }
 
   // ── Extract user message text ──────────────────────────────────────────────
-  const messages = request.messages ?? [];
-  // Text of a message: string content or text blocks (Anthropic bodies carry arrays).
-  const textOf = (c: unknown): string =>
-    typeof c === 'string'
-      ? c
-      : Array.isArray(c)
-        ? c.flatMap(p => (p?.type === 'text' && typeof p.text === 'string' ? [p.text] : [])).join(' ')
-        : '';
-  // Use the last user message with text; fall back to a concatenation of all message text.
-  const lastUserText = [...messages].reverse()
-    .map(m => (m.role === 'user' ? textOf(m.content) : ''))
-    .find(t => t.trim());
-  const userText = lastUserText ?? messages.map(m => textOf(m.content)).filter(Boolean).join(' ');
+  const userText = lastUserText(request);
 
   if (!userText || userText.trim().length === 0) {
     // Nothing to classify — pass all candidates through.
@@ -100,6 +91,16 @@ export const semanticIntentPolicy: PolicyFn = async ({
     if (!modelEntry) {
       log?.warn({ embeddingModel: cfg.embedding_model }, 'semantic-intent policy: embedding model not in registry, passing all candidates through');
       return { routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })) };
+    }
+    // The text must not leave for an embedding model the requirements exclude: same outcome as a failed
+    // classification (candidates unscored), without the call.
+    if (privacy) {
+      const { eligible, reasons } = evaluatePrivacy(modelEntry.effectivePrivacy, privacy);
+      if (!eligible) {
+        log?.info({ embeddingModel: cfg.embedding_model, reasons }, 'semantic-intent policy: embedding model excluded by privacy requirements, passing all candidates through');
+        emit?.({ panel: 'router-response', message: 'privacy:blocked', details: { modelId: modelEntry.id, callType: 'routing', reasons } });
+        return { routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })) };
+      }
     }
     // The registry id is namespaced (`openai/text-embedding-3-small`); the provider wants the upstream name.
     // upstreamModelId defaults to the registry id when unset, so strip the prefix in that case too.

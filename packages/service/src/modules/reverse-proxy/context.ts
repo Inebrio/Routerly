@@ -1,6 +1,8 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
 import type {
   ChatCompletionRequest,
+  CompactorCallStat,
+  Message,
   ModelConfig,
   OptimizerCallStat,
   RouterConfig,
@@ -9,7 +11,8 @@ import type {
   UsageInfo,
 } from '@routerly/shared'
 import type { EffectivePii } from '../pii/piiScrubber.js'
-import type { TraceEntry } from '@routerly/shared'
+import type { PlaceholderMap } from '../pii/reversible.js'
+import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
 
@@ -52,6 +55,10 @@ export interface ProxyContext {
   emit?: (entry: TraceEntry) => void
   /** Mirror of `router.traceContent`, read once by trace.ingress. */
   captureContent?: boolean
+  /** Mirror of the bound routing profile's `traceContent`: routing/judge text only. */
+  captureRoutingContent?: boolean
+  /** Playground: content is emitted on the live side channel only, never stored. */
+  captureLive?: boolean
   /** Phase currently being walked, stamped by runProxy so emitters need not repeat it. */
   phase?: string
   conversationId?: string
@@ -73,12 +80,22 @@ export interface ProxyContext {
    * plain Router.
    */
   orchestratorId?: string
+  /** Internal: this routing pass found no destination satisfying the privacy requirements (never reaches a client or trace). */
+  privacyBlocked?: boolean
   /** Set by routing.prepare when a passthrough exception rule picked the target; read into usage records. */
   routedBy?: 'exception'
 
   // routing / attempt loop
   candidates?: RoutingCandidate[]
+  /** Fallback strategy of the routing profile that scored `candidates`; absent = next-best. */
+  fallbackStrategy?: FallbackStrategyType
   attempt?: { model: ModelConfig; candidate: RoutingCandidate }
+  /** Set by `compactor.apply` (upstream.prepare) with the reason: the lane skips this attempt without calling the provider. Cleared by the lane. */
+  skipAttempt?: string | undefined
+  /** Pristine `messages` of the request, cloned by `compactor.apply` before its first rewrite and restored before every later attempt. */
+  compactorSnapshot?: { messages: Message[] }
+  /** What `compactor.apply` did to the current attempt (the last attempt's wins); threaded into the usage record. Unset when it did not compact. */
+  compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error
@@ -91,6 +108,8 @@ export interface ProxyContext {
   // middleware state (built in request.preprocess by Plan 5)
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
+  /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
+  piiMap?: PlaceholderMap
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 
@@ -98,7 +117,8 @@ export interface ProxyContext {
   result?: ProxyResult
   usage?: UsageInfo
   error?: unknown
-  blockedBy?: string          // guardrail rule id that HARD-BLOCKED; consumed by usage.finalize (Plan 5)
+  blockedBy?: string          // guardrail rule id that HARD-BLOCKED, or 'budget' for a limit 429; consumed by usage.finalize (Plan 5)
+  noModelsError?: string      // router had no available model (503 / last upstream error); usage.finalize records an 'error' row (ROUT-794)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution
   optimizerStats?: OptimizerCallStat[] // what each optimizer step removed from this prompt; threaded into the usage record (T63)

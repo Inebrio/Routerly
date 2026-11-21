@@ -25,7 +25,6 @@
       "routers": "திசையாக்குபவர்கள்",
       "experiments": "சோதனைகள்",
       "usage": "பயன்பாடு",
-      "timeline": "Timeline",
       "playground": "விளையாட்டு மைதானம்",
       "settings": "அமைப்புகள்",
       "connectApp": "பயன்பாட்டை இணைக்கவும்",
@@ -34,7 +33,7 @@
     },
     "banner": {
       "permissionWarning": "சில கட்டமைப்பு கோப்புகளுக்கு அனுமதிக்க கூடிய அணுகல் உள்ளது ({{files}})। தொடக்கம் மற்றும் கோரிக்கைகள் இன்னும் சரியாக வேலை செய்கின்றன. அமைப்புகள் → பாதுகாப்பு இலிருந்து சரிசெய்யவும், அல்லது வசதியான போது ஹோஸ்ட் கோப்பு முறைமையிலிருந்து சரிசெய்யவும்.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "சில தரவு தற்காலிகமாக கிடைக்கவில்லை. ஒரு நிர்வாகியை அறிவித்துள்ளோம்.",
       "dismiss": "நிராகரிக்கவும்",
       "updateAvailable": "Routerly v{{latest}} கிடைக்கிறது. நீங்கள் v{{current}} இல் இருக்கிறீர்கள்.",
       "updateLink": "அமைப்புகளில் புதுப்பிக்கவும்",
@@ -49,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} நொடி முன்",
       "secondsAgo_other": "{{count}} நொடிகள் முன்",
@@ -154,6 +154,9 @@
       "routed": "திசையாக்குபவர்: {{value}}",
       "saved": "சேமிக்கப்பட்டது: {{value}}",
       "usdThisPeriod": "USD இந்த காலத்தில்",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} சேமிக்கப்பட்டது ({{percent}}%) vs இதை எப்போதும் {{model}}",
       "tokens": "டோகன்கள்",
       "in": "உள்ளீடு: {{value}}",
@@ -161,17 +164,23 @@
       "tokenSubWithCache": "{{in}} உள்ளீடு · {{out}} வெளியீடு · {{cached}} கேச்",
       "tokenSub": "{{in}} உள்ளீடு · {{out}} வெளியீடு",
       "cutByOptimizers": "{{value}} உপকரণ மூலம் வெட்ட",
-      "fewerThanAlways": "{{value}} எப்போதும் {{model}} வை விட குறைவு, மதிப்பிடப்பட்ட"
+      "fewerThanAlways": "{{value}} எப்போதும் {{model}} வை விட குறைவு, மதிப்பிடப்பட்ட",
+      "cutByCompactor": "{{value}} சுருக்கியுள்ளார்"
     },
     "optimizerSteps": {
       "downloaded": "பதிவிறக்கப்பட்டது",
       "thisStepRunsOn": "இந்த படி இல் இயங்கும்",
-      "defaultCheckpoint": "முன்னிருப்பு செக்பாயிண்ட்"
+      "defaultCheckpoint": "முன்னிருப்பு செக்பாயிண்ட்",
+      "runtime": {
+        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
+        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+      }
     },
     "routingPolicies": {
       "title": "திசையாக்கல் கொள்கைகள்",
       "subtitle": "கொள்கைகள் கோரிக்கைகள் எப்படி திசையாக்குபவர் என்பதை தீர்மானிக்கின்றன. அவை மேலிருந்து கீழுக்கு வரிசையில் இயக்கப்படுகின்றன.",
       "removePolicy": "கொள்கை அகற்றவும்",
+      "disabledBadge": "நிறுத்தப்பட்டது",
       "removeIntent": "உদ்தேசம் அகற்றவும்",
       "removeExample": "உதாரணம் அகற்றவும்",
       "routingModels": "திசையாக்கும் மாதிரிகள்",
@@ -218,7 +227,34 @@
         "semantic-intent": "சொற்பொருள் உதிரம்",
         "model-preference": "மாதிரி முன்னுரிமை"
       },
-      "selectModel": "மாதிரி தேர்ந்தெடு"
+      "selectModel": "மாதிரி தேர்ந்தெடு",
+      "context": {
+        "allowCompaction": "சுருக்கலை அனுமதி",
+        "allowCompactionHint": "காணொளி வினாடி சிறியது என்ற மாதிரியை ஒதுக்காமல், கோரிக்கையை பொருந்த Compactor க்கு அனுமதி அளிக்கவும். Router-இன் Compactor செயல்பட்டபோது மட்டுமே இது பாதிப்பை வழங்கும்.",
+        "feasibilityRatio": "நடுவணைய விகிதம்",
+        "compactScore": "சுருக்கல் மதிப்பெண்",
+        "ratioInvalid": "நடுவணைய விகிதம் 1 க்கும் மேற்பட்டதாக இருக்க வேண்டும்.",
+        "scoreInvalid": "சுருக்கல் மதிப்பெண் 0 மற்றும் 1 இடையே இருக்க வேண்டும்."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Near limit from (used share 0–1)",
+        "penalty": "Penalty near limit (0–1)"
+      },
+      "settings": {
+        "fallbackModelIds": "மாற்று மாதிரிகள்",
+        "embeddingProvider": "உள்பொதிப்பு வழங்குநர்",
+        "memory": "நினைவகம்",
+        "thinking": "சிந்தனை",
+        "includeReason": "காரணத்தைச் சேர்",
+        "windowMinutes": "சாளரம் (நிமிடங்கள்)",
+        "bonus": "போனஸ்",
+        "circuitBreaker": "சர்க்யூட் பிரேக்கர்",
+        "halfLifeMinutes": "அரை ஆயுள் (நிமிடங்கள்)",
+        "minSamples": "குறைந்தபட்ச மாதிரிகள்",
+        "pseudoCounts": "போலி எண்ணிக்கைகள்",
+        "yes": "ஆம்",
+        "no": "இல்லை"
+      }
     },
     "securityRules": {
       "applyTo": "பயன்படுத்து",
@@ -256,7 +292,12 @@
       "injectionWarningTitle": "வேண்டாம் பாகம் மாறிமாறி மூலம் உத்தரவு",
       "injectionWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வெளிச்சமுக்திறக்கு அவற்றின் உத்தரவுக்கொண்ட உத்தரவை நிலைநிறுத்தி, வழங்குநர் வெளிச்சமுக்திறக்கு அனுப்பிய வேண்டாம் ஈதர் உங்கள் மாறிய செய்யப்படுகிறது. கூடுதல் மாதிரி அழைப்பு உருவாக்கப்படுகிறது மற்றும் தொண்டு கூறிக்குதி முடக்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி தெளிவாக.",
       "streamingDisabledWarningTitle": "ஸ்ட்ரீமிங் இந்த திசையாக்குபவர்க்கு முடக்கப்பட்டது",
-      "streamingDisabledWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வைக்க பதிலுக்கும் (லக்ష்য: பதிலுக்கும் அல்லது இரண்டு). முழு பதிலுக்கும் முன்னிரீக்ஷணம் அதேசமயத்திலும் முடிவு தீர்வு செய்ய முடியும் செய்ய, Routerly சோளம் உள்ள பதிலுக்கும் கொண்ட கிளையன்ட் திரும்ப. ஸ்ட்ரீமிங் இல்லை சக்தியுள்ள அபூர்வ ஒரு பதிலுக்கும் மாற்றுக் கொள்கை்க கட்ட்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி அதைக் கொண்ட கிளையன்ட் பெற்றுக் வெறு பெண் திரும்ப மாற्றும்."
+      "streamingDisabledWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வைக்க பதிலுக்கும் (லக்ష்য: பதிலுக்கும் அல்லது இரண்டு). முழு பதிலுக்கும் முன்னிரீக்ஷணம் அதேசமயத்திலும் முடிவு தீர்வு செய்ய முடியும் செய்ய, Routerly சோளம் உள்ள பதிலுக்கும் கொண்ட கிளையன்ட் திரும்ப. ஸ்ட்ரீமிங் இல்லை சக்தியுள்ள அபூர்வ ஒரு பதிலுக்கும் மாற்றுக் கொள்கை்க கட்ட்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி அதைக் கொண்ட கிளையன்ட் பெற்றுக் வெறு பெண் திரும்ப மாற्றும்.",
+      "piiMode": "Mode",
+      "piiModeRedact": "Redact",
+      "piiModeReversible": "Reversible",
+      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
     },
     "connectionFields": {
       "azureResourceName": "Azure வளங்கள் பெயர்",
@@ -278,14 +319,14 @@
       "awsSessionTokenLabel": "அமர்வு டோகன்",
       "awsSessionTokenOptionalHint": "(விரும்பத்தகாய, தற்காலிக நிலைமைகளுக்கு)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP திட்ட ஐடி",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "இடம்",
       "gcpLocationDefaultHint": "(முன்னிருப்பு: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
       "gcpServiceAccountKeyLabel": "சேவைக் கணக்கு விசை",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "Endpoint URL",
+      "endpointUrl": "என்ட்பாயின்ட் URL",
       "optional": "(விரும்பத்தகாய)",
       "webProvider": {
         "unofficialWarningTitle": "அதிகாரமற்ற வழங்குநர் — உங்கள் சொந்த ஆபத்தில்.",
@@ -348,7 +389,8 @@
         "guardrails": "பாதுகாப்புகள்",
         "pii": "PII",
         "optimizers": "உपकरणगুसिতlizers",
-        "routerOverhead": "திசையாக்குபவர் சூழல் நேரம்"
+        "routerOverhead": "திசையாக்குபவர் சூழல் நேரம்",
+        "compactor": "Compactor"
       },
       "policyType": {
         "llm": "AI திசையாக்கல்",
@@ -361,6 +403,7 @@
       "technicalDetails": "தொழில்நுட்ப விவரங்கள்",
       "systemPrompt": "கணினி தூண்டல்",
       "responseText": "பதிலுக்கும் உரை",
+      "capturedText": "பிடிக்கப்பட்ட உரை",
       "responseJson": "பதிலுக்கும் JSON",
       "cacheEmbeddingCall": "கேச் உள்பொதிப்பு அழைப்பு",
       "fallbackAttempt": "பிற்பட்ட #{{attempt}}",
@@ -383,6 +426,7 @@
       "weight": "எடை {{value}}",
       "allScores": "அனைத்து மதிப்புகள்",
       "noPolicyData": "கொள்கை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது புரான பதிப்பில் இருக்கலாம்)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "வேண்டாம் பாதுகாப்பு தொண்டு",
       "requestGuardrailTriggered": "வேண்டாம் பாதுகாப்பு ஏற்படுத்தப்பட்ட",
       "responseGuardrailBlocked": "பதிலுக்கும் பாதுகாப்பு தொண்டு",
@@ -421,21 +465,49 @@
       "encoding": "குறியாக்கம்",
       "frames": "பிரேம்கள்",
       "bytes": "பைட்டுகள்",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "கொள்கைகள் தோல்வியடைந்து தரவரிசையிலிருந்து விலக்கப்பட்டுள்ளன",
+      "rankingAlgorithm": "தரவரிசை மூலப்பொருள்",
+      "orchestratorRecap": "ORCHESTRATOR தரவரிசை",
+      "compactor": {
+        "check": "COMPACTOR சோதனை",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "கருத்துப்பிரிவு கழிக்கப்பட்டது",
+        "summaryModel": "சுருக்கல் மாதிரி",
+        "summaryCost": "சுருக்கலின் செலவு",
+        "cached": "cached"
+      },
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "தரவரிசை மூலப்பொருள்",
+      "hint": "கொள்கை விளைவுகள் மாடல்கள் முயற்சிக்கப்படும் வரிசையாக எப்படி மாற்றப்படுகிறது.",
+      "fromProfile": "சுயவிவரத்திலிருந்து",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "கொள்கை மதிப்பெண்களின் பரிசுத்திடப்பட்ட சராசரி, சிறந்த மதிப்பெண் முதலில்.",
+          "orchestratorDescription": "கொள்கை தரமான மதிப்பெண்களின் பரிசுத்திடப்பட்ட சராசரி வேட்புமான ரூட்டர்களை வரிசைப்படுத்துகிறது."
         }
-      }
+      },
+      "fromProfileHint": "ஒதுக்கப்பட்ட விருப்பப்படிவத்திலிருந்து காட்டப்படுகிறது. விருப்பப்படிவ பக்கத்தில் மாற்றவும்."
+    },
+    "clear": "அழி",
+    "sortable": {
+      "drag": "மீள்கட்டமைக்க இழுக்கவும்",
+      "moveUp": "பொருள் {{n}} மேலே நகர்த்து",
+      "moveDown": "பொருள் {{n}} கீழே நகர்த்து"
     }
   },
   "profile": {
@@ -447,8 +519,8 @@
       "profile": "சுயவிவரம்",
       "notifications": "அறிவிப்புகள்",
       "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "விருப்பங்கள்"
+      "preferences": "விருப்பங்கள்",
+      "tokens": "அணுகல் குறியீடுகள்"
     },
     "notifications": {
       "close": "மூடு",
@@ -634,60 +706,101 @@
         }
       }
     },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
-      }
-    },
     "preferences": {
       "heading": "மொழி",
       "description": "கட்டக்கம் மொழி பாணி வேண்ட்டை உள்ளடக்கப்பட்ட தளம் தேர்ந்தெடு.",
       "languageLabel": "மொழி",
       "saved": "மொழி விருப்பம் சேமிக்கப்பட்ட.",
       "saveError": "உங்கள் மொழி விருப்பத்தைச் சேமிக்க முடியவில்லை. முந்தைய மொழிக்குத் திரும்பியது."
+    },
+    "tokens": {
+      "heading": "அணுகல் குறியீடுகள்",
+      "newToken": "புதிய குறியீடு",
+      "description": "ஒரு குறியீடு ஒரு ஆட்டோமேஷன், CLI அல்லது MCP கிளையன்ட் உங்களிடமிருந்து கடவுச்சொல்லின்றி செயல்பட அனுமதிக்கிறது. இது உங்கள் தேர்ந்த அனுமதிகளுக்கு மட்டுப்பாடு செய்யப்படுகிறது, நீங்கள் தேர்ந்தெடுத்த தேதி வரை காலாவதியாகிறது மற்றும் எப்பொழுதும் வாபஸ் பெறலாம். ஒவ்வொரு பயன்பாட்டும் குறியீடின் பெயருக்கின்மேல் கண்காணிப்பு பதிவில் பதிவு செய்யப்படுகிறது.",
+      "empty": "இன்னும் குறியீடுகள் இல்லை. ஒரு குறியீடு உருவாக்கி ஒரு ஆட்டோமேஷன் நிர்வாக API-ஐ அழைக்க அல்லது MCP கிளையன்டை இணைக்க அனுமதிக்கவும்.",
+      "attention": "{{count}} குறியீடு(கள்) காலாவதியாகியுள்ளன அல்லது ஒரு வாரத்தில் காலாவதியாக இருக்கின்றன: {{names}}. புதியதை உருவாக்கி பழையதை வாபஸ் பெறவும்.",
+      "table": {
+        "name": "பெயர்",
+        "use": "பயன்பாடு",
+        "scope": "அங்கீகாரம்",
+        "created": "உருவாக்கப்பட்டது",
+        "lastUsed": "கடைசியாக பயன்படுத்தப்பட்டது",
+        "expires": "காலாவதி",
+        "actions": "செயலிகள்"
+      },
+      "use": {
+        "api": "நிர்வாக API மற்றும் CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} அனுமதி",
+      "scopeCount_other": "{{count}} அனுமதிகள்",
+      "scopeAll": "உங்கள் அனைத்து அனுமதிகள்",
+      "neverUsed": "ஒருபோதும் பயன்படுத்தப்படவில்லை",
+      "noExpiry": "காலாவதி இல்லை",
+      "expired": "காலாவதி",
+      "expiringSoon": "வேகமாக காலாவதியாகிறது",
+      "revokeTitle": "குறியீடு வாபஸ் பெறவும்",
+      "revokeLabel": "குறியீடு {{name}}-ஐ வாபஸ் பெறவும்",
+      "revokeConfirm": "\"{{name}}\" என்ற டோக்கனை ரத்து செய்வீார்கள்? அதை பயன்படுத்தும் எந்தவையும் உடனடியாக பணிபுரிவதை நிறுத்தும்.",
+      "errors": {
+        "loadFailed": "உங்கள் டோக்கன்களை ஏற்ற முடியவில்லை",
+        "revokeFailed": "டோக்கனை ரத்து செய்யப்படவில்லை",
+        "createFailed": "டோக்கனை உருவாக்க முடியவில்லை",
+        "validation_error": "பெயர், காலாவதி தேதி மற்றும் அனுமதிகளை சரிபார்க்கவும்.",
+        "token_expiry_required": "ஒரு API டோக்கனுக்கு காலாவதி தேதியே வேண்டும்.",
+        "token_expiry_past": "காலாவதி தேதி எதிர்காலத்தில் இருக்க வேண்டும்.",
+        "token_expiry_too_far": "காலாவதி தேதி இன்று தொடக்கம் அதிகபட்சம் {{days}} நாட்கள் இருக்கலாம்.",
+        "token_scope_exceeds_owner": "நீங்கள் வைத்திருப்பதைவிட அதிக அனுமதிகளை நீங்கள் வழங்க முடியாது.",
+        "token_scope_not_allowed": "இந்த அனுமதி டோக்கனுக்கு வழங்க இயலாது.",
+        "token_name_taken": "இந்த பெயரில் நீங்கள் ஏற்கனவே ஒரு டோக்கனை வைத்திருக்கிறீர்கள்.",
+        "token_not_found": "டோக்கன் காணப்படவில்லை: அது ஏற்கனவே ரத்து செய்யப்பட்டுள்ளது.",
+        "user_not_found": "உங்கள் பயனர் கண்டுபிடிக்கப்படவில்லை. மறுபடியும் உள்நுழையவும்.",
+        "token_forbidden_for_api_token": "ஒரு டோக்கன் மற்ற டோக்கன்களை, அங்கீகாரங்களை அல்லது இரண்டு-காரண அங்கீகாரத்தைக் கையாள முடியாது."
+      },
+      "new": {
+        "back": "டோக்கன்களுக்கு திரும்பு",
+        "title": "புதிய அணுகல் டோக்கன்",
+        "subtitle": "ஒரு ஆட்டோமேஷன், CLI அல்லது MCP கிளயண்டுக்கு உங்கள் கடவுச்சொல்லின்றி அணுகலை வழங்குக.",
+        "useLabel": "பயன்பாடு",
+        "useHint": {
+          "api": "மேலாண்மை API-யை அழைக்கிறது மற்றும் CLI-யை உள்நுழைய செய்கிறது. காலாவதி தேதி மற்றும் அனுமதி பரப்பு தேவை.",
+          "mcp": "MCP கிளயண்டை /mcp முடிவுக்குள் இணைக்கும். காலாவதி மற்றும் பரப்பு விருப்பமானவை."
+        },
+        "nameLabel": "பெயர்",
+        "namePlaceholder": " உதா: nightly-ci",
+        "nameHint": "இந்த டோக்கனுடன் செய்யப்பட்ட ஒவ்வொரு கோரிக்கைக்கும் பதிவேட்டில் காட்டுப்படும்.",
+        "expiryLabel": "காலாவதிநாள்",
+        "clearExpiry": "காலாவதியில்லாதது",
+        "expiryHint": {
+          "api": "கட்டாயம். இன்று முதல் அதிகபட்சம் {{days}} நாட்கள்.",
+          "mcp": "விருப்பமானது. தேதி இல்லாமல் டோக்கன் முடிவிலாக செல்லும், நீங்கள் அதை ரத்து செய்யும் வரை."
+        },
+        "scopeLabel": "அனுமதிகள்",
+        "limitScope": "எனது அனுமதிகளில் சிலதிற்குள் வரையறு",
+        "scopeHint": "இடை ஏதாவது ஒரு அனுமதியை தேர்ந்தெடுக்கவும். டோக்கன் எப்போதும் உங்கள் சமமாகவே செயல்படும், நீங்கள் இழக்கும் அனுமதியை உடனடியாக இழக்கும்.",
+        "scopeAllHint": "டோக்கனில் உங்கள் வேடத்தின் அனைத்து அனுமதிகளும் உள்ளன, அது மாற்றப்படும் போது அவற்றையும் பின்பற்றும்.",
+        "noPermissions": "உங்கள் வேடத்திற்கு டோக்கனுக்கு வழங்க அனுமதி இல்லை. நிர்வாகியிடம் கேளுங்கள்.",
+        "creatingButton": "உருவாக்கப்படுகின்றது…",
+        "createButton": "டோக்கன் உருவாக்கு",
+        "cancelButton": "ரத்து செய்",
+        "doneButton": "நிறைவு",
+        "tokenSection": {
+          "title": "உங்கள் டோக்கன்",
+          "hint": "இதை இப்போது நகலெடுக்கவும். இது ஒருமுறை மட்டுமே காண்பிக்கப்படுகிறது மற்றும் மீட்க முடியாது; காணாமல் போன டோக்கனைக் மாற்ற முடியாது."
+        },
+        "usageSection": {
+          "title": "CLI உடன் பயன்படுத்தவும்",
+          "hint": "டோக்கனுடன் CLI-யை உள்நுழையச் செய்யவும், அல்லது மேலாண்மை APIக்கு Bearer டோக்கனாக அனுப்பவும்."
+        },
+        "connectSection": {
+          "title": "தொலைபேசி இணைக்கவும்",
+          "hint": "நீங்கள் இணைப்பதற்கான கிளையண்டை தெரிவுசெய்க. ஸ்நிபெட் ஏற்கனவே இந்த டோகனைக் கொண்டுள்ளது."
+        },
+        "bridgeSection": {
+          "title": "stdio வழியாக பாலம் அமைக்கவும்",
+          "hint": "stdio மட்டுமே பேசும் கிளையண்டுகளுக்காக, CLI சேவைக்கு பாலம் அமைத்து டோகனைக் கடத்துகிறது."
+        }
+      }
     }
   },
   "settings": {
@@ -696,7 +809,8 @@
         "loadFailed": "அமைப்புகளை சுமை தவறிவிட்டது",
         "loadFailedPeriod": "அமைப்புகளை சுமை தவறிவிட்டது.",
         "saveFailed": "சேமிக்க தவறிவிட்டது",
-        "saveSettingsFailed": "அமைப்புகளை சேமிக்க தவறிவிட்டது"
+        "saveSettingsFailed": "அமைப்புகளை சேமிக்க தவறிவிட்டது",
+        "checkFields": "சேமிக்கப்படவில்லை: சிவப்பில் குறிக்கப்பட்ட புலங்களைச் சரிபார்க்கவும்."
       },
       "savedSuccess": "அமைப்புகளை வெற்றிகரமாக சேமிக்கப்பட்டது.",
       "saving": "சேமிக்கப்படுகிறது…",
@@ -725,6 +839,8 @@
         "noLimit": "எந்த வரம்பும் இல்லை",
         "maxAgeDays": "அதிக வயது (நாட்கள்)",
         "maxSizeMb": "அதிக அளவு (MB)",
+        "traceContentRetention": "பிடிக்கப்பட்ட உரை தக்கவைத்தல் (மணித்தியாலங்கள்)",
+        "traceContentRetentionHint": "பிடிக்கப்பட்ட முன்மொழிவு மற்றும் பதில் உரை தானாக நீக்கப்படுவதற்கு முன்பு தடயங்களில் எவ்வளவு நேரம் வைக்கப்படுகிறது. இயல்புநிலை 24. 0 = ஒருபோதும் சேமிக்கப்படாது. இதை குறைக்கும்போது, பழைய உரை ஒரு நிமிடத்தில் நீக்கப்படும்.",
         "retentionHint": "பயன்பாடு/பணம் வரலாறு இந்த பல நாட்கள் பழைய, அல்லது இந்த அளவு எந்த தீவிர பட்டியல். இரண்டு வேண்டாம் செயல்குறிப்பாக எந்த தொகுப்பு வரம்பு அற்றவர். தட்டு."
       },
       "internationalization": {
@@ -745,7 +861,7 @@
         "enable": "இயக்கவும்",
         "disable": "முடக்கவும்"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "அமைப்புகளை பார்க்க உங்களுக்கு அனுமதி இல்லை."
     },
     "notifications": {
       "providers": {
@@ -813,7 +929,10 @@
         "systemStartup": "கணினி – தொடக்கம்",
         "systemShutdown": "கணினி – ஹிறுக்கம்",
         "systemUpdateAvailable": "கணினி – புதிப்பிக்க கிடைக்கிறது",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "அமைப்பு – பாதுகாப்பற்ற கோப்பு அனுமதிகள்",
+        "quotaThresholdReached": "Budget – Model Quota Near Limit",
+        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "சிறை அகற்றவும்",
       "removeChannelConfirm": "சிறை அகற்ற?",
@@ -835,7 +954,6 @@
         "roleWrite": "பாத்திரங்கள் – எழுதுக",
         "auditRead": "அள்ள சொல்ல – படிக்க",
         "modulesRead": "தொகுதிகள் – படிக்க",
-        "modulesManage": "தொகுதிகள் – நிர்வகம்",
         "connectionsRead": "இணைப்புகள் – படிக்க",
         "connectionsManage": "இணைப்புகள் – நிர்வகம்",
         "resilienceRead": "மீள் நெகிழ்ந்து – படிக்க",
@@ -845,7 +963,9 @@
         "optimizersRead": "உპकरणึ – படிக்க",
         "optimizersManage": "உपكرąणึ – நிர்வகம்",
         "experimentsRead": "சோதனைகள் – படிக்க",
-        "experimentsManage": "சோதனைகள் – நிர்வகம்"
+        "experimentsManage": "சோதனைகள் – நிர்வகம்",
+        "traceCapture": "தடய உள்ளடக்கம் – இயக்கவும் மற்றும் நீக்கவும்",
+        "traceRead": "தடய உள்ளடக்கம் – பார்வையிடவும்"
       },
       "targetsHint": {
         "fixedEndpoint": "இந்த சிறை வகை, இலக்கங்கள் வழங்கல் மாற்றாக (endpoint நிலைநிறுத்தப்பட்ட). அவை பற்று என்ற நிகழ்வுகளை அள்ள சொல்ல ஒவ்வொரு பெறுநர் மாற்ற.",
@@ -863,7 +983,7 @@
         "userCount": "{{count}} பயனர்",
         "userCount_other": "{{count}} பயனர்கள்",
         "everyone": "அனைவரும்",
-        "noEvents": "No events (silent)"
+        "noEvents": "திராடல் இல்லை (அமைதியான)"
       },
       "errors": {
         "loadFailed": "சுமை தவறிவிட்டது"
@@ -902,9 +1022,9 @@
         },
         "optional": "(விரும்பத்தகாய)",
         "keepCurrentPlaceholder": "தற்போதைய பயணப் விட விட்டு",
-        "removeSecret": "Remove secret",
+        "removeSecret": "ரகசியத்தை அகற்று",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "சேமிப்பதில் அகற்றப்படும்",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -931,8 +1051,8 @@
           "cooldownHeading": "Cooldown",
           "cooldownSuffix": "விநாடி (0 = மூட்டை சீல் நிலை)",
           "cooldownHint": "குறைந்த अंतराल இந்த சिறை பயண்ட் மறு ஒரே நிகழ்வு।",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "எந்த நிகழ்வும் தேர்ந்தெடுக்கப்படவில்லை: இந்த சேனல் எதையும் பெறவில்லை (இதை முடக்க காலியாக வைக்கவும்).",
+          "eventsHintExternal": "எந்த நிகழ்வும் தேர்ந்தெடுக்கப்படவில்லை: இந்த சேனல் அமைதியானது. அது பெற வேண்டிய நிகழ்வுகளை தேர்ந்தெடுக்கவும்."
         },
         "recipients": {
           "heading": "பெறுநர்கள் / இலக்கங்கள்",
@@ -971,7 +1091,7 @@
         "addSearchPlaceholder": "சிறைகளை தேடு…",
         "noResults": "முடிவுகள் இல்லை",
         "emptyTitle": "எந்த அறிவிப்பு சिறைகளை அமைப்பு வேண்டும் இல்லை.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "அறிவிப்புக் கூடங்களைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
         "noMatch": "எந்த சिறைகளை செயல்பட்ட வடிகட்ட பொருத்தம் நிலை।",
         "nameInlinePlaceholder": "பெயர் (விரும்பத்தகாய)",
         "columns": {
@@ -1131,9 +1251,11 @@
       "saving": "சேமிக்கப்படுகிறது…",
       "save": "சேமிக்க",
       "addButton": "ஒருங்கிணைப்பு சேர்க்கவும்",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "ஒத்திசைவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை."
     },
     "catalog": {
+      "moveUp": "மேலே நகர்த்து",
+      "moveDown": "கீழே நகர்த்து",
       "errors": {
         "loadFailed": "அமைப்புகளை சுமை தவறிவிட்டது",
         "duplicateUrl": "இந்த URL பட்டியலில் உள்ளது.",
@@ -1151,7 +1273,8 @@
         "url": "URL",
         "updated": "புதிப்பிக்கப்பட்டது",
         "lastCheck": "கடைசி சோதனை",
-        "status": "நிலை"
+        "status": "நிலை",
+        "channel": "சேனல்"
       },
       "empty": "எந்த களஞ்சியம் அமைப்பு வேண்டும் இல்லை. முன்னிருப்பு Routerly பொது வழங்கல் பயன்படுத்தப்படும்।",
       "status": {
@@ -1164,7 +1287,8 @@
       "addRepository": "களஞ்சியம் சேர்க்கவும்",
       "checking": "சோதனை…",
       "add": "சேர்க்கவும்",
-      "removeConfirm": "\"{{url}}\" களஞ்சியம் நீக்க?"
+      "removeConfirm": "\"{{url}}\" களஞ்சியம் நீக்க?",
+      "channelDefault": "களஞ்சிய இயல்புநிலை"
     },
     "about": {
       "headings": {
@@ -1186,8 +1310,8 @@
         "lastChecked": "கடைசி சோதனை"
       },
       "noCheckPerformed": "புதிப்பிக்க சோதனை செயல்படுத்த வேண்டும் இல்லை.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "இந்த அங்கத்தில் புதுப்பிப்பு சரிபார்ப்பு நிறுத்தப்பட்டுள்ளது.",
+      "updateCheckFailed": "புதுப்பிப்பு சரிபார்ப்பு தோல்வியடைந்தது: {{error}}",
       "checkForUpdates": "புதிப்பிக்கம் சோதனை",
       "checking": "சோதனை…",
       "updateTo": "v{{version}} குக்குவிக்கவும்",
@@ -1267,7 +1391,10 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "logs": "பயன்பாடு"
+        "usage": "பயன்பாடு",
+        "test": "சோதனை",
+        "compactor": "Compactor",
+        "rewrite": "Rewrite"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
       "backToRoutersTitle": "திசையாக்குபவர்கள் திரும்ப",
@@ -1334,6 +1461,16 @@
           "p95Latency": "p95 தாமதம்",
           "errors": "பிழைகளை"
         }
+      },
+      "compactor": {
+        "heading": "காம்பாக்டர் செய்தது என்ன",
+        "empty": "இந்த காலாண்டில் காம்பாக்டர் எந்த கோரிக்கையையும் சுருக்கவில்லை.",
+        "columns": {
+          "calls": "சுருக்கப்பட்ட அழைப்புகள்",
+          "tokensSaved": "சேமிக்கப்பட்ட டோகன்கள்",
+          "summaryCost": "சுருக்கக் கட்டணம்"
+        },
+        "hint": "மாதிரி வலைப்பக்கத்தில் பொருந்தாத கோரிக்கைகளிலிருந்து நீக்கப்பட்ட டோகன்கள். சுருக்கக் கட்டணம் என்பது காம்பாக்டர் தனது சொந்த சுருக்க அழைப்புகளுக்கான கட்டணம்; சேமிக்கப்பட்ட சுருக்கத்திற்கு கட்டணம் இல்லை."
       }
     },
     "general": {
@@ -1389,13 +1526,23 @@
         "passthroughPath": "பாதை",
         "passthroughPathHint": "கிளையண்டுகள் அழைக்கும் URL-ன் பகுதியாக மாறுகிறது: <code>/passthrough/{{path}}/...</code>",
         "advancedSettings": "மேம்பட்ட அமைப்புகளை",
-        "ttftTimeout": "TTFT Timeout (ms)",
-        "ttftTimeoutHint": "ஒரு மாதிரி கோரை முதல் பதிலுக்கும் பைட் இந்த நேரம் இல் அனுப்பாமல், Routerly நிறுத்த அதை மற்றும் அடுத்த பொறுத்தம் முயற்சி. மொத்த பதிலுக்கும் நெடுக்கு நிலைநிறுத்த வேண்டும் இல்லை. 0 அமைப்பு வழங்குநர் தேவை வரை காத்திருக்க.",
+        "ttftTimeout": "TTFT நேர விலக்கு (மி.வெ)",
+        "ttftTimeoutHint": "ஒரு மாதிரி கோரை முதல் பதிலுக்கும் பைட் இந்த நேரம் இல் அனுப்பாமல், Routerly நிறுத்த அதை மற்றும் அடுத்த பொறுத்தம் முயற்சி. ஸ்ட்ரீமிங்கில் முதல் பகுதிக்கான காத்திருப்பை வரம்பிடுகிறது; ஸ்ட்ரீமிங் இல்லாமல் முழு பதிலுக்கான காத்திருப்பை வரம்பிடுகிறது. 0 அமைப்பு வழங்குநர் தேவை வரை காத்திருக்க.",
+        "ttftTimeoutLocalWarning": "உள்ளூர் மாதிரிகள் (Ollama, custom): குளிர் தொடக்கம் குறுகிய நேர வரம்பை மீறி \"Upstream provider error\" பிழையுடன் தோல்வியடையலாம். பரிந்துரை: {{recommended}} ms அல்லது அதிகம்.",
         "traceContent": "தடம் உள்ளடக்கம்",
-        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை சேமிக்கப்பட்ட பயன்பாடு பதிவு மற்றும் பார்வை யாரும் பெற பற்றி.",
+        "traceContentHint": "தடம் எப்போதும் அளவிட தரவு (மாதிரிகள், மதிப்புகள், டோகன்கள், செலவு, தாமதம்). தூண்டல் அனுப்ப மற்றும் விளக்க பெற் இல் இந்த செய். அவை பயன்பாட்டுப் பதிவுடன் சேமிக்கப்படுகின்றன, trace:read அனுமதி உள்ள பயனர்கள் மட்டுமே பார்க்க முடியும்.",
         "capturePromptsAndAnswers": "தூண்டல் மற்றும் விளக்க பெற்",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "moderationFallback": "மிதப்படுத்தலில் மாற்று மாதிரி",
+        "moderationFallbackHint": "ஒரு வழங்குநர் உள்ளடக்கக் கொள்கை காரணமாக ஒரு கோரிக்கையை நிராகரிக்கும்போது (பிழையுடன் அல்லது பதிலில் நிராகரிப்புக் குறியுடன்), இந்த ரூட்டரின் வேறொரு மாதிரி வேறு வழங்குநரிடம் முயற்சிக்கப்படும் (அதிகபட்சம் இரண்டு). அணைப்பு: கிளையன்ட் அசல் நிராகரிப்பைப் பெறும். நிராகரிக்கப்பட்ட ப்ராம்ப்ட் மாற்று மாதிரிக்கு அனுப்பப்படும்.",
+        "moderationFallbackToggle": "மிதப்படுத்தல் நிராகரிப்பில் மாதிரியை மாற்று",
+        "honorRequestedModel": "Requested model",
+        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
+        "honorRequestedModelToggle": "Serve the model the client names",
+        "keepModelInToolLoop": "Tool-call loops",
+        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
+        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "notificationChannels": "அறிவிப்பு சேனல்கள்",
+        "notificationChannelsHint": "இத்துடன் உள்ள சேனல்கள் மட்டுமல்லாமல், இந்த ரூட்டரின் நிகழ்வுகளையும் இச்சேனல்களுக்கு அனுப்பு.",
         "saveChanges": "மாற்றங்கள் சேமிக்க",
         "createRouter": "திசையாக்குபவர் உருவாக்க",
         "createOrchestrator": "ஆர்கெஸ்ட்ரேட்டர் உருவாக்கவும்",
@@ -1455,7 +1602,9 @@
         "empty": "எந்த இலக்கம் மாதிரிகள் அமைப்பு வேண்டும் இல்லை.",
         "addTarget": "இலக்கம் மாதிரி சேர்க்கவும்",
         "passthroughLabel": "பாஸ்-த்ரூ (மூல அனுப்புதல்)",
-        "passthroughNotRemovable": "பாஸ்-த்ரூ உள்ளீட்டை அகற்ற முடியாது"
+        "passthroughNotRemovable": "பாஸ்-த்ரூ உள்ளீட்டை அகற்ற முடியாது",
+        "disabled": "Disabled",
+        "unavailable": "Unavailable"
       },
       "exceptions": {
         "title": "விதிவிலக்குகள்",
@@ -1470,8 +1619,24 @@
         "errors": {
           "matchRequired": "ஒவ்வொரு விதிவிலக்குக்கும் ஒரு வடிவம் தேவை.",
           "duplicateMatch": "மீண்டும் வரும் பொருத்தம் \"{{match}}\".",
-          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல."
-        }
+          "targetMissing": "விதிவிலக்கு \"{{match}}\" இன் இலக்கு இந்த ரூட்டரின் மாதிரி அல்ல.",
+          "targetStale": "இந்த மாதிரி இனி Routerல் இல்லை: வேறு ஒன்றை தேர்ந்தெடுக்கவும்.",
+          "targetRequired": "பதில் அளிக்கும் மாதிரியைத் தெரிவுசெய்க.",
+          "fix": "சேமிப்பதற்கு முன் கண்காணிப்பு தவறுகளை சரி செய்யவும்."
+        },
+        "matchHelp": "தெளிந்த மாதிரி பெயர், அல்லது * பயன்படுத்தி எந்த எழுத்துகளையும் பொருத்தவும் (gpt-4o, claude-*).",
+        "kindExact": "தெளிந்த பெயர்",
+        "kindPattern": "Pattern",
+        "rank": "நீதி {{total}} இல் {{n}}",
+        "readOnly": "இவற்றைப் பார்வையிடலாம் ஆனால் மாற்றமுடியாது: இது router:write அனுமதியைப் பெறுகிறது."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1486,6 +1651,8 @@
         "ariaLabel": "உpकरणึ சுயவிவரம்",
         "builtinLabel": "{{label}} (உள்ளமைக்க)",
         "hint": "தேவைப்பட்ட சுயவிவரம் வெளிச்சமுக்திறக்கு மற்றும் தெளிவாக அதன் மாற்றங்கள். தொகு அவை சுயவிவரங்கள் பக்கம், அல்லது தனிப்பயன் மாற்றம் தொடங்க அவை ஒரு நகல் இருந்து.",
+        "none": "சுயவிவரம் இல்லை",
+        "noneHint": "இந்த Routerல் எதுவும் இயங்கவில்லை. Customக் கீழே சேமிக்கப்பட்ட படிகள் இருக்கிறதாம் ஆனால் பயன்படுத்தப்படாது.",
         "disabledSuffix": "(முடக்கப்பட்ட)",
         "thresholdSuffix": ", வாசல் {{threshold}}"
       },
@@ -1494,7 +1661,7 @@
       "saving": "சேமிக்கப்படுகிறது...",
       "saved": "சேமிக்கப்பட்டது",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "பைப்ப்லைன் இயக்கம்: {{name}}",
         "title": "டோகன் சேமிப்பு முன்",
         "description": "தற்போதைய (சேமிக்கப்படாத) குழாய இயக்க ஒரு தூண்டல் மூலம் பார்வை என்ன ஒவ்வொரு கட்ட குறைக்க மற்றும் என்ன அதை செலவு. பொறுத்தம் மாதிரிக் உரை தொட்டுக்கள் ஒன்று, அல்லது வகை உங்கள் சொந்த தூண்டல்.",
         "promptLabel": "தூண்டல்",
@@ -1586,10 +1753,6 @@
         "perModelLimitsHint": "मा०० वैश्विक मर्दा র௭ट्टार-स्तर वरम्बु् के लिए अनुरोध इस डिटोकेन् का उपयोग कर।",
         "noTargetModels": "पहले रूटिंग टैब में लक्ष्य मॉडल जोड़ें।",
         "noOverride": "कोई ओवरराइड नहीं",
-        "limitsMode": "Limits mode",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
         "noLimits": "कोई सीमा नहीं",
         "noLimitsSet": "कोई सीमा सेट नहीं — प्रभावी माता-पिता से। नीचे एक सीमा जोड़ें ओवरराइड करने के लिए।",
         "metric": "अनुमति दीजिये",
@@ -1637,7 +1800,13 @@
         },
         "errors": {
           "saveFailed": "பாதுகாப்பு அமைப்பு சேமிக்க பிழை"
-        }
+        },
+        "limitsMode": "வரம்பு முறை",
+        "limitsModeHint": "மாற்றுக: இதில் இந்த டோகனின் வரம்புகள் மட்டுமே பொருந்தும். நீட்டிக்க: Router வரம்புகளும் பொருந்தும், கடுமையானது முழுக்க வெல்லுகிறது. முடக்கு: இந்த மாதிரிக்கு வரம்பில்லை.",
+        "limitsModeReplace": "Router வரம்புகளை மாற்றுக",
+        "limitsModeExtend": "Router வரம்புகளுக்கு மேல் சேர்க்கவும்",
+        "limitsModeDisable": "எந்த வரம்பும் இல்லை",
+        "readOnly": "இந்த டோகனைக் காணலாம் ஆனால் மாற்ற முடியாது: router:write அல்லது token:write அனுமதி தேவை."
       }
     },
     "users": {
@@ -1661,68 +1830,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "பயனர்களை ஏற்றுவதில் தோல்வி",
         "addFailed": "உறுப்பினரைச் சேர்க்கும் போது பிழை",
         "updateFailed": "உறுப்பினரைப் புதுப்பிக்கும் போது பிழை",
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Off"
       },
-      "autoRefreshOff": "தன்னியக்க புதிப்பிக்க முடக்க",
-      "autoRefreshEvery": "ஒவ்வொரு {{interval}} தன்னியக்க புதிப்பிக்க",
-      "lastUpdated": "கடைசி புதிப்பிக்கப்பட்டது: {{time}}",
-      "refresh": "புதிப்பிக்கவும்",
-      "refreshNowTitle": "இப்போது புதிப்பிக்கவும்",
-      "refreshNowButton": "↻ இப்போது",
-      "filters": {
-        "period": "काल",
-        "model": "மாதிரி",
-        "allModels": "அனைத்து மாதிரிகள்",
-        "type": "प्रकार",
-        "all": "அனைத்து",
-        "completion": "முடிப்பு",
-        "router": "திசையாக்குபவர்",
-        "status": "நிலை",
-        "success": "வெற்றி",
-        "blocked": "தொண்டு",
-        "error": "பிழை",
-        "resetButton": "வடிகட்ட மாற்றவும்"
-      },
-      "stats": {
-        "totalCost": "மொத்த செலவு",
-        "totalCalls": "மொத்த அழைப்புகள்",
-        "completionCalls": "முடிப்பு அழைப்புகள்",
-        "routerCalls": "திசையாக்குபவர் அழைப்புகள்",
-        "errors": "பிழைகளை"
-      },
-      "requestLogs": "கோரிக்கை சொல்ல",
-      "emptyNoRequests": "இந்த திசையாக்குபவர் தேர்ந்தெடுக்கப்பட்ட கால எந்த கோரிக்கைகளை இல்லை.",
-      "emptyNoMatches": "எந்த தகவல் செயல்பட்ட வடிகட்ட பொருத்தம் வேண்டாம் இல்.",
-      "columns": {
-        "time": "நேரம்",
-        "model": "மாதிரி",
-        "type": "प्रकार",
-        "in": "உள்ளீடு",
-        "out": "வெளியீடு",
-        "cost": "செலவு",
-        "latency": "தாமதம்",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "நிலை"
-      },
-      "typeRouter": "திசையாக்குபவர்",
-      "typeCompletion": "முடிப்பு",
-      "pagination": {
-        "previous": "← முந்தைய",
-        "next": "அடுத்த →",
-        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்",
-        "totalRecords": "({{count}} மொத்த தகவல்)"
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1736,9 +1855,17 @@
         "ariaLabel": "பாதுகாப்பு சுயவிவரம்",
         "builtinLabel": "{{label}} (உள்ளமைக்க)",
         "hint": "பாதுகாப்பு மற்றும் PII கொள்கைகளை சுயவிவரம் வெளிச்சமுக்திறக்கு மற்றும் தெளிவாக அதன் மாற்றங்கள். தொகு அவை சுயவிவரங்கள் பக்கம், அல்லு தனிப்பயன் மாற்றம் தொடங்க அவை ஒரு நகல் இருந்து।",
+        "none": "சுயவிவரம் இல்லை",
+        "noneHint": "இந்த Routerல் எந்த பாதுகாப்பு சட்டமும், PII கொள்கையும் பொருந்தவில்லை. Custom கீழே சேமிக்கப்பட்ட விதிகள் உள்ளன ஆனால் பயன்படுத்தப்படவில்லை.",
         "blockingSuffix": ", தொண்டு",
         "disabledSuffix": ", முடக்கப்பட்ட",
         "piiRedaction": "PII நீக்कம் ({{target}})"
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "பாதுகாப்பு அமைப்பு சேமிக்க",
       "saved": "சேமிக்கப்பட்டது!",
@@ -1778,14 +1905,106 @@
       "turnTraceLog_other": "பாலி #{{turn}} தடம் சொல்ல · {{count}} ஈவன்கள்"
     },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
+      "pendingCustom": "சேமிக்கப்படாத மாற்றம்: இந்த ரூட்டர் தனது சொந்த விருப்ப அமைப்புகளைப் பயன்படுத்தும். நீங்கள் சேமிக்கும் வரையில் எதுவும் பிரயோகிக்கப்படாது.",
+      "pendingNone": "சேமிக்கப்படாத மாற்றம்: இந்த Router எந்த சுயவிவரத்தையும் பயன்படுத்தாது. நீங்கள் சேமிக்கும் வரை எதுவும் நிகழாது.",
+      "pendingProfile": "சேமிக்கப்படாத மாற்றம்: இந்த ரூட்டர் “{{label}}” என்ற சுயவிவரத்தைப் பயன்படுத்தும். நீங்கள் சேமிக்கும் வரையில் எதுவும் பிரயோகிக்கப்படாது.",
+      "discard": "மாற்றத்தை மறந்துவிடு",
+      "startFromAria": "சுயவிவரத்திலிருந்து தனிப்பயன் அமைப்புகளைத் தொடங்கு",
+      "startFromPlaceholder": "ஒரு சுயவிவரத்தில் இருந்து தொடங்கவும்…",
+      "startFromButton": "தனிப்பயன் அடிப்படைக்கு நகலெடுக்கவும்",
+      "replaceConfirm": "இது தற்போது ஆசிரியியில் உள்ள தனிப்பயன் அமைப்புகளை சுயவிவரத்தின் பிரதியுடன் மாற்றும். சேமித்தபோது மட்டுமே சேமிக்கப்படும் அமைப்புகள் மாறும்.",
       "replaceConfirmButton": "Replace"
+    },
+    "compactor": {
+      "title": "Compactor",
+      "description": "ஒவ்வொரு முயற்சிக்கும் தேர்ந்தெடுக்கப்பட்ட மாதிரிக்கு விண்ணப்பத்தைக் கூறு காண்பி பொருந்தச் செய்கிறது. ரவுடிங் பின்னர், ஆர்டர் செய்வோரிலிருந்து தனியாக இயங்குகிறது.",
+      "noPermission": "தற்போது நீங்கள் குறைக்கும் கருவியை காண விருப்பம் இல்லை.",
+      "off": "குறைப்பான் அணைத்து வைக்கப்பட்டது",
+      "offHint": "விண்ணப்பங்கள் அப்படியே அனுப்பப்படுகின்றன. தேர்ந்தெடுக்கப்பட்ட மாதிரியின் கூறு காண்பிற்கு பொருந்தாத விண்ணப்பங்களை குறைக்க இது இயக்கு.",
+      "enable": "குறைப்பானை இயக்கு",
+      "turnOff": "அடை",
+      "contextCheck": {
+        "label": "குறிப்பின் சரிபார்ப்பு",
+        "hint": "விண்ணப்பம் பொருந்தா விண்ணப்பத்தின் விண்டோ படி அதைக் கடந்து செல்ல விடாதீர்கள் (சரபரசர் கால் இல்லை)"
+      },
+      "mode": "எப்போது குறைக்க வேண்டும்",
+      "modes": {
+        "never": "Never",
+        "if-needed": "தேவைப்பட்டால் மட்டுமே",
+        "over-threshold": "குறியீட்டுக்கு மேல்",
+        "always": "Always"
+      },
+      "target": "இலக்கு (தேர்ந்த மாதிரியின் விண்டோவின் %)",
+      "summaryModel": "சுருக்க மாதிரி",
+      "noSummaryModel": "சுருக்க மாதிரி இல்லை",
+      "classes": "அனுமதிக்கப்பட்ட இழப்பு வகைகள்",
+      "class": {
+        "lossless": "Lossless",
+        "recoverable": "Recoverable",
+        "lossy": "Lossy"
+      },
+      "policies": {
+        "title": "Policies",
+        "subtitle": "(குறைந்தது முதல் அதிக அழிப்பிற்கு, இலக்குக்கு கீழ் நேரத்தில் நிறுத்தும்)",
+        "empty": "கட்டளைகள் இல்லை. கீழே ஒன்று சேர்க்கவும்.",
+        "enableAria": "Enable {{label}}",
+        "keep": "கடைசியை வைக்கவும்",
+        "keepAuto": "auto",
+        "remove": "Remove {{label}}",
+        "add": "+ கொள்கையை சேர்க்கவும்"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "மாதிரிகள் ஏற்றப்படுவதில் தோல்வி",
+        "saveFailed": "குறைப்பான் சேமிப்பதில் பிழை",
+        "targetRange": "இலக்கு 10 నుంచి 100 வரையிலான முழு எண் ஆக இருக்க வேண்டும்.",
+        "summaryModelRequired": "சுருக்க மாதிரியை தேர்ந்து கொள்ளவும்: LLM சுருக்கக் கொள்கை இயங்குகிறது."
+      }
+    },
+    "effective": {
+      "routingProfile": "திசையாக்கல் சுயவிவரம்",
+      "optimizerProfile": "உகப்பாக்கி சுயவிவரம்",
+      "unresolved": "{{id}} (கிடைக்கவில்லை, இயல்புநிலை கொள்கைகள் பொருந்தும்)",
+      "noPolicies": "கொள்கைகள் இல்லை"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "off": "Rewrite off",
+      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
+      "enable": "Enable rewrite",
+      "turnOff": "Turn off",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      }
     }
   },
   "connections": {
@@ -1806,7 +2025,8 @@
         "label": "குறிப்பு",
         "provider": "வழங்குநர்",
         "endpoint": "Endpoint",
-        "status": "நிலை"
+        "status": "நிலை",
+        "models": "Models"
       },
       "status": {
         "enabled": "இயக்கப்பட்ட",
@@ -1815,7 +2035,20 @@
       "actions": {
         "models": "மாதிரிகள்",
         "edit": "தொகு",
-        "remove": "அகற்று"
+        "remove": "அகற்று",
+        "sync": "கேட்டலாகில் இருந்து மாதிரிகளை சிங்க் செய்யவும்",
+        "syncOff": "இந்த இணைப்பிற்கு கேட்டலாக் சிங்க் அணைப்பு. இணைப்பு அமைப்புகளில் இயக்கு."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable"
+      },
+      "sync": {
+        "done": "{{label}} சிங்க் செய்தல் முடிந்தது: {{added}} சேர்க்கப்பட்டது, {{unavailable}} கிடைக்கவில்லை, {{restored}} மீட்டமைக்கப்பட்டது, {{skipped}} தவிர்க்கப்பட்டது.",
+        "catalogUnavailable": "{{label}}: கேட்டலகம் தற்போது கிடைக்கவில்லை, மாற்றங்கள் இல்லை.",
+        "failed": "கேட்டலாக் சிங்க் தோல்வி"
       }
     },
     "form": {
@@ -1859,7 +2092,49 @@
         "loadFailed": "இணைப்பு சுமை தவறிவிட்டது",
         "updateFailed": "இணைப்பு புதிப்பிக்க தவறிவிட்டது",
         "createFailed": "இணைப்பு உருவாக்க தவறிவிட்டது"
+      },
+      "catalogSync": {
+        "label": "கேட்டலகில் இருந்து மாதிரிகள் ஏற்றவும்",
+        "hint": "பொருளாளரின் கேட்டலகு மாதிரிகளை இந்த இணைப்பிற்கு சேர்க்கிறது, முடக்கப்பட்டுள்ளது. நீங்கள் மாற்ற விரும்பும் மாதிரிகளை இயக்கு."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
+    },
+    "tree": {
+      "toggle": "{{label}} இன் மாடல்களைக் காட்டு அல்லது மறை",
+      "modelCount": "{{count}} மாடல்",
+      "modelCount_other": "{{count}} மாடல்கள்",
+      "noModels": "இந்த இணைப்பில் இன்னும் மாடல்கள் இல்லை.",
+      "price": "ஒரு 1M க்கு ${{input}} உள்ளீடு / ${{output}} வெளியீடு",
+      "addModel": "மாடலைச் சேர்",
+      "discover": "மாடல்களைக் கண்டறி",
+      "orphans": "இணைப்பு இல்லாத மாடல்கள் ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -1919,6 +2194,31 @@
         "prev": "முந்தைய",
         "next": "அடுத்த",
         "range": "{{start}}–{{end}} {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -1973,7 +2273,14 @@
         "upstreamModelDesc": "மாதிரி ஐडि மேலுறை API endpoint அனுப்ப।",
         "modelPreset": "மாதிரி முன்",
         "customModelOption": "— தனிப்பயன் மாதிரி பெயர் —",
-        "customModelPlaceholder": "எ.கா. my-fine-tuned-model"
+        "customModelPlaceholder": "எ.கா. my-fine-tuned-model",
+        "upstreamLoading": "இந்த இணைப்பின் மாதிரிகள் ஏற்றப்படுகிறது…",
+        "upstreamSelectPlaceholder": "இணைப்பின் மாதிரியை தேர்ந்தெடு",
+        "upstreamRegistered": "ஏற்கனவே பதிவு செய்யப்பட்டுள்ளன",
+        "upstreamEmpty": "மேல்நிலை எந்த மாதிரிகளும் பட்டியலிடவில்லை: மாதிரி பெயரை உள்ளிடவும்.",
+        "upstreamError": "இந்த இணைப்பின் மாதிரிகளைப் பட்டியலிட முடியவில்லை: {{message}}",
+        "upstreamRetry": "மீண்டும் முயற்சி செய்",
+        "upstreamPriceNote": "பிரசுரிக்கப்பட்ட விலை இல்லாத மாடல்கள் (உதாரணமாக அலையாசிகள்) விலை 0 ஆக பதிவு செய்யப்படலாம்: அவற்றின் செலவு பின்னர் கண்காணிக்கப்படாது."
       },
       "connection": {
         "title": "இணைப்பு விவரங்களை",
@@ -1990,8 +2297,14 @@
         "description": "வகை மற்றும் திறன் இந்த மாதிரி விவரம்।",
         "embeddingModel": "உள்பொதிப்பு மாதிரி",
         "embeddingModelHint": "இந்த மாதிரி வெக்டर உள்பொதிப்பு உபயோசல் (உச்சரணை பூர்த் இல்லை)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModel": " தீர்வு மாடல்",
+        "decisionModelHint": "இந்த மாடல் முன் வரையறுக்கப்பட்ட விருப்பங்களுடன் கேள்விகளுக்கு பதிலளிக்கிறது (எழுத்து உருவாக்காது). இது சந்தை கோரிக்கைகளை சேவையளிக்க முடியாது மற்றும் சந்தை மாடல் பட்டியல்களில் இருந்து விலக்கப்பட்டுள்ளது.",
+        "notDeclared": "அறிவிக்கப்படவில்லை",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
+        "yes": "ஆம்",
+        "no": "இல்லை",
+        "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."
       },
       "pricing": {
         "title": "விலை & சூழல்",
@@ -2002,7 +2315,11 @@
         "cacheWritePerMillion": "கேச் எழுதுக $/1M",
         "optional": "(opt.)",
         "contextWindow": "சூழல் சாளரம்",
-        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)"
+        "contextWindowHint": "(டோகன்கள், விரும்பத்தகாய)",
+        "timeout": "நேர அவசரம்",
+        "timeoutHint": "(எம்எஸ், விருப்பத்தேர்வு — இயல்புநிலை 60000)",
+        "notSet": "செட்டிடப்படவில்லை",
+        "decisionHint": "இந்த வழங்குனரின் விலை பிரசுரிக்கப்படவில்லை, ஆகையால் புலங்கள் விருப்பமானவையாகும். வெறுமையாக விட்டுவிட்டால், அதன் அழைப்புகளுக்கு எந்தச் செலவும் சேர்க்கப்படாது (0 ஆக சேமிக்கப்படுகிறது, உண்மையான விலை இல்லை)."
       },
       "tiers": {
         "title": "மேம்பட்ட — விலை தளை",
@@ -2019,7 +2336,27 @@
         "description": "இந்த மாதிரி பயன்பாடு வரம்புகளை. பல விதிகளை கூட்டிச் செய்யலாம்।",
         "metric": "அளவீடு",
         "type": "வகை",
-        "addLimit": "வரம்பு சேர்க்கவும்"
+        "addLimit": "வரம்பு சேர்க்கவும்",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max சந்தா)",
@@ -2032,7 +2369,7 @@
     "page": {
       "title": "மாதிரிகள்",
       "subtitle": "LLM வழங்குநர்கள் Routerly உடன் பதிவு",
-      "noPermission": "You don't have permission to view models.",
+      "noPermission": "நீங்கள் மாடல்களை பார்ப்பதற்கான அனுமதி இல்லை.",
       "tabs": {
         "models": "மாதிரிகள்",
         "health": "ஆரோக்கியம்"
@@ -2046,7 +2383,8 @@
       "filters": {
         "allProviders": "அனைத்து வழங்குநர்கள்",
         "allConnections": "அனைத்து இணைப்புகள்",
-        "searchPlaceholder": "மாதிரிகளை வடிகட்ட…"
+        "searchPlaceholder": "மாதிரிகளை வடிகட்ட…",
+        "allStatuses": "அனைத்து நிலைகள்"
       },
       "discover": "கண்ட",
       "addModel": "மாதிரி சேர்க்கவும்",
@@ -2063,6 +2401,7 @@
         "output": "வெளியீடு $/1M",
         "cache": "கேச் $/1M",
         "context": "சூழல் அளவு",
+        "status": "Status",
         "conformance": "Conformance"
       },
       "actions": {
@@ -2070,7 +2409,7 @@
         "clone": "நகல",
         "edit": "தொகு",
         "remove": "அகற்று",
-        "verify": "Run conformance check"
+        "verify": "அணுகுமுறை சரிபார்க்கவும்"
       },
       "pagination": {
         "previous": "← முந்தைய",
@@ -2121,11 +2460,41 @@
           "minutesAgo": "{{count}}m முன்",
           "hoursAgo": "{{count}}h முன்",
           "daysAgo": "{{count}}d முன்",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}மி {{sec}}வி",
           "sec": "{{sec}}s",
           "cooldown": "cooldown {{time}}",
           "lockout": "lockout {{time}}"
         }
+      },
+      "status": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "new": "New",
+        "unavailable": "Unavailable",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated"
+        },
+        "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}",
+        "orphan": "Orphan",
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "தேர்வை அழிக்கவும்",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "தொகுப்புப் பணிகள்",
+        "enableAllNew": "புதிய அனைத்தும் செயல்படுத்தவும் ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "இந்த பக்கத்தில் உள்ள அனைத்து மாடல்களையும் தேர்ந்தெடுக்கவும்",
+        "selectRow": "Select {{id}}",
+        "loaded": "கேடல் பட்டியலில் இருந்து {{count}} மாடல் ஏற்றப்பட்டது, செயலிழக்கப்பட்டுள்ளது. நீங்கள் வழியனுப்ப விரும்பும் மாடல்களை செயலாற்றவும்.",
+        "loaded_other": "கேடல் பட்டியலில் இருந்து {{count}} மாடல்கள் ஏற்றப்பட்டன, செயலிழக்கப்பட்டவை. உங்கள் வழியனுப்ப விரும்பும் மாடல்களை செயல்படுத்தவும்.",
+        "dismiss": "Dismiss",
+        "failed": "மாடல்கள் புதுப்பிக்க தோல்வி"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2133,8 +2502,8 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "இன்னும் சரிபார்க்கப்படவில்லை: இந்த மாடலின் திறன்களை நிரூபிக்க அணுகுமுறை சோதனையை இயக்கவும்.",
+        "error": "அணுகுமுறை சோதனை தோல்வி: {{error}}"
       }
     }
   },
@@ -2303,7 +2672,8 @@
       "models": "மாதிரிகள்",
       "registered": "பதிவு",
       "routers": "திசையாக்குபவர்கள்",
-      "active": "செயல்பாட்டிலுள்ள"
+      "active": "செயல்பாட்டிலுள்ள",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "கிளையன்ட் இணைக்கவும்",
@@ -2332,7 +2702,7 @@
   "setup": {
     "welcome": "சுவாகதம்! உங்கள் அமைப்பு விட.",
     "welcomeSubtitle": "முதல் நிர்வாகி கணக்கு Routerly நிர்வகம் தொடங்க உருவாக்க.",
-    "betaBadge": "🚧 Beta",
+    "betaBadge": "🚧 பீட்டா",
     "betaNotice": "Routerly செயல்படி பரிணாமம் அதிக. பிழைகள் ஏற்படலாம்।",
     "betaFeedback": "உங்கள் கணிப்பு அதை வெளிச்சமுக்திறக்கு வடிவ — ",
     "betaLink": "சிக्कल் மாணवृत்तি அல्લو ",
@@ -2383,7 +2753,7 @@
       "page": "பக்கம் {{page}} {{totalPages}} இல்",
       "total": "({{count}} மொத्त)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "நீங்கள் ஆடிட் பதிவு பார்ப்பதற்கான அனுமதி இல்லை."
   },
   "usage": {
     "page": {
@@ -2399,7 +2769,7 @@
         "1m": "1m",
         "5m": "5m"
       },
-      "liveButton": "● Live",
+      "liveButton": "● நேரடி",
       "liveButtonTitle": {
         "disable": "Live பயன்मोडे अक्षम",
         "enable": "Live मोड सक्षम (हर 2s ताजा)"
@@ -2434,13 +2804,17 @@
         "completion": "समापन",
         "routing": "रूटर",
         "guardrail": "गार्डरेल",
-        "judge": "न्यायाधीश"
+        "judge": "न्यायाधीश",
+        "compaction": "அணிவகுப்பு",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "समापन",
         "routing": "रूटर",
         "guardrail": "गार्डरेल",
-        "judge": "न्यायाधीश"
+        "judge": "न्यायाधीश",
+        "compaction": "அணிவகுப்பு",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "उपयोग डेटा लोड करने में विफल:",
@@ -2450,6 +2824,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "समापन कॉल",
         "routerCalls": "रूटर कॉल",
+        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "ब्लॉक किए गए कॉल",
         "errors": "त्रुटियाँ"
@@ -2476,6 +2851,7 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "empty": "इस अवधि के लिए कोई उपयोग रिकॉर्ड नहीं।",
+        "pending": "Pending",
         "columns": {
           "time": "समय",
           "router": "रूटर",
@@ -2488,14 +2864,22 @@
           "latency": "विलंबता",
           "ttft": "TTFT",
           "tokensPerSec": "Tok/s",
-          "status": "स्थिति"
-        }
+          "status": "स्थिति",
+          "callConfig": "அழைப்பு கட்டமைப்பு"
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "पूर्व",
         "next": "अगली",
         "pageOf": "पृष्ठ {{page}} कुल {{totalPages}}",
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
+      },
+      "tabs": {
+        "calls": "Calls",
+        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2510,7 +2894,8 @@
         "identity": "पहचान",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
-        "traceLog": "ट्रेस लॉग"
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "रिकॉर्ड आईडी",
@@ -2541,44 +2926,42 @@
       "eventCount": "{{count}} घटना",
       "eventCount_other": "{{count}} घटनाएं",
       "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा केवल नई कॉल के लिए कैप्चर किया जाता है।",
-      "routedByException": "Passthrough விதிவிலக்கு"
+      "routedByException": "Passthrough விதிவிலக்கு",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "உள்ளடக்க சாளரம்",
+        "target": "Target",
+        "tokens": "முன்பு → பிறகு டோக்கன்கள்",
+        "step": "Step",
+        "noSteps": "எந்த அணிவகுப்பு படியும் இயக்கப்படவில்லை.",
+        "summaryModel": "சுருக்க மாடல்",
+        "summaryCost": "சுருக்க செலவு",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "நிகழ்வு வகை",
+      "allKinds": "அனைத்து வகைகளும்"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "சுருக்கம்",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
       "error": "Error",
       "blocked": "Blocked",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
+      "budget_exceeded": "பட்ஜெட் மீறப்பட்டது"
     },
     "summary": {
       "requests": "Requests",
@@ -2587,32 +2970,34 @@
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "இந்த வடிகடிகளுடன் பொருந்தும் கோரிக்கைகள் எதுவும் இல்லை.",
+      "loadFailedPrefix": "காலவரிசை ஏற்றல் தோல்வி:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
+      "expand": "நிகழ்வுகளை காட்சியிடுக",
+      "collapse": "நிகழ்வுகளை மறைக்கவும்",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "uncorrelated": "இணைக்கப்படவில்லை",
+      "uncorrelatedHint": "இந்த நிகழ்வுக்கு எந்த டிரேஸ் ஐடியும் இல்லை, ஆகவே இது தனியாக காட்சியிடப்படுகிறது மற்றும் மற்ற கோரிக்கைகளுடன் ஒன்றிணைக்கப்படாது.",
+      "unknownCost": "செலவு தெரியவில்லை",
+      "noRouter": "ரௌட்டர் இல்லை",
       "cost": "Cost"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} உள்ளீடு / {{out}} வெளீடு",
+      "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது",
+      "openRecord": "பயன்பாடு பதிவை திறக்கவும்"
     },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageOf": "பக்கம் {{page}} / {{totalPages}}",
       "total": "{{count}} requests"
     }
   },
@@ -2837,7 +3222,6 @@
       "roleWrite": "भूमिकाएं — लिखें",
       "auditRead": "ऑडिट लॉग — पढ़ें",
       "modulesRead": "मॉड्यूल — पढ़ें",
-      "modulesManage": "मॉड्यूल — प्रबंधित करें",
       "connectionsRead": "कनेक्शन — पढ़ें",
       "connectionsManage": "कनेक्शन — प्रबंधित करें",
       "resilienceRead": "अनुपालन — पढ़ें",
@@ -2847,7 +3231,9 @@
       "optimizersRead": "ऑप्टिमाइज़र — पढ़ें",
       "optimizersManage": "ऑप्टिमाइज़र — प्रबंधित करें",
       "experimentsRead": "प्रयोग — पढ़ें",
-      "experimentsManage": "प्रयोग — प्रबंधित करें"
+      "experimentsManage": "प्रयोग — प्रबंधित करें",
+      "traceCapture": "தொடர் உள்ளடக்கம் – செயல்படுத்து மற்றும் அழி",
+      "traceRead": "தொடர் உள்ளடக்கம் – காண்க"
     },
     "errors": {
       "loadFailed": "भूमिकाओं को लोड करने में विफल",
@@ -2855,7 +3241,7 @@
       "createFailed": "भूमिका बनाने में विफल",
       "deleteFailed": "भूमिका हटाने में विफल"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "நீங்கள் பொறுப்புகளை பார்ப்பதற்கான அனுமதி இல்லை."
   },
   "profiles": {
     "list": {
@@ -2917,6 +3303,30 @@
         "weightedRandom": "எடையிட்ட சீரற்றது",
         "argmaxHint": "எப்போதும் அதிக மதிப்பெண் உள்ள மாடலைத் தேர்ந்தெடுக்கும்.",
         "weightedRandomHint": "மதிப்பெண்ணுக்கு ஏற்ப எடையிட்டு சீரற்ற முறையில் தேர்ந்தெடுக்கும்: அதிக மதிப்பெண் மாடல்கள் அடிக்கடி தேர்ந்தெடுக்கப்படும்."
+      },
+      "traceContent": {
+        "label": "தொடர் உள்ளடக்கம்",
+        "hint": "இது பயன்படுத்தும் வழிப்படுத்தல் மற்றும் மதிப்பாய்வு அழைவுகளின் கேள்விகள் மற்றும் பதில்களை பிடிக்கிறது. இயல்பாக இயக்கப்படவில்லை; இதன் மூலம் பயன்படுத்தும் ரௌட்டர்களுக்கான பிடிக்கையை இயக்கவில்லை.",
+        "toggle": "வழி மற்றும் மதிப்புரை உரையை பிடிக்கவும்"
+      },
+      "fallbackStrategy": {
+        "title": "மறுஇடையேற்றக் கொள்கை",
+        "hint": "தேர்ந்தெடுக்கப்பட்ட மாடல் பதில் அளிப்பதற்கு முன் தோல்வியடைந்தால் என்ன நடக்கும்.",
+        "abortWarning": "முதல் வழங்குனரின் பிழையில் கோரிக்கையை நிறுத்துகிறது, வேறு எந்த மாடலும் முயற்சி செய்யப்படாது. வேறு மாடலிலிருந்து பதிலளிப்பது ஏற்றுக்கொள்ளப்படாதபோது மட்டுமே இதைப் பயன்படுத்தவும்.",
+        "options": {
+          "next-best": {
+            "label": "அடுத்த சிறந்த மாடல்",
+            "description": "மதிப்பிடலில் அடுத்த மாடலை முயற்சிக்கவும். இயல்பானது."
+          },
+          "retry-after-cooldown": {
+            "label": "சேவை ஓய்வுக்குப்பிறகு மீண்டும் முயற்சி செய்",
+            "description": "2 விநாடிகள் காத்திருந்து அதே மாடலை அதிகபட்சம் இரண்டு முறைகள் முயற்சி செய், அப்பொழுது அடுத்த மாடலைச் செல்லவும். சுகாதார கொள்கை ஓய்வுக்கு வைக்கப்பட்ட மாடல்கள் மீண்டும் முயற்சி செய்யப்பட மாட்டாது."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "முதல் தோல்வியில் நிறுத்தி வழங்குனர் பிழையை திரும்ப அனுப்பவும்."
+          }
+        }
       }
     }
   },
@@ -2996,23 +3406,23 @@
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
+    "title": "கால் அமைப்பு",
+    "hint": "ஒவ்வொரு கோரிக்கைக்கும் அதன் மதிப்பிடப்பட்ட சிக்கல்படுத்தல் அடிப்படையில் முயற்சி, அதிகபட்ச வெளியீடு டோக்கன்கள் மற்றும் விரிவுருகை ஆகியவற்றை ரவுடர் அமைக்கும். இயல்புமாக இயலுமையாக இல்லாது இருக்கும்: இயலுமையாக இல்லாத போது, மேல்மட்ட கால் மாற்றம்ாடுக்காது.",
+    "fromProfileHint": "ஒதுக்கிய ரவுடிங் சுயவிவரத்தின் அமைப்பு காட்சியிடப்படுகிறது. அதை சுயவிவரப் பக்கத்தில் தொகுக்கவும்.",
+    "enable": "கால் அமைப்பை இயக்குக",
+    "disabled": "கால் அமைப்பு இயலுமையாக இல்லை. கோரிக்கைகள் வாடிக்கையாளர் அனுப்பிய அளவுருக்களுடன் முன்னெடுக்கப்படும்.",
+    "fromProfile": "சுயவிவரத்திலிருந்து",
     "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "unset": "அமைக்கப்படவில்லை",
+    "clientPolicy": "கிளையன்ட் மதிப்பை மாற்று:",
+    "keep": "வாடிக்கையாளர் மதிப்பை வைத்திருத்து",
+    "override": "ரவுடர் மதிப்பால் மீட்டமைக்கவும்",
+    "mediumFromTokens": "இடையில் தொடங்கும் (உள்ளீடு டோக்கன்கள்)",
+    "highFromTokens": "உயரவில் தொடங்கும் (உள்ளீடு டோக்கன்கள்)",
+    "thresholdsHint": "இடையில் எல்லை அளவிட இடைவிடா டோக்கன்கள் குறைந்த சிக்கலாகும்; உயர்வு எல்லையை தாண்டும் போது மிகுதி சிக்கலாகும். இயல்புநிலைக்கான வெற்று விட இடவளர் (2000 மற்றும் 16000).",
+    "hardCapWarning": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் கடுமையான வரம்பு: வரம்பை விட நீண்ட பதில்கள் வெட்டப்படும் (finish_reason length / stop_reason max_tokens). Anthropic-இல் இது சிந்தனையையும் வரம்பிடுகிறது.",
+    "invalidMax": "அதிகபட்ச வெளியீடு டோக்கன்கள் {{min}} மற்றும் {{max}} இடையேயான முழங்கி எண் ஆக இருக்க வேண்டும்.",
+    "invalidThresholds": "இடையில் எல்லை உயர்வை விட குறைவாக இருக்க வேண்டும்.",
     "tier": {
       "low": "Low",
       "medium": "Medium",
@@ -3020,30 +3430,169 @@
     },
     "setting": {
       "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
+      "maxOutputTokens": "அதிகபட்ச வெளியீடு டோக்கன்கள்",
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "வாடிக்கையாளர் மதிப்பு வைத்திருக்கப்பட்டது",
+      "unsupported": "மாடல் ஆதரிக்கவில்லை",
+      "invalid": "தவறான மதிப்பு"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
+      "title": "கால் அமைப்பு",
       "tier": "tier",
       "source": {
         "router": "router",
         "profile": "profile"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "உள்ளீடு டோக்கன்கள் (ஏற்றுக்கொள்ளப்பட்டது)",
       "tools": "Tools",
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "எந்த அமைப்பும் இல்லை",
       "yes": "yes",
       "no": "no"
+    },
+    "editProfile": "சுயவிவரத்தைத் திருத்து",
+    "clientPolicyHint": "அணை: கிளையன்ட் ஏற்கெனவே அனுப்பும் மதிப்பு வைக்கப்படும். இயக்கு: திசையாக்குபவரின் மதிப்பு அதை மாற்றும்.",
+    "error": {
+      "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
+      "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
     }
+  },
+  "privacy": {
+    "title": "தனியுரிமை",
+    "disclaimer": "தகுதி என்பது இங்கு அறிவிக்கப்பட்ட மெட்டாடேட்டாவில் உள்ள தேர்வு ஆகும். இது சட்டமான சான்றிதழ் அல்ல, மற்றும் Routerly அதனை வழங்குநருடன் சரிபார்க்காது.",
+    "property": {
+      "retention": "தாங்கல்",
+      "training": "பயிற்சி",
+      "region": "பரப்பு"
+    },
+    "value": {
+      "unknown": "அறியப்படாதது",
+      "retention": {
+        "zero": "ஏதுமில்லை துணைவு",
+        "retained": "துணைவு செய்யப்பட்டது"
+      },
+      "training": {
+        "excluded": "பயிற்சியில் இருந்து நீக்கப்பட்டது",
+        "used": "பயிற்சிக்கு பயன்படுத்தப்படலாம்"
+      }
+    },
+    "source": {
+      "verified": "சரிபார்க்கப்பட்டது",
+      "operator": "ஆபரேட்டர்"
+    },
+    "field": {
+      "value": "மதிப்பு",
+      "source": "மூலம்",
+      "verifiedAt": "சரிபார்க்கப்பட்ட தேதி",
+      "expiresAt": "காலாவதியான தேதி",
+      "reference": "குறிப்பு",
+      "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
+      "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
+      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்"
+    },
+    "metadata": {
+      "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
+      "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
+      "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+    },
+    "errors": {
+      "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
+      "verifiedAtRequired": "சரிபார்க்கப்பட்ட தேதி அவசியம்",
+      "verifiedAtInvalid": "செல்லுபடியாகாத தேதி",
+      "expiresAtInvalid": "செல்லுபடியாகாத தேதி",
+      "region": "2-32 எழுத்துக்கள்: சிறிய எழுத்துக்கள், எண்கள் மற்றும் குறுக்கு கோடுகள் பயன்படுத்தவும்",
+      "referenceTooLong": "அதிகபட்சம் 500 எழுத்துக்கள்",
+      "regionInvalid": "செல்லுபடியாகாத பிரதேச குறியீடு: சிறிய எழுத்துக்கள், எண்கள் மற்றும் குறுக்கு கோடுகள், 2-32 எழுத்துக்கள்",
+      "loadFailed": "தனியுரிமை ஆய்வுகளை ஏற்ற முடியவில்லை."
+    },
+    "requirements": {
+      "title": "தனியுரிமை தேவைகள்",
+      "hint": "ஒவ்வொரு தேவையும் பூர்த்தி செய்யாத இடங்கள் வழி அமைக்கும் மற்றும் உள்ளக அழைப்புகளிலிருந்து நீக்கப்படும். அறியப்படாதவை, காலாவதியானவை அல்லது சரிபார்க்கப்படாதவை ஒருபோதும் பூர்த்தி செய்யாது.",
+      "zeroRetention": "ஈட்டுதல் இல்லாதவை",
+      "zeroRetentionHint": "வழங்குனர் கேள்விகள் அல்லது வெளியீடுகளை பாதுகாக்க கூடாது.",
+      "noTraining": "பயிற்சி பயன் இல்லை",
+      "noTrainingHint": "வழங்குனர் கேள்விகள் அல்லது வெளியீடுகளை பயிற்சிக்காக பயன்படுத்தக்கூடாது.",
+      "regions": "அனுமதிக்கப்பட்ட பிரதேசங்கள்",
+      "regionsHint": "அறிவிக்கப்பட்ட பிரதேச குறியீட்டுடன் கொண்ட அதே பொருத்தம் (eu-west-1 என்பது eu அல்ல). சேர்க்க Enter அழுத்தவும்.",
+      "regionsPlaceholder": "ஒரு பிரதேச குறியீட்டை சேர்க்கவும்",
+      "addRegion": "சேர்க்கவும்",
+      "removeRegion": "{{region}} நீக்கவும்",
+      "verifiedOnly": "சரிபார்க்கப்பட்ட கோரிக்கைகள் மட்டுமே",
+      "verifiedOnlyHint": "ஆபரேட்டர்-அறிவித்த கோரிக்கைகள் பூர்த்தி செய்யாது.",
+      "none": "எந்த தேவைகளும் இல்லை: ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
+      "fromProfile": "சுயவிவரத்திலிருந்து",
+      "fromProfileHint": "இணைக்கப்பட்ட சுயவிவரம் \"{{label}}\" இந்த தேவைகளைக் கூட்டுகிறது. அவை ராட்டரின் சொந்த தேவைகளுடன் இணைக்கப்படுகின்றன: கடுமையானது பொருந்தும்.",
+      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்."
+    },
+    "eligibility": {
+      "title": "இலக்க destinuym தகுதி",
+      "inactive": "எந்த தனியுரிமை தேவைகள் செல்லுபடியானவையாக இல்லை, ஆகையால் ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
+      "effective": "விளைவான தேவைகள்",
+      "destination": "இலக்கு",
+      "roleCol": "பங்கு",
+      "status": "நிலை",
+      "reasons": "காரணங்கள்",
+      "claims": "மறைந்த கோரிக்கைகள்",
+      "eligible": "தகுதியுடையது",
+      "excluded": "வெளியேற்றப்பட்டது",
+      "unknownClaim": "அறியப்படாதது",
+      "expired": "காலாவதியானது",
+      "expires": "{{date}} வரை",
+      "empty": "இந்த ராட்டருக்கு எந்த இலக்கங்களும் இல்லை.",
+      "loading": "தகுதியை ஏற்றுகிறது...",
+      "role": {
+        "candidate": "அரசு வேட்பாளர்",
+        "routing-llm": "ரூட்டிங் LLM",
+        "guardrail": "பாதுகாவல்துறை",
+        "semantic-intent": "அர்த்த நோக்கம்"
+      },
+      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன."
+    },
+    "reason": {
+      "retention_unknown": "வைத்திருப்பு தெரியவில்லை",
+      "retention_expired": "வைத்திருப்பு கோரிக்கை காலாவதியானது",
+      "retention_unverified": "வைத்திருப்பு பரிசோதனை செய்யப்படவில்லை",
+      "retention_mismatch": "வைத்திருப்பு பூஜ்யம் அல்ல",
+      "training_unknown": "பயிற்சி தெரியவில்லை",
+      "training_expired": "பயிற்சி கோரிக்கை காலாவதியானது",
+      "training_unverified": "பயிற்சி மட்டும் இயக்குநர் அறிவித்தது",
+      "training_mismatch": "பயிற்சிக்குப் பயன்படுத்தப்படலாம்",
+      "region_unknown": "பிராந்தியத் தெரியவில்லை",
+      "region_expired": "பிராந்தியக் கோரிக்கை காலாவதியானது",
+      "region_unverified": "பிராந்தியம் மட்டும் இயக்குநர் அறிவித்தது",
+      "region_mismatch": "பிராந்தியம் அனுமதிக்கப்படவில்லை",
+      "passthrough_unverifiable": "Passthrough சரிபார்க்க இயலாது"
+    },
+    "trace": {
+      "routerTitle": "தனியுரிமை வடிகட்டி",
+      "checkedTitle": "தனியுரிமை சரிபார்ப்பு",
+      "blockedTitle": "தனியுரிமை தடுப்பு",
+      "required": "தேவை",
+      "eligible": "தகுதி பெற்றவர்",
+      "excluded": "விலக்கு",
+      "none": "எதுவும் இல்லை",
+      "call": "அழைப்பு"
+    }
+  },
+  "permissionPicker": {
+    "readOnly": "வாசிக்க மட்டுமே",
+    "all": "எனது அனைத்து அனுமதிகளும்",
+    "clear": "தெளிவுபடுத்துக"
+  },
+  "traceContent": {
+    "noPermission": "இதனை மாற்ற trace:capture அனுமதி தேவை.",
+    "deleteConfirm": "பிடிக்கப்பட்ட முன்மொழிவு மற்றும் பதிலின் உரையை அழிக்கவா? இது மீட்க இயலாது.",
+    "deleted": "{{count}} பதிவில் இருந்து பிடிக்கப்பட்ட உரை அழிக்கப்பட்டது.",
+    "deleteRouter": "இந்த ரௌட்டரின் பிடிக்கப்பட்ட உரையை அழிக்கவும்",
+    "deleteAll": "அனைத்து பிடிக்கப்பட்ட உரைகளையும் அழிக்கவும்"
+  },
+  "decision": {
+    "egressNotice": "இந்த வழங்குநர் உள்ளடக்கத்துக்கு தொடர்புடைய கேள்விகளுக்கு பதிலளிக்கிறது, ஆகவே இந்த பயன்பாடு அனுப்பும் கோரிக்கைகள் மற்றும் பதில்களின் உரை அந்த மூன்றாம் தரப்புடன் பகிரப்படுகிறது. உங்கள் தரவு கொள்கை அனுமதித்தால் மட்டுமே இதைப் பயன்படுத்தவும்."
   }
 }

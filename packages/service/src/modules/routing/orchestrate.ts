@@ -7,6 +7,7 @@ import { isOrchestratorCandidateAllowed, getOrchestratorCandidateLimitSnapshot, 
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js';
 import { resolveRankingAlgorithm } from './ranking/index.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
+import { privacyRefusal } from './privacy.js';
 
 // Same policy types, same config keys and defaults as the plain-Router policies these
 // are adapted from (health.ts, rate-limit.ts, fairness.ts, performance.ts, and the
@@ -132,7 +133,10 @@ export async function scoreOrchestratorCandidates(
   const fairnessWindowMs = ((fairnessPolicy?.config?.windowMinutes as number) ?? 60) * 60 * 1000;
 
   const now = Date.now();
-  const records = await readUsageRecords();
+  const healthWindowMs = ((healthPolicy?.config?.windowMinutes as number) ?? 20) * 60 * 1000;
+  const performanceWindowMs = ((performancePolicy?.config?.windowMinutes as number) ?? 20) * 60 * 1000;
+  const widestWindowMs = Math.max(healthWindowMs, performanceWindowMs, rateLimitWindowMs, fairnessWindowMs);
+  const records = await readUsageRecords({ sinceMs: now - widestWindowMs });
   const forThisOrchestrator = records.filter(r => r.orchestratorId === orchestratorId);
 
   const callCounts = new Map<string, number>();
@@ -242,11 +246,18 @@ export async function forwardToRouter(
 
   ctx.orchestratorId = orchestrator.id;
 
+  // Candidates whose prepare ended on a privacy refusal, out of those actually tried: when they are all of
+  // them, exhaustion says so instead of the generic "failed or budget-exhausted".
+  let attempted = 0;
+  let refusedForPrivacy = 0;
+
   await runCandidateLoop(ordered, async (candidate) => {
     const target = liveById.get(candidate.routerId);
     if (!target || (target.kind ?? 'router') !== 'router') return false; // EC3: gone/repointed since scoring
     if (!(await isOrchestratorCandidateAllowed(orchestrator.id, candidate))) return false; // AC6
 
+    attempted++;
+    delete ctx.privacyBlocked;
     const savedRouter = ctx.router;
     const savedRouterId = ctx.routerId;
     ctx.router = target;
@@ -267,9 +278,16 @@ export async function forwardToRouter(
     if (ctx.result?.kind === 'block') {
       // This candidate Router exhausted its own models — a per-candidate failure from the
       // Orchestrator's point of view, not a response to return. Try the next candidate.
+      if (ctx.privacyBlocked) refusedForPrivacy++;
       delete ctx.result;
       return false;
     }
     return ctx.result !== undefined; // success: json / stream / passthrough, byte-identical (AC2)
-  }, () => setOrchestratorExhausted(ctx), { presorted: true }); // `ordered` is already quality-ranked — don't let the loop re-sort by raw weight
+  }, () => {
+    if (attempted > 0 && refusedForPrivacy === attempted) {
+      ctx.result = { kind: 'block', ...privacyRefusal(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai', 'orchestrator') };
+      return;
+    }
+    setOrchestratorExhausted(ctx);
+  }, { presorted: true }); // `ordered` is already quality-ranked — don't let the loop re-sort by raw weight
 }

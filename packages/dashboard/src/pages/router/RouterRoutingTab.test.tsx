@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -22,6 +22,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getProfiles: vi.fn(),
   assignRouterProfiles: vi.fn(),
+  getRouterPrivacy: vi.fn(() => Promise.resolve({ requirements: { effective: {}, router: null, active: false }, destinations: [] })),
 }));
 
 // ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
@@ -497,7 +498,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => document.querySelector('#llm-model-row-0'));
+    await waitFor(() => expect(document.querySelector('#llm-model-row-0')).not.toBeNull());
     const modelSel = document.querySelectorAll('[data-testid="searchable-Select model"]')[0] as HTMLSelectElement;
     await userEvent.selectOptions(modelSel, 'openai/gpt-4o-mini');
     expect(modelSel.value).toBe('openai/gpt-4o-mini');
@@ -1118,7 +1119,7 @@ describe('RouterRoutingTab — save', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
     await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => screen.queryByText('Saved!'), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText('Saved!')).not.toBeNull(), { timeout: 4000 });
   });
 
   it('save payload includes policies with enabled=true and stripped internalId', async () => {
@@ -2297,7 +2298,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: null }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: { mode: 'custom' } }));
   });
 
   it('clicking the already active mode does nothing', async () => {
@@ -2408,7 +2409,7 @@ describe('RouterRoutingTab — call configuration', () => {
     renderTab(withCfg);
     await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
     screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
-    expect(screen.getAllByRole('checkbox').pop()).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
   });
 
   it('save sends callConfig only after the editor was touched', async () => {
@@ -2454,11 +2455,143 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
     const list = await screen.findByTestId('profile-policies');
-    expect(list).toHaveTextContent('cheapest');
+    expect(list).toHaveTextContent('Cheapest Policy');
   });
 
-  it('shows a read-only line in profile mode', async () => {
+  it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
+    mockGetProfiles.mockRejectedValue(new Error('forbidden'));
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health Policy');
+  });
+
+  it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto' });
-    expect(await screen.findByText(/Ranking algorithm: Default \(from profile\)/)).toBeInTheDocument();
+    const field = await screen.findByTestId('ranking-algorithm-field');
+    expect(field).toHaveTextContent('from profile');
+    expect(within(field).getByDisplayValue('Default')).toBeDisabled();
+    expect(field.compareDocumentPosition(screen.getByTestId('profile-policies')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// ── Disabled / unavailable targets (ROUT-437) ─────────────────────────────────
+
+describe('RouterRoutingTab — disabled and unavailable target models', () => {
+  it('flags a disabled or unavailable target in its row and in the picker label', async () => {
+    mockGetModels.mockResolvedValue([
+      chatModel,
+      makeModel({ id: 'openai/gpt-4o-mini', enabled: false }),
+      makeModel({ id: 'openai/gpt-old', unavailable: 'removed' }),
+    ]);
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o-mini' }, { modelId: 'openai/gpt-old' }] });
+    await waitFor(() => expect(screen.getAllByText('Disabled').length).toBeGreaterThan(0));
+    expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('openai/gpt-4o-mini (Disabled)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('openai/gpt-old (Unavailable)').length).toBeGreaterThan(0);
+    expect(screen.queryByText('openai/gpt-4o (Disabled)')).toBeNull();
+  });
+});
+
+// ── Passthrough exceptions card (ROUT-237) ────────────────────────────────────
+
+describe('RouterRoutingTab — passthrough exceptions', () => {
+  const ptRouter = {
+    ...mockRouter,
+    kind: 'passthrough',
+    models: [{ modelId: '__passthrough__' }, { modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
+    exceptions: [
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+    ],
+  };
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+
+  it('reordering and saving sends the rules in the new order, keeping their ids', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.click(screen.getAllByLabelText(/Move item \d+ up/)[1]!);
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { exceptions: unknown[] };
+    expect(payload.exceptions).toEqual([
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('a new rule is sent without id; an empty match blocks the save and is flagged on the field', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText('Add exception')).toBeTruthy());
+    await userEvent.click(screen.getByText('Add exception'));
+    await save();
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    expect(screen.getAllByText('Every exception needs a match pattern.').length).toBeGreaterThan(0);
+    await userEvent.type(screen.getAllByPlaceholderText('gpt-4*')[2]!, 'new-*');
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const rules = (mockUpdateRouter.mock.calls[0]![1] as { exceptions: { id?: string; match: string }[] }).exceptions;
+    expect(rules[2]).toEqual({ match: 'new-*', targetModelId: 'openai/gpt-4o' });
+  });
+
+  it('maps a service 422 field error onto the offending row', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('Duplicate match "gpt-4o"'), { fields: [{ path: 'exceptions[1].match', message: 'Duplicate match "gpt-4o"' }] }));
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.type(screen.getByDisplayValue('claude-*'), 'x');
+    await save();
+    await waitFor(() => expect(screen.getAllByText('Duplicate match "gpt-4o"').length).toBeGreaterThan(1));
+  });
+
+  it('without router:write the card is read-only with the reason', async () => {
+    mockCanWrite = false;
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText(/router:write permission/)).toBeTruthy());
+    expect((screen.getByText('Add exception').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    for (const b of screen.getAllByLabelText('Remove exception')) expect((b as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('a router that is not passthrough shows no exceptions card', async () => {
+    renderTab(mockRouter);
+    await waitFor(() => expect(screen.getByText('Save Routing Configuration')).toBeTruthy());
+    expect(screen.queryByText('Add exception')).toBeNull();
+  });
+});
+
+// ── Embedding models for clients (ROUT-834) ───────────────────────────────────
+
+describe('RouterRoutingTab — embedding models for clients', () => {
+  const withEmb = { ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] };
+
+  it('shows a stored embedding in its own section, not among the chat targets, and keeps it on save', async () => {
+    renderTab(withEmb);
+    const section = await screen.findByTestId('embedding-models-section');
+    expect(section.textContent).toContain('openai/text-embedding-3-small');
+    expect(screen.queryAllByTestId('searchable-Select model')).toHaveLength(1);
+  });
+
+  it('adds an embedding from the dedicated select and saves it next to the chat targets', async () => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }] });
+    const sel = await screen.findByTestId('searchable-Add embedding model');
+    // only embedding models are offered
+    expect([...sel.querySelectorAll('option')].map(o => o.getAttribute('value')).filter(Boolean)).toEqual(['openai/text-embedding-3-small']);
+    await userEvent.selectOptions(sel, 'openai/text-embedding-3-small');
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] });
+  });
+
+  it('saves a router with a stored embedding unchanged (same models, same order)', async () => {
+    renderTab(withEmb);
+    await screen.findByTestId('embedding-models-section');
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual(withEmb.models);
+  });
+
+  it('removes an embedding without touching the chat targets', async () => {
+    renderTab(withEmb);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove embedding model' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([{ modelId: 'openai/gpt-4o' }]);
   });
 });

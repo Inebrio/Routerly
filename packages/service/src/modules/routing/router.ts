@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -19,7 +19,9 @@ import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
+import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
+import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
@@ -29,6 +31,8 @@ function te(panel: TracePanel, message: string, details: Record<string, unknown>
 export interface RouteResult {
   models: RoutingCandidate[];
   trace: TraceEntry[];
+  /** Fallback strategy of the resolved routing profile. */
+  fallbackStrategy?: FallbackStrategyType;
   /** Present only when the resolved call configuration is enabled. */
   callDecision?: CallDecision;
 }
@@ -62,12 +66,12 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
-  /** Prefix trace: resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
+  /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
 }
@@ -82,6 +86,7 @@ export async function scoreCandidates(
   traceId?: string,
   conversationId?: string,
   store?: ResilienceStore,
+  privacyExtra?: PrivacyRequirements,
 ): Promise<ScoringResult> {
   const enabledPolicies = profile.policies.filter(p => p.enabled);
 
@@ -103,6 +108,7 @@ export async function scoreCandidates(
   const allModels: ModelConfig[] = await listEffectiveModels();
   const missingModelIds: string[] = [];
   const decisionModelIds: string[] = [];
+  const embeddingModelIds: string[] = [];
   let candidates: CandidateModel[] = router.models
     .filter(ref => ref.modelId !== PASSTHROUGH_MODEL_ID)
     .map(ref => {
@@ -112,8 +118,13 @@ export async function scoreCandidates(
         return null;
       }
       // A decision model answers predefined questions and cannot serve chat.
-      if (model.capabilities?.decision === true) {
+      if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
+        return null;
+      }
+      // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
+      if (model.capabilities?.embedding === true) {
+        embeddingModelIds.push(ref.modelId);
         return null;
       }
       return { model, ...(ref.prompt !== undefined ? { prompt: ref.prompt } : {}), ...(ref.thresholds !== undefined ? { thresholds: ref.thresholds } : {}) };
@@ -131,10 +142,50 @@ export async function scoreCandidates(
     log?.warn({ routerId: router.id, decisionModelIds }, 'routing: router references decision models, skipped');
   }
 
+  if (candidates.length === 0 && embeddingModelIds.length > 0) {
+    throw new Error(`no_models_available: router has only embedding models (${embeddingModelIds.join(', ')}); add a chat model to serve chat requests`);
+  }
+
   if (candidates.length === 0) {
     // Message prefix `no_models_available` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
+  }
+
+  // ── Modello richiesto (honorRequestedModel) ───────────────────────────────
+  // Opt-in per router: il nome scelto dal client (picker) e' servito cosi' com'e', senza
+  // lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
+  if (router.honorRequestedModel && router.kind !== 'passthrough' && request.model && request.model !== 'routerly/ada') {
+    const wanted = candidates.filter(c => c.model.id === request.model);
+    if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
+    candidates = wanted;
+  }
+
+  // ── Pre-filtro privacy ───────────────────────────────────────────────────
+  // Esclude i candidati la cui privacy dichiarata non soddisfa i requisiti effettivi
+  // (router + profilo routing + orchestrator). Nessun requisito attivo: nessun effetto, nessuna trace.
+  let privacyTraceEntry: TraceEntry | undefined;
+  const privacyRequirements = mergeRequirements(router.privacyRequirements, profile.privacyRequirements, privacyExtra);
+  if (isActive(privacyRequirements)) {
+    const now = Date.now();
+    const excluded: Array<{ model: string; reasons: PrivacyReason[] }> = [];
+    candidates = candidates.filter((c) => {
+      const { eligible, reasons } = evaluatePrivacy(c.model.effectivePrivacy, privacyRequirements, now);
+      if (!eligible) excluded.push({ model: c.model.id, reasons });
+      return eligible;
+    });
+    privacyTraceEntry = te('router-request', 'router:privacy', {
+      requirements: privacyRequirements,
+      eligible: candidates.map((c) => c.model.id),
+      excluded,
+    });
+    emit?.(privacyTraceEntry);
+    if (candidates.length === 0) {
+      // Not in routing/index.ts's NO_ELIGIBLE_CANDIDATE_PREFIXES on purpose: a privacy refusal
+      // must never fall back to a passthrough raw-forward.
+      throw new Error(`no_privacy_eligible_models: no destination of router ${router.id} satisfies its privacy requirements`);
+    }
   }
 
   // ── Pre-filtro resilienza ────────────────────────────────────────────────
@@ -217,23 +268,36 @@ export async function scoreCandidates(
   });
   emit?.(intakeEntry);
 
+  // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
+  // Il client rimanda i risultati del tool: serve il modello scelto al primo round, senza scoring.
+  // Il modello ricordato resta soggetto a privacy/resilienza/limiti (e' tra i validCandidates);
+  // gli altri restano come fallback. Nessun modello ricordato o non piu' valido: scoring normale.
+  let pinned: CandidateModel | undefined;
+  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && isToolLoopContinuation(request)) {
+    const remembered = recallToolLoopModel(router.id, token?.id, request);
+    pinned = validCandidates.find(c => c.model.id === remembered);
+  }
+
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
-  if (validCandidates.length === 1) {
+  if (pinned || validCandidates.length === 1) {
      
-    const only = validCandidates[0]!;
+    const only = pinned ?? validCandidates[0]!;
     log?.info(
       { modelId: only.model.id, totalCandidates: candidates.length },
       'routing: single valid model — bypassing policies, forwarding directly',
     );
     const singleResult: RoutingCandidate = { model: only.model.id, weight: 1, ...(only.prompt ? { prompt: only.prompt } : {}) };
+    const fallbacks: RoutingCandidate[] = pinned
+      ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
+      : [];
     const bypassEntry = te('router-response', 'router:result', {
-      final: [{ model: singleResult.model, weight: singleResult.weight, hasPrompt: !!singleResult.prompt }],
-      note: 'single_candidate_bypass',
+      final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
+      note: pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
-      models: [singleResult],
-      trace: [...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
+      models: [singleResult, ...fallbacks],
+      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
     };
     return {
       scoringCandidates: [],
@@ -276,22 +340,26 @@ export async function scoreCandidates(
   });
   emit?.(profileEntry);
 
+  // The context policy keeps an over-window model alive only if the router compactor can act at all.
+  const compactorActive = router.compactor !== undefined && router.compactor !== null
+    && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
+
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
     policiesWithWeight.map(async ({ type, weight, config }) => {
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number }[], excludes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -317,6 +385,7 @@ export async function scoreCandidates(
           model: e.model,
           point: typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5,
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
+          ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
         })),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
       }));
@@ -356,6 +425,7 @@ export async function scoreCandidates(
   const successfulResults = policyResults.filter(r => !r.failed);
 
   const trace: TraceEntry[] = [
+    ...(privacyTraceEntry ? [privacyTraceEntry] : []),
     ...(resilienceTraceEntry ? [resilienceTraceEntry] : []),
     intakeEntry,
     policiesEntry,
@@ -370,6 +440,7 @@ export async function scoreCandidates(
             model: e.model,
             point: e.point,
             contribution: +(e.point * r.weight).toFixed(4),
+            ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           })),
       })
     ),
@@ -396,12 +467,14 @@ export async function routeRequest(
   traceId?: string,
   conversationId?: string,
   store?: ResilienceStore,
+  privacyExtra?: PrivacyRequirements,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
   const callDecision = picked ? decideCallTier(request, picked.config, picked.source) : undefined;
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
+    result = { ...result, fallbackStrategy: profile.fallbackStrategy };
     if (!callDecision) return result;
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(
@@ -412,7 +485,7 @@ export async function routeRequest(
     emit?.(entry);
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
-  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store);
+  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, excludeReasons, failedPolicies, trace: preTrace } = sc;
 

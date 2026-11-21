@@ -5,7 +5,13 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getModelCatalog: vi.fn(),
+  getConnectionCatalog: vi.fn(),
+  getConnections: vi.fn(),
+  importCatalogModels: vi.fn(),
 }));
+
+const canMock = vi.hoisted(() => vi.fn((_p: string) => true));
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: canMock }) }));
 
 // ponytail: mock MultiSelect as a plain <select multiple> so onChange fires
 vi.mock('../components/MultiSelect', () => ({
@@ -41,7 +47,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ModelDiscoveryPage } from './ModelDiscoveryPage';
-import { getModelCatalog } from '../api';
+import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels } from '../api';
 
 const mockGetCatalog = vi.mocked(getModelCatalog as () => Promise<unknown>);
 
@@ -59,9 +65,9 @@ function makeEntry(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(url = '/dashboard/models/discovery') {
   return render(
-    <MemoryRouter initialEntries={['/dashboard/models/discovery']}>
+    <MemoryRouter initialEntries={[url]}>
       <ModelDiscoveryPage />
     </MemoryRouter>
   );
@@ -72,7 +78,16 @@ beforeEach(() => {
   mockGetCatalog.mockResolvedValue([makeEntry()]);
 });
 
-afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); });
+afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); canMock.mockImplementation(() => true); });
+
+describe('ModelDiscoveryPage — without model:read', () => {
+  it('shows the no-permission state and never requests the catalog', async () => {
+    canMock.mockImplementation(p => p !== 'model:read');
+    renderPage();
+    expect(await screen.findByText(/don't have permission to view models/i)).toBeTruthy();
+    expect(mockGetCatalog).not.toHaveBeenCalled();
+  });
+});
 
 // ── Loading state ──────────────────────────────────────────────────────────────
 
@@ -119,7 +134,7 @@ describe('ModelDiscoveryPage — empty filtered state', () => {
     renderPage();
     await waitFor(() => screen.getByPlaceholderText('Model ID or name…'));
     await userEvent.type(screen.getByPlaceholderText('Model ID or name…'), 'nonexistentxyz');
-    await waitFor(() => screen.queryByText('No models match your filters.'));
+    await waitFor(() => expect(screen.queryByText('No models match your filters.')).not.toBeNull());
     // Reset filters button appears in empty state
     const resetBtns = screen.getAllByRole('button', { name: 'Reset filters' });
     await userEvent.click(resetBtns[0]!);
@@ -156,7 +171,7 @@ describe('ModelDiscoveryPage — loaded state', () => {
   it('does not show name when name equals id', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ id: 'gpt-4o', name: 'gpt-4o' })]);
     renderPage();
-    await waitFor(() => screen.queryByText('gpt-4o'));
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
     // name===id → name span not rendered
     const nameCells = Array.from(document.querySelectorAll('td')).filter(td =>
       td.querySelector('span.mono')?.textContent === 'gpt-4o'
@@ -179,7 +194,7 @@ describe('ModelDiscoveryPage — loaded state', () => {
   it('shows HardDrive icon (local badge) when local=true', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ local: true })]);
     renderPage();
-    await waitFor(() => screen.queryByText('gpt-4o'));
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
     // local=true → HardDrive icon rendered inside a span with title
     const localBadge = document.querySelector('[title="Runs locally"]');
     expect(localBadge).toBeTruthy();
@@ -264,6 +279,19 @@ describe('ModelDiscoveryPage — loaded state', () => {
 // ── Back navigation ────────────────────────────────────────────────────────────
 
 describe('ModelDiscoveryPage — back navigation', () => {
+  it('Add carries the connection and from=discover to the model form', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getConnections as () => Promise<unknown>).mockResolvedValue([{ id: 'c1', label: 'Main', providerId: 'openai', enabled: true }]);
+    vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([{ ...makeEntry(), isConfigured: undefined, present: false }]);
+    renderPage('/dashboard/models/discover?connection=c1');
+    await waitFor(() => screen.getByText('GPT-4o'));
+    await user.click(screen.getAllByRole('button', { name: /add/i })[0]!);
+    expect(navigateFn).toHaveBeenCalledWith(
+      expect.stringContaining('&connection=c1&from=discover'),
+      expect.anything(),
+    );
+  });
+
   it('navigates to models page on back button click', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Back to Models'));
@@ -513,7 +541,7 @@ describe('ModelDiscoveryPage — reset filters', () => {
     renderPage();
     await waitFor(() => screen.getByRole('button', { name: 'Configured' }));
     await userEvent.click(screen.getByRole('button', { name: 'Configured' }));
-    await waitFor(() => screen.queryAllByRole('button', { name: 'Reset filters' }).length > 0);
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: 'Reset filters' }).length).toBeGreaterThan(0));
     // Click the first Reset filters button (filter-bar one)
     await userEvent.click(screen.getAllByRole('button', { name: 'Reset filters' })[0]!);
     await waitFor(() => {
@@ -541,7 +569,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'anthropic' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Provider');
     // anthropic should come before openai in asc order
     await waitFor(() => {
@@ -557,7 +585,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'anthropic' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Provider');
     await clickTh('Provider');
     await waitFor(() => {
@@ -573,7 +601,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'small', contextWindow: 8_000 }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Context');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -588,7 +616,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'cheap', pricing: { inputPer1kTokens: 0.001, outputPer1kTokens: 0.002 } }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Input / 1M');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -603,7 +631,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'cheap', pricing: { inputPer1kTokens: 0.001, outputPer1kTokens: 0.002 } }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     await clickTh('Output / 1M');
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll('tbody tr'));
@@ -618,7 +646,7 @@ describe('ModelDiscoveryPage — sorting', () => {
       makeEntry({ id: 'a-model', provider: 'openai' }),
     ]);
     renderPage();
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     // Default sort is already model/asc; click Provider first to change col, then click Model to get asc
     await clickTh('Provider');
     await clickTh('Model');
@@ -639,7 +667,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     );
     mockGetCatalog.mockResolvedValue(entries);
     renderPage();
-    await waitFor(() => screen.queryByText('Prev'));
+    await waitFor(() => expect(screen.queryByText('Prev')).not.toBeNull());
     expect(screen.queryByText('Next')).not.toBeNull();
   });
 
@@ -658,7 +686,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     );
     mockGetCatalog.mockResolvedValue(entries);
     renderPage();
-    await waitFor(() => screen.queryByText('Prev'));
+    await waitFor(() => expect(screen.queryByText('Prev')).not.toBeNull());
     const prevBtn = screen.getByText('Prev').closest('button') as HTMLButtonElement;
     expect(prevBtn.disabled).toBe(true);
   });
@@ -682,7 +710,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     const nextBtn = screen.getByText('Next').closest('button') as HTMLButtonElement;
     expect(nextBtn.disabled).toBe(true);
   });
@@ -695,7 +723,7 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     await userEvent.click(screen.getByText('Prev'));
     await waitFor(() => expect(screen.queryByText('1–25 of 30')).not.toBeNull());
   });
@@ -708,9 +736,96 @@ describe('ModelDiscoveryPage — pagination', () => {
     renderPage();
     await waitFor(() => screen.getByText('Next'));
     await userEvent.click(screen.getByText('Next'));
-    await waitFor(() => screen.queryByText('26–30 of 30'));
+    await waitFor(() => expect(screen.queryByText('26–30 of 30')).not.toBeNull());
     // Change context filter → resets to page 1
     await userEvent.click(screen.getByText('< 32k'));
     await waitFor(() => expect(screen.queryByText('26–30 of 30')).toBeNull());
+  });
+});
+
+// ── Import mode (?connection=ID, ROUT-768) ─────────────────────────────────────
+
+describe('ModelDiscoveryPage — import into a connection', () => {
+  const mockConnCatalog = vi.mocked(getConnectionCatalog as () => Promise<unknown>);
+  const imp = () => vi.mocked(importCatalogModels as () => Promise<unknown>);
+  const entry = (id: string, present = false) => { const { isConfigured: _x, ...e } = makeEntry({ id }) as Record<string, unknown>; return { ...e, present }; };
+  function renderImport() {
+    return render(
+      <MemoryRouter initialEntries={['/dashboard/models/discover?connection=c1']}>
+        <ModelDiscoveryPage />
+      </MemoryRouter>
+    );
+  }
+  beforeEach(() => {
+    canMock.mockImplementation(() => true);
+    vi.mocked(getConnections as () => Promise<unknown>).mockResolvedValue([{ id: 'c1', label: 'Main', providerId: 'openai', enabled: true }]);
+    mockConnCatalog.mockResolvedValue([entry('a'), entry('b'), entry('done', true)]);
+  });
+
+  it('asks the catalog of the connection, selects several rows, imports enabled and stays on the page', async () => {
+    imp().mockResolvedValue({ added: ['Main/a', 'Main/b'], skipped: [] });
+    const user = userEvent.setup();
+    renderImport();
+    expect(await screen.findByText('Import into Main')).toBeTruthy();
+    expect(mockConnCatalog).toHaveBeenCalledWith('c1');
+    expect(mockGetCatalog).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Select done') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getAllByText('Already imported')).toHaveLength(2); // filter button and row badge
+    await user.click(screen.getByLabelText('Select a'));
+    await user.click(screen.getByLabelText('Select b'));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp()).toHaveBeenCalledWith('c1', ['a', 'b'], true);
+    expect(await screen.findByText(/2 models imported into Main/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Go to the models of this connection' }).getAttribute('href')).toBe('/dashboard/connections?connection=c1');
+    expect(navigateFn).not.toHaveBeenCalled();
+    expect(mockConnCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
+    expect(screen.queryByText('2 selected')).toBeNull();
+  });
+
+  it('"Enable right away" off imports the models disabled', async () => {
+    imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(screen.getByRole('switch', { name: 'Enable right away' }));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp()).toHaveBeenCalledWith('c1', ['a'], false);
+  });
+
+  it('select-page takes only the rows that are not on the connection yet', async () => {
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select the models of this page'));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+  });
+
+  it('shows skipped models and the error of a failed import', async () => {
+    imp().mockResolvedValueOnce({ added: [], skipped: [{ upstreamModelId: 'a', reason: 'id_taken' }] });
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(await screen.findByText(/No model imported\. Skipped: a \(id already used\)/)).toBeTruthy();
+    imp().mockRejectedValueOnce(new Error('boom'));
+    await user.click(screen.getByLabelText('Select b'));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(await screen.findByText('Import failed: boom')).toBeTruthy();
+  });
+
+  it('a provider without catalog shows the service error, no table', async () => {
+    mockConnCatalog.mockRejectedValue(new Error('The catalog has no models for provider "custom"'));
+    renderImport();
+    expect(await screen.findByText(/catalog has no models/)).toBeTruthy();
+    expect(screen.queryByLabelText('Select a')).toBeNull();
+  });
+
+  it.each([['model:write'], ['connections:manage']])('without %s there are no checkboxes and the reason is shown', async (missing) => {
+    canMock.mockImplementation(p => p !== missing);
+    renderImport();
+    await screen.findByText('Import into Main');
+    expect(screen.queryByLabelText('Select a')).toBeNull();
+    expect(screen.getByText(/Read-only: importing needs/)).toBeTruthy();
+    expect(screen.queryByText('Add')).toBeNull();
   });
 });

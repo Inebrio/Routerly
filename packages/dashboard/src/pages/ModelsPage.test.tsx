@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { ModelsPage } from './ModelsPage';
@@ -13,6 +13,9 @@ vi.mock('../api', () => ({
   resetResilience: vi.fn(),
   getConnections: vi.fn(),
   getProviderDescriptors: vi.fn(),
+  getRouters: vi.fn(),
+  setModelsEnabled: vi.fn(),
+  routerReferencesModel: (r: { models: { modelId: string }[] }, id: string) => r.models.some(m => m.modelId === id),
 }));
 
 // ponytail: stub SearchableSelect as a plain <select> so userEvent.selectOptions keeps working
@@ -70,7 +73,7 @@ vi.mock('../components/ConfirmDialog', () => ({
   ),
 }));
 
-import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors } from '../api';
+import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled } from '../api';
 
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockDeleteModel = vi.mocked(deleteModel as (id: string) => Promise<unknown>);
@@ -79,6 +82,8 @@ const mockRunConformance = vi.mocked(runModelConformance as (id: string) => Prom
 const mockTestModel = vi.mocked(testModel as (id: string) => Promise<unknown>);
 const mockResetResilience = vi.mocked(resetResilience as (body?: unknown) => Promise<unknown>);
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
+const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
+const mockSetModelsEnabled = vi.mocked(setModelsEnabled as (ids: string[], enabled: boolean) => Promise<unknown>);
 const mockGetProviderDescriptors = vi.mocked(getProviderDescriptors as () => Promise<unknown>);
 
 function makeModel(overrides: Record<string, unknown> = {}) {
@@ -124,6 +129,7 @@ beforeEach(() => {
   mockTestModel.mockResolvedValue({ ok: true, latencyMs: 120 });
   mockGetConnections.mockResolvedValue([]);
   mockGetProviderDescriptors.mockResolvedValue([]);
+  mockGetRouters.mockResolvedValue([]);
 });
 
 afterEach(() => vi.clearAllMocks());
@@ -249,8 +255,8 @@ describe('ModelsPage — models list', () => {
     renderPage();
     await waitFor(() => screen.getByText('no-data'));
     const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
-    expect(cells('no-data').slice(3, 7)).toEqual(['—', '—', '—', '—']);
-    expect(cells('free').slice(3, 5)).toEqual(['$0', '$0']);
+    expect(cells('no-data').slice(5, 9)).toEqual(['—', '—', '—', '—']);
+    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
   it('sorts by provider when Provider header clicked', async () => {
@@ -471,7 +477,7 @@ describe('ModelsPage — pagination', () => {
 
 // helper: switch to the Health tab
 async function switchToHealthTab() {
-  const healthTabBtn = screen.getByRole('button', { name: 'Health' });
+  const healthTabBtn = screen.getByRole('tab', { name: 'Health' });
   await userEvent.click(healthTabBtn);
 }
 
@@ -480,9 +486,9 @@ async function switchToHealthTab() {
 describe('ModelsPage — health columns (merged table)', () => {
   it('shows both Models and Health tab buttons', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText(/No models yet/) || screen.queryByText(/model/));
-    expect(screen.getByRole('button', { name: 'Models' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Health' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/No models yet/) ?? screen.queryAllByText(/model/)[0] ?? null).not.toBeNull());
+    expect(screen.getByRole('tab', { name: 'Models' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Health' })).toBeTruthy();
   });
 
   it('shows health columns headers in the health tab', async () => {
@@ -860,7 +866,7 @@ describe('ModelsPage — health tab search', () => {
     await switchToHealthTab();
     const input = screen.getByPlaceholderText(/Filter models/);
     await userEvent.type(input, 'alpha');
-    await waitFor(() => screen.queryByText('beta-model') === null);
+    await waitFor(() => expect(screen.queryByText('beta-model')).toBeNull());
     const xBtn = Array.from(document.querySelectorAll('button')).find(b =>
       b.style.position === 'absolute' && b.style.right === '7px'
     );
@@ -937,7 +943,7 @@ describe('ModelsPage — health tab sort remaining keys', () => {
     await waitFor(() => screen.getByText('model-x'));
     await switchToHealthTab();
     // scope to thead to avoid matching the status badge cells
-    await waitFor(() => document.querySelector('thead'));
+    await waitFor(() => expect(document.querySelector('thead')).not.toBeNull());
     const cooldownTh = Array.from(document.querySelectorAll('thead th span')).find(el =>
       el.textContent?.trim().startsWith('Cooldown')
     );
@@ -1171,7 +1177,7 @@ describe('ModelsPage — branch coverage', () => {
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     await switchToHealthTab(); // setTab('health') — branch t==='health' TRUE
-    await userEvent.click(screen.getByRole('button', { name: 'Models' })); // setTab('models') — branch t==='health' FALSE
+    await userEvent.click(screen.getByRole('tab', { name: 'Models' })); // setTab('models') — branch t==='health' FALSE
     await waitFor(() => expect(screen.getByText('gpt-4o')).toBeTruthy());
   });
 
@@ -1411,7 +1417,7 @@ describe('ModelsPage — branch coverage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
     await waitFor(() => screen.getByText(/Page 2 of/));
     // Switch back to models tab (hPage stays at 2)
-    await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Models' }));
     await waitFor(() => screen.getByText('hm-00'));
     // Delete a model (now 20 models → hTotalPages=1)
     const allDeleteBtns = screen.getAllByTitle('Remove');
@@ -1465,5 +1471,114 @@ describe('ModelsPage — per-model Reset', () => {
   it('falls back to provider for legacy models without connectionId', async () => {
     await reset({});
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'connection', id: 'openai' });
+  });
+});
+
+// ── Catalog status (ROUT-437) ──────────────────────────────────────────────────
+
+describe('ModelsPage — catalog status', () => {
+  const fleet = () => [
+    makeModel({ id: 'on' }),
+    makeModel({ id: 'off', enabled: false }),
+    makeModel({ id: 'fresh', enabled: false, isNew: true, source: 'catalog' }),
+    makeModel({ id: 'gone', enabled: true, source: 'catalog', unavailable: 'removed' }),
+  ];
+
+  it('shows a status badge per model', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage();
+    await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+    const inRows = (text: string) => within(document.querySelector('tbody')!).getByText(text);
+    expect(inRows('Enabled')).toBeTruthy();
+    expect(inRows('Disabled')).toBeTruthy();
+    expect(inRows('New')).toBeTruthy();
+    // ROUT-471: the reason sits next to the badge, not inside it, so the status column can wrap at 1280px.
+    expect(inRows('Unavailable').closest('td')!.textContent).toContain('removed');
+  });
+
+  it('lets the toolbar filters and actions wrap instead of widening the page (ROUT-471)', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage();
+    await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+    expect(screen.getByRole('link', { name: /Add Model/ }).closest('.toolbar-actions')).toBeTruthy();
+  });
+
+  it('filters by status from the URL', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage('?status=new');
+    await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+    expect(screen.queryByText('on')).toBeNull();
+    expect(screen.queryByText('gone')).toBeNull();
+  });
+
+  it('puts the routers using an unavailable model in the badge tooltip', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    mockGetRouters.mockResolvedValue([{ id: 'r1', name: 'Prod', models: [{ modelId: 'gone' }] }]);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('gone')).toBeTruthy());
+    const badge = within(document.querySelector('tbody')!).getByText('Unavailable');
+    await waitFor(() => expect(badge.getAttribute('title')).toBe('Used by: Prod'));
+  });
+
+  it('shows an orphan model with an Orphan badge and a remove button only (ROUT-675)', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'ghost', enabled: false, orphan: true })]);
+    renderPage();
+    await screen.findAllByText('Orphan');
+    const badge = within(document.querySelector('tbody')!).getByText('Orphan');
+    expect(badge.getAttribute('title')).toMatch(/no longer exists/);
+    const row = document.querySelector('tbody tr')!;
+    expect(within(row as HTMLElement).queryByTitle('Edit')).toBeNull();
+    expect(within(row as HTMLElement).getByTitle('Remove')).toBeTruthy();
+  });
+
+  it('operator selects rows, uses the bulk bar and Enable all new', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    mockSetModelsEnabled.mockResolvedValue({ models: [makeModel({ id: 'off', enabled: true })] });
+    renderPage();
+    await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+    expect(screen.getByRole('button', { name: /Enable all new \(1\)/ })).toBeTruthy();
+    expect(screen.queryByRole('toolbar')).toBeNull();
+    await userEvent.click(screen.getByLabelText('Select off'));
+    expect(screen.getByText('1 selected')).toBeTruthy();
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: /Enable/ }));
+    await waitFor(() => expect(mockSetModelsEnabled).toHaveBeenCalledWith(['off'], true));
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: /Enable all new/ }));
+    await waitFor(() => expect(mockSetModelsEnabled).toHaveBeenLastCalledWith(['fresh'], true));
+  });
+
+  it('viewer sees statuses but no checkboxes, bulk bar or enable controls', async () => {
+    mockCanWriteModels = false;
+    try {
+      mockGetModels.mockResolvedValue(fleet());
+      renderPage();
+      await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
+      expect(within(document.querySelector('tbody')!).getByText('New')).toBeTruthy();
+      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+      expect(screen.queryByRole('toolbar')).toBeNull();
+      expect(screen.queryByRole('button', { name: /Enable all new/ })).toBeNull();
+      expect(screen.queryByTitle('Enable')).toBeNull();
+      expect(screen.queryByTitle('Disable')).toBeNull();
+    } finally {
+      mockCanWriteModels = true;
+    }
+  });
+
+  it('shows the banner after a catalog load', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage('?connection=c1&loaded=3');
+    expect(await screen.findByText(/3 models loaded from the catalog, disabled/)).toBeTruthy();
+  });
+});
+
+describe('ModelsPage — accessibilità', () => {
+  it('tabs have role=tab with aria-selected and rows/sort headers are focusable', async () => {
+    mockGetModels.mockResolvedValue([makeModel()]);
+    renderPage();
+    await waitFor(() => screen.getByText('gpt-4o'));
+    expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByText('gpt-4o').closest('tr')!.getAttribute('tabindex')).toBe('0');
+    expect(screen.getByLabelText('Edit gpt-4o')).toBeTruthy();
   });
 });

@@ -1,9 +1,10 @@
 import { requireAccount, saveAccount } from './store.js';
 import type { AccountEntry } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
+import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
     this.name = 'ApiError';
   }
@@ -53,8 +54,7 @@ async function confirmAndFix(account: AccountEntry, secretFiles: PermissionCheck
   printUnsafeFiles(secretFiles);
   console.error('Routerly will not fix this automatically — it requires your confirmation.');
 
-  const { default: inquirer } = await import('inquirer');
-  const { confirm } = await inquirer.prompt([{
+  const { confirm } = await ask([{
     type: 'confirm',
     name: 'confirm',
     message: 'Fix these permissions now?',
@@ -135,10 +135,14 @@ async function rawRequest<T>(
       const fields = Object.entries(f.fieldErrors ?? {}).map(([k, m]) => `${k}: ${(m ?? []).join(', ')}`);
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
-    const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat };
-    const why = Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details);
+    const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
+    // The error contract lists the failing fields in `fields`.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).filter(Boolean).join('; ') : '';
+    const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text);
+    // Machine code of the service error contract ({ error: code, message }), when present.
+    const code = body.message && typeof body.error === 'string' ? body.error : undefined;
+    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
   }
 
   return data as T;
@@ -171,7 +175,7 @@ async function request<T>(
  * Triggers when: access token is expired OR expires within 5 minutes.
  * No-op (silent failure) if no refresh token is available or the call fails.
  */
-async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
+export async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
   if (!account.refreshToken) return account;
   const FIVE_MIN_MS = 5 * 60 * 1000;
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);

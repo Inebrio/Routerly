@@ -34,7 +34,7 @@ Each catalog file is timestamped as an immutable snapshot (format: `providers/pr
 
 ### Caching and Refresh
 
-The catalog is cached in memory for 6 hours after the first fetch. All repositories are fetched together in a single batch. To force an immediate refresh, use:
+The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use the command below; if GitHub is unreachable at that moment, the previously loaded data keeps being served and the error shows in the repository status.
 
 ```bash
 routerly catalog refresh
@@ -81,6 +81,10 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 
 ---
 
+## Privacy Metadata
+
+A connection can declare whether its plan retains prompts, trains on them and where it processes them, so routers can require it. Routerly assumes nothing from the provider name, aggregators included. See [Concepts: Privacy](./privacy.md).
+
 ## Supported Providers
 
 | Provider | ID | Authentication | Notes |
@@ -108,10 +112,8 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 | `gpt-5-nano` | 128k | $0.05 / 1M | $0.4 / 1M | Function calling, JSON |
 | `gpt-4.1` | 1M | $2 / 1M | $8 / 1M | Vision, function calling, JSON |
 | `gpt-4.1-mini` | 1M | $0.40 / 1M | $1.6 / 1M | Vision, function calling, JSON |
-| `gpt-4.1-nano` | 1M | $0.10 / 1M | $0.4 / 1M | Function calling, JSON |
 | `gpt-4o` | 128k | $2.50 / 1M | $10 / 1M | Vision, function calling, JSON |
 | `gpt-4o-mini` | 128k | $0.15 / 1M | $0.6 / 1M | Vision, function calling, JSON |
-| `o1` | 200k | $15 / 1M | $60 / 1M | Thinking, function calling, JSON |
 | `o3` | 200k | $2 / 1M | $8 / 1M | Thinking, function calling, JSON |
 | `o4-mini` | 200k | $1.10 / 1M | $4.4 / 1M | Thinking, function calling, JSON |
 

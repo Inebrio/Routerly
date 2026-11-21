@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
 } from '../api';
+import DecisionEgressNotice from '../components/DecisionEgressNotice';
+import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -42,11 +46,23 @@ function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
   return 'directApi';
 }
 
-export function ConnectionFormPage() {
+interface FormProps {
+  /** Connection to edit; omitted = the route param, or creation. */
+  id?: string | undefined;
+  /** Embedded in a drawer: called with the saved connection id instead of navigating. */
+  onSaved?: (id: string) => void;
+  onCancel?: () => void;
+}
+
+/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
+export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { id } = useParams<{ id?: string }>();
+  const params = useParams<{ id?: string }>();
+  const id = idProp ?? params.id;
+  const embedded = Boolean(onSaved);
   const isEditing = Boolean(id);
+  const { can } = useAuth();
 
   const [providers, setProviders] = useState<ProviderDescriptor[]>([]);
   const [providerId, setProviderId] = useState('');
@@ -54,11 +70,18 @@ export function ConnectionFormPage() {
   const [label, setLabel] = useState('');
   const [takenLabels, setTakenLabels] = useState<string[]>([]);
   const [enabled, setEnabled] = useState(true);
+  // null = not touched: follow the provider default (self-hosted/deployment-defined ones start off).
+  const [catalogSyncChoice, setCatalogSyncChoice] = useState<boolean | null>(null);
+  const catalogSync = catalogSyncChoice ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(providerId);
   const [values, setValues] = useState<CredentialValues>(emptyCredentialValues());
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // undefined until the operator touches the editor: then a save keeps the stored value.
+  const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
+  const canManage = useAuth().can('connections:manage');
 
   useEffect(() => {
     async function init() {
@@ -77,6 +100,9 @@ export function ConnectionFormPage() {
             setProviderName(conn.providerName ?? '');
             setLabel(conn.label);
             setEnabled(conn.enabled);
+            setPrivacy(conn.privacy);
+            setQuota(conn.quota);
+            setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
               ...emptyCredentialValues(),
@@ -122,7 +148,16 @@ export function ConnectionFormPage() {
     }
   }
 
+  // Models loaded from the catalog arrive disabled: take the operator to them, filtered to this connection.
+  function afterLoad(connectionId: string, loaded: number): boolean {
+    if (embedded || loaded === 0 || !can('model:read')) return false;
+    navigate(`/dashboard/models?connection=${encodeURIComponent(connectionId)}&loaded=${loaded}`);
+    return true;
+  }
+
   async function handleSave() {
+    if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
+    if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
@@ -151,11 +186,16 @@ export function ConnectionFormPage() {
           label: label.trim(),
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
+          privacy: privacyForSave(privacy),
+          quota: quotaForSave(quota),
+          catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
-        await updateConnection(id, patch);
+        const updated = await updateConnection(id, patch);
+        if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
+        onSaved?.(id);
       } else {
-        await createConnection({
+        const created = await createConnection({
           providerId,
           ...(upstream ? { providerName: upstream } : {}),
           // Blank means "name it after the provider": the server generates the same slug
@@ -163,23 +203,39 @@ export function ConnectionFormPage() {
           label: label.trim(),
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
+          catalogSync,
           credentials,
+          ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
+          ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
         });
+        if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
+        onSaved?.(created.id);
       }
-      navigate('/dashboard/connections');
+      if (!embedded) navigate('/dashboard/connections');
     } catch (e) {
       setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
       setSaving(false);
     }
   }
 
-  const goBack = () => navigate('/dashboard/connections');
+  const goBack = () => (onCancel ? onCancel() : navigate('/dashboard/connections'));
 
   // The exact name the server would generate, so a blank field is a preview and not a guess.
   const suggestedLabel = suggestConnectionLabel(
     providerId,
     providerId === 'custom' ? providerName.trim() || undefined : undefined,
     takenLabels,
+  );
+
+  const enabledToggle = (
+    <label htmlFor="conn-enabled" style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer',
+      fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 0,
+    }}>
+      <input type="checkbox" id="conn-enabled" checked={enabled} disabled={!canManage}
+        onChange={e => setEnabled(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
+      {t('connections.form.enabled')}
+    </label>
   );
 
   if (loading) {
@@ -192,7 +248,7 @@ export function ConnectionFormPage() {
 
   return (
     <>
-      <div className="page-header">
+      {!embedded && <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('connections.form.backToConnections')}</span>
         </button>
@@ -202,21 +258,17 @@ export function ConnectionFormPage() {
           <h1>{isEditing ? t('connections.form.editTitle') : t('connections.form.addTitle')}</h1>
           {/* Whether the connection is live is a property of the whole page, not one more
               field to fill in, so it sits by the title instead of mid-form. */}
-          <label htmlFor="conn-enabled" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer',
-            fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 0,
-          }}>
-            <input type="checkbox" id="conn-enabled" checked={enabled}
-              onChange={e => setEnabled(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
-            {t('connections.form.enabled')}
-          </label>
+          {enabledToggle}
         </div>
         <p>{isEditing ? t('connections.form.editSubtitle') : t('connections.form.addSubtitle')}</p>
-      </div>
+      </div>}
 
-      <div className="page-body">
+      <div className={embedded ? undefined : 'page-body'}>
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
+          {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
+          <fieldset className="form-lock" disabled={!canManage}>
+          {embedded && <div className="form-group">{enabledToggle}</div>}
 
           <div className="form-section">
             <h3 className="section-title">{t('connections.form.sectionTitle')}</h3>
@@ -284,15 +336,35 @@ export function ConnectionFormPage() {
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
             />
+            {providers.find(d => d.id === providerId)?.protocol === 'decision' && <DecisionEgressNotice />}
             {isEditing && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
+
+            <div className="form-group">
+              <label htmlFor="conn-catalog-sync" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', marginBottom: 0 }}>
+                <input type="checkbox" id="conn-catalog-sync" checked={catalogSync}
+                  onChange={e => setCatalogSyncChoice(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
+                {t('connections.form.catalogSync.label')}
+              </label>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
+            </div>
           </div>
 
+          <div className="form-section">
+            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
+          </div>
+
+          <div className="form-section">
+            <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
+          </div>
+
+          </fieldset>
+
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canManage && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
-            </button>
+            </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>
               <X size={14} /> {t('connections.form.cancel')}
             </button>

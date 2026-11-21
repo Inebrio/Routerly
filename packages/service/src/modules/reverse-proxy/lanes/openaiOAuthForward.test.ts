@@ -1,11 +1,14 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import type { ModelConfig } from '@routerly/shared'
-import { buildOpenAIOAuthHeaders, forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, resolveCodexToken, resolveOpenAICodexAuth, buildCodexPayload } from './openaiOAuthForward.js'
+import { buildOpenAIOAuthHeaders, forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, resolveCodexToken, chunksToChatResponse, resolveOpenAICodexAuth, buildCodexPayload } from './openaiOAuthForward.js'
 
 vi.mock('../../config/loader.js', () => ({ getOrCreateSecret: vi.fn().mockResolvedValue('d'.repeat(64)), readConfig: vi.fn().mockResolvedValue([]) }))
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 import { trackUsage } from '../../usage/tracker.js'
 const mockTrackUsage = vi.mocked(trackUsage)
+vi.mock('../execute.js', async (orig) => ({ ...(await orig<typeof import('../execute.js')>()), handleProviderResult: vi.fn() }))
+import { handleProviderResult } from '../execute.js'
+const mockHealth = vi.mocked(handleProviderResult)
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -527,6 +530,32 @@ describe('forwardOpenAIOAuthSSE', () => {
     expect(sentBody.tool_choice).toEqual({ type: 'function', name: 'get_weather' })
   })
 
+  it('removes `pattern` from tool schemas at any depth, keeps an argument named pattern (ROUT-703)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
+
+    const raw = makeRaw()
+    const parameters = {
+      type: 'object',
+      properties: {
+        path: { type: 'string', pattern: '^[^\\0]*$' },
+        pattern: { type: 'string' },
+        files: { type: 'array', items: { type: 'string', pattern: '^[^\\0]*$' } },
+        target: { oneOf: [{ type: 'string', pattern: 'x' }, { type: 'null' }] },
+      },
+    }
+    const tools = [{ type: 'function', function: { name: 'Artifact', parameters } }]
+    await forwardOpenAIOAuthSSE(raw as any, { messages: [], tools }, oauthModel, makeLog(), 'trace-pattern', 'proj-1')
+
+    const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
+    const sent = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string).tools[0].parameters
+    expect(sent.properties.path).toEqual({ type: 'string' })
+    expect(sent.properties.pattern).toEqual({ type: 'string' })
+    expect(sent.properties.files.items).toEqual({ type: 'string' })
+    expect(sent.properties.target.oneOf[0]).toEqual({ type: 'string' })
+    expect(JSON.stringify(parameters)).toContain('"pattern":"^') // input not mutated
+  })
+
   it('streams function calls back as OpenAI tool_call deltas', async () => {
     const upstreamSSE = [
       'event: response.output_item.added',
@@ -881,6 +910,18 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     const entries = emit.mock.calls.map((c) => c[0])
     expect(entries.map((e) => `${e.panel}:${e.message}`)).toEqual(['request:model:request', 'response:model:success'])
     expect(entries[1].details).toMatchObject({ inputTokens: 20, outputTokens: 9 })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('carries the prompt on model:request (dropped by publishTrace unless traceContent)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' })
+    const emit = vi.fn()
+    const messages = [{ role: 'user', content: 'hi' }]
+    await expect((async () => {
+      for await (const _ of streamOpenAIOAuthChunks({ messages }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
+    })()).rejects.toThrow()
+    expect(emit.mock.calls[0]![0].content).toEqual({ messages })
   })
 
   it('emits model:error when the upstream fails', async () => {
@@ -891,6 +932,7 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
       for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
     })()).rejects.toThrow('HTTP 500')
     expect(emit.mock.calls.at(-1)![0]).toMatchObject({ panel: 'response', message: 'model:error' })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, false, expect.objectContaining({ category: expect.any(String) }), 'r', expect.anything())
   })
 })
 
@@ -910,5 +952,43 @@ describe('buildCodexPayload call settings (ROUT-306)', () => {
     expect(p.text).toEqual({ verbosity: 'low' })
     expect(p).not.toHaveProperty('max_output_tokens')
     expect(p).not.toHaveProperty('max_tokens')
+  })
+})
+
+describe('ROUT-477', () => {
+  it('chunksToChatResponse reports the upstream model like the stream, falls back to the given id', async () => {
+    const gen = (model?: string) => (async function* () { yield { id: 'c1', ...(model ? { model } : {}), choices: [{ index: 0, delta: { content: 'hi' }, finish_reason: 'stop' }] } as never })()
+    expect((await chunksToChatResponse(gen('gpt-5.6-terra'), 'conn/gpt-5.6-terra')).model).toBe('gpt-5.6-terra')
+    expect((await chunksToChatResponse(gen(), 'conn/gpt-5.6-terra')).model).toBe('conn/gpt-5.6-terra')
+  })
+  it('resolveCodexToken: missing auth file gives a neutral error without the path', async () => {
+    vi.mocked(fs.readFile).mockRejectedValueOnce(Object.assign(new Error("ENOENT: no such file '/secret/path'"), { code: 'ENOENT' }))
+    const err = await resolveCodexToken('/secret/path', { info: vi.fn(), warn: vi.fn() } as never).catch(e => e)
+    expect(err.code).toBe('auth_file_unreadable')
+    expect(err.message).not.toContain('/secret/path')
+  })
+})
+
+describe('streamOpenAIOAuthChunks — client disconnect (ROUT-809)', () => {
+  it('cancels the upstream and records success + clientAborted when the consumer stops because the client left', async () => {
+    let cancelled = false
+    const body = new ReadableStream<Uint8Array>({
+      start(c) { c.enqueue(new TextEncoder().encode('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n')) },
+      cancel() { cancelled = true },
+    })
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', clientGone: () => true })) break
+    expect(cancelled).toBe(true)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true }))
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('an early stop with the client still connected stays an error, without clientAborted', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n') })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', clientGone: () => false })) break
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).toMatchObject({ outcome: 'error' })
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('clientAborted')
   })
 })

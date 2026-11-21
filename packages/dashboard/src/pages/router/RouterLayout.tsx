@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, Outlet, NavLink, useLocation } from 'react-router-dom';
-import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
+import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
+import { EffectiveProfiles } from '../../components/EffectivePolicies';
 
 export function RouterLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { can } = useAuth();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const isNew = !id;
@@ -38,10 +41,13 @@ export function RouterLayout() {
     ...(router?.kind === 'orchestrator' ? [{ id: 'orchestrator', label: t('routers.layout.tabs.orchestrator'), icon: <Shuffle size={16} /> }] : []),
     { id: 'routing', label: t('routers.layout.tabs.routing'), icon: <Route size={16} />, disabled: isNew },
     { id: 'optimizer', label: t('routers.layout.tabs.optimizer'), icon: <Gauge size={16} />, disabled: isNew },
+    ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'compactor', label: t('routers.layout.tabs.compactor'), icon: <Minimize2 size={16} /> }] : []),
+    ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'rewrite', label: t('routers.layout.tabs.rewrite'), icon: <PenLine size={16} /> }] : []),
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },
-    { id: 'logs', label: t('routers.layout.tabs.logs'), icon: <FileText size={16} />, disabled: isNew },
+    // Not a tab of its own: the calls of this router are the Usage page filtered on it.
+    ...(can('report:read') ? [{ id: 'usage', label: t('routers.layout.tabs.usage'), icon: <FileText size={16} />, disabled: isNew, to: `/dashboard/usage?router=${id}` }] : []),
     { id: 'test', label: t('routers.layout.tabs.test'), icon: <FlaskConical size={16} />, disabled: isNew },
   ];
 
@@ -82,6 +88,7 @@ export function RouterLayout() {
                 {t('routers.layout.routerId')} <span className="mono">{router.id}</span>
               </p>
             )}
+            {!isNew && router?.effectiveRouting && <EffectiveProfiles eff={router.effectiveRouting} className="text-secondary" />}
           </div>
         </div>
 
@@ -115,7 +122,7 @@ export function RouterLayout() {
             return (
               <NavLink
                 key={tab.id}
-                to={isNew ? '#' : `/dashboard/routers/${id}/${tab.id}`}
+                to={isNew ? '#' : ('to' in tab ? tab.to : `/dashboard/routers/${id}/${tab.id}`)}
                 style={{
                   padding: '0 4px 12px',
                   display: 'flex',

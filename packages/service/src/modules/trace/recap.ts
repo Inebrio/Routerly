@@ -41,10 +41,23 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const steps = of('optimizer:step')
   const applied = steps.filter((e) => e.details.outcome === 'applied')
 
+  const checks = of('compactor:check')
+  const lastCheck = checks[checks.length - 1]
+  const compactorSteps = of('compactor:step')
+  const compactorBefore = lastCheck ? num(lastCheck.details.tokensBefore ?? lastCheck.details.estimatedTokens) : 0
+  const compactorAfter = lastCheck ? num(lastCheck.details.tokensAfter ?? lastCheck.details.estimatedTokens) : 0
+
   const piiRequest = of('pii:evaluated', 'request')[0]
   const piiResponse = of('pii:evaluated', 'response')[0]
 
-  const outcome = blockedBy ? 'blocked' : served.length > 0 ? 'ok' : failed.length > 0 ? 'error' : 'incomplete'
+  // The raw passthrough lane has no model:* entries: its verdict is the usage
+  // outcome it records (success | error | blocked), mirrored in passthrough:outcome.
+  const passthrough = of('passthrough:outcome').at(-1)
+  const passthroughOutcome = passthrough
+    ? passthrough.details.outcome === 'success' ? 'ok' : text(passthrough.details.outcome) ?? 'error'
+    : undefined
+
+  const outcome = blockedBy ? 'blocked' : served.length > 0 ? 'ok' : failed.length > 0 ? 'error' : passthroughOutcome ?? 'incomplete'
 
   return {
     panel: 'router-response',
@@ -52,7 +65,9 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
     details: {
       outcome,
       durationMs,
-      ...(text(last?.details.modelId) ? { model: text(last?.details.modelId) } : {}),
+      ...(text(last?.details.modelId ?? passthrough?.details.modelId)
+        ? { model: text(last?.details.modelId ?? passthrough?.details.modelId) }
+        : {}),
       ...(text(attempts[attempts.length - 1]?.details.provider)
         ? { provider: text(attempts[attempts.length - 1]?.details.provider) }
         : {}),
@@ -92,6 +107,21 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
               applied: applied.length,
               rolledBack: steps.filter((e) => e.details.outcome === 'rolled-back').length,
               savedTokens: sum(applied, 'saved'),
+            },
+          }
+        : {}),
+      ...(lastCheck
+        ? {
+            compactor: {
+              checks: checks.length,
+              skipped: checks.filter((e) => e.details.outcome === 'skipped').length,
+              outcome: text(lastCheck.details.outcome) ?? 'unknown',
+              modelId: text(lastCheck.details.modelId) ?? 'unknown',
+              tokensBefore: compactorBefore,
+              tokensAfter: compactorAfter,
+              steps: compactorSteps.length,
+              applied: compactorSteps.filter((e) => e.details.outcome === 'applied').length,
+              savedTokens: Math.max(0, compactorBefore - compactorAfter),
             },
           }
         : {}),

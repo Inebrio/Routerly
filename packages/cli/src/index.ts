@@ -26,6 +26,7 @@ import { makeOptimizersCommand } from './commands/optimizers.js';
 import { makeExperimentsCommand } from './commands/experiments.js';
 import { makeClientsCommand } from './commands/clients.js';
 import { makeMcpCommand } from './commands/mcp.js';
+import { makeTokenCommand } from './commands/token.js';
 import { makePermissionsCommand } from './commands/permissions.js';
 
 const program = new Command();
@@ -60,6 +61,13 @@ program.addCommand(makeOptimizersCommand());
 program.addCommand(makeExperimentsCommand());
 program.addCommand(makeClientsCommand());
 program.addCommand(makeMcpCommand());
+program.addCommand(makeTokenCommand());
 program.addCommand(makePermissionsCommand());
+
+// `routerly ... | head -1`: the reader closing the pipe is not an error.
+process.stdout.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EPIPE') process.exit(0);
+  throw err;
+});
 
 program.parse(process.argv);

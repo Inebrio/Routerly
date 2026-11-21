@@ -11,6 +11,11 @@ vi.mock('../api', () => ({
   testOpenAIOAuth: vi.fn(),
 }));
 
+const denied: string[] = [];
+vi.mock('../AuthContext', () => ({
+  useAuth: () => ({ can: (p: string) => !denied.includes(p) }),
+}));
+
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async (importActual) => {
   const actual = await importActual<typeof import('react-router-dom')>();
@@ -394,5 +399,95 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({
       providerId: 'openai', providerName: '',
     })));
+  });
+});
+
+describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
+  const boxLabel = /Load models from the catalog/;
+
+  it('defaults the catalog checkbox on for openai and off for ollama', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'ollama', label: 'Ollama' })]);
+    const user = userEvent.setup();
+    renderNew();
+    await waitFor(() => expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(true));
+    await user.click(screen.getByRole('button', { name: 'Ollama' }));
+    expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('sends catalogSync and lands on the filtered models page with the loaded count', async () => {
+    mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: ['a', 'b'], unavailable: [], restored: [], skipped: [], catalogAvailable: true } });
+    const user = userEvent.setup();
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+    await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ catalogSync: true })));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new&loaded=2'));
+  });
+
+  it('stays on the connections list when nothing was loaded', async () => {
+    mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false } });
+    const user = userEvent.setup();
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+  });
+
+  it('edit prefills the stored flag (absent = off)', async () => {
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)', () => {
+  afterEach(() => { denied.length = 0; });
+
+  it('locks every field, hides save and says why; cancel still works', async () => {
+    denied.push('connections:manage');
+    const onCancel = vi.fn();
+    render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={vi.fn()} onCancel={onCancel} /></MemoryRouter>);
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
+    expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('connections:manage');
+    // the browser disables every control inside a disabled fieldset (jsdom does not report it)
+    expect(screen.getByLabelText('Name').closest('fieldset')?.disabled).toBe(true);
+    expect((screen.getByLabelText('Enabled') as HTMLInputElement).matches(':disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: /save/i })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(onCancel).toHaveBeenCalled();
+  }, 30000);
+
+  it('creation form for a user who cannot manage: no Create button', async () => {
+    denied.push('connections:manage');
+    render(<MemoryRouter><ConnectionFormPage onSaved={vi.fn()} /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
+    expect(screen.queryByRole('button', { name: /create/i })).toBeNull();
+    expect(mockCreateConnection).not.toHaveBeenCalled();
+  });
+});
+
+describe('ConnectionFormPage — embedded in a drawer (ROUT-767)', () => {
+  it('edits by prop, calls onSaved with the id and does not navigate or render the page header', async () => {
+    const onSaved = vi.fn();
+    render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
+    expect(document.querySelector('.page-header')).toBeNull();
+    expect(screen.getByLabelText('Enabled')).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c1'));
+    expect(mockUpdateConnection).toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('create: onSaved receives the new id; cancel calls onCancel', async () => {
+    const onSaved = vi.fn();
+    const onCancel = vi.fn();
+    render(<MemoryRouter><ConnectionFormPage onSaved={onSaved} onCancel={onCancel} /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(onCancel).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c-new'));
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

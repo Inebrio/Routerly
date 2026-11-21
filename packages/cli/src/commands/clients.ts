@@ -5,11 +5,12 @@ import { api, ApiError } from '../api.js';
 import { requireAccount } from '../store.js';
 import { INTEGRATIONS, acquireToken } from '../clients/index.js';
 import type { ClientIntegration } from '../clients/index.js';
+import { redactSecrets } from '../lib/redact.js';
 import { restoreBackup, listBackups } from '../lib/safe-file.js';
-import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from '@routerly/shared';
+import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet } from '@routerly/shared';
 import type { ClientMeta, RouterConfig, SupportState } from '@routerly/shared';
+import { ask } from '../prompt.js';
 
-const MCP_TOKEN_PLACEHOLDER = '<YOUR_MCP_TOKEN>';
 
 function colorSupportState(state: SupportState): string {
   switch (state) {
@@ -49,8 +50,7 @@ async function resolveRouterForConfigure(explicit: string | undefined): Promise<
     console.error(chalk.red('No routers found. Create one first: routerly router create --name <name>'));
     process.exit(1);
   }
-  const { default: inquirer } = await import('inquirer');
-  const { routerId } = await inquirer.prompt([{
+  const { routerId } = await ask([{
     type: 'select',
     name: 'routerId',
     message: 'Select a router to configure:',
@@ -71,7 +71,8 @@ function isAutoConfigurable(integration: ClientIntegration): boolean {
 /** Prints the manual steps for a client this CLI cannot write a config for. */
 function printManualSteps(meta: ClientMeta, steps: string, header: string): void {
   console.log(chalk.bold(`\n${meta.label}: ${header}`));
-  if (meta.configKind !== 'ui' && meta.configKind !== 'env') {
+  // Claude Desktop's config file is its MCP side; the gateway setup is in-app.
+  if (meta.configKind !== 'ui' && meta.configKind !== 'env' && meta.id !== 'claude-desktop') {
     console.log(chalk.gray(`  Config file: ${meta.configPathHint}`));
   }
   console.log('');
@@ -206,31 +207,17 @@ Examples:
   routerly clients configure codex --router my-api --token sk-rt-...
   routerly clients configure opencode --router my-api --yes
   routerly clients configure zed --router my-api --yes      # prints manual steps
-  routerly clients configure claude-desktop                  # prints the MCP wiring
+  routerly clients configure claude-desktop --router my-api  # prints the Cowork 3P steps
 `)
     .action(async (id: string, opts: { router?: string; token?: string; yes?: boolean; json?: boolean }) => {
       const integration = resolveIntegration(id);
       const meta = CLIENT_REGISTRY.find(c => c.id === id)!;
       try {
-        // MCP-only client: no chat traffic to route, so no router token to
-        // mint. Print the MCP wiring with a placeholder instead.
-        if (!meta.modes.includes('llm')) {
-          const steps = buildMcpSnippet(meta, (await requireAccount()).serverUrl, MCP_TOKEN_PLACEHOLDER);
-          if (opts.json) {
-            console.log(JSON.stringify({ id: meta.id, label: meta.label, manual: true, mode: 'mcp', steps }, null, 2));
-            return;
-          }
-          printManualSteps(meta, steps, 'connects over MCP only');
-          console.log(chalk.gray(`Create the token with \`routerly mcp token create ${meta.id}\`.`));
-          return;
-        }
-
         const router = await resolveRouterForConfigure(opts.router);
         const account = await requireAccount();
 
         if (!opts.token && !opts.yes) {
-          const { default: inquirer } = await import('inquirer');
-          const { proceed } = await inquirer.prompt([{
+          const { proceed } = await ask([{
             type: 'confirm',
             name: 'proceed',
             message: `Mint a new Routerly token for router "${router.name}" to configure ${integration.label}?`,
@@ -259,8 +246,7 @@ Examples:
         const target = { baseUrl: account.serverUrl, token, wireFormat: meta.wireFormat };
         const plan = await integration.plan(target);
         // Display-only copy: the real token is written to the file, never printed.
-        const masked = token.length > 0 ? `${token.slice(0, 6)}***` : token;
-        const hide = (text: string): string => (token.length > 0 ? text.split(token).join(masked) : text);
+        const hide = (text: string): string => redactSecrets(text, [token]);
         const shown = { ...plan, before: hide(plan.before), after: hide(plan.after) };
 
         if (!opts.json) {

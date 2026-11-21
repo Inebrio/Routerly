@@ -14,12 +14,13 @@ export const ALL_PERMISSIONS: Permission[] = [
   'token:read', 'token:write',
   'role:write',
   'audit:read',
-  'modules:read', 'modules:manage',
+  'modules:read',
   'connections:read', 'connections:manage',
   'resilience:read', 'resilience:manage',
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'trace:capture', 'trace:read',
 ];
 
 export const BUILT_IN_ROLES: RoleConfig[] = [

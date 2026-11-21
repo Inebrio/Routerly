@@ -2,7 +2,9 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ProviderConnection } from '@routerly/shared';
+import type { ProviderConnection, CatalogSyncSummary } from '@routerly/shared';
+import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
+import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
 // Canonical flat credential field set the server understands (all optional strings).
 // Keys are the camelCase Commander produces from the corresponding `--kebab` flags,
@@ -37,6 +39,22 @@ export function buildCredentialsFromOpts(opts: CredentialOpts): Record<string, u
   return credentials;
 }
 
+/** Hint printed after a sync loaded models: they arrive disabled and need an explicit enable. */
+function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): void {
+  if (!sync || sync.added.length === 0) return;
+  console.log(`${sync.added.length} model${sync.added.length === 1 ? '' : 's'} loaded from the catalog (disabled). Enable with: routerly model enable --connection ${label} --new`);
+}
+
+function printQuota(q: ProviderConnection['quota']): void {
+  console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
+  if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
+  for (const w of q.declared) {
+    console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);
+  }
+}
+
+const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green('on') : chalk.gray('off'));
+
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
   return c
@@ -53,6 +71,14 @@ function addCredentialOptions(c: Command): Command {
     .option('--vertex-location <location>', 'Vertex location')
     .option('--vertex-service-account-key <json>', 'Vertex service account key (JSON)')
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
+}
+
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean };
+const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
+function fail(err: unknown): never {
+  if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+  else console.error(chalk.red(`Error: ${(err as Error).message}`));
+  process.exit(1);
 }
 
 export function makeConnectionsCommand(): Command {
@@ -82,7 +108,7 @@ Examples:
           return;
         }
         const table = new Table({
-          head: ['ID', 'Provider', 'Label', 'Endpoint', 'Enabled'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Label', 'Endpoint', 'Enabled', 'Catalog sync'].map(h => chalk.cyan(h)),
         });
         for (const c of connections) {
           table.push([
@@ -91,6 +117,7 @@ Examples:
             c.label,
             c.endpoint ?? chalk.gray('-'),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
+            catalogSyncLabel(c),
           ]);
         }
         console.log(table.toString());
@@ -107,10 +134,15 @@ Examples:
       .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, bedrock, typesafe)')
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
-      .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)'),
+      .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
+      .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
   )
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
+    .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom and azure-openai)')
+    .option('--no-catalog-sync', 'Do not load models from the catalog')
+    .option('--json', 'Output the created connection as JSON (includes the "sync" summary: added/unavailable/restored/skipped)')
     .addHelpText('after', `
 Examples:
   routerly connections add --provider-id openai --api-key sk-...
@@ -122,9 +154,11 @@ Examples:
     --credentials-json '{"apiKey":"sk-ant-..."}'
   routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \\
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
+  routerly connections add --provider-id openai --api-key sk-... \\
+    --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
     .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean;
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -138,6 +172,28 @@ Examples:
         return;
       }
 
+      let privacy: unknown;
+      if (opts.privacy !== undefined) {
+        try {
+          privacy = readPrivacyArg(opts.privacy);
+        } catch (err) {
+          console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
+
+      let quota: unknown;
+      if (opts.quota !== undefined) {
+        try {
+          quota = readPrivacyArg(opts.quota, 'quota');
+        } catch (err) {
+          console.error(chalk.red(`--quota: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
+
       const body = {
         providerId: opts.providerId,
         ...(opts.providerName ? { providerName: opts.providerName } : {}),
@@ -146,11 +202,21 @@ Examples:
         credentials,
         ...(opts.endpoint ? { endpoint: opts.endpoint } : {}),
         enabled,
+        ...(privacy !== undefined ? { privacy } : {}),
+        ...(quota !== undefined ? { quota } : {}),
+        // Omitted when not given: the server picks the default for the provider.
+        ...(opts.catalogSync !== undefined ? { catalogSync: opts.catalogSync } : {}),
       };
 
       try {
-        const created = await api<ProviderConnection>('POST', '/api/connections', body);
+        const created = await api<ProviderConnection & { sync?: CatalogSyncSummary }>('POST', '/api/connections', body);
+        if (opts.json) {
+          const { credentials: _c, ...safe } = created as ProviderConnection & { credentials?: unknown };
+          console.log(JSON.stringify(safe, null, 2));
+          return;
+        }
         console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
+        printLoadedHint(created.label, created.sync);
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
         else console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -160,29 +226,71 @@ Examples:
 
   // ── connections edit ──
   addCredentialOptions(
-    cmd.command('edit <id>')
+    cmd.command('edit <idOrLabel>')
       .description('Edit a provider connection (only the fields you pass are changed)')
       .option('--label <label>', 'Display label for this connection')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek)')
-      .option('--endpoint <url>', 'Custom API endpoint'),
+      .option('--endpoint <url>', 'Custom API endpoint')
+      .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
+      .option('--clear-privacy', 'Remove the privacy metadata')
+      .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
+      .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
     .option('--enabled', 'Enable the connection')
     .option('--no-enabled', 'Disable the connection')
+    .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
+    .option('--no-catalog-sync', 'Stop tracking the provider catalog (existing models are kept)')
     .addHelpText('after', `
 Examples:
   routerly connections edit c1 --label "Renamed"
   routerly connections edit c1 --api-key sk-new
   routerly connections edit c1 --no-enabled
+  routerly connections edit c1 --catalog-sync
   routerly connections edit c1 --aws-region us-west-2 --aws-access-key-id AKIA...
+  routerly connections edit c1 --privacy @privacy.json
+  routerly connections edit c1 --clear-privacy
+  routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
+  routerly connections edit c1 --clear-quota
 `)
-    .action(async (id: string, opts: CredentialOpts & {
-      label?: string; providerName?: string; endpoint?: string; enabled?: boolean;
+    .action(async (idOrLabel: string, opts: CredentialOpts & {
+      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      if (opts.quota !== undefined && opts.clearQuota) {
+        console.error(chalk.red('--quota and --clear-quota are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuota) body['quota'] = null;
+      else if (opts.quota !== undefined) {
+        try {
+          body['quota'] = readPrivacyArg(opts.quota, 'quota');
+        } catch (err) {
+          console.error(chalk.red(`--quota: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
+      if (opts.privacy !== undefined && opts.clearPrivacy) {
+        console.error(chalk.red('--privacy and --clear-privacy are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearPrivacy) body['privacy'] = null;
+      else if (opts.privacy !== undefined) {
+        try {
+          body['privacy'] = readPrivacyArg(opts.privacy);
+        } catch (err) {
+          console.error(chalk.red(`--privacy: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
       if (opts.label !== undefined) body['label'] = opts.label;
       if (opts.providerName !== undefined) body['providerName'] = opts.providerName;
       if (opts.endpoint !== undefined) body['endpoint'] = opts.endpoint;
       if (opts.enabled !== undefined) body['enabled'] = opts.enabled;
+      if (opts.catalogSync !== undefined) body['catalogSync'] = opts.catalogSync;
       if (hasAnyCredentialFlag(opts)) {
         try {
           body['credentials'] = buildCredentialsFromOpts(opts);
@@ -200,11 +308,13 @@ Examples:
       }
 
       try {
-        await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
-        console.log(chalk.green(`✓ Connection "${id}" updated.`));
+        const { id } = await resolveConnection(idOrLabel);
+        const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
+        console.log(chalk.green(`✓ Connection "${idOrLabel}" updated.`));
+        printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
         } else if (err instanceof ApiError) {
           console.error(chalk.red(`API error ${err.status}: ${err.message}`));
         } else {
@@ -215,7 +325,7 @@ Examples:
     });
 
   // ── connections show ──
-  cmd.command('show <id>')
+  cmd.command('show <idOrLabel>')
     .description('Show a provider connection (credentials never printed)')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
@@ -223,12 +333,12 @@ Examples:
   routerly connections show c1
   routerly connections show c1 --json
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const connections = await api<ProviderConnection[]>('GET', '/api/connections');
-        const found = connections.find(c => c.id === id);
+        const found = connections.find(c => c.id === idOrLabel) ?? connections.find(c => c.label === idOrLabel);
         if (!found) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
           process.exit(1);
           return;
         }
@@ -246,28 +356,163 @@ Examples:
           { [chalk.cyan('Label')]: safe.label },
           { [chalk.cyan('Endpoint')]: safe.endpoint ?? chalk.gray('-') },
           { [chalk.cyan('Enabled')]: safe.enabled ? chalk.green('yes') : chalk.gray('no') },
+          { [chalk.cyan('Catalog sync')]: catalogSyncLabel(safe as ProviderConnection) },
         );
         console.log(table.toString());
+        console.log(chalk.bold('\nPrivacy:'));
+        printPrivacy(safe.privacy);
+        console.log(chalk.bold('\nQuota sources:'));
+        printQuota((safe as ProviderConnection).quota);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });
 
+  // ── connections sync ──
+  cmd.command('sync <idOrLabel>')
+    .description('Re-sync one connection with the provider catalog (needs catalog sync on)')
+    .option('--json', 'Output the sync summary as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly connections sync openai
+  routerly connections sync c1 --json
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const sync = await api<CatalogSyncSummary>('POST', `/api/connections/${encodeURIComponent(conn.id)}/sync`);
+        if (opts.json) {
+          console.log(JSON.stringify(sync, null, 2));
+          return;
+        }
+        if (!sync.catalogAvailable) {
+          console.log(chalk.yellow(`The catalog has no models for "${conn.label ?? idOrLabel}"; nothing changed.`));
+          return;
+        }
+        console.log(chalk.green(`✓ Connection "${conn.label ?? idOrLabel}" synced: ${sync.added.length} added, ${sync.unavailable.length} unavailable, ${sync.restored.length} restored, ${sync.skipped.length} skipped.`));
+        if (sync.added.length) console.log(`  Added:       ${sync.added.join(', ')}`);
+        if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
+        if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
+        if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        printLoadedHint(conn.label ?? idOrLabel, sync);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
+          console.error(chalk.red(`Catalog sync is off for "${idOrLabel}". Turn it on with: routerly connections edit ${idOrLabel} --catalog-sync`));
+        } else if (err instanceof ApiError) {
+          console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        } else {
+          console.error(chalk.red(`Error: ${(err as Error).message}`));
+        }
+        process.exit(1);
+      }
+    });
+
+  // ── connections models ──
+  cmd.command('models <idOrLabel>')
+    .description("List the models a connection's upstream offers (GET <endpoint>/models)")
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly connections models omniroute
+  routerly connections models omniroute --json
+Then register one: routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const res = await api<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: string }>(
+          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models`);
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+          return;
+        }
+        if (res.models.length === 0) {
+          console.log(chalk.yellow(`The upstream of "${conn.label ?? idOrLabel}" lists no models.`));
+          return;
+        }
+        const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
+        for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
+        console.log(table.toString());
+      } catch (err) {
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── connections catalog ──
+  cmd.command('catalog <idOrLabel>')
+    .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
+    .option('--json', 'Output raw JSON (entries with `present`)')
+    .addHelpText('after', `
+A provider without a catalog (custom, azure-openai...) answers with an error: list its upstream models with:
+  routerly connections models <connection>
+Import some of them with: routerly connections import <connection> <model...>
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const entries = await catalogOf(conn.id);
+        if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
+        for (const e of entries) {
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.present ? chalk.green('yes') : 'no']);
+        }
+        console.log(table.toString());
+        console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
+      } catch (err) { fail(err); }
+    });
+
+  // ── connections import ──
+  cmd.command('import <idOrLabel> [models...]')
+    .description('Import catalog models into a connection, several at once (list them with: routerly connections catalog <connection>)')
+    .option('--all', 'Import every catalog model the connection does not have yet')
+    .option('--no-enable', 'Create the models disabled (default: enabled)')
+    .option('--json', 'Output the result as JSON ({ added, skipped })')
+    .addHelpText('after', `
+Examples:
+  routerly connections import openai gpt-4o gpt-4o-mini
+  routerly connections import openai --all --no-enable
+  routerly connections import c1 claude-sonnet-4-5 --json
+Models already on the connection, unknown to the catalog or whose id is taken are skipped; the others are still imported.
+`)
+    .action(async (idOrLabel: string, models: string[], opts: { all?: boolean; enable: boolean; json?: boolean }) => {
+      let nothing = false;
+      try {
+        if (!!opts.all === !!models.length) throw new Error(opts.all ? 'Give model ids or --all, not both.' : 'Give at least one model id, or --all.');
+        const conn = await resolveConnection(idOrLabel);
+        const chosen = opts.all ? (await catalogOf(conn.id)).filter(e => !e.present).map(e => e.id) : models;
+        const res = chosen.length === 0 ? { added: [], skipped: [] } : await api<{ added: string[]; skipped: { upstreamModelId: string; reason: string }[] }>(
+          'POST', `/api/connections/${encodeURIComponent(conn.id)}/models/import`, { models: chosen, enabled: opts.enable });
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
+          if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
+          if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        }
+        nothing = res.added.length === 0;
+      } catch (err) { fail(err); }
+      if (nothing) process.exit(1);
+    });
+
   // ── connections remove ──
-  cmd.command('remove <id>')
+  cmd.command('remove <idOrLabel>')
     .description('Remove a provider connection')
     .addHelpText('after', `
 Examples:
   routerly connections remove c1
+  routerly connections remove "My OpenAI"   # by label
 `)
-    .action(async (id: string) => {
+    .action(async (idOrLabel: string) => {
       try {
+        const { id } = await resolveConnection(idOrLabel);
         await api<void>('DELETE', `/api/connections/${encodeURIComponent(id)}`);
-        console.log(chalk.green(`✓ Connection "${id}" removed.`));
+        console.log(chalk.green(`✓ Connection "${idOrLabel}" removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Connection "${id}" not found.`));
+          console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }

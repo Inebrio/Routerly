@@ -39,3 +39,7 @@ GIT_USER=<Your GitHub username> yarn deploy
 ```
 
 If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+
+## Contenuti esclusi dal sito
+
+`docs/uat` (catalogo UAT, non versionato), `docs/analysis` e `docs/analisi` (analisi interne) sono esclusi in `docusaurus.config.ts` (`exclude`): contengono `<` e `{` che MDX leggerebbe come JSX e non vanno pubblicati.

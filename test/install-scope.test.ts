@@ -1,7 +1,8 @@
 /**
  * ROUT-581 — an explicit --scope user must install under HOME, in both the
  * `--scope=user` and `--scope user` forms, even when /opt/routerly exists
- * and the installer runs as root.
+ * and the installer runs as root. Runs in a --sandbox (ROUT-603: under a test
+ * runner the installer refuses the real folders), whose HOME is <sandbox>/home.
  */
 import { describe, it, expect } from 'vitest'
 import * as fs from 'node:fs'
@@ -21,10 +22,11 @@ describe('install.mjs --scope user', () => {
       fs.mkdirSync(home)
       fs.mkdirSync(src)
       try {
-        const r = spawnSync('node', [SCRIPT, '--yes', ...form, `--source-dir=${src}`, '--no-service', '--no-daemon'],
+        const sandbox = path.join(tmp, 'sb')
+        const r = spawnSync('node', [SCRIPT, '--yes', ...form, `--sandbox=${sandbox}`, `--source-dir=${src}`, '--no-service', '--no-daemon'],
           { env: { ...process.env, HOME: home }, encoding: 'utf-8', timeout: 20000 })
         expect(r.stdout).toContain('Scope: user')
-        expect(r.stdout).toContain(path.join(home, '.routerly', 'app'))
+        expect(r.stdout).toContain(path.join(sandbox, 'home', '.routerly', 'app'))
         expect(r.stdout).not.toMatch(/App directory:\s+\/opt\/routerly/)
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true })

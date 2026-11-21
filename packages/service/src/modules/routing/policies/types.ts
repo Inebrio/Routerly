@@ -1,4 +1,4 @@
-import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, RouterToken } from '@routerly/shared';
+import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken } from '@routerly/shared';
 import type { TraceEntry } from '@routerly/shared';
 
 /** Rappresenta un modello candidato con il peso accumulato durante la pipeline */
@@ -33,6 +33,8 @@ export interface PolicyInput {
   /** Configurazione specifica della policy (da RouterConfig.policies[n].config) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
+  /** True when the router has a compactor that can run (mode other than never, at least one enabled policy) */
+  compactorActive?: boolean;
   /** Logger opzionale (da Fastify request.log) */
   log?: Logger;
   /** Emette una entry di trace in real-time sullo stream SSE */
@@ -45,6 +47,8 @@ export interface PolicyInput {
   traceId?: string;
   /** ID della conversazione (da header x-routerly-conversation-id), usato per recuperare le decisioni di routing precedenti */
   conversationId?: string;
+  /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */
+  privacy?: PrivacyRequirements;
 }
 
 /** Output standard restituito da ogni policy */

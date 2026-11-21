@@ -13,6 +13,17 @@ describe('buildRecap', () => {
     expect(recap.details).toMatchObject({ outcome: 'incomplete', durationMs: 5, attempts: 0 })
   })
 
+  it('takes the outcome of the raw passthrough lane from passthrough:outcome (ROUT-667)', () => {
+    const recap = (outcome: string) => buildRecap([
+      e('passthrough', 'passthrough:request', { method: 'POST' }),
+      e('passthrough', 'passthrough:upstream', { status: 401, modelId: 'gpt-4.1-nano' }),
+      e('passthrough', 'passthrough:outcome', { outcome, modelId: 'gpt-4.1-nano' }),
+    ], 3).details
+    expect(recap('error')).toMatchObject({ outcome: 'error', model: 'gpt-4.1-nano' })
+    expect(recap('success')).toMatchObject({ outcome: 'ok', model: 'gpt-4.1-nano' })
+    expect(recap('blocked')).toMatchObject({ outcome: 'blocked' })
+  })
+
   it('sums the completion calls and keeps the router overhead apart', () => {
     const recap = buildRecap(
       [
@@ -113,11 +124,33 @@ describe('buildRecap', () => {
     expect(recap.details.optimizers).toEqual({ steps: 3, applied: 1, rolledBack: 1, savedTokens: 120 })
   })
 
+  it('summarizes compactor checks: last check wins, steps counted, saving never negative', () => {
+    const recap = buildRecap(
+      [
+        e('request', 'compactor:check', { outcome: 'skipped', modelId: 'small', estimatedTokens: 9000, reason: 'exceeds-context-window' }),
+        e('request', 'compactor:check', { outcome: 'compacted', modelId: 'big', estimatedTokens: 9000, tokensBefore: 9000, tokensAfter: 4000 }),
+        e('request', 'compactor:step', { id: 'clear-tool-results', outcome: 'applied', tokensBefore: 9000, tokensAfter: 4000 }),
+        e('request', 'compactor:step', { id: 'condense', outcome: 'noop', tokensBefore: 4000, tokensAfter: 4000 }),
+      ],
+      10,
+    )
+    expect(recap.details.compactor).toEqual({
+      checks: 2, skipped: 1, outcome: 'compacted', modelId: 'big',
+      tokensBefore: 9000, tokensAfter: 4000, steps: 2, applied: 1, savedTokens: 5000,
+    })
+  })
+
+  it('falls back to the estimate when the check carries no before/after (nothing compacted)', () => {
+    const recap = buildRecap([e('request', 'compactor:check', { outcome: 'fits', modelId: 'm', estimatedTokens: 300 })], 10)
+    expect(recap.details.compactor).toMatchObject({ outcome: 'fits', tokensBefore: 300, tokensAfter: 300, savedTokens: 0, steps: 0 })
+  })
+
   it('omits the sections a request never went through', () => {
     const details = buildRecap([e('response', 'model:success', { modelId: 'm' })], 10).details
     expect(details.guardrails).toBeUndefined()
     expect(details.pii).toBeUndefined()
     expect(details.optimizers).toBeUndefined()
+    expect(details.compactor).toBeUndefined()
     expect(details.overhead).toBeUndefined()
     expect(details.errors).toBeUndefined()
   })

@@ -12,18 +12,30 @@ import type { PolicyFn } from './types.js';
  * più caro ottiene 0.1 — il segnale è graduale, non binario.
  *
  * Costo medio = (inputPerMillion + outputPerMillion) / 2.
+ *
+ * Stato onesto (ARCHITECTURE principio 5, ROUT-510): un prezzo dichiarato 0 è un
+ * modello gratuito (1.0, mai escluso); un prezzo ASSENTE o non numerico (input o
+ * output mancante, NaN, negativo) è SCONOSCIUTO, non zero: non entra nel calcolo
+ * del minimo, riceve il punteggio neutro 0.5 (lo stesso che il router usa per un
+ * punteggio non valido) e la voce di trace porta `priceUnknown: true`.
+ * Limite noto: un modello registrato con prezzo 0 perché il prezzo non è
+ * pubblicato (alias virtuali, decision) resta indistinguibile da uno gratuito
+ * finché lo schema non ammette un costo opzionale (QUALITY-DEBT).
  */
-export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
-  const costs = candidates.map(c => ({
-    id: c.model.id,
-    avgCost: (c.model.cost.inputPerMillion + c.model.cost.outputPerMillion) / 2,
-  }));
+const known = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const NEUTRAL = 0.5;
 
-  // Reference minimo solo tra modelli a pagamento (costo > 0).
-  // Se usassimo il minimo globale e ci fosse un modello gratuito (es. Ollama),
-  // min === 0 → 0/qualsiasi = 0 per tutti i modelli a pagamento.
-  const hasFreeModel = costs.some(c => c.avgCost === 0);
-  const paidCosts = costs.map(c => c.avgCost).filter(v => v > 0);
+export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
+  const costs = candidates.map(c => {
+    const { inputPerMillion: i, outputPerMillion: o } = c.model.cost ?? {};
+    return { id: c.model.id, avgCost: known(i) && known(o) ? (i + o) / 2 : null };
+  });
+
+  // Reference minimo solo tra modelli a pagamento (costo > 0): con il minimo
+  // globale un modello gratuito (es. Ollama) darebbe min === 0 → 0 a tutti.
+  const priced = costs.flatMap(c => (c.avgCost === null ? [] : [c.avgCost]));
+  const hasFreeModel = priced.some(v => v === 0);
+  const paidCosts = priced.filter(v => v > 0);
   const minPaid   = paidCosts.length > 0 ? Math.min(...paidCosts) : 0;
 
   // Quando esistono modelli gratuiti, i modelli a pagamento vengono scalati
@@ -31,13 +43,14 @@ export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
   // con un gap visibile e proporzionale (cheapest paid = 0.5, 2x più caro = 0.25...).
   const paidCeiling = hasFreeModel ? 0.5 : 1.0;
 
-  const routing = costs.map(({ id, avgCost }) => ({
-    model: id,
-    point: avgCost === 0
-      ? 1.0                                       // modello gratuito → massimo assoluto
-      : paidCeiling * (minPaid / avgCost),         // proporzionale tra paid; se esiste gratuito, max 0.5
-    avgCostPerMillion: avgCost,
-  }));
+  const routing = costs.map(({ id, avgCost }) => {
+    if (avgCost === null) return { model: id, point: NEUTRAL, priceUnknown: true };
+    return {
+      model: id,
+      point: avgCost === 0 ? 1.0 : paidCeiling * (minPaid / avgCost),
+      avgCostPerMillion: avgCost,
+    };
+  });
 
   return { routing };
 };

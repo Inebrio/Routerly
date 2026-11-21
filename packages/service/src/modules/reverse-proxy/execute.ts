@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -24,23 +25,26 @@ import type {
   CallType,
   MessagesRequest,
   MessagesResponse,
+  CompactorCallStat,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
-import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot } from '../budget/budget.js';
+import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
+import { recordProviderQuota } from '../budget/provider-quota.js';
 import { trackUsage } from '../usage/tracker.js';
 import { calculateCost } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
 import { resolveEffectiveModel } from '../provider/resolve.js';
+import { evaluatePrivacy, isActive, mergeRequirements, PrivacyIneligibleError, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js';
 import { resolveOpenAIOAuthCredential } from '../provider/openai-oauth.js';
 import { resolveAnthropicWebCredential } from '../provider/anthropic-web.js';
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js';
-import type { AppliedCallConfig, TraceEntry } from '@routerly/shared';
+import type { AppliedCallConfig, PrivacyRequirements, TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
@@ -81,14 +85,20 @@ export interface LLMCallContext {
   piiRedacted?: string[];
   /** What each optimizer step removed from this prompt (T63) */
   optimizerStats?: OptimizerCallStat[];
+  /** What the compactor did to this attempt's request */
+  compactor?: CompactorCallStat;
   /** Experiment that routed this call, and the variant it drew (T71) */
   experiment?: { id: string; variantId: string };
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
+  /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */
+  privacyExtra?: PrivacyRequirements;
   /** Set when a passthrough exception rule picked this model. */
   routedBy?: 'exception';
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
   forwardHeaders?: Record<string, string>;
+  /** True once the client has dropped its connection; lets a stream's usage record say it was cut (ROUT-563). */
+  clientGone?: () => boolean;
   /** Receives the provider's response headers for the call that answered. */
   onUpstreamHeaders?: (headers: Record<string, string>) => void;
   /**
@@ -117,10 +127,18 @@ export class BudgetExceededError extends Error {
 const WEB_PROVIDERS = new Set<string>(['openai-web', 'anthropic-web']);
 const WEB_PROVIDER_MIN_TTFT_MS = 30_000;
 
-function callOptions(ctx: LLMCallContext): CallOptions {
+/** Router timeout for one completion attempt (0/undefined = disabled); web providers keep their 30 s floor. */
+function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | undefined {
+  const ms = ctx.callType === 'completion' ? ctx.router.timeoutMs : undefined;
+  return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
+}
+
+function callOptions(ctx: LLMCallContext, connectionId: string | undefined, signal?: AbortSignal): CallOptions {
   return {
+    ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
-    ...(ctx.onUpstreamHeaders ? { onResponseHeaders: ctx.onUpstreamHeaders } : {}),
+    // Quota headers are read on every call (provider-reported limits), then forwarded as before.
+    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
   };
 }
@@ -147,10 +165,47 @@ const providerDegraded   = new Set<string>();          // currently degraded mod
 // Budget notification deduplication
 const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}" — awaiting reset
 const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:${window}" — threshold already fired
+const quotaState = new Map<string, 'warned' | 'exhausted'>(); // "${modelId}:${metric}:${window}" — model quota alert already sent
+
+/** Share of a model quota that triggers `budget.quota_threshold_reached`. */
+const QUOTA_WARN_AT = 0.8;
+
+/**
+ * Alerts on a model's own limits (counted across routers, or read from the provider):
+ * threshold, exhaustion and reset, each once per window. Only numbers go out: no
+ * request content, no credential.
+ */
+export async function checkModelQuotaAlerts(model: ModelConfig, log?: LLMCallContext['log']): Promise<void> {
+  const snaps = await getModelLimitStatus(model);
+  for (const s of snaps) {
+    const key = `${model.id}:${s.metric}:${s.window}`;
+    const prev = quotaState.get(key);
+    const used = s.value > 0 ? s.current / s.value : 1;
+    const details = {
+      modelId: model.id, metric: s.metric, window: s.window, current: s.current, limit: s.value,
+      pct: Math.round(used * 100), source: s.source, ...(s.resetsAt ? { resetsAt: s.resetsAt } : {}),
+    };
+    const opts = log ? { log } : {};
+    if (s.remaining <= 0) {
+      if (prev !== 'exhausted') { quotaState.set(key, 'exhausted'); await emitEvent('budget.quota_exhausted', 'critical', details, opts); }
+    } else if (used >= QUOTA_WARN_AT) {
+      if (prev === 'exhausted') await emitEvent('budget.quota_reset', 'info', details, opts);
+      if (prev !== 'warned') { quotaState.set(key, 'warned'); if (prev !== 'exhausted') await emitEvent('budget.quota_threshold_reached', 'warning', details, opts); }
+    } else if (prev) {
+      quotaState.delete(key);
+      if (prev === 'exhausted') await emitEvent('budget.quota_reset', 'info', details, opts);
+    }
+  }
+}
+
+/** Test helper. */
+export function resetQuotaAlertState(): void {
+  quotaState.clear();
+}
 
 /** True for the SDK's own request-timeout error (model `timeout` elapsed, APIConnectionTimeoutError). */
 function isUpstreamTimeout(err: unknown): boolean {
-  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message));
+  return err instanceof Error && (err.name === 'APIConnectionTimeoutError' || err.name === 'TimeoutError' || /^request timed out/i.test(err.message) || /^response timeout after/i.test(err.message));
 }
 
 function isRateLimitError(err: unknown): boolean {
@@ -179,11 +234,22 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
     if (!m) return undefined;
     const msg = e.message as string;
     let body: unknown;
-    try { body = JSON.parse(msg.slice(msg.indexOf('{', m.index))); } catch { body = { error: { message: msg } }; }
+    try { body = wireErrorBody(JSON.parse(msg.slice(msg.indexOf('{', m.index)))); } catch { body = { error: { message: msg } }; }
     return { status: Number(m[1]), body };
   }
   const headers = e.headers && typeof e.headers === 'object' ? (e.headers as Record<string, string>) : undefined;
-  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: e.error } : {}) };
+  return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: wireErrorBody(e.error) } : {}) };
+}
+
+/**
+ * The OpenAI/Azure SDK exposes only the inner error object (`{message,type,code}`) and Bedrock's
+ * JSON carries `{message}` at top level: restore the `{error: {...}}` envelope every consumer
+ * (classifier, moderation fallback, upstreamErrorBody) reads. Anthropic bodies already have it.
+ */
+function wireErrorBody(body: unknown): unknown {
+  if (!body || typeof body !== 'object' || 'error' in body) return body;
+  const b = body as Record<string, unknown>;
+  return typeof b['message'] === 'string' || typeof b['code'] === 'string' ? { error: b } : body;
 }
 
 // ponytail: providerFailCounts/providerDegraded are now a thin event-dedup shim over the
@@ -191,7 +257,7 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
 // pair only prevents re-emitting provider.degraded/provider.recovered every single call while the
 // store stays in the same state. Delete them once every provider.degraded/.recovered consumer
 // reads the resilience snapshot directly instead of these notification events.
-function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
+export function handleProviderResult(model: ModelConfig, success: boolean, fault: ResilienceFault | undefined, routerId: string, log: Logger | undefined): void {
   const modelId = model.id;
   const provider = model.provider;
   const store = getResilienceStore();
@@ -275,9 +341,28 @@ export async function loadEffectiveModel(id: string): Promise<EffectiveModel | u
 /** Mappa callType → panel SSE per le trace entry */
 function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
   // guardrail judge calls share the router panels (internal, not the user completion).
-  return callType === 'routing' || callType === 'guardrail'
+  return callType === 'routing' || callType === 'guardrail' || callType === 'compaction' || callType === 'rewrite'
     ? { req: 'router-request', res: 'router-response' }
     : { req: 'request', res: 'response' };
+}
+
+/**
+ * Privacy gate of every call that sends content to a model (completion, routing, guardrail judge,
+ * embeddings, experiment judge): the router's effective requirements must be satisfied by the
+ * model's declared privacy. Nothing is sent when they are not: the callers' existing "skip this
+ * model, try the fallback" handling applies. No active requirement: no effect, no trace.
+ */
+async function checkPrivacy(model: ModelConfig, ctx: LLMCallContext): Promise<void> {
+  const requirements = mergeRequirements(await resolvePrivacyRequirements(ctx.router, ctx.orchestratorId), ctx.privacyExtra);
+  if (!isActive(requirements)) return;
+  const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
+  if (eligible) return;
+  ctx.emit?.({
+    panel: getPanels(ctx.callType).res,
+    message: 'privacy:blocked',
+    details: { modelId: model.id, callType: ctx.callType, reasons },
+  });
+  throw new PrivacyIneligibleError(model.id, reasons);
 }
 
 /**
@@ -288,6 +373,7 @@ function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
  * BudgetExceededError.
  */
 export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Promise<void> {
+  await checkPrivacy(model, ctx);
   const { router, token, routerId, callType, traceId, emit } = ctx;
   const { res } = getPanels(callType);
 
@@ -332,6 +418,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
     }
     emitEvent('budget.reset', 'info', { routerId, modelId: model.id, ...(traceId !== undefined ? { traceId } : {}) }, ctx.log ? { log: ctx.log } : {}).catch(() => {});
   }
+
 
   // Check if usage is near threshold (≥80%) — only for user-facing completion calls
   if (callType === 'completion' && isCandidate) {
@@ -380,6 +467,7 @@ export async function llmChat(
   const t0 = Date.now();
 
   const isRouting = callType === 'routing';
+  const isExtraCall = callType !== 'completion';
   const systemMsg = isRouting
     ? request.messages?.find((m: { role: string }) => m.role === 'system')
     : undefined;
@@ -389,6 +477,7 @@ export async function llmChat(
     message: 'model:request',
     details: {
       modelId: model.id,
+      ...(isExtraCall ? { callType } : {}),
       provider: model.provider,
       stream: false,
       messageCount: request.messages?.length ?? 0,
@@ -397,16 +486,35 @@ export async function llmChat(
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
     },
-    // Prompt text: dropped by publishTrace unless the router opted in.
-    ...(systemMsg != null
-      ? { content: { systemPrompt: (systemMsg as { role: string; content: string }).content } }
+    // Prompt text: dropped by publishTrace unless the router opted in. Extra calls
+    // (routing, guardrail, judge) carry their whole prompt; the main completion is
+    // covered by the content:* phase snapshots.
+    ...(systemMsg != null || isExtraCall
+      ? {
+          content: {
+            ...(systemMsg != null ? { systemPrompt: (systemMsg as { role: string; content: string }).content } : {}),
+            ...(isExtraCall && request.messages !== undefined ? { messages: request.messages } : {}),
+          },
+        }
       : {}),
   });
 
+  // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
+  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  const chatTimeoutMs = routerTimeoutMs(model, ctx);
+  let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const response = await adapter.chatCompletion(request, model, callOptions(ctx));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
+    const response = chatTimeoutMs
+      ? await Promise.race([
+          call,
+          new Promise<never>((_, reject) => {
+            chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
+          }),
+        ]).finally(() => clearTimeout(chatTimer))
+      : await call;
     const latencyMs = Date.now() - t0;
-    const responseText = isRouting
+    const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
       : undefined;
     const responseJSON = isRouting ? response : undefined;
@@ -431,6 +539,7 @@ export async function llmChat(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...(isExtraCall ? { callType } : {}),
         inputTokens,
         cachedInputTokens: cachedTokens,
         outputTokens,
@@ -477,23 +586,28 @@ export async function llmChat(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
     handleProviderResult(model, true, undefined, routerId, log);
+    checkModelQuotaAlerts(model, log).catch(() => {});
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
-    log?.warn({ err, modelId: model.id }, 'llm executor: chat call failed');
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    // A scoring (routing) failure says nothing about the model as a completion target: keep it out of the health store.
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
       routerId,
@@ -503,6 +617,7 @@ export async function llmChat(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
@@ -513,6 +628,7 @@ export async function llmChat(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -583,14 +699,13 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx))[Symbol.asyncIterator]();
+  // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
+  const upstream = new AbortController();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, upstream.signal))[Symbol.asyncIterator]();
 
-  const routerTtftMs = callType === 'completion' ? ctx.router.timeoutMs : undefined;
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
-  const ttftTimeoutMs = routerTtftMs && WEB_PROVIDERS.has(model.provider)
-    ? Math.max(routerTtftMs, WEB_PROVIDER_MIN_TTFT_MS)
-    : routerTtftMs;
+  const ttftTimeoutMs = routerTimeoutMs(model, ctx);
 
   // Attende il primo chunk per poter misurare il TTFT.
   // Se fallisce qui il chiamante può tentare il candidato successivo.
@@ -609,17 +724,20 @@ export async function llmStream(
   } catch (err: unknown) {
     void iter.return?.();
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
-    log?.warn({ err, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
+    log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
@@ -644,6 +762,7 @@ export async function llmStream(
     let usageSeen = false;
     let outcome: 'success' | 'error' = 'success';
     let errorMessage: string | undefined;
+    let moderationRefusal = false;
 
     function processChunk(chunk: StreamChunk): void {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -699,8 +818,9 @@ export async function llmStream(
       }
     } catch (err: unknown) {
       outcome = 'error';
-      errorMessage = err instanceof Error ? err.message : String(err);
-      log?.error({ err, modelId: model.id }, 'llm executor: stream error mid-stream');
+      redactErrorInPlace(err, [model.apiKey]);
+      errorMessage = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+      log?.error({ error: errorMessage, modelId: model.id }, 'llm executor: stream error mid-stream');
       emit?.({
         panel: res,
         message: 'model:error',
@@ -708,9 +828,12 @@ export async function llmStream(
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-      handleProviderResult(model, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId, log);
+      const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      if (fault.category === 'content-safety') moderationRefusal = true;
+      handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
+      if (ctx.clientGone?.()) upstream.abort();
       const latencyMs = Date.now() - t0;
       // ponytail: chars/4 estimate when the provider sent no usage (client did not ask for it)
       if (outcome === 'success' && !usageSeen) {
@@ -744,12 +867,17 @@ export async function llmStream(
             inputPerMillion: model.cost.inputPerMillion,
             outputPerMillion: model.cost.outputPerMillion,
           },
+          // Streamed answer text: the only place a stream's answer is captured
+          // (nothing is buffered on the client path). Dropped by publishTrace unless opted in.
+          content: { responseText: contentAccum },
         });
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
+        ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
+        ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
         ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),
@@ -758,9 +886,11 @@ export async function llmStream(
         ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
         ...(ctx.tags ? { tags: ctx.tags } : {}),
         ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+        ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
         ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
+      if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
     }
   }
 
@@ -860,6 +990,7 @@ export async function llmMessages(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -875,8 +1006,9 @@ export async function llmMessages(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
-    log?.warn({ err, modelId: model.id }, 'llm executor: messages call failed');
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
       routerId,
@@ -895,6 +1027,7 @@ export async function llmMessages(
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),

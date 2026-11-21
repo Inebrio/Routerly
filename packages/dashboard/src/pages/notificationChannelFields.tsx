@@ -58,6 +58,9 @@ const EVENT_KEYS: Record<string, string> = {
   'budget.threshold_reached':  'budgetThresholdReached',
   'budget.exceeded':           'budgetExceeded',
   'budget.reset':              'budgetReset',
+  'budget.quota_threshold_reached': 'quotaThresholdReached',
+  'budget.quota_exhausted':    'quotaExhausted',
+  'budget.quota_reset':        'quotaReset',
   'system.startup':            'systemStartup',
   'system.shutdown':           'systemShutdown',
   'system.update_available':   'systemUpdateAvailable',
@@ -90,7 +93,6 @@ const PERM_KEYS: Record<Permission, string> = {
   'role:write':        'roleWrite',
   'audit:read':        'auditRead',
   'modules:read':      'modulesRead',
-  'modules:manage':    'modulesManage',
   'connections:read':  'connectionsRead',
   'connections:manage': 'connectionsManage',
   'resilience:read':   'resilienceRead',
@@ -101,6 +103,8 @@ const PERM_KEYS: Record<Permission, string> = {
   'optimizers:manage': 'optimizersManage',
   'experiments:read':  'experimentsRead',
   'experiments:manage': 'experimentsManage',
+  'trace:capture': 'traceCapture',
+  'trace:read': 'traceRead',
 };
 /* v8 ignore next */
 export function getPermOptions(t: TFunction): Array<{ value: Permission; label: string }> {
@@ -387,9 +391,11 @@ export function RoutingEditFields({
           onChange={v => onChange('events', v.length ? v : undefined)}
           placeholder={t(`settings.notifications.fields.routing.eventsPlaceholder${evSuffix}`)}
         />
-        <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '5px 0 0' }}>
-          {t(`settings.notifications.fields.routing.eventsHint${evSuffix}`)}
-        </p>
+        {(evSuffix === '' || events.length === 0) && (
+          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '5px 0 0' }}>
+            {t(`settings.notifications.fields.routing.eventsHint${evSuffix}`)}
+          </p>
+        )}
       </div>
       <div>
         <div style={sectionLabel}><FolderOpen size={11} /> {t('settings.notifications.fields.routing.routersHeading')}</div>

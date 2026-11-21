@@ -5,6 +5,8 @@ import { reverseProxyModule } from './reverse-proxy/index.js'
 import { apiModule } from './api/index.js'
 import { routingModule } from './routing/index.js'
 import { budgetModule } from './budget/index.js'
+import { compactorModule } from './compactor/index.js'
+import { rewriteModule } from './rewrite/index.js'
 import { usageModule } from './usage/index.js'
 import { guardrailsModule } from './guardrails/index.js'
 import { piiModule } from './pii/index.js'
@@ -26,6 +28,8 @@ export const coreModules = [
   apiModule,
   routingModule,
   budgetModule,
+  compactorModule,
+  rewriteModule,
   usageModule,
   guardrailsModule,
   piiModule,

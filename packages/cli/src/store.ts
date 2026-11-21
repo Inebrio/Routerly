@@ -9,6 +9,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 // home; when ROUTERLY_HOME is unset it falls back to ~/.routerly (unchanged).
 
 const HOME = process.env.ROUTERLY_HOME ?? join(homedir(), '.routerly');
+/** Effective CLI home and whether it comes from the ROUTERLY_HOME override (ROUT-761). */
+export function getHomeInfo(): { home: string; overridden: boolean } {
+  return { home: HOME, overridden: process.env.ROUTERLY_HOME !== undefined };
+}
 const CLI_DIR = join(HOME, 'cli');
 const CLI_CONFIG_PATH = join(CLI_DIR, 'config.json');
 const CLI_INSTALL_CONFIG_PATH = join(HOME, 'config', 'cli.json');

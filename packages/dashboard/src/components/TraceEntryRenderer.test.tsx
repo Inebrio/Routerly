@@ -1170,7 +1170,8 @@ describe('TraceEntryRenderer — router:recap with every policy failed', () => {
       }} />
     );
     expect(screen.queryByText(/No policy data/i)).toBeNull();
-    expect(screen.getAllByText(/Policies failed/i).length).toBe(2);
+    expect(screen.getAllByText(/Policies failed/i).length).toBe(1);
+    expect(screen.getByText('No policy produced scores')).toBeTruthy();
   });
 });
 
@@ -1223,5 +1224,83 @@ describe('TraceEntryRenderer — ranking algorithm (ROUT-298)', () => {
     expect(screen.getByText('ORCHESTRATOR RANKING')).toBeTruthy();
     expect(screen.getByText('Router A')).toBeTruthy();
     expect(screen.getByText('0.900')).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
+  it('shows the prompt messages of a content:* snapshot as role + text', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'content:received',
+        panel: 'request',
+        details: {},
+        content: { messages: [{ role: 'system', content: 'be brief' }, { role: 'user', content: [{ type: 'text', text: 'hello there' }] }] },
+      }} />
+    );
+    expect(screen.getByText('be brief')).toBeTruthy();
+    expect(screen.getByText('hello there')).toBeTruthy();
+    expect(screen.getByText('user')).toBeTruthy();
+  });
+
+  it('shows the answer text of a response snapshot body', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'content:returned',
+        panel: 'response',
+        details: { status: 200 },
+        content: { body: { choices: [{ message: { role: 'assistant', content: 'the answer' } }] } },
+      }} />
+    );
+    expect(screen.getByText('the answer')).toBeTruthy();
+  });
+
+  it('shows the streamed answer on model:success and the prompt of an extra call', () => {
+    render(
+      <>
+        <TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: 'streamed text' } }} />
+        <TraceEntryRenderer entry={{ message: 'model:request', panel: 'request', details: { modelId: 'm', callType: 'judge' }, content: { messages: [{ role: 'user', content: 'judge me' }] } }} />
+      </>
+    );
+    expect(screen.getByText('streamed text')).toBeTruthy();
+    expect(screen.getByText('judge me')).toBeTruthy();
+  });
+
+  it('shows no captured text block when the entry carries no content', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {} }} />);
+    expect(screen.queryByText('Captured text')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — compactor', () => {
+  it('renders compactor:check with outcome, model, tokens and optional summary', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'compacted', modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, estimatedTokens: 9000, tokensBefore: 9000, tokensAfter: 5000, summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false } },
+    }} />);
+    expect(screen.getByText('COMPACTOR CHECK')).toBeTruthy();
+    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('9000 → 5000')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+  });
+
+  it('renders compactor:check without tokensBefore or summary', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'fits', modelId: 'm', estimatedTokens: 100 },
+    }} />);
+    expect(screen.getByText('fits')).toBeTruthy();
+    expect(screen.getByText('100')).toBeTruthy();
+    expect(screen.queryByText('summary model')).toBeNull();
+  });
+
+  it('renders compactor:step with outcome, tokens, cached and reason', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:step', panel: 'request',
+      details: { id: 'summarize', outcome: 'failed', tokensBefore: 10, tokensAfter: 10, cached: true, reason: 'timeout' },
+    }} />);
+    expect(screen.getByText('COMPACTOR summarize')).toBeTruthy();
+    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('timeout')).toBeTruthy();
+    expect(screen.getByText('cached')).toBeTruthy();
   });
 });

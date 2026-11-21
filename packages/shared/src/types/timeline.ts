@@ -7,9 +7,9 @@ import type { CallOutcome, TraceEntry } from './config.js';
 import type { RequestType } from './usage.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
-export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'mcp' | 'proxy';
+export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
 
-export const TIMELINE_EVENT_KINDS = ['attempt', 'routing', 'guardrail', 'judge', 'mcp', 'proxy'] as const;
+export const TIMELINE_EVENT_KINDS = ['attempt', 'routing', 'guardrail', 'judge', 'compaction', 'rewrite', 'mcp', 'proxy'] as const;
 
 export type ActivityKind = 'mcp' | 'proxy';
 
@@ -51,6 +51,8 @@ export interface TimelineEvent {
   final?: boolean;
   blockedBy?: string;
   errorMessage?: string;
+  /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
+  clientAborted?: true;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
   /** HTTP status, proxy events only */
@@ -77,9 +79,47 @@ export interface TimelineGroup {
   attempts: number;
   /** attempts > 1 */
   fallback: boolean;
+  /** Some event of the request was cut by the client disconnecting; `outcome` still says what the provider did */
+  clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */
   correlated: boolean;
   /** Sum of the known event costs; null when every cost is unknown */
   cost: number | null;
   events: TimelineEvent[];
+}
+
+/**
+ * A request taken in whose trace is still open (GET /api/usage `inFlight`). Only what
+ * is already known: tokens and cost are absent until the call ends, never 0.
+ */
+export interface InFlightRequest {
+  traceId: string;
+  routerId?: string;
+  /** Ingress time, ISO */
+  timestamp: string;
+  elapsedMs: number;
+  /** Model routed to / last attempted */
+  modelId?: string;
+  provider?: string;
+  attempts: number;
+  /** Last trace step reached, e.g. `model:request` */
+  stage: string;
+  /** Who is calling: same meaning as on the finished record (`UsageRecord`). Known at ingress. */
+  tokenId?: string;
+  endUserId?: string;
+  sessionId?: string;
+  /**
+   * Routing decision already taken: the models in the order they will be tried
+   * (first = chosen, rest = fallbacks) and, when the policies were skipped, why
+   * (`single_candidate_bypass`, `tool_loop_model_kept`). Absent until routing ran.
+   */
+  routing?: { models: string[]; note?: string };
+  /** Diverted by a passthrough exception rule, as on the finished record. */
+  routedBy?: 'exception';
+  /**
+   * Cache known before the answer: true when the compactor reused a cached summary,
+   * false when it had to summarise. Absent when no summary was involved. Prompt-cache
+   * tokens come with the provider's answer, so they appear only on the finished record.
+   */
+  summaryCached?: boolean;
 }

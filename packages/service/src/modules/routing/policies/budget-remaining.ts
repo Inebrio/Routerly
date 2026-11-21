@@ -21,7 +21,20 @@ import { readConfig } from '../../config/loader.js';
  *  - Limite già superato           → headroom = 0.0 (già escluso dal pre-filtro,
  *                                    ma incluso per completezza)
  */
-export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config: _, token, routerId }) => {
+/**
+ * Optional config (scores only, never excludes):
+ *  - nearLimit: used share (0–1) from which a model counts as "near its limit"
+ *  - penalty:   share (0–1) taken off the score of a model near its limit
+ * Both unset = plain headroom score (previous behaviour).
+ */
+export function nearLimitScore(headroom: number, config?: { nearLimit?: unknown; penalty?: unknown }): number {
+  const near = typeof config?.nearLimit === 'number' ? config.nearLimit : undefined;
+  const pen  = typeof config?.penalty === 'number' ? Math.max(0, Math.min(1, config.penalty)) : 0;
+  const base = Math.max(0, Math.min(1, headroom));
+  return near !== undefined && 1 - base >= near ? base * (1 - pen) : base;
+}
+
+export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, token, routerId }) => {
   const allRouters = await readConfig('routers');
 
   // Usa il routerId dell'input per trovare il progetto corrente
@@ -46,7 +59,13 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config: _, t
         return Math.min(min, headroom);
       }, 1.0);
 
-      return { modelId: c.model.id, minHeadroom, snapshotCount: snapshots.length };
+      // Origin of the quota value behind the bottleneck, for the trace (ROUT-570).
+      const tight = snapshots.reduce((a, b) => (b.remaining / b.value < a.remaining / a.value ? b : a));
+      return {
+        modelId: c.model.id, minHeadroom, snapshotCount: snapshots.length,
+        ...(tight.quotaSource ? { quota_source: tight.quotaSource } : {}),
+        ...(tight.stale ? { stale: true } : {}),
+      };
     }),
   );
 
@@ -56,11 +75,13 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config: _, t
   // Usarlo direttamente preserva l'informazione assoluta (un modello al 70%
   // di budget rimane 0.7, non diventa 0.0 perché un altro ha il 90%).
 
-  const routing = headrooms.map(({ modelId, minHeadroom: mh, snapshotCount }) => ({
+  const routing = headrooms.map(({ modelId, minHeadroom: mh, snapshotCount, ...q }) => ({
     model:          modelId,
-    point:          Math.max(0, Math.min(1, mh)),
+    point:          nearLimitScore(mh, config),
     minHeadroom:    +mh.toFixed(4),
     snapshotCount,
+    ...('quota_source' in q ? { quota_source: q.quota_source } : {}),
+    ...('stale' in q ? { stale: q.stale } : {}),
   }));
 
   return { routing };
