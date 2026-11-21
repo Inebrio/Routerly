@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} நொடி முன்",
       "secondsAgo_other": "{{count}} நொடிகள் முன்",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "பயனர்களை ஏற்றுவதில் தோல்வி",
         "addFailed": "உறுப்பினரைச் சேர்க்கும் போது பிழை",
         "updateFailed": "உறுப்பினரைப் புதுப்பிக்கும் போது பிழை",
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2050,7 +2056,10 @@
       "search": "Filter connections and models…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2110,6 +2119,31 @@
         "prev": "முந்தைய",
         "next": "அடுத்த",
         "range": "{{start}}–{{end}} {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2191,6 +2225,8 @@
         "decisionModel": " தீர்வு மாடல்",
         "decisionModelHint": "இந்த மாடல் முன் வரையறுக்கப்பட்ட விருப்பங்களுடன் கேள்விகளுக்கு பதிலளிக்கிறது (எழுத்து உருவாக்காது). இது சந்தை கோரிக்கைகளை சேவையளிக்க முடியாது மற்றும் சந்தை மாடல் பட்டியல்களில் இருந்து விலக்கப்பட்டுள்ளது.",
         "notDeclared": "அறிவிக்கப்படவில்லை",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "ஆம்",
         "no": "இல்லை",
         "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."

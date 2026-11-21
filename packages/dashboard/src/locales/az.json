@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} saniyə əvvəl",
       "secondsAgo_other": "{{count}} saniyə əvvəl",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "İstifadəçi",
         "role": "Rol",
-        "actions": "Əməliyyatlar"
+        "actions": "Əməliyyatlar",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "İstifadəçiləri yükləmək alınmadı",
         "addFailed": "Üzv əlavə etmə xətası",
         "updateFailed": "Üzv yeniləmə xətası",
         "removeFailed": "Üzv silmə xətası"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2050,7 +2056,10 @@
       "search": "Filter connections and models…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2110,6 +2119,31 @@
         "prev": "Əvvəlki",
         "next": "Növbəti",
         "range": "{{count}}-dən {{start}}–{{end}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2191,6 +2225,8 @@
         "decisionModel": "Qərar modeli",
         "decisionModelHint": "Bu model əvvəlcədən təyin edilmiş seçimlərlə suallara cavab verir (mətin yaratmır). Chat sorğularına xidmət edə bilməz və chat modeli siyahılarından çıxarılır.",
         "notDeclared": "Bəyan edilməyib",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Bəli",
         "no": "Xeyr",
         "declaredHint": "Bəyan edilməyib = naməlum: model uyğun qalır. Yalnız model bunu bacarmırsa Xeyr seçin: buna ehtiyacı olan sorğular bu modeli keçəcək."

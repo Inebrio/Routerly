@@ -126,6 +126,18 @@ async function resolveUserEmail(userId: string, users: UserConfig[]): Promise<st
   return users.find(u => u.id === userId)?.email ?? chalk.gray(`(${userId.slice(0, 8)}…)`);
 }
 
+// Users list needs user:read; a viewer (profiles:read only) gets 403 → degrade to ids.
+async function listUsersOrNone(): Promise<{ users: UserConfig[]; readable: boolean }> {
+  try {
+    return { users: await api<UserConfig[]>('GET', '/api/users'), readable: true };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { users: [], readable: false };
+    throw err;
+  }
+}
+
+const EMAILS_NOT_READABLE = '    (emails not readable: user:read missing)';
+
 // ─── Helper: parse limit spec  ────────────────────────────────────────────────
 // format: <model-id>:<metric>:<windowType>:<period-or-rolling>:<value>
 // examples:
@@ -210,7 +222,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
   const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
   const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
-  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.target, p.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.mode !== 'reversible' && p.target, p.enabled === false && 'disabled'));
   console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
   console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }
@@ -1047,15 +1059,16 @@ Examples:
           console.log(chalk.yellow('No members in this router.'));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
         const table = new Table({
-          head: ['Email', 'Role', 'User ID'].map(h => chalk.cyan(h)),
+          head: ['Email', 'Role', 'Access', 'User ID'].map(h => chalk.cyan(h)),
         });
         for (const m of members) {
           const email = await resolveUserEmail(m.userId, users);
-          table.push([email, m.role, chalk.gray(m.userId)]);
+          table.push([email, m.role, m.origin === 'creator' ? 'creator' : 'assigned', chalk.gray(m.userId)]);
         }
         console.log(table.toString());
+        if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE.trim()));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1841,7 +1854,7 @@ Examples:
           console.log(JSON.stringify(router, null, 2));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
 
         console.log(chalk.bold(`\n── ${router.name} ──────────────────────────────────`));
         console.log(chalk.gray(`  ID:      `) + router.id);
@@ -1923,6 +1936,7 @@ Examples:
             const email = await resolveUserEmail(m.userId, users);
             console.log(`    • ${email} — ${m.role}`);
           }
+          if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE));
         }
         console.log('');
       } catch (err) {
@@ -2283,8 +2297,11 @@ Examples:
           const enabled = p.enabled !== false ? chalk.green('yes') : chalk.dim('no');
           const entities = p.entities?.join(', ') || chalk.dim('(none)');
           const patterns = p.customPatterns?.length ? String(p.customPatterns.length) : chalk.dim('0');
-          const buffer = p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
-          table.push([i, enabled, p.mode ?? 'redact', p.target, entities, patterns, buffer]);
+          // Reversible always masks the request and restores the answer: no target choice; buffer only applies when the response is covered.
+          const reversible = p.mode === 'reversible';
+          const coversResponse = !reversible && p.target !== 'request';
+          const buffer = !coversResponse ? chalk.dim('-') : p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
+          table.push([i, enabled, p.mode ?? 'redact', reversible ? chalk.dim('-') : p.target, entities, patterns, buffer]);
         });
         console.log(table.toString());
         console.log('');

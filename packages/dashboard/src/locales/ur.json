@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} سیکنڈ پہلے",
       "secondsAgo_other": "{{count}} سیکنڈ پہلے",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "صارف",
         "role": "کردار",
-        "actions": "اعمال"
+        "actions": "اعمال",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "صارفین لوڈ کرنے میں ناکام",
         "addFailed": "رکن شامل کرنے میں خرابی",
         "updateFailed": "رکن اپ ڈیٹ کرنے میں خرابی",
         "removeFailed": "رکن ہٹانے میں خرابی"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2050,7 +2056,10 @@
       "search": "Filter connections and models…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2110,6 +2119,31 @@
         "prev": "پچھلا",
         "next": "اگلا",
         "range": "{{start}}–{{end}} میں {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2191,6 +2225,8 @@
         "decisionModel": "فیصلہ سازی کا ماڈل",
         "decisionModelHint": "یہ ماڈل پہلے سے متعین اختیارات کے ساتھ سوالات کے جواب دیتا ہے (یہ ٹیکسٹ جنریٹ نہیں کرتا)۔ یہ چیٹ ریکویسٹز کو خدمت نہیں دے سکتا اور چیٹ ماڈل فہرستوں سے خارج ہے۔",
         "notDeclared": "اعلان نہیں کیا",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "ہاں",
         "no": "نہیں",
         "declaredHint": "اعلان نہیں کیا = نامعلوم: ماڈل اہل رہتا ہے۔ نہیں صرف تب منتخب کریں جب ماڈل یہ نہ کر سکے: جن درخواستوں کو یہ درکار ہو وہ اس ماڈل کو چھوڑ دیں گی۔"

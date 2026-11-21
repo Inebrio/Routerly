@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "преди {{count}} секунда",
       "secondsAgo_other": "преди {{count}} секунди",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "Потребител",
         "role": "Роля",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Зареждането на потребители е неуспешно",
         "addFailed": "Грешка при добавяне на член",
         "updateFailed": "Грешка при актуализиране на член",
         "removeFailed": "Грешка при премахване на член"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2050,7 +2056,10 @@
       "search": "Filter connections and models…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete."
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2110,6 +2119,31 @@
         "prev": "Предишна",
         "next": "Следваща",
         "range": "{{start}}–{{end}} от {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2191,6 +2225,8 @@
         "decisionModel": "Модел за решение",
         "decisionModelHint": "Този модел отговаря на въпроси с предварително зададени опции (не генерира текст). Не може да обслужва чат заявки и е изключен от списъците с чат модели.",
         "notDeclared": "Не е декларирано",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Не",
         "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
