@@ -286,7 +286,7 @@
       "contentGuardrailsHint": "Controlla richieste e risposte rispetto alle regole configurate. Attivo quando è configurata almeno una regola.",
       "securityPoliciesHeading": "Politiche di sicurezza",
       "noSecurityPolicies": "Nessuna politica di sicurezza configurata.",
-      "piiPoliciesHint": "Rileva e oscura dati personali. Ogni politica ha come destinazione l'input della richiesta, la risposta del modello o entrambi, e controlla il proprio insieme di entità.",
+      "piiPoliciesHint": "Rileva e oscura dati personali. Le politiche di oscuramento scelgono richiesta, risposta o entrambe; quelle reversibili oscurano la richiesta e ripristinano la risposta. Ogni politica controlla il proprio insieme di entità.",
       "noPiiPolicies": "Nessuna politica PII configurata.",
       "addPolicyButton": "+ Aggiungi politica",
       "injectionWarningTitle": "Payload della richiesta modificato per iniezione",

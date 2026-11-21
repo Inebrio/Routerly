@@ -286,7 +286,7 @@
       "contentGuardrailsHint": "Inspect requests and responses against configured rules. Active when at least one rule is configured.",
       "securityPoliciesHeading": "Security Policies",
       "noSecurityPolicies": "No security policies configured.",
-      "piiPoliciesHint": "Detect and redact personal data. Each policy targets request input, model response, or both, and controls its own entity set.",
+      "piiPoliciesHint": "Detect and mask personal data. Redact policies choose request, response or both; reversible policies mask the request and restore the answer. Each policy controls its own entity set.",
       "noPiiPolicies": "No PII policies configured.",
       "addPolicyButton": "+ Add Policy",
       "injectionWarningTitle": "Request payload modified by injection",

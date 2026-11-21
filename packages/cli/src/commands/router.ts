@@ -222,7 +222,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
   const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
   const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
-  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.target, p.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.mode !== 'reversible' && p.target, p.enabled === false && 'disabled'));
   console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
   console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }
@@ -2297,8 +2297,11 @@ Examples:
           const enabled = p.enabled !== false ? chalk.green('yes') : chalk.dim('no');
           const entities = p.entities?.join(', ') || chalk.dim('(none)');
           const patterns = p.customPatterns?.length ? String(p.customPatterns.length) : chalk.dim('0');
-          const buffer = p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
-          table.push([i, enabled, p.mode ?? 'redact', p.target, entities, patterns, buffer]);
+          // Reversible always masks the request and restores the answer: no target choice; buffer only applies when the response is covered.
+          const reversible = p.mode === 'reversible';
+          const coversResponse = !reversible && p.target !== 'request';
+          const buffer = !coversResponse ? chalk.dim('-') : p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
+          table.push([i, enabled, p.mode ?? 'redact', reversible ? chalk.dim('-') : p.target, entities, patterns, buffer]);
         });
         console.log(table.toString());
         console.log('');
