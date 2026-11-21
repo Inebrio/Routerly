@@ -932,6 +932,16 @@ Shows the configuration in force and where it comes from. When the router is bou
 routerly router call-config show my-api
 ```
 
+#### `routerly router call-config preview <router>`
+
+```
+routerly router call-config preview <router> --tokens <n> [--tools]
+```
+
+Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Requires `router:read`.
+
+`show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, or a smaller tier set higher than a larger one). `routerly router call-config --help` explains the feature.
+
 #### `routerly router call-config set <router>`
 
 ```

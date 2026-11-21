@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import chalk from 'chalk';
-import { CALL_DEFAULT_THRESHOLDS, CALL_TIERS } from '@routerly/shared';
+import { CALL_DEFAULT_THRESHOLDS, CALL_TIERS, callConfigWarnings, callTierFor, effectiveCallThresholds } from '@routerly/shared';
 import type { AppliedCallConfig, CallConfig, CallSettings } from '@routerly/shared';
 
 /**
@@ -46,4 +46,26 @@ export function appliedCallConfigText(c: AppliedCallConfig | undefined): string 
   if (!c) return '-';
   const settings = settingsSummary(c.applied);
   return `${c.tier}: ${settings}`;
+}
+
+/** What the feature is, in the words of the dashboard intro. Shown by `--help` and `show`. */
+export const CALL_CONFIG_EXPLANATION = [
+  'Call configuration decides HOW the chosen model is called (effort, max output tokens, verbosity) from the estimated size of each request.',
+  'It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until enabled and at least one setting is filled in. Off by default.',
+  `Tier per request: low below the medium threshold (default ${CALL_DEFAULT_THRESHOLDS.mediumFromTokens} input tokens), medium from it or with tools, high from the high threshold (default ${CALL_DEFAULT_THRESHOLDS.highFromTokens}).`,
+  'To check it works: `routerly usage` (Call config column) or the call detail / trace entry "router:call-config".',
+].join('\n');
+
+/** Non-blocking advice lines for a valid but suspicious configuration. */
+export function callConfigWarningLines(cc: CallConfig | undefined): string[] {
+  return callConfigWarnings(cc).map(w => w.code === 'low_tier_high_effort'
+    ? 'Tier low asks for effort high, the opposite of what low is for. Check that this is intended.'
+    : `${w.setting}: tier ${w.lower} is set higher than tier ${w.higher}. Smaller requests get more than larger ones. Check that this is intended.`);
+}
+
+/** "A request of N tokens is tier X, called with ...", same rule as the service. */
+export function previewCallConfigText(cc: CallConfig, tokens: number, hasTools: boolean): string {
+  const tier = callTierFor(tokens, hasTools, cc);
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cc);
+  return `A request of ${tokens} input tokens${hasTools ? ' with tools' : ''} is tier ${tier} (medium from ${mediumFromTokens}, high from ${highFromTokens}). It is called with: ${settingsSummary(cc.tiers[tier])}${cc.enabled ? '' : '\n(call configuration is OFF: nothing is changed on the call)'}`;
 }

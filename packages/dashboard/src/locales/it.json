@@ -1394,7 +1394,8 @@
         "usage": "Utilizzo",
         "test": "Test",
         "compactor": "Compactor",
-        "rewrite": "Riscrittura"
+        "rewrite": "Riscrittura",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Torna ai router",
       "backToRoutersTitle": "Torna ai router",
@@ -2005,6 +2006,12 @@
         "modelRequired": "Scegli un modello di riscrittura.",
         "invalidNumber": "Inserisci un numero positivo."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -3460,7 +3467,33 @@
     "error": {
       "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
-    }
+    },
+    "intro": {
+      "what": "La configurazione delle chiamate decide COME viene chiamato il modello scelto: livello di ragionamento (effort), token massimi in uscita e verbosità, in base alla dimensione stimata di ogni richiesta.",
+      "notPolicy": "Non è una policy di routing (le policy scelgono QUALE modello risponde) e non è automatica: non fa nulla finché non la abiliti e non compili almeno un'impostazione qui sotto. È spenta di default.",
+      "when": "Usala per mantenere economiche e veloci le richieste brevi e dare più margine a quelle lunghe o con strumenti."
+    },
+    "howTier": "Ogni richiesta finisce in una fascia in base ai token in ingresso stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Alla chiamata si applicano le impostazioni di quella fascia.",
+    "tierRange": {
+      "low": "Sotto {{mediumFromTokens}} token, senza strumenti",
+      "medium": "Da {{mediumFromTokens}} token, o con strumenti",
+      "high": "Da {{highFromTokens}} token"
+    },
+    "clientPolicyExample": "Esempio: il client invia max token 1000 e la fascia dice 512. Spento: viene inviato 1000 (vince il client). Acceso: viene inviato 512 (vince il router).",
+    "preview": {
+      "title": "Anteprima",
+      "tokens": "Token in ingresso della richiesta di esempio",
+      "tokensUnit": "token in ingresso",
+      "tools": "con strumenti",
+      "invalid": "Inserisci un numero di token, 0 o più.",
+      "result": "Una richiesta da {{tokens}} token è di fascia {{tier}}. Viene chiamata con:"
+    },
+    "warning": {
+      "low_tier_high_effort": "La fascia Low chiede effort High, il contrario del suo scopo. Verifica che sia voluto.",
+      "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste piccole ottengono più di quelle grandi. Verifica che sia voluto."
+    },
+    "evidence": "Per vedere che funziona, apri le chiamate in Usage: il dettaglio mostra fascia, origine (router o profilo) e impostazioni applicate o saltate; la voce di trace \"router:call-config\" mostra come è stata decisa la fascia.",
+    "evidenceLink": "Apri le chiamate di questo router in Usage"
   },
   "privacy": {
     "title": "Privacy",

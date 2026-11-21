@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   callSettingSupport,
+  callTierFor,
   effectiveCallThresholds,
   validateCallConfig,
   CALL_MAX_OUTPUT_TOKENS_MAX,
@@ -106,12 +107,7 @@ export function decideCallTier(
   const thresholds = effectiveCallThresholds(config);
   const estimatedInputTokens = estimateInputTokens(request);
   const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
-  const tier: CallTier =
-    estimatedInputTokens >= thresholds.highFromTokens
-      ? 'high'
-      : estimatedInputTokens >= thresholds.mediumFromTokens || hasTools
-        ? 'medium'
-        : 'low';
+  const tier = callTierFor(estimatedInputTokens, hasTools, config);
   return {
     tier,
     source,

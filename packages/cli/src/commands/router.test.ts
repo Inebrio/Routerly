@@ -4130,6 +4130,31 @@ describe('router call-config', () => {
     expect(text).toContain('2000');
   });
 
+  it('show warns on an incoherent configuration (low tier with effort high)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, tiers: { low: { effort: 'high' } } } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('Tier low asks for effort high');
+  });
+
+  it('set prints the same non-blocking warning after saving', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', '--tier', 'low', '--effort', 'high');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
+    expect(out.join('\n')).toContain('Warning:');
+  });
+
+  it('preview says which tier a request of N tokens falls in and how it is called', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
+    await run('preview', 'my-api', '--tokens', '100', '--tools');
+    expect(out.join('\n')).toContain('is tier medium');
+    expect(out.join('\n')).toContain('max-output-tokens=2048');
+  });
+
+  it('preview rejects a non numeric --tokens', async () => {
+    await expect(run('preview', 'my-api', '--tokens', 'abc')).rejects.toThrow();
+  });
+
   it('set merges one tier setting into the stored config and PUTs it', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
