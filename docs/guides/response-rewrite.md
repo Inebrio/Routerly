@@ -86,4 +86,13 @@ The `RewriteBackend` contract (`service/src/modules/rewrite/backend.ts`) is repl
 
 ## Evaluation status
 
-Deterministic corpus checks (Italian and English, technical and generic, sensitive synthetic data, refusals, excluded cases) run in CI (`rewrite-corpus.test.ts`). A quality, cost and latency report (p50/p95, fallback rate) and a measurement against a SynthID-Text detector with a controlled key need a real model and detector run on a test installation; Claude and production `textGrain` stay **not verified**.
+Deterministic corpus checks (Italian and English, technical and generic, sensitive synthetic data, refusals, excluded cases) run in CI (`rewrite-corpus.test.ts`).
+
+A reproducible benchmark lives in `scripts/rewrite-eval/`: `run.mjs` sends a JSONL corpus through a real installation (echo upstream, real rewrite pipeline, trace and usage) and reports fallback rate, latency p50/p95, cost and how much the wording changed; `synthid.py` generates samples with a SynthID-Text watermark under a key we control and scores them before and after the rewrite (detector, key and false positive rate are declared in its output). Results of 21/11/2026 (light intensity unless stated):
+
+| Rewriter | fallback on corpus | rewrite latency p50 / p95 | cost per rewrite | controlled-key SynthID detected after an applied rewrite (90% before) |
+|---|---|---|---|---|
+| `openai/gpt-5-nano` | 8.8% | 1.0 s / 1.4 s | ~$0.00004-0.00007 | 88% (light), 56% (strong) |
+| `anthropic/claude-haiku-4-5` | 20.6% | 1.2 s / 2.1 s | ~$0.0007-0.0012 | 0% (light and strong) |
+
+What this means for operators: attenuation depends on how much the rewriter changes the wording. A model that makes minimal edits (gpt-5-nano at light changed 7% of the words) leaves the watermark detectable; choose a rewriter that rephrases, or `strong`. Answers that are skipped or fall back are delivered as they are, watermark included. False positives on unwatermarked text: 0/47 before and 0/49 after the rewrite. These results are on a key we control: Google's production SynthID, OpenAI `textGrain` and Claude's watermark stay **not verified**.
