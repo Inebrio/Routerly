@@ -426,6 +426,7 @@
       "weight": "peso {{value}}",
       "allScores": "todas las puntuaciones",
       "noPolicyData": "No hay datos de política (el registro puede estar corrupto o ser de una versión anterior)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "SOLICITUD BLOQUEADA POR BARRERA DE SEGURIDAD",
       "requestGuardrailTriggered": "BARRERA DE SEGURIDAD DE SOLICITUD ACTIVADA",
       "responseGuardrailBlocked": "RESPUESTA BLOQUEADA POR BARRERA DE SEGURIDAD",

@@ -426,6 +426,7 @@
       "weight": "વજન {{value}}",
       "allScores": "બધા સ્કોર્સ",
       "noPolicyData": "કોઈ નીતિ ડેટા નથી (રેકોર્ડ કરપ્ટ અથવા જૂના સંસ્કરણમાંથી હોઈ શકે છે)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "વિનંતી ગાર્ડરેલ બ્લોક કરાયું",
       "requestGuardrailTriggered": "વિનંતી ગાર્ડરેલ ટ્રિગર કરાયું",
       "responseGuardrailBlocked": "પ્રતિક્રિયા ગાર્ડરેલ બ્લોક કરાયું",

@@ -426,6 +426,7 @@
       "weight": "重み{{value}}",
       "allScores": "すべてのスコア",
       "noPolicyData": "ポリシーデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "リクエストガードレールがブロック",
       "requestGuardrailTriggered": "リクエストガードレールがトリガー",
       "responseGuardrailBlocked": "レスポンスガードレールがブロック",

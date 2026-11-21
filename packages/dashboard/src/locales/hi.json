@@ -426,6 +426,7 @@
       "weight": "वजन {{value}}",
       "allScores": "सभी स्कोर",
       "noPolicyData": "कोई नीति डेटा नहीं (रिकॉर्ड भ्रष्ट हो सकता है या पुराने संस्करण से हो सकता है)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "अनुरोध गार्डरेल अवरुद्ध",
       "requestGuardrailTriggered": "अनुरोध गार्डरेल ट्रिगर किया गया",
       "responseGuardrailBlocked": "प्रतिक्रिया गार्डरेल अवरुद्ध",

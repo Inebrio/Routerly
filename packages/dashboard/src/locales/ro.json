@@ -426,6 +426,7 @@
       "weight": "greutate {{value}}",
       "allScores": "toate scorurile",
       "noPolicyData": "Niciun date de politică (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PROTECȚIE LA CERERE BLOCATĂ",
       "requestGuardrailTriggered": "PROTECȚIE LA CERERE DECLANȘATĂ",
       "responseGuardrailBlocked": "PROTECȚIE LA RĂSPUNS BLOCATĂ",

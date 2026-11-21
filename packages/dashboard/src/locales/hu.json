@@ -426,6 +426,7 @@
       "weight": "súly {{value}}",
       "allScores": "összes pontszám",
       "noPolicyData": "Nincs szabályzatadat (a rekord megsérült vagy régebbi verzióból származhat)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "KÉRÉS ÖRTORNY LETILTVA",
       "requestGuardrailTriggered": "KÉRÉS ÖRTORNY AKTIVÁLÓDOTT",
       "responseGuardrailBlocked": "VÁLASZ ÖRTORNY LETILTVA",

@@ -426,6 +426,7 @@
       "weight": "وزن {{value}}",
       "allScores": "همه امتیازها",
       "noPolicyData": "داده سیاست موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "محافظ درخواست مسدود کرد",
       "requestGuardrailTriggered": "محافظ درخواست فعال شد",
       "responseGuardrailBlocked": "محافظ پاسخ مسدود کرد",

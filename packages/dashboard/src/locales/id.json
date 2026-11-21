@@ -426,6 +426,7 @@
       "weight": "bobot {{value}}",
       "allScores": "semua skor",
       "noPolicyData": "Tidak ada data kebijakan (record mungkin rusak atau dari versi lama)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PENJAGA PERMINTAAN DIBLOKIR",
       "requestGuardrailTriggered": "PENJAGA PERMINTAAN DIPICU",
       "responseGuardrailBlocked": "PENJAGA RESPONS DIBLOKIR",

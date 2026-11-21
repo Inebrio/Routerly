@@ -19,6 +19,7 @@ the change itself — never reconstructed after the fact. See
 - Models: `PUT /api/models/:id` with a full pricing body no longer drops the cache prices it omits (`cachePerMillion`, `cacheWritePerMillion`): an omitted field is unchanged, `cachePerMillion: null` removes it. The dashboard sends `null` when the cache field is emptied; the CLI no longer resends the stored value (ROUT-791).
 - Service: a call to a router with no available model (503 or last upstream error) now writes a usage row (outcome `error`, `no_models_available` / `all_models_excluded_by_policies`), so Usage and Reliability count it (ROUT-794).
 - Dashboard: Overview renders without `report:read` (Connect, Models, Routers cards plus a permission line instead of usage cards); Usage links in Connect client and router General tab are plain text without `report:read` (ROUT-800).
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
@@ -34,6 +35,7 @@ the change itself — never reconstructed after the fact. See
 - **One-provider routing guide.** New `docs/guides/single-provider-routing.md` (README entry, links from the routing concept page): automatic routing, `model-preference`, fallback and no-candidate behaviour inside a pool made of one provider's models, with the limits of the static pool (ROUT-569).
 - **Optimizer: no profile.** Routers > Optimizer > Profile now offers a built-in «None» profile (`optimizer-none`) that runs no optimizer step and ignores any stored Custom steps; previously Profile mode always needed one of the optimizer presets (ROUT-696).
 ### Changed
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 - Docs (ROUT-566): PII scrubbing documented as it is in the code. `docs/concepts/security.md` now has the entity table, before/after examples, a request/response/streaming coverage matrix, detection limits and the state of each capability; new guide `docs/guides/pii-protection.md` (English, examples executed on synthetic data); README claims aligned. Redact mode is one-way; the reversible mode (ROUT-565) is documented separately and marked as on the release branch.
 - Claude Desktop (ROUT-693): now a `llm` + `mcp` client. Cowork third-party inference can use Routerly as gateway (`routerly clients configure claude-desktop`, dashboard Connect, docs); `GET /v1/models` and `/v1/models/*` answer in Anthropic shape (`type`, `display_name`, `created_at`, `has_more`, `first_id`, `last_id`, `not_found_error`) only when the request carries `anthropic-version`, OpenAI clients are unchanged. `clients configure` no longer has an MCP-only branch.
 ### Added
@@ -114,6 +116,7 @@ the change itself — never reconstructed after the fact. See
 - **Models API: `verifiedCapabilities` and `verifiedAt`.** `GET /api/models` entries of checked models now also carry `verifiedCapabilities` and `verifiedAt`, flat aliases of `conformance.verified` and `conformance.verifiedAt`; `conformance` is unchanged (ROUT-723).
 
 ### Changed
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 
 - **Catalog capabilities match the product.** The Routerly-Providers catalog declares `tools` (was `functionCalling`), `thinking`, `vision`, `json`, `embedding`, `streaming` and `audio`, each value with an official source in `capabilities-sources.json`; an absent flag is unknown. A check (`scripts/check-capabilities.mjs`, also in CI) fails on unknown or legacy flags, wrong types and values without a source. Catalog files for Routerly 0.6.0 and earlier keep the old name `functionCalling`. The daily catalog run writes the source of every capability it applies into the same register.
 - **README as landing page.** New positioning, a first proof with a decision-trace image, three routing recipes, a benchmark with its limits, a dated comparison with sources and a list of known limits. Install commands, comparison and tagline in `docs/intro.md` and the quick-start pins aligned to 0.6.1 (ROUT-731).
@@ -181,6 +184,7 @@ the change itself — never reconstructed after the fact. See
 - **Installer sandbox.** `install.mjs --sandbox <dir>` (or `ROUTERLY_INSTALL_SANDBOX`) runs install and uninstall entirely under `<dir>`: no daemon, no sudo, no real folders. Under `ROUTERLY_INSTALL_TEST=1`, `VITEST` or `NODE_ENV=test` the installer refuses to run without a sandbox, uninstall asks separately before removing the service data folder, and it never installs into a non-empty folder that is not a Routerly install. `scripts/backup-code.sh` and `scripts/restore-code.sh` back up and restore the working-code folders (`code`, `repo2`, `components/*`, and the worktrees of `worktrees/` and `work/`; the restore relinks every worktree to the restored repos and rewrites its tracked files; 7 days kept, archive verified, `--check` alarm after 24 h; cron file versioned in `scripts/routerly-code-backup.cron`; documented in `docs/contributing/installer-testing.md`).
 
 ### Changed
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 
 - **A moderation refusal no longer falls through silently.** With `moderationFallback` off (default) a refusal returned as an error (400 `content_filter`/`safety`, 403 policy block) now ends the request with the original error instead of trying the next candidate. The classifier also recognises the documented Azure, Gemini, Mistral and OpenRouter policy errors (ROUT-630). Errors thrown by the OpenAI/Azure SDK (which exposes only the inner `{message,type,code}` object) and Bedrock JSON errors are now put back in the `{error: {...}}` envelope before classification, so a real `400 content_filter` is recognised as a refusal instead of a generic invalid request (ROUT-630).
 - **Budget docs match the code.** `docs/concepts/budgets-and-limits.md` no longer describes organisation/team spend groups (`spendGroupId`, `parentGroupId`, `/api/spend-groups`): that code was removed in an earlier release. The guide now has a level matrix (model, router, token), the real exhaustion response (HTTP 429, per lane), the surfaces for `limitsMode` (token: dashboard, CLI, API; router: `routers.json`), a two-team example and the status of SSO group mapping (not available). README states the same (ROUT-567).
@@ -293,6 +297,7 @@ the change itself — never reconstructed after the fact. See
 - **Choosing a profile on a router no longer overwrites its custom settings (ROUT-441).** On the Routing, Optimizer and Security tabs, picking a profile or switching Profile/Custom used to persist immediately and switching to Custom replaced the stored custom config with a profile copy. Now both are pending changes (notice with Discard) applied only on Save; Custom always shows the stored settings, and the new «Copy into custom» action asks for confirmation before replacing existing custom content. Dashboard only; `PUT /api/routers/:id/profiles` and `routerly profiles set` already left custom fields untouched.
 
 ### Changed
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 
 - **All modules are core and always active.** A module can no longer be disabled: `provider-web` is no longer off by default, so web provider connections (`anthropic-web`, `openai-web`) can be created from the dashboard, CLI and API without extra steps. At startup, any stored `enabled: false` module record is cleared and the service logs `[startup] re-enabled N module(s): …`. Removed `POST /api/modules/:id/enable|disable`, `routerly modules enable|disable` and every `module_disabled` (403) error; `GET /api/modules` and `routerly modules list` remain (always enabled). The `modules:manage` permission no longer guards anything.
 
@@ -338,6 +343,7 @@ the change itself — never reconstructed after the fact. See
 - **Console trace lines follow the log level changed at runtime.** `PUT /api/settings` (and `routerly service configure --log-level`) now also updates the `trace …` console lines, which were stuck on the level read at boot until a restart.
 
 ### Changed
+- Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 
 - **README and docs introduction refreshed for 0.5.x.** Positioning as the decision and control layer, all 11 routing policies, current quick start (`router create`, `auth login`), update channels, providers and capabilities, and a dated comparison with LiteLLM, Bifrost, Portkey and OpenRouter (cells sourced from each project's public documentation). A consistency test now keeps the README, the docs introduction and the routing page aligned on policy names and count. Install commands pin `--version v0.5.3` until the default channel resolves to a 0.5.x release. Docker examples use the `v0.5.3` image tag (`latest` still points at 0.2.0).
 

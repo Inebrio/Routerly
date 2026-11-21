@@ -426,6 +426,7 @@
       "weight": "gewicht {{value}}",
       "allScores": "alle scores",
       "noPolicyData": "Geen beleidsgegevens (record kan beschadigd zijn of van oudere versie)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "VERZOEKGARANTIE GEBLOKKEERD",
       "requestGuardrailTriggered": "VERZOEKGARANTIE GEACTIVEERD",
       "responseGuardrailBlocked": "REACTIEGARANTIE GEBLOKKEERD",

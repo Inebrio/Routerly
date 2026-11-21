@@ -426,6 +426,7 @@
       "weight": "எடை {{value}}",
       "allScores": "அனைத்து மதிப்புகள்",
       "noPolicyData": "கொள்கை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது புரான பதிப்பில் இருக்கலாம்)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "வேண்டாம் பாதுகாப்பு தொண்டு",
       "requestGuardrailTriggered": "வேண்டாம் பாதுகாப்பு ஏற்படுத்தப்பட்ட",
       "responseGuardrailBlocked": "பதிலுக்கும் பாதுகாப்பு தொண்டு",

@@ -426,6 +426,7 @@
       "weight": "ওজন {{value}}",
       "allScores": "সমস্ত স্কোর",
       "noPolicyData": "কোন নীতি ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "অনুরোধ গার্ডরেইল ব্লক করা",
       "requestGuardrailTriggered": "অনুরোধ গার্ডরেইল ট্রিগার করা",
       "responseGuardrailBlocked": "প্রতিক্রিয়া গার্ডরেইল ব্লক করা",

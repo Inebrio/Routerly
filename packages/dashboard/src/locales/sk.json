@@ -426,6 +426,7 @@
       "weight": "váha {{value}}",
       "allScores": "všetky skóre",
       "noPolicyData": "Žiadne údaje o politike (záznam môže byť poškodený alebo zo staršej verzie)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "CHRÁNIDLO POŽIADAVKY ZABLOKOVANÉ",
       "requestGuardrailTriggered": "CHRÁNIDLO POŽIADAVKY SPUSTENÉ",
       "responseGuardrailBlocked": "CHRÁNIDLO ODPOVEDE ZABLOKOVANÉ",
