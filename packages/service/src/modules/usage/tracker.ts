@@ -1,4 +1,5 @@
 import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
+import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
@@ -101,7 +102,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
     ...(params.latencyMs > 0 ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
-    ...(params.errorMessage !== undefined ? { errorMessage: params.errorMessage } : {}),
+    ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     ...(params.clientAborted ? { clientAborted: true as const } : {}),
     callType: params.callType ?? 'completion',

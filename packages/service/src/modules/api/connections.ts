@@ -365,7 +365,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
     const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
-    return reply.send({ ...redactConnection(connection), sync });
+    return reply.status(201).send({ ...redactConnection(connection), sync });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {

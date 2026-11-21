@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
 import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
@@ -180,7 +181,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         // instead of opening a stream that turns out to be empty.
         ctx.result = { kind: 'stream', body: await primeStream(chunks) }
       } catch (err) {
-        log.warn({ err, modelId: model.id }, 'openai-oauth call failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'openai-oauth call failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -220,7 +221,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         ctx.result = { kind: 'stream', body: streamResult.chunks, ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
       } catch (err) {
         if (!(err instanceof BudgetExceededError)) {
-          log.warn({ err, modelId: model.id }, 'Anthropic messages stream failed, trying next candidate')
+          log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Anthropic messages stream failed, trying next candidate')
           // Task 7: stash for the routing.execute attempt loop to classify + record at the
           // connection-level resilience key (never for BudgetExceededError, a local skip).
           ctx.attemptError = err
@@ -237,7 +238,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ctx.result = { kind: 'json', body: openAIToAnthropicResponse(chatResp, body.model, `msg_${ctx.traceId}`), ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) {
-        log.warn({ err, modelId: model.id }, 'Anthropic messages call failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Anthropic messages call failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse

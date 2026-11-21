@@ -398,6 +398,8 @@ POST /api/connections
 - `endpoint` - override base URL, e.g. for `custom`/Azure-style deployments (optional)
 - `enabled` - whether the connection is usable by routing (required)
 
+Responds `201 Created` with the connection (secrets redacted) and the first catalog `sync` summary.
+
 **Credential encryption (oauth/web providers):**
 
 For providers with `supportLevel: "oauth"` or `"web"`, plaintext credential
