@@ -234,6 +234,13 @@ export function RouterRoutingTab() {
     setTargetModels(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
   }
 
+  // Embedding models live in router.models too (one source of truth) but are edited in their own section.
+  const isEmbeddingId = (id: string) => availableModels.some(m => m.id === id && m.capabilities?.embedding === true);
+  function addEmbeddingModel(modelId: string) {
+    if (!modelId) return;
+    setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
+  }
+
   function removeTargetModel(idx: number) {
     setTargetModels(prev => prev.filter((_, i) => i !== idx));
   }
@@ -483,6 +490,7 @@ export function RouterRoutingTab() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {targetModels.map((item, idx) => {
+              if (isEmbeddingId(item.modelId)) return null;
               const isPassthrough = item.modelId === PASSTHROUGH_MODEL_ID;
               return (
               <div
@@ -606,7 +614,7 @@ export function RouterRoutingTab() {
               );
             })}
 
-            {targetModels.length === 0 && (
+            {targetModels.every(m => isEmbeddingId(m.modelId)) && (
               <div className="empty-state" style={{ padding: 24, fontSize: '0.9rem' }}>
                 {t('routers.routing.targetModels.empty')}
               </div>
@@ -636,6 +644,43 @@ export function RouterRoutingTab() {
           >
             <Plus size={16} /> {t('routers.routing.targetModels.addTarget')}
           </button>
+        </div>
+
+        {/* Embedding models for /v1/embeddings clients: never candidates for chat */}
+        <div className="form-group" style={{ marginTop: 24 }} data-testid="embedding-models-section">
+          <label className="form-label">{t('routers.routing.embeddingModels.heading')}</label>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
+            {t('routers.routing.embeddingModels.hint')}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {targetModels.map((item, idx) => !isEmbeddingId(item.modelId) ? null : (
+              <div key={item.internalId} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
+                <span style={{ flex: 1, fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>{item.modelId}{statusSuffix(availableModels.find(m => m.id === item.modelId)!)}</span>
+                <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
+                {canWrite && (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
+            ))}
+            {!targetModels.some(m => isEmbeddingId(m.modelId)) && (
+              <div className="empty-state" style={{ padding: 16, fontSize: '0.9rem' }}>{t('routers.routing.embeddingModels.empty')}</div>
+            )}
+          </div>
+          {canWrite && (
+            <div style={{ marginTop: 12 }}>
+              <SearchableSelect
+                value=""
+                onChange={addEmbeddingModel}
+                placeholder={t('routers.routing.embeddingModels.add')}
+                options={availableModels
+                  .filter(m => m.capabilities?.embedding === true && !targetModels.some(tm => tm.modelId === m.id))
+                  .sort((a, b) => a.id.localeCompare(b.id))
+                  .map(m => ({ value: m.id, label: `${m.id}${statusSuffix(m)}` }))}
+              />
+            </div>
+          )}
         </div>
 
         {isPassthroughRouter && (

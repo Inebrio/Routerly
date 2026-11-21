@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Embedding models in a router (ROUT-834): the router Routing tab has an **Embedding models for clients** section (for `/v1/embeddings`), chat targets no longer list them; routing never picks an embedding for a chat request (a router with only embeddings fails with `no_models_available: router has only embedding models`); `routerly router model list` shows a `Type` column. Docs: `service/endpoints.md`.
 - Streaming: when the client disconnects, the service stops reading and aborts the upstream request (OpenAI, Anthropic, custom adapters, the Anthropic API-key and OAuth passthrough on `/v1/messages`, openai-oauth); the usage record keeps `outcome=success` with `clientAborted` (ROUT-809).
 - API: `GET /api/models` (and the model in `POST`/`PUT` responses) returns `capabilities: null` when none are declared, so a `PUT` with `capabilities: null` reads back as `null` like `contextWindow` (ROUT-413). Dashboard and CLI accept the `null`.
 - Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests get 401 with no file names; the public pre-auth setup routes keep 423 (ROUT-793).

@@ -665,7 +665,7 @@ function makeModelSubCommand(): Command {
   const cmd = new Command('model').description('Manage target models for a router');
 
   cmd.command('list <router>')
-    .description('List target models in a router')
+    .description('List the models in a router (chat targets and embedding models for /v1/embeddings clients)')
     .addHelpText('after', `
 Examples:
   routerly router model list my-api
@@ -679,13 +679,14 @@ Examples:
         }
         const instances = await instancesById();
         const table = new Table({
-          head: ['Model ID', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
           const inst = instances.get(m.modelId);
           const status = inst ? modelStatus(inst) : chalk.gray('—');
-          table.push([formatModelId(m.modelId), inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
+          const type = !inst ? chalk.gray('—') : inst.capabilities?.embedding === true ? 'embedding' : 'chat';
+          table.push([formatModelId(m.modelId), type, inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
