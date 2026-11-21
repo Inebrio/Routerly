@@ -424,13 +424,13 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new&loaded=2'));
   });
 
-  it('stays on the connections list when nothing was loaded', async () => {
+  it('opens the new connection page when nothing was loaded', async () => {
     mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false } });
     const user = userEvent.setup();
     renderNew();
     await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^create$/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 
   it('edit prefills the stored flag (absent = off)', async () => {
