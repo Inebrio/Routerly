@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 - Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests get 401 with no file names; the public pre-auth setup routes keep 423 (ROUT-793).
+- CLI (ROUT-792): `routerly catalog repos probe <url>` (ok / `error: <cause>`, exit 1 on failure, `--json`), `repos edit <url> [--url] [--channel] [--clear-channel]` and `repos move <url> (--to <n> | --up | --down | --first | --last)`: same power as the dashboard Settings > Catalog, on the existing endpoints.
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - One router scope for API, trace, MCP and inbox (ROUT-781): a user is limited only by `routerIds` or an *assigned* membership; the membership auto-added to a router's creator (`origin: "creator"`) no longer limits an unrestricted admin in MCP/inbox. New `RouterMember.origin`, startup migration for existing members, shown in `routerly router member list` and the router Users tab.
 - Models: `PUT /api/models/:id` with a full pricing body no longer drops the cache prices it omits (`cachePerMillion`, `cacheWritePerMillion`): an omitted field is unchanged, `cachePerMillion: null` removes it. The dashboard sends `null` when the cache field is emptied; the CLI no longer resends the stored value (ROUT-791).
