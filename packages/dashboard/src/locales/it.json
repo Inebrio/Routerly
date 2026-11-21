@@ -286,7 +286,7 @@
       "contentGuardrailsHint": "Controlla richieste e risposte rispetto alle regole configurate. Attivo quando è configurata almeno una regola.",
       "securityPoliciesHeading": "Politiche di sicurezza",
       "noSecurityPolicies": "Nessuna politica di sicurezza configurata.",
-      "piiPoliciesHint": "Rileva e oscura dati personali. Ogni politica ha come destinazione l'input della richiesta, la risposta del modello o entrambi, e controlla il proprio insieme di entità.",
+      "piiPoliciesHint": "Rileva e oscura dati personali. Le politiche di oscuramento scelgono richiesta, risposta o entrambe; quelle reversibili oscurano la richiesta e ripristinano la risposta. Ogni politica controlla il proprio insieme di entità.",
       "noPiiPolicies": "Nessuna politica PII configurata.",
       "addPolicyButton": "+ Aggiungi politica",
       "injectionWarningTitle": "Payload della richiesta modificato per iniezione",
@@ -425,6 +425,7 @@
       "weight": "Peso {{value}}",
       "allScores": "tutti i punteggi",
       "noPolicyData": "Nessun dato di politica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
+      "noPolicyScores": "Nessuna policy ha prodotto punteggi",
       "requestGuardrailBlocked": "GUARDRAIL RICHIESTA BLOCCATO",
       "requestGuardrailTriggered": "GUARDRAIL RICHIESTA ATTIVATO",
       "responseGuardrailBlocked": "GUARDRAIL RISPOSTA BLOCCATO",
@@ -953,7 +954,6 @@
         "roleWrite": "Ruoli – Scrittura",
         "auditRead": "Log di audit – Lettura",
         "modulesRead": "Moduli – Lettura",
-        "modulesManage": "Moduli – Gestione",
         "connectionsRead": "Connessioni – Lettura",
         "connectionsManage": "Connessioni – Gestione",
         "resilienceRead": "Resilienza – Lettura",
@@ -1629,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Regola {{n}} di {{total}}",
         "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1822,13 +1830,18 @@
       "columns": {
         "user": "Utente",
         "role": "Ruolo",
-        "actions": "Azioni"
+        "actions": "Azioni",
+        "access": "Accesso"
       },
       "errors": {
         "loadFailed": "Impossibile caricare gli utenti",
         "addFailed": "Errore durante l'aggiunta del membro",
         "updateFailed": "Errore durante l'aggiornamento del membro",
         "removeFailed": "Errore durante la rimozione del membro"
+      },
+      "access": {
+        "creator": "Creatore (non limita)",
+        "assigned": "Assegnato (limita ai suoi router)"
       }
     },
     "security": {
@@ -2098,6 +2111,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Importa dal catalogo",
       "actions": "Azioni per",
       "closeDrawer": "Chiudi pannello"
     }
@@ -2159,6 +2173,31 @@
         "prev": "Precedente",
         "next": "Successivo",
         "range": "{{start}}–{{end}} di {{count}}"
+      },
+      "import": {
+        "importTitle": "Importa in {{label}}",
+        "importSubtitle": "Scegli i modelli {{provider}} da aggiungere a questa connessione. Dopo l'import resti qui.",
+        "backToConnections": "Torna alle connessioni",
+        "selected": "{{count}} selezionati",
+        "importSelected": "Importa selezionati",
+        "clearSelection": "Deseleziona",
+        "selectPage": "Seleziona i modelli di questa pagina",
+        "selectRow": "Seleziona {{id}}",
+        "importing": "Importazione…",
+        "imported": "{{count}} modelli importati in {{label}}.",
+        "importedNone": "Nessun modello importato.",
+        "skipped": "Saltati: {{list}}",
+        "importFailed": "Import non riuscito: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "non è nel catalogo",
+          "already_present": "già su questa connessione",
+          "id_taken": "id già usato"
+        },
+        "connectionNotFound": "Connessione non trovata.",
+        "present": "Già importato",
+        "enableNow": "Abilita subito",
+        "goToModels": "Vai ai modelli di questa connessione",
+        "readOnly": "Sola lettura: per importare servono i permessi di gestione connessioni e di scrittura modelli."
       }
     },
     "form": {
@@ -2240,6 +2279,8 @@
         "decisionModel": "Modello decisionale",
         "decisionModelHint": "Questo modello risponde a domande con opzioni predefinite (non genera testo). Non può servire richieste chat ed è escluso dagli elenchi dei modelli chat.",
         "notDeclared": "Non dichiarata",
+        "source": "Fonte",
+        "sourceUndeclared": "Fonte non dichiarata",
         "yes": "Sì",
         "no": "No",
         "declaredHint": "Non dichiarata = sconosciuta: il modello resta idoneo. Scegli No solo se il modello non ne è capace: le richieste che la richiedono salteranno questo modello."
@@ -2789,6 +2830,7 @@
       "recentCalls": {
         "title": "Chiamate recenti",
         "empty": "Nessun record di utilizzo per questo periodo.",
+        "pending": "In corso",
         "columns": {
           "time": "Ora",
           "router": "Router",
@@ -2803,7 +2845,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Stato",
           "callConfig": "Config. chiamata"
-        }
+        },
+        "pendingFallbacks": "Poi: {{models}}",
+        "pendingSummaryCached": "Riassunto compactor da cache",
+        "pendingSummaryComputed": "Riassunto compactor calcolato"
       },
       "pagination": {
         "previous": "Precedente",
@@ -3156,7 +3201,6 @@
       "roleWrite": "Ruoli – Scrittura",
       "auditRead": "Log di audit – Lettura",
       "modulesRead": "Moduli – Lettura",
-      "modulesManage": "Moduli – Gestione",
       "connectionsRead": "Connessioni – Lettura",
       "connectionsManage": "Connessioni – Gestione",
       "resilienceRead": "Resilienza – Lettura",

@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -132,8 +133,9 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, modelId: string): CallOptions {
+function callOptions(ctx: LLMCallContext, modelId: string, signal?: AbortSignal): CallOptions {
   return {
+    ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
     onResponseHeaders: (h) => { recordProviderQuota(modelId, h); ctx.onUpstreamHeaders?.(h); },
@@ -595,9 +597,10 @@ export async function llmChat(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
-    log?.warn({ err, modelId: model.id }, 'llm executor: chat call failed');
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
@@ -696,7 +699,9 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id))[Symbol.asyncIterator]();
+  // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
+  const upstream = new AbortController();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id, upstream.signal))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
@@ -719,9 +724,10 @@ export async function llmStream(
   } catch (err: unknown) {
     void iter.return?.();
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
-    log?.warn({ err, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
+    log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -812,8 +818,9 @@ export async function llmStream(
       }
     } catch (err: unknown) {
       outcome = 'error';
-      errorMessage = err instanceof Error ? err.message : String(err);
-      log?.error({ err, modelId: model.id }, 'llm executor: stream error mid-stream');
+      redactErrorInPlace(err, [model.apiKey]);
+      errorMessage = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+      log?.error({ error: errorMessage, modelId: model.id }, 'llm executor: stream error mid-stream');
       emit?.({
         panel: res,
         message: 'model:error',
@@ -826,6 +833,7 @@ export async function llmStream(
       handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
+      if (ctx.clientGone?.()) upstream.abort();
       const latencyMs = Date.now() - t0;
       // ponytail: chars/4 estimate when the provider sent no usage (client did not ask for it)
       if (outcome === 'success' && !usageSeen) {
@@ -998,8 +1006,9 @@ export async function llmMessages(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
-    log?.warn({ err, modelId: model.id }, 'llm executor: messages call failed');
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
       routerId,

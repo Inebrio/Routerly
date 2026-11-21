@@ -126,7 +126,12 @@ export const SUBSCRIPTION_INSTRUCTIONS: Record<SubscriptionProvider, React.React
     <>
       <strong><Trans i18nKey="common.connectionFields.subscriptionProvider.openaiTitle" /></strong>
       <ol style={{ margin: '0.5rem 0 0.25rem 1.2rem', padding: 0, lineHeight: 1.8 }}>
-        <li><Trans i18nKey="common.connectionFields.subscriptionProvider.openaiLoginStep" /></li>
+        <li>
+          <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiLoginStep" />
+          <div style={{ margin: '0.3rem 0 0.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <CopyCode text="codex login" />
+          </div>
+        </li>
         <li>
           <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiAutoRefreshStep" components={{ code: <code style={{ fontSize: '0.8rem' }} /> }} />
         </li>

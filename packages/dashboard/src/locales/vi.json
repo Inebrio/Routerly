@@ -426,6 +426,7 @@
       "weight": "trọng lượng {{value}}",
       "allScores": "tất cả các điểm",
       "noPolicyData": "Không có dữ liệu chính sách (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "TƯỜNG LỬA YÊU CẦU ĐƯỢC CHẶN",
       "requestGuardrailTriggered": "TƯỜNG LỬA YÊU CẦU ĐƯỢC KÍCH HOẠT",
       "responseGuardrailBlocked": "TƯỜNG LỬA PHẢN HỒI ĐƯỢC CHẶN",
@@ -953,7 +954,6 @@
         "roleWrite": "Vai trò - Ghi",
         "auditRead": "Nhật ký kiểm toán - Đọc",
         "modulesRead": "Mô-đun - Đọc",
-        "modulesManage": "Mô-đun - Quản lý",
         "connectionsRead": "Kết nối - Đọc",
         "connectionsManage": "Kết nối - Quản lý",
         "resilienceRead": "Khả năng phục hồi - Đọc",
@@ -1629,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Luật {{n}} trong {{total}}",
         "readOnly": "Bạn có thể xem các luật này nhưng không thể thay đổi: yêu cầu quyền router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1822,13 +1830,18 @@
       "columns": {
         "user": "Người dùng",
         "role": "Vai trò",
-        "actions": "Hành động"
+        "actions": "Hành động",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Không thể tải người dùng",
         "addFailed": "Lỗi khi thêm thành viên",
         "updateFailed": "Lỗi khi cập nhật thành viên",
         "removeFailed": "Lỗi khi xóa thành viên"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2098,6 +2111,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2159,6 +2173,31 @@
         "prev": "Trước",
         "next": "Tiếp theo",
         "range": "{{start}}–{{end}} của {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2240,6 +2279,8 @@
         "decisionModel": "Mô hình quyết định",
         "decisionModelHint": "Mô hình này trả lời câu hỏi với các lựa chọn định sẵn (không tạo ra văn bản). Nó không thể phục vụ các yêu cầu trò chuyện và được loại khỏi danh sách mô hình trò chuyện.",
         "notDeclared": "Chưa khai báo",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Có",
         "no": "Không",
         "declaredHint": "Chưa khai báo = chưa rõ: mô hình vẫn đủ điều kiện. Chỉ chọn Không nếu mô hình không làm được: các yêu cầu cần khả năng này sẽ bỏ qua mô hình."
@@ -2789,6 +2830,7 @@
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "empty": "Không có bản ghi sử dụng cho khoảng thời gian này.",
+        "pending": "Pending",
         "columns": {
           "time": "Thời gian",
           "router": "Bộ định tuyến",
@@ -2803,7 +2845,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Trạng thái",
           "callConfig": "Cấu hình lệnh gọi"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Trước",
@@ -3156,7 +3201,6 @@
       "roleWrite": "Vai trò - Ghi",
       "auditRead": "Nhật ký kiểm toán - Đọc",
       "modulesRead": "Mô-đun - Đọc",
-      "modulesManage": "Mô-đun - Quản lý",
       "connectionsRead": "Kết nối - Đọc",
       "connectionsManage": "Kết nối - Quản lý",
       "resilienceRead": "Khả năng phục hồi - Đọc",

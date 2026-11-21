@@ -265,6 +265,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
+  capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
   limits?: Limit[];
 }
@@ -371,17 +373,18 @@ export interface ModelCapabilities {
 }
 
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
-export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
 /** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | undefined }, v: number | null | undefined): number | undefined =>
+export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
   v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
-  if (caps === undefined || caps.functionCalling === undefined) return caps;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined {
+  if (caps == null) return undefined;
+  if (caps.functionCalling === undefined) return caps;
   const { functionCalling, ...rest } = caps;
   return { ...rest, tools: rest.tools ?? functionCalling };
 }
@@ -917,6 +920,13 @@ export type RouterRole = 'viewer' | 'editor' | 'admin';
 export interface RouterMember {
   userId: string;
   role: RouterRole;
+  /**
+   * How the membership came about. 'creator' = added automatically when the
+   * user created the router (does not restrict them); 'assigned' = granted by
+   * an admin (restricts the user to their routers). Missing = legacy, read as
+   * 'assigned'.
+   */
+  origin?: 'creator' | 'assigned';
 }
 
 export interface TokenModelRef {
@@ -1165,7 +1175,6 @@ export type Permission =
   | 'token:write'
   | 'role:write'
   | 'modules:read'
-  | 'modules:manage'
   | 'audit:read'
   | 'connections:read'
   | 'connections:manage'

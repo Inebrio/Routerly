@@ -286,7 +286,7 @@
       "contentGuardrailsHint": "Inspect requests and responses against configured rules. Active when at least one rule is configured.",
       "securityPoliciesHeading": "Security Policies",
       "noSecurityPolicies": "No security policies configured.",
-      "piiPoliciesHint": "Detect and redact personal data. Each policy targets request input, model response, or both, and controls its own entity set.",
+      "piiPoliciesHint": "Detect and mask personal data. Redact policies choose request, response or both; reversible policies mask the request and restore the answer. Each policy controls its own entity set.",
       "noPiiPolicies": "No PII policies configured.",
       "addPolicyButton": "+ Add Policy",
       "injectionWarningTitle": "Request payload modified by injection",
@@ -425,6 +425,7 @@
       "weight": "weight {{value}}",
       "allScores": "all scores",
       "noPolicyData": "No policy data (record may be corrupted or from older version)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "REQUEST GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "REQUEST GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "RESPONSE GUARDRAIL BLOCKED",
@@ -953,7 +954,6 @@
         "roleWrite": "Roles – Write",
         "auditRead": "Audit Log – Read",
         "modulesRead": "Modules – Read",
-        "modulesManage": "Modules – Manage",
         "connectionsRead": "Connections – Read",
         "connectionsManage": "Connections – Manage",
         "resilienceRead": "Resilience – Read",
@@ -1200,7 +1200,7 @@
         },
         "otel": {
           "endpoint": "Collector endpoint",
-          "description": "Base URL of your OTLP receiver. Routerly appends <code>/v1/metrics</code>, and <code>/v1/traces</code> when trace export is on. Default HTTP port is 4318, gRPC is 4317.",
+          "description": "Base URL of your OTLP receiver, without the signal path (a trailing <code>/v1/traces</code> is removed). Routerly appends <code>/v1/metrics</code>, and <code>/v1/traces</code> when trace export is on. Default HTTP port is 4318, gRPC is 4317.",
           "protocol": "Protocol",
           "headers": "Headers"
         },
@@ -1629,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Rule {{n}} of {{total}}",
         "readOnly": "You can view these rules but not change them: it takes the router:write permission."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1822,13 +1830,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Failed to load users",
         "addFailed": "Error adding member",
         "updateFailed": "Error updating member",
         "removeFailed": "Error removing member"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2098,6 +2111,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2159,6 +2173,31 @@
         "prev": "Prev",
         "next": "Next",
         "range": "{{start}}–{{end}} of {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2240,6 +2279,8 @@
         "decisionModel": "Decision model",
         "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists.",
         "notDeclared": "Not declared",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Yes",
         "no": "No",
         "declaredHint": "Not declared = unknown: the model stays eligible. Choose No only if the model cannot do it: requests that need it will skip this model."
@@ -2789,6 +2830,7 @@
       "recentCalls": {
         "title": "Recent Calls",
         "empty": "No usage records for this period.",
+        "pending": "Pending",
         "columns": {
           "time": "Time",
           "router": "Router",
@@ -2803,7 +2845,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Call config"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Previous",
@@ -3156,7 +3201,6 @@
       "roleWrite": "Roles – Write",
       "auditRead": "Audit Log – Read",
       "modulesRead": "Modules – Read",
-      "modulesManage": "Modules – Manage",
       "connectionsRead": "Connections – Read",
       "connectionsManage": "Connections – Manage",
       "resilienceRead": "Resilience – Read",

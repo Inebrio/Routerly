@@ -426,6 +426,7 @@
       "weight": "எடை {{value}}",
       "allScores": "அனைத்து மதிப்புகள்",
       "noPolicyData": "கொள்கை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது புரான பதிப்பில் இருக்கலாம்)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "வேண்டாம் பாதுகாப்பு தொண்டு",
       "requestGuardrailTriggered": "வேண்டாம் பாதுகாப்பு ஏற்படுத்தப்பட்ட",
       "responseGuardrailBlocked": "பதிலுக்கும் பாதுகாப்பு தொண்டு",
@@ -953,7 +954,6 @@
         "roleWrite": "பாத்திரங்கள் – எழுதுக",
         "auditRead": "அள்ள சொல்ல – படிக்க",
         "modulesRead": "தொகுதிகள் – படிக்க",
-        "modulesManage": "தொகுதிகள் – நிர்வகம்",
         "connectionsRead": "இணைப்புகள் – படிக்க",
         "connectionsManage": "இணைப்புகள் – நிர்வகம்",
         "resilienceRead": "மீள் நெகிழ்ந்து – படிக்க",
@@ -1629,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "நீதி {{total}} இல் {{n}}",
         "readOnly": "இவற்றைப் பார்வையிடலாம் ஆனால் மாற்றமுடியாது: இது router:write அனுமதியைப் பெறுகிறது."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1822,13 +1830,18 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "actions": "Actions"
+        "actions": "Actions",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "பயனர்களை ஏற்றுவதில் தோல்வி",
         "addFailed": "உறுப்பினரைச் சேர்க்கும் போது பிழை",
         "updateFailed": "உறுப்பினரைப் புதுப்பிக்கும் போது பிழை",
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2098,6 +2111,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2159,6 +2173,31 @@
         "prev": "முந்தைய",
         "next": "அடுத்த",
         "range": "{{start}}–{{end}} {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2240,6 +2279,8 @@
         "decisionModel": " தீர்வு மாடல்",
         "decisionModelHint": "இந்த மாடல் முன் வரையறுக்கப்பட்ட விருப்பங்களுடன் கேள்விகளுக்கு பதிலளிக்கிறது (எழுத்து உருவாக்காது). இது சந்தை கோரிக்கைகளை சேவையளிக்க முடியாது மற்றும் சந்தை மாடல் பட்டியல்களில் இருந்து விலக்கப்பட்டுள்ளது.",
         "notDeclared": "அறிவிக்கப்படவில்லை",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "ஆம்",
         "no": "இல்லை",
         "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."
@@ -2789,6 +2830,7 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "empty": "इस अवधि के लिए कोई उपयोग रिकॉर्ड नहीं।",
+        "pending": "Pending",
         "columns": {
           "time": "समय",
           "router": "रूटर",
@@ -2803,7 +2845,10 @@
           "tokensPerSec": "Tok/s",
           "status": "स्थिति",
           "callConfig": "அழைப்பு கட்டமைப்பு"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "पूर्व",
@@ -3156,7 +3201,6 @@
       "roleWrite": "भूमिकाएं — लिखें",
       "auditRead": "ऑडिट लॉग — पढ़ें",
       "modulesRead": "मॉड्यूल — पढ़ें",
-      "modulesManage": "मॉड्यूल — प्रबंधित करें",
       "connectionsRead": "कनेक्शन — पढ़ें",
       "connectionsManage": "कनेक्शन — प्रबंधित करें",
       "resilienceRead": "अनुपालन — पढ़ें",

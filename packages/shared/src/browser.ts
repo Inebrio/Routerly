@@ -38,7 +38,7 @@ export type {
 // Unified call timeline (ROUT-563) — plain data plus types
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments (T70) — plain data plus pure functions

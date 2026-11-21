@@ -426,6 +426,7 @@
       "weight": "greutate {{value}}",
       "allScores": "toate scorurile",
       "noPolicyData": "Niciun date de politică (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PROTECȚIE LA CERERE BLOCATĂ",
       "requestGuardrailTriggered": "PROTECȚIE LA CERERE DECLANȘATĂ",
       "responseGuardrailBlocked": "PROTECȚIE LA RĂSPUNS BLOCATĂ",
@@ -953,7 +954,6 @@
         "roleWrite": "Roluri – Scriere",
         "auditRead": "Jurnal audit – Citire",
         "modulesRead": "Module – Citire",
-        "modulesManage": "Module – Gestionare",
         "connectionsRead": "Conexiuni – Citire",
         "connectionsManage": "Conexiuni – Gestionare",
         "resilienceRead": "Reziliență – Citire",
@@ -1629,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Regula {{n}} din {{total}}",
         "readOnly": "Poți vizualiza aceste reguli, dar nu le poți modifica: este necesară permisiunea router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1822,13 +1830,18 @@
       "columns": {
         "user": "Utilizator",
         "role": "Rol",
-        "actions": "Acțiuni"
+        "actions": "Acțiuni",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Nu s-a putut încărca utilizatori",
         "addFailed": "Eroare la adăugarea membru",
         "updateFailed": "Eroare la actualizarea membru",
         "removeFailed": "Eroare la eliminarea membru"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2098,6 +2111,7 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
       "actions": "Actions for",
       "closeDrawer": "Close panel"
     }
@@ -2159,6 +2173,31 @@
         "prev": "Anterior",
         "next": "Următor",
         "range": "{{start}}–{{end}} din {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2240,6 +2279,8 @@
         "decisionModel": "Model de decizie",
         "decisionModelHint": "Acest model răspunde la întrebări cu opțiuni predefinite (nu generează text). Nu poate servi cereri de chat și este exclus din listele de modele de chat.",
         "notDeclared": "Nedeclarată",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Da",
         "no": "Nu",
         "declaredHint": "Nedeclarată = necunoscută: modelul rămâne eligibil. Alege Nu doar dacă modelul nu poate: cererile care o necesită vor sări peste acest model."
@@ -2789,6 +2830,7 @@
       "recentCalls": {
         "title": "Apeluri recente",
         "empty": "Nicio înregistrare de utilizare pentru această perioadă.",
+        "pending": "Pending",
         "columns": {
           "time": "Timp",
           "router": "Router",
@@ -2803,7 +2845,10 @@
           "tokensPerSec": "Jet/s",
           "status": "Stare",
           "callConfig": "Config. apel"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Anterior",
@@ -3156,7 +3201,6 @@
       "roleWrite": "Roluri – Scriere",
       "auditRead": "Jurnal audit – Citire",
       "modulesRead": "Module – Citire",
-      "modulesManage": "Module – Gestionare",
       "connectionsRead": "Conexiuni – Citire",
       "connectionsManage": "Conexiuni – Gestionare",
       "resilienceRead": "Reziliență – Citire",
