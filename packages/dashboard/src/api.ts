@@ -270,7 +270,8 @@ export interface Model {
   timeout?: number;
   limits?: Limit[];
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
-  capabilities?: ModelCapabilities;
+  /** `null` = not declared (what a PUT with `null` leaves). */
+  capabilities?: ModelCapabilities | null;
   conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */

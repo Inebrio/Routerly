@@ -1898,6 +1898,28 @@ describe('ModelFormPage — edit provider-specific models', () => {
     await waitFor(() => expect(checkbox.value).toBe('yes'));
   });
 
+  it('ROUT-413: editing a model and choosing "not declared" sends empty capabilities (clears them)', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', provider: 'openai', capabilities: { vision: true },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const sel = await screen.findByLabelText('vision') as HTMLSelectElement;
+    await waitFor(() => expect(sel.value).toBe('yes'));
+    await pick(user, sel, '');
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({});
+  });
+
+  it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const sel = await screen.findByLabelText('vision') as HTMLSelectElement;
+    expect(sel.value).toBe('');
+  });
+
   it('shows the catalog source of a capability, or that it is not declared', async () => {
     const caps = { tools: true, vision: true };
     mockGetModels.mockResolvedValue([makeModel({

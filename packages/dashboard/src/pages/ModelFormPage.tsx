@@ -170,7 +170,7 @@ const EMPTY_TIER: TierRow = {
 const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
 
 /** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
-function editableCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities {
+function editableCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities {
   const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
   return rest;
 }

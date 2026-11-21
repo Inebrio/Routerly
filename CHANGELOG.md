@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 - Streaming: when the client disconnects, the service stops reading and aborts the upstream request (OpenAI, Anthropic, custom adapters, the Anthropic API-key and OAuth passthrough on `/v1/messages`, openai-oauth); the usage record keeps `outcome=success` with `clientAborted` (ROUT-809).
+- API: `GET /api/models` (and the model in `POST`/`PUT` responses) returns `capabilities: null` when none are declared, so a `PUT` with `capabilities: null` reads back as `null` like `contextWindow` (ROUT-413). Dashboard and CLI accept the `null`.
 - Service: with unsafe secrets-file permissions, authenticated users without `settings:write` get 403 (no file list) instead of 423; unauthenticated requests get 401 with no file names; the public pre-auth setup routes keep 423 (ROUT-793).
 - CLI (ROUT-792): `routerly catalog repos probe <url>` (ok / `error: <cause>`, exit 1 on failure, `--json`), `repos edit <url> [--url] [--channel] [--clear-channel]` and `repos move <url> (--to <n> | --up | --down | --first | --last)`: same power as the dashboard Settings > Catalog, on the existing endpoints.
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).

@@ -7263,6 +7263,26 @@ describe('PUT /api/models/:id — optional fields', () => {
       expect(storedInstance().capabilities).toBeUndefined()
     })
 
+    it('ROUT-413: PUT {vision,functionCalling} then PUT null returns capabilities: null', async () => {
+      setupAdminAuth(); seedGpt4()
+      const set = await putModel({ capabilities: { vision: true, functionCalling: false } })
+      expect(JSON.parse(set.body).capabilities).toMatchObject({ vision: true, tools: false })
+      seedGpt4({ capabilities: { vision: true, tools: false } })
+      const cleared = await putModel({ capabilities: null })
+      expect(cleared.statusCode).toBe(200)
+      expect(JSON.parse(cleared.body).capabilities).toBeNull()
+    })
+
+    it('ROUT-413: GET /api/models returns capabilities null when undeclared, the object when declared', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { vision: true } })
+      const app = await buildApp()
+      const get = async () => (JSON.parse((await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })).body) as Array<{ id: string; capabilities: unknown }>).find(m => m.id === 'gpt4')
+      expect((await get())?.capabilities).toMatchObject({ vision: true })
+      seedGpt4()
+      expect(await get()).toHaveProperty('capabilities', null)
+      await app.close()
+    })
+
     it('keeps stored capabilities when the body carries only the derived decision key', async () => {
       setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
       expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
