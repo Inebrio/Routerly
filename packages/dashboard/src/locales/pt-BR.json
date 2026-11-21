@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Sim",
         "no": "Não",
-        "declaredHint": "Não declarada = desconhecida: o modelo continua elegível. Escolha Não apenas se o modelo não for capaz: as requisições que a exigem ignoram este modelo."
+        "catalog": "Catálogo",
+        "legendUnset": "desconhecido, o modelo continua elegível",
+        "legendYes": "o modelo consegue fazer",
+        "legendNo": "requisições que precisam disso pulam este modelo",
+        "items": {
+          "tools": {
+            "label": "Chamada de ferramentas",
+            "hint": "Chamadas de funções e ferramentas"
+          },
+          "thinking": {
+            "label": "Raciocínio",
+            "hint": "Saída de raciocínio estendido"
+          },
+          "vision": {
+            "label": "Visão",
+            "hint": "Entradas de imagem"
+          },
+          "json": {
+            "label": "Saída JSON",
+            "hint": "Respostas JSON estruturadas"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embeddings vetoriais em vez de chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Transmissão de tokens"
+          },
+          "audio": {
+            "label": "Áudio",
+            "hint": "Entradas e saídas de áudio"
+          },
+          "reasoningEffort": {
+            "label": "Esforço de raciocínio",
+            "hint": "Aceita a configuração de esforço de raciocínio"
+          },
+          "verbosity": {
+            "label": "Verbosidade",
+            "hint": "Aceita a configuração de verbosidade"
+          }
+        }
       },
       "pricing": {
         "title": "Preços & contexto",

@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Kyllä",
         "no": "Ei",
-        "declaredHint": "Ei ilmoitettu = tuntematon: malli pysyy kelpoisena. Valitse Ei vain, jos malli ei osaa: sitä vaativat pyynnöt ohittavat tämän mallin."
+        "catalog": "Luettelo",
+        "legendUnset": "tuntematon, malli pysyy kelvollisena",
+        "legendYes": "malli osaa tämän",
+        "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
+        "items": {
+          "tools": {
+            "label": "Työkalukutsut",
+            "hint": "Funktio- ja työkalukutsut"
+          },
+          "thinking": {
+            "label": "Ajattelu",
+            "hint": "Laajennettu päättelyn tuloste"
+          },
+          "vision": {
+            "label": "Näkö",
+            "hint": "Kuvasyötteet"
+          },
+          "json": {
+            "label": "JSON-tuloste",
+            "hint": "Jäsennellyt JSON-vastaukset"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektoriupotukset keskustelun sijaan"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenien suoratoisto"
+          },
+          "audio": {
+            "label": "Ääni",
+            "hint": "Äänisyötteet ja -tulosteet"
+          },
+          "reasoningEffort": {
+            "label": "Päättelyn vaativuus",
+            "hint": "Hyväksyy päättelyn vaativuuden asetuksen"
+          },
+          "verbosity": {
+            "label": "Sanallisuus",
+            "hint": "Hyväksyy sanallisuusasetuksen"
+          }
+        }
       },
       "pricing": {
         "title": "Hinnoittelu ja konteksti",

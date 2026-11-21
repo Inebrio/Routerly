@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Evet",
         "no": "Hayır",
-        "declaredHint": "Beyan edilmedi = bilinmiyor: model uygun kalır. Hayır'ı yalnızca model yapamıyorsa seçin: buna ihtiyaç duyan istekler bu modeli atlar."
+        "catalog": "Katalog",
+        "legendUnset": "bilinmiyor, model uygun kalır",
+        "legendYes": "model bunu yapabilir",
+        "legendNo": "bunu gerektiren istekler bu modeli atlar",
+        "items": {
+          "tools": {
+            "label": "Araç çağırma",
+            "hint": "Fonksiyon ve araç çağrıları"
+          },
+          "thinking": {
+            "label": "Düşünme",
+            "hint": "Genişletilmiş akıl yürütme çıktısı"
+          },
+          "vision": {
+            "label": "Görü",
+            "hint": "Görsel girdileri"
+          },
+          "json": {
+            "label": "JSON çıktısı",
+            "hint": "Yapılandırılmış JSON yanıtları"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Sohbet yerine vektör embedding'leri"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token akışı"
+          },
+          "audio": {
+            "label": "Ses",
+            "hint": "Ses girdileri ve çıktıları"
+          },
+          "reasoningEffort": {
+            "label": "Akıl yürütme eforu",
+            "hint": "Akıl yürütme eforu ayarını kabul eder"
+          },
+          "verbosity": {
+            "label": "Ayrıntı düzeyi",
+            "hint": "Ayrıntı düzeyi ayarını kabul eder"
+          }
+        }
       },
       "pricing": {
         "title": "Fiyatlandırma ve Bağlam",

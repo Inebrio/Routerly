@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "是",
         "no": "否",
-        "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"
+        "catalog": "目录",
+        "legendUnset": "未知，模型仍可被选用",
+        "legendYes": "模型支持",
+        "legendNo": "需要该能力的请求会跳过此模型",
+        "items": {
+          "tools": {
+            "label": "工具调用",
+            "hint": "函数和工具调用"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "扩展推理输出"
+          },
+          "vision": {
+            "label": "视觉",
+            "hint": "图像输入"
+          },
+          "json": {
+            "label": "JSON 输出",
+            "hint": "结构化 JSON 响应"
+          },
+          "embedding": {
+            "label": "嵌入",
+            "hint": "向量嵌入，而非聊天"
+          },
+          "streaming": {
+            "label": "流式传输",
+            "hint": "Token 流式输出"
+          },
+          "audio": {
+            "label": "音频",
+            "hint": "音频输入和输出"
+          },
+          "reasoningEffort": {
+            "label": "推理强度",
+            "hint": "接受推理强度设置"
+          },
+          "verbosity": {
+            "label": "详细程度",
+            "hint": "接受详细程度设置"
+          }
+        }
       },
       "pricing": {
         "title": "定价和上下文",

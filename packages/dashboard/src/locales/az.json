@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Bəli",
         "no": "Xeyr",
-        "declaredHint": "Bəyan edilməyib = naməlum: model uyğun qalır. Yalnız model bunu bacarmırsa Xeyr seçin: buna ehtiyacı olan sorğular bu modeli keçəcək."
+        "catalog": "Kataloq",
+        "legendUnset": "məlum deyil, model uyğun qalır",
+        "legendYes": "model bunu edə bilir",
+        "legendNo": "bunu tələb edən sorğular bu modeli keçir",
+        "items": {
+          "tools": {
+            "label": "Alət çağırışı",
+            "hint": "Funksiya və alət çağırışları"
+          },
+          "thinking": {
+            "label": "Düşünmə",
+            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
+          },
+          "vision": {
+            "label": "Görmə",
+            "hint": "Şəkil girişləri"
+          },
+          "json": {
+            "label": "JSON çıxışı",
+            "hint": "Strukturlaşdırılmış JSON cavabları"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Çat əvəzinə vektor embedding-ləri"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenlərin axınla ötürülməsi"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio giriş və çıxışları"
+          },
+          "reasoningEffort": {
+            "label": "Əsaslandırma səyi",
+            "hint": "Əsaslandırma səyi parametrini qəbul edir"
+          },
+          "verbosity": {
+            "label": "Ətraflılıq",
+            "hint": "Ətraflılıq parametrini qəbul edir"
+          }
+        }
       },
       "pricing": {
         "title": "Qiymət və kontekst",

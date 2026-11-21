@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nej",
-        "declaredHint": "Ikke angivet = ukendt: modellen forbliver egnet. Vælg Nej kun hvis modellen ikke kan: forespørgsler, der kræver det, springer modellen over."
+        "catalog": "Katalog",
+        "legendUnset": "ukendt, modellen forbliver egnet",
+        "legendYes": "modellen kan gøre det",
+        "legendNo": "forespørgsler, der kræver det, springer denne model over",
+        "items": {
+          "tools": {
+            "label": "Værktøjskald",
+            "hint": "Funktions- og værktøjskald"
+          },
+          "thinking": {
+            "label": "Tænkning",
+            "hint": "Udvidet ræsonnementsoutput"
+          },
+          "vision": {
+            "label": "Syn",
+            "hint": "Billedinput"
+          },
+          "json": {
+            "label": "JSON-output",
+            "hint": "Strukturerede JSON-svar"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektor-embeddings i stedet for chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token-streaming"
+          },
+          "audio": {
+            "label": "Lyd",
+            "hint": "Lydinput og -output"
+          },
+          "reasoningEffort": {
+            "label": "Ræsonnementsindsats",
+            "hint": "Accepterer indstillingen for ræsonnementsindsats"
+          },
+          "verbosity": {
+            "label": "Ordrigdom",
+            "hint": "Accepterer indstillingen for ordrigdom"
+          }
+        }
       },
       "pricing": {
         "title": "Prissætning og kontekst",

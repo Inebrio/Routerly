@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Áno",
         "no": "Nie",
-        "declaredHint": "Neuvedené = neznáme: model zostáva vhodný. Nie zvoľte iba vtedy, keď to model nevie: požiadavky, ktoré to vyžadujú, tento model preskočia."
+        "catalog": "Katalóg",
+        "legendUnset": "neznáme, model zostáva spôsobilý",
+        "legendYes": "model to vie",
+        "legendNo": "požiadavky, ktoré to vyžadujú, tento model preskočia",
+        "items": {
+          "tools": {
+            "label": "Volanie nástrojov",
+            "hint": "Volania funkcií a nástrojov"
+          },
+          "thinking": {
+            "label": "Uvažovanie",
+            "hint": "Rozšírený výstup uvažovania"
+          },
+          "vision": {
+            "label": "Videnie",
+            "hint": "Obrazové vstupy"
+          },
+          "json": {
+            "label": "Výstup JSON",
+            "hint": "Štruktúrované odpovede JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy namiesto chatu"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streamovanie tokenov"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
+          },
+          "reasoningEffort": {
+            "label": "Úsilie uvažovania",
+            "hint": "Prijíma nastavenie úsilia uvažovania"
+          },
+          "verbosity": {
+            "label": "Podrobnosť",
+            "hint": "Prijíma nastavenie podrobnosti"
+          }
+        }
       },
       "pricing": {
         "title": "Ceny a kontext",
