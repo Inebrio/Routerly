@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modeller",
-      "subtitle": "Routerly ile kayıtlı LLM sağlayıcıları",
       "noPermission": "Modelleri görüntüleme izniniz yok.",
       "tabs": {
         "models": "Modeller",

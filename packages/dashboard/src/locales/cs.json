@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Poskytovatelé LLM registrovaní u Routerly",
       "noPermission": "Nemáte oprávnění zobrazit modely.",
       "tabs": {
         "models": "Modely",

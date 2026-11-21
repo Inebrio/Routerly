@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Mallit",
-      "subtitle": "Routerlyyn rekisteröidyt LLM-palveluntarjoajat",
       "noPermission": "Sinulla ei ole oikeuksia tarkastella malleja.",
       "tabs": {
         "models": "Mallit",

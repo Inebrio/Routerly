@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modele",
-      "subtitle": "Furnizori LLM înregistrați cu Routerly",
       "noPermission": "Nu aveți permisiunea de a vizualiza modelele.",
       "tabs": {
         "models": "Modele",

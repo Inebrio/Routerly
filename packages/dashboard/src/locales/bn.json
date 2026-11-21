@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "মডেল",
-      "subtitle": "Routerly সঙ্গে নিবন্ধিত LLM প্রদানকারী",
       "noPermission": "আপনার মডেলগুলো দেখতে অনুমতি নেই।",
       "tabs": {
         "models": "মডেল",

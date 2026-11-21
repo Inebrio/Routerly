@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "モデル",
-      "subtitle": "Routerlyに登録されたLLMプロバイダー",
       "noPermission": "モデルを見る権限がありません。",
       "tabs": {
         "models": "モデル",

@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Mga Model",
-      "subtitle": "Mga LLM provider na naka-rehistro sa Routerly",
       "noPermission": "Wala kang pahintulot na tingnan ang mga modelo.",
       "tabs": {
         "models": "Mga Model",

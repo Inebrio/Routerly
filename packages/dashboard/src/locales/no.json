@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modeller",
-      "subtitle": "LLM-leverandører registrert med Routerly",
       "noPermission": "Du har ikke tillatelse til å se modeller.",
       "tabs": {
         "models": "Modeller",

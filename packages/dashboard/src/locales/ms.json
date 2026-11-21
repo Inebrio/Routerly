@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Model",
-      "subtitle": "Penyedia LLM yang terdaftar dengan Routerly",
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat model.",
       "tabs": {
         "models": "Model",

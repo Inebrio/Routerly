@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modellek",
-      "subtitle": "Az Routerly-vel regisztrált LLM szolgáltatók",
       "noPermission": "Nincs jogosultságod a modellek megtekintéséhez.",
       "tabs": {
         "models": "Modellek",

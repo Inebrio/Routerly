@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "મોડલ્સ",
-      "subtitle": "Routerly સાથે નોધણી LLM પ્રદાતાઓ",
       "noPermission": "તમારા પાસે મોડેલો જોવા માટે અનુમતિ નથી.",
       "tabs": {
         "models": "મોડલ્સ",

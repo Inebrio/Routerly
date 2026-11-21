@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "模型",
-      "subtitle": "注册到Routerly的LLM提供商",
       "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",

@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "מודלים",
-      "subtitle": "ספקי LLM הרשומים ב-Routerly",
       "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",

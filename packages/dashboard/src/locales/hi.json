@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "मॉडल",
-      "subtitle": "Routerly के साथ पंजीकृत LLM प्रदाता",
       "noPermission": "आपके पास मॉडल देखने की अनुमति नहीं है।",
       "tabs": {
         "models": "मॉडल",

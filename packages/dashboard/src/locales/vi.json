@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Mô hình",
-      "subtitle": "Mô hình nhà cung cấp LLM được đăng ký với Routerly",
       "noPermission": "Bạn không có quyền xem mô hình.",
       "tabs": {
         "models": "Mô hình",

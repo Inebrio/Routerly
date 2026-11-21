@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "รุ่น",
-      "subtitle": "ผู้ให้บริการ LLM ลงทะเบียนกับ Routerly",
       "noPermission": "คุณไม่มีสิทธิ์ดูโมเดล",
       "tabs": {
         "models": "รุ่น",

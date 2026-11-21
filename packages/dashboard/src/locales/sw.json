@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modeli",
-      "subtitle": "Mtoa huduma wa LLM ajiifu kwenye Routerly",
       "noPermission": "Huna ruhusa ya kuona modeli.",
       "tabs": {
         "models": "Modeli",

@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modelle",
-      "subtitle": "Bei Routerly registrierte LLM-Anbieter",
       "noPermission": "Sie haben keine Berechtigung, Modelle anzuzeigen.",
       "tabs": {
         "models": "Modelle",

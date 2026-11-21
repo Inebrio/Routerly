@@ -5,7 +5,7 @@ sidebar_position: 3
 
 # Dashboard: Models
 
-The Models page lets you register, edit, clone, and remove LLM models. All models registered here become available for use in router routing configurations.
+The Models page is the cross-provider view for **selecting and changing several models together**, whichever provider they belong to (enable or disable many at once, filter by provider, connection and status, compare prices and health). It does not hold per-model actions: you add, edit, clone, test, verify and delete a single model from its provider page (**Providers**, then the connection). Both views list the same models, so there is one place for each action. All models registered become available in router routing configurations.
 
 Health status is shown inline in the same table as configuration -- no separate tab is needed.
 
@@ -42,7 +42,7 @@ Results are paginated at 20 models per page.
 
 Health columns show a dash when no data is available for the window. The health data refreshes automatically every 30 seconds (visible in the subtitle bar).
 
-With `model:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
+Rows are not clickable and carry no action buttons; the model id is a link to the model's own page. The only per-row button is **Remove** on orphan models (no connection, so no provider page to remove them from). Rows on the Health tab have only the per-row resilience reset button.
 
 Click any column header to sort.
 
@@ -113,14 +113,14 @@ currently bound:
   echoed back).
 
 :::tip Adding from the catalog
-Use the **Model Discovery** page (navigate to **Models**, then click **Discover**) to browse the built-in catalog. Clicking **Add** next to any entry opens the new-model form with the **Provider** and **Model ID** already filled in, and pre-populates pricing and context window from the catalog entry. You only need to supply the API key.
+Use the **Model Discovery** page (open a provider page and click **Import from catalog**) to browse the built-in catalog. Clicking **Add** next to any entry opens the new-model form with the **Provider** and **Model ID** already filled in, and pre-populates pricing and context window from the catalog entry. You only need to supply the API key.
 :::
 
 ![Add Model form opened from the catalog, with Provider and Model Preset pre-filled for gpt-4o and pricing auto-populated in the Pricing & Context section](../assets/screenshot-models-new-prefilled.png)
 
 ### Editing a Model
 
-Click the **Edit** (pencil) icon next to a model. All fields except the Model ID are editable.
+Open the model from its provider page (**Edit**). All fields except the Model ID are editable.
 
 The Connection details toggle opens on **Preconfigured** or **Custom**
 depending on the model's current binding -- see
@@ -150,7 +150,7 @@ The model form has the same **Privacy** section as the connection form, as an ov
 
 ### Cloning a Model
 
-Click the **Clone** icon to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.
+Use **Clone** on the provider page to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.
 
 Change the **Model ID** and **API Key** as needed, then save.
 
@@ -168,13 +168,13 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
-The connections tree (**Connections**) has the same per-model **Enable/Disable** button next to Edit and Remove.
+The provider page has the per-model **Enable/Disable** button next to Edit and Remove; the Models page does the same for many models at once.
 
 Viewers without `model:write` see the statuses but not the controls.
 
 ### Removing a Model
 
-Click the **Delete** (trash) icon. You will be asked to confirm.
+Use **Remove** on the provider page. You will be asked to confirm.
 
 :::warning
 Removing a model that is assigned to active router routing configurations will cause routing failures for those routers. Remove the model from all router routing configs before deleting it.
@@ -184,7 +184,7 @@ Removing a model that is assigned to active router routing configurations will c
 
 ## Model Discovery
 
-Navigate to `/dashboard/models/discover` (or click **Discover** on the Models page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
+Navigate to `/dashboard/models/discover` (or click **Import from catalog** on a provider page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
 
 The page needs the `model:read` permission; without it the page shows a no-permission message and does not load the catalog.
 

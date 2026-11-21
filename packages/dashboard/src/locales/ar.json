@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "النماذج",
-      "subtitle": "مزوّدو LLM المسجّلون في Routerly",
       "noPermission": "ليس لديك إذن لعرض النماذج.",
       "tabs": {
         "models": "النماذج",

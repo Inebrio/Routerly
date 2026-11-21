@@ -2368,7 +2368,6 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Modely poskytovania LLM registrovaní s Routerly",
       "noPermission": "Nemáte oprávnenie na zobrazenie modelov.",
       "tabs": {
         "models": "Modely",
