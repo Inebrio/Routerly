@@ -218,15 +218,15 @@ Examples:
     .option('--json', 'Output as JSON')
     .action(async (opts: { json?: boolean }) => {
       try {
-        const data = await api<Array<{
+        const { providers: data } = await api<{ providers: Array<{
           modelId: string;
           provider: string;
           status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
           errorRate?: number;
-          p95LatencyMs?: number;
-          requestsPerHour?: number;
-          lastSuccess?: string;
-        }>>('GET', '/api/health/providers');
+          p95LatencyMs?: number | null;
+          requestsLastHour?: number;
+          lastSuccessAt?: string | null;
+        }> }>('GET', '/api/health/providers');
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
 
@@ -253,8 +253,8 @@ Examples:
             status,
             p.errorRate != null ? `${(p.errorRate * 100).toFixed(1)}%` : chalk.gray('—'),
             p.p95LatencyMs != null ? `${p.p95LatencyMs}ms` : chalk.gray('—'),
-            p.requestsPerHour ?? chalk.gray('—'),
-            p.lastSuccess ? new Date(p.lastSuccess).toLocaleString() : chalk.gray('—'),
+            p.requestsLastHour ?? chalk.gray('—'),
+            p.lastSuccessAt ? new Date(p.lastSuccessAt).toLocaleString() : chalk.gray('—'),
           ]);
         }
         console.log(table.toString());

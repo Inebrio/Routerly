@@ -3521,9 +3521,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const lastSuccess = [...mine].reverse().find(r => r.outcome === 'success');
       const lastSuccessAt = lastSuccess ? lastSuccess.timestamp : null;
 
-      // Never called = no evidence either way: 'nodata', not 'healthy' (ROUT-838).
+      // No call in the error-rate window = no evidence either way: 'nodata', not 'healthy' (ROUT-838).
       let status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
-      if (mine.length === 0) status = 'nodata';
+      if (total === 0) status = 'nodata';
       else if (errorRate < 0.05) status = 'healthy';
       else if (errorRate < 0.5) status = 'degraded';
       else status = 'unavailable';

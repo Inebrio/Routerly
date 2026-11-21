@@ -9380,6 +9380,17 @@ describe('GET /api/health/providers', () => {
     expect(res.json().providers[0].status).toBe('nodata')
   })
 
+  it('reports nodata when the only records are older than the 5m window (ROUT-838)', async () => {
+    // Old 404 record (outside the 5m error window): zero recent requests must not read as healthy.
+    setupHealth([{ id: 'ghost', name: 'Ghost', provider: 'ollama' }], [rec('ghost', 'error', 100, 10 * 60_000)])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    const p = res.json().providers[0]
+    expect(p.status).toBe('nodata')
+    expect(p.requestsLastHour).toBe(1)
+  })
+
   it('excludes guardrail-blocked records from health error rate (#77 C3)', async () => {
     // 1 success + 2 blocked: blocked must not count as error nor dilute the rate → healthy, 0% error.
     setupHealth(
