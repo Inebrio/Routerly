@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Yes",
         "no": "No",
-        "declaredHint": "Not declared = unknown: the model stays eligible. Choose No only if the model cannot do it: requests that need it will skip this model."
+        "catalog": "Catalog",
+        "legendUnset": "unknown, the model stays eligible",
+        "legendYes": "the model can do it",
+        "legendNo": "requests that need it skip this model",
+        "items": {
+          "tools": {
+            "label": "Tool calling",
+            "hint": "Function and tool calls"
+          },
+          "thinking": {
+            "label": "Thinking",
+            "hint": "Extended reasoning output"
+          },
+          "vision": {
+            "label": "Vision",
+            "hint": "Image inputs"
+          },
+          "json": {
+            "label": "JSON output",
+            "hint": "Structured JSON responses"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vector embeddings instead of chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token streaming"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio inputs and outputs"
+          },
+          "reasoningEffort": {
+            "label": "Reasoning effort",
+            "hint": "Accepts the reasoning effort setting"
+          },
+          "verbosity": {
+            "label": "Verbosity",
+            "hint": "Accepts the verbosity setting"
+          }
+        }
       },
       "pricing": {
         "title": "Pricing & context",
