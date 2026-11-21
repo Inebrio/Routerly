@@ -15,6 +15,7 @@ the change itself — never reconstructed after the fact. See
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).
 - One router scope for API, trace, MCP and inbox (ROUT-781): a user is limited only by `routerIds` or an *assigned* membership; the membership auto-added to a router's creator (`origin: "creator"`) no longer limits an unrestricted admin in MCP/inbox. New `RouterMember.origin`, startup migration for existing members, shown in `routerly router member list` and the router Users tab.
 - Models: `PUT /api/models/:id` with a full pricing body no longer drops the cache prices it omits (`cachePerMillion`, `cacheWritePerMillion`): an omitted field is unchanged, `cachePerMillion: null` removes it. The dashboard sends `null` when the cache field is emptied; the CLI no longer resends the stored value (ROUT-791).
+- Service: a call to a router with no available model (503 or last upstream error) now writes a usage row (outcome `error`, `no_models_available` / `all_models_excluded_by_policies`), so Usage and Reliability count it (ROUT-794).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 ### Added
