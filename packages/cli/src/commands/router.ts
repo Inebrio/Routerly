@@ -1049,11 +1049,11 @@ Examples:
         }
         const users = await api<UserConfig[]>('GET', '/api/users');
         const table = new Table({
-          head: ['Email', 'Role', 'User ID'].map(h => chalk.cyan(h)),
+          head: ['Email', 'Role', 'Access', 'User ID'].map(h => chalk.cyan(h)),
         });
         for (const m of members) {
           const email = await resolveUserEmail(m.userId, users);
-          table.push([email, m.role, chalk.gray(m.userId)]);
+          table.push([email, m.role, m.origin === 'creator' ? 'creator' : 'assigned', chalk.gray(m.userId)]);
         }
         console.log(table.toString());
       } catch (err) {
