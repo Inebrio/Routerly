@@ -162,6 +162,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'openai-oauth') {
       try {
         const chunks = streamOpenAIOAuthChunks(toChat(body), model, log, {
+          clientGone: () => ctx.reply.raw.destroyed,
           traceId: ctx.traceId,
           routerId: router.id,
           ...(router.pii ? { pii: router.pii } : {}),
@@ -355,6 +356,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
     let failure: string | undefined
     try {
       for await (const line of openAIChunksToAnthropicSSE(result.body as AsyncIterable<StreamChunk>, `msg_${ctx.traceId}`, body.model)) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         reply.raw.write(line)
         frames++
         bytes += line.length
