@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} 秒前",
       "secondsAgo_other": "{{count}} 秒前",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "用户",
         "role": "角色",
-        "actions": "操作"
+        "actions": "操作",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "未能加载用户",
         "addFailed": "添加成员出错",
         "updateFailed": "更新成员出错",
         "removeFailed": "删除成员出错"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2046,7 +2052,14 @@
       "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
       "addModel": "添加模型",
       "discover": "发现模型",
-      "orphans": "无连接的模型（{{count}}）"
+      "orphans": "无连接的模型（{{count}}）",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2106,6 +2119,31 @@
         "prev": "前一个",
         "next": "下一个",
         "range": "{{start}}-{{end}} / {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2187,6 +2225,8 @@
         "decisionModel": "决策模型",
         "decisionModelHint": "此模型通过预定义选项回答问题（不生成文本）。无法处理聊天请求，且不包含在聊天模型列表中。",
         "notDeclared": "未声明",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "是",
         "no": "否",
         "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"

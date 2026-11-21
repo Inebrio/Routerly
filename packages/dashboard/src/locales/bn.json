@@ -48,6 +48,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} সেকেন্ড আগে",
       "secondsAgo_other": "{{count}} সেকেন্ড আগে",
@@ -1812,13 +1813,18 @@
       "columns": {
         "user": "ব্যবহারকারী",
         "role": "ভূমিকা",
-        "actions": "পদক্ষেপ"
+        "actions": "পদক্ষেপ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -2046,7 +2052,14 @@
       "price": "প্রতি 1M-এ ${{input}} ইন / ${{output}} আউট",
       "addModel": "মডেল যোগ করুন",
       "discover": "মডেল খুঁজুন",
-      "orphans": "সংযোগহীন মডেল ({{count}})"
+      "orphans": "সংযোগহীন মডেল ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog",
+      "actions": "Actions for",
+      "closeDrawer": "Close panel"
     }
   },
   "models": {
@@ -2106,6 +2119,31 @@
         "prev": "আগে",
         "next": "পরবর্তী",
         "range": "{{start}}–{{end}} এর {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2187,6 +2225,8 @@
         "decisionModel": "সিদ্ধান্তমূলক মডেল",
         "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
         "notDeclared": "ঘোষিত নয়",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "হ্যাঁ",
         "no": "না",
         "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"

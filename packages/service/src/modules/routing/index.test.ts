@@ -122,6 +122,7 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('all_models_excluded_by_policies')
     })
 
     it('returns the remembered upstream 401 instead of a 503 when every model is excluded', async () => {
@@ -147,6 +148,7 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('no_models_available')
     })
 
     it.each([

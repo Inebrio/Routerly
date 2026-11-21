@@ -30,6 +30,13 @@
     "steps": []
   },
   {
+    "name": "screenshot-model-capability-source",
+    "path": "/dashboard/models/gpt-4o-demo",
+    "clip": "full",
+    "steps": [],
+    "waitFor": ".capability-source"
+  },
+  {
     "name": "screenshot-projects",
     "path": "/dashboard/projects",
     "clip": "viewport",
