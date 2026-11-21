@@ -2122,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "{{label}} のモデルを表示または非表示にする",
       "modelCount": "{{count}} モデル",
       "modelCount_other": "{{count}} モデル",
       "noModels": "この接続にはまだモデルがありません。",
@@ -2134,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {

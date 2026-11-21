@@ -52,6 +52,7 @@ import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
+import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
@@ -593,6 +594,7 @@ const router = createBrowserRouter([
           { path: 'models/:id', element: <ModelFormPage /> },
           { path: 'connections', element: <ConnectionsPage /> },
           { path: 'connections/new', element: <ConnectionFormPage /> },
+          { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
           { path: 'profiles', element: <ProfilesPage /> },
           { path: 'profiles/new', element: <ProfileFormPage /> },

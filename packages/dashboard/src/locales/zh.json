@@ -2122,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "显示或隐藏 {{label}} 的模型",
       "modelCount": "{{count}} 个模型",
       "modelCount_other": "{{count}} 个模型",
       "noModels": "此连接上暂无模型。",
@@ -2134,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
