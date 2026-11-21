@@ -52,5 +52,5 @@ Replace `http://localhost:3000/v1` with your Routerly instance's URL and
 [Projects](../../dashboard/projects.md) page).
 
 See [Integrations: Cline](../cline.md) for the Anthropic-mode variant and
-usage notes, and [CLI: `routerly clients`](../../cli/commands.md#routerly-clients)
+usage notes, and [CLI: `routerly clients`](../../cli/commands.md)
 for the full command reference (`list`, `inspect`, `doctor`).

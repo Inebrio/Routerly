@@ -54,7 +54,7 @@ export function OverviewPage() {
   const chartTheme = useChartTheme();
 
   useEffect(() => {
-    if (!can('report:read')) { setStatsError(true); return; }
+    if (!can('report:read')) return;
     // `series` carries the savings bucketed over time for the chart (T81),
     // `savings` the whole-window totals per baseline the saving cards read (T102).
     let from = dateRange.from || undefined;
@@ -73,7 +73,7 @@ export function OverviewPage() {
 
   useEffect(() => {
     if (can('model:read')) getModels().then(m => setModelCount(m.filter(isModelRoutable).length)).catch(console.error);
-    getRouters().then(p => setRouterCount(p.length)).catch(console.error);
+    if (can('router:read')) getRouters().then(p => setRouterCount(p.length)).catch(console.error);
   }, []);
 
   const barData = useMemo(() => {
@@ -108,7 +108,10 @@ export function OverviewPage() {
     return { totalIn, totalOut, totalCached };
   }, [stats]);
 
-  if (!stats) {
+  // Without report:read the page still shows what does not come from the reports
+  // (Connect, Models, Routers); the usage-derived cards are not offered.
+  const canReport = can('report:read');
+  if (canReport && !stats) {
     if (statsError) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('overview.noPermission')}</div>;
     return <div className="loading-center"><div className="spinner" /></div>;
   }
@@ -123,15 +126,19 @@ export function OverviewPage() {
 
         <ConnectCard />
 
-        {/* Period selector */}
-        <div style={{ marginBottom: 24, display: 'inline-flex' }}>
-          <DateRangePicker value={dateRange} onChange={setDateRange} />
-        </div>
+        {stats ? (
+          <div style={{ marginBottom: 24, display: 'inline-flex' }}>
+            <DateRangePicker value={dateRange} onChange={setDateRange} />
+          </div>
+        ) : (
+          <p style={{ marginBottom: 24, fontSize: '0.85rem', color: 'var(--text-muted)' }}>{t('overview.noPermission')}</p>
+        )}
 
         {/* Stats grid */}
         <div className="stats-grid">
           {/* What routing saved is what the cost would otherwise have been, so it
               rides on the cost itself instead of a card of its own (T201). */}
+          {stats && <>
           <CostCard icon={<DollarSign size={18} />} accentColor="#3D75F5"
             totalCost={stats.summary.totalCost}
             {...(stats.savings ? { savings: stats.savings } : {})}
@@ -151,14 +158,15 @@ export function OverviewPage() {
             sub={t('overview.stats.ofAllRequests')} to="/dashboard/usage" />
           <StatCard icon={<XCircle size={18} />} label={t('overview.stats.errors')} accentColor="#EF4444" valueColor="#EF4444"
             value={stats.summary.errorCalls} sub={t('overview.stats.failedRequests')} to="/dashboard/usage" />
-          <StatCard icon={<Boxes size={18} />} label={t('overview.stats.models')} accentColor="#8B5CF6"
-            value={modelCount} sub={t('overview.stats.routable')} to="/dashboard/models" />
-          <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
-            value={routerCount} sub={t('overview.stats.active')} to="/dashboard/routers" />
+          </>}
+          {can('model:read') && <StatCard icon={<Boxes size={18} />} label={t('overview.stats.models')} accentColor="#8B5CF6"
+            value={modelCount} sub={t('overview.stats.routable')} to="/dashboard/models" />}
+          {can('router:read') && <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
+            value={routerCount} sub={t('overview.stats.active')} to="/dashboard/routers" />}
         </div>
 
         {/* What routing saved, over time (T81) */}
-        {savingsData.length > 0 && (
+        {stats && savingsData.length > 0 && (
           <SavingsCard
             key={dateRange.label}
             data={savingsData}
@@ -171,7 +179,7 @@ export function OverviewPage() {
         )}
 
         {/* Cost by model (bar) + Calls by model (table) */}
-        <div className="overview-split">
+        {stats && <div className="overview-split">
 
           {/* Horizontal bar chart — top models by cost */}
           <div className="chart-card" style={{ marginBottom: 0 }}>
@@ -235,7 +243,7 @@ export function OverviewPage() {
             </div>
           </div>
 
-        </div>
+        </div>}
       </div>
     </>
   );
