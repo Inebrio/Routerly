@@ -225,37 +225,28 @@ function httpHost(url: string): string | null {
   }
 }
 
-interface FormProps {
-  /** Model to edit (raw id); omitted = the route param, or creation. */
-  modelId?: string | undefined;
-  /** Connection preselected when creating; omitted = the `connection` query param. */
-  connectionId?: string | undefined;
-  /** Embedded in a drawer: called instead of navigating after a save. */
-  onSaved?: () => void;
-  onCancel?: () => void;
-}
-
-/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
-export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, onCancel }: FormProps = {}) {
+/** Dedicated page: create (`/models/new`) or edit (`/models/:id`). `?from=connection&connection=ID` returns to that connection. */
+export function ModelFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
-  const id = modelId ?? routeId;
-  const embedded = Boolean(onSaved);
+  const id = routeId;
   const [searchParams] = useSearchParams();
   const { state: locationState } = useLocation();
   const catalogEntry = (locationState as { catalogEntry?: CatalogEntry } | null)?.catalogEntry ?? null;
   const cloneSourceId = searchParams.get('clone') ? decodeURIComponent(searchParams.get('clone')!) : null;
   const prefillProvider = searchParams.get('provider');
   const prefillModelId = searchParams.get('modelId');
-  const prefillConnection = connectionProp ?? searchParams.get('connection');
+  const prefillConnection = searchParams.get('connection');
   // Opened from Discovery: saving or cancelling returns there, keeping the connection.
   const backTo = searchParams.get('from') === 'discover'
     ? `/dashboard/models/discover${prefillConnection ? `?connection=${encodeURIComponent(prefillConnection)}` : ''}`
-    : '/dashboard/models';
+    : searchParams.get('from') === 'connection'
+      ? (prefillConnection ? `/dashboard/connections/${encodeURIComponent(prefillConnection)}` : '/dashboard/connections')
+      : '/dashboard/models';
   const isEditing = Boolean(id);
   const isCloning = Boolean(cloneSourceId);
-  const editingModelId = isEditing ? (modelId ?? decodeURIComponent(id!)) : null;
+  const editingModelId = isEditing ? decodeURIComponent(id!) : null;
 
   const [catalog, setCatalog] = useState<ProviderCatalog>({});
   const PROVIDERS = Object.keys(catalog);
@@ -773,14 +764,14 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
       } else {
         await createModel(payload);
       }
-      if (onSaved) onSaved(); else navigate(backTo);
+      navigate(backTo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
 
-  const goBack = () => (onCancel ? onCancel() : navigate(backTo));
+  const goBack = () => navigate(backTo);
 
   const providerModels = PROVIDER_MODELS[form.provider] ?? [];
   const selectedPreset = providerModels.find(m => m.id === form.id);
@@ -799,15 +790,15 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
 
   return (
     <>
-      {!embedded && <div className="page-header">
+      <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('models.form.backToModels')}</span>
         </button>
         <h1>{editingModelId ? t('models.form.title.edit') : isCloning ? t('models.form.title.clone') : t('models.form.title.add')}</h1>
         <p>{editingModelId ? t('models.form.subtitle.edit', { id: editingModelId }) : isCloning ? t('models.form.subtitle.clone', { id: cloneSourceId }) : t('models.form.subtitle.add')}</p>
-      </div>}
+      </div>
 
-      <div className={embedded ? undefined : 'page-body'}>
+      <div className="page-body">
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
           {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}

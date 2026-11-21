@@ -164,7 +164,7 @@ describe('ConnectionFormPage — create mode', () => {
       endpoint: 'https://api.openai.com/v1',
       credentials: { apiKey: 'sk-secret' },
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 
   it('shows an error when creation fails', async () => {
@@ -258,7 +258,7 @@ describe('ConnectionFormPage — edit mode', () => {
     expect((screen.getByPlaceholderText('Leave blank to keep existing key') as HTMLInputElement).value).toBe('');
   });
 
-  it('updates the connection and navigates back to the list', async () => {
+  it('updates the connection and navigates back to the connection page', async () => {
     const user = userEvent.setup();
     renderEdit();
     await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
@@ -271,7 +271,7 @@ describe('ConnectionFormPage — edit mode', () => {
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({
       label: 'Renamed', endpoint: 'https://api.openai.com/v1',
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
   });
 
   it('prefills non-secret cloud fields when editing a bedrock connection, secret left blank', async () => {
@@ -445,8 +445,7 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
 
   it('locks every field, hides save and says why; cancel still works', async () => {
     denied.push('connections:manage');
-    const onCancel = vi.fn();
-    render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={vi.fn()} onCancel={onCancel} /></MemoryRouter>);
+    renderEdit();
     await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
     expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('connections:manage');
     // the browser disables every control inside a disabled fieldset (jsdom does not report it)
@@ -454,40 +453,32 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
     expect((screen.getByLabelText('Enabled') as HTMLInputElement).matches(':disabled')).toBe(true);
     expect(screen.queryByRole('button', { name: /save/i })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
-    expect(onCancel).toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
   }, 30000);
 
   it('creation form for a user who cannot manage: no Create button', async () => {
     denied.push('connections:manage');
-    render(<MemoryRouter><ConnectionFormPage onSaved={vi.fn()} /></MemoryRouter>);
+    renderNew();
     await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
     expect(screen.queryByRole('button', { name: /create/i })).toBeNull();
     expect(mockCreateConnection).not.toHaveBeenCalled();
   });
 });
 
-describe('ConnectionFormPage — embedded in a drawer (ROUT-767)', () => {
-  it('edits by prop, calls onSaved with the id and does not navigate or render the page header', async () => {
-    const onSaved = vi.fn();
-    render(<MemoryRouter><ConnectionFormPage id="c1" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+describe('ConnectionFormPage — dedicated page, back to the connection (ROUT-835)', () => {
+  it('edit: no side panel, page header present, save returns to the connection page', async () => {
+    renderEdit();
     await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
-    expect(document.querySelector('.page-header')).toBeNull();
-    expect(screen.getByLabelText('Enabled')).not.toBeNull();
+    expect(document.querySelector('.page-header')).not.toBeNull();
+    expect(document.querySelector('.drawer')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c1'));
-    expect(mockUpdateConnection).toHaveBeenCalled();
-    expect(mockNavigate).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
   });
 
-  it('create: onSaved receives the new id; cancel calls onCancel', async () => {
-    const onSaved = vi.fn();
-    const onCancel = vi.fn();
-    render(<MemoryRouter><ConnectionFormPage onSaved={onSaved} onCancel={onCancel} /></MemoryRouter>);
+  it('create: save opens the new connection page', async () => {
+    renderNew();
     await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
-    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
-    expect(onCancel).toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: /create/i }));
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('c-new'));
-    expect(mockNavigate).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 });
