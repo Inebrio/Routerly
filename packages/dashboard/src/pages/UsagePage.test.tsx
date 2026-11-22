@@ -388,6 +388,30 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
+  it('keeps the chosen ranking page across a data refresh, back to page 1 on a filter change (ROUT-855)', async () => {
+    const byModel = Object.fromEntries(
+      Array.from({ length: 13 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
+        calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
+        cost: 0.001 * (i + 1), errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+      }])
+    );
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+    await userEvent.click(screen.getByText('Next'));
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+
+    const before = vi.mocked(getUsage).mock.calls.length;
+    await userEvent.click(screen.getByText('↻ Now'));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThan(before));
+    await waitFor(() => expect(screen.queryByText('…')).toBeNull());
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(3);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Completion/ }));
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+  });
+
   it('shows no page bar when the ranking fits one page', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel: makeByModel() });
     renderPage();

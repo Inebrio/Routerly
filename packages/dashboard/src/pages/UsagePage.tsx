@@ -166,7 +166,6 @@ export function UsagePage() {
     })
       .then(data => {
         setStats(data);
-        setModelPage(1);
         setLastUpdated(new Date());
         setFetchError(null);
       })
@@ -182,6 +181,10 @@ export function UsagePage() {
     setRefreshing(true);
     fetchStats().finally(() => setRefreshing(false));
   }, [fetchStats]);
+
+  // Back to the first ranking page only when the filters change (fetchStats is
+  // rebuilt on every filter change), never on a live refresh.
+  useEffect(() => { setModelPage(1); }, [fetchStats]);
 
   useEffect(() => {
     setLoading(true);
