@@ -15,6 +15,7 @@ import { mcpHttpRoutes } from './modules/mcp/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
+import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -199,6 +200,11 @@ export async function startServer() {
   const reenabled = await reenableModules();
   if (reenabled.length > 0) {
     process.stdout.write(`[startup] re-enabled ${reenabled.length} module(s): ${reenabled.join(', ')} (all modules are always active)\n`);
+  }
+
+  const strippedPerms = await migrateRolePermissions();
+  if (strippedPerms > 0) {
+    process.stdout.write(`[startup] removed the obsolete modules:manage permission from ${strippedPerms} role/channel record(s)\n`);
   }
 
   await loadSecret();

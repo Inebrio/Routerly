@@ -11,7 +11,7 @@ OpenAI API key, one Anthropic OAuth login) and its endpoint; a **model** binds
 to a connection and adds its own upstream model ID, pricing, context window,
 and capability overrides. Editing a connection changes routing for every model
 bound to it, which is the whole point of the layer, see
-[Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection).
+[Models: Preconfigured vs. Custom connection](models.md).
 
 ---
 
@@ -79,7 +79,7 @@ ask for the same things in the same order.
 **Endpoint URL** sits above them and is optional on a connection: leaving it
 blank keeps the provider default. Routerly encrypts OAuth and web-session
 credentials server-side on save and never returns them; see
-[Connections: Credential encryption](../api/management.md#connections) for the
+[Connections: Credential encryption](../api/management.md) for the
 field mapping.
 
 ### Editing a Connection
@@ -100,7 +100,7 @@ Every model instance bound to a connection resolves its endpoint and
 credentials from that connection at request time. Editing a connection's
 endpoint or credentials here immediately changes routing for **every** model
 instance bound to it. There is no per-model override of connection-level
-settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection).
+settings. See [Models: Preconfigured vs. Custom connection](models.md).
 :::
 
 ### Removing a Connection
@@ -112,7 +112,7 @@ not cascade-delete instances when a connection is deleted.
 ### Connections Created from the Model Form
 
 Registering or editing a model with **Custom** credentials (see
-[Models: Preconfigured vs. Custom connection](models.md#preconfigured-vs-custom-connection))
+[Models: Preconfigured vs. Custom connection](models.md))
 does not bypass the connection layer. Routerly creates (or updates) a
 dedicated, single-model connection for it with id `conn-for-<model-id>`
 (named after the model), and it shows up here like any other

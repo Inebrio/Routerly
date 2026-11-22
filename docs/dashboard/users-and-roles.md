@@ -28,7 +28,6 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 | `role:write` | Create, edit, and delete custom roles (also granted by `user:write`) |
 | `audit:read` | Read the audit log |
 | `modules:read` | View which modules are installed and enabled |
-| `modules:manage` | Enable and disable modules |
 | `connections:read` | View provider connections |
 | `connections:manage` | Create, edit, and delete provider connections |
 | `resilience:read` | View retry, timeout, and fallback settings |
@@ -49,7 +48,7 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 | Role | Permissions |
 |------|-------------|
 | `admin` | All permissions |
-| `operator` | Everything except `user:write`, `role:write`, `settings:write`, `audit:read`, `modules:manage`, `resilience:*` |
+| `operator` | Everything except `user:write`, `role:write`, `settings:write`, `audit:read`, `resilience:*` |
 | `viewer` | `router:read`, `model:read`, `report:read`, `settings:read`, `token:read`, `audit:read`, `modules:read`, `connections:read`, `profiles:read`, `optimizers:read`, `experiments:read` |
 
 ---
@@ -124,8 +123,8 @@ routerly user remove --email ops@example.com
 routerly role list
 
 # Add a custom role
-routerly role add --name billing_reviewer --permissions report:read
+routerly role add --id billing_reviewer --name "Billing Reviewer" --permissions report:read
 
 # Remove a custom role
-routerly role remove --name billing_reviewer
+routerly role remove billing_reviewer
 ```

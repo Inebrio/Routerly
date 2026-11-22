@@ -19,7 +19,6 @@ export function permissionLabels(t: TFunction): Record<Permission, string> {
     'role:write':         t('roles.permissions.roleWrite'),
     'audit:read':         t('roles.permissions.auditRead'),
     'modules:read':       t('roles.permissions.modulesRead'),
-    'modules:manage':     t('roles.permissions.modulesManage'),
     'connections:read':   t('roles.permissions.connectionsRead'),
     'connections:manage': t('roles.permissions.connectionsManage'),
     'resilience:read':    t('roles.permissions.resilienceRead'),

@@ -331,6 +331,7 @@ describe('clients doctor', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'doctor'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Could not check client configurator module: server error'));
   });
 });
 
@@ -358,6 +359,7 @@ describe('clients undo', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'undo', 'no-such-backup'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Backup "no-such-backup" not found'));
     expect(mockRestoreBackup).not.toHaveBeenCalled();
   });
 
@@ -489,6 +491,19 @@ describe('clients configure', () => {
     expect(mockAcquireToken).not.toHaveBeenCalled();
     expect(claudeCodeMock.plan).not.toHaveBeenCalled();
     expect(lines.join('\n')).toContain('Aborted');
+    vi.doUnmock('inquirer');
+  });
+
+  it('declined consent with --json prints {"aborted":true}', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockRequireAccount.mockResolvedValueOnce(account);
+    vi.doMock('inquirer', () => ({
+      default: { prompt: vi.fn().mockResolvedValueOnce({ proceed: false }) },
+    }));
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--json']);
+    expect(mockAcquireToken).not.toHaveBeenCalled();
+    expect(JSON.parse(lines.join('\n'))).toEqual({ aborted: true });
     vi.doUnmock('inquirer');
   });
 

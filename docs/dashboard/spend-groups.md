@@ -22,14 +22,16 @@ reached shows a **Limit reached** badge (text, not only colour).
 | Action | Permission |
 |--------|------------|
 | See the list | `spend-groups:read` |
-| **New spend group**, **Edit**, **Delete** (row **⋯** menu) | `spend-groups:manage` |
+| **New spend group**, **Edit**, **Delete** (buttons on each row) | `spend-groups:manage` |
 
-Without `spend-groups:manage` the create button and the row menu are not shown.
+Without `spend-groups:manage` the create, edit and delete buttons are not shown;
+the group name still opens its page, read-only.
 Deleting a group asks for confirmation and says when child groups move up.
 
 ## Create and edit
 
-A side panel (the same one the Providers tree uses) holds the form:
+**New spend group** opens `/dashboard/spend-groups/new`; **Edit** or the group
+name opens the group's own page (`/dashboard/spend-groups/<id>`) with the form:
 
 | Field | Description |
 |-------|-------------|
@@ -39,9 +41,9 @@ A side panel (the same one the Providers tree uses) holds the form:
 | **Routers** | Plain routers not already in another group. Orchestrators and Passthrough routers cannot join |
 | **Limits** | The shared limit editor: metric, period or rolling window, value |
 
-Closing the panel with unsaved changes asks for confirmation. The service
-refuses a cycle, a duplicate name and a router already in another group, and
-the message is shown in the panel.
+**Save** returns to the list. Leaving the page with unsaved changes asks for
+confirmation. The service refuses a cycle, a duplicate name and a router
+already in another group, and the message is shown under the form.
 
 ## CLI and API
 

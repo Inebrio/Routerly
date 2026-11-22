@@ -37,8 +37,8 @@ you, and it can do exactly what your role lets you do, no more.
 | **Revocation** | Immediate: revoking a token stops every client using it on the next call. |
 
 Create and revoke tokens from the dashboard's
-[Profile: MCP tab](../dashboard/profile.md#mcp-tab) or with
-[`routerly mcp token`](../cli/commands.md#routerly-mcp-token).
+[Profile: MCP tab](../dashboard/profile.md) or with
+[`routerly mcp token`](../cli/commands.md).
 
 :::note Upgrading from an earlier version
 Before 0.4.0, `/mcp` was authenticated by a **project token** carrying the
@@ -65,8 +65,8 @@ The stdio transport is a local wrapper: `routerly mcp serve` resolves an MCP
 token, then spawns the Routerly service binary with `ROUTERLY_MCP_STDIO=1`
 and `ROUTERLY_MCP_TOKEN=<token>` set, which starts only the stdio server on
 that token owner's identity. See
-[CLI: `routerly mcp`](../cli/commands.md#routerly-mcp) and
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[CLI: `routerly mcp`](../cli/commands.md) and
+[Reference: Environment Variables](../reference/environment-variables.md).
 
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
@@ -146,7 +146,7 @@ on that instance.
 ## Related
 
 - [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
-- [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab): create, list, and revoke your tokens
-- [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Service: MCP Server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
-- [API: Management: Personal MCP Surface](../api/management.md#personal-mcp-surface): `/api/me/mcp-tools` and `/api/me/mcp-tokens`
+- [Dashboard: Profile: MCP tab](../dashboard/profile.md): create, list, and revoke your tokens
+- [CLI: `routerly mcp`](../cli/commands.md): `tools`, `test`, `serve`, `token`
+- [Service: MCP Server](../service/endpoints.md): the `/mcp` HTTP endpoint reference
+- [API: Management: Personal MCP Surface](../api/management.md): `/api/me/mcp-tools` and `/api/me/mcp-tokens`

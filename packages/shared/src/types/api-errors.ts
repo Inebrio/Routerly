@@ -18,6 +18,7 @@ export const API_ERROR_CODES = [
   'spend_group_router_taken',
   'spend_group_router_unsupported',
   'router_not_found',
+  'router_has_no_token',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

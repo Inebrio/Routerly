@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -8,7 +9,7 @@ import {
   SplitSquareHorizontal, MessageSquare,
 } from 'lucide-react';
 import { blocksResponseStreaming } from '@routerly/shared';
-import { getRouters, getPlaygroundPresets, createPlaygroundPreset, deletePlaygroundPreset, getTrace, streamTraces, getPlaygroundDebugLayout, setPlaygroundDebugLayout, type Router, type PlaygroundPreset, type TraceEntry } from '../api.js';
+import { getRouters, authHeaders, playgroundChatUrl, getPlaygroundPresets, createPlaygroundPreset, deletePlaygroundPreset, getTrace, streamTraces, getPlaygroundDebugLayout, setPlaygroundDebugLayout, type Router, type PlaygroundPreset, type TraceEntry } from '../api.js';
 import { TraceLog } from '../components/TraceLog.js';
 import { TraceSummary } from '../components/TraceSummary.js';
 import { SearchableSelect } from '../components/SearchableSelect.js';
@@ -411,7 +412,12 @@ function ComparePanel({
 export function TestPage() {
   const { t } = useTranslation();
   const [routers, setRouters] = useState<Router[]>([]);
+  // ?router=<id> (link from the router page) preselects it; a pasted token of another router wins.
+  const [searchParams] = useSearchParams();
+  const preselectedId = searchParams.get('router');
   const [apiKey, setApiKey] = useState('');
+  // ROUT-589: a picked router replaces the pasted token; the service adds the token server-side.
+  const [selectedRouterId, setSelectedRouterId] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [mode, setMode] = useState<Mode>('single');
 
@@ -491,14 +497,18 @@ export function TestPage() {
   const [showSaveForm, setShowSaveForm] = useState(false);
 
   const { matchedRouter, matchedToken } = useMemo(() => {
-    if (!apiKey || apiKey.length < 10) return { matchedRouter: null, matchedToken: null };
+    const picked = selectedRouterId ? routers.find(p => p.id === selectedRouterId) : undefined;
+    if (picked) return { matchedRouter: picked, matchedToken: null };
+    const preselected = routers.find(r => r.id === preselectedId) ?? null;
+    if (!apiKey || apiKey.length < 10) return { matchedRouter: preselected, matchedToken: null };
     const snippet = apiKey.trim().substring(0, 10);
     for (const p of routers) {
       const t = p.tokens?.find(tk => tk.tokenSnippet === snippet);
       if (t) return { matchedRouter: p, matchedToken: t };
     }
     return { matchedRouter: null, matchedToken: null };
-  }, [apiKey, routers]);
+  }, [apiKey, routers, selectedRouterId, preselectedId]);
+  const canSend = !!(apiKey || selectedRouterId);
 
   const availableModels = useMemo(() => matchedRouter?.models ?? [], [matchedRouter]);
 
@@ -509,6 +519,10 @@ export function TestPage() {
   );
 
   useEffect(() => { getRouters().then(setRouters).catch(console.error); }, []);
+  // ?router=<id> with a token: pick it in the selector, so the link opens a Playground ready to send.
+  useEffect(() => {
+    if (preselectedId && routers.some(r => r.id === preselectedId && r.tokens?.length)) setSelectedRouterId(preselectedId);
+  }, [routers, preselectedId]);
 
   useEffect(() => {
     if (!matchedRouter) { setPresets([]); return; }
@@ -526,7 +540,7 @@ export function TestPage() {
   // ── Send ───────────────────────────────────────────────────────────────────
 
   async function handleSend() {
-    if ((!input.trim() && !attachedImage) || !apiKey || loading) return;
+    if ((!input.trim() && !attachedImage) || !canSend || loading) return;
 
     let userContent: string | ContentPart[] = input.trim();
     if (attachedImage) {
@@ -587,9 +601,9 @@ export function TestPage() {
 
     try {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
-      const res = await fetch('/v1/chat/completions', {
+      const res = await fetch(selectedRouterId ? playgroundChatUrl(selectedRouterId) : '/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanKey}`, 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
+        headers: { 'Content-Type': 'application/json', ...(selectedRouterId ? authHeaders() : { Authorization: `Bearer ${cleanKey}` }), 'x-routerly-trace': correlationId, 'x-routerly-capture': 'live' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
@@ -851,7 +865,7 @@ export function TestPage() {
                     </div>
                   </div>
                 ))}
-                {apiKey.length >= 10 && (
+                {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
                       <CheckCircle2 size={12} /> {matchedRouter.name}
@@ -865,6 +879,17 @@ export function TestPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <select
+                  className="form-input form-input--compact"
+                  data-testid="playground-router-select"
+                  aria-label={t('playground.router.label')}
+                  value={selectedRouterId}
+                  onChange={e => { setSelectedRouterId(e.target.value); setApiKey(''); setSelectedModelId(''); }}
+                >
+                  <option value="">{t('playground.router.pasteToken')}</option>
+                  {routers.filter(r => r.tokens?.length).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </select>
+                {!selectedRouterId && <>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.token.label')}</span>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                   <input
@@ -881,7 +906,8 @@ export function TestPage() {
                     {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
                 </div>
-                {apiKey.length >= 10 && (
+                </>}
+                {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
                       <CheckCircle2 size={12} />
@@ -1051,7 +1077,7 @@ export function TestPage() {
                 {displayMessages.length === 0 ? (
                   <div className="empty-state" style={{ margin: 'auto' }}>
                     <p style={{ margin: 0 }}>{t('playground.empty.noMessages')}</p>
-                    {!apiKey && <p style={{ fontSize: '0.8rem', marginTop: 4, color: 'var(--text-secondary)' }}>{t('playground.empty.enterToken')}</p>}
+                    {!canSend && <p style={{ fontSize: '0.8rem', marginTop: 4, color: 'var(--text-secondary)' }}>{t('playground.empty.enterToken')}</p>}
                   </div>
                 ) : (
                   displayMessages.map((msg, i) => {
@@ -1199,7 +1225,7 @@ export function TestPage() {
                   />
                   {loading
                     ? <button className="btn btn-danger" onClick={handleStop}><Square size={15} /></button>
-                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !apiKey}><Send size={15} /></button>
+                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !canSend}><Send size={15} /></button>
                   }
                 </div>
               </div>

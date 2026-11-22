@@ -17,6 +17,8 @@ let layoutStore: { width: number | null; collapsed: boolean } = { width: null, c
 
 vi.mock('../api.js', () => ({
   getRouters: vi.fn(),
+  authHeaders: vi.fn(() => ({ Authorization: 'Bearer session-jwt' })),
+  playgroundChatUrl: (id: string) => `/api/routers/${id}/playground/chat/completions`,
   getPlaygroundPresets: vi.fn(),
   createPlaygroundPreset: vi.fn(),
   deletePlaygroundPreset: vi.fn(),
@@ -112,7 +114,7 @@ async function setupWithToken() {
   await userEvent.clear(tokenInput);
   // Token snippet must match FAKE_ROUTER's tokenSnippet prefix
   await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-  await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+  await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 }
 
 // ── beforeEach ─────────────────────────────────────────────────────────────
@@ -297,7 +299,7 @@ describe('TestPage — cross-chunk SSE buffering (ComparePanel / loop 1)', () =>
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     // Switch to Compare mode
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
@@ -392,7 +394,7 @@ describe('TestPage — streaming-disabled banner and toggle (block+response rule
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     expect(screen.queryByTestId('streaming-disabled-banner')).not.toBeNull();
   });
@@ -404,7 +406,7 @@ describe('TestPage — streaming-disabled banner and toggle (block+response rule
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     const toggle = screen.getByTestId('stream-toggle') as HTMLInputElement;
     expect(toggle.disabled).toBe(true);
@@ -418,7 +420,7 @@ describe('TestPage — streaming-disabled banner and toggle (block+response rule
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     expect(screen.queryByTestId('streaming-disabled-banner')).toBeNull();
 
@@ -439,7 +441,7 @@ describe('TestPage — buffered-by-guardrail note', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     const textarea = screen.getByPlaceholderText('Type a message...');
     await userEvent.type(textarea, 'hi');
@@ -1113,7 +1115,7 @@ describe('TestPage — stream toggle onChange', () => {
 describe('TestPage — model select onChange', () => {
   it('changing model select updates selected model', async () => {
     await setupWithToken();
-    const modelSelect = screen.getByRole('combobox');
+    const modelSelect = screen.getAllByRole('combobox').find(e => e.getAttribute('data-testid') !== 'playground-router-select')!;
     await userEvent.selectOptions(modelSelect, 'openai/gpt-4o');
     expect((modelSelect as HTMLSelectElement).value).toBe('openai/gpt-4o');
   });
@@ -1320,7 +1322,7 @@ describe('TestPage — ComparePanel controls', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
   }
 
@@ -1370,7 +1372,7 @@ describe('TestPage — ComparePanel HTTP error', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -1437,7 +1439,7 @@ describe('TestPage — matched token labels display', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     // Labels shown in parentheses next to router name
     await waitFor(() =>
@@ -1463,7 +1465,7 @@ describe('TestPage — ComparePanel response stats row', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -1491,7 +1493,7 @@ describe('TestPage — ComparePanel stop button', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -1527,7 +1529,7 @@ describe('TestPage — ComparePanel trace + getTrace fetch', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -1573,7 +1575,7 @@ describe('TestPage — ComparePanel all param sliders onChange', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const sliders = document.querySelectorAll('input[type="range"]');
@@ -1897,7 +1899,7 @@ describe('TestPage — ComparePanel no assistant messages empty state', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     // Both columns show empty state (assistantMsgs.length === 0 → stats row hidden)
@@ -1923,7 +1925,7 @@ describe('TestPage — ComparePanel assistant message with latencyMs', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -1950,7 +1952,7 @@ describe('TestPage — handleSend stream=false when streamingDisabled', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     const textarea = screen.getByPlaceholderText('Type a message...');
     await userEvent.type(textarea, 'buffered');
@@ -1983,7 +1985,7 @@ describe('TestPage — ComparePanel SSE tail flush', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2036,7 +2038,7 @@ describe('TestPage — ComparePanel getTrace rejection is caught', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2065,7 +2067,7 @@ describe('TestPage — ComparePanel data.model captured', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2095,7 +2097,7 @@ describe('TestPage — ComparePanel data.usage branch', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2129,7 +2131,7 @@ describe('TestPage — ComparePanel data.error SSE event', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2158,7 +2160,7 @@ describe('TestPage — ComparePanel data.type=error SSE event', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2613,7 +2615,7 @@ describe('TestPage — ComparePanel with empty system prompt', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     // Clear system prompt
     const promptToggle = screen.getByText('System prompt').closest('button') as HTMLButtonElement;
@@ -2651,7 +2653,7 @@ describe('TestPage — ComparePanel data.type=result event skipped', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2681,7 +2683,7 @@ describe('TestPage — ComparePanel multi-delta SSE stream', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2705,7 +2707,7 @@ describe('TestPage — ComparePanel two turns shows "turns" label', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const ta = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2742,7 +2744,7 @@ describe('TestPage — ComparePanel usage-only SSE (no content delta)', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2879,7 +2881,7 @@ describe('TestPage — ComparePanel usage without prompt_tokens', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2909,7 +2911,7 @@ describe('TestPage — ComparePanel SyntaxError swallowed', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2935,7 +2937,7 @@ describe('TestPage — ComparePanel AbortError swallowed', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -2978,7 +2980,7 @@ describe('TestPage — ComparePanel assistant message latencyMs=0', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -3015,7 +3017,7 @@ describe('TestPage — streamingDisabled: rule target=request not response/both'
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     // streamingDisabled should be false → stream toggle is enabled (not forced off)
     const toggle = screen.getByTestId('stream-toggle') as HTMLInputElement;
@@ -3048,7 +3050,7 @@ describe('TestPage — handleSend modelToUse empty fallback', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
 
     const textarea = screen.getByPlaceholderText('Type a message...');
     await userEvent.type(textarea, 'no model');
@@ -3346,7 +3348,7 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
     const tokenInput = screen.getByPlaceholderText('sk-rt-...');
     await userEvent.clear(tokenInput);
     await userEvent.type(tokenInput, 'sk-rt-testABCDE');
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    await waitFor(() => expect(screen.queryAllByText('Test').length).toBeGreaterThan(0));
     await userEvent.click(screen.getByRole('button', { name: /compare/i }));
 
     const compareTextarea = screen.getByPlaceholderText('Send the same message to both models...');
@@ -3356,5 +3358,53 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
     await waitFor(() =>
       expect(screen.queryByText(/HTTP 503/i)).not.toBeNull(),
     { timeout: 4000 });
+  });
+});
+
+describe('TestPage — router selector (ROUT-589)', () => {
+  it('sends through the service proxy with the session, no token pasted or in the DOM', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Hi from router.'));
+    global.fetch = fetchMock;
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Test' })).not.toBeNull());
+    await userEvent.selectOptions(screen.getByTestId('playground-router-select'), 'proj-1');
+    // the paste field is gone, the router shows as the active one
+    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hello');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.queryByText('Hi from router.')).not.toBeNull(), { timeout: 4000 });
+    const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
+    expect(url).toBe('/api/routers/proj-1/playground/chat/completions');
+    expect(init.headers.Authorization).toBe('Bearer session-jwt');
+    expect(document.body.innerHTML).not.toContain('sk-rt-testABCDE');
+  });
+
+  it('without routers having tokens the selector offers only "paste a token" and pasting works as before', async () => {
+    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
+    renderPage();
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect(screen.getByTestId('playground-router-select').querySelectorAll('option')).toHaveLength(1);
+    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
+  });
+});
+
+describe('TestPage — ?router= preselect (ROUT-845)', () => {
+  // ROUT-589: a router with tokens is picked in the selector, ready to send without pasting.
+  it('picks the preselected router in the selector, no token to paste', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('proj-1'));
+    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
+  });
+  it('a preselected router without tokens is shown, the token is still pasted', async () => {
+    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
+    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
+  });
+  it('ignores an unknown router id', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=nope']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
   });
 });
