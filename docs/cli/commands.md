@@ -784,7 +784,7 @@ Require destinations to declare zero retention, no training use and/or an allowe
 routerly router privacy show <router> [--json]
 ```
 
-Shows the router's own requirements, the bound profile's, the effective ones, and a table with every destination (`Destination`, `Role`, `Eligible`, `Reasons`, `Claims`). `--json` prints the [diagnostics](../api/management.md#get-router-privacy) object. Requires `router:read`.
+Shows the router's own requirements, the bound profile's, the effective ones, and a table with every destination (`Destination`, `Role`, `Eligible`, `Reasons`, `Claims`). Above the table it says how many destinations receive requests, or that none is eligible and the router answers every request with a 503. `--json` prints the [diagnostics](../api/management.md#get-router-privacy) object (with `summary`). Requires `router:read`.
 
 ```bash
 routerly router privacy show my-api
@@ -931,6 +931,16 @@ Shows the configuration in force and where it comes from. When the router is bou
 ```bash
 routerly router call-config show my-api
 ```
+
+#### `routerly router call-config preview <router>`
+
+```
+routerly router call-config preview <router> --tokens <n> [--tools]
+```
+
+Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Requires `router:read`.
+
+`show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, or a smaller tier set higher than a larger one). `routerly router call-config --help` explains the feature.
 
 #### `routerly router call-config set <router>`
 
@@ -3543,12 +3553,13 @@ routerly report timeline [id] [options]
 | `--period <p>` | `daily`, `weekly`, `monthly` (default) or `all` |
 | `--router <name\|id>` | Filter by router |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
+| `--model <id>` / `--type <type>` / `--tag <key=value>` | Only requests that used this model (comma-separated for several), asked for this request type, or carry this tag |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `--outcome <o>` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded` |
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-The footer line gives the totals for every matching request; its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request; its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

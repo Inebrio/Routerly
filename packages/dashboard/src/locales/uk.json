@@ -1378,6 +1378,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токенів",
       "editRouter": "Редагувати маршрутизатор",
+      "connectRouter": "How to connect",
       "deleteRouter": "Видалити маршрутизатор",
       "deleteConfirm": "Видалити цей маршрутизатор?",
       "errors": {
@@ -1388,6 +1389,7 @@
       "notFound": "Маршрутизатор не знайдено",
       "tabs": {
         "dashboard": "Інформаційна панель",
+        "connect": "Connect",
         "general": "Загальне",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизація",
@@ -1395,10 +1397,9 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "usage": "Використання",
-        "test": "Тест",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Назад до маршрутизаторів",
       "backToRoutersTitle": "Назад до маршрутизаторів",
@@ -1879,35 +1880,6 @@
         "noProfileAvailable": "Профіль безпеки недоступний. Створіть один на сторінці Profiles."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Ви розумна асистент ШІ.",
-      "errors": {
-        "unknown": "Сталася невідома помилка",
-        "onlyImages": "Наразі видяються лише вкладення зображень для моделей зору."
-      },
-      "title": "Тестова чат",
-      "subtitle": "Наділіть тестові запити через шлюз маршрутизації.",
-      "routerToken": "Токен маршрутизатора:",
-      "hideToken": "Сховати токен",
-      "showToken": "Показати токен",
-      "recognizedToken": "Визнаний токен",
-      "unrecognizedToken": "Невизнаний токен",
-      "noMessages": "Ще немає повідомлень.",
-      "enterTokenHint": "Будь ласка, введіть токен маршрутизатора вище, щоб надіслати повідомлення.",
-      "typeMessageHint": "Введіть повідомлення нижче, щоб почати тестування.",
-      "reasoning": "Міркування",
-      "attachedAlt": "Прикріплено",
-      "attachmentAlt": "Вкладення",
-      "attachImage": "Прикріпити зображення",
-      "typeMessagePlaceholder": "Введіть повідомлення...",
-      "stopGeneration": "Зупинити генерацію",
-      "sendEnter": "Надіслати (Enter)",
-      "debugLog": "Журнал налагодження",
-      "clear": "Очистити",
-      "noRequestSent": "Запит ще не надіслано.",
-      "turnTraceLog": "Обернути #{{turn}} журнал трасування · {{count}} подія",
-      "turnTraceLog_other": "Обернути #{{turn}} журнал трасування · {{count}} подій"
-    },
     "profileDraft": {
       "pendingCustom": "Незбережені зміни: цей Router використовуватиме власні налаштування. Ніякі зміни не застосовуються, поки ви не збережете.",
       "pendingNone": "Збереження змін: цей маршрутизатор не буде використовувати профіль. Нічого не застосовується, доки ви не збережете.",
@@ -1923,10 +1895,8 @@
       "title": "Compactor",
       "description": "Прилаштовує запит під контекстне вікно обраної моделі для кожної спроби. Виконується після маршрутизації, окремо від оптимізаторів.",
       "noPermission": "У вас немає дозволу для перегляду компактора.",
-      "off": "Компактор вимкнено",
       "offHint": "Запити надсилаються як є. Увімкніть, щоб стискати запити, які не поміщаються у контекстне вікно обраної моделі.",
       "enable": "Увімкнути компактор",
-      "turnOff": "Вимкнути",
       "contextCheck": {
         "label": "Перевірка контексту",
         "hint": "Пропустити кандидатуру, вікно якої не може вмістити запит (без виклику провайдера)"
@@ -1955,7 +1925,10 @@
         "keep": "Залишити останню",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Додати політику"
+        "add": "+ Додати політику",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1965,6 +1938,48 @@
         "saveFailed": "Помилка збереження компактора",
         "targetRange": "Ціль має бути цілим числом від 10 до 100.",
         "summaryModelRequired": "Виберіть модель узагальнення: увімкнено політику підсумовування LLM."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1977,10 +1992,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2008,7 +2019,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2124,7 +2171,6 @@
       }
     },
     "tree": {
-      "toggle": "Показати або приховати моделі {{label}}",
       "modelCount": "{{count}} модель",
       "modelCount_other": "{{count}} моделей",
       "noModels": "На цьому підключенні ще немає моделей.",
@@ -2136,9 +2182,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2308,7 +2355,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Так",
         "no": "Ні",
-        "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."
+        "catalog": "Каталог",
+        "legendUnset": "невідомо, модель залишається придатною",
+        "legendYes": "модель це вміє",
+        "legendNo": "запити, яким це потрібно, пропускають цю модель",
+        "items": {
+          "tools": {
+            "label": "Виклик інструментів",
+            "hint": "Виклики функцій та інструментів"
+          },
+          "thinking": {
+            "label": "Міркування",
+            "hint": "Розширений вивід міркувань"
+          },
+          "vision": {
+            "label": "Зір",
+            "hint": "Вхідні зображення"
+          },
+          "json": {
+            "label": "Вивід JSON",
+            "hint": "Структуровані відповіді JSON"
+          },
+          "embedding": {
+            "label": "Ембедінги",
+            "hint": "Векторні ембедінги замість чату"
+          },
+          "streaming": {
+            "label": "Стримінг",
+            "hint": "Потокова передача токенів"
+          },
+          "audio": {
+            "label": "Аудіо",
+            "hint": "Аудіовхід і аудіовихід"
+          },
+          "reasoningEffort": {
+            "label": "Зусилля міркування",
+            "hint": "Приймає параметр зусилля міркування"
+          },
+          "verbosity": {
+            "label": "Докладність",
+            "hint": "Приймає параметр докладності"
+          }
+        }
       },
       "pricing": {
         "title": "Ціна й контекст",
@@ -2372,7 +2460,7 @@
     },
     "page": {
       "title": "Моделі",
-      "subtitle": "Постачальники LLM, зареєстровані з Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "У вас немає дозволу на перегляд моделей.",
       "tabs": {
         "models": "Моделі",
@@ -2854,23 +2942,6 @@
       "showFewerModels": "Показати менше моделей",
       "recentCalls": {
         "title": "Недавні виклики",
-        "empty": "Немає записів про використання за цей період.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Час",
-          "router": "Маршрутизатор",
-          "model": "Модель",
-          "type": "Тип",
-          "caller": "Викликаючий",
-          "in": "Вхід",
-          "out": "Вихід",
-          "cost": "Вартість",
-          "latency": "Затримка",
-          "ttft": "TTFT",
-          "tokensPerSec": "Токени/с",
-          "status": "Статус",
-          "callConfig": "Конфіг. виклику"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2880,10 +2951,6 @@
         "next": "Наступна",
         "pageOf": "Сторінка {{page}} з {{totalPages}}",
         "totalRecords": "({{count}} всього записів)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2967,13 +3034,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Перевищено бюджет"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost",
-      "activityNotCounted_one": "{{count}} MCP / proxy call not counted",
-      "activityNotCounted_other": "{{count}} MCP / proxy calls not counted"
-    },
     "list": {
       "title": "Requests",
       "empty": "Запити, що відповідають цим фільтрам, відсутні.",
@@ -3005,6 +3065,24 @@
       "next": "Next",
       "pageOf": "Сторінка {{page}} із {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -3469,7 +3547,33 @@
     "error": {
       "invalid_max_output_tokens": "Максимум вихідних токенів має бути цілим числом від {{min}} до {{max}}.",
       "invalid_thresholds": "Середній поріг має бути нижчим за високий."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Конфіденційність",
@@ -3502,13 +3606,20 @@
       "reference": "Посилання",
       "regionPlaceholder": "наприклад eu, us, eu-west-1",
       "referencePlaceholder": "URL або примітка (ніколи секрет)",
-      "expiresPlaceholder": "за замовчуванням: 365 днів після підтвердження"
+      "expiresPlaceholder": "за замовчуванням: 365 днів після підтвердження",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Що постачальник обіцяє для цього з’єднання. Неназначене властивість невідоме і ніколи не задовольняє вимогам.",
       "inherited": "Успадковано від підключення: {{value}}",
       "inheritedNone": "Не задекларовано для підключення (невідомо)",
-      "ownHint": "Оголошення значення тут замінює з’єднання для цієї моделі."
+      "ownHint": "Оголошення значення тут замінює з’єднання для цієї моделі.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Виправте помилки метаданих конфіденційності перед збереженням.",
@@ -3537,7 +3648,8 @@
       "none": "Відсутні вимоги: кожне призначення є допустимим.",
       "fromProfile": "З профілю",
       "fromProfileHint": "Пов’язаний профіль «{{label}}» додає ці вимоги. Вони об’єднуються з власними вимогами роутера: застосовується найсуворіше поєднання.",
-      "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша."
+      "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Право на призначення",
@@ -3561,7 +3673,14 @@
         "guardrail": "Обмежувач",
         "semantic-intent": "Семантичний намір"
       },
-      "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними."
+      "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Зберігання невідоме",
@@ -3587,6 +3706,16 @@
       "excluded": "Виключено",
       "none": "немає",
       "call": "Виклик"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

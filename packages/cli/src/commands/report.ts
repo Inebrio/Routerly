@@ -102,6 +102,8 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
+  /** Requests still being served (page 1, no outcome/kind filter). */
+  inFlight?: InFlightRequest[];
   totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
@@ -581,11 +583,14 @@ Examples:
     .option('--session-id <id>', 'Filter by session ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
     .option('--end-user <id>', 'Filter by end-user ID')
+    .option('--model <id>', 'Only requests that used this model (comma-separated for several)')
+    .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
+    .option('--tag <key=value>', 'Filter by tag (key=value)')
     .option('--kind <kind>', `Only requests holding this kind of event: ${TIMELINE_EVENT_KINDS.join(' | ')}`, parseTimelineKind)
     .option('--outcome <outcome>', 'Filter by outcome: success | error | blocked | timeout | budget_exceeded')
     .option('--limit <n>', 'Number of requests to show', '20')
     .option('--json', 'Output as JSON')
-    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
+    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; model?: string; type?: string; tag?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
       try {
         if (id) {
           const group = await api<TimelineGroup>('GET', `/api/timeline/${encodeURIComponent(id)}`);
@@ -609,6 +614,12 @@ Examples:
         if (opts.sessionId) params.set('sessionId', opts.sessionId);
         if (opts.endUser) params.set('endUserId', opts.endUser);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.model) params.set('modelIds', opts.model);
+        if (opts.type) params.set('requestType', opts.type);
+        if (opts.tag) {
+          const eq = opts.tag.indexOf('=');
+          if (eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
+        }
         if (opts.kind) params.set('kind', opts.kind);
         if (opts.outcome) params.set('outcome', opts.outcome);
 
@@ -616,7 +627,7 @@ Examples:
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
 
-        if (data.groups.length === 0) {
+        if (data.groups.length === 0 && (data.inFlight ?? []).length === 0) {
           console.log(chalk.yellow(`No timeline entries for period: ${opts.period}`));
           return;
         }
@@ -624,6 +635,13 @@ Examples:
         const table = new Table({
           head: ['Started', 'Id', 'Router', 'Events', 'Attempts', 'Duration', 'Cost', 'Outcome'].map(h => chalk.cyan(h)),
         });
+        // Requests still being served come first, with the step they are at; cost and outcome are not known yet.
+        for (const f of data.inFlight ?? []) {
+          table.push([
+            new Date(f.timestamp).toLocaleString(), f.traceId, f.routerId ? f.routerId.slice(0, 8) : '-',
+            f.modelId ?? '-', f.attempts > 0 ? String(f.attempts) : '-', `${f.elapsedMs}ms`, '-', chalk.yellow(`in progress (${f.stage})`),
+          ]);
+        }
         for (const g of data.groups) {
           const kinds = new Map<string, number>();
           for (const e of g.events) kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + 1);
