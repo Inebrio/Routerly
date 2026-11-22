@@ -2938,23 +2938,6 @@
       "showFewerModels": "कमी मॉडेल्स दाखवा",
       "recentCalls": {
         "title": "अलीकडील कॉल्स",
-        "empty": "या कालावधीसाठी कोणतेही वापर रेकॉर्ड नाहीत।",
-        "pending": "Pending",
-        "columns": {
-          "time": "Time",
-          "router": "Router",
-          "model": "Model",
-          "type": "Type",
-          "caller": "Caller",
-          "in": "In",
-          "out": "Out",
-          "cost": "Cost",
-          "latency": "Latency",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Status",
-          "callConfig": "कॉल कॉन्फिग"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2964,10 +2947,6 @@
         "next": "Next",
         "pageOf": "पृष्ठ {{page}} च्या {{totalPages}} पैकी",
         "totalRecords": "({{count}} एकूण रेकॉर्ड्स)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -3051,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "बजेट ओलांडले"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "या गाळण्या कोणत्याही विनंत्यांना जुळत नाहीत.",
@@ -3087,6 +3061,24 @@
       "next": "Next",
       "pageOf": "पृष्ठ {{page}} पैकी {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

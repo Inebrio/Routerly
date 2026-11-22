@@ -126,208 +126,46 @@ The standalone Leaderboard page has been merged into this page. `/dashboard/lead
 :::
 
 :::note Timeline lives here too
-The standalone Timeline page was merged into the [Timeline tab](#timeline). `/dashboard/timeline` redirects to it.
+The standalone Timeline page was merged into the [Calls list](#calls). `/dashboard/timeline` redirects to it. The Usage page has no Calls/Timeline tabs any more; an old `?tab=timeline` link opens the same page.
 :::
 
 ---
 
-## Usage Table
+## Calls {#calls}
 
-**Recent Calls** lists individual requests, newest first. The heading counts how
-many records the active filters kept out of the period's total.
+**Calls** is the one list of what went through your routers, newest first. Each row is a client request: the routing call, guardrail and judge calls, every upstream attempt (fallbacks included), plus MCP tool calls and proxied routes that are not model calls. It needs `report:read`.
 
-| Column | Description |
-|--------|-------------|
-| Time | When the request arrived |
-| Router | The router the request belonged to, with the token the call came in on underneath it |
-| Model | Provider model used |
-| Type | What the call asked for: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
-| Caller | Who made the call: `completion` (the client), `router`, `guardrail`, `judge`, or `compaction` |
-| In / Out | Input and output token counts |
-| Cost | Estimated cost in USD, to three significant digits; anything below a millionth of a dollar shows as `<$0.000001`, and **—** when the cost is unknown |
-| Latency | Total response time |
-| TTFT | Time to first token, for streamed responses |
-| Tok/s | Output tokens per second |
-| Status | Outcome |
+Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens and cost.
 
-Every numeric column is right-aligned and uses tabular figures, so the digits
-line up down the column.
+### Live
 
-A call Routerly made on its own behalf (`router`, `guardrail`, `judge`) is
-marked twice: its Caller cell is a coloured badge, and the whole row carries a
-matching coloured bar on the left edge. Client completions, which are the bulk
-of the rows, stay unmarked.
+While **Live** is on (the switch in the page header) the list follows the traffic as it happens:
 
-![Call log filtered to router calls, each row badged and bordered in the router colour](../assets/screenshot-usage-calls.png)
+- A request being served appears at once at the top, marked **In progress**, with the step it is at: routing, attempt *n* sent, attempt *n* answering, trying the next model, completing. Its cost and outcome are not known yet and show **—**; the elapsed time counts up.
+- Every step updates the row without reloading the page. When the request ends the row becomes a normal one with its outcome and cost.
+- Updates are grouped: a burst of steps produces one refresh per second at most, so a router handling many calls per second stays readable. Rows you opened stay open and the scroll position does not jump.
+- Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type or Tag filter.
 
-The **Status** badge in the table uses colour coding:
+### Detail of one call
+
+Open a request, then **Details** on one of its events: the full record opens in the same page, under the event (summary, identity, tokens and cost, performance, call settings, trace log). This is the one place of the dashboard where detail opens inline. Open an **In progress** request to read its trace so far; the trace grows while you look. When the request finishes it stays open in its place in the list, with the full record of its last call opened, so you follow the same call to the end. **Open in its own page** (`/dashboard/usage/<record id>`) stays available for sharing a link.
+
+A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 
 | Outcome | Badge colour |
 |---------|-------------|
 | `success` | Green |
 | `blocked` | Amber |
 | `error` / other | Red |
+| In progress | Amber, with the current step |
 
-Click any row to open the full **Trace view** (`/dashboard/usage/<record id>`),
-where the same token appears as its own **Token** field in the Identity card.
+A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
-A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the same card. In the Recent calls list the same label appears under the model id.
-
-### Requests in progress
-
-A request that Routerly is still serving shows at the top of the first page with an
-amber **Pending** status, from the moment it arrives. The row has what is already
-known: the router and the token the call came in on, the model being tried, the
-models lined up after it (**Then: …**), whether the compactor reused a cached
-summary, and how long the request has been running. Tokens, cost and the
-prompt-cache counts are **—** until the provider answers. When the request ends,
-the pending row is gone and the finished record takes its place. A request that
-fails or that the client drops ends the same way. A request lost without an end
-leaves the list after 5 minutes. A pending row is not a call yet: it is never
-counted in the totals. A filter on outcome, type, caller or tags hides it.
-
-### Trace View
-
-The trace view reads on two levels: a **summary card** at the top of the page,
-and the **trace log** below it.
-
-A call the compactor touched also gets a **Compactor** card between the Identity cards and the trace log: outcome, model, context window, target, tokens before and after, a table of the steps it ran (with their outcome and whether the result came from cache) and, when a summary was made, the summary model and its cost. The card is absent on passthrough calls and on records written before the compactor existed.
-
-#### Summary
-
-The card is built from the `trace:recap` entry the service writes when the
-request finishes, so it never disagrees with the log below it. It carries:
-
-| Part | Contents |
-|------|----------|
-| Header | Outcome (`ok`, `blocked`, `error`, `incomplete`), model, provider, number of attempts when the router had to retry, total duration, total cost |
-| Metrics | Input/output tokens, cached tokens when the provider reported any, latency, TTFT, throughput |
-| Guardrails | Rules configured, triggered, skipped, injected, and the rule that blocked the request |
-| PII | How many entities were redacted on the request and on the response |
-| Optimizers | Steps run, applied, rolled back, and tokens saved |
-| Compactor | Shown only when the compactor ran: outcome of the last check, model, tokens before and after, steps applied out of run, and tokens saved. Separate from Optimizers; the summary call's cost is in Router overhead |
-| Router overhead | Calls the router itself made and what they cost -- kept out of the request's own numbers |
-| Errors | One row per failed attempt: model and error |
-
-A section only appears when that part of the pipeline did something.
-
-#### Call configuration
-
-The **Recent calls** table has a **Call config** column with the tier and the settings sent (`—` when none applied), so the same model's calls can be compared without opening each record.
-
-When the router applied a [call configuration](../concepts/call-configuration.md), the record page has a **Call configuration** row: the tier and whether it came from the router or a profile, the settings sent (effort, max output tokens, verbosity) and, when something was not sent, the setting with the reason (`client value kept`, `not supported by the model`, `invalid value`). Records without one show no row.
-
-#### Trace log
-
-The log is the detail level: every entry the pipeline emitted, in the order the
-phases ran. It is deliberately dense -- open it when the summary says something
-went wrong and you need to see why. Entries are grouped by **phase**, the stage
-of the pipeline that produced them:
-
-| Phase | What happened there |
-|-------|---------------------|
-| **Ingress** | The request arrived and was identified: router, token, session |
-| **Request · Preprocess** | Everything that ran on the way in: PII scan and scrub, guardrail rules, optimizers |
-| **Routing · Prepare** | The routing engine's input and its decision: active policies, scored candidates, selected model |
-| **Routing · Execute** | The call to the provider: payload sent, response received, retries and fallbacks |
-| **Response · Postprocess** | Everything that ran on the way out: response-side guardrails, PII scrub |
-| **Egress** | What was written back to the client |
-| **Finalize** | Cost and token accounting, and the export of the finished trace |
-
-Each phase header carries the modules that spoke in it (`pii`, `guardrail`,
-`router`, `policy`, `model`, `cost`), the number of events, and how long the
-phase took. Click it to fold the phase away. Inside, every entry is stamped with
-its offset from the start of the request (`+83 ms`), so a slow phase is visible
-without reading the numbers.
-
-A phase only appears when a module emitted something in it: a router with no
-guardrails and no PII scrubbing gets no **Request · Preprocess** section.
-
-:::note Traces recorded before 0.4.0
-Older records carry no phase on their entries. Those fall back to the previous
-grouping -- Router Request, Router Response, Model Request, Model Response --
-and are shown unchanged.
-:::
-
-Every module on the path writes its own entries. The ones you meet most often:
-
-| Trace entry | When |
-|-------------|------|
-| `guardrail:evaluated` | After every guardrail check -- one row per configured rule, including the ones that only inject and the ones that were skipped, each with its type, target, score against threshold, duration and outcome |
-| `guardrail:injected` | A rule added text to the request -- lists the rules and how many characters they added |
-| `guardrail:triggered` | A request-side rule matched with log action (request continued) |
-| `guardrail:response-triggered` | A response-side rule matched with log action (response continued) |
-| `pii:evaluated` | After every PII scan, on the request and on the response -- active policies, entity types looked for, how many message contents were scanned, and per-entity redaction counts |
-| `pii:scrubbed` | PII was detected and replaced in the request or response |
-| `compactor:check` | Per attempt of a router: whether the request fits the model's context window, and the outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`) |
-| `compactor:step` | One row per compactor policy visited: tokens before and after, and the reason when it did nothing |
-| `compactor:check` | The compactor's decision for one attempt: outcome (`fits`, `compacted`, `target-missed`, `skipped`, `unchecked`, `disabled`), model, window, target, tokens before and after, and the summary model, cost and cache hit when a summary was made |
-| `compactor:step` | One row per compactor policy: outcome (`applied`, `noop`, `skipped-class`, `failed`), tokens before and after, and whether the result came from cache |
-| `optimizer:step` | One row per optimizer step: tokens before and after, tokens saved, duration, and the reason when a step was skipped or rolled back |
-| `budget:checked` | The limit check before the upstream call -- the model, whether it was allowed, and every violated limit (metric, window, current, limit) |
-| `egress:sent` | What was written back to the client: kind, protocol, status, encoding, frames and bytes for a stream, or the error |
-| `trace:recap` | The end-of-request summary. It powers the card above and is not repeated in the log |
-
-For a **blocked** request (judged rule that triggers), the trace includes the `guardrail:evaluated` entry and the block message (from the judge's reason field, or a built-in default if the judge fails). The block message is stored on the trace only and is not included in the wire response sent to the client.
-
-The **detail panel** for each usage record shows:
-
-| Field | Description |
-|-------|-------------|
-| **Guardrail Triggered** | Identifier of the first rule that fired (e.g. `regex:pattern`, `injection:dan-mode`, `topic:gpt-4o-mini`) |
-| **Blocked By** | Same as Guardrail Triggered -- present only when `outcome` is `blocked` |
-| **PII Redacted** | Comma-separated list of entity types redacted (e.g. `EMAIL, PHONE`) |
-| **Session ID** | Session identifier from the `x-routerly-conversation-id` header, if provided (useful for grouping multi-turn conversations or user sessions) |
-| **End user** | End-user ID of the request, if provided |
-| **Tags** | Custom metadata from the token that made the request (e.g., `environment: production`, `team: backend`); enables filtering and analysis by custom dimensions |
-
-### Live Polling
-
-The page starts in **Live** mode, which refreshes every 2 seconds. A red pulsing badge appears next to the page title while Live is active.
-
-To change the refresh interval, click any option in the interval selector directly. Doing so automatically exits Live mode and applies the selected interval:
-
-| Interval | Meaning |
-|----------|---------|
-| **Live** | Refresh every 2 seconds (default on page load) |
-| Off | Manual refresh only (click the refresh button) |
-| 5 s | Refresh every 5 seconds |
-| 15 s | Refresh every 15 seconds |
-| 30 s | Refresh every 30 seconds |
-| 1 min | Refresh every minute |
-| 5 min | Refresh every 5 minutes |
+The filters (Period, Router, Model, Token, Caller, Type, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
 
 ---
-
----
-
-## Timeline
-
-The **Timeline** tab of Usage (`/dashboard/usage?tab=timeline`) shows each client request as one ordered sequence: the routing call, guardrail and judge calls, every upstream attempt (including fallbacks), plus MCP tool calls and proxied routes that are not model calls. It needs the same `report:read` permission as Usage; without it the tabs are not shown. The old `/dashboard/timeline` address redirects here.
-
-
-### Timeline filters
-
-The Period, Router, Token, Session ID and End user filters are the ones of the Calls tab and keep their value when you switch tab. Model, Caller, Type and Tag do not apply to requests and are hidden on this tab.
-
-| Filter | Meaning |
-|--------|---------|
-| **Status** | Success, error, blocked, timeout or budget exceeded (five values; the Calls tab has four). The Timeline filters whole requests by their final outcome: a request that failed on one attempt and was answered by a fallback is a success here, while the Calls tab counts that failed attempt as an error. So `Error` can match fewer rows here than the Errors card counts |
-| **Event kind** | Requests holding at least one event of this kind: attempt, routing, guardrail, judge, MCP, proxy |
-| **Session ID**, **End user** | Exact match. MCP and proxy events carry neither, so these two filters leave them out |
-
-The cards above the list show the requests, events and cost for every matching request, not only the current page.
-
-
-### Reading the list
-
-Newest request first, 25 per page. Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. Click a row to expand its events: kind, model or tool name, outcome, duration and time to first token, tokens, cost, and the block reason or error message when there is one. The link on an event opens its [usage record](usage.md).
-
-A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
-
-Totals count successful calls only, like the Calls tab, so the two tabs show the same cost for the same filters, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 ---
 

@@ -2938,23 +2938,6 @@
       "showFewerModels": "Mostra meno modelli",
       "recentCalls": {
         "title": "Chiamate recenti",
-        "empty": "Nessun record di utilizzo per questo periodo.",
-        "pending": "In corso",
-        "columns": {
-          "time": "Ora",
-          "router": "Router",
-          "model": "Modello",
-          "type": "Tipo",
-          "caller": "Chiamante",
-          "in": "In",
-          "out": "Out",
-          "cost": "Costo",
-          "latency": "Latenza",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Stato",
-          "callConfig": "Config. chiamata"
-        },
         "pendingFallbacks": "Poi: {{models}}",
         "pendingSummaryCached": "Riassunto compactor da cache",
         "pendingSummaryComputed": "Riassunto compactor calcolato"
@@ -2964,10 +2947,6 @@
         "next": "Successivo",
         "pageOf": "Pagina {{page}} di {{totalPages}}",
         "totalRecords": "({{count}} record totali)"
-      },
-      "tabs": {
-        "calls": "Chiamate",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -3051,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Budget superato"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Nessuna richiesta corrisponde a questi filtri.",
@@ -3087,6 +3061,24 @@
       "next": "Next",
       "pageOf": "Pagina {{page}} di {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Dal vivo",
+      "paused": "In pausa",
+      "hint": "Le richieste in corso compaiono in cima e si aggiornano a ogni passo.",
+      "inProgress": "In corso",
+      "detail": "Dettaglio",
+      "hideDetail": "Nascondi dettaglio",
+      "noSteps": "Nessun passo registrato.",
+      "stage": {
+        "routing": "Instradamento",
+        "attempt": "Tentativo {{n}} inviato",
+        "streaming": "Tentativo {{n}} in risposta",
+        "retrying": "Provo il modello successivo",
+        "completing": "Completamento",
+        "guardrail": "Controllo guardrail",
+        "working": "In elaborazione"
+      }
     }
   },
   "playground": {

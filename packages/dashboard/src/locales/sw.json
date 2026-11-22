@@ -2938,23 +2938,6 @@
       "showFewerModels": "Onyesha modeli chache",
       "recentCalls": {
         "title": "Simu za Karibuni",
-        "empty": "Hakuna kukamatia matumizi kwa kipindi hiki.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Saa",
-          "router": "Njia",
-          "model": "Modeli",
-          "type": "Aina",
-          "caller": "Korea",
-          "in": "Ndani",
-          "out": "Nje",
-          "cost": "Gharama",
-          "latency": "Kabila",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Hali",
-          "callConfig": "Usanidi wa simu"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2964,10 +2947,6 @@
         "next": "Ijayo",
         "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
         "totalRecords": "({{count}} kukamatia kwa jumla)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -3051,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Bajeti imetokomeza"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Hakuna maombi yanayokubaliana na vigezo hivi.",
@@ -3087,6 +3061,24 @@
       "next": "Next",
       "pageOf": "Ukurasa {{page}} ya {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
