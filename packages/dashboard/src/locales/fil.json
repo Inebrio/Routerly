@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} na token",
       "editRouter": "I-edit ang router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Burahin ang router",
       "deleteConfirm": "Burahin ang router na ito?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Hindi natagpuan ang router",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Pangkalahatan",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1391,10 +1393,9 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "usage": "Paggamit",
-        "test": "Subukan",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Bumalik sa Mga Router",
       "backToRoutersTitle": "Bumalik sa mga router",
@@ -1875,35 +1876,6 @@
         "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Ikaw ay isang matulungin na AI assistant.",
-      "errors": {
-        "unknown": "Nagkaroon ng hindi kilalang error",
-        "onlyImages": "Suportado lamang ang mga attachment na larawan para sa vision models sa kasalukuyan."
-      },
-      "title": "Subukan ang Chat",
-      "subtitle": "Magpadala ng mga test query sa pamamagitan ng routing gateway.",
-      "routerToken": "Router Token:",
-      "hideToken": "Itago ang Token",
-      "showToken": "Ipakita ang Token",
-      "recognizedToken": "Nakilalang Token",
-      "unrecognizedToken": "Hindi Nakilalang Token",
-      "noMessages": "Walang mensahe pa.",
-      "enterTokenHint": "Paki-lagay ang Router Token sa itaas upang magpadala ng mensahe.",
-      "typeMessageHint": "Mag-type ng mensahe sa ibaba upang magsimulang mag-test.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Naikabit",
-      "attachmentAlt": "Attachment",
-      "attachImage": "Ikabit ang larawan",
-      "typeMessagePlaceholder": "Mag-type ng mensahe...",
-      "stopGeneration": "Ihinto ang generation",
-      "sendEnter": "Ipadala (Enter)",
-      "debugLog": "Debug Log",
-      "clear": "Alisin",
-      "noRequestSent": "Walang request na ipinadala pa.",
-      "turnTraceLog": "Turn #{{turn}} trace log · {{count}} kaganapan",
-      "turnTraceLog_other": "Turn #{{turn}} trace log · {{count}} kaganapan"
-    },
     "profileDraft": {
       "pendingCustom": "Hindi na-save na pagbabago: gagamit ang router na ito ng sariling custom na mga setting. Walang mailalapat hangga't hindi mo sine-save.",
       "pendingNone": "Hindi na-save na pagbabago: ang router na ito ay gagamit ng walang profile. Walang inilalapat hanggang sa iyong i-save.",
@@ -1919,10 +1891,8 @@
       "title": "Compactor",
       "description": "Ipinapasok ang kahilingan sa konteksto ng window ng model na pinili para sa bawat pagtatangka. Tumatakbo pagkatapos ng routing, hiwalay sa mga optimizer.",
       "noPermission": "Wala kang pahintulot upang tingnan ang compactor.",
-      "off": "Patay ang Compactor",
       "offHint": "Ang mga kahilingan ay ipinapadala nang walang pagbabago. Paganahin ito upang paikliin ang mga kahilingan na hindi kasya sa konteksto ng window ng piniling modelo.",
       "enable": "Paganahin ang compactor",
-      "turnOff": "Patayin",
       "contextCheck": {
         "label": "Suriin ang konteksto",
         "hint": "Laktawan ang kandidato na ang window ay hindi kaya ang kahilingan (walang tawag sa provider)"
@@ -1951,7 +1921,10 @@
         "keep": "Panatilihin ang huli",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Magdagdag ng patakaran"
+        "add": "+ Magdagdag ng patakaran",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1934,48 @@
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
         "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +1988,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2015,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2351,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Oo",
         "no": "Hindi",
-        "declaredHint": "Hindi idineklara = hindi alam: kwalipikado pa rin ang model. Piliin ang Hindi kung hindi talaga kaya ng model: lalaktawan ito ng mga request na nangangailangan nito."
+        "catalog": "Catalog",
+        "legendUnset": "hindi alam, nananatiling kwalipikado ang modelo",
+        "legendYes": "kaya ito ng modelo",
+        "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
+        "items": {
+          "tools": {
+            "label": "Pag-tawag ng tool",
+            "hint": "Mga tawag sa function at tool"
+          },
+          "thinking": {
+            "label": "Pag-iisip",
+            "hint": "Pinalawig na output ng pangangatwiran"
+          },
+          "vision": {
+            "label": "Paningin",
+            "hint": "Mga input na larawan"
+          },
+          "json": {
+            "label": "JSON output",
+            "hint": "Mga nakabalangkas na tugon sa JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Mga vector embedding sa halip na chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Pag-stream ng token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Mga input at output na audio"
+          },
+          "reasoningEffort": {
+            "label": "Pagsisikap sa pangangatwiran",
+            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
+          },
+          "verbosity": {
+            "label": "Pagkamasalita",
+            "hint": "Tumatanggap ng setting ng pagkamasalita"
+          }
+        }
       },
       "pricing": {
         "title": "Presyo at context",
@@ -2368,7 +2456,7 @@
     },
     "page": {
       "title": "Mga Model",
-      "subtitle": "Mga LLM provider na naka-rehistro sa Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Wala kang pahintulot na tingnan ang mga modelo.",
       "tabs": {
         "models": "Mga Model",
@@ -3460,7 +3548,33 @@
     "error": {
       "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
       "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Pribado",
@@ -3493,13 +3607,20 @@
       "reference": "Sanggunian",
       "regionPlaceholder": "hal. eu, us, eu-west-1",
       "referencePlaceholder": "URL o tala (huwag kailanman sekreto)",
-      "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay"
+      "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Ang ipinangako ng provider para sa koneksyong ito. Ang hindi itinalagang katangian ay hindi kilala at hindi kailanman pumapasa sa pangangailangan.",
       "inherited": "Namana mula sa koneksyon: {{value}}",
       "inheritedNone": "Hindi ipinahayag sa koneksyon (hindi kilala)",
-      "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito."
+      "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Ayusin ang mga error sa privacy metadata bago mag-save.",
@@ -3528,7 +3649,8 @@
       "none": "Walang mga pangangailangan: lahat ng destinasyon ay karapat-dapat.",
       "fromProfile": "Mula sa profile",
       "fromProfileHint": "Idinadagdag ng naka-bind na profile na \"{{label}}\" ang mga pangangailangan na ito. Pinagsasama ito sa router mismo: ang pinakamahigpit na kumbinasyon ang umiiral.",
-      "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral."
+      "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Karapat-dapat na destinasyon",
@@ -3552,7 +3674,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin"
       },
-      "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat."
+      "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Hindi alam ang pagpapanatili",
@@ -3578,6 +3707,16 @@
       "excluded": "Hindi kabilang",
       "none": "wala",
       "call": "Tawag"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

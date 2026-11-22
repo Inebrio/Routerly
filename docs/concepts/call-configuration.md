@@ -121,11 +121,11 @@ Things to know:
 
 - **Trace.** The `router:call-config` entry shows the tier, the signals (input tokens, tools, message count), the thresholds, the configured values and, per candidate, what would be applied or skipped. The `model:request` entry shows what the attempt actually sent.
 - **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied` and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported` or `invalid`). Calls without a configuration have no `callConfig` field.
-- **Simulator and MCP.** The router test tab, the Playground and the MCP `route_preview` tool show the decision without calling a provider.
+- **Simulator and MCP.** The Playground and the MCP `route_preview` tool show the decision without calling a provider.
 
 ## Configure it
 
-- Dashboard: [Router Routing tab](../dashboard/routers.md#call-configuration) and [Profiles](../dashboard/profiles.md#routing-configuration).
+- Dashboard: [Router Call settings tab](../dashboard/routers.md#call-settings-tab) and [Profiles](../dashboard/profiles.md#routing-configuration).
 - CLI: [`routerly router call-config`](../cli/commands.md#call-configuration---routerly-router-call-config) and [`routerly profiles`](../cli/commands.md#routerly-profiles-update).
 - API: [Call configuration](../api/management.md#call-configuration-router-and-profile-field).
 

@@ -170,14 +170,14 @@ provided no other instance references it.
 
 ## Models on a Connection
 
-The **Models** button on a connection row opens
-`/dashboard/models?connection=<id>`: the ordinary Models page with its
-**Connection** filter already set to that connection. There is no separate
-per-connection page, models are managed in one place whichever way you get
-there.
+The connection page (above) is where you add, edit, clone, test, verify, enable
+and remove the models of that connection. The **Models** page
+(`/dashboard/models?connection=<id>`) is a different view: the cross-provider list
+for selecting and changing several models together; it has no per-model actions.
+Use the **Connection** filter there to narrow it to one connection.
 
-From that filtered list, **+ Add Model** carries the filter into the form
-(`/dashboard/models/new?connection=<id>`), so the new model is bound to the
+On the connection page, **+ Add model** opens the form
+(`/dashboard/models/new?connection=<id>&from=connection`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 

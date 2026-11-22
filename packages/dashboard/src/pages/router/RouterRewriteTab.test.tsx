@@ -58,18 +58,22 @@ beforeEach(() => {
 });
 
 describe('RouterRewriteTab', () => {
-  it('shows the off state with an enable button when nothing is configured', async () => {
+  it('shows a policy row with its state checkbox, description and visible defaults, no general switch', async () => {
     renderTab(base);
-    expect(await screen.findByText('Rewrite off')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Enable rewrite' }));
-    expect(screen.getByLabelText('Rewrite model')).toBeTruthy();
+    const box = await screen.findByRole('switch', { name: 'Rewrite the answer' }) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(screen.getByText(/delivered as they are, with no extra call/)).toBeTruthy();
+    expect(screen.getByText(/Time allowed for one rewrite.*Default: 30000\./)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Enable rewrite' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+    expect(screen.queryByText(/EU AI Act/)).toBeNull();
+    await userEvent.click(box);
     expect(screen.getByText(/EU AI Act/)).toBeTruthy();
   });
 
   it('refuses to save an enabled rewrite without a model', async () => {
     renderTab(base);
-    await userEvent.click(await screen.findByRole('button', { name: 'Enable rewrite' }));
+    await userEvent.click(await screen.findByRole('switch', { name: 'Rewrite the answer' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getAllByText('Pick a rewrite model.').length).toBeGreaterThan(0);
     expect(mockUpdate).not.toHaveBeenCalled();
@@ -77,7 +81,7 @@ describe('RouterRewriteTab', () => {
 
   it('saves the chosen options as the router rewrite', async () => {
     renderTab(base);
-    await userEvent.click(await screen.findByRole('button', { name: 'Enable rewrite' }));
+    await userEvent.click(await screen.findByRole('switch', { name: 'Rewrite the answer' }));
     await userEvent.selectOptions(screen.getByLabelText('Rewrite model'), 'ollama/llama3');
     await userEvent.selectOptions(screen.getByLabelText('Intensity'), 'strong');
     await userEvent.type(screen.getByLabelText('Timeout (ms)'), '15000');
@@ -95,7 +99,7 @@ describe('RouterRewriteTab', () => {
     renderTab(withRewrite);
     expect(await screen.findByDisplayValue('20000')).toBeTruthy();
     expect((screen.getByLabelText('Rewrite model') as HTMLSelectElement).value).toBe('ollama/llama3');
-    await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Rewrite the answer' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     expect((mockUpdate.mock.calls[0]![1] as { rewrite: Record<string, unknown> }).rewrite).toMatchObject({ enabled: false, modelId: 'ollama/llama3', intensity: 'medium', timeoutMs: 20000 });
@@ -125,7 +129,7 @@ describe('RouterRewriteTab', () => {
     expect((model as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByDisplayValue('20000') as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+    expect((screen.getByRole('switch', { name: 'Rewrite the answer' }) as HTMLInputElement).disabled).toBe(true);
   });
 
   it('shows a no-permission message without optimizers:read and makes no request', async () => {

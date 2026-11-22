@@ -5,8 +5,10 @@ import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'luc
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
+import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { TriStateToggle } from '../components/TriStateToggle';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
@@ -422,7 +424,7 @@ export function ModelFormPage() {
             {t('models.form.badge.auto')}
           </span>
         )}
-        {hasCatalog && (
+        {hasCatalog && field !== 'capabilities' && (
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
             {t('models.form.badge.default', { value: fmtDefault() })}
           </span>
@@ -800,7 +802,6 @@ export function ModelFormPage() {
 
       <div className="page-body">
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
-          {err && <div className="form-error">{err}</div>}
           {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}
           <fieldset className="form-lock" disabled={!canWrite}>
 
@@ -983,38 +984,47 @@ export function ModelFormPage() {
               </>
             ) : (
             <>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>{t('models.form.capabilities.declaredHint')} <FieldBadge field="capabilities" /></div>
-              <div className="grid-3">
-                {EDITABLE_CAPABILITY_KEYS.map(k => (
-                  <div className="form-group" key={k}>
-                    <label htmlFor={`cap-${k}`}>{k}</label>
-                    <select
-                      id={`cap-${k}`}
-                      value={caps[k] === undefined ? '' : caps[k] ? 'yes' : 'no'}
-                      onChange={e => {
-                        const v = e.target.value;
-                        setCaps(c => { const { [k]: _drop, ...rest } = c; return v === '' ? rest : { ...rest, [k]: v === 'yes' }; });
-                        setOverride('capabilities', true);
-                      }}
-                    >
-                      <option value="">{t('models.form.capabilities.notDeclared')}</option>
-                      <option value="yes">{t('models.form.capabilities.yes')}</option>
-                      <option value="no">{t('models.form.capabilities.no')}</option>
-                    </select>
-                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (() => {
-                      const src = catalogDefaults.capabilitySources?.[k];
-                      const host = src ? httpHost(src) : null;
-                      return (
-                        <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
-                          {host
-                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{host} <ExternalLink size={11} aria-hidden /></a></>
-                            : t('models.form.capabilities.sourceUndeclared')}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                ))}
+              <div className="capability-legend">
+                <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
+                <span><strong>{t('models.form.capabilities.yes')}</strong>: {t('models.form.capabilities.legendYes')}</span>
+                <span><strong>{t('models.form.capabilities.no')}</strong>: {t('models.form.capabilities.legendNo')}</span>
+                <FieldBadge field="capabilities" />
               </div>
+              <ul className="capability-list">
+                {EDITABLE_CAPABILITY_KEYS.map(k => {
+                  const label = t(`models.form.capabilities.items.${k}.label`);
+                  const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : undefined;
+                  const proposed = catalogCaps && catalogCaps[k] !== undefined ? catalogCaps[k] : undefined;
+                  const src = catalogDefaults?.capabilitySources?.[k];
+                  const host = src ? httpHost(src) : null;
+                  return (
+                    <li className="capability-row" key={k} data-capability={k}>
+                      <div className="capability-text">
+                        <span className="capability-name">{label}</span>
+                        <span className="capability-hint">{t(`models.form.capabilities.items.${k}.hint`)}</span>
+                        {proposed !== undefined && (
+                          <span className="capability-source">
+                            {t('models.form.capabilities.catalog')}: <strong>{proposed ? t('models.form.capabilities.yes') : t('models.form.capabilities.no')}</strong>
+                            {' · '}
+                            {host
+                              ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer">{host} <ExternalLink size={11} aria-hidden /></a></>
+                              : <span>{t('models.form.capabilities.sourceUndeclared')}</span>}
+                          </span>
+                        )}
+                      </div>
+                      <TriStateToggle
+                        label={label}
+                        labels={{ unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') }}
+                        value={caps[k]}
+                        onChange={v => {
+                          setCaps(c => { const { [k]: _drop, ...rest } = c; return v === undefined ? rest : { ...rest, [k]: v }; });
+                          setOverride('capabilities', true);
+                        }}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
             </>
             )}
           </div>
@@ -1289,11 +1299,14 @@ export function ModelFormPage() {
               inherited={connections.find(c => c.id === (connMode === 'preconfigured' ? connectionId : `conn-for-${editingModelId ?? ''}`))?.privacy}
               showInherited />
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: -4 }}>{t('privacy.metadata.ownHint')}</p>
+            {editingModelId && <PrivacyEffects modelIds={[editingModelId]} />}
           </div>
 
           </fieldset>
 
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
+          {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
+          {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: err ? 12 : 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
             {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}

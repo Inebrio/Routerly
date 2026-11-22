@@ -1374,6 +1374,7 @@
       "tokenCount": "1トークン",
       "tokenCount_other": "{{count}}トークン",
       "editRouter": "ルーターを編集",
+      "connectRouter": "How to connect",
       "deleteRouter": "ルーターを削除",
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "ルーターが見つかりません",
       "tabs": {
         "dashboard": "ダッシュボード",
+        "connect": "Connect",
         "general": "一般",
         "orchestrator": "オーケストレーター",
         "routing": "ルーティング",
@@ -1391,10 +1393,9 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "usage": "使用状況",
-        "test": "テスト",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -1875,35 +1876,6 @@
         "noProfileAvailable": "使用可能なセキュリティプロファイルがありません。プロファイルページから1つを作成してください。"
       }
     },
-    "test": {
-      "defaultSystemMessage": "あなたは役に立つAIアシスタントです。",
-      "errors": {
-        "unknown": "不明なエラーが発生しました",
-        "onlyImages": "現在、ビジョンモデルではイメージ添付ファイルのみがサポートされています。"
-      },
-      "title": "チャットをテスト",
-      "subtitle": "ルーティングゲートウェイを通すテストクエリを送信します。",
-      "routerToken": "ルーター トークン:",
-      "hideToken": "トークンを非表示",
-      "showToken": "トークンを表示",
-      "recognizedToken": "認識されたトークン",
-      "unrecognizedToken": "認識されないトークン",
-      "noMessages": "メッセージがまだありません。",
-      "enterTokenHint": "メッセージを送信するには、上記にルータートークンを入力してください。",
-      "typeMessageHint": "下記にメッセージを入力してテストを開始します。",
-      "reasoning": "推論",
-      "attachedAlt": "添付",
-      "attachmentAlt": "添付ファイル",
-      "attachImage": "画像を添付",
-      "typeMessagePlaceholder": "メッセージを入力...",
-      "stopGeneration": "生成を停止",
-      "sendEnter": "送信(Enter)",
-      "debugLog": "デバッグログ",
-      "clear": "削除",
-      "noRequestSent": "リクエストはまだ送信されていません。",
-      "turnTraceLog": "ターン#{{turn}}トレースログ・{{count}}イベント",
-      "turnTraceLog_other": "ターン#{{turn}}トレースログ・{{count}}イベント"
-    },
     "profileDraft": {
       "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",
       "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。",
@@ -1919,10 +1891,8 @@
       "title": "Compactor",
       "description": "選択したモデルのコンテキストウィンドウにリクエストを収めます。ルーティング後に実行され、オプティマイザーとは別です。",
       "noPermission": "コンパクターの表示権限がありません。",
-      "off": "コンパクターオフ",
       "offHint": "リクエストはそのまま送信されます。選択したモデルのコンテキストウィンドウに収まらないリクエストを圧縮するには有効にしてください。",
       "enable": "コンパクターを有効化",
-      "turnOff": "オフにする",
       "contextCheck": {
         "label": "コンテキストチェック",
         "hint": "リクエストを収められない候補をスキップ（プロバイダー呼び出しなし）"
@@ -1951,7 +1921,10 @@
         "keep": "最後を保持",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ ポリシーを追加"
+        "add": "+ ポリシーを追加",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1934,48 @@
         "saveFailed": "コンパクターの保存エラー",
         "targetRange": "目標は10から100の整数でなければなりません。",
         "summaryModelRequired": "要約モデルを選択してください: LLM要約ポリシーが有効です。"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +1988,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2015,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2351,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "はい",
         "no": "いいえ",
-        "declaredHint": "未宣言＝不明：モデルは引き続き候補になります。モデルが対応できない場合のみ「いいえ」を選択してください。必要とするリクエストはこのモデルをスキップします。"
+        "catalog": "カタログ",
+        "legendUnset": "不明、モデルは対象のまま",
+        "legendYes": "モデルが対応している",
+        "legendNo": "これが必要なリクエストはこのモデルをスキップ",
+        "items": {
+          "tools": {
+            "label": "ツール呼び出し",
+            "hint": "関数とツールの呼び出し"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "拡張推論の出力"
+          },
+          "vision": {
+            "label": "ビジョン",
+            "hint": "画像入力"
+          },
+          "json": {
+            "label": "JSON出力",
+            "hint": "構造化されたJSON応答"
+          },
+          "embedding": {
+            "label": "エンベディング",
+            "hint": "チャットではなくベクトル埋め込み"
+          },
+          "streaming": {
+            "label": "ストリーミング",
+            "hint": "トークンのストリーミング"
+          },
+          "audio": {
+            "label": "音声",
+            "hint": "音声の入力と出力"
+          },
+          "reasoningEffort": {
+            "label": "推論の強度",
+            "hint": "推論強度の設定を受け付ける"
+          },
+          "verbosity": {
+            "label": "詳細度",
+            "hint": "詳細度の設定を受け付ける"
+          }
+        }
       },
       "pricing": {
         "title": "価格とコンテキスト",
@@ -2368,7 +2456,7 @@
     },
     "page": {
       "title": "モデル",
-      "subtitle": "Routerlyに登録されたLLMプロバイダー",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "モデルを見る権限がありません。",
       "tabs": {
         "models": "モデル",
@@ -3460,7 +3548,33 @@
     "error": {
       "invalid_max_output_tokens": "最大出力トークン数は {{min}} から {{max}} の整数にしてください。",
       "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。"
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "プライバシー",
@@ -3493,13 +3607,20 @@
       "reference": "参照",
       "regionPlaceholder": "例: eu, us, eu-west-1",
       "referencePlaceholder": "URL またはメモ（秘密情報ではありません）",
-      "expiresPlaceholder": "デフォルト: 検証から365日後"
+      "expiresPlaceholder": "デフォルト: 検証から365日後",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "プロバイダーがこの接続に対して約束する内容。未設定のプロパティは不明であり、要件を満たすことはありません。",
       "inherited": "接続から継承: {{value}}",
       "inheritedNone": "接続で宣言されていません（不明）",
-      "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。"
+      "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "保存する前にプライバシーメタデータのエラーを修正してください。",
@@ -3528,7 +3649,8 @@
       "none": "要件なし: すべての宛先が対象です。",
       "fromProfile": "プロファイルから",
       "fromProfileHint": "紐づいたプロファイル「{{label}}」がこれらの要件を追加します。ルーター自身の要件と統合され、より厳しい方が適用されます。",
-      "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。"
+      "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "行き先の適格性",
@@ -3552,7 +3674,14 @@
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント"
       },
-      "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。"
+      "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "保持期間不明",
@@ -3578,6 +3707,16 @@
       "excluded": "除外",
       "none": "なし",
       "call": "コール"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

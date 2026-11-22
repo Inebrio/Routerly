@@ -12,7 +12,7 @@ import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
 // Worst first: a connection shows the most severe health among its models.
-const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy'];
+const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy', 'nodata'];
 
 /** List of connections: one row each, opening the connection page (`/connections/:id`). Actions are visible buttons. */
 export function ConnectionsPage() {

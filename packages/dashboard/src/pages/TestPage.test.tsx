@@ -3358,3 +3358,15 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
     { timeout: 4000 });
   });
 });
+
+describe('TestPage — ?router= preselect (ROUT-845)', () => {
+  it('shows the preselected router without a pasted token', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+  });
+  it('ignores an unknown router id', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=nope']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect(screen.queryByText('Test')).toBeNull();
+  });
+});

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Útválasztó szerkesztése",
+      "connectRouter": "How to connect",
       "deleteRouter": "Útválasztó törlése",
       "deleteConfirm": "Törli ezt az útválasztót?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Az útválasztó nem található",
       "tabs": {
         "dashboard": "Irányítópult",
+        "connect": "Connect",
         "general": "Általános",
         "orchestrator": "Orcesztrálás",
         "routing": "Útválasztás",
@@ -1391,10 +1393,9 @@
         "security": "Biztonság",
         "token": "Token",
         "users": "Felhasználók",
-        "usage": "Használat",
-        "test": "Teszt",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Vissza az Útválasztókhoz",
       "backToRoutersTitle": "Vissza az útválasztókhoz",
@@ -1875,35 +1876,6 @@
         "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a Profilok oldalon."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Ön egy hasznos AI asszisztens.",
-      "errors": {
-        "unknown": "Ismeretlen hiba történt",
-        "onlyImages": "Csak képcsatolmányok támogatottak jelenleg a látás modelleknél."
-      },
-      "title": "Teszt Chat",
-      "subtitle": "Teszt lekérdezéseket küldjön az útválasztási átjárón keresztül.",
-      "routerToken": "Útválasztó Token:",
-      "hideToken": "Token Elrejtése",
-      "showToken": "Token Megjelenítése",
-      "recognizedToken": "Felismert Token",
-      "unrecognizedToken": "Felismeretlenagyobb Token",
-      "noMessages": "Nincs üzenet.",
-      "enterTokenHint": "Adjon meg egy Útválasztó Token alábbi egy üzenet elküldéséhez.",
-      "typeMessageHint": "Írjon be egy üzenetet alább az tesztelés kezdéséhez.",
-      "reasoning": "Érvelés",
-      "attachedAlt": "Melléklet",
-      "attachmentAlt": "Melléklet",
-      "attachImage": "Kép mellékletése",
-      "typeMessagePlaceholder": "Írjon be egy üzenetet...",
-      "stopGeneration": "Generálás Leállítása",
-      "sendEnter": "Küldés (Enter)",
-      "debugLog": "Hibakereső Napló",
-      "clear": "Törlés",
-      "noRequestSent": "Még nem küldött kérés.",
-      "turnTraceLog": "#{{turn}} fordulat nyom naplójában · {{count}} esemény",
-      "turnTraceLog_other": "#{{turn}} fordulat nyom naplójában · {{count}} esemény"
-    },
     "profileDraft": {
       "pendingCustom": "Nem mentett változtatás: ez a router saját egyedi beállításait fogja használni. Semmi sem lép életbe, amíg el nem menti.",
       "pendingNone": "El nem mentett változtatás: ez a router nem fog profilt használni. Mentésig semmi nem lép életbe.",
@@ -1919,10 +1891,8 @@
       "title": "Compactor",
       "description": "Az adott próbálkozáshoz választott modell kontextusablakába illeszti a kérést. Routing után, az optimalizálóktól külön fut.",
       "noPermission": "Nincs jogosultságod megtekinteni a kompaktort.",
-      "off": "Kompaktor ki",
       "offHint": "A kéréseket úgy küldi el, ahogy vannak. Kapcsold be, hogy a nem illeszkedő kéréseket tömörítse a választott modell kontextusablakához.",
       "enable": "Kompaktor engedélyezése",
-      "turnOff": "Kikapcsolás",
       "contextCheck": {
         "label": "Kontextus ellenőrzés",
         "hint": "Átugrik egy olyan jelöltet, amelyik ablakába nem fér bele a kérés (provider hívás nincs)"
@@ -1951,7 +1921,10 @@
         "keep": "Utolsó megtartása",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Szabályzat hozzáadása"
+        "add": "+ Szabályzat hozzáadása",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1934,48 @@
         "saveFailed": "Hiba a kompaktor mentésekor",
         "targetRange": "A célértéknek 10 és 100 közötti egész számnak kell lennie.",
         "summaryModelRequired": "Válassz összefoglaló modellt: engedélyezve van az LLM összefoglaló szabályzat."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +1988,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2015,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2351,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Igen",
         "no": "Nem",
-        "declaredHint": "Nincs megadva = ismeretlen: a modell továbbra is választható. Csak akkor válaszd a Nemet, ha a modell nem képes rá: az ezt igénylő kérések kihagyják ezt a modellt."
+        "catalog": "Katalógus",
+        "legendUnset": "ismeretlen, a modell továbbra is alkalmas",
+        "legendYes": "a modell képes rá",
+        "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
+        "items": {
+          "tools": {
+            "label": "Eszközhívás",
+            "hint": "Függvény- és eszközhívások"
+          },
+          "thinking": {
+            "label": "Gondolkodás",
+            "hint": "Kiterjesztett érvelési kimenet"
+          },
+          "vision": {
+            "label": "Látás",
+            "hint": "Képbemenetek"
+          },
+          "json": {
+            "label": "JSON kimenet",
+            "hint": "Strukturált JSON válaszok"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektoros embeddingek csevegés helyett"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenek streamelése"
+          },
+          "audio": {
+            "label": "Hang",
+            "hint": "Hangbemenetek és -kimenetek"
+          },
+          "reasoningEffort": {
+            "label": "Érvelési erőfeszítés",
+            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
+          },
+          "verbosity": {
+            "label": "Bőbeszédűség",
+            "hint": "Elfogadja a bőbeszédűség beállítást"
+          }
+        }
       },
       "pricing": {
         "title": "Ár és kontextus",
@@ -2368,7 +2456,7 @@
     },
     "page": {
       "title": "Modellek",
-      "subtitle": "Az Routerly-vel regisztrált LLM szolgáltatók",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nincs jogosultságod a modellek megtekintéséhez.",
       "tabs": {
         "models": "Modellek",
@@ -3460,7 +3548,33 @@
     "error": {
       "invalid_max_output_tokens": "A maximális kimeneti tokenszámnak {{min}} és {{max}} közötti egész számnak kell lennie.",
       "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Adatvédelem",
@@ -3493,13 +3607,20 @@
       "reference": "Hivatkozás",
       "regionPlaceholder": "pl. eu, us, eu-west-1",
       "referencePlaceholder": "URL vagy jegyzet (soha nem titkos adat)",
-      "expiresPlaceholder": "alapértelmezett: az ellenőrzéstől számított 365 nap"
+      "expiresPlaceholder": "alapértelmezett: az ellenőrzéstől számított 365 nap",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "A szolgáltató erre a kapcsolatra vállalt adatokat tartalmazza. Ha egy mező nincs beállítva, az ismeretlen, és soha nem felel meg egy követelménynek.",
       "inherited": "A kapcsolattól örökölt: {{value}}",
       "inheritedNone": "A kapcsolaton nincs megadva (ismeretlen)",
-      "ownHint": "Itt megadott érték felülírja a kapcsolatot ennél a modellnél."
+      "ownHint": "Itt megadott érték felülírja a kapcsolatot ennél a modellnél.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Javítsa a adatvédelmi metaadat hibákat a mentés előtt.",
@@ -3528,7 +3649,8 @@
       "none": "Nincs követelmény: minden célhely megfelel.",
       "fromProfile": "Profilból",
       "fromProfileHint": "A kötött profil \"{{label}}\" ezeket a követelményeket adja hozzá. Ezek összeolvadnak a router saját követelményeivel: a legszigorúbb kombináció érvényesül.",
-      "mergeNote": "A router és a hozzá kötött profil követelményei összeolvadnak; a legszigorúbb érvényesül."
+      "mergeNote": "A router és a hozzá kötött profil követelményei összeolvadnak; a legszigorúbb érvényesül.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Célhely jogosultság",
@@ -3552,7 +3674,14 @@
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék"
       },
-      "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak."
+      "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Megtartás ismeretlen",
@@ -3578,6 +3707,16 @@
       "excluded": "Kizárt",
       "none": "nincs",
       "call": "Hívás"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
