@@ -1395,7 +1395,7 @@
         "users": "ผู้ใช้",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "การตั้งค่าการเรียก"
       },
       "backToRouters": "กลับไปเราเตอร์",
       "backToRoutersTitle": "กลับไปเราเตอร์",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "บันทึกการตั้งค่าการเรียก",
+      "saving": "กำลังบันทึก...",
+      "saved": "บันทึกแล้ว",
+      "saveFailed": "ไม่สามารถบันทึกการตั้งค่าการเรียกได้"
     }
   },
   "connections": {
@@ -3492,115 +3492,146 @@
   "callConfig": {
     "title": "การตั้งค่าการเรียก",
     "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
-    "fromProfileHint": "แสดงการตั้งค่าของโปรไฟล์เส้นทางที่กำหนด แก้ไขได้ในหน้าที่เกี่ยวกับโปรไฟล์",
-    "enable": "เปิดใช้งานการตั้งค่าการเรียก",
-    "disabled": "การตั้งค่าการเรียกถูกปิด คำขอจะถูกส่งต่อโดยใช้พารามิเตอร์ที่ลูกค้าส่งมา",
+    "fromProfileHint": "แสดงการตั้งค่าของโปรไฟล์การกำหนดเส้นทางที่ถูกมอบหมาย แก้ไขได้ที่หน้าโปรไฟล์",
+    "enable": "เปิดการตั้งค่าการเรียก",
+    "disabled": "การตั้งค่าการเรียกปิดอยู่ คำขอจะถูกส่งต่อโดยใช้พารามิเตอร์ที่ไคลเอนต์ส่งมา",
     "fromProfile": "จากโปรไฟล์",
-    "tierColumn": "Complexity",
-    "unset": "ไม่ได้ตั้งค่า",
-    "clientPolicy": "แทนที่ค่าของไคลเอนต์สำหรับ",
-    "keep": "เก็บค่าของลูกค้าไว้",
-    "override": "ใช้ค่า Router แทน",
-    "mediumFromTokens": "กลางจาก (โทเคนอินพุต)",
-    "highFromTokens": "สูงจาก (โทเคนอินพุต)",
-    "thresholdsHint": "โทเคนอินพุตที่ต่ำกว่าค่ากลางโดยประมาณถือว่ามีความซับซ้อนต่ำ; เกินค่าความสูงถือว่าสูง ทิ้งไว้เปล่าสำหรับค่าเริ่มต้น (2000 และ 16000)",
-    "hardCapWarning": "output tokens สูงสุดเป็นขีดจำกัดตายตัว: คำตอบที่ยาวเกินจะถูกตัด (finish_reason length / stop_reason max_tokens) บน Anthropic ยังจำกัดการคิด (thinking) ด้วย",
-    "invalidMax": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
-    "invalidThresholds": "ค่ากลางต้องน้อยกว่าค่าสูง",
+    "tierColumn": "ความซับซ้อน",
+    "unset": "ยังไม่ได้ตั้งค่า",
+    "clientPolicy": "แทนค่าที่ไคลเอนต์ส่งมาสำหรับ",
+    "keep": "เก็บค่าของไคลเอนต์",
+    "override": "แทนที่ด้วยค่าของ Router",
+    "mediumFromTokens": "ปานกลาง เริ่มที่ (โทเคนนำเข้า)",
+    "highFromTokens": "สูง เริ่มที่ (โทเคนนำเข้า)",
+    "thresholdsHint": "โทเคนนำเข้าที่ประมาณการที่ต่ำกว่าขีดปานกลางถือเป็นความซับซ้อนต่ำ; ตั้งแต่ขีดสูงขึ้นไปถือเป็นความซับซ้อนสูง ปล่อยว่างเพื่อใช้ค่าเริ่มต้น (2000 และ 16000)",
+    "hardCapWarning": "จำนวนโทเคนเอาต์พุตสูงสุดเป็นขีดจำกัดเข้มงวด: การตอบที่ยาวกว่าจะถูกตัด (finish_reason length / stop_reason max_tokens). ใน Anthropic จะจำกัด thinking ด้วย",
+    "invalidMax": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} และ {{max}}.",
+    "invalidThresholds": "ค่าปานกลางต้องต่ำกว่าค่าสูง",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "ต่ำ",
+      "medium": "ปานกลาง",
+      "high": "สูง"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "ความพยายาม",
       "maxOutputTokens": "จำนวนโทเคนเอาต์พุตสูงสุด",
-      "verbosity": "Verbosity"
+      "verbosity": "ความยาวคำตอบ"
     },
     "reason": {
-      "client_kept": "เก็บค่าของลูกค้าไว้",
-      "unsupported": "โมเดลไม่รองรับ",
-      "invalid": "ค่าไม่ถูกต้อง"
+      "client_kept": "เก็บค่าของไคลเอนต์",
+      "unsupported": "ไม่รองรับโดยโมเดล",
+      "invalid": "ค่าที่ไม่ถูกต้อง"
     },
     "trace": {
-      "title": "การตั้งค่า CALL",
-      "tier": "tier",
+      "title": "การตั้งค่าการเรียก",
+      "tier": "ระดับ",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "โปรไฟล์"
       },
-      "inputTokens": "โทเคนอินพุต (ประมาณ)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "โทเคนนำเข้า (ประมาณการ)",
+      "tools": "เครื่องมือ",
+      "messages": "ข้อความ",
+      "thresholds": "ขีด",
+      "desired": "ค่าที่ตั้งไว้",
+      "skipped": "ถูกข้าม",
       "none": "ไม่มีการตั้งค่า",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ใช่",
+      "no": "ไม่",
       "policyStatus": {
         "failed": "ล้มเหลว",
         "timeout": "หมดเวลา"
       },
       "policyWeight": "น้ำหนัก {{weight}}",
-      "fallback": "ไม่มีนโยบายตอบ: ใช้ชั้น input-token"
+      "fallback": "ไม่มีนโยบายตอบ: ใช้ระดับโทเคนนำเข้า",
+      "outputTokens": "โทเคนเอาต์พุตที่ร้องขอ",
+      "outputThresholds": "ขีดเอาต์พุต",
+      "modeValues": "โหมดขั้นสูง",
+      "proposal": "ข้อเสนอ",
+      "adjusted": {
+        "clamped": "ปรับให้อยู่ในช่วง",
+        "rejected": "ถูกปฏิเสธ",
+        "not_managed": "ละเลย (ไม่ได้จัดการ)"
+      },
+      "valuesCombined": "รวมมาจากนโยบาย",
+      "warning": {
+        "low_tier_high_effort": "ระดับ ต่ำ ระบุความพยายามเป็น สูง: นำไปใช้ ไม่ได้บล็อก ตรวจสอบข้อเสนอในโหมดขั้นสูงหรือคอลัมน์ระดับ"
+      }
     },
     "editProfile": "แก้ไขโปรไฟล์",
-    "clientPolicyHint": "ปิด: คงค่าที่ไคลเอนต์ส่งมาอยู่แล้วไว้ เปิด: ใช้ค่าของเราเตอร์แทน",
+    "clientPolicyHint": "ปิด: ค่าที่ไคลเอนต์ส่งอยู่นั้นจะถูกเก็บไว้ เปิด: ค่าของ Router จะเข้ามาแทนที่",
     "error": {
-      "invalid_max_output_tokens": "output tokens สูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
-      "invalid_thresholds": "เกณฑ์ปานกลางต้องต่ำกว่าเกณฑ์สูง",
-      "duplicate_policy": "นโยบายแต่ละรายการสามารถปรากฏได้เพียงครั้งเดียว.",
+      "invalid_max_output_tokens": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} และ {{max}}.",
+      "invalid_thresholds": "ค่าปานกลางต้องต่ำกว่าค่าสูง",
+      "duplicate_policy": "แต่ละนโยบายสามารถปรากฏได้เพียงครั้งเดียว",
       "policy_model_required": "เลือกโมเดลสำหรับนโยบายที่อิงโมเดลทุกตัวที่เปิดใช้งาน",
-      "invalid_policy_timeout": "เวลารอควรอยู่ระหว่าง 500 และ 60000 ms."
+      "invalid_policy_timeout": "เวลารอคอยต้องอยู่ระหว่าง 500 และ 60000 มิลลิวินาที",
+      "invalid_policy_mode": "โหมดขั้นสูงใช้ได้เฉพาะกับนโยบายที่อิงโมเดลเท่านั้น"
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "การตั้งค่าการเรียกจะกำหนดว่าโมเดลที่เลือกจะถูกเรียกอย่างไร: ความพยายาม, จำนวนโทเคนเอาต์พุตสูงสุด และความยาวคำตอบ ตามขนาดโดยประมาณของแต่ละคำขอ",
+      "notPolicy": "มันไม่ใช่นโยบายการกำหนดเส้นทาง (นโยบายเลือกว่าโมเดลใดตอบ) และไม่ทำงานโดยอัตโนมัติ: จะไม่ทำอะไรจนกว่าคุณจะเปิดใช้งานและกรอกการตั้งค่าอย่างน้อยหนึ่งรายการด้านล่าง โดยค่าเริ่มต้นปิดอยู่",
+      "when": "ใช้เพื่อให้คำขอสั้น ๆ ถูกและเร็ว และให้คำขอยาวหรือที่ใช้เครื่องมือมีพื้นที่มากขึ้น"
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "แต่ละคำขอจะถูกจัดเป็นระดับตามจำนวนโทเคนนำเข้าที่ประเมิน: ระดับ ต่ำ สำหรับต่ำกว่า {{mediumFromTokens}}; ระดับ ปานกลาง สำหรับตั้งแต่ {{mediumFromTokens}} (หรือคำขอที่มีเครื่องมือใด ๆ); ระดับ สูง สำหรับตั้งแต่ {{highFromTokens}}. การตั้งค่าของระดับนั้นจะถูกนำไปใช้กับการเรียก",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "น้อยกว่า {{mediumFromTokens}} โทเคน ไม่มีเครื่องมือ",
+      "medium": "ตั้งแต่ {{mediumFromTokens}} โทเคน หรือมีเครื่องมือ",
+      "high": "ตั้งแต่ {{highFromTokens}} โทเคน"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "ตัวอย่าง: ไคลเอนต์ส่งจำนวนโทเคนเอาต์พุต 1000 แต่ระดับระบุ 512. ปิด: ส่ง 1000 (ไคลเอนต์ชนะ). เปิด: ส่ง 512 (Router ชนะ).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "การพรีวิวนี้ใช้เฉพาะนโยบาย input-token: นโยบายที่อิงโมเดลจะอ่านคำขอจริงและไม่ได้จำลองที่นี่."
+      "title": "ตัวอย่าง",
+      "tokens": "โทเคนนำเข้าของคำขอตัวอย่าง",
+      "tokensUnit": "โทเคนนำเข้า",
+      "tools": "มีเครื่องมือ",
+      "invalid": "กรอกจำนวนโทเคน ตั้งแต่ 0 ขึ้นไป",
+      "result": "คำขอที่มี {{tokens}} โทเคนอยู่ในระดับ {{tier}} ถูกเรียกด้วย:",
+      "mechanicalOnly": "ตัวอย่างนี้ใช้เฉพาะขีดโทเคน: นโยบายที่อิงโมเดล (ทั้งสองโหมด) จะอ่านคำขอจริงและไม่ได้จำลองที่นี่ ลองในสนามเด็กเล่นและตรวจสอบในการใช้งาน",
+      "outputTokens": "โทเคนเอาต์พุตที่คำขอตัวอย่างร้องขอ",
+      "outputTokensPlaceholder": "ไม่บังคับ",
+      "outputTokensUnit": "โทเคนเอาต์พุตที่ร้องขอ"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "ระดับ ต่ำ ระบุความพยายามเป็น สูง ซึ่งขัดกับวัตถุประสงค์ของระดับ ต่ำ ตรวจสอบว่าตั้งใจหรือไม่",
+      "tier_inverted": "{{setting}}: {{lower}} ถูกตั้งค่าสูงกว่า {{higher}} คำขอที่เล็กกว่าจะได้รับมากกว่าคำขอที่ใหญ่กว่า ตรวจสอบว่าตั้งใจหรือไม่",
+      "values_nothing_to_propose": "{{policy}} อยู่ในโหมดขั้นสูง แต่ไม่มีคอลัมน์ระดับใดมีค่า: ไม่มีอะไรให้เสนอ ดังนั้นจะเลือกเพียงระดับเท่านั้น",
+      "values_single_cap": "{{policy}} อยู่ในโหมดขั้นสูง แต่มีเพียงระดับเดียวที่ตั้ง จำนวนโทเคนเอาต์พุตสูงสุด ({{value}}): โมเดลไม่สามารถเปลี่ยนแปลงได้"
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "หากต้องการดูว่าทำงานอย่างไร ให้เปิดการเรียกในการใช้งาน: รายละเอียดการเรียกจะแสดงระดับ แหล่งที่มา (Router หรือ โปรไฟล์) และการตั้งค่าที่ถูกนำไปใช้หรือถูกข้าม และรายการแทรซ \"router:call-config\" จะแสดงว่าระดับถูกตัดสินอย่างไร",
+    "evidenceLink": "เปิดการเรียกของ Router นี้ในการใช้งาน",
     "policies": {
       "title": "นโยบายที่กำหนดความซับซ้อน",
-      "intro": "เหมือนกับนโยบาย routing เหล่านี้สร้างรายการที่เรียงตามลำดับ: ตัวแรกมีน้ำหนักมากที่สุด ตัวสุดท้ายมีน้ำหนักน้อยที่สุด ทุกนโยบายที่เปิดใช้งานจะทำงานพร้อมกัน จากนั้นคำตอบของพวกมันจะถูกรวมด้วยการให้คะแนนเชิงน้ำหนักที่เหมือนกับที่ routing ใช้",
+      "intro": "เช่นเดียวกับนโยบายการกำหนดเส้นทาง นโยบายเหล่านี้จัดเป็นรายการเรียงลำดับ: ตัวแรกมีน้ำหนักมากที่สุด ตัวสุดท้ายมีน้ำหนักน้อยที่สุด นโยบายที่เปิดใช้งานทั้งหมดจะทำงานพร้อมกัน แล้วคำตอบของพวกเขาจะถูกรวมด้วยการให้คะแนนถ่วงน้ำหนักแบบเดียวกับที่การกำหนดเส้นทางใช้",
       "type": {
-        "tokens": "อินพุต token",
+        "tokens": "โทเคนนำเข้า",
         "llm": "โมเดลแชทขนาดเล็ก",
-        "decision": "โมเดลการตัดสินใจ"
+        "decision": "โมเดลตัดสินใจ"
       },
       "hint": {
-        "tokens": "กลไก: นับจำนวน token อินพุตที่ประมาณไว้เทียบกับสองเกณฑ์ด้านล่าง ทันที ฟรี และเป็นฐานที่ปลอดภัยเสมอ.",
-        "llm": "โมเดลแชทขนาดเล็กและรวดเร็วอ่านคำขอและแนะนำความซับซ้อน มันเรียกใช้งานเพิ่มอีกหนึ่งรอบ (เห็นได้ใน Usage และในการติดตาม) คำถามสั้นๆ อาจต้องการการคิดมาก: นโยบายนี้มองเห็นสิ่งนั้น.",
-        "decision": "โมเดลการตัดสินใจ (ไม่ใช่โมเดลแชท) จำแนกคำขอได้ถูกกว่าและเร็วกว่ามโมเดลแชท."
+        "tokens": "แบบกลไก: นับโทเคนนำเข้าที่ประมาณการเทียบกับสองขีดด้านล่าง ทันที ฟรี และเป็นฐานที่ปลอดภัยเสมอ",
+        "llm": "โมเดลแชทขนาดเล็กที่รวดเร็วจะอ่านคำขอและแนะนำระดับความซับซ้อน มีค่าใช้จ่ายเป็นการเรียกเพิ่มหนึ่งครั้ง (เห็นได้ในการใช้งานและในแทรซ) คำถามสั้นๆ ก็อาจต้องการการให้เหตุผลมาก: นโยบายนี้จะเห็นเรื่องนั้น",
+        "decision": "โมเดลตัดสินใจ (ไม่ใช่โมเดลแชท) จะจำแนกคำขอ ถูกกว่าและเร็วกว่ามอเดลแชท"
       },
-      "model": "Model",
-      "modelPlaceholder": "เลือก Model",
-      "timeout": "รอสูงสุด (ms)",
+      "model": "โมเดล",
+      "modelPlaceholder": "เลือกโมเดล",
+      "timeout": "รอสูงสุด (มิลลิวินาที)",
       "moveUp": "เลื่อน {{name}} ขึ้น",
       "moveDown": "เลื่อน {{name}} ลง",
-      "combine": "นโยบายที่ล้มเหลวหรือให้คำตอบช้ากว่าเวลาที่กำหนดจะถูกละเว้น: คำขอจะไม่ล้มเหลว และเมื่อไม่มีคำตอบที่ใช้งานได้ จะใช้ชั้น input-token."
-    }
+      "combine": "นโยบายที่ล้มเหลวหรือตอบช้าเกินไปจะถูกตัดออก: คำขอจะไม่ถูกล้มเหลว และหากไม่มีคำตอบที่ใช้ได้ จะใช้ระดับจากโทเคนนำเข้า",
+      "mode": "โหมดขั้นสูง: โมเดลเสนอค่า",
+      "modeHint": {
+        "tier": "ปิด: โมเดลเลือกระดับ และค่าจะเป็นค่าตามคอลัมน์ระดับด้านล่าง",
+        "values": "เปิด: โมเดลยังเสนอความพยายาม จำนวนโทเคนเอาต์พุตสูงสุด และความยาวคำตอบ ภายในช่วงของค่าที่คุณกรอกในคอลัมน์ระดับ ข้อเสนอจะถูกรวมกับนโยบายอื่นตามตำแหน่ง เช่นเดียวกับการรวมระดับ"
+      },
+      "modeRange": "จำนวนโทเคนเอาต์พุตสูงสุดระหว่าง {{min}} และ {{max}}."
+    },
+    "mediumFromOutputTokens": "ปานกลาง เริ่มที่ (โทเคนเอาต์พุตที่ร้องขอ)",
+    "highFromOutputTokens": "สูง เริ่มที่ (โทเคนเอาต์พุตที่ร้องขอ)",
+    "outputThresholdUnused": "ไม่ได้ใช้",
+    "outputThresholdsHint": "ไม่จำเป็น พวกนี้นับโทเคนเอาต์พุตที่ไคลเอนต์ขอ (จำนวนโทเคนสูงสุด): ระดับที่สูงกว่าระหว่างอินพุตและเอาต์พุตจะถูกใช้ ปล่อยว่างเพื่อให้นับเฉพาะโทเคนนำเข้าเท่านั้น",
+    "howTierOutput": "โทเคนเอาต์พุตที่ไคลเอนต์ขอจะถูกนับด้วย ({{rules}} โทเคนเอาต์พุต). จะใช้ระดับที่สูงกว่าทั้งสอง",
+    "valuesCombined": "ค่าที่ถูกรวมจากนโยบาย"
   },
   "privacy": {
     "title": "ความเป็นส่วนตัว",

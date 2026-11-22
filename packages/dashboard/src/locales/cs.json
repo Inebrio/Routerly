@@ -1395,7 +1395,7 @@
         "users": "Uživatelé",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Konfigurace volání"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Uložit konfiguraci volání",
+      "saving": "Ukládání...",
+      "saved": "Uloženo",
+      "saveFailed": "Nepodařilo se uložit konfiguraci volání"
     }
   },
   "connections": {
@@ -3492,115 +3492,146 @@
   "callConfig": {
     "title": "Konfigurace volání",
     "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
-    "fromProfileHint": "Zobrazuje konfiguraci přiřazeného routing profilu. Upravit na stránce profilu.",
+    "fromProfileHint": "Zobrazena konfigurace přiřazeného směrovacího profilu. Upravte ji na stránce profilu.",
     "enable": "Povolit konfiguraci volání",
-    "disabled": "Konfigurace volání je vypnutá. Požadavky jsou přeposílány s parametry, které odeslal klient.",
-    "fromProfile": "Z profilu",
-    "tierColumn": "Complexity",
-    "unset": "Nenastaveno",
-    "clientPolicy": "Přepsat hodnotu klienta pro",
-    "keep": "Ponechat hodnotu klienta",
+    "disabled": "Konfigurace volání je vypnutá. Požadavky jsou přeposílány s parametry, které poslal klient.",
+    "fromProfile": "Ze profilu",
+    "tierColumn": "Složitost",
+    "unset": "Není nastaveno",
+    "clientPolicy": "Nahradit hodnotu klienta pro",
+    "keep": "Zachovat hodnotu klienta",
     "override": "Přepsat hodnotou Routeru",
-    "mediumFromTokens": "Medium od (vstupní tokeny)",
-    "highFromTokens": "High od (vstupní tokeny)",
-    "thresholdsHint": "Odhadované vstupní tokeny pod střední hranicí znamenají nízkou složitost; od vysoké hranice jsou vysoké. Nechte prázdné pro výchozí hodnoty (2000 a 16000).",
-    "hardCapWarning": "Maximum výstupních tokenů je pevný limit: delší odpovědi jsou oříznuty (finish_reason length / stop_reason max_tokens). U Anthropic omezuje i uvažování.",
-    "invalidMax": "Max output tokens musí být celé číslo mezi {{min}} a {{max}}.",
-    "invalidThresholds": "Střední hranice musí být nižší než vysoká hranice.",
+    "mediumFromTokens": "Střední od (vstupních tokenů)",
+    "highFromTokens": "Vysoká od (vstupních tokenů)",
+    "thresholdsHint": "Odhadované vstupní tokeny pod středním prahem mají nízkou složitost; od vysokého prahu mají vysokou. Nechte prázdné pro výchozí hodnoty (2000 a 16000).",
+    "hardCapWarning": "Maximální počet výstupních tokenů je tvrdý limit: odpovědi delší než limit budou oříznuty (finish_reason length / stop_reason max_tokens). U Anthropic to také omezuje thinking.",
+    "invalidMax": "Maximální počet výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
+    "invalidThresholds": "Střední práh musí být nižší než vysoký práh.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Nízká",
+      "medium": "Střední",
+      "high": "Vysoká"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Úsilí",
       "maxOutputTokens": "Maximální počet výstupních tokenů",
-      "verbosity": "Verbosity"
+      "verbosity": "Podrobnost"
     },
     "reason": {
-      "client_kept": "hodnota klienta ponechána",
+      "client_kept": "hodnota klienta zachována",
       "unsupported": "model to nepodporuje",
       "invalid": "neplatná hodnota"
     },
     "trace": {
       "title": "KONFIGURACE VOLÁNÍ",
-      "tier": "tier",
+      "tier": "úroveň",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
       "inputTokens": "Vstupní tokeny (odh.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "tools": "Nástroje",
+      "messages": "Zprávy",
+      "thresholds": "Prahy",
+      "desired": "Konfigurováno",
+      "skipped": "přeskočeno",
       "none": "žádná nastavení",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ano",
+      "no": "ne",
       "policyStatus": {
         "failed": "selhalo",
-        "timeout": "vypršelo"
+        "timeout": "vypršel čas"
       },
       "policyWeight": "váha {{weight}}",
-      "fallback": "Žádná politika neodpověděla: byla použita úroveň vstupních tokenů."
+      "fallback": "Žádná politika neodpověděla: byla použita úroveň podle vstupních tokenů.",
+      "outputTokens": "Požadované výstupní tokeny",
+      "outputThresholds": "Výstupní prahy",
+      "modeValues": "pokročilý režim",
+      "proposal": "Návrh",
+      "adjusted": {
+        "clamped": "upraveno do rozsahu",
+        "rejected": "odmítnuto",
+        "not_managed": "ignorováno (není spravováno)"
+      },
+      "valuesCombined": "Sloučeno z politik",
+      "warning": {
+        "low_tier_high_effort": "Úroveň Nízká s Úsilím Vysoká: uplatněno, neblokováno. Zkontrolujte návrhy v pokročilém režimu nebo sloupce úrovní."
+      }
     },
     "editProfile": "Upravit profil",
-    "clientPolicyHint": "Vypnuto: hodnota, kterou klient již posílá, se ponechá. Zapnuto: nahradí ji hodnota routeru.",
+    "clientPolicyHint": "Vypnuto: hodnota, kterou klient již posílá, se zachová. Zapnuto: hodnotu nahradí Router.",
     "error": {
-      "invalid_max_output_tokens": "Maximum výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
-      "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti.",
-      "duplicate_policy": "Každá politika se může objevit pouze jednou.",
+      "invalid_max_output_tokens": "Maximální počet výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
+      "invalid_thresholds": "Střední práh musí být nižší než vysoký práh.",
+      "duplicate_policy": "Každá politika může být uvedena pouze jednou.",
       "policy_model_required": "Vyberte model pro každou povolenou politiku založenou na modelu.",
-      "invalid_policy_timeout": "Doba čekání musí být mezi 500 a 60000 ms."
+      "invalid_policy_timeout": "Čekací doba musí být mezi 500 a 60000 ms.",
+      "invalid_policy_mode": "Pokročilý režim je dostupný pouze pro politiky založené na modelech."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Konfigurace volání rozhoduje, JAK je vybraný model volán: Úsilí, Maximální počet výstupních tokenů a Podrobnost, podle odhadované velikosti každého požadavku.",
+      "notPolicy": "Není to směrovací politika (politiky volí, KTERÝ model odpoví) a není to automatické: nic nedělá, dokud ji neaktivujete a nevyplníte alespoň jedno nastavení níže. Ve výchozím stavu je vypnutá.",
+      "when": "Použijte ji k tomu, aby krátké požadavky byly levné a rychlé, a aby dlouhým nebo používajícím nástroje požadavkům bylo poskytnuto více prostoru."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Každý požadavek je zařazen do úrovně podle odhadovaných vstupních tokenů: Nízká pod {{mediumFromTokens}} tokenů, Střední od {{mediumFromTokens}} tokenů (nebo jakýkoli požadavek s nástroji), Vysoká od {{highFromTokens}} tokenů. Nastavení dané úrovně se aplikují na volání.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Pod {{mediumFromTokens}} tokenů, bez nástrojů",
+      "medium": "Od {{mediumFromTokens}} tokenů, nebo s nástroji",
+      "high": "Od {{highFromTokens}} tokenů"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Příklad: klient pošle maximální počet tokenů 1000 a úroveň stanoví 512. Vypnuto: pošle se 1000 (vyhrává klient). Zapnuto: pošle se 512 (vyhrává Router).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Náhled používá pouze politiku input-token: politiky založené na modelu čtou skutečný požadavek a zde nejsou simulovány."
+      "title": "Náhled",
+      "tokens": "Vstupní tokeny ukázkového požadavku",
+      "tokensUnit": "vstupní tokeny",
+      "tools": "s nástroji",
+      "invalid": "Zadejte počet tokenů, 0 nebo více.",
+      "result": "Požadavek o {{tokens}} tokenech patří do úrovně {{tier}}. Je volán s:",
+      "mechanicalOnly": "Náhled používá pouze prahy tokenů: politiky založené na modelech (v obou režimech) čtou skutečný požadavek a zde nejsou simulovány. Vyzkoušejte je v Playground a zkontrolujte ve Využití.",
+      "outputTokens": "Požadované výstupní tokeny ukázkového požadavku",
+      "outputTokensPlaceholder": "volitelné",
+      "outputTokensUnit": "požadované výstupní tokeny"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Úroveň Nízká požaduje Úsilí Vysoká, což je opak toho, k čemu Nízká slouží. Zkontrolujte, že je to záměr.",
+      "tier_inverted": "{{setting}}: {{lower}} je nastaveno výše než {{higher}}. Menší požadavky tak dostávají víc než větší. Zkontrolujte, že je to záměr.",
+      "values_nothing_to_propose": "{{policy}} je v pokročilém režimu, ale žádný sloupec úrovně nemá hodnotu: není zde nic k navržení, takže vybere pouze úroveň.",
+      "values_single_cap": "{{policy}} je v pokročilém režimu, ale pouze jedna úroveň nastavuje Maximální počet výstupních tokenů ({{value}}): model to nemůže změnit."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Abyste viděli, že to funguje, otevřete volání ve Využití: detail volání ukáže úroveň, zdroj (Router nebo profil) a nastavení aplikovaná nebo přeskočená, a položka v trace \"router:call-config\" ukáže, jak byla úroveň rozhodnuta.",
+    "evidenceLink": "Otevřete volání tohoto Routeru ve Využití",
     "policies": {
-      "title": "Politiky určující složitost",
-      "intro": "Stejně jako routovací politiky tvoří tyto uspořádaný seznam: první má největší váhu, poslední nejmenší. Všechny povolené běží paralelně a poté jsou jejich odpovědi sloučeny se stejným váženým skórováním, které routování používá.",
+      "title": "Politiky, které rozhodují o složitosti",
+      "intro": "Stejně jako směrovací politiky tvoří tyto seřazený seznam: první má největší váhu, poslední nejmenší. Všechny povolené běží paralelně, potom jsou jejich odpovědi sloučeny stejným váženým skórováním, které používá směrování.",
       "type": {
         "tokens": "Vstupní tokeny",
         "llm": "Malý chatovací model",
         "decision": "Rozhodovací model"
       },
       "hint": {
-        "tokens": "Mechanické: počítá odhadované vstupní tokeny vůči níže uvedeným dvěma prahům. Okamžité, zdarma a vždy bezpečný základ.",
-        "llm": "Malý, rychlý chatovací model přečte požadavek a doporučí složitost. Stojí jeden další hovor (viditelný v Usage a v trace). Krátká otázka může stále vyžadovat hodně uvažování: tato politika to vidí.",
-        "decision": "Rozhodovací model (ne chatovací model) klasifikuje požadavek. Je levnější a rychlejší než chat model."
+        "tokens": "Mechanické: porovnává odhadované vstupní tokeny se dvěma níže uvedenými prahy. Okamžité, zdarma a vždy bezpečný základ.",
+        "llm": "Malý, rychlý chatovací model přečte požadavek a doporučí složitost. Stojí to jedno extra volání (viditelné ve Využití a v trace). Krátká otázka může přesto vyžadovat mnoho uvažování: tato politika to rozpozná.",
+        "decision": "Rozhodovací model (ne chatovací) klasifikuje požadavek. Levnější a rychlejší než chatovací model."
       },
       "model": "Model",
       "modelPlaceholder": "Vyberte model",
-      "timeout": "Počkejte nejvýše (ms)",
-      "moveUp": "Přesuňte {{name}} nahoru",
-      "moveDown": "Přesuňte {{name}} dolů",
-      "combine": "Politika, která selže nebo odpoví příliš pozdě, je vyřazena: požadavek se nikdy neukončí s chybou a pokud není k dispozici použitelná odpověď, použije se úroveň vstupních tokenů."
-    }
+      "timeout": "Čekat maximálně (ms)",
+      "moveUp": "Posunout {{name}} nahoru",
+      "moveDown": "Posunout {{name}} dolů",
+      "combine": "Politika, která selže nebo odpoví příliš pozdě, je vynechána: požadavek nikdy není zamítnut, a při neexistenci použitelné odpovědi se použije úroveň podle vstupních tokenů.",
+      "mode": "Pokročilý režim: model navrhuje hodnoty",
+      "modeHint": {
+        "tier": "Vypnuto: model vybere úroveň a hodnoty jsou ty ve sloupcích úrovní níže.",
+        "values": "Zapnuto: model navrhuje také Úsilí, Maximální počet výstupních tokenů a Podrobnost, v rámci rozsahu hodnot, které jste vyplnili ve sloupcích úrovní. Návrhy jsou kombinovány s ostatními politikami podle pozice, stejně jako úroveň."
+      },
+      "modeRange": "Maximální počet výstupních tokenů mezi {{min}} a {{max}}."
+    },
+    "mediumFromOutputTokens": "Střední od (požadovaných výstupních tokenů)",
+    "highFromOutputTokens": "Vysoká od (požadovaných výstupních tokenů)",
+    "outputThresholdUnused": "Nepoužito",
+    "outputThresholdsHint": "Volitelné. Počítají výstupní tokeny, o které klient žádá (maximální počet tokenů): vybere se vyšší z úrovní podle vstupu a výstupu. Nechte prázdné, pokud chcete počítat pouze vstupní tokeny.",
+    "howTierOutput": "Do výpočtu se započítávají také výstupní tokeny, o které klient žádá ({{rules}} požadovaných výstupních tokenů). Použije se vyšší z obou úrovní.",
+    "valuesCombined": "hodnoty sloučené z politik"
   },
   "privacy": {
     "title": "Ochrana soukromí",

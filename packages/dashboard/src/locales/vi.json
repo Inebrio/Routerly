@@ -1395,7 +1395,7 @@
         "users": "Người dùng",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Cấu hình cuộc gọi"
       },
       "backToRouters": "Quay lại bộ định tuyến",
       "backToRoutersTitle": "Quay lại bộ định tuyến",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Lưu cấu hình cuộc gọi",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu",
+      "saveFailed": "Lưu cấu hình cuộc gọi thất bại"
     }
   },
   "connections": {
@@ -3494,113 +3494,144 @@
     "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
     "fromProfileHint": "Hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa nó trên trang hồ sơ.",
     "enable": "Bật cấu hình cuộc gọi",
-    "disabled": "Cấu hình cuộc gọi đang tắt. Các yêu cầu được chuyển tiếp với các tham số mà client gửi.",
+    "disabled": "Cấu hình cuộc gọi tắt. Các yêu cầu được chuyển tiếp với các tham số mà máy khách gửi.",
     "fromProfile": "Từ hồ sơ",
-    "tierColumn": "Complexity",
+    "tierColumn": "Độ phức tạp",
     "unset": "Chưa đặt",
-    "clientPolicy": "Thay giá trị của client cho",
-    "keep": "Giữ giá trị client",
-    "override": "Ghi đè bằng giá trị router",
-    "mediumFromTokens": "Trung bình từ (input tokens)",
-    "highFromTokens": "Cao từ (input tokens)",
-    "thresholdsHint": "Số token đầu vào ước tính dưới ngưỡng trung bình là độ phức tạp thấp; từ ngưỡng cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
-    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: phản hồi dài hơn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Với Anthropic, nó cũng giới hạn phần suy nghĩ.",
-    "invalidMax": "Max output tokens phải là số nguyên trong khoảng {{min}} đến {{max}}.",
-    "invalidThresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
+    "clientPolicy": "Thay giá trị từ máy khách cho",
+    "keep": "Giữ giá trị máy khách",
+    "override": "Ghi đè bằng giá trị của Router",
+    "mediumFromTokens": "Trung bình từ (token đầu vào)",
+    "highFromTokens": "Cao từ (token đầu vào)",
+    "thresholdsHint": "Số token đầu vào ước tính thấp hơn ngưỡng Trung bình là độ phức tạp thấp; từ ngưỡng Cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
+    "hardCapWarning": "Số token đầu ra tối đa là giới hạn cứng: các phản hồi dài hơn giới hạn sẽ bị cắt (finish_reason length / stop_reason max_tokens). Trên Anthropic nó cũng giới hạn thinking.",
+    "invalidMax": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
+    "invalidThresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Nỗ lực",
       "maxOutputTokens": "Số token đầu ra tối đa",
-      "verbosity": "Verbosity"
+      "verbosity": "Độ chi tiết"
     },
     "reason": {
-      "client_kept": "giá trị client được giữ",
+      "client_kept": "giá trị máy khách được giữ",
       "unsupported": "mô hình không hỗ trợ",
       "invalid": "giá trị không hợp lệ"
     },
     "trace": {
       "title": "CẤU HÌNH CUỘC GỌI",
-      "tier": "tier",
+      "tier": "cấp",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "hồ sơ"
       },
-      "inputTokens": "Input tokens (ước tính)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Token đầu vào (ước tính)",
+      "tools": "Công cụ",
+      "messages": "Tin nhắn",
+      "thresholds": "Ngưỡng",
+      "desired": "Đã cấu hình",
+      "skipped": "bỏ qua",
       "none": "không có cài đặt",
-      "yes": "yes",
-      "no": "no",
+      "yes": "có",
+      "no": "không",
       "policyStatus": {
-        "failed": "failed",
-        "timeout": "timed out"
+        "failed": "thất bại",
+        "timeout": "hết thời gian"
       },
-      "policyWeight": "weight {{weight}}",
-      "fallback": "Không có policy trả lời: tầng input-token được sử dụng."
+      "policyWeight": "trọng số {{weight}}",
+      "fallback": "Không chínhsách nào trả lời: đã sử dụng cấp token đầu vào.",
+      "outputTokens": "Token đầu ra được yêu cầu",
+      "outputThresholds": "Ngưỡng đầu ra",
+      "modeValues": "chế độ nâng cao",
+      "proposal": "Đề xuất",
+      "adjusted": {
+        "clamped": "điều chỉnh vào phạm vi",
+        "rejected": "bị từ chối",
+        "not_managed": "bị bỏ qua (không quản lý)"
+      },
+      "valuesCombined": "Kết hợp từ các chínhsách",
+      "warning": {
+        "low_tier_high_effort": "Cấp Thấp với Nỗ lực Cao: đã áp dụng, không bị chặn. Kiểm tra các đề xuất chế độ nâng cao hoặc cột cấp."
+      }
     },
-    "editProfile": "Sửa hồ sơ",
-    "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "clientPolicyHint": "Tắt: giá trị mà máy khách đã gửi được giữ. Bật: giá trị của Router thay thế.",
     "error": {
-      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
-      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
-      "duplicate_policy": "Mỗi policy chỉ có thể xuất hiện một lần.",
-      "policy_model_required": "Chọn một Model cho mọi policy dựa trên Model được bật.",
-      "invalid_policy_timeout": "Thời gian chờ phải nằm trong khoảng 500 đến 60000 ms."
+      "invalid_max_output_tokens": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
+      "invalid_thresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
+      "duplicate_policy": "Mỗi chínhsách chỉ có thể xuất hiện một lần.",
+      "policy_model_required": "Chọn một mô hình cho mỗi chínhsách dựa trên mô hình được bật.",
+      "invalid_policy_timeout": "Thời gian chờ phải nằm trong khoảng 500 đến 60000 ms.",
+      "invalid_policy_mode": "Chế độ nâng cao chỉ có sẵn cho các chínhsách dựa trên mô hình."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Cấu hình cuộc gọi quyết định NHƯ THẾ NÀO mô hình được chọn được gọi: Nỗ lực, Số token đầu ra tối đa và Độ chi tiết, theo ước tính kích thước của mỗi yêu cầu.",
+      "notPolicy": "Nó không phải là một chínhsách định tuyến (các chínhsách chọn MÔ HÌNH NÀO trả lời) và nó không tự động: nó không làm gì cho đến khi bạn bật và điền ít nhất một cài đặt bên dưới. Mặc định là tắt.",
+      "when": "Dùng nó để giữ các yêu cầu ngắn chi phí thấp và nhanh, và để các yêu cầu dài hoặc dùng công cụ có nhiều không gian hơn."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Mỗi yêu cầu được xếp vào một cấp dựa trên ước tính token đầu vào: Thấp dưới {{mediumFromTokens}}, Trung bình từ {{mediumFromTokens}} (hoặc bất kỳ yêu cầu nào có công cụ), Cao từ {{highFromTokens}}. Các cài đặt của cấp đó được áp dụng cho cuộc gọi.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Dưới {{mediumFromTokens}} token, không dùng công cụ",
+      "medium": "Từ {{mediumFromTokens}} token, hoặc có công cụ",
+      "high": "Từ {{highFromTokens}} token"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Ví dụ: máy khách gửi số token tối đa 1000 và cấp yêu cầu 512. Tắt: gửi 1000 (máy khách thắng). Bật: gửi 512 (Router thắng).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Xem trước chỉ dùng chính sách input-token: các policy dựa trên model đọc yêu cầu thật và không được mô phỏng ở đây."
+      "title": "Xem trước",
+      "tokens": "Token đầu vào của yêu cầu ví dụ",
+      "tokensUnit": "token đầu vào",
+      "tools": "có công cụ",
+      "invalid": "Nhập số token, 0 trở lên.",
+      "result": "Một yêu cầu có {{tokens}} token thuộc Cấp {{tier}}. Nó được gọi với:",
+      "mechanicalOnly": "Bản xem trước chỉ sử dụng các ngưỡng token: các chínhsách dựa trên mô hình (ở cả hai chế độ) đọc yêu cầu thật và không được mô phỏng ở đây. Thử chúng trong Sân chơi và kiểm tra trong Mức sử dụng.",
+      "outputTokens": "Token đầu ra được yêu cầu bởi yêu cầu ví dụ",
+      "outputTokensPlaceholder": "tùy chọn",
+      "outputTokensUnit": "token đầu ra được yêu cầu"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Cấp Thấp yêu cầu Nỗ lực Cao, điều này ngược lại với mục đích của Cấp Thấp. Kiểm tra xem điều này có đúng ý định không.",
+      "tier_inverted": "{{setting}}: {{lower}} được đặt cao hơn {{higher}}. Yêu cầu nhỏ hơn nhận nhiều hơn yêu cầu lớn hơn. Kiểm tra xem điều này có đúng ý định không.",
+      "values_nothing_to_propose": "{{policy}} đang ở chế độ nâng cao, nhưng không có cột cấp nào có giá trị: không có gì để đề xuất, vì vậy nó chỉ chọn cấp.",
+      "values_single_cap": "{{policy}} đang ở chế độ nâng cao, nhưng chỉ có một cấp đặt Số token đầu ra tối đa ({{value}}): mô hình không thể thay đổi nó."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Để thấy nó hoạt động, mở các cuộc gọi trong Mức sử dụng: chi tiết cuộc gọi hiển thị cấp, nguồn (Router hoặc hồ sơ) và các cài đặt được áp dụng hoặc bỏ qua, và mục truy vết \"router:call-config\" cho thấy cách quyết định cấp.",
+    "evidenceLink": "Mở các cuộc gọi của bộ định tuyến này trong Mức sử dụng",
     "policies": {
-      "title": "Các chính sách quyết định độ phức tạp",
-      "intro": "Tương tự như các chính sách định tuyến, những chính sách này tạo thành một danh sách có thứ tự: cái đầu tiên được cân nhắc nhiều nhất, cái cuối cùng ít nhất. Tất cả các chính sách được bật sẽ chạy song song, sau đó câu trả lời của chúng được kết hợp bằng cùng hệ số trọng số mà việc định tuyến sử dụng.",
+      "title": "Các chínhsách quyết định độ phức tạp",
+      "intro": "Như các chínhsách định tuyến, những chínhsách này tạo thành một danh sách có thứ tự: cái đầu nặng nhất, cái cuối nhẹ nhất. Tất cả các chínhsách được bật chạy song song, sau đó các câu trả lời của chúng được kết hợp với cùng phương pháp chấm điểm có trọng số mà định tuyến sử dụng.",
       "type": {
-        "tokens": "token đầu vào",
-        "llm": "Mô hình chat nhỏ",
+        "tokens": "Token đầu vào",
+        "llm": "Mô hình hội thoại nhỏ",
         "decision": "Mô hình quyết định"
       },
       "hint": {
-        "tokens": "Cơ chế: đếm các token đầu vào ước lượng so với hai ngưỡng dưới đây. Nhanh chóng, miễn phí, và luôn là nền tảng an toàn.",
-        "llm": "Một mô hình chat nhỏ và nhanh đọc yêu cầu và đề xuất độ phức tạp. Nó tốn thêm một cuộc gọi (hiển thị trong Usage và trong trace). Một câu hỏi ngắn có thể vẫn cần nhiều lý luận: policy này nhận thấy điều đó.",
-        "decision": "Một mô hình quyết định (không phải là một mô hình chat) phân loại yêu cầu. Rẻ hơn và nhanh hơn so với một mô hình chat."
+        "tokens": "Cơ chế: đếm số token đầu vào ước tính so với hai ngưỡng bên dưới. Nhanh, miễn phí, và luôn là cơ sở an toàn.",
+        "llm": "Một mô hình hội thoại nhỏ và nhanh đọc yêu cầu và đề xuất độ phức tạp. Nó tiêu tốn một cuộc gọi phụ (hiển thị trong Mức sử dụng và trong truy vết). Một câu hỏi ngắn vẫn có thể cần nhiều suy luận: chínhsách này nhìn thấy điều đó.",
+        "decision": "Một mô hình quyết định (không phải mô hình hội thoại) phân loại yêu cầu. Rẻ hơn và nhanh hơn mô hình hội thoại."
       },
-      "model": "Model",
-      "modelPlaceholder": "Chọn một Model",
+      "model": "Mô hình",
+      "modelPlaceholder": "Chọn một mô hình",
       "timeout": "Chờ tối đa (ms)",
-      "moveUp": "Di chuyển {{name}} lên trên",
+      "moveUp": "Di chuyển {{name}} lên",
       "moveDown": "Di chuyển {{name}} xuống",
-      "combine": "Một chính sách thất bại hoặc trả lời quá chậm sẽ bị bỏ qua: yêu cầu không bao giờ bị thất bại, và khi không có câu trả lời hữu ích thì tầng input-token được dùng."
-    }
+      "combine": "Một chínhsách bị lỗi hoặc trả lời quá muộn sẽ bị bỏ qua: yêu cầu không bao giờ bị lỗi, và nếu không có câu trả lời sử dụng được thì sẽ dùng cấp dựa trên token đầu vào.",
+      "mode": "Chế độ nâng cao: mô hình đề xuất các giá trị",
+      "modeHint": {
+        "tier": "Tắt: mô hình chọn cấp, và các giá trị là các cột cấp bên dưới.",
+        "values": "Bật: mô hình cũng đề xuất Nỗ lực, Số token đầu ra tối đa và Độ chi tiết, nằm trong phạm vi các giá trị bạn đã điền ở cột cấp. Các đề xuất được kết hợp với các chínhsách khác theo vị trí, giống như cấp."
+      },
+      "modeRange": "Số token đầu ra tối đa nằm trong khoảng từ {{min}} đến {{max}}."
+    },
+    "mediumFromOutputTokens": "Trung bình từ (token đầu ra được yêu cầu)",
+    "highFromOutputTokens": "Cao từ (token đầu ra được yêu cầu)",
+    "outputThresholdUnused": "Không dùng",
+    "outputThresholdsHint": "Tùy chọn. Chúng đếm token đầu ra mà máy khách yêu cầu (số token tối đa): cấp cao hơn giữa đầu vào và đầu ra sẽ thắng. Để trống để chỉ tính token đầu vào.",
+    "howTierOutput": "Token đầu ra mà máy khách yêu cầu cũng được tính ({{rules}} token đầu ra). Cấp cao hơn trong hai cấp sẽ được sử dụng.",
+    "valuesCombined": "các giá trị được kết hợp từ các chínhsách"
   },
   "privacy": {
     "title": "Quyền riêng tư",

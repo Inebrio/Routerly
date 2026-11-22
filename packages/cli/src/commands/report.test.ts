@@ -959,3 +959,34 @@ describe('report trace-content', () => {
     expect(stripAnsi(err.join('\n'))).toContain('trace:capture');
   });
 });
+
+describe('report call-config (ROUT-841)', () => {
+  const details = {
+    tier: 'low', source: 'router', valuesCombined: true, warnings: ['low_tier_high_effort'],
+    desired: { effort: 'high', maxOutputTokens: 1675 },
+    policies: [
+      { type: 'tokens', weight: 2, status: 'ok', tier: 'low' },
+      { type: 'llm', weight: 1, status: 'ok', tier: 'high', mode: 'values', proposed: { effort: 'high', maxOutputTokens: 4000 }, adjusted: { maxOutputTokens: 'clamped' } },
+    ],
+  };
+  it('prints each policy with its proposal and the combined values', async () => {
+    mockApi.mockResolvedValue({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'high' }, valuesCombined: true }, trace: [{ message: 'router:call-config', details }] });
+    const { out } = await run('call-config', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(text).toContain('llm (weight 1, values): tier high proposed: effort=high max-output-tokens=4000 [maxOutputTokens clamped]');
+    expect(text).toContain('Values combined from the policies: effort=high max-output-tokens=1675');
+    expect(text).toContain('Warning: tier low with effort high');
+    expect(text).toContain('Sent to the model: low (values combined): effort=high');
+  });
+  it('--json returns the applied settings and the decision', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:call-config', details }] });
+    const { out } = await run('call-config', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details });
+  });
+  it('says so when the call has no decision', async () => {
+    mockApi.mockResolvedValue({ trace: [] });
+    const { out } = await run('call-config', 'abc');
+    expect(stripAnsi(out.join('\n'))).toContain('No call configuration decision');
+  });
+});

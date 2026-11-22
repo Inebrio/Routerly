@@ -793,6 +793,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             [t('callConfig.trace.tools'), e.details?.signals?.hasTools ? t('callConfig.trace.yes') : t('callConfig.trace.no')],
             [t('callConfig.trace.messages'), String(e.details?.signals?.messageCount ?? '—')],
             [t('callConfig.trace.thresholds'), `${String(e.details?.thresholds?.mediumFromTokens ?? '—')} / ${String(e.details?.thresholds?.highFromTokens ?? '—')}`],
+            ...(e.details?.signals?.requestedOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputTokens'), String(e.details.signals.requestedOutputTokens)] as [string, string]] : []),
+            ...(e.details?.thresholds?.mediumFromOutputTokens !== undefined || e.details?.thresholds?.highFromOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputThresholds'), `${String(e.details.thresholds.mediumFromOutputTokens ?? '—')} / ${String(e.details.thresholds.highFromOutputTokens ?? '—')}`] as [string, string]] : []),
           ]} />
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
@@ -801,14 +805,28 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
                 {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
               </span>
-              <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.mode === 'values' ? ` · ${t('callConfig.trace.modeValues')}` : ''}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
+              {p.mode === 'values' && p.status === 'ok' && (
+                <span data-testid="call-config-trace-proposal">
+                  <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.proposal')}:</span>{' '}
+                  <span style={{ color: 'var(--text-primary)' }}><CallSettingsText settings={p.proposed ?? {}} /></span>
+                  {Object.keys(p.adjusted ?? {}).length > 0 && (
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      {' '}({Object.entries(p.adjusted as Record<string, string>).map(([k, v]) => `${t(`callConfig.setting.${k}`)} ${t(`callConfig.trace.adjusted.${v}`)}`).join(', ')})
+                    </span>
+                  )}
+                </span>
+              )}
               {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
             </div>
           ))}
           {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t('callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }} data-testid="call-config-trace-desired">
+            {t(e.details?.valuesCombined ? 'callConfig.trace.valuesCombined' : 'callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
           </div>
+          {(e.details?.warnings as string[] | undefined)?.map(w => (
+            <div key={w} className="call-config-warning" role="note" data-testid="call-config-trace-warning">{t(`callConfig.trace.warning.${w}`)}</div>
+          ))}
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details?.perModel as any[] | undefined)?.map((m: any, i: number) => (
             <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.8rem' }}>

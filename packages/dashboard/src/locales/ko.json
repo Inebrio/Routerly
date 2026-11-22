@@ -1395,7 +1395,7 @@
         "users": "사용자",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "호출 구성"
       },
       "backToRouters": "라우터로 돌아가기",
       "backToRoutersTitle": "라우터로 돌아가기",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "호출 구성 저장",
+      "saving": "저장 중...",
+      "saved": "저장됨",
+      "saveFailed": "호출 구성 저장 실패"
     }
   },
   "connections": {
@@ -3492,115 +3492,146 @@
   "callConfig": {
     "title": "호출 구성",
     "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
-    "fromProfileHint": "할당된 라우팅 프로필의 구성을 표시합니다. 프로필 페이지에서 편집하세요.",
+    "fromProfileHint": "지정된 라우팅 프로필의 구성을 표시합니다. 프로필 페이지에서 편집하세요.",
     "enable": "호출 구성 활성화",
-    "disabled": "호출 구성이 꺼져 있습니다. 요청은 클라이언트가 보낸 매개변수로 전달됩니다.",
-    "fromProfile": "프로필로부터",
-    "tierColumn": "Complexity",
-    "unset": "설정 안 됨",
-    "clientPolicy": "클라이언트 값 대체 대상:",
-    "keep": "클라이언트 값을 유지",
-    "override": "라우터 값으로 재정의",
-    "mediumFromTokens": "중간 기준 (입력 토큰 수)",
-    "highFromTokens": "높은 기준 (입력 토큰 수)",
-    "thresholdsHint": "중간 기준 미만의 추정 입력 토큰 수는 낮은 복잡도이며, 높은 기준부터는 높은 복잡도입니다. 기본값(2000 및 16000)을 사용하려면 비워 두세요.",
-    "hardCapWarning": "최대 출력 토큰은 엄격한 상한입니다. 상한보다 긴 응답은 잘립니다(finish_reason length / stop_reason max_tokens). Anthropic에서는 thinking에도 상한이 적용됩니다.",
-    "invalidMax": "최대 출력 토큰 수는 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
-    "invalidThresholds": "중간 기준은 높은 기준보다 낮아야 합니다.",
+    "disabled": "호출 구성은 꺼져 있습니다. 요청은 클라이언트가 보낸 매개변수로 전달됩니다.",
+    "fromProfile": "프로필에서",
+    "tierColumn": "복잡성",
+    "unset": "설정되지 않음",
+    "clientPolicy": "클라이언트의 값을 대체",
+    "keep": "클라이언트 값 유지",
+    "override": "라우터 값으로 대체",
+    "mediumFromTokens": "중간부터 (입력 토큰 수)",
+    "highFromTokens": "높음부터 (입력 토큰 수)",
+    "thresholdsHint": "추정 입력 토큰 수가 중간 임계값 미만이면 복잡성은 낮음이며, 고임계값부터는 높음입니다. 비워두면 기본값(2000 및 16000)이 사용됩니다.",
+    "hardCapWarning": "최대 출력 토큰 수는 엄격한 상한입니다: 상한보다 긴 응답은 잘립니다 (finish_reason length / stop_reason max_tokens). Anthropic에서는 thinking도 제한합니다.",
+    "invalidMax": "최대 출력 토큰 수는 {{min}}와 {{max}} 사이의 정수여야 합니다.",
+    "invalidThresholds": "중간 임계값은 고임계값보다 낮아야 합니다.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "낮음",
+      "medium": "중간",
+      "high": "높음"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "추론 노력",
       "maxOutputTokens": "최대 출력 토큰 수",
-      "verbosity": "Verbosity"
+      "verbosity": "출력 상세도"
     },
     "reason": {
       "client_kept": "클라이언트 값 유지됨",
       "unsupported": "모델에서 지원하지 않음",
-      "invalid": "유효하지 않은 값"
+      "invalid": "잘못된 값"
     },
     "trace": {
       "title": "호출 구성",
-      "tier": "tier",
+      "tier": "티어",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "프로필"
       },
-      "inputTokens": "입력 토큰 (추정)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "입력 토큰(추정)",
+      "tools": "도구",
+      "messages": "메시지",
+      "thresholds": "임계값",
+      "desired": "구성됨",
+      "skipped": "건너뜀",
       "none": "설정 없음",
-      "yes": "yes",
-      "no": "no",
+      "yes": "예",
+      "no": "아니요",
       "policyStatus": {
         "failed": "실패",
-        "timeout": "타임아웃"
+        "timeout": "시간 초과"
       },
       "policyWeight": "가중치 {{weight}}",
-      "fallback": "정책에 응답이 없었습니다: 입력-token 계층이 사용되었습니다."
+      "fallback": "응답한 정책이 없음: 입력 토큰 티어가 사용되었습니다.",
+      "outputTokens": "요청된 출력 토큰 수",
+      "outputThresholds": "출력 임계값",
+      "modeValues": "고급 모드",
+      "proposal": "제안",
+      "adjusted": {
+        "clamped": "범위 내로 조정됨",
+        "rejected": "거부됨",
+        "not_managed": "무시됨(관리되지 않음)"
+      },
+      "valuesCombined": "정책들로부터 결합됨",
+      "warning": {
+        "low_tier_high_effort": "티어 낮음에 추론 노력 높음: 적용되었으며 차단되지는 않습니다. 고급 모드 제안이나 티어 열을 확인하세요."
+      }
     },
     "editProfile": "프로필 편집",
-    "clientPolicyHint": "꺼짐: 클라이언트가 이미 보낸 값을 유지합니다. 켜짐: 라우터의 값으로 대체합니다.",
+    "clientPolicyHint": "꺼짐: 클라이언트가 이미 보낸 값이 유지됩니다. 켜짐: 라우터 값이 이를 대체합니다.",
     "error": {
-      "invalid_max_output_tokens": "최대 출력 토큰은 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
-      "invalid_thresholds": "중간 임계값은 높음 임계값보다 낮아야 합니다.",
+      "invalid_max_output_tokens": "최대 출력 토큰 수는 {{min}}와 {{max}} 사이의 정수여야 합니다.",
+      "invalid_thresholds": "중간 임계값은 고임계값보다 낮아야 합니다.",
       "duplicate_policy": "각 정책은 한 번만 나타날 수 있습니다.",
-      "policy_model_required": "활성화된 모든 모델 기반 정책에 대해 모델을 선택하세요.",
-      "invalid_policy_timeout": "대기 시간은 500에서 60000 ms 사이여야 합니다."
+      "policy_model_required": "활성화된 모델 기반 정책마다 모델을 선택하세요.",
+      "invalid_policy_timeout": "대기 시간은 500에서 60000 ms 사이여야 합니다.",
+      "invalid_policy_mode": "고급 모드는 모델 기반 정책에서만 사용할 수 있습니다."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "호출 구성은 선택된 모델을 어떻게 호출할지 결정합니다: 요청의 추정 크기에 따라 추론 노력, 최대 출력 토큰 수 및 출력 상세도를 설정합니다.",
+      "notPolicy": "이것은 라우팅 정책이 아닙니다(정책은 어떤 모델이 응답할지 선택합니다) 또한 자동으로 동작하지 않습니다: 활성화하고 아래에서 최소 한 가지 설정을 입력해야 동작합니다. 기본적으로 꺼져 있습니다.",
+      "when": "짧은 요청은 저렴하고 빠르게 유지하고, 길거나 도구를 사용하는 요청에는 더 많은 여유를 주려면 사용하세요."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "각 요청은 추정 입력 토큰 수에 따라 티어에 배치됩니다: 낮음은 {{mediumFromTokens}} 미만, 중간은 {{mediumFromTokens}} 이상(또는 도구가 있는 모든 요청), 높음은 {{highFromTokens}} 이상. 해당 티어의 설정이 호출에 적용됩니다.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}} 토큰 미만, 도구 없음",
+      "medium": "{{mediumFromTokens}} 토큰 이상 또는 도구 사용",
+      "high": "{{highFromTokens}} 토큰 이상"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "예: 클라이언트가 최대 토큰 수 1000을 보내고 티어가 512를 요구한다고 합시다. 꺼짐: 1000이 전송됩니다(클라이언트가 승). 켜짐: 512가 전송됩니다(라우터가 승).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "미리보기는 입력-token 정책만 사용합니다: 모델 기반 정책은 실제 요청을 읽고 여기서는 시뮬레이션되지 않습니다."
+      "title": "미리보기",
+      "tokens": "예시 요청의 입력 토큰 수",
+      "tokensUnit": "입력 토큰",
+      "tools": "도구 사용",
+      "invalid": "토큰 수를 입력하세요. 0 이상이어야 합니다.",
+      "result": "토큰 {{tokens}}의 요청은 티어 {{tier}}입니다. 다음 설정으로 호출됩니다:",
+      "mechanicalOnly": "미리보기는 토큰 임계값만 사용합니다: 모델 기반 정책(두 모드 모두)은 실제 요청을 읽으며 여기서는 시뮬레이션되지 않습니다. 플레이그라운드에서 테스트하고 사용량에서 확인하세요.",
+      "outputTokens": "예시 요청이 요청한 출력 토큰 수",
+      "outputTokensPlaceholder": "선택사항",
+      "outputTokensUnit": "요청된 출력 토큰 수"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "낮음 티어가 추론 노력 '높음'을 요구하고 있습니다. 이는 낮음의 의도와 반대입니다. 의도한 설정인지 확인하세요.",
+      "tier_inverted": "{{setting}}: {{lower}}가 {{higher}}보다 더 높게 설정되어 있습니다. 작은 요청이 큰 요청보다 더 많은 자원을 받습니다. 의도한 설정인지 확인하세요.",
+      "values_nothing_to_propose": "{{policy}}가 고급 모드이지만 어떤 티어 열에도 값이 없습니다: 제안할 것이 없어 티어만 선택합니다.",
+      "values_single_cap": "{{policy}}가 고급 모드이지만 한 티어만 최대 출력 토큰 수({{value}})를 설정했습니다: 모델이 이를 변경할 수 없습니다."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "작동을 확인하려면 사용량에서 호출을 열어보세요: 호출 세부 정보에 티어, 출처(라우터 또는 프로필) 및 적용되거나 건너뛴 설정이 표시되며, 트레이스 항목 \"router:call-config\"는 티어가 어떻게 결정되었는지 보여줍니다.",
+    "evidenceLink": "이 라우터의 호출을 사용량에서 열기",
     "policies": {
-      "title": "복잡성을 결정하는 정책",
-      "intro": "라우팅 정책과 마찬가지로 이 역시 정렬된 목록을 형성합니다: 처음 것이 가장 큰 가중치를 가지며, 마지막 것이 가장 작습니다. 활성화된 모든 정책은 병렬로 실행되며, 그런 다음 그들의 답변이 라우팅에서 사용하는 동일한 가중 점수로 결합됩니다.",
+      "title": "복잡도를 결정하는 정책",
+      "intro": "라우팅 정책과 마찬가지로, 이들은 정렬된 목록을 형성합니다: 첫 번째가 가장 큰 비중을 차지하고 마지막이 가장 적게 차지합니다. 활성화된 정책은 모두 병렬로 실행된 다음, 응답은 라우팅이 사용하는 동일한 가중 점수 방식으로 결합됩니다.",
       "type": {
-        "tokens": "입력 tokens",
+        "tokens": "입력 토큰",
         "llm": "소형 채팅 모델",
-        "decision": "의사결정 모델"
+        "decision": "결정 모델"
       },
       "hint": {
-        "tokens": "기계적: 아래 두 임계값에 대해 추정 입력 token 수를 계산합니다. 즉시, 무료이며 항상 안전한 기본값.",
-        "llm": "작고 빠른 채팅 모델이 요청을 읽고 복잡성을 권장합니다. 이는 한 번의 추가 호출이 필요합니다(Usage 및 추적에서 확인 가능). 짧은 질문도 여전히 많은 추론이 필요할 수 있습니다: 이 정책은 그것을 봅니다.",
-        "decision": "의사결정 모델(채팅 모델이 아님)이 요청을 분류합니다. 채팅 모델보다 더 저렴하고 빠릅니다."
+        "tokens": "기계적 방식: 추정 입력 토큰을 아래 두 임계값과 비교합니다. 즉시, 무료이며 항상 안전한 기본입니다.",
+        "llm": "작고 빠른 채팅 모델이 요청을 읽고 복잡도를 추천합니다. 추가 호출 하나의 비용이 듭니다(사용량과 트레이스에서 확인 가능). 짧은 질문이라도 많은 추론이 필요한 경우가 있습니다: 이 정책은 이를 감지합니다.",
+        "decision": "결정 모델(채팅 모델 아님)은 요청을 분류합니다. 채팅 모델보다 저렴하고 빠릅니다."
       },
-      "model": "Model",
+      "model": "모델",
       "modelPlaceholder": "모델 선택",
-      "timeout": "최대 대기 시간 (ms)",
-      "moveUp": "{{name}}를 위로 이동",
-      "moveDown": "{{name}}를 아래로 이동",
-      "combine": "실패하거나 응답이 너무 늦은 정책은 제외됩니다: 요청은 결코 실패하지 않으며, 유용한 응답이 없으면 입력-token 계층이 사용됩니다."
-    }
+      "timeout": "최대 대기 시간(ms)",
+      "moveUp": "{{name}}을(를) 위로 이동",
+      "moveDown": "{{name}}을(를) 아래로 이동",
+      "combine": "실패하거나 응답이 너무 늦은 정책은 제외됩니다: 요청이 실패하지 않으며, 사용 가능한 답변이 없으면 입력 토큰 티어가 사용됩니다.",
+      "mode": "고급 모드: 모델이 값을 제안합니다",
+      "modeHint": {
+        "tier": "꺼짐: 모델은 티어를 선택하고 값은 아래 티어 열의 값이 됩니다.",
+        "values": "켜짐: 모델은 또한 티어 열에 입력한 값 범위 내에서 추론 노력, 최대 출력 토큰 수 및 출력 상세도를 제안합니다. 제안은 티어와 마찬가지로 다른 정책들과 위치별로 결합됩니다."
+      },
+      "modeRange": "최대 출력 토큰 수는 {{min}}과 {{max}} 사이여야 합니다."
+    },
+    "mediumFromOutputTokens": "중간부터 (요청된 출력 토큰 수)",
+    "highFromOutputTokens": "높음부터 (요청된 출력 토큰 수)",
+    "outputThresholdUnused": "사용 안 함",
+    "outputThresholdsHint": "선택사항입니다. 클라이언트가 요청한 출력 토큰 수(최대 토큰)를 계산합니다: 입력과 출력 중 높은 쪽의 티어가 적용됩니다. 비워두면 입력 토큰만 계산됩니다.",
+    "howTierOutput": "클라이언트가 요청한 출력 토큰도 계산됩니다 ({{rules}} 출력 토큰). 두 티어 중 더 높은 것이 사용됩니다.",
+    "valuesCombined": "정책들로부터 결합된 값"
   },
   "privacy": {
     "title": "개인정보 보호",

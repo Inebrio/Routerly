@@ -1395,7 +1395,7 @@
         "users": "用户",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "调用配置"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "保存调用配置",
+      "saving": "保存中...",
+      "saved": "已保存",
+      "saveFailed": "保存调用配置失败"
     }
   },
   "connections": {
@@ -3492,30 +3492,30 @@
   "callConfig": {
     "title": "调用配置",
     "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
-    "fromProfileHint": "显示分配的路由配置文件的配置。请在配置文件页面编辑。",
+    "fromProfileHint": "显示已分配路由配置文件的配置。在配置文件页面上编辑。",
     "enable": "启用调用配置",
-    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "disabled": "调用配置已关闭。请求将使用客户端发送的参数转发。",
     "fromProfile": "来自配置文件",
-    "tierColumn": "Complexity",
+    "tierColumn": "复杂性",
     "unset": "未设置",
     "clientPolicy": "替换客户端的值：",
-    "keep": "保留客户端值",
-    "override": "用路由器值覆盖",
-    "mediumFromTokens": "中等阈值（输入令牌数）",
-    "highFromTokens": "高阈值（输入令牌数）",
-    "thresholdsHint": "估算的输入令牌数低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
-    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
-    "invalidMax": "最大输出令牌数必须是 {{min}} 到 {{max}} 之间的整数。",
-    "invalidThresholds": "中等阈值必须低于高阈值。",
+    "keep": "保留客户端的值",
+    "override": "用路由器的值覆盖",
+    "mediumFromTokens": "中 起始于（输入令牌）",
+    "highFromTokens": "高 起始于（输入令牌）",
+    "thresholdsHint": "估算的输入令牌数低于中阈值为低复杂性；达到高阈值则为高复杂性。留空以使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出令牌数是硬限制：超过限制的响应会被截断 (finish_reason length / stop_reason max_tokens)。在 Anthropic 上它也限制 thinking。",
+    "invalidMax": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
+    "invalidThresholds": "中阈值必须低于高阈值。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "推理努力",
       "maxOutputTokens": "最大输出令牌数",
-      "verbosity": "Verbosity"
+      "verbosity": "详尽程度"
     },
     "reason": {
       "client_kept": "保留客户端值",
@@ -3524,83 +3524,114 @@
     },
     "trace": {
       "title": "调用配置",
-      "tier": "tier",
+      "tier": "层级",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "配置文件"
       },
-      "inputTokens": "输入令牌（估计）",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "输入令牌（估算）",
+      "tools": "工具",
+      "messages": "消息",
+      "thresholds": "阈值",
+      "desired": "已配置",
+      "skipped": "已跳过",
       "none": "无设置",
-      "yes": "yes",
-      "no": "no",
+      "yes": "是",
+      "no": "否",
       "policyStatus": {
         "failed": "失败",
         "timeout": "超时"
       },
       "policyWeight": "权重 {{weight}}",
-      "fallback": "没有策略给出答案：使用了 input-token 层。"
+      "fallback": "没有策略给出答案：使用了基于输入令牌的层级。",
+      "outputTokens": "请求的输出令牌数",
+      "outputThresholds": "输出阈值",
+      "modeValues": "高级模式",
+      "proposal": "提案",
+      "adjusted": {
+        "clamped": "已调入范围内",
+        "rejected": "已拒绝",
+        "not_managed": "已忽略（不受管理）"
+      },
+      "valuesCombined": "由策略合并",
+      "warning": {
+        "low_tier_high_effort": "层级 低 且 推理努力 为 高：已应用，未被阻止。检查高级模式提案或层级列。"
+      }
     },
     "editProfile": "编辑配置文件",
-    "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
+    "clientPolicyHint": "关：保留客户端已经发送的值。开：用路由器的值替换它。",
     "error": {
-      "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
-      "invalid_thresholds": "中等阈值必须低于高阈值。",
+      "invalid_max_output_tokens": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
+      "invalid_thresholds": "中阈值必须低于高阈值。",
       "duplicate_policy": "每个策略只能出现一次。",
       "policy_model_required": "为每个启用的基于模型的策略选择一个模型。",
-      "invalid_policy_timeout": "等待时间必须在 500 和 60000 ms 之间。"
+      "invalid_policy_timeout": "等待时间必须在 500 到 60000 毫秒之间。",
+      "invalid_policy_mode": "高级模式仅适用于基于模型的策略。"
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "调用配置决定如何调用所选模型：根据每个请求的估算大小决定推理努力、最大输出令牌数和详尽程度。",
+      "notPolicy": "它不是路由策略（策略决定哪个模型回答），也不是自动的：在您启用并至少填写下面的一项设置之前，它不会起作用。默认关闭。",
+      "when": "用于让短请求保持低成本和快速，并为长请求或使用工具的请求提供更多空间。"
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "每个请求根据估算的输入令牌数被分配到一个层级：低：低于 {{mediumFromTokens}}；中：从 {{mediumFromTokens}} 起（或任何带工具的请求）；高：从 {{highFromTokens}} 起。调用时应用该层级的设置。",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "低：少于 {{mediumFromTokens}} 个令牌，且无工具",
+      "medium": "中：从 {{mediumFromTokens}} 个令牌起，或使用工具",
+      "high": "高：从 {{highFromTokens}} 个令牌起"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "示例：客户端发送最大输出令牌数 1000，而层级规定 512。关：发送 1000（客户端胜出）。开：发送 512（路由器胜出）。",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "预览仅使用 input-token 策略：基于模型的策略读取真实请求，但此处不进行模拟。"
+      "title": "预览",
+      "tokens": "示例请求的输入令牌数",
+      "tokensUnit": "输入令牌",
+      "tools": "包含工具",
+      "invalid": "请输入令牌数，0 或以上。",
+      "result": "一个 {{tokens}} 令牌的请求属于层级 {{tier}}。调用参数为：",
+      "mechanicalOnly": "预览仅使用令牌阈值：基于模型的策略（两种模式）会读取真实请求，这里不模拟。请在测试台中尝试并在使用中检查。",
+      "outputTokens": "示例请求要求的输出令牌数",
+      "outputTokensPlaceholder": "可选",
+      "outputTokensUnit": "请求的输出令牌数"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "低层级要求推理努力为高，这与低层级的目的相悖。请确认这是有意的。",
+      "tier_inverted": "{{setting}}：{{lower}} 被设置得高于 {{higher}}。较小的请求得到的比更大的请求更多。请确认这是有意的。",
+      "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有任何层级列有值：没有可提议的内容，因此它只选择层级。",
+      "values_single_cap": "{{policy}} 处于高级模式，但只有一个层级设置了最大输出令牌数（{{value}}）：模型无法更改它。"
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "要查看其是否生效，请在 使用 中打开调用：调用详情显示层级、来源（路由器或配置文件）以及已应用或跳过的设置，且跟踪条目 \"router:call-config\" 显示层级是如何决定的。",
+    "evidenceLink": "在 使用 中打开此路由器的调用",
     "policies": {
       "title": "决定复杂性的策略",
-      "intro": "与路由策略类似，这些策略形成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后用与路由使用的加权分数相同的方式对答案进行汇总。",
+      "intro": "与路由策略类似，这些组成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后它们的答案按路由使用的相同加权评分进行合并。",
       "type": {
-        "tokens": "输入 token",
-        "llm": "小型聊天模型",
+        "tokens": "输入令牌",
+        "llm": "小型对话模型",
         "decision": "决策模型"
       },
       "hint": {
-        "tokens": "机械式：将估算的输入 token 数与以下两个阈值进行对比。即时、免费，且始终是安全的基础。",
-        "llm": "一个小型、快速的聊天模型读取请求并建议复杂度。它需要额外调用一次（在 Usage 与跟踪中可见）。一个简短的问题仍然可能需要大量推理：此策略会看到这一点。",
-        "decision": "一个决策模型（非聊天模型）对请求进行分类。比聊天模型更便宜、更快。"
+        "tokens": "机械：将估算的输入令牌数与下面两个阈值比较。即时、免费，始终是安全的基础。",
+        "llm": "一个小型、快速的对话模型会读取请求并建议复杂性。它会产生一次额外调用（在 使用 和 跟踪 中可见）。一个简短的问题仍可能需要大量推理：该策略能识别到这一点。",
+        "decision": "决策模型（非对话模型）对请求进行分类。比对话模型更便宜且更快。"
       },
       "model": "模型",
-      "modelPlaceholder": "选择一个模型",
-      "timeout": "最多等待（ms）",
-      "moveUp": "将 {{name}} 向上移动",
-      "moveDown": "将 {{name}} 向下移动",
-      "combine": "若策略在失败或回答太慢时将被排除，请求不会因此失败；在没有可用答案时，将使用 input-token 层。"
-    }
+      "modelPlaceholder": "选择模型",
+      "timeout": "最多等待（毫秒）",
+      "moveUp": "将 {{name}} 上移",
+      "moveDown": "将 {{name}} 下移",
+      "combine": "失败或响应过慢的策略将被忽略：请求不会因此失败，若无可用答案则使用基于输入令牌的层级。",
+      "mode": "高级模式：模型提议数值",
+      "modeHint": {
+        "tier": "关：模型只选择层级，数值取自下方的层级列。",
+        "values": "开：模型还会在您在层级列中填写的数值范围内提议推理努力、最大输出令牌数和详尽程度。提案按位置与其他策略合并，类似层级的合并方式。"
+      },
+      "modeRange": "最大输出令牌数在 {{min}} 到 {{max}} 之间。"
+    },
+    "mediumFromOutputTokens": "中 起始于（请求的输出令牌数）",
+    "highFromOutputTokens": "高 起始于（请求的输出令牌数）",
+    "outputThresholdUnused": "未使用",
+    "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
+    "howTierOutput": "客户端请求的输出令牌也会计入（{{rules}} 输出令牌）。使用两者中较高的层级。",
+    "valuesCombined": "由策略合并的数值"
   },
   "privacy": {
     "title": "隐私",

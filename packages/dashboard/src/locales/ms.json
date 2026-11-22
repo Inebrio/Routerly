@@ -1395,7 +1395,7 @@
         "users": "Pengguna",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Konfigurasi panggilan"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Simpan konfigurasi panggilan",
+      "saving": "Menyimpan...",
+      "saved": "Disimpan",
+      "saveFailed": "Gagal menyimpan konfigurasi panggilan"
     }
   },
   "connections": {
@@ -3492,30 +3492,30 @@
   "callConfig": {
     "title": "Konfigurasi panggilan",
     "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah.",
-    "fromProfileHint": "Menunjukkan konfigurasi profil penghalaan yang ditetapkan. Sunting di halaman profil.",
-    "enable": "Dayakan konfigurasi panggilan",
-    "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dihantar klien.",
+    "fromProfileHint": "Menunjukkan konfigurasi profil Routing yang ditetapkan. Suntingnya di halaman profil.",
+    "enable": "Aktifkan konfigurasi panggilan",
+    "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dihantar oleh klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Complexity",
-    "unset": "Tidak ditetapkan",
+    "tierColumn": "Kerumitan",
+    "unset": "Belum ditetapkan",
     "clientPolicy": "Gantikan nilai klien untuk",
-    "keep": "Kekalkan nilai klien",
-    "override": "Ganti dengan nilai penghala",
+    "keep": "Pertahankan nilai klien",
+    "override": "Gantikan dengan nilai Router",
     "mediumFromTokens": "Sederhana dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
-    "thresholdsHint": "Anggaran token input di bawah ambang sederhana adalah kerumitan rendah; dari ambang tinggi ia adalah tinggi. Biarkan kosong untuk nilai lalai (2000 dan 16000).",
-    "hardCapWarning": "Token output maksimum ialah had keras: respons yang lebih panjang daripada had akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic ia turut mengehadkan pemikiran.",
-    "invalidMax": "Token output maksimum mesti berupa nombor bulat antara {{min}} dan {{max}}.",
-    "invalidThresholds": "Ambang sederhana mesti lebih rendah daripada ambang tinggi.",
+    "thresholdsHint": "Token input dianggarkan di bawah ambang Sederhana adalah kerumitan Rendah; dari ambang Tinggi adalah kerumitan Tinggi. Biarkan kosong untuk nilai lalai (2000 dan 16000).",
+    "hardCapWarning": "Token output maksimum adalah had tegas: respons yang lebih panjang daripada had akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic ia juga mengehadkan thinking.",
+    "invalidMax": "Token output maksimum mesti nombor bulat antara {{min}} dan {{max}}.",
+    "invalidThresholds": "Ambang Sederhana mesti lebih rendah daripada ambang Tinggi.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Rendah",
+      "medium": "Sederhana",
+      "high": "Tinggi"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Usaha",
       "maxOutputTokens": "Token output maksimum",
-      "verbosity": "Verbosity"
+      "verbosity": "Perincian"
     },
     "reason": {
       "client_kept": "nilai klien dikekalkan",
@@ -3524,83 +3524,114 @@
     },
     "trace": {
       "title": "KONFIGURASI PANGGILAN",
-      "tier": "tier",
+      "tier": "tahap",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Token input (anggaran)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Token input (dianggarkan)",
+      "tools": "Alat",
+      "messages": "Mesej",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilangkau",
       "none": "tiada tetapan",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ya",
+      "no": "tidak",
       "policyStatus": {
         "failed": "gagal",
         "timeout": "masa tamat"
       },
       "policyWeight": "berat {{weight}}",
-      "fallback": "Tiada polisi yang menjawab: tier input-token telah digunakan."
+      "fallback": "Tiada polisi menjawab: tahap token input digunakan.",
+      "outputTokens": "Token output yang diminta",
+      "outputThresholds": "Ambang output",
+      "modeValues": "mod lanjutan",
+      "proposal": "Cadangan",
+      "adjusted": {
+        "clamped": "dibawa ke julat",
+        "rejected": "ditolak",
+        "not_managed": "diabaikan (tidak dikawal)"
+      },
+      "valuesCombined": "Digabungkan daripada polisi",
+      "warning": {
+        "low_tier_high_effort": "Tahap Rendah dengan Usaha Tinggi: digunakan, bukan disekat. Semak cadangan mod lanjutan atau lajur tahap."
+      }
     },
-    "editProfile": "Edit profil",
-    "clientPolicyHint": "Mati: nilai yang sudah dihantar oleh klien dikekalkan. Hidup: nilai router menggantikannya.",
+    "editProfile": "Sunting profil",
+    "clientPolicyHint": "Dimatikan: nilai yang sudah dihantar oleh klien dikekalkan. Diaktifkan: nilai Router menggantikannya.",
     "error": {
-      "invalid_max_output_tokens": "Token output maksimum mestilah integer antara {{min}} dan {{max}}.",
-      "invalid_thresholds": "Ambang sederhana mestilah lebih rendah daripada ambang tinggi.",
+      "invalid_max_output_tokens": "Token output maksimum mesti nombor bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang Sederhana mesti lebih rendah daripada ambang Tinggi.",
       "duplicate_policy": "Setiap polisi hanya boleh muncul sekali.",
       "policy_model_required": "Pilih model untuk setiap polisi berasaskan model yang diaktifkan.",
-      "invalid_policy_timeout": "Masa menunggu mestilah antara 500 dan 60000 ms."
+      "invalid_policy_timeout": "Masa menunggu mesti antara 500 dan 60000 ms.",
+      "invalid_policy_mode": "Mod lanjutan hanya tersedia untuk polisi berasaskan model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Konfigurasi panggilan menentukan BAGAIMANA model terpilih dipanggil: Usaha, Token output maksimum dan Perincian, mengikut saiz anggaran setiap permintaan.",
+      "notPolicy": "Ia bukan polisi Routing (polisi memilih MANA model yang menjawab) dan ia bukan automatik: ia tidak melakukan apa-apa sehingga anda mengaktifkannya dan mengisi sekurang-kurangnya satu tetapan di bawah. Ia dimatikan secara lalai.",
+      "when": "Gunakan ia untuk memastikan permintaan pendek kekal murah dan pantas, dan memberi permintaan panjang atau yang menggunakan alat lebih ruang."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Setiap permintaan diletakkan dalam tahap berdasarkan anggaran token inputnya: Rendah di bawah {{mediumFromTokens}}, Sederhana dari {{mediumFromTokens}} (atau sebarang permintaan dengan alat), Tinggi dari {{highFromTokens}}. Tetapan bagi tahap tersebut diterapkan pada panggilan.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Di bawah {{mediumFromTokens}} token, tiada alat",
+      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
+      "high": "Dari {{highFromTokens}} token"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Contoh: klien menghantar maks token 1000 dan tahap menyatakan 512. Dimatikan: 1000 dihantar (klien menang). Diaktifkan: 512 dihantar (Router menang).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Pratonton hanya menggunakan polisi input-token: polisi berasaskan model membaca permintaan sebenar dan tidak disimulasikan di sini."
+      "title": "Pratonton",
+      "tokens": "Token input bagi permintaan contoh",
+      "tokensUnit": "token input",
+      "tools": "dengan alat",
+      "invalid": "Masukkan bilangan token, 0 atau lebih.",
+      "result": "Permintaan sebanyak {{tokens}} token adalah Tahap {{tier}}. Ia dipanggil dengan:",
+      "mechanicalOnly": "Pratonton hanya menggunakan ambang token: polisi berasaskan model (dalam kedua-dua mod) membaca permintaan sebenar dan tidak disimulasikan di sini. Cuba mereka di Playground dan periksa di Penggunaan.",
+      "outputTokens": "Token output yang diminta oleh permintaan contoh",
+      "outputTokensPlaceholder": "pilihan",
+      "outputTokensUnit": "token output yang diminta"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Tahap Rendah meminta Usaha Tinggi, yang bertentangan dengan tujuan Tahap Rendah. Periksa bahawa ini dimaksudkan.",
+      "tier_inverted": "{{setting}}: {{lower}} ditetapkan lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapat lebih daripada yang lebih besar. Periksa bahawa ini dimaksudkan.",
+      "values_nothing_to_propose": "{{policy}} berada dalam mod lanjutan, tetapi tiada lajur tahap mempunyai nilai: tiada apa untuk dicadangkan, jadi ia hanya memilih tahap.",
+      "values_single_cap": "{{policy}} berada dalam mod lanjutan, tetapi hanya satu tahap menetapkan Token output maksimum ({{value}}): model tidak boleh mengubahnya."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Untuk melihat bahawa ia berfungsi, buka panggilan di Penggunaan: butiran panggilan menunjukkan tahap, sumber (Router atau profil) dan tetapan yang diterapkan atau dilangkau, dan entri jejak \"router:call-config\" menunjukkan bagaimana tahap diputuskan.",
+    "evidenceLink": "Buka panggilan Router ini di Penggunaan",
     "policies": {
       "title": "Polisi yang menentukan kerumitan",
-      "intro": "Seperti polisi routing, ini membentuk senarai berperingkat: yang pertama membawa berat tertinggi, yang terakhir terendah. Semua polisi yang dihidupkan berjalan secara selari, kemudian jawapan mereka digabungkan dengan skor berperingkat yang sama seperti yang digunakan oleh routing.",
+      "intro": "Seperti polisi Routing, ini membentuk senarai berurutan: yang pertama mempunyai berat paling besar, yang terakhir paling kecil. Semua polisi yang diaktifkan berjalan selari, kemudian jawapan mereka digabungkan dengan skor berwajaran yang sama yang digunakan oleh Routing.",
       "type": {
-        "tokens": "Input token",
-        "llm": "Model chat kecil",
+        "tokens": "Token input",
+        "llm": "Model sembang kecil",
         "decision": "Model keputusan"
       },
       "hint": {
-        "tokens": "Mekanikal: mengira anggaran input token berbanding dua had di bawah. Segera, percuma, dan sentiasa asas yang selamat.",
-        "llm": "Sebuah model chat kecil yang pantas membaca permintaan dan mencadangkan kerumitannya. Ia memerlukan satu panggilan tambahan (terlihat dalam Usage dan dalam jejak). Soalan yang pendek masih boleh memerlukan banyak penalaran: polisi ini melihatnya.",
-        "decision": "Satu polisi keputusan (bukan model chat) mengklasifikasikan permintaan. Lebih murah dan lebih pantas daripada model chat."
+        "tokens": "Mekanikal: mengira anggaran token input terhadap dua ambang di bawah. Segera, percuma, dan sentiasa asas yang selamat.",
+        "llm": "Model sembang kecil dan pantas membaca permintaan dan mengesyorkan kerumitan. Ia memerlukan satu panggilan tambahan (terlihat di Penggunaan dan dalam jejak). Soalan pendek masih boleh memerlukan banyak penalaran: polisi ini melihat itu.",
+        "decision": "Model keputusan (bukan model sembang) mengklasifikasikan permintaan. Lebih murah dan lebih pantas daripada model sembang."
       },
       "model": "Model",
       "modelPlaceholder": "Pilih model",
-      "timeout": "Tunggu maksimum (ms)",
-      "moveUp": "Gerakkan {{name}} ke atas",
-      "moveDown": "Gerakkan {{name}} ke bawah",
-      "combine": "Satu polisi yang gagal atau menjawab terlalu lewat akan dikecualikan: permintaan tidak pernah gagal, dan tanpa jawapan yang boleh digunakan, tier input-token akan digunakan."
-    }
+      "timeout": "Tunggu paling lama (ms)",
+      "moveUp": "Pindahkan {{name}} ke atas",
+      "moveDown": "Pindahkan {{name}} ke bawah",
+      "combine": "Polisi yang gagal atau menjawab terlalu lambat dikeluarkan: permintaan tidak pernah gagal, dan tanpa jawapan yang boleh digunakan tahap token input digunakan.",
+      "mode": "Mod lanjutan: model mencadangkan nilai",
+      "modeHint": {
+        "tier": "Dimatikan: model memilih tahap, dan nilai adalah daripada lajur tahap di bawah.",
+        "values": "Diaktifkan: model juga mencadangkan Usaha, Token output maksimum dan Perincian, dalam julat nilai yang anda isi dalam lajur tahap. Cadangan digabungkan dengan polisi lain mengikut kedudukan, seperti tahap."
+      },
+      "modeRange": "Token output maksimum antara {{min}} dan {{max}}."
+    },
+    "mediumFromOutputTokens": "Sederhana dari (token output yang diminta)",
+    "highFromOutputTokens": "Tinggi dari (token output yang diminta)",
+    "outputThresholdUnused": "Tidak digunakan",
+    "outputThresholdsHint": "Pilihan. Ia mengira token output yang diminta oleh klien (maks token): tahap yang lebih tinggi antara input dan output menang. Biarkan kosong untuk mengira hanya token input.",
+    "howTierOutput": "Token output yang diminta oleh klien juga dikira ({{rules}} token output). Tahap yang lebih tinggi antara kedua-duanya digunakan.",
+    "valuesCombined": "nilai digabungkan daripada polisi"
   },
   "privacy": {
     "title": "Privasi",

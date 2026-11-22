@@ -1395,7 +1395,7 @@
         "users": "משתמשים",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "הגדרת שיחה"
       },
       "backToRouters": "חזרה לנתבים",
       "backToRoutersTitle": "חזרה לנתבים",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "שמור הגדרת שיחה",
+      "saving": "שומר...",
+      "saved": "נשמרו",
+      "saveFailed": "שמירת הגדרת השיחה נכשלה"
     }
   },
   "connections": {
@@ -3492,115 +3492,146 @@
   "callConfig": {
     "title": "הגדרת שיחה",
     "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה.",
-    "fromProfileHint": "מציג את ההגדרות של פרופיל הראוטינג שהוקצה. ערוך אותן בדף הפרופיל.",
-    "enable": "אפשר הגדרת שיחה",
+    "fromProfileHint": "מציגה את התצורה של פרופיל הניתוב המוקצה. ערוך אותו בעמוד הפרופיל.",
+    "enable": "הפעל הגדרת שיחה",
     "disabled": "הגדרת השיחה כבויה. הבקשות מועברות עם הפרמטרים שהלקוח שלח.",
     "fromProfile": "מהפרופיל",
-    "tierColumn": "Complexity",
+    "tierColumn": "מורכבות",
     "unset": "לא הוגדר",
-    "clientPolicy": "החלפת ערך הלקוח עבור",
-    "keep": "שמור על הערך של הלקוח",
-    "override": "בטל והחלף בערך של ה-Router",
-    "mediumFromTokens": "בינוני מ-(טוקנים קלט)",
-    "highFromTokens": "גבוה מ-(טוקנים קלט)",
-    "thresholdsHint": "טוקני הקלט המשוערים מתחת לסף הבינוני הם מורכבות נמוכה; מהסף הגבוה הם מורכבות גבוהה. השאר ריק לברירות המחדל (2000 ו-16000).",
-    "hardCapWarning": "מקסימום טוקני פלט הוא תקרה קשיחה: תשובות ארוכות מהתקרה נחתכות (finish_reason length / stop_reason max_tokens). ב-Anthropic היא מגבילה גם את החשיבה.",
+    "clientPolicy": "החלף את ערך הלקוח עבור",
+    "keep": "השאר את ערך הלקוח",
+    "override": "החלף בערך של הנתב",
+    "mediumFromTokens": "בינוני החל מ (טוקני קלט)",
+    "highFromTokens": "גבוה החל מ (טוקני קלט)",
+    "thresholdsHint": "טוקני הקלט המשוערים מתחת לסף הבינוני הם בעלי מורכבות נמוכה; החל מהסף הגבוה הם בעלי מורכבות גבוהה. השאר ריק כדי להשתמש בערכי ברירת המחדל (2000 ו-16000).",
+    "hardCapWarning": "מספר טוקנים מקסימלי לפלט הוא גבול מחמיר: תשובות ארוכות מהגבול ייחתכו (finish_reason length / stop_reason max_tokens). ב-Anthropic הוא גם מגביל את thinking.",
     "invalidMax": "מספר טוקנים מקסימלי לפלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
     "invalidThresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "נמוך",
+      "medium": "בינוני",
+      "high": "גבוה"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "מאמץ",
       "maxOutputTokens": "מספר טוקנים מקסימלי לפלט",
-      "verbosity": "Verbosity"
+      "verbosity": "רמת פירוט"
     },
     "reason": {
-      "client_kept": "הערך של הלקוח נשמר",
-      "unsupported": "המודל לא תומך בכך",
+      "client_kept": "ערך הלקוח נשמר",
+      "unsupported": "לא נתמך על ידי המודל",
       "invalid": "ערך לא חוקי"
     },
     "trace": {
       "title": "הגדרת שיחה",
-      "tier": "tier",
+      "tier": "רמה",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "פרופיל"
       },
-      "inputTokens": "טוקני קלט (משוער)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "ללא הגדרות",
-      "yes": "yes",
-      "no": "no",
+      "inputTokens": "טוקני קלט (משוערים)",
+      "tools": "כלים",
+      "messages": "הודעות",
+      "thresholds": "ספים",
+      "desired": "מוגדר",
+      "skipped": "הושמט",
+      "none": "אין הגדרות",
+      "yes": "כן",
+      "no": "לא",
       "policyStatus": {
         "failed": "נכשל",
-        "timeout": "הסתיים בזמן"
+        "timeout": "נגמר הזמן"
       },
       "policyWeight": "משקל {{weight}}",
-      "fallback": "לא נענתה אף מדיניות: השתמשו בשכבת input-token."
+      "fallback": "אף מדיניות לא השיבה: נעשה שימוש ברמה לפי טוקני הקלט.",
+      "outputTokens": "טוקני פלט מבוקשים",
+      "outputThresholds": "ספי פלט",
+      "modeValues": "מצב מתקדם",
+      "proposal": "הצעה",
+      "adjusted": {
+        "clamped": "הובא לטווח",
+        "rejected": "נדחה",
+        "not_managed": "התעלמו (לא מנוהל)"
+      },
+      "valuesCombined": "משולב מהמדיניות",
+      "warning": {
+        "low_tier_high_effort": "רמה נמוכה עם מאמץ גבוה: יושם, לא נחסם. בדוק את ההצעות במצב מתקדם או את עמודות הרמה."
+      }
     },
-    "editProfile": "עריכת פרופיל",
-    "clientPolicyHint": "כבוי: ערך שהלקוח כבר שולח נשמר. פעיל: ערך הנתב מחליף אותו.",
+    "editProfile": "ערוך פרופיל",
+    "clientPolicyHint": "כבוי: ערך שהלקוח כבר שלח נשמר. פעיל: ערך הנתב מחליף אותו.",
     "error": {
-      "invalid_max_output_tokens": "מקסימום טוקני פלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
+      "invalid_max_output_tokens": "מספר טוקנים מקסימלי לפלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
       "invalid_thresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה.",
-      "duplicate_policy": "כל מדיניות יכולה להופיע פעם אחת בלבד.",
-      "policy_model_required": "יש לבחור מודל עבור כל מדיניות שמופעלת על בסיס מודל.",
-      "invalid_policy_timeout": "הזמן ההמתנה חייב להיות בין 500 ל-60000 ms."
+      "duplicate_policy": "כל מדיניות יכולה להופיע רק פעם אחת.",
+      "policy_model_required": "בחר מודל לכל מדיניות מבוססת-מודל שמופעלת.",
+      "invalid_policy_timeout": "זמן ההמתנה חייב להיות בין 500 ל-60000 מילישניות.",
+      "invalid_policy_mode": "מצב מתקדם זמין רק עבור מדיניות מבוססת-מודל."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "הגדרת שיחה קובעת איך המודל הנבחר יופעל: מאמץ, מספר טוקנים מקסימלי לפלט ורמת פירוט, בהתאם להערכת גודל כל בקשה.",
+      "notPolicy": "זו אינה מדיניות ניתוב (מדיניות בוחרת איזה מודל משיב) והיא לא פועלת אוטומטית: לא יקרה דבר עד שתפעיל אותה ותמלא לפחות הגדרה אחת למטה. היא כבויה כברירת מחדל.",
+      "when": "השתמש בזה כדי להבטיח שבקשות קצרות יישארו זולות ומהירות, ולתת לבקשות ארוכות או שמשתמשות בכלים יותר משאבים."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "כל בקשה ממוינת לרמה על פי הערכת טוקני הקלט: נמוך מתחת ל-{{mediumFromTokens}}, בינוני החל מ-{{mediumFromTokens}} (או כל בקשה עם כלים), גבוה החל מ-{{highFromTokens}}. הגדרות אותה רמה מיושמות על הקריאה.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "מתחת ל-{{mediumFromTokens}} טוקנים, ללא כלים",
+      "medium": "החל מ-{{mediumFromTokens}} טוקנים, או עם כלים",
+      "high": "החל מ-{{highFromTokens}} טוקנים"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "דוגמה: הלקוח שולח מספר טוקנים מקסימלי לפלט 1000 והרמה קובעת 512. כבוי: נשלח 1000 (הלקוח מנצח). פעיל: נשלח 512 (הנתב מנצח).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "התצוגה המקדימה משתמשת במדיניות input-token בלבד: מדיניות המבוססות על מודל קוראות את הבקשה האמיתית ואינן מדומות כאן."
+      "title": "תצוגה מקדימה",
+      "tokens": "טוקני קלט של בקשת הדוגמה",
+      "tokensUnit": "טוקני קלט",
+      "tools": "עם כלים",
+      "invalid": "הכנס מספר טוקנים, 0 או יותר.",
+      "result": "בקשה של {{tokens}} טוקנים שייכת לרמה {{tier}}. הקריאה תתבצע עם:",
+      "mechanicalOnly": "התצוגה המקדימה משתמשת רק בספי הטוקנים: מדיניות מבוססת-מודל (בשני המצבים) קוראת את הבקשה האמיתית ואינה מדומה כאן. נסה אותן במגרש משחקים ובדוק ב-שימוש.",
+      "outputTokens": "טוקני פלט מבוקשים בבקשת הדוגמה",
+      "outputTokensPlaceholder": "אופציונלי",
+      "outputTokensUnit": "טוקני פלט מבוקשים"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "הרמה נמוכה מבקשת מאמץ גבוה — ההפך מהמצופה. בדוק שזה מכוון.",
+      "tier_inverted": "{{setting}}: {{lower}} מוגדר גבוה יותר מ-{{higher}}. בקשות קטנות מקבלות יותר מאשר גדולות. בדוק שזה מכוון.",
+      "values_nothing_to_propose": "{{policy}} במצב מתקדם, אך אף עמודת רמה אינה מכילה ערך: אין מה להציע, לכן היא בוחרת רק את הרמה.",
+      "values_single_cap": "{{policy}} במצב מתקדם, אך רק רמה אחת מגדירה מספר טוקנים מקסימלי לפלט ({{value}}): המודל לא יכול לשנות זאת."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "כדי לראות שזה עובד, פתח את הקריאות ב-שימוש: פרטי הקריאה מראים את הרמה, המקור (הנתב או הפרופיל) ואת ההגדרות שהוחלו או הושמטו, וכניסת המעקב \"router:call-config\" מראה כיצד הוחלט על הרמה.",
+    "evidenceLink": "פתח את הקריאות של הנתב הזה ב-שימוש",
     "policies": {
-      "title": "מדיניות שמגדירה את המורכבות",
-      "intro": "כמו מדיניות הניתוב, אלו יוצרים רשימת סדר מובנית: הראשון תופס את המשקל הגדול ביותר, האחרון את המשקל הקטן ביותר. כל המדיניות המופעלות פועלות במקביל, ואז תשובותיהן משולבות באמצעות אותו ניקוד משוקלל שבו משתמשים בניתוב.",
+      "title": "מדיניות שמחליטות את המורכבות",
+      "intro": "כמו מדיניות הניתוב, אלו יוצרות רשימה מסודרת: הראשונה משפיעה הכי הרבה, האחרונה הכי פחות. כל המופעלות רצות במקביל, ואז התשובות שלהן משולבות באמצעות אותו דירוג משוקלל שהניתוב משתמש בו.",
       "type": {
-        "tokens": "קלטים",
-        "llm": "מודל צ'אט קטן",
+        "tokens": "טוקני קלט",
+        "llm": "מודל שיחה קטן",
         "decision": "מודל החלטה"
       },
       "hint": {
-        "tokens": "מכני: סופר את הטוקנים של הקלט המשוערים מול שני הגבולות למטה. מיידי, ללא עלות, ובסיס בטוח תמיד.",
-        "llm": "ההסבר ל-LLM: מודל צ'אט קטן ומהיר קורא את הבקשה וממליץ על המורכבות. זה מחייב קריאה נוספת אחת (ניתן לראות ב Usage וב-Trace). שאלה קצרה עדיין עלולה לדרוש הרבה היגיון: מדיניות זו מזהה זאת.",
-        "decision": "מדיניות החלטה (לא מודל צ'אט) מסווגת את הבקשה. זולה ומהירה יותר ממודל צ'אט."
+        "tokens": "מכני: סופר את טוקני הקלט המשוערים מול שני הספים למטה. מיידי, חינמי, ותמיד הבסיס הבטוח.",
+        "llm": "מודל שיחה קטן ומהיר קורא את הבקשה וממליץ על המורכבות. זה עולה קריאה נוספת אחת (נראה ב-שימוש ובמעקב). שאלה קצרה עדיין עלולה להזדקק להרבה הסקה — מדיניות זו רואה זאת.",
+        "decision": "מודל החלטה (לא מודל שיחה) מסווג את הבקשה. זול ומהיר יותר ממודל שיחה."
       },
-      "model": "Model",
-      "modelPlaceholder": "Choose a Model",
-      "timeout": "המתן לכל היותר (ms)",
-      "moveUp": "הזז {{name}} למעלה",
-      "moveDown": "הזז {{name}} למטה",
-      "combine": "מדיניות שנכשלה או שנענתה מאוחר מדי אינה נבחרת: הבקשה לעולם לא נכשלת, ואם אין תשובה שימושית משתמשים בשכבת input-token."
-    }
+      "model": "מודל",
+      "modelPlaceholder": "בחר מודל",
+      "timeout": "המתן לכל היותר (מילישניות)",
+      "moveUp": "העבר את {{name}} למעלה",
+      "moveDown": "העבר את {{name}} למטה",
+      "combine": "מדיניות שנכשלת או משיבה מאוחר מדי מושמטת: הבקשה לעולם לא נכשלה, ובחוסר תשובה שימושית נעשה שימוש ברמת טוקני הקלט.",
+      "mode": "מצב מתקדם: המודל מציע את הערכים",
+      "modeHint": {
+        "tier": "כבוי: המודל בוחר את הרמה, והערכים הם אלו שבעמודות הרמה למטה.",
+        "values": "פעיל: המודל גם מציע מאמץ, מספר טוקנים מקסימלי לפלט ורמת פירוט, בתוך הטווח של הערכים שמילאת בעמודות הרמה. ההצעות משולבות עם המדיניות האחרות לפי מיקום, כפי שקורה עם הרמה."
+      },
+      "modeRange": "מספר טוקנים מקסימלי לפלט בין {{min}} ל-{{max}}."
+    },
+    "mediumFromOutputTokens": "בינוני החל מ (טוקני פלט מבוקשים)",
+    "highFromOutputTokens": "גבוה החל מ (טוקני פלט מבוקשים)",
+    "outputThresholdUnused": "לא בשימוש",
+    "outputThresholdsHint": "אופציונלי. הם סופרים את טוקני הפלט שהלקוח מבקש (מספר טוקנים מקסימלי לפלט): תיבחר הרמה הגבוהה מבין הקלט והפלט. השאר ריק כדי לספור רק את טוקני הקלט.",
+    "howTierOutput": "טוקני הפלט שהלקוח מבקש נחשבים גם הם ({{rules}} טוקני פלט). תיבחר הרמה הגבוהה מבין השתיים.",
+    "valuesCombined": "ערכים משולבים מהמדיניות"
   },
   "privacy": {
     "title": "פרטיות",

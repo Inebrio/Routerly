@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Çağırış ayarlarını yadda saxla.",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Çağırış ayarlarını yadda saxlama uğursuz oldu."
+      "save": "Çağırış ayarlarını yadda saxla",
+      "saving": "Yadda saxlanılır...",
+      "saved": "Yadda saxlandı",
+      "saveFailed": "Çağırış ayarlarını saxlamaq alınmadı"
     }
   },
   "connections": {
@@ -3491,115 +3491,146 @@
   },
   "callConfig": {
     "title": "Çağrı konfiqurasiyası",
-    "fromProfileHint": "Təyin olunmuş marşrutlama profilinin konfiqurasiyasını göstərir. Profil səhifəsində redaktə edin.",
-    "enable": "Çağrı konfiqurasiyasını aktivləşdirin.",
-    "disabled": "Çağrı konfiqurasiyası söndürülüb. İstəklər müştərinin göndərdiyi parametrlərlə yönləndirilir.",
+    "fromProfileHint": "Təyin olunmuş yönləndirmə profilinin konfiqurasiyası göstərilir. Onu profil səhifəsində redaktə edin.",
+    "enable": "Çağrı konfiqurasiyasını aktiv et",
+    "disabled": "Çağrı konfiqurasiyası deaktivdir. Sorğular müştərinin göndərdiyi parametrlərlə irəli göndərilir.",
     "fromProfile": "Profildən",
-    "tierColumn": "Complexity",
+    "tierColumn": "Çətinlik",
     "unset": "Təyin edilməyib",
-    "clientPolicy": "Müştərinin dəyərini əvəz et:",
-    "keep": "Müştəri dəyərini saxla",
-    "override": "Marşrutlayıcı dəyəri ilə əvəz edin.",
-    "mediumFromTokens": "Giriş tokenlərindən orta səviyyə",
-    "highFromTokens": "Giriş tokenlərindən yüksək səviyyə",
-    "thresholdsHint": "Proqnozlaşdırılan daxil olan tokenlər orta həddin altında olduqda aşağı mürəkkəbdir; yüksək həddən isə yüksəkdir. Əsas dəyərlər üçün boş buraxın (2000 və 16000).",
-    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu, düşünməni də məhdudlaşdırır.",
-    "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasındakı tam ədəd olmalıdır.",
-    "invalidThresholds": "Orta hədd yüksək həddən kiçik olmalıdır.",
+    "clientPolicy": "Müştərinin dəyərini əvəz et",
+    "keep": "Müştərinin dəyərini saxla",
+    "override": "Router dəyəri ilə əvəz et",
+    "mediumFromTokens": "Orta üçün (giriş tokenləri)",
+    "highFromTokens": "Yüksək üçün (giriş tokenləri)",
+    "thresholdsHint": "Təxminən giriş tokenləri orta həddin altında olduqda çətinlik Aşağıdır; yüksək hədddən etibarən Yüksəkdir. Varsayılanlar üçün boş buraxın (2000 və 16000).",
+    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu həmçinin thinking üçün də limit qoyur.",
+    "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
+    "invalidThresholds": "Orta hədd yüksək hədddən aşağı olmalıdır.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Aşağı",
+      "medium": "Orta",
+      "high": "Yüksək"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Səy",
       "maxOutputTokens": "Maksimum çıxış tokenləri",
-      "verbosity": "Verbosity"
+      "verbosity": "Detallılıq"
     },
     "reason": {
-      "client_kept": "Müştəri dəyəri saxlanıldı",
+      "client_kept": "müştəri dəyəri saxlanıldı",
       "unsupported": "model tərəfindən dəstəklənmir",
-      "invalid": "səhv dəyər"
+      "invalid": "yanlış dəyər"
     },
     "trace": {
-      "title": "ÇAĞRI KONFİGURASİYASI",
-      "tier": "tier",
+      "title": "ÇAĞRI KONFİQURASİYASI",
+      "tier": "səviyyə",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
       "inputTokens": "Giriş tokenləri (təx.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "parametrlər yoxdur",
-      "yes": "yes",
-      "no": "no",
+      "tools": "Alətlər",
+      "messages": "Mesajlar",
+      "thresholds": "Hədlər",
+      "desired": "Konfiqurasiya olundu",
+      "skipped": "keçildi",
+      "none": "ayar yoxdur",
+      "yes": "bəli",
+      "no": "xeyr",
       "policyStatus": {
-        "failed": "başarısız",
-        "timeout": "zaman aşımı"
+        "failed": "uğursuz oldu",
+        "timeout": "vaxt bitdi"
       },
-      "policyWeight": "ağırlıq {{weight}}",
-      "fallback": "Heç bir siyasət cavab vermədi: giriş-token səviyyəsi istifadə edildi."
+      "policyWeight": "çəki {{weight}}",
+      "fallback": "Heç bir siyasət cavab vermədi: giriş-token səviyyəsi istifadə olundu.",
+      "outputTokens": "İstənilən çıxış tokenləri",
+      "outputThresholds": "Çıxış hədləri",
+      "modeValues": "qabaqcıl rejim",
+      "proposal": "Təklif",
+      "adjusted": {
+        "clamped": "aralığa gətirildi",
+        "rejected": "rədd edildi",
+        "not_managed": "yoxsayılıb (idarə olunmur)"
+      },
+      "valuesCombined": "Siyasətlərdən birləşdirildi",
+      "warning": {
+        "low_tier_high_effort": "Aşağı səviyyə Səy Yüksək tələb edir: tətbiq olundu, bloklanmadı. Qabaqcıl rejim təkliflərini və ya səviyyə sütunlarını yoxlayın."
+      }
     },
     "editProfile": "Profili redaktə et",
-    "clientPolicyHint": "Söndürülü: müştərinin artıq göndərdiyi dəyər saxlanılır. Aktiv: routerin dəyəri onu əvəz edir.",
+    "clientPolicyHint": "Qapalı: müştərinin artıq göndərdiyi dəyər saxlanılır. Açıq: router dəyəri onu əvəz edir.",
     "error": {
       "invalid_max_output_tokens": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
-      "invalid_thresholds": "Orta hədd yüksək haddən aşağı olmalıdır.",
-      "duplicate_policy": "Hər siyasət yalnız bir dəfə görünə bilər.",
-      "policy_model_required": "Aktiv olan hər bir model əsaslı siyasət üçün bir model seçin.",
-      "invalid_policy_timeout": "Gözləmə müddəti 500 ilə 60000 ms arasında olmalıdır."
+      "invalid_thresholds": "Orta hədd yüksək hədddən aşağı olmalıdır.",
+      "duplicate_policy": "Hər bir siyasət yalnız bir dəfə görünə bilər.",
+      "policy_model_required": "Hər aktiv model-əsaslı siyasət üçün bir model seçin.",
+      "invalid_policy_timeout": "Gözləmə vaxtı 500 ilə 60000 ms arasında olmalıdır.",
+      "invalid_policy_mode": "Qabaqcıl rejim yalnız model-əsaslı siyasətlər üçün mövcuddur."
     },
     "intro": {
-      "what": "Çağırış konfiqurasiyası seçilmiş modelin necə çağırılacağını müəyyən edir: hesablama səyinin miqdarı, çıxış tokenlərinin maksimum sayı və səs səviyyəsi (verbosity), hər sorğunun təxmin edilən ölçüsünə görə.",
-      "notPolicy": "Bu, yönləndirmə siyasəti deyil (siyasətlər hansı model cavab verəcəyinə qərar verir) və avtomatik də deyil: aşağıda ən azı bir tənzimləmə doldurulana qədər heç nə etmir. Varsayılan olaraq söndürülüdür.",
-      "when": "Qısa sorğuları ucuz və sürətli saxlamaq üçün istifadə edin, uzun və ya alətlərlə olan sorğulara daha çox yer verin."
+      "what": "Çağrı konfiqurasiyası seçilmiş modelin NƏCƏ çağırılacağına qərar verir: Səy, maksimum çıxış tokenləri və detallılıq, hər sorğunun təxmin edilən ölçüsünə görə.",
+      "notPolicy": "Bu yönləndirmə siyasəti deyil (siyasətlər hansı modelin cavab verəcəyini seçir) və avtomatik deyil: siz onu aktiv edib aşağıda ən azı bir ayarı doldurana qədər heç nə etmir. Varsayılan olaraq deaktivdir.",
+      "when": "Qısa sorğuları ucuz və sürətli saxlamaq, uzun və ya alət istifadə edən sorğulara daha çox məkan vermək üçün istifadə edin."
     },
-    "howTier": "Hər bir sorğu qiymətləndirilən giriş tokenlərinə görə aşağı, orta və yüksək səviyyələrdən birinə yerləşdirilir: Aşağı {{mediumFromTokens}} tokendən aşağı, Orta {{mediumFromTokens}} tokendən başlayır (və ya alətlərlə olan hər hansı sorğu), Yüksək {{highFromTokens}} tokendən başlayır. Bu səviyyənin ayarları çağırışa tətbiq olunur.",
+    "howTier": "Hər sorğu təxmin edilən giriş tokenlərinə əsasən bir səviyyəyə yerləşdirilir: Aşağı {{mediumFromTokens}}-dan aşağı, Orta {{mediumFromTokens}}-dan (və ya alətlərlə olan hər sorğu), Yüksək {{highFromTokens}}-dan. Həmin səviyyənin ayarları çağırışa tətbiq edilir.",
     "tierRange": {
-      "low": "Aşağı {{mediumFromTokens}} tokendən aşağı, alətlər yoxdur",
-      "medium": "{{mediumFromTokens}} tokendən başlayır, ya da alətlərlə",
-      "high": "{{highFromTokens}} tokendən başlayır"
+      "low": "{{mediumFromTokens}} tokenindən aşağı, alətlər yoxdur",
+      "medium": "{{mediumFromTokens}} tokenindən etibarən, və ya alətlərlə",
+      "high": "{{highFromTokens}} tokenindən etibarən"
     },
-    "clientPolicyExample": "Məsələn: müştəri maksimum 1000 token göndərir və səviyyə 512 deyir. Off: 1000 göndərilir (müştəri qalib olur). On: 512 göndərilir (Router qalib olur).",
+    "clientPolicyExample": "Nümunə: müştəri max tokens 1000 göndərir və səviyyə 512 deyir. Qapalı: 1000 göndərilir (müştəri qalib gəlir). Açıq: 512 göndərilir (router qalib gəlir).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Nümunə istək üçün giriş tokenləri",
+      "title": "Önizləmə",
+      "tokens": "Nümunə sorğunun giriş tokenləri",
       "tokensUnit": "giriş tokenləri",
       "tools": "alətlərlə",
-      "invalid": "Token sayını daxil edin, 0 və ya daha çox.",
-      "result": "{{tokens}} tokenlik bir sorğu, {{tier}} səviyyəsidir. Çağırılır:",
-      "mechanicalOnly": "Önizləmə yalnız giriş-token siyasətindən istifadə edir: model əsaslı siyasətlər real sorğunu oxuyur və burada simulyasiya edilmir."
+      "invalid": "0 və ya daha çox token sayı daxil edin.",
+      "result": "{{tokens}} tokenlik sorğu səviyyə {{tier}}-dir. Çağırış bu parametrlərlə aparılır:",
+      "mechanicalOnly": "Önizləmə yalnız token hədlərini istifadə edir: model-əsaslı siyasətlər (hər iki rejimdə) real sorğunu oxuyur və burada simulyasiya edilmir. Onları Sınaq meydançasında yoxlayın və İstifadədə görün.",
+      "outputTokens": "Nümunə sorğu tərəfindən tələb olunan çıxış tokenləri",
+      "outputTokensPlaceholder": "isteğe bağlı",
+      "outputTokensUnit": "istənən çıxış tokenləri"
     },
     "warning": {
-      "low_tier_high_effort": "Aşağı səviyyə yüksək səy tələb edir, bu isə Aşağı-nin məqsədinə ziddir. Bunun nəzərdə tutulduğuna əmin olun.",
-      "tier_inverted": "{{setting}}: {{lower}} daha yüksək olaraq {{higher}}-dən təyin edilib. Kiçik sorğular, böyük olanlardan daha çox alır. Bunun məqsədəuyğun olduğuna əmin olun."
+      "low_tier_high_effort": "Aşağı səviyyə Səy Yüksək tələb edir ki, bu da Aşağı səviyyənin məqsədinə ziddir. Bunun nəzərdə tutulduğundan əmin olun.",
+      "tier_inverted": "{{setting}}: {{lower}} {{higher}}-dən daha yüksək təyin edilib. Daha kiçik sorğular daha böyüklərdən daha çox alır. Bunun nəzərdə tutulduğundan əmin olun.",
+      "values_nothing_to_propose": "{{policy}} qabaqcıl rejimdedir, amma heç bir səviyyə sütununda dəyər yoxdur: təklif edəcək heç nə yoxdur, ona görə yalnız səviyyəni seçir.",
+      "values_single_cap": "{{policy}} qabaqcıl rejimdedir, amma yalnız bir səviyyə Maksimum çıxış tokenləri təyin edir ({{value}}): model onu dəyişdirə bilməz."
     },
-    "evidence": "İşləndiyini görmək üçün İstifadədə çağırışları açın: çağırış detalları səviyyəni, mənbəni (Router və ya profil) və tətbiq olunan və ya atlanan ayarları göstərir, və iz girişi \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
-    "evidenceLink": "Bu Router-in çağırışlarını İstifadədə açın",
+    "evidence": "İşlədiyini görmək üçün Çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
+    "evidenceLink": "Bu routerin çağırışlarını İstifadədə açın",
     "policies": {
-      "title": "Çətinliyi müəyyən edən siyasətlər",
-      "intro": "Marşrutlaşdırma siyasətlərinə oxşar olaraq bunlar da ardıcıl (sıralı) bir siyahı formalaşdırır: birincisi ən çox, sonuncusu ən az önəmlidir. Aktiv olanların hamısı paralel şəkildə işləyir; sonra onların cavabları marşrutlaşdırmada istifadə olunan eyni çəkili qiymətləndirmə ilə birləşdirilir.",
+      "title": "Çətinliyi qərar verən siyasətlər",
+      "intro": "Yönləndirmə siyasətləri kimi, bunlar da sıralı siyahı təşkil edir: birincinin çəkisi ən çox, sonuncunun isə ən azdır. Bütün aktiv olanlar paralel işləyir, sonra onların cavabları yönləndirmədə istifadə olunan eyni ağırlıqlı skorlama ilə birləşdirilir.",
       "type": {
         "tokens": "Giriş tokenləri",
         "llm": "Kiçik chat modeli",
         "decision": "Qərar modeli"
       },
       "hint": {
-        "tokens": "Mekanik: aşağıdakı iki həddə qarşı təxmin edilən giriş tokenləri sayılır. Anında, pulsuz və həmişə təhlükəsiz əsas.",
-        "llm": "Kiçik, sürətli chat modeli sorğunu oxuyur və mürəkkəbliyi tövsiyə edir. Bu, bir əlavə çağırış xərci çəkir (İstifadədə və izdə görünən). Qısa sual hələ də çox məntiqli düşüncə tələb edə bilər: bu siyasət bunu görür.",
-        "decision": "Qərar modeli (chat modeli olmayan) sorğunu təsnif edir. Chat modelindən daha ucuz və sürətlidir."
+        "tokens": "Mexaniki: aşağıdakı iki həddə qarşı təxmin edilən giriş tokenlərini sayır. Anındır, pulsuzdur və həmişə etibarlı əsasdır.",
+        "llm": "Sorğunu oxuyan və çətinliyi tövsiyə edən kiçik, sürətli chat modelidir. Bir əlavə çağırış tələb edir (İstifadədə və izdə görünür). Qısa sual da çox düşüncə tələb edə bilər: bu siyasət bunu görür.",
+        "decision": "Qərar modeli (chat modeli deyil) sorğunu təsnif edir. Chat modelindən daha ucuz və sürətlidir."
       },
       "model": "Model",
-      "modelPlaceholder": "Bir model seçin.",
-      "timeout": "Ən çox gözləmə müddəti (ms)",
-      "moveUp": "{{name}}-i yuxarı köçür",
-      "moveDown": "{{name}}-i aşağı köçür",
-      "combine": "Uğursuz olan və ya gec cavab verən siyasət çıxarılır: sorğu heç vaxt uğursuz sayılmır və yararlı cavab olmadıqda giriş-token səviyyəsi istifadə olunur."
-    }
+      "modelPlaceholder": "Bir model seçin",
+      "timeout": "Ən çox gözləmə (ms)",
+      "moveUp": "{{name}}-i yuxarı apar",
+      "moveDown": "{{name}}-i aşağı apar",
+      "combine": "Uğursuz olan və ya həddən gec cavab verən siyasət çıxarılır: sorğu heç vaxt uğursuz sayılmır və istifadə edilə biləcək cavab yoxdursa giriş-token səviyyəsi istifadə olunur.",
+      "mode": "Qabaqcıl rejim: model dəyərləri təklif edir",
+      "modeHint": {
+        "tier": "Qapalı: model səviyyəni seçir, və dəyərlər aşağıdakı səviyyə sütunlarının dəyərləridir.",
+        "values": "Açıq: model həmçinin Səy, Maksimum çıxış tokenləri və Detallılıq üçün təkliflər verir, səviyyə sütunlarında doldurduğunuz dəyərlərin daxilində. Təkliflər başqa siyasətlərlə mövqeyə görə birləşdirilir, səviyyə kimi."
+      },
+      "modeRange": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında."
+    },
+    "mediumFromOutputTokens": "Orta üçün (istənən çıxış tokenləri)",
+    "highFromOutputTokens": "Yüksək üçün (istənən çıxış tokenləri)",
+    "outputThresholdUnused": "İstifadə olunmur",
+    "outputThresholdsHint": "İstəyə bağlı. Bunlar müştərinin istədiyi çıxış tokenlərini (max tokens) sayır: giriş və çıxış arasında daha yüksək səviyyə qalib gəlir. Yalnız giriş tokenlərini saymaq üçün boş buraxın.",
+    "howTierOutput": "Müştərinin istədiyi çıxış tokenləri də sayılır ({{rules}} çıxış tokenləri). İki səviyyədən daha yüksək olan istifadə olunur.",
+    "valuesCombined": "siyasətlərdən birləşdirilmiş dəyərlər"
   },
   "privacy": {
     "title": "Məxfilik",

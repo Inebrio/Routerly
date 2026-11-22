@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import {
-  CALL_SETTINGS, CALL_TIERS, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, callConfigWarnings, callTierFor, effectiveCallThresholds,
-  type CallConfig, type CallConfigIssueCode, type CallPolicy, type CallPolicyType, type CallLevel, type CallSettingId, type CallSettings, type CallSettingSkip, type CallTier,
+  CALL_SETTINGS, CALL_TIERS, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, callConfigWarnings, callTierFor, effectiveCallThresholds, callValueRanges,
+  type CallConfig, type CallPolicyMode, type CallConfigIssueCode, type CallPolicy, type CallLevel, type CallSettingId, type CallSettings, type CallSettingSkip, type CallTier,
 } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
@@ -55,9 +55,9 @@ export function CallSkippedText({ skipped }: { skipped?: CallSettingSkip[] | und
 
 /** Translated, non-blocking advice for a valid but suspicious configuration. */
 export function callWarnings(t: TFunction, v: CallConfig | undefined): string[] {
-  return callConfigWarnings(v).map(w => t(`callConfig.warning.${w.code}`, {
-    setting: t(`callConfig.setting.${w.setting}`), lower: t(`callConfig.tier.${w.lower}`), higher: t(`callConfig.tier.${w.higher}`),
-  }));
+  return callConfigWarnings(v).map(w => t(`callConfig.warning.${w.code}`, 'setting' in w
+    ? { setting: t(`callConfig.setting.${w.setting}`), lower: t(`callConfig.tier.${w.lower}`), higher: t(`callConfig.tier.${w.higher}`) }
+    : { policy: t(`callConfig.policies.type.${w.policy}`), value: 'value' in w ? w.value : '' }));
 }
 
 interface Props {
@@ -83,16 +83,21 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
   const warnings = off ? [] : callWarnings(t, cfg);
   const [previewTokens, setPreviewTokens] = useState('1000');
   const [previewTools, setPreviewTools] = useState(false);
+  const [previewOutput, setPreviewOutput] = useState('');
+  const ranges = callValueRanges(cfg);
+  const outputSet = cfg.thresholds?.mediumFromOutputTokens !== undefined || cfg.thresholds?.highFromOutputTokens !== undefined;
   const [models, setModels] = useState<Model[]>([]);
   useEffect(() => { getModels().then(setModels).catch(() => setModels([])); }, []);
   const policies = allPolicies(cfg);
   function setPolicies(next: CallPolicy[]) { onChange({ ...cfg, policies: next }); }
-  function patchPolicy(i: number, patch: { enabled?: boolean; model?: string; timeoutMs?: number | undefined }) {
+  function patchPolicy(i: number, patch: { enabled?: boolean; model?: string; timeoutMs?: number | undefined; mode?: CallPolicyMode }) {
     const cur = policies[i]!;
     const model = 'model' in patch ? patch.model : cur.config?.model;
     const timeoutMs = 'timeoutMs' in patch ? patch.timeoutMs : cur.config?.timeoutMs;
+    // `tier` is the default and is stored as absence, like the other defaults of this editor.
+    const mode = ('mode' in patch ? patch.mode : cur.config?.mode) === 'values' ? 'values' : undefined;
     const next: CallPolicy = { type: cur.type, enabled: patch.enabled ?? cur.enabled };
-    if (model || timeoutMs !== undefined) next.config = { ...(model ? { model } : {}), ...(timeoutMs !== undefined ? { timeoutMs } : {}) };
+    if (model || timeoutMs !== undefined || mode) next.config = { ...(model ? { model } : {}), ...(timeoutMs !== undefined ? { timeoutMs } : {}), ...(mode ? { mode } : {}) };
     setPolicies(policies.map((p, j) => (j === i ? next : p)));
   }
   function move(i: number, d: -1 | 1) {
@@ -114,7 +119,7 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
     if (override) next[s] = 'override'; else delete next[s];
     onChange({ ...cfg, clientValues: next });
   }
-  function setThreshold(key: 'mediumFromTokens' | 'highFromTokens', v: string) {
+  function setThreshold(key: 'mediumFromTokens' | 'highFromTokens' | 'mediumFromOutputTokens' | 'highFromOutputTokens', v: string) {
     const next = { ...cfg.thresholds };
     if (v === '') delete next[key]; else next[key] = Number(v);
     onChange({ ...cfg, thresholds: next });
@@ -198,6 +203,19 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
                         onChange={e => patchPolicy(i, { timeoutMs: e.target.value === '' ? undefined : Number(e.target.value) })}
                       />
                     </div>
+                    <div className="call-config-policy-mode" data-testid={`call-config-policy-mode-${p.type}`}>
+                      <Toggle
+                        checked={p.config?.mode === 'values'}
+                        disabled={readOnly}
+                        label={t('callConfig.policies.mode')}
+                        onChange={on => patchPolicy(i, { mode: on ? 'values' : 'tier' })}
+                      />
+                      <p className="call-config-note">
+                        {p.config?.mode === 'values'
+                          ? <>{t('callConfig.policies.modeHint.values')}{ranges.maxOutputTokens ? ` ${t('callConfig.policies.modeRange', { min: ranges.maxOutputTokens[0], max: ranges.maxOutputTokens[1] })}` : ''}</>
+                          : t('callConfig.policies.modeHint.tier')}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -206,6 +224,15 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
           </div>
 
           <p className="call-config-note" data-testid="call-config-howtier">{t('callConfig.howTier', th)}</p>
+          {outputSet && (
+            <p className="call-config-note" data-testid="call-config-howtier-output">
+              {t('callConfig.howTierOutput', {
+                rules: (['medium', 'high'] as const)
+                  .flatMap(tier => { const n = cfg.thresholds?.[`${tier}FromOutputTokens`]; return n === undefined ? [] : [`${t(`callConfig.tier.${tier}`)} ≥ ${n}`]; })
+                  .join(', '),
+              })}
+            </p>
+          )}
           <div className="call-config-tiers">
             {CALL_TIERS.map(tier => (
               <div key={tier} className="call-config-tier" data-testid={`call-config-tier-${tier}`}>
@@ -278,6 +305,29 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
             <p className="call-config-note">{t('callConfig.thresholdsHint')}</p>
           </div>
 
+          <div>
+            <div className="call-config-thresholds" data-testid="call-config-output-thresholds">
+              {(['mediumFromOutputTokens', 'highFromOutputTokens'] as const).map(k => (
+                <div key={k}>
+                  <label className="form-label" htmlFor={`cc-${k}`}>{t(`callConfig.${k}`)}</label>
+                  <input
+                    id={`cc-${k}`}
+                    className="form-input"
+                    type="number"
+                    min={1}
+                    step={1}
+                    placeholder={t('callConfig.outputThresholdUnused')}
+                    value={cfg.thresholds?.[k] ?? ''}
+                    disabled={readOnly}
+                    aria-invalid={validateCallConfig(value).some(x => x.path === `thresholds.${k}`)}
+                    onChange={e => setThreshold(k, e.target.value)}
+                  />
+                </div>
+              ))}
+            </div>
+            <p className="call-config-note">{t('callConfig.outputThresholdsHint')}</p>
+          </div>
+
           <div data-testid="call-config-preview">
             <div className="form-label">{t('callConfig.preview.title')}</div>
             <div className="call-config-preview-inputs">
@@ -293,7 +343,22 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
               <span className="call-config-note">{t('callConfig.preview.tokensUnit')}</span>
               <Toggle checked={previewTools} label={t('callConfig.preview.tools')} onChange={setPreviewTools} />
             </div>
-            <PreviewResult cfg={cfg} tokens={previewTokens} hasTools={previewTools} />
+            {outputSet && (
+              <div className="call-config-preview-inputs">
+                <input
+                  className="form-input"
+                  type="number"
+                  min={1}
+                  step={1}
+                  aria-label={t('callConfig.preview.outputTokens')}
+                  placeholder={t('callConfig.preview.outputTokensPlaceholder')}
+                  value={previewOutput}
+                  onChange={e => setPreviewOutput(e.target.value)}
+                />
+                <span className="call-config-note">{t('callConfig.preview.outputTokensUnit')}</span>
+              </div>
+            )}
+            <PreviewResult cfg={cfg} tokens={previewTokens} hasTools={previewTools} output={outputSet ? previewOutput : ''} />
             {policies.some(p => p.enabled && p.type !== 'tokens') && <p className="call-config-note" data-testid="call-config-preview-mechanical">{t('callConfig.preview.mechanicalOnly')}</p>}
           </div>
 
@@ -314,11 +379,12 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
 }
 
 /** "A request of N tokens would be called like this", with the same tier rule the service uses. */
-function PreviewResult({ cfg, tokens, hasTools }: { cfg: CallConfig; tokens: string; hasTools: boolean }) {
+function PreviewResult({ cfg, tokens, hasTools, output }: { cfg: CallConfig; tokens: string; hasTools: boolean; output: string }) {
   const { t } = useTranslation();
   const n = Number(tokens);
   if (tokens.trim() === '' || !Number.isFinite(n) || n < 0) return <p className="call-config-note">{t('callConfig.preview.invalid')}</p>;
-  const tier = callTierFor(n, hasTools, cfg);
+  const out = output.trim() === '' ? undefined : Number(output);
+  const tier = callTierFor(n, hasTools, cfg, out !== undefined && Number.isFinite(out) && out > 0 ? out : undefined);
   const settings = cfg.tiers[tier] ?? {};
   return (
     <p className="call-config-note" data-testid="call-config-preview-result">

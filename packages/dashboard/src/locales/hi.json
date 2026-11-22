@@ -1395,7 +1395,7 @@
         "users": "उपयोगकर्ता",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "कॉल विन्यास"
       },
       "backToRouters": "राउटर पर वापस जाएं",
       "backToRoutersTitle": "राउटर पर वापस",
@@ -2048,10 +2048,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "कॉल विन्यास सहेजें",
+      "saving": "सहेजा जा रहा है...",
+      "saved": "सहेजा गया",
+      "saveFailed": "कॉल विन्यास सहेजने में विफल"
     }
   },
   "connections": {
@@ -3492,115 +3492,146 @@
   "callConfig": {
     "title": "कॉल विन्यास",
     "hint": "राउटर प्रत्येक अनुरोध के लिए प्रयास, अधिकतम आउटपुट टोकन और विस्तृतता सेट करे, इसकी अनुमानित जटिलता के आधार पर। डिफ़ॉल्ट रूप से बंद: जब बंद हो, अपस्ट्रीम कॉल में कोई बदलाव नहीं किया जाता।",
-    "fromProfileHint": "निर्धारित रूटिंग प्रोफ़ाइल का विन्यास दिखाया गया है। इसे प्रोफ़ाइल पृष्ठ पर संपादित करें।",
+    "fromProfileHint": "नियुक्त राउटिंग प्रोफ़ाइल का विन्यास दिख रहा है। इसे प्रोफ़ाइल पृष्ठ पर संपादित करें।",
     "enable": "कॉल विन्यास सक्षम करें",
     "disabled": "कॉल विन्यास बंद है। अनुरोध ग्राहक द्वारा भेजे गए पैरामीटर के साथ अग्रेषित किए जाते हैं।",
     "fromProfile": "प्रोफ़ाइल से",
-    "tierColumn": "Complexity",
-    "unset": "सेट नहीं",
-    "clientPolicy": "क्लाइंट का मान बदलें:",
-    "keep": "ग्राहक मान रखें",
-    "override": "राउटर मान से ओवरराइड करें",
+    "tierColumn": "जटिलता",
+    "unset": "निर्धारित नहीं",
+    "clientPolicy": "के लिए ग्राहक का मान बदलें",
+    "keep": "ग्राहक का मान रखें",
+    "override": "राउटर के मान से बदलें",
     "mediumFromTokens": "मध्यम से (इनपुट टोकन)",
     "highFromTokens": "उच्च से (इनपुट टोकन)",
-    "thresholdsHint": "मध्यम सीमा से कम अनुमानित इनपुट टोकन कम जटिलता हैं; उच्च सीमा से अधिक जटिल। डिफ़ॉल्ट के लिए खाली रखें (2000 और 16000)।",
-    "hardCapWarning": "अधिकतम आउटपुट टोकन एक कठोर सीमा है: सीमा से लंबे उत्तर काट दिए जाते हैं (finish_reason length / stop_reason max_tokens)। Anthropic पर यह थिंकिंग को भी सीमित करता है।",
-    "invalidMax": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच पूर्णांक होना चाहिए।",
+    "thresholdsHint": "अनुमानित इनपुट टोकन मध्यम सीमा से कम होने पर जटिलता कम मानी जाती है; उच्च सीमा से ऊपर होने पर जटिलता उच्च होती है। डिफॉल्ट (2000 और 16000) के लिए खाली छोड़ें।",
+    "hardCapWarning": "अधिकतम आउटपुट टोकन एक कठोर सीमा है: सीमा से लंबी प्रतिक्रियाओं को काट दिया जाता है (finish_reason length / stop_reason max_tokens)। Anthropic पर यह thinking को भी सीमित करता है।",
+    "invalidMax": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच एक पूर्णांक होना चाहिए।",
     "invalidThresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "कम",
+      "medium": "मध्यम",
+      "high": "उच्च"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "प्रयास",
       "maxOutputTokens": "अधिकतम आउटपुट टोकन",
-      "verbosity": "Verbosity"
+      "verbosity": "विवरण"
     },
     "reason": {
-      "client_kept": "ग्राहक मान रखा गया",
+      "client_kept": "ग्राहक का मान रखा गया",
       "unsupported": "मॉडल द्वारा समर्थित नहीं",
       "invalid": "अमान्य मान"
     },
     "trace": {
-      "title": "कॉल कॉन्फ़िगरेशन",
-      "tier": "tier",
+      "title": "कॉल विन्यास",
+      "tier": "स्तर",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "प्रोफ़ाइल"
       },
       "inputTokens": "इनपुट टोकन (अनुमानित)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "कोई सेटिंग नहीं",
-      "yes": "yes",
-      "no": "no",
+      "tools": "उपकरण",
+      "messages": "संदेश",
+      "thresholds": "सीमाएँ",
+      "desired": "निर्धारित",
+      "skipped": "छोड़ दिया गया",
+      "none": "कोई विन्यास नहीं",
+      "yes": "हाँ",
+      "no": "नहीं",
       "policyStatus": {
-        "failed": "असफल",
+        "failed": "विफल",
         "timeout": "समय समाप्त"
       },
       "policyWeight": "वजन {{weight}}",
-      "fallback": "कोई नीति उत्तर नहीं दिया: input-token tier का इस्तेमाल किया गया।"
+      "fallback": "कोई नीति उत्तर नहीं दी: इनपुट-टोकन स्तर का उपयोग किया गया।",
+      "outputTokens": "अनुरोधित आउटपुट टोकन",
+      "outputThresholds": "आउटपुट सीमाएँ",
+      "modeValues": "उन्नत मोड",
+      "proposal": "प्रस्ताव",
+      "adjusted": {
+        "clamped": "सीमा के भीतर लाया गया",
+        "rejected": "अस्वीकृत",
+        "not_managed": "अनदेखा किया गया (प्रबंधित नहीं)"
+      },
+      "valuesCombined": "नीतियों से संयोजित",
+      "warning": {
+        "low_tier_high_effort": "स्तर कम के लिए प्रयास उच्च सेट किया गया है: लागू किया गया, अवरुद्ध नहीं। उन्नत-मोड प्रस्तावों या स्तर कॉलमों की जाँच करें।"
+      }
     },
     "editProfile": "प्रोफ़ाइल संपादित करें",
-    "clientPolicyHint": "बंद: क्लाइंट जो मान पहले से भेजता है वह रखा जाता है। चालू: राउटर का मान उसे बदल देता है।",
+    "clientPolicyHint": "बंद: ग्राहक पहले से भेजा गया मान रखा जाता है। चालू: राउटर का मान इसे बदल देता है।",
     "error": {
-      "invalid_max_output_tokens": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच का पूर्णांक होना चाहिए।",
+      "invalid_max_output_tokens": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच एक पूर्णांक होना चाहिए।",
       "invalid_thresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।",
-      "duplicate_policy": "हर नीति केवल एक बार दिखाई दे सकती है।",
-      "policy_model_required": "हर सक्षम model-based policy के लिए एक Model चुनें।",
-      "invalid_policy_timeout": "प्रतीक्षा समय 500 से 60000 ms के बीच होना चाहिए।"
+      "duplicate_policy": "प्रत्येक नीति केवल एक बार आ सकती है।",
+      "policy_model_required": "सक्षम मॉडल-आधारित प्रत्येक नीति के लिए एक मॉडल चुनें।",
+      "invalid_policy_timeout": "प्रतीक्षा समय 500 और 60000 मिलीसेकंड के बीच होना चाहिए।",
+      "invalid_policy_mode": "उन्नत मोड केवल मॉडल-आधारित नीतियों के लिए उपलब्ध है।"
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "कॉल विन्यास यह तय करता है कि चुने गए मॉडल को कैसे बुलाया जाए: प्रयास, अधिकतम आउटपुट टोकन और विवरण, प्रत्येक अनुरोध के अनुमानित आकार के अनुसार।",
+      "notPolicy": "यह राउटिंग नीति नहीं है (नीतियाँ तय करती हैं कि कौन सा मॉडल उत्तर देता है) और यह स्वचालित नहीं है: यह तब तक कुछ नहीं करता जब तक आप इसे सक्षम न करें और नीचे कम से कम एक सेटिंग न भरें। यह डिफ़ॉल्ट रूप से बंद है।",
+      "when": "इसे छोटे अनुरोधों को सस्ता और तेज रखने, और लंबे या उपकरण-उपयोग वाले अनुरोधों को अधिक स्थान देने के लिए उपयोग करें।"
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "प्रत्येक अनुरोध को उसके अनुमानित इनपुट टोकन के आधार पर एक स्तर में रखा जाता है: {{mediumFromTokens}} से कम = कम, {{mediumFromTokens}} से = मध्यम (या किसी भी उपकरण वाला अनुरोध), {{highFromTokens}} से = उच्च। उस स्तर की सेटिंग कॉल पर लागू की जाती हैं।",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}} टोकन से कम, उपकरण नहीं",
+      "medium": "{{mediumFromTokens}} टोकन से, या उपकरण के साथ",
+      "high": "{{highFromTokens}} टोकन से"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "उदाहरण: ग्राहक अधिकतम टोकन 1000 भेजता है और स्तर 512 कहता है। बंद: 1000 भेजा जाता है (ग्राहक जीतता है)। चालू: 512 भेजा जाता है (राउटर जीतता है)।",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "पूर्वावलोकन में केवल input-token नीति का उपयोग किया गया है: model-based नीति वास्तविक अनुरोध पढ़ती हैं और यहाँ उनका अनुकरण नहीं किया गया है।"
+      "title": "पूर्वावलोकन",
+      "tokens": "उदाहरण अनुरोध के इनपुट टोकन",
+      "tokensUnit": "इनपुट टोकन",
+      "tools": "उपकरणों के साथ",
+      "invalid": "टोकन की संख्या दर्ज करें, 0 या अधिक।",
+      "result": "{{tokens}} टोकन का अनुरोध स्तर {{tier}} में है। इसे निम्न के साथ कॉल किया जाता है:",
+      "mechanicalOnly": "पूर्वावलोकन केवल टोकन सीमाओं का उपयोग करता है: मॉडल-आधारित नीतियाँ (दोनों मोड में) वास्तविक अनुरोध पढ़ती हैं और यहाँ सिम्युलेट नहीं की जातीं। उन्हें परीक्षण क्षेत्र में आज़माएं और उपयोग में जांचें।",
+      "outputTokens": "उदाहरण अनुरोध द्वारा अनुरोधित आउटपुट टोकन",
+      "outputTokensPlaceholder": "वैकल्पिक",
+      "outputTokensUnit": "अनुरोधित आउटपुट टोकन"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "कम स्तर के लिए प्रयास उच्च सेट किया गया है, जो कम स्तर के इरादे के विपरीत है। सुनिश्चित करें कि यह अपेक्षित है।",
+      "tier_inverted": "{{setting}}: {{lower}} को {{higher}} से अधिक सेट किया गया है। छोटे अनुरोधों को बड़े अनुरोधों की तुलना में अधिक मिलता है। सुनिश्चित करें कि यह इच्छित है।",
+      "values_nothing_to_propose": "{{policy}} उन्नत मोड में है, लेकिन किसी भी स्तर कॉलम में कोई मान नहीं है: प्रस्ताव करने के लिए कुछ नहीं है, इसलिए यह केवल स्तर चुनता है।",
+      "values_single_cap": "{{policy}} उन्नत मोड में है, लेकिन केवल एक स्तर अधिकतम आउटपुट टोकन ({{value}}) सेट करता है: मॉडल इसे बदल नहीं सकता।"
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "यह देखने के लिए कि यह काम करता है, उपयोग में कॉल खोलें: कॉल विवरण स्तर, स्रोत (राउटर या प्रोफ़ाइल) और लागू या छोड़े गए सेटिंग दिखाता है, और ट्रेस एंट्री \"router:call-config\" दिखाती है कि स्तर कैसे तय किया गया था।",
+    "evidenceLink": "इस राउटर की कॉलें उपयोग में खोलें",
     "policies": {
-      "title": "जटिलता निर्धारित करने वाली नीतियाँ",
-      "intro": "राउटिंग नीतियों के समान, ये एक क्रमबद्ध सूची बनाती हैं: पहला सबसे अधिक वजन डालता है, आख़िरी सबसे कम. सभी सक्षम नीतियाँ समानांतर चलती हैं, फिर उनके उत्तर उसी वजनदार स्कोरिंग के साथ मिलाए जाते हैं जिसे राउटिंग उपयोग करता है।",
+      "title": "जटिलता तय करने वाली नीतियाँ",
+      "intro": "राउटिंग नीतियों की तरह, ये एक क्रमबद्ध सूची बनाती हैं: पहला सबसे अधिक वजन रखता है, अंतिम सबसे कम। सभी सक्षम नीतियाँ समानांतर में चलती हैं, फिर उनके उत्तरों को राउटिंग द्वारा उपयोग की जाने वाली समान भारित स्कोरिंग से जोड़ा जाता है।",
       "type": {
-        "tokens": "इनपुट tokens",
+        "tokens": "इनपुट टोकन",
         "llm": "छोटा चैट मॉडल",
         "decision": "निर्णय मॉडल"
       },
       "hint": {
-        "tokens": "यांत्रिक: नीचे दिए गए दो सीमा-मानों के विरुद्ध अनुमानित input tokens की गिनती करता है। तत्काल, मुफ़्त, और हमेशा सुरक्षित आधार।",
-        "llm": "एक छोटा, तेज़ चैट मॉडल अनुरोध पढ़कर जटिलता की सिफारिश करता है। यह एक अतिरिक्त कॉल (Usage और trace में दिखता है) लेता है। एक छोटा प्रश्न भी अभी भी बहुत अधिक तर्क मांग सकता है: यही नीति यह देखती है।",
-        "decision": "एक निर्णय मॉडल (चैट मॉडल नहीं) अनुरोध को वर्गीकृत करता है। चैट मॉडल से सस्ता और तेज है।"
+        "tokens": "यांत्रिक: अनुमानित इनपुट टोकन को नीचे दी गई दो सीमाओं के सापेक्ष गिनता है। तुरंत, नि:शुल्क, और हमेशा सुरक्षित आधार।",
+        "llm": "एक छोटा, तेज़ चैट मॉडल अनुरोध पढ़ता है और जटिलता की सिफारिश करता है। यह एक अतिरिक्त कॉल खर्च करता है (उपयोग और ट्रेस में दिखाई देता है)। एक छोटा प्रश्न भी बहुत तर्क चाह सकता है: यह नीति यह देख लेती है।",
+        "decision": "एक निर्णय मॉडल (चैट मॉडल नहीं) अनुरोध को वर्गीकृत करता है। चैट मॉडल की तुलना में सस्ता और तेज़।"
       },
-      "model": "Model",
-      "modelPlaceholder": "एक Model चुनें",
-      "timeout": "अधिकतम (ms) तक प्रतीक्षा करें",
+      "model": "मॉडल",
+      "modelPlaceholder": "एक मॉडल चुनें",
+      "timeout": "अधिकतम प्रतीक्षा (ms)",
       "moveUp": "{{name}} को ऊपर ले जाएँ",
       "moveDown": "{{name}} को नीचे ले जाएँ",
-      "combine": "जो नीति विफल हो जाती है या बहुत देर से उत्तर देती है, उसे बाहर रखा जाता है: अनुरोध कभी विफल नहीं होता, और कोई उपयोगी उत्तर न मिलने पर input-token tier का इस्तेमाल किया जाता है।"
-    }
+      "combine": "कोई नीति जो विफल होती है या बहुत देर में उत्तर देती है उसे छोड़ दिया जाता है: अनुरोध कभी विफल नहीं होता, और उपयोगी उत्तर न होने पर इनपुट-टोकन स्तर का उपयोग किया जाता है।",
+      "mode": "उन्नत मोड: मॉडल मान प्रस्तावित करता है",
+      "modeHint": {
+        "tier": "बंद: मॉडल स्तर चुनता है, और मान नीचे दिए स्तर कॉलमों के होते हैं।",
+        "values": "चालू: मॉडल प्रयास, अधिकतम आउटपुट टोकन और विवरण भी प्रस्तावित करता है, उन मानों की सीमा के भीतर जो आपने स्तर कॉलमों में भरे हैं। प्रस्तावों को अन्य नीतियों के साथ स्थिति के अनुसार, जैसे स्तर, मिलाया जाता है।"
+      },
+      "modeRange": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच।"
+    },
+    "mediumFromOutputTokens": "मध्यम से (अनुरोधित आउटपुट टोकन)",
+    "highFromOutputTokens": "उच्च से (अनुरोधित आउटपुट टोकन)",
+    "outputThresholdUnused": "प्रयुक्त नहीं",
+    "outputThresholdsHint": "वैकल्पिक। वे उन आउटपुट टोकनों को गिनते हैं जिन्हें ग्राहक माँगता है (अधिकतम टोकन): इनपुट और आउटपुट में से उच्चतर स्तर जीतता है। केवल इनपुट टोकन गिनने के लिए खाली छोड़ें।",
+    "howTierOutput": "ग्राहक द्वारा माँगे गए आउटपुट टोकन भी गिने जाते हैं ({{rules}} आउटपुट टोकन)। दोनों में से उच्चतर स्तर उपयोग किया जाता है।",
+    "valuesCombined": "नीतियों से संयोजित मान"
   },
   "privacy": {
     "title": "गोपनीयता",

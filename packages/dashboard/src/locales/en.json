@@ -3542,7 +3542,20 @@
         "timeout": "timed out"
       },
       "policyWeight": "weight {{weight}}",
-      "fallback": "No policy answered: the input-token tier was used."
+      "fallback": "No policy answered: the input-token tier was used.",
+      "outputTokens": "Output tokens requested",
+      "outputThresholds": "Output thresholds",
+      "modeValues": "advanced mode",
+      "proposal": "Proposal",
+      "adjusted": {
+        "clamped": "brought into range",
+        "rejected": "rejected",
+        "not_managed": "ignored (not managed)"
+      },
+      "valuesCombined": "Combined from the policies",
+      "warning": {
+        "low_tier_high_effort": "Tier Low with effort High: applied, not blocked. Check the advanced-mode proposals or the tier columns."
+      }
     },
     "editProfile": "Edit profile",
     "clientPolicyHint": "Off: a value the client already sends is kept. On: the router's value replaces it.",
@@ -3551,7 +3564,8 @@
       "invalid_thresholds": "The medium threshold must be lower than the high threshold.",
       "duplicate_policy": "Each policy can appear only once.",
       "policy_model_required": "Choose a model for every enabled model-based policy.",
-      "invalid_policy_timeout": "The wait time must be between 500 and 60000 ms."
+      "invalid_policy_timeout": "The wait time must be between 500 and 60000 ms.",
+      "invalid_policy_mode": "Advanced mode is available only for the model-based policies."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3572,11 +3586,16 @@
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
       "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "The preview uses the input-token policy only: the model-based policies read the real request and are not simulated here."
+      "mechanicalOnly": "The preview uses the token thresholds only: the model-based policies (in both modes) read the real request and are not simulated here. Try them in the Playground and check them in Usage.",
+      "outputTokens": "Output tokens requested by the example request",
+      "outputTokensPlaceholder": "optional",
+      "outputTokensUnit": "output tokens requested"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended.",
+      "values_nothing_to_propose": "{{policy}} is in advanced mode, but no tier column has a value: there is nothing to propose, so it only chooses the tier.",
+      "values_single_cap": "{{policy}} is in advanced mode, but only one tier sets max output tokens ({{value}}): the model cannot change it."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
     "evidenceLink": "Open this router's calls in Usage",
@@ -3598,8 +3617,20 @@
       "timeout": "Wait at most (ms)",
       "moveUp": "Move {{name}} up",
       "moveDown": "Move {{name}} down",
-      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used."
-    }
+      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used.",
+      "mode": "Advanced mode: the model proposes the values",
+      "modeHint": {
+        "tier": "Off: the model chooses the tier, and the values are those of the tier columns below.",
+        "values": "On: the model also proposes effort, max output tokens and verbosity, inside the range of the values you filled in the tier columns. The proposals are combined with the other policies by position, like the tier."
+      },
+      "modeRange": "Max output tokens between {{min}} and {{max}}."
+    },
+    "mediumFromOutputTokens": "Medium from (output tokens requested)",
+    "highFromOutputTokens": "High from (output tokens requested)",
+    "outputThresholdUnused": "Not used",
+    "outputThresholdsHint": "Optional. They count the output tokens the client asks for (max tokens): the higher tier between input and output wins. Leave empty to count only the input tokens.",
+    "howTierOutput": "The output tokens the client asks for count too ({{rules}} output tokens). The higher of the two tiers is used.",
+    "valuesCombined": "values combined from the policies"
   },
   "privacy": {
     "title": "Privacy",
