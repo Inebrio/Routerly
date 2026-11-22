@@ -19,7 +19,7 @@ import { readConfig } from '../config/loader.js'
 import { printTrace, setTraceLogLevel } from './console.js'
 import { contentSnapshots } from './snapshots.js'
 import { buildRecap } from './recap.js'
-import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceEvent } from './store.js'
+import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceCaller, type TraceEvent } from './store.js'
 
 /**
  * The id a caller may put on the request to follow its own trace on the side
@@ -35,6 +35,20 @@ export function correlationIdFrom(headers: Record<string, unknown>): string | un
   const raw = headers['x-routerly-trace']
   const value = typeof raw === 'string' ? raw.trim() : ''
   return value && value !== '1' ? value.slice(0, 128) : undefined
+}
+
+/**
+ * Who sent the request, read the way the lanes read it for the usage record
+ * (bearer token, OpenAI `user` field, conversation header), so the pending row
+ * and the finished one name the same caller.
+ */
+function callerOf(ctx: ProxyContext): TraceCaller {
+  const user = (ctx.request as { user?: unknown } | undefined)?.user
+  return {
+    ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
+    ...(typeof user === 'string' && user ? { endUserId: user } : {}),
+    ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
+  }
 }
 
 function makeIngress(events: EventBus): Processor<ProxyContext> {
@@ -67,6 +81,7 @@ function makeIngress(events: EventBus): Processor<ProxyContext> {
         routerId: ctx.routerId,
         ...(correlationId ? { correlationId } : {}),
         ...((ctx.captureLive && !routerCapture) || neverStored ? { liveOnly: true } : {}),
+        caller: callerOf(ctx),
       })
       ctx.emit = (entry) => publishTrace(events, ctx, entry)
     },

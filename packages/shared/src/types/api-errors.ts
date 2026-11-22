@@ -16,6 +16,11 @@ export const API_ERROR_CODES = [
   'sso_failed',
   'sso_no_group',
   'sso_managed',
+  'mcp_server_not_found',
+  'mcp_server_exists',
+  'mcp_server_unreachable',
+  'mcp_server_url_blocked',
+  'router_has_no_token',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

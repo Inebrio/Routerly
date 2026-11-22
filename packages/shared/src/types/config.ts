@@ -2,11 +2,12 @@
 
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
+import type { RewriteConfig } from './rewrite.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -76,6 +77,11 @@ export interface RouterPrivacyDiagnostics {
   }>;
   /** Only for a passthrough-kind router with active requirements. */
   passthrough?: { eligible: false; reason: 'passthrough_unverifiable' };
+  /**
+   * How many request destinations (role candidate) are eligible. `blocking` = requirements active, candidates
+   * exist, none eligible: the router answers every request with a refusal. Other roles only lose their feature.
+   */
+  summary?: { candidates: number; eligibleCandidates: number; otherExcluded: number; blocking: boolean };
 }
 
 export interface ProviderConnection {
@@ -97,6 +103,48 @@ export interface ProviderConnection {
   catalogSync?: boolean;
   /** Upstream model ids the catalog sync already offered on this connection; a deleted model is not re-added. */
   catalogSeen?: string[];
+  /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
+  quota?: ConnectionQuota;
+}
+
+/** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
+export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
+
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+
+/** Operator-declared reading of one provider window (typed in from the provider's own page). */
+export interface DeclaredQuotaWindow {
+  /** Window key, the same as `Limit.providerWindow` (`unified-5h`, `unified-7d`, `requests`, ...). */
+  window: string;
+  unit: 'percent' | 'units';
+  /** Consumed so far, in `unit`. */
+  used: number;
+  /** Allowance in `unit`; omitted for `percent` (the limit is 100). */
+  limit?: number;
+  /** When the provider resets the window (ISO). The declaration is not used after it. */
+  resetsAt?: string;
+  /** When the operator read the value (ISO). */
+  declaredAt: string;
+  /** Seconds the declaration stays valid after `declaredAt`. Absent = 86400. */
+  ttlSec?: number;
+}
+
+export interface ConnectionQuota {
+  /** Read the provider's limit headers from every response. Absent = true. */
+  header?: boolean;
+  /** Seconds a header reading stays valid after it was read. Absent = until the provider's reset. */
+  headerMaxAgeSec?: number;
+  declared?: DeclaredQuotaWindow[];
+}
+
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+export function quotaWindowKind(key: string): QuotaWindowKind {
+  if (key === 'unified-5h' || key === 'session') return 'session';
+  if (key === 'unified-7d' || key === 'weekly') return 'weekly';
+  if (key === 'daily') return 'daily';
+  if (key === 'monthly') return 'monthly';
+  return 'rolling';
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
@@ -264,6 +312,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
+  capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
   limits?: Limit[];
 }
@@ -370,17 +420,18 @@ export interface ModelCapabilities {
 }
 
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
-export const isDecisionModel = (m: { capabilities?: ModelCapabilities | undefined } | undefined): boolean => m?.capabilities?.decision === true;
+export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
 /** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | undefined }, v: number | null | undefined): number | undefined =>
+export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
   v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined;
-export function normalizeCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities | undefined {
-  if (caps === undefined || caps.functionCalling === undefined) return caps;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined;
+export function normalizeCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities | undefined {
+  if (caps == null) return undefined;
+  if (caps.functionCalling === undefined) return caps;
   const { functionCalling, ...rest } = caps;
   return { ...rest, tools: rest.tools ?? functionCalling };
 }
@@ -569,8 +620,36 @@ export interface CallSettings {
   maxOutputTokens?: number            // integer 16..1_000_000
   verbosity?: CallLevel
 }
+/**
+ * Call-configuration policies (ROUT-841): the tier (low/medium/high) is decided by an ordered list of
+ * policies, combined like the routing policies (positional weight, weighted mean, abstention).
+ * `tokens` is the mechanical base (thresholds in `CallConfig.thresholds`), `llm` asks a small chat model,
+ * `decision` asks a decision model (`capabilities.decision`).
+ */
+export const CALL_POLICY_TYPES = ['tokens', 'llm', 'decision'] as const
+export type CallPolicyType = typeof CALL_POLICY_TYPES[number]
+export const CALL_POLICY_DEFAULT_TIMEOUT_MS = 8000
+export interface CallPolicy {
+  type: CallPolicyType
+  enabled: boolean
+  /** `llm` and `decision`: the model to ask and how long to wait for it (a late answer is ignored). */
+  config?: { model?: string; timeoutMs?: number }
+}
+/** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
+export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
+export function effectiveCallPolicies(cfg: { policies?: CallPolicy[] | undefined }): CallPolicy[] {
+  return cfg.policies ?? DEFAULT_CALL_POLICIES.map(p => ({ ...p }))
+}
+/** Positional weight, as in routing: the first enabled policy weighs N, the last 1. */
+export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy; weight: number }[] {
+  const enabled = policies.filter(p => p.enabled)
+  return enabled.map((policy, i) => ({ policy, weight: enabled.length - i }))
+}
+
 export interface CallConfig {
   enabled: boolean
+  /** Ordered, one per type. First = most relevant. Absent = `[tokens]`. */
+  policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number } // defaults 2000 / 16000
@@ -586,7 +665,7 @@ export interface AppliedCallConfig {
 
 // ── Validation (one source for service, CLI and dashboard) ──
 
-export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds'
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout'
 export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
 
 export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
@@ -606,11 +685,52 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
       issues.push({ code: 'invalid_max_output_tokens', path: `tiers.${tier}.maxOutputTokens`, message: `maxOutputTokens must be an integer between ${CALL_MAX_OUTPUT_TOKENS_MIN} and ${CALL_MAX_OUTPUT_TOKENS_MAX}` })
     }
   }
+  const seen = new Set<string>()
+  ;(cfg.policies ?? []).forEach((p, i) => {
+    if (seen.has(p.type)) issues.push({ code: 'duplicate_policy', path: `policies.${i}.type`, message: `policy "${p.type}" appears more than once` })
+    seen.add(p.type)
+    if (p.type !== 'tokens' && p.enabled && !p.config?.model) issues.push({ code: 'policy_model_required', path: `policies.${i}.config.model`, message: `policy "${p.type}" needs a model` })
+    const t = p.config?.timeoutMs
+    if (t !== undefined && (!Number.isInteger(t) || t < 500 || t > 60_000)) issues.push({ code: 'invalid_policy_timeout', path: `policies.${i}.config.timeoutMs`, message: 'timeoutMs must be an integer between 500 and 60000' })
+  })
   const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
   if (!Number.isInteger(mediumFromTokens) || !Number.isInteger(highFromTokens) || mediumFromTokens < 1 || highFromTokens < 1 || mediumFromTokens >= highFromTokens) {
     issues.push({ code: 'invalid_thresholds', path: 'thresholds', message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})` })
   }
   return issues
+}
+
+/** Complexity tier of a request: high from `highFromTokens`; medium from `mediumFromTokens` or when tools are present; low otherwise. One source for service, CLI and dashboard preview. */
+export function callTierFor(estimatedInputTokens: number, hasTools: boolean, cfg: { thresholds?: CallConfig['thresholds'] | undefined }): CallTier {
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
+  if (estimatedInputTokens >= highFromTokens) return 'high'
+  return estimatedInputTokens >= mediumFromTokens || hasTools ? 'medium' : 'low'
+}
+
+/** Non-blocking advice on a configuration that is valid but probably not what the operator meant. */
+export interface CallConfigWarning { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
+
+const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
+function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
+  const v = s?.[key]
+  return v === undefined ? undefined : typeof v === 'number' ? v : LEVEL_RANK[v]
+}
+
+/** A lower tier asking for more than a higher tier (e.g. low effort=high, medium effort=low). Empty list = coherent. */
+export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarning[] {
+  if (!cfg) return []
+  const out: CallConfigWarning[] = []
+  if (cfg.tiers?.low?.effort === 'high') out.push({ code: 'low_tier_high_effort', setting: 'effort', lower: 'low', higher: 'high' })
+  for (const setting of CALL_SETTINGS) {
+    // Compare each tier with the next one that sets the same setting (a gap, e.g. no medium, is skipped).
+    const set = CALL_TIERS.filter(tier => settingRank(cfg.tiers?.[tier], setting) !== undefined)
+    for (let i = 0; i < set.length - 1; i++) {
+      const lower = set[i]!
+      const higher = set[i + 1]!
+      if (settingRank(cfg.tiers?.[lower], setting)! > settingRank(cfg.tiers?.[higher], setting)!) out.push({ code: 'tier_inverted', setting, lower, higher })
+    }
+  }
+  return out
 }
 
 // ── Per-model support ──
@@ -633,7 +753,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
   'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
-  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
+  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu',
 ])
 
 /** Built-in knowledge of what the provider API accepts; used when the model does not declare it. */
@@ -916,6 +1036,13 @@ export type RouterRole = 'viewer' | 'editor' | 'admin';
 export interface RouterMember {
   userId: string;
   role: RouterRole;
+  /**
+   * How the membership came about. 'creator' = added automatically when the
+   * user created the router (does not restrict them); 'assigned' = granted by
+   * an admin (restricts the user to their routers). Missing = legacy, read as
+   * 'assigned'.
+   */
+  origin?: 'creator' | 'assigned';
 }
 
 export interface TokenModelRef {
@@ -1054,6 +1181,8 @@ export interface RouterConfig {
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
+  /** Optional rewrite of the final text answer (ROUT-562). Absent or `enabled: false` = no effect. Kind `router` only. */
+  rewrite?: RewriteConfig;
   /**
    * Capture prompts and model answers in this router's traces. Off by default:
    * a trace carries metadata only (models, scores, tokens, cost, latency).
@@ -1189,7 +1318,6 @@ export type Permission =
   | 'token:write'
   | 'role:write'
   | 'modules:read'
-  | 'modules:manage'
   | 'audit:read'
   | 'connections:read'
   | 'connections:manage'
@@ -1201,6 +1329,12 @@ export type Permission =
   | 'optimizers:manage'
   | 'experiments:read'
   | 'experiments:manage'
+  /** See the MCP servers reached through the gateway. */
+  | 'mcpgw:read'
+  /** Add, edit, remove upstream MCP servers and choose which of their tools are offered. */
+  | 'mcpgw:manage'
+  /** Call upstream MCP tools through the gateway (listed tools only). */
+  | 'mcpgw:use'
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */
@@ -1689,7 +1823,7 @@ export interface TraceEntry {
 
 export type CallOutcome = 'success' | 'error' | 'budget_exceeded' | 'timeout' | 'blocked';
 
-export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction'] as const;
+export const CALL_TYPES = ['routing', 'completion', 'guardrail', 'judge', 'compaction', 'rewrite'] as const;
 
 export type CallType = (typeof CALL_TYPES)[number];
 
@@ -1700,7 +1834,7 @@ export type CallType = (typeof CALL_TYPES)[number];
  * then everything tracked was a completion.
  */
 export function isCompletionCall(callType?: CallType): boolean {
-  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction';
+  return callType !== 'routing' && callType !== 'guardrail' && callType !== 'judge' && callType !== 'compaction' && callType !== 'rewrite';
 }
 
 /**

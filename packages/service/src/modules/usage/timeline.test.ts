@@ -164,6 +164,14 @@ describe('filterGroups / timelineTotals', () => {
     expect(t.cost).toBeCloseTo(usageTotal, 10);
     expect(t).toMatchObject({ groups: 4, events: 5, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
   });
+
+  it('totals: MCP / proxy activity is an event, never a request, a cost or an unpriced call (ROUT-588)', () => {
+    const onlyMcp = timelineTotals(groupTimeline([], [act(), act({ id: 'a2', kind: 'proxy', name: 'GET /x' })]));
+    expect(onlyMcp).toMatchObject({ groups: 2, requests: 0, events: 2, cost: 0, unpricedCalls: 0, eventsByKind: { mcp: 1, proxy: 1 } });
+    const mixed = timelineTotals(groupTimeline([rec({ cost: null }), rec({ cost: 0.1 })], [act()]));
+    expect(mixed).toMatchObject({ groups: 3, requests: 2, events: 3, unpricedCalls: 1 });
+    expect(mixed.cost).toBeCloseTo(0.1, 10);
+  });
 });
 
 describe('knownCost (ROUT-778)', () => {

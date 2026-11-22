@@ -181,6 +181,9 @@ Classifies each incoming request by semantic intent using embeddings, then restr
 | `embedding_model` | _(required)_ | Model ID to use for embedding (must have the embedding capability) |
 | `absolute_threshold` | `0.60` | Minimum cosine similarity score to consider a match |
 | `ambiguity_threshold` | `0.08` | Minimum margin between top-2 scores to consider a match confident |
+| `intents` | _(required)_ | Map of intent name to `{ examples, candidate_models }` |
+
+Only the last user message is compared. The pool is a hard veto applied before scoring: `cheapest`, `performance` and similar policies choose only among the models the intent allows, and any failure (misconfiguration, embedding error, unknown intent) lets all candidates through. See [Routing engine: semantic-intent](../service/routing-engine.md#semantic-intent) for the full behaviour and a worked example.
 
 **Use when:** you have distinct request categories that should always be routed to specific models (e.g. billing questions → a fine-tuned model, code requests → a coding model).
 
