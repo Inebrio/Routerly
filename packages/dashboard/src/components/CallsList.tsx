@@ -66,16 +66,12 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
 /** A request is always open: its calls are the content, not something to dig for. Each call links to its own page. */
 function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
-  // An MCP / proxy event is its own group: name it in the header (ROUT-588).
-  const activity = g.events.length === 1 && (g.events[0]!.kind === 'mcp' || g.events[0]!.kind === 'proxy') ? g.events[0]! : undefined;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(g.startedAt).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
-        {activity && <span className={`badge ${KIND_BADGE[activity.kind] ?? 'badge-neutral'}`} data-testid="group-kind">{t(`timeline.kinds.${activity.kind}`)}</span>}
-        {activity?.name && <span className="mono" style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>{activity.name}</span>}
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}

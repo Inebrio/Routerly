@@ -38,7 +38,7 @@ function defaultGroups() {
 }
 const baseProps: CallsListProps = {
   dateRange: { from: '2024-06-01', to: '2024-06-30', label: 'This month' }, routerIds: [], tokenIds: [], sessionId: '', endUserId: '',
-  modelIds: [], requestType: 'all', tag: '', kind: 'all', outcome: 'all', routerNames: { r1: 'Main router' }, routers: [], live: false, refreshKey: 0,
+  modelIds: [], requestType: 'all', tag: '', kind: 'all', outcome: 'all', routerNames: { r1: 'Main router' }, live: false, refreshKey: 0,
 };
 const renderPage = (o: Partial<CallsListProps> = {}) => render(<MemoryRouter><CallsList {...baseProps} {...o} /></MemoryRouter>);
 
@@ -60,14 +60,14 @@ describe('CallsList', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
-  it('names an MCP call in the collapsed row, not only once expanded (ROUT-588)', async () => {
+  it('names an MCP call by its own event: kind and tool name, once (ROUT-588, ROUT-855)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
     await waitFor(() => screen.getAllByTestId('timeline-group'));
     const [modelRow, mcpRow] = screen.getAllByTestId('timeline-group');
-    expect(within(modelRow!).queryByTestId('group-kind')).toBeNull();
-    expect(within(mcpRow!).getByTestId('group-kind').textContent).toBe('MCP');
-    expect(within(mcpRow!).getByText('list_models')).toBeTruthy();
+    expect(within(modelRow!).queryByText('MCP')).toBeNull();
+    expect(within(mcpRow!).getByText('MCP')).toBeTruthy();
+    expect(within(mcpRow!).getAllByText('list_models')).toHaveLength(1);
   });
 
   it('flags a request whose client dropped the stream (ROUT-563)', async () => {
@@ -159,7 +159,7 @@ describe('CallsList', () => {
     await screen.findAllByTestId('timeline-group');
     expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ page: 3 });
     r.rerender(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} outcome="error" /></MemoryRouter>);
-    await waitFor(() => expect(vi.mocked(getTimeline).mock.calls.at(-1)![0]).toMatchObject({ page: 1, outcome: 'error' }));
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ page: 1, outcome: 'error' }));
   });
 
   it('live: a burst of trace steps is served by one refresh; no spinner, no remount', async () => {
