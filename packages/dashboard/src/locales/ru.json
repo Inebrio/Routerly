@@ -3533,13 +3533,22 @@
       "skipped": "skipped",
       "none": "настройки отсутствуют",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "не удалось",
+        "timeout": "тайм-аут"
+      },
+      "policyWeight": "вес {{weight}}",
+      "fallback": "Ни одна политика не ответила: был использован уровень input-token."
     },
     "editProfile": "Изменить профиль",
     "clientPolicyHint": "Выкл.: значение, которое клиент уже отправляет, сохраняется. Вкл.: его заменяет значение маршрутизатора.",
     "error": {
       "invalid_max_output_tokens": "Максимум выходных токенов должен быть целым числом от {{min}} до {{max}}.",
-      "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой."
+      "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой.",
+      "duplicate_policy": "Каждая политика может встречаться только один раз.",
+      "policy_model_required": "Выберите модель для каждой включённой политики, основанной на модели.",
+      "invalid_policy_timeout": "Время ожидания должно быть в диапазоне от 500 до 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3568,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Превью использует только политику input-token: политики на основе моделей анализируют реальный запрос и здесь не моделируются."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Политики, определяющие сложность",
+      "intro": "Как и политики маршрутизации, они образуют упорядоченный список: первый имеет наибольший вес, последний — наименьший. Все включённые политики работают параллельно, затем их ответы объединяются тем же взвешенным способом оценки, который применяется в маршрутизации.",
+      "type": {
+        "tokens": "Входные токены",
+        "llm": "Небольшая чат-модель",
+        "decision": "Модель принятия решений"
+      },
+      "hint": {
+        "tokens": "Механическое: учитывает приблизительное количество входных токенов по отношению к двум нижеуказанным порогам. Мгновенно, бесплатно и всегда базовая безопасная версия.",
+        "llm": "Небольшая быстрая чат-модель читает запрос и рекомендует сложность. Она требует одного дополнительного вызова (видно в Usage и в трассировке). Короткий вопрос всё ещё может потребовать много рассуждений: эта политика видит это.",
+        "decision": "Модель принятия решений (не чат-модель) классифицирует запрос. Дешевле и быстрее, чем чат-модель."
+      },
+      "model": "Модель",
+      "modelPlaceholder": "Выберите модель",
+      "timeout": "Ожидать не более (ms)",
+      "moveUp": "Переместить {{name}} вверх",
+      "moveDown": "Переместить {{name}} вниз",
+      "combine": "Политика, которая терпит неудачу или отвечает слишком поздно, исключается: запрос никогда не завершается с ошибкой, и при отсутствии полезного ответа используется уровень input-token."
+    }
   },
   "privacy": {
     "title": "Конфиденциальность",

@@ -794,6 +794,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             [t('callConfig.trace.messages'), String(e.details?.signals?.messageCount ?? '—')],
             [t('callConfig.trace.thresholds'), `${String(e.details?.thresholds?.mediumFromTokens ?? '—')} / ${String(e.details?.thresholds?.highFromTokens ?? '—')}`],
           ]} />
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
+            <div key={`p${i}`} data-testid="call-config-trace-policy" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t(`callConfig.policies.type.${String(p.type)}`)}</span>
+              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
+                {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
+              </span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
+              {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+            </div>
+          ))}
+          {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             {t('callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
           </div>

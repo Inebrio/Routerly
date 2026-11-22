@@ -3533,13 +3533,22 @@
       "skipped": "skipped",
       "none": "設定なし",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "失敗",
+        "timeout": "タイムアウト"
+      },
+      "policyWeight": "重み {{weight}}",
+      "fallback": "どのポリシーも回答しませんでした: input-token tier が使用されました。"
     },
     "editProfile": "プロファイルを編集",
     "clientPolicyHint": "オフ:クライアントがすでに送信している値を維持します。オン:ルーターの値で置き換えます。",
     "error": {
       "invalid_max_output_tokens": "最大出力トークン数は {{min}} から {{max}} の整数にしてください。",
-      "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。"
+      "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。",
+      "duplicate_policy": "各ポリシーは一度しか表示できません。",
+      "policy_model_required": "有効化された各ポリシーについて、モデルを選択してください。",
+      "invalid_policy_timeout": "待機時間は 500 〜 60000 ms の間でなければなりません。"
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3568,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "プレビューは input-token policy のみを使用します。モデルベースのポリシーは実際のリクエストを読み取り、ここではシミュレーションされません。"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "複雑さを決定するポリシー",
+      "intro": "ルーティングポリシーと同様に、これらは順序付けられたリストを形成します。最初のポリシーが最も重みを持ち、最後のポリシーが最も軽くなります。すべて有効化されたポリシーは並列に実行され、ルーティングで用いられる同じ重み付けスコアリングで回答が結合されます。",
+      "type": {
+        "tokens": "入力 token",
+        "llm": "小型のチャットモデル",
+        "decision": "意思決定モデル"
+      },
+      "hint": {
+        "tokens": "Mechanical: 以下の 2 つの閾値に対して推定入力 token をカウントします。即時、無料、そして常に安全なベースです。",
+        "llm": "小型で高速なチャットモデルがリクエストを読み取り、複雑さを推奨します。1 回の追加コールがかかります（Usageとトレースで確認できます）。短い質問でも多くの推論が必要になることがあります。このポリシーはそれを認識します。",
+        "decision": "意思決定モデル（チャットモデルではなく）がリクエストを分類します。チャットモデルより安価で高速です。"
+      },
+      "model": "モデル",
+      "modelPlaceholder": "モデルを選択",
+      "timeout": "最大待機時間 (ms)",
+      "moveUp": "{{name}} を上に移動",
+      "moveDown": "{{name}} を下に移動",
+      "combine": "失敗するか回答が遅すぎるポリシーは除外されます。リクエストは決して失敗せず、有用な回答が得られない場合は input-token tier が使用されます。"
+    }
   },
   "privacy": {
     "title": "プライバシー",

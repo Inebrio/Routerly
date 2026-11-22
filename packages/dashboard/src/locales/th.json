@@ -3533,13 +3533,22 @@
       "skipped": "skipped",
       "none": "ไม่มีการตั้งค่า",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "ล้มเหลว",
+        "timeout": "หมดเวลา"
+      },
+      "policyWeight": "น้ำหนัก {{weight}}",
+      "fallback": "ไม่มีนโยบายตอบ: ใช้ชั้น input-token"
     },
     "editProfile": "แก้ไขโปรไฟล์",
     "clientPolicyHint": "ปิด: คงค่าที่ไคลเอนต์ส่งมาอยู่แล้วไว้ เปิด: ใช้ค่าของเราเตอร์แทน",
     "error": {
       "invalid_max_output_tokens": "output tokens สูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
-      "invalid_thresholds": "เกณฑ์ปานกลางต้องต่ำกว่าเกณฑ์สูง"
+      "invalid_thresholds": "เกณฑ์ปานกลางต้องต่ำกว่าเกณฑ์สูง",
+      "duplicate_policy": "นโยบายแต่ละรายการสามารถปรากฏได้เพียงครั้งเดียว.",
+      "policy_model_required": "เลือกโมเดลสำหรับนโยบายที่อิงโมเดลทุกตัวที่เปิดใช้งาน",
+      "invalid_policy_timeout": "เวลารอควรอยู่ระหว่าง 500 และ 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3568,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "การพรีวิวนี้ใช้เฉพาะนโยบาย input-token: นโยบายที่อิงโมเดลจะอ่านคำขอจริงและไม่ได้จำลองที่นี่."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "นโยบายที่กำหนดความซับซ้อน",
+      "intro": "เหมือนกับนโยบาย routing เหล่านี้สร้างรายการที่เรียงตามลำดับ: ตัวแรกมีน้ำหนักมากที่สุด ตัวสุดท้ายมีน้ำหนักน้อยที่สุด ทุกนโยบายที่เปิดใช้งานจะทำงานพร้อมกัน จากนั้นคำตอบของพวกมันจะถูกรวมด้วยการให้คะแนนเชิงน้ำหนักที่เหมือนกับที่ routing ใช้",
+      "type": {
+        "tokens": "อินพุต token",
+        "llm": "โมเดลแชทขนาดเล็ก",
+        "decision": "โมเดลการตัดสินใจ"
+      },
+      "hint": {
+        "tokens": "กลไก: นับจำนวน token อินพุตที่ประมาณไว้เทียบกับสองเกณฑ์ด้านล่าง ทันที ฟรี และเป็นฐานที่ปลอดภัยเสมอ.",
+        "llm": "โมเดลแชทขนาดเล็กและรวดเร็วอ่านคำขอและแนะนำความซับซ้อน มันเรียกใช้งานเพิ่มอีกหนึ่งรอบ (เห็นได้ใน Usage และในการติดตาม) คำถามสั้นๆ อาจต้องการการคิดมาก: นโยบายนี้มองเห็นสิ่งนั้น.",
+        "decision": "โมเดลการตัดสินใจ (ไม่ใช่โมเดลแชท) จำแนกคำขอได้ถูกกว่าและเร็วกว่ามโมเดลแชท."
+      },
+      "model": "Model",
+      "modelPlaceholder": "เลือก Model",
+      "timeout": "รอสูงสุด (ms)",
+      "moveUp": "เลื่อน {{name}} ขึ้น",
+      "moveDown": "เลื่อน {{name}} ลง",
+      "combine": "นโยบายที่ล้มเหลวหรือให้คำตอบช้ากว่าเวลาที่กำหนดจะถูกละเว้น: คำขอจะไม่ล้มเหลว และเมื่อไม่มีคำตอบที่ใช้งานได้ จะใช้ชั้น input-token."
+    }
   },
   "privacy": {
     "title": "ความเป็นส่วนตัว",

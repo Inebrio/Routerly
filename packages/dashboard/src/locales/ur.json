@@ -3533,13 +3533,22 @@
       "skipped": "skipped",
       "none": "کوئی ترتیب نہیں",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "ناکام",
+        "timeout": "وقت ختم"
+      },
+      "policyWeight": "وزن {{weight}}",
+      "fallback": "کوئی پالیسی جواب نہیں دیتی: input-token tier استعمال کیا گیا۔"
     },
     "editProfile": "پروفائل ایڈٹ کریں",
     "clientPolicyHint": "بند: کلائنٹ کی پہلے سے بھیجی گئی ویلیو برقرار رہتی ہے۔ فعال: روٹر کی ویلیو اسے بدل دیتی ہے۔",
     "error": {
       "invalid_max_output_tokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد صحیح ہونا چاہیے۔",
-      "invalid_thresholds": "درمیانی حد اعلیٰ حد سے کم ہونی چاہیے۔"
+      "invalid_thresholds": "درمیانی حد اعلیٰ حد سے کم ہونی چاہیے۔",
+      "duplicate_policy": "ہر پالیسی صرف ایک بار دکھائی جا سکتی ہے۔",
+      "policy_model_required": "ہر فعال model-based policy کے لیے ایک Model منتخب کریں۔",
+      "invalid_policy_timeout": "انتظار کی مدت 500 سے 60000 ms کے درمیان ہونی چاہیے۔"
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3568,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Preview صرف input-token policy استعمال کرتا ہے: model-based پالیسیاں حقیقی درخواست پڑھتی ہیں اور یہاں ان کی نقل نہیں کی جاتی۔"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "پیچیدگی کا تعین کرنے والی پالیسیاں",
+      "intro": "روٹنگ پالیسیاں کی طرح، یہ ایک باقاعدہ ترتیب وار فہرست بناتی ہیں: پہلا عنصر سب سے زیادہ وزن رکھتا ہے، آخری کم وزن رکھتا ہے۔ فعال تمام پالیسیاں متوازی طور پر چلتی ہیں، پھر ان کے جوابات اسی وزن دار اسکور کے ساتھ ملائے جاتے ہیں جو روٹنگ استعمال کرتا ہے۔",
+      "type": {
+        "tokens": "ان پٹ tokenز",
+        "llm": "چھوٹا chat model",
+        "decision": "فیصلہ model"
+      },
+      "hint": {
+        "tokens": "مشینی: نیچے دیے گئے دو حدوں کے خلاف اندازہ شدہ input tokens کی گنتی کرتا ہے۔ فوری، مفت، اور ہمیشہ محفوظ بنیادی سطح۔",
+        "llm": "ایک چھوٹا، تیز چیٹ model درخواست پڑھتا ہے اور پیچیدگی کی سفارش کرتا ہے۔ یہ ایک اضافی call (Usage اور trace میں دکھائی دیتی ہے) کی قیمت اٹھاتا ہے۔ ایک مختصر سوال تب بھی کافی منطق کی ضرورت رکھتا ہے: یہ پالیسی یہی دیکھتی ہے۔",
+        "decision": "ایک decision model (not a chat model) درخواست کی تشخیص کرتا ہے۔ چیٹ model سے سستا اور تیز تر ہے۔"
+      },
+      "model": "Model",
+      "modelPlaceholder": "ایک Model منتخب کریں",
+      "timeout": "زیادہ سے زیادہ انتظار کریں (ms)",
+      "moveUp": "{{name}} کو اوپر لے جائیں",
+      "moveDown": "{{name}} کو نیچے لے جائیں",
+      "combine": "ایسی پالیسی جو فیل ہو یا جواب دینے میں دیر کرے تو خارج کر دی جاتی ہے: درخواست کبھی فیل نہیں ہوتی، اور کوئی قابلِ استعمال جواب نہ ملنے پر input-token tier استعمال کیا جاتا ہے۔"
+    }
   },
   "privacy": {
     "title": "رازداری",

@@ -3533,13 +3533,22 @@
       "skipped": "skipped",
       "none": "fără setări",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "eșuat",
+        "timeout": "expirat"
+      },
+      "policyWeight": "greutate {{weight}}",
+      "fallback": "Nicio politică nu a răspuns: s-a folosit nivelul input-token."
     },
     "editProfile": "Editează profilul",
     "clientPolicyHint": "Dezactivat: o valoare trimisă deja de client este păstrată. Activat: valoarea routerului o înlocuiește.",
     "error": {
       "invalid_max_output_tokens": "Numărul maxim de tokeni de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
-      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat."
+      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat.",
+      "duplicate_policy": "Fiecare politică poate apărea o singură dată.",
+      "policy_model_required": "Alegeți un model pentru fiecare politică bazată pe model activată.",
+      "invalid_policy_timeout": "Timpul de așteptare trebuie să fie între 500 și 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3568,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Previzualizarea folosește doar politica de input-token: politicile bazate pe model citesc cererea reală și nu sunt simulate aici."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Politicile care decid complexitatea",
+      "intro": "La fel ca politicile de rutare, acestea formează o listă ordonată: primul are cea mai mare pondere, ultimul cea mai mică. Toate cele active rulează în paralel, apoi răspunsurile lor sunt combinate cu același scor ponderat pe care îl folosește rutarea.",
+      "type": {
+        "tokens": "Tokenuri de intrare",
+        "llm": "Model de chat mic",
+        "decision": "Model decizional"
+      },
+      "hint": {
+        "tokens": "Mecanic: numără token-urile de intrare estimate în raport cu cele două praguri de mai jos. Instant, gratuit și întotdeauna baza sigură.",
+        "llm": "Un model de chat mic și rapid citește cererea și recomandă complexitatea. Costă o chemare în plus (vizibilă în Usage și în trace). O întrebare scurtă poate încă necesita mult raționament: această politică vede asta.",
+        "decision": "Un model decizional (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Alegeți un model",
+      "timeout": "Așteaptă cel mult (ms)",
+      "moveUp": "Mută {{name}} în sus",
+      "moveDown": "Mută {{name}} în jos",
+      "combine": "O politică care eșuează sau răspunde prea târziu este lăsată deoparte: cererea nu este niciodată eșuată, iar în absența unui răspuns utilizabil se folosește nivelul input-token."
+    }
   },
   "privacy": {
     "title": "Confidențialitate",
