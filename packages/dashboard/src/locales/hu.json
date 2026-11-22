@@ -2993,7 +2993,7 @@
     },
     "router": {
       "label": "Router",
-      "pasteToken": "Paste a token"
+      "pasteToken": "Token beillesztése"
     }
   },
   "help": {

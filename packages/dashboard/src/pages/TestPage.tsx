@@ -871,10 +871,9 @@ export function TestPage() {
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <select
-                  className="form-input"
+                  className="form-input form-input--compact"
                   data-testid="playground-router-select"
                   aria-label={t('playground.router.label')}
-                  style={{ width: 180, padding: '5px 10px', fontSize: '0.82rem' }}
                   value={selectedRouterId}
                   onChange={e => { setSelectedRouterId(e.target.value); setApiKey(''); setSelectedModelId(''); }}
                 >

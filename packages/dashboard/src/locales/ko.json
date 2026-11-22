@@ -2993,7 +2993,7 @@
     },
     "router": {
       "label": "Router",
-      "pasteToken": "Paste a token"
+      "pasteToken": "토큰 붙여넣기"
     }
   },
   "help": {

@@ -132,3 +132,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-589 (Playground router selector, 22/11/2026)
+- i18n — `locales/ta.json` (Tamil) contains Hindi (Devanagari) text in many keys, e.g. `playground.token.unknownToken` = "अज्ञात टोकन"; about 7,500 Devanagari characters in the file. Good looks like: Tamil script throughout. Where: `packages/dashboard/src/locales/ta.json`. Status: open.
+- Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
