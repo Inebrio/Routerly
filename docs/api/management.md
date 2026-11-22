@@ -1529,7 +1529,9 @@ GET /api/routers/:id/privacy
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `router:read`)
 
-Returns the privacy requirements in force for a router and the eligibility of every destination.
+Returns the privacy requirements in force for a router and the eligibility of every destination. `summary` = `{ candidates, eligibleCandidates, otherExcluded, blocking }`: `blocking` is true when requirements are active and no request destination (role `candidate`) is eligible, so the router answers every request with a 503. Other roles only lose their function.
+
+`POST /api/routers/:id/privacy/preview` with body `{ "privacyRequirements": {...} | null }` returns the same object computed on those unsaved requirements instead of the stored ones (requires `router:read`, stores nothing, 400 on an invalid body).
 
 ```bash
 curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $TOKEN"

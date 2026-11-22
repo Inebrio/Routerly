@@ -90,7 +90,15 @@ export async function buildPrivacyDiagnostics(router: RouterConfig): Promise<Rou
   const boundId = router.routingProfileId ?? router.profileId;
   const profile = boundId ? await resolveRoutingProfile(router) : undefined;
   const hasSentinel = (router.models ?? []).some((m) => m.modelId === PASSTHROUGH_MODEL_ID);
+  const candidates = destinations.filter((d) => d.role === 'candidate');
+  const eligibleCandidates = candidates.filter((d) => d.eligible).length;
   return {
+    summary: {
+      candidates: candidates.length,
+      eligibleCandidates,
+      otherExcluded: destinations.filter((d) => d.role !== 'candidate' && !d.eligible).length,
+      blocking: active && candidates.length > 0 && eligibleCandidates === 0,
+    },
     requirements: {
       effective,
       router: router.privacyRequirements ?? null,

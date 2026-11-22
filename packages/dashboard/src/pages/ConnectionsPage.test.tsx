@@ -14,6 +14,7 @@ vi.mock('../api', () => ({
   getProviderHealth: vi.fn(),
   syncConnection: vi.fn(),
   setModelsEnabled: vi.fn(),
+  runModelConformance: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -36,7 +37,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled, deleteModel } from '../api';
+import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -48,6 +49,7 @@ const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
 const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
 const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
+const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
 
 const asRole = (perms: string[] | 'all') => mockUseAuth.mockReturnValue({
@@ -247,6 +249,32 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await userEvent.click(screen.getByText('Confirm'));
     await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-a'));
     await waitFor(() => expect(screen.queryByText('gpt-a')).toBeNull());
+  });
+
+  it('clone and conformance check are on the model row (ROUT-839)', async () => {
+    mockConformance.mockResolvedValue({ status: 'conformant', verifiedAt: '2026-11-22T10:00:00Z', cases: [] });
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.getByRole('link', { name: 'Clone gpt-a' }).getAttribute('href')).toBe('/dashboard/models/new?clone=gpt-a&from=connection&connection=c1');
+    expect(screen.getAllByText('Unverified').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Run conformance check gpt-a' }));
+    await waitFor(() => expect(mockConformance).toHaveBeenCalledWith('gpt-a'));
+    await waitFor(() => expect(screen.getByText(/^Conformant /)).not.toBeNull());
+  });
+
+  it('shows the conformance error on the row', async () => {
+    mockConformance.mockRejectedValue(new Error('boom'));
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Run conformance check gpt-a' }));
+    await waitFor(() => expect(screen.getByText(/Conformance check failed: boom/)).not.toBeNull());
+  });
+
+  it('without model:write: no clone, no conformance check', async () => {
+    asRole(['connections:read', 'model:read']);
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.queryByRole('link', { name: /Clone/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /conformance/ })).toBeNull();
   });
 
   it('disables the connection', async () => {

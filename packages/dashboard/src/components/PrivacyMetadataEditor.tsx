@@ -49,6 +49,7 @@ export function claimText(t: TFunction, prop: PrivacyProperty, c: { value: strin
 
 const HEAD: React.CSSProperties = { fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' };
 const SUB: React.CSSProperties = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' };
+const HINT: React.CSSProperties = { fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 4 };
 const ERR: React.CSSProperties = { fontSize: '0.72rem', color: 'var(--danger)', marginTop: 4 };
 
 interface Props {
@@ -81,7 +82,7 @@ export function PrivacyMetadataEditor({ value, onChange, readOnly = false, inher
   return (
     <div className="form-group" data-testid="privacy-metadata-editor">
       <label className="form-label" style={{ marginBottom: 6 }}>{t('privacy.title')}</label>
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.metadata.hint')}</p>
+      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.metadata.hint')} {t('privacy.metadata.usedBy')}</p>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>{t('privacy.disclaimer')}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {PROPERTIES.map(prop => {
@@ -113,30 +114,30 @@ export function PrivacyMetadataEditor({ value, onChange, readOnly = false, inher
                       <SearchableSelect ariaLabel={`${label} ${t('privacy.field.source')}`} value={c.source} disabled={readOnly}
                         onChange={v => patch(prop, c, { source: v as Claim['source'] })}
                         options={(['verified', 'operator'] as const).map(s => ({ value: s, label: t(`privacy.source.${s}`) }))} />
+                      <div style={HINT}>{t('privacy.field.sourceHint')}</div>
                     </div>
                     <div>
                       <span style={SUB}>{t('privacy.field.verifiedAt')}</span>
                       <input className="form-input" type="date" aria-label={`${label} ${t('privacy.field.verifiedAt')}`}
                         value={c.verifiedAt.slice(0, 10)} disabled={readOnly}
                         onChange={e => patch(prop, c, { verifiedAt: e.target.value })} />
-                      {err?.field === 'verifiedAt' && <div role="alert" style={ERR}>{t(err.key)}</div>}
+                      {err?.field === 'verifiedAt' ? <div role="alert" style={ERR}>{t(err.key)}</div> : <div style={HINT}>{t('privacy.field.verifiedAtHint')}</div>}
                     </div>
                     <div>
                       <span style={SUB}>{t('privacy.field.expiresAt')}</span>
                       <input className="form-input" type="date" aria-label={`${label} ${t('privacy.field.expiresAt')}`}
-                        title={t('privacy.field.expiresPlaceholder')}
                         value={(c.expiresAt ?? '').slice(0, 10)} disabled={readOnly}
                         onChange={e => patch(prop, c, { expiresAt: e.target.value })} />
                       {err?.field === 'expiresAt'
                         ? <div role="alert" style={ERR}>{t(err.key)}</div>
-                        : <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('privacy.field.expiresPlaceholder')}</div>}
+                        : <div style={HINT}>{t('privacy.field.expiresHint')} <strong>{t('privacy.field.expiresDefault')}</strong></div>}
                     </div>
                     <div style={{ gridColumn: '1 / -1' }}>
                       <span style={SUB}>{t('privacy.field.reference')}</span>
                       <input className="form-input" aria-label={`${label} ${t('privacy.field.reference')}`} value={c.reference ?? ''}
                         placeholder={t('privacy.field.referencePlaceholder')} disabled={readOnly}
                         onChange={e => patch(prop, c, { reference: e.target.value })} />
-                      {err?.field === 'reference' && <div role="alert" style={ERR}>{t(err.key)}</div>}
+                      {err?.field === 'reference' ? <div role="alert" style={ERR}>{t(err.key)}</div> : <div style={HINT}>{t('privacy.field.referenceHint')}</div>}
                     </div>
                   </>
                 )}
@@ -145,6 +146,9 @@ export function PrivacyMetadataEditor({ value, onChange, readOnly = false, inher
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 8 }}>
                   {inh ? t('privacy.metadata.inherited', { value: claimText(t, prop, inh) }) : t('privacy.metadata.inheritedNone')}
                 </div>
+              )}
+              {showInherited && c && inh && (
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 8 }}>{t('privacy.metadata.inheritedOverride', { value: claimText(t, prop, inh) })}</div>
               )}
             </div>
           );

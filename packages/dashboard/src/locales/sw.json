@@ -1374,6 +1374,7 @@
       "tokenCount": "ishara 1",
       "tokenCount_other": "{{count}} ishara",
       "editRouter": "Hariri njia",
+      "connectRouter": "How to connect",
       "deleteRouter": "Futa njia",
       "deleteConfirm": "Futa njia hii?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Njia haijulikani",
       "tabs": {
         "dashboard": "Ubao la kuzuia",
+        "connect": "Connect",
         "general": "Jumla",
         "orchestrator": "Muongeza",
         "routing": "Njia",
@@ -1394,7 +1396,8 @@
         "usage": "Matumizi",
         "test": "Jaribu",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Kurudi kwenye Njia",
       "backToRoutersTitle": "Kurudi njia",
@@ -1919,10 +1922,8 @@
       "title": "Compactor",
       "description": "Inaingiza ombi ndani ya dirisha la muktadha wa mfano uliochaguliwa kwa kila jaribio. Inaendeshwa baada ya kupangilia maeneo, tofauti na wabunifu.",
       "noPermission": "Huna ruhusa ya kuona kitenganishi.",
-      "off": "Kitenganishi kizimwa",
       "offHint": "Maombi hutumwa kama yalivyo. Washa ili kutenganisha maombi ambayo hayafai ndani ya dirisha la muktadha la mfano uliochaguliwa.",
       "enable": "Washa kitenganishi",
-      "turnOff": "Zima",
       "contextCheck": {
         "label": "Kukagua muktadha",
         "hint": "Ruka mgombea ambaye dirisha lake halina nafasi ya kuhifadhi ombi (hakuna wito kwa mtoa huduma)"
@@ -1951,7 +1952,10 @@
         "keep": "Hifadhi ya mwisho",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Ongeza sera"
+        "add": "+ Ongeza sera",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1965,48 @@
         "saveFailed": "Kosa la kuhifadhi kitenganishi",
         "targetRange": "Lengo lazima liwe nambari kamili kutoka 10 hadi 100.",
         "summaryModelRequired": "Chagua mfano wa muhtasari: sera ya muhtasari wa LLM imewashwa."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -2005,6 +2051,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2356,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ndiyo",
         "no": "Hapana",
-        "declaredHint": "Haijatangazwa = haijulikani: modeli bado inafaa. Chagua Hapana tu ikiwa modeli haiwezi: maombi yanayoihitaji yataruka modeli hii."
+        "catalog": "Katalogi",
+        "legendUnset": "haijulikani, modeli bado inastahili",
+        "legendYes": "modeli inaweza kufanya hivyo",
+        "legendNo": "maombi yanayoihitaji huruka modeli hii",
+        "items": {
+          "tools": {
+            "label": "Kuita zana",
+            "hint": "Miito ya kazi na zana"
+          },
+          "thinking": {
+            "label": "Kufikiri",
+            "hint": "Matokeo ya hoja ya kina"
+          },
+          "vision": {
+            "label": "Uonaji",
+            "hint": "Ingizo la picha"
+          },
+          "json": {
+            "label": "Matokeo ya JSON",
+            "hint": "Majibu ya JSON yaliyopangwa"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding za vekta badala ya gumzo"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Utiririshaji wa tokeni"
+          },
+          "audio": {
+            "label": "Sauti",
+            "hint": "Ingizo na matokeo ya sauti"
+          },
+          "reasoningEffort": {
+            "label": "Juhudi ya hoja",
+            "hint": "Inakubali mpangilio wa juhudi ya hoja"
+          },
+          "verbosity": {
+            "label": "Wingi wa maneno",
+            "hint": "Inakubali mpangilio wa wingi wa maneno"
+          }
+        }
       },
       "pricing": {
         "title": "Bei & muktadha",
@@ -2368,7 +2461,7 @@
     },
     "page": {
       "title": "Modeli",
-      "subtitle": "Mtoa huduma wa LLM ajiifu kwenye Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Huna ruhusa ya kuona modeli.",
       "tabs": {
         "models": "Modeli",
@@ -3452,7 +3545,33 @@
     "error": {
       "invalid_max_output_tokens": "Tokeni za juu za pato lazima ziwe nambari kamili kati ya {{min}} na {{max}}.",
       "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Faragha",
@@ -3485,13 +3604,20 @@
       "reference": "Rejea",
       "regionPlaceholder": "mfano: eu, us, eu-west-1",
       "referencePlaceholder": "URL au maelezo (si siri kamwe)",
-      "expiresPlaceholder": "chaguo-msingi: siku 365 baada ya uthibitisho"
+      "expiresPlaceholder": "chaguo-msingi: siku 365 baada ya uthibitisho",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Kile mtoa huduma anachokiahidi kwa muunganisho huu. Mali isiyoamuliwa haijulikani na haikidhi mahitaji kamwe.",
       "inherited": "Imepokelewa kutoka muunganisho: {{value}}",
       "inheritedNone": "Haijatangazwa kwenye muunganisho (haijulikani)",
-      "ownHint": "Kutoa thamani hapa kunazidi muunganisho kwa mfano huu."
+      "ownHint": "Kutoa thamani hapa kunazidi muunganisho kwa mfano huu.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Rekebisha makosa ya metadata ya faragha kabla ya kuhifadhi.",
@@ -3520,7 +3646,8 @@
       "none": "Hakuna mahitaji: kila marudio yanaruhusiwa.",
       "fromProfile": "Kutoka kwenye wasifu",
       "fromProfileHint": "Wasifu uliounganishwa \"{{label}}\" unaongeza mahitaji haya. Yameunganishwa na mahitaji ya Router mwenyewe: mchanganyiko mkali zaidi ndio unaotumika.",
-      "mergeNote": "Mahitaji ya Router na ya wasifu wake uliounganishwa yameunganishwa; mkali zaidi ndio unaotumika."
+      "mergeNote": "Mahitaji ya Router na ya wasifu wake uliounganishwa yameunganishwa; mkali zaidi ndio unaotumika.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Uhalali wa njia",
@@ -3544,7 +3671,14 @@
         "guardrail": "Mwongozo wa usalama",
         "semantic-intent": "Nia semantiki"
       },
-      "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali."
+      "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Uhifadhi haijulikani",
@@ -3570,6 +3704,16 @@
       "excluded": "Imeondolewa",
       "none": "hakuna",
       "call": "Piga"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

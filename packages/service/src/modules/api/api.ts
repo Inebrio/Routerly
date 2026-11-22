@@ -19,7 +19,8 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { getProviderDescriptor } from '../provider/descriptor.js';
+import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
@@ -1101,7 +1102,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const connection: ProviderConnection = {
         id: connectionId,
         providerId: req.body.provider,
-        label: req.body.name ?? req.body.id,
+        label: suggestConnectionLabel(req.body.provider, getProviderDescriptor(req.body.provider)?.label, connections.filter(c => c.id !== connectionId).map(c => c.label)),
         endpoint: req.body.endpoint,
         credentials: buildConnectionCredentials(req.body.provider, {
           ...(apiKey ? { apiKey } : {}),
@@ -2413,6 +2414,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(await buildPrivacyDiagnostics(router));
   });
 
+  /** Eligibility under unsaved requirements (the editor draft): same computation as GET, nothing is stored. */
+  fastify.post<{ Params: { id: string }; Body: { privacyRequirements?: PrivacyRequirements | null } }>('/api/routers/:id/privacy/preview', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const router = (await readConfig('routers')).find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'Router not found' });
+    const parsed = privacyRequirementsSchema.nullable().optional().safeParse(req.body?.privacyRequirements);
+    if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+    const { privacyRequirements: _own, ...rest } = router;
+    return reply.send(await buildPrivacyDiagnostics(parsed.data ? { ...rest, privacyRequirements: parsed.data as PrivacyRequirements } : rest));
+  });
+
   // ── Playground presets (#99) ──────────────────────────────────────────────
 
   fastify.get<{ Params: { id: string } }>('/api/routers/:id/playground-presets', async (req, reply) => {
@@ -3543,8 +3555,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const lastSuccess = [...mine].reverse().find(r => r.outcome === 'success');
       const lastSuccessAt = lastSuccess ? lastSuccess.timestamp : null;
 
-      let status: 'healthy' | 'degraded' | 'unavailable';
-      if (errorRate < 0.05) status = 'healthy';
+      // No call in the error-rate window = no evidence either way: 'nodata', not 'healthy' (ROUT-838).
+      let status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+      if (total === 0) status = 'nodata';
+      else if (errorRate < 0.05) status = 'healthy';
       else if (errorRate < 0.5) status = 'degraded';
       else status = 'unavailable';
 

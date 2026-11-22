@@ -1374,6 +1374,7 @@
       "tokenCount": "1 டோகன்",
       "tokenCount_other": "{{count}} டோகன்கள்",
       "editRouter": "திசையாக்குபவர் தொகு",
+      "connectRouter": "How to connect",
       "deleteRouter": "திசையாக்குபவர் நீக்க",
       "deleteConfirm": "இந்த திசையாக்குபவர் நீக்க?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "திசையாக்குபவர் கண்டுபிடிக்கப்படவில்லை",
       "tabs": {
         "dashboard": "பாணி",
+        "connect": "Connect",
         "general": "பொதுவை",
         "orchestrator": "அயஸ்கரணி",
         "routing": "திசையாக்கல்",
@@ -1394,7 +1396,8 @@
         "usage": "பயன்பாடு",
         "test": "சோதனை",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
       "backToRoutersTitle": "திசையாக்குபவர்கள் திரும்ப",
@@ -1919,10 +1922,8 @@
       "title": "Compactor",
       "description": "ஒவ்வொரு முயற்சிக்கும் தேர்ந்தெடுக்கப்பட்ட மாதிரிக்கு விண்ணப்பத்தைக் கூறு காண்பி பொருந்தச் செய்கிறது. ரவுடிங் பின்னர், ஆர்டர் செய்வோரிலிருந்து தனியாக இயங்குகிறது.",
       "noPermission": "தற்போது நீங்கள் குறைக்கும் கருவியை காண விருப்பம் இல்லை.",
-      "off": "குறைப்பான் அணைத்து வைக்கப்பட்டது",
       "offHint": "விண்ணப்பங்கள் அப்படியே அனுப்பப்படுகின்றன. தேர்ந்தெடுக்கப்பட்ட மாதிரியின் கூறு காண்பிற்கு பொருந்தாத விண்ணப்பங்களை குறைக்க இது இயக்கு.",
       "enable": "குறைப்பானை இயக்கு",
-      "turnOff": "அடை",
       "contextCheck": {
         "label": "குறிப்பின் சரிபார்ப்பு",
         "hint": "விண்ணப்பம் பொருந்தா விண்ணப்பத்தின் விண்டோ படி அதைக் கடந்து செல்ல விடாதீர்கள் (சரபரசர் கால் இல்லை)"
@@ -1951,7 +1952,10 @@
         "keep": "கடைசியை வைக்கவும்",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ கொள்கையை சேர்க்கவும்"
+        "add": "+ கொள்கையை சேர்க்கவும்",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1965,48 @@
         "saveFailed": "குறைப்பான் சேமிப்பதில் பிழை",
         "targetRange": "இலக்கு 10 నుంచి 100 வரையிலான முழு எண் ஆக இருக்க வேண்டும்.",
         "summaryModelRequired": "சுருக்க மாதிரியை தேர்ந்து கொள்ளவும்: LLM சுருக்கக் கொள்கை இயங்குகிறது."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -2005,6 +2051,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2356,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "ஆம்",
         "no": "இல்லை",
-        "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."
+        "catalog": "பட்டியல்",
+        "legendUnset": "தெரியாது, மாடல் தகுதியுடையதாகவே இருக்கும்",
+        "legendYes": "மாடலால் இதைச் செய்ய முடியும்",
+        "legendNo": "இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்",
+        "items": {
+          "tools": {
+            "label": "கருவி அழைப்பு",
+            "hint": "செயல்பாடு மற்றும் கருவி அழைப்புகள்"
+          },
+          "thinking": {
+            "label": "சிந்தனை",
+            "hint": "விரிவான காரணமறிதல் வெளியீடு"
+          },
+          "vision": {
+            "label": "பார்வை",
+            "hint": "படம் உள்ளீடுகள்"
+          },
+          "json": {
+            "label": "JSON வெளியீடு",
+            "hint": "கட்டமைக்கப்பட்ட JSON பதில்கள்"
+          },
+          "embedding": {
+            "label": "எம்பெடிங்",
+            "hint": "அரட்டைக்குப் பதிலாக வெக்டர் எம்பெடிங்"
+          },
+          "streaming": {
+            "label": "ஸ்ட்ரீமிங்",
+            "hint": "டோக்கன் ஸ்ட்ரீமிங்"
+          },
+          "audio": {
+            "label": "ஆடியோ",
+            "hint": "ஆடியோ உள்ளீடு மற்றும் வெளியீடு"
+          },
+          "reasoningEffort": {
+            "label": "காரணமறிதல் முயற்சி",
+            "hint": "காரணமறிதல் முயற்சி அமைப்பை ஏற்கிறது"
+          },
+          "verbosity": {
+            "label": "விரிவுத்தன்மை",
+            "hint": "விரிவுத்தன்மை அமைப்பை ஏற்கிறது"
+          }
+        }
       },
       "pricing": {
         "title": "விலை & சூழல்",
@@ -2368,7 +2461,7 @@
     },
     "page": {
       "title": "மாதிரிகள்",
-      "subtitle": "LLM வழங்குநர்கள் Routerly உடன் பதிவு",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "நீங்கள் மாடல்களை பார்ப்பதற்கான அனுமதி இல்லை.",
       "tabs": {
         "models": "மாதிரிகள்",
@@ -3452,7 +3545,33 @@
     "error": {
       "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
       "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "தனியுரிமை",
@@ -3485,13 +3604,20 @@
       "reference": "குறிப்பு",
       "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
       "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
-      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்"
+      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
-      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
@@ -3520,7 +3646,8 @@
       "none": "எந்த தேவைகளும் இல்லை: ஒவ்வொரு இலட்சியமும் தகுதியுடையது.",
       "fromProfile": "சுயவிவரத்திலிருந்து",
       "fromProfileHint": "இணைக்கப்பட்ட சுயவிவரம் \"{{label}}\" இந்த தேவைகளைக் கூட்டுகிறது. அவை ராட்டரின் சொந்த தேவைகளுடன் இணைக்கப்படுகின்றன: கடுமையானது பொருந்தும்.",
-      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்."
+      "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "இலக்க destinuym தகுதி",
@@ -3544,7 +3671,14 @@
         "guardrail": "பாதுகாவல்துறை",
         "semantic-intent": "அர்த்த நோக்கம்"
       },
-      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன."
+      "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "வைத்திருப்பு தெரியவில்லை",
@@ -3570,6 +3704,16 @@
       "excluded": "விலக்கு",
       "none": "எதுவும் இல்லை",
       "call": "அழைப்பு"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

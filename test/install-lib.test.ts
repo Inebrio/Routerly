@@ -5,7 +5,7 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error plain ESM helper without types
-import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
+import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
 
 const dirs: string[] = []
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rout579-')); dirs.push(d); return d }
@@ -53,6 +53,11 @@ describe('stale and uninstall paths', () => {
     const p = uninstallPaths(d, [])
     expect(p).toContain('packages/cli/a.ts'); expect(p).toContain('packages/cli/dist'); expect(p).toContain('packages/cli/tsconfig.tsbuildinfo'); expect(p).toContain('node_modules')
     expect(p.some((x: string) => x.startsWith('datiutente'))).toBe(false)
+  })
+  it('installedDirs lists only parents of installed paths, deepest first, never foreign empty folders', () => {
+    const d = tmp(); write(d, MANIFEST, 'package.json\npackages/cli/src/a.ts\n'); fs.mkdirSync(path.join(d, 'vuota/sub'), { recursive: true })
+    const dirs = installedDirs(uninstallPaths(d, []))
+    expect(dirs).toEqual(['packages/cli/src', 'packages/cli', 'packages'])
   })
   it('listSourceFiles skips node_modules and .git', () => {
     const d = tmp(); write(d, 'a/b.ts'); write(d, 'node_modules/x/y.js'); write(d, '.git/HEAD')

@@ -27,6 +27,8 @@ import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterRewriteTab } from './pages/router/RouterRewriteTab';
+import { RouterCallConfigTab } from './pages/router/RouterCallConfigTab';
+import { RouterConnectTab } from './pages/router/RouterConnectTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
@@ -647,11 +649,13 @@ const router = createBrowserRouter([
               { index: true, element: <RouterDashboardTab /> },
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
+              { path: 'connect', element: <RouterConnectTab /> },
               { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
               { path: 'compactor', element: <RouterCompactorTab /> },
               { path: 'rewrite', element: <RouterRewriteTab /> },
+              { path: 'call-config', element: <RouterCallConfigTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <LogsRedirect /> },

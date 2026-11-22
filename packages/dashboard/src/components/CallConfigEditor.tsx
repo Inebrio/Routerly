@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import {
-  CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig,
+  CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, callConfigWarnings, callTierFor, effectiveCallThresholds,
   type CallConfig, type CallConfigIssueCode, type CallLevel, type CallSettingId, type CallSettings, type CallSettingSkip, type CallTier,
 } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
@@ -44,6 +44,13 @@ export function CallSkippedText({ skipped }: { skipped?: CallSettingSkip[] | und
   );
 }
 
+/** Translated, non-blocking advice for a valid but suspicious configuration. */
+export function callWarnings(t: TFunction, v: CallConfig | undefined): string[] {
+  return callConfigWarnings(v).map(w => t(`callConfig.warning.${w.code}`, {
+    setting: t(`callConfig.setting.${w.setting}`), lower: t(`callConfig.tier.${w.lower}`), higher: t(`callConfig.tier.${w.higher}`),
+  }));
+}
+
 interface Props {
   /** undefined until the operator touches the editor. */
   value: CallConfig | undefined;
@@ -53,14 +60,20 @@ interface Props {
   source?: 'router' | 'profile';
   /** With source 'profile': where the profile that owns this configuration is edited. */
   profileHref?: string;
+  /** Usage page filtered on the router that owns this configuration: the evidence that it works. */
+  usageHref?: string;
 }
 
-export function CallConfigEditor({ value, onChange, readOnly = false, source = 'router', profileHref }: Props) {
+export function CallConfigEditor({ value, onChange, readOnly = false, source = 'router', profileHref, usageHref }: Props) {
   const { t } = useTranslation();
   const cfg: CallConfig = value ?? { enabled: false, tiers: {} };
   const errMsg = callConfigErrorMessage(t, value);
   const off = !cfg.enabled;
   const inherited = readOnly && source === 'profile';
+  const th = effectiveCallThresholds(cfg);
+  const warnings = off ? [] : callWarnings(t, cfg);
+  const [previewTokens, setPreviewTokens] = useState('1000');
+  const [previewTools, setPreviewTools] = useState(false);
 
   function setTier(tier: CallTier, key: keyof CallSettings, v: string) {
     const next: CallSettings = { ...(cfg.tiers[tier] ?? {}) };
@@ -100,7 +113,15 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
         {inherited && <span className="badge badge-neutral">{t('callConfig.fromProfile')}</span>}
         {inherited && profileHref && <Link to={profileHref}>{t('callConfig.editProfile')}</Link>}
       </div>
-      <p className="call-config-note">{t(inherited ? 'callConfig.fromProfileHint' : 'callConfig.hint')}</p>
+      {inherited
+        ? <p className="call-config-note">{t('callConfig.fromProfileHint')}</p>
+        : (
+          <div className="call-config-intro" data-testid="call-config-intro">
+            <p>{t('callConfig.intro.what')}</p>
+            <p>{t('callConfig.intro.notPolicy')}</p>
+            <p>{t('callConfig.intro.when')}</p>
+          </div>
+        )}
 
       <Toggle checked={cfg.enabled} disabled={readOnly} label={t('callConfig.enable')} onChange={enabled => onChange({ ...cfg, enabled })} />
 
@@ -108,10 +129,12 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
 
       {!off && (
         <div className="call-config-panel">
+          <p className="call-config-note" data-testid="call-config-howtier">{t('callConfig.howTier', th)}</p>
           <div className="call-config-tiers">
             {CALL_TIERS.map(tier => (
               <div key={tier} className="call-config-tier" data-testid={`call-config-tier-${tier}`}>
                 <div className="call-config-tier-title">{t(`callConfig.tier.${tier}`)}</div>
+                <div className="call-config-note">{t(`callConfig.tierRange.${tier}`, th)}</div>
                 <div className="call-config-field">
                   <span className="form-label">{t('callConfig.setting.effort')}</span>
                   {levelSelect(tier, 'effort')}
@@ -154,6 +177,7 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
               ))}
             </div>
             <p className="call-config-note">{t('callConfig.clientPolicyHint')}</p>
+            <p className="call-config-note">{t('callConfig.clientPolicyExample')}</p>
           </div>
 
           <div>
@@ -178,11 +202,51 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
             <p className="call-config-note">{t('callConfig.thresholdsHint')}</p>
           </div>
 
+          <div data-testid="call-config-preview">
+            <div className="form-label">{t('callConfig.preview.title')}</div>
+            <div className="call-config-preview-inputs">
+              <input
+                className="form-input"
+                type="number"
+                min={0}
+                step={1}
+                aria-label={t('callConfig.preview.tokens')}
+                value={previewTokens}
+                onChange={e => setPreviewTokens(e.target.value)}
+              />
+              <span className="call-config-note">{t('callConfig.preview.tokensUnit')}</span>
+              <Toggle checked={previewTools} label={t('callConfig.preview.tools')} onChange={setPreviewTools} />
+            </div>
+            <PreviewResult cfg={cfg} tokens={previewTokens} hasTools={previewTools} />
+          </div>
+
+          {warnings.map(w => <div key={w} className="call-config-warning" role="note" data-testid="call-config-incoherent">{w}</div>)}
+
           {errMsg && <div className="form-error" role="alert">{errMsg}</div>}
 
           <div className="call-config-warning" role="note">{t('callConfig.hardCapWarning')}</div>
+
+          <p className="call-config-note" data-testid="call-config-evidence">
+            {t('callConfig.evidence')}{' '}
+            {usageHref && <Link to={usageHref}>{t('callConfig.evidenceLink')}</Link>}
+          </p>
         </div>
       )}
     </div>
+  );
+}
+
+/** "A request of N tokens would be called like this", with the same tier rule the service uses. */
+function PreviewResult({ cfg, tokens, hasTools }: { cfg: CallConfig; tokens: string; hasTools: boolean }) {
+  const { t } = useTranslation();
+  const n = Number(tokens);
+  if (tokens.trim() === '' || !Number.isFinite(n) || n < 0) return <p className="call-config-note">{t('callConfig.preview.invalid')}</p>;
+  const tier = callTierFor(n, hasTools, cfg);
+  const settings = cfg.tiers[tier] ?? {};
+  return (
+    <p className="call-config-note" data-testid="call-config-preview-result">
+      {t('callConfig.preview.result', { tokens: n, tier: t(`callConfig.tier.${tier}`) })}{' '}
+      <CallSettingsText settings={settings} />
+    </p>
   );
 }
