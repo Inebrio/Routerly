@@ -2859,9 +2859,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; modelIds?: string; requestType?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome } = req.query;
+    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome, modelIds, requestType } = req.query;
+    // Same record-level filters as /api/usage (ROUT-846): ?tag[customer]=acme
+    const tagFilters: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.query)) {
+      const m = k.match(/^tag\[(.+)\]$/);
+      if (m && v) tagFilters[m[1]!] = v;
+    }
     if (kind && kind !== 'all' && !(TIMELINE_EVENT_KINDS as readonly string[]).includes(kind)) {
       const message = `Expected one of: ${TIMELINE_EVENT_KINDS.join(', ')}`;
       return reply.status(400).send({ error: 'validation_failed', message: `Invalid kind. ${message}`, fields: [{ path: 'kind', message }] });
@@ -2887,7 +2893,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Activity events carry no session or end user: those filters cannot match them.
     const activity = sessionId || endUserId ? [] : (await readActivity()).filter(a => inRouterScope(req, a.routerId) && matches(a));
 
-    const groups = filterGroups(groupTimeline(usage, activity), { kind, outcome });
+    // model / request type / tag narrow by record: a request stays whole when one of its records matches.
+    const modelIdSet = csvSet(modelIds);
+    const narrowed = !!modelIdSet || (!!requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0;
+    const matchedRecordIds = new Set(usage.filter(r =>
+      (!modelIdSet || modelIdSet.has(r.modelId))
+      && (!requestType || requestType === 'all' || (r.requestType ?? 'chat') === requestType)
+      && Object.entries(tagFilters).every(([k, v]) => r.tags?.[k] === v)).map(r => r.id));
+    const grouped = groupTimeline(usage, narrowed ? [] : activity);
+    const groups = filterGroups(narrowed ? grouped.filter(g => g.events.some(e => e.recordId && matchedRecordIds.has(e.recordId))) : grouped, { kind, outcome });
     const totalRecords = groups.length;
     const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
     const safePage = Math.min(page, totalPages);
@@ -2895,6 +2909,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       groups: groups.slice((safePage - 1) * pageSize, safePage * pageSize),
       totals: timelineTotals(groups),
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
+      // Requests still being served (ROUT-846): shown first, never counted in the totals. A pending request has no
+      // outcome, kind, request type or tags yet, so those filters leave it out.
+      inFlight: safePage > 1 || (requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0 || (outcome && outcome !== 'all') || (kind && kind !== 'all') ? [] : listInFlight().filter(f =>
+        inRouterScope(req, f.routerId)
+        && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
+        && (!modelIdSet || (f.modelId !== undefined && modelIdSet.has(f.modelId)))
+        && (!tokenIdSet || (f.tokenId !== undefined && tokenIdSet.has(f.tokenId)))
+        && (!endUserId || f.endUserId === endUserId)
+        && (!sessionId || f.sessionId === sessionId)),
     });
   });
 
