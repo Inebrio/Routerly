@@ -1399,7 +1399,7 @@
         "users": "Utenti",
         "compactor": "Compactor",
         "rewrite": "Riscrittura",
-        "callConfig": "Call settings"
+        "callConfig": "Configurazione della chiamata"
       },
       "backToRouters": "Torna ai router",
       "backToRoutersTitle": "Torna ai router",
@@ -2052,10 +2052,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Salva configurazione della chiamata",
+      "saving": "Salvataggio in corso...",
+      "saved": "Salvato",
+      "saveFailed": "Impossibile salvare la configurazione della chiamata"
     }
   },
   "connections": {
@@ -3499,115 +3499,146 @@
   "callConfig": {
     "title": "Configurazione della chiamata",
     "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
-    "fromProfileHint": "Mostra la configurazione del profilo di routing assegnato. Modificala nella pagina del profilo.",
+    "fromProfileHint": "Visualizzazione della configurazione del profilo di routing assegnato. Modificalo nella pagina del profilo.",
     "enable": "Abilita la configurazione della chiamata",
     "disabled": "La configurazione della chiamata è disattivata. Le richieste vengono inoltrate con i parametri inviati dal client.",
     "fromProfile": "Dal profilo",
     "tierColumn": "Complessità",
     "unset": "Non impostato",
     "clientPolicy": "Sostituisci il valore del client per",
-    "keep": "Mantieni il valore del client",
-    "override": "Sovrascrivi con il valore del router",
-    "mediumFromTokens": "Medio da (token in input)",
-    "highFromTokens": "Alto da (token in input)",
-    "thresholdsHint": "I token in input stimati sotto la soglia media sono complessità bassa; dalla soglia alta in su sono alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
-    "hardCapWarning": "I token massimi in output sono un limite rigido: le risposte più lunghe vengono troncate (finish_reason length / stop_reason max_tokens). Su Anthropic limitano anche il thinking.",
-    "invalidMax": "I token massimi in output devono essere un intero tra {{min}} e {{max}}.",
-    "invalidThresholds": "La soglia media deve essere inferiore a quella alta.",
+    "keep": "Mantieni valore client",
+    "override": "Sovrascrivi con valore del router",
+    "mediumFromTokens": "Media da (token di input)",
+    "highFromTokens": "Alta da (token di input)",
+    "thresholdsHint": "I token di input stimati al di sotto della soglia Media sono di complessità bassa; dalla soglia Alta in poi sono di complessità alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
+    "hardCapWarning": "Token massimi in output è un limite rigido: le risposte più lunghe vengono troncate (finish_reason length / stop_reason max_tokens). Su Anthropic limita anche thinking.",
+    "invalidMax": "I Token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
+    "invalidThresholds": "La soglia Media deve essere inferiore alla soglia Alta.",
     "tier": {
       "low": "Bassa",
       "medium": "Media",
       "high": "Alta"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Sforzo",
       "maxOutputTokens": "Token massimi in output",
-      "verbosity": "Verbosity"
+      "verbosity": "Verbosità"
     },
     "reason": {
-      "client_kept": "valore del client mantenuto",
+      "client_kept": "valore client mantenuto",
       "unsupported": "non supportato dal modello",
       "invalid": "valore non valido"
     },
     "trace": {
-      "title": "CONFIGURAZIONE CHIAMATA",
+      "title": "CONFIGURAZIONE DELLA CHIAMATA",
       "tier": "livello",
       "source": {
         "router": "router",
         "profile": "profilo"
       },
-      "inputTokens": "Token in input (stima)",
-      "tools": "Tool",
+      "inputTokens": "Token di input (stimati)",
+      "tools": "Strumenti",
       "messages": "Messaggi",
       "thresholds": "Soglie",
       "desired": "Configurato",
-      "skipped": "saltati",
+      "skipped": "saltato",
       "none": "nessuna impostazione",
       "yes": "sì",
       "no": "no",
       "policyStatus": {
-        "failed": "fallito",
-        "timeout": "scaduto"
+        "failed": "fallita",
+        "timeout": "tempo esaurito"
       },
       "policyWeight": "peso {{weight}}",
-      "fallback": "Nessuna policy ha risposto: è stato utilizzato il livello input-token."
+      "fallback": "Nessuna regola ha risposto: è stato usato il livello basato sui token di input.",
+      "outputTokens": "Token di output richiesti",
+      "outputThresholds": "Soglie di output",
+      "modeValues": "modalità avanzata",
+      "proposal": "Proposta",
+      "adjusted": {
+        "clamped": "riportato nell'intervallo",
+        "rejected": "rifiutato",
+        "not_managed": "ignorato (non gestito)"
+      },
+      "valuesCombined": "Combinati dalle regole",
+      "warning": {
+        "low_tier_high_effort": "Livello Bassa con Sforzo Alta: applicato, non bloccato. Verifica le proposte in modalità avanzata o le colonne del livello."
+      }
     },
     "editProfile": "Modifica profilo",
-    "clientPolicyHint": "Off: un valore già inviato dal client viene mantenuto. On: il valore del router lo sostituisce.",
+    "clientPolicyHint": "Disattivato: viene mantenuto il valore che il client invia. Attivato: viene sostituito dal valore del router.",
     "error": {
-      "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
-      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta.",
-      "duplicate_policy": "Ogni policy può comparire solo una volta.",
-      "policy_model_required": "Scegli un modello per ogni policy basata su modello abilitata.",
-      "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms."
+      "invalid_max_output_tokens": "I Token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
+      "invalid_thresholds": "La soglia Media deve essere inferiore alla soglia Alta.",
+      "duplicate_policy": "Ogni regola può comparire una sola volta.",
+      "policy_model_required": "Scegli un modello per ogni regola basata su modello abilitata.",
+      "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms.",
+      "invalid_policy_mode": "La modalità avanzata è disponibile solo per le regole basate su modello."
     },
     "intro": {
-      "what": "La configurazione delle chiamate decide COME viene chiamato il modello scelto: livello di ragionamento (effort), token massimi in uscita e verbosità, in base alla dimensione stimata di ogni richiesta.",
-      "notPolicy": "Non è una policy di routing (le policy scelgono QUALE modello risponde) e non è automatica: non fa nulla finché non la abiliti e non compili almeno un'impostazione qui sotto. È spenta di default.",
-      "when": "Usala per mantenere economiche e veloci le richieste brevi e dare più margine a quelle lunghe o con strumenti."
+      "what": "La Configurazione della chiamata decide COME viene invocato il modello scelto: Sforzo, Token massimi in output e Verbosità, in base alla stima della dimensione di ogni richiesta.",
+      "notPolicy": "Non è una regola di instradamento (le regole scelgono QUALE modello risponde) e non è automatica: non fa nulla finché non la abiliti e compili almeno una impostazione qui sotto. È disattivata per default.",
+      "when": "Usala per mantenere le richieste brevi economiche e veloci, e per dare più spazio alle richieste lunghe o che usano strumenti."
     },
-    "howTier": "Ogni richiesta finisce in una fascia in base ai token in ingresso stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Alla chiamata si applicano le impostazioni di quella fascia.",
+    "howTier": "Ogni richiesta viene collocata in un livello in base ai token di input stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Le impostazioni di quel livello vengono applicate alla chiamata.",
     "tierRange": {
       "low": "Sotto {{mediumFromTokens}} token, senza strumenti",
       "medium": "Da {{mediumFromTokens}} token, o con strumenti",
       "high": "Da {{highFromTokens}} token"
     },
-    "clientPolicyExample": "Esempio: il client invia max token 1000 e la fascia dice 512. Spento: viene inviato 1000 (vince il client). Acceso: viene inviato 512 (vince il router).",
+    "clientPolicyExample": "Esempio: il client invia token massimi 1000 e il livello indica 512. Disattivato: viene inviato 1000 (vince il client). Attivato: viene inviato 512 (vince il router).",
     "preview": {
       "title": "Anteprima",
-      "tokens": "Token in ingresso della richiesta di esempio",
-      "tokensUnit": "token in ingresso",
+      "tokens": "Token di input della richiesta di esempio",
+      "tokensUnit": "token di input",
       "tools": "con strumenti",
       "invalid": "Inserisci un numero di token, 0 o più.",
-      "result": "Una richiesta da {{tokens}} token è di fascia {{tier}}. Viene chiamata con:",
-      "mechanicalOnly": "L'anteprima utilizza solo la policy input-token: le policy basate sul modello leggono la richiesta reale e non sono simulate qui."
+      "result": "Una richiesta di {{tokens}} token è livello {{tier}}. Viene chiamata con:",
+      "mechanicalOnly": "L'anteprima usa solo le soglie di token: le regole basate su modello (in entrambe le modalità) leggono la richiesta reale e non sono simulate qui. Provale nel Playground e controllale in Utilizzo.",
+      "outputTokens": "Token di output richiesti dalla richiesta di esempio",
+      "outputTokensPlaceholder": "opzionale",
+      "outputTokensUnit": "token di output richiesti"
     },
     "warning": {
-      "low_tier_high_effort": "La fascia Low chiede effort High, il contrario del suo scopo. Verifica che sia voluto.",
-      "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste piccole ottengono più di quelle grandi. Verifica che sia voluto."
+      "low_tier_high_effort": "Il livello Bassa richiede Sforzo Alta, l'opposto di quanto previsto per il livello Bassa. Verifica che sia intenzionale.",
+      "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste più piccole ottengono più di quelle più grandi. Verifica che sia intenzionale.",
+      "values_nothing_to_propose": "{{policy}} è in modalità avanzata, ma nessuna colonna del livello ha un valore: non c'è nulla da proporre, quindi sceglie solo il livello.",
+      "values_single_cap": "{{policy}} è in modalità avanzata, ma solo un livello imposta Token massimi in output ({{value}}): il modello non può cambiarlo."
     },
-    "evidence": "Per vedere che funziona, apri le chiamate in Usage: il dettaglio mostra fascia, origine (router o profilo) e impostazioni applicate o saltate; la voce di trace \"router:call-config\" mostra come è stata decisa la fascia.",
-    "evidenceLink": "Apri le chiamate di questo router in Usage",
+    "evidence": "Per verificare che funzioni, apri le chiamate in Utilizzo: il dettaglio della chiamata mostra il livello, la fonte (Router o profilo) e le impostazioni applicate o saltate, e la voce della traccia \"router:call-config\" mostra come è stato deciso il livello.",
+    "evidenceLink": "Apri le chiamate di questo Router in Utilizzo",
     "policies": {
-      "title": "Politiche che determinano la complessità",
-      "intro": "Come le policy di instradamento, queste formano un elenco ordinato: la prima ha il peso maggiore, l'ultima il peso minore. Tutte le policy abilitate vengono eseguite in parallelo e poi le loro risposte vengono combinate con lo stesso punteggio ponderato utilizzato dall'instradamento.",
+      "title": "Regole che determinano la complessità",
+      "intro": "Come le regole di instradamento, queste formano una lista ordinata: la prima pesa di più, l'ultima di meno. Tutte quelle abilitate vengono eseguite in parallelo, poi le loro risposte sono combinate con lo stesso punteggio ponderato che usa l'instradamento.",
       "type": {
         "tokens": "Token di input",
-        "llm": "Piccolo modello di chat",
-        "decision": "Modello di decisione"
+        "llm": "Piccolo modello conversazionale",
+        "decision": "Modello decisionale"
       },
       "hint": {
-        "tokens": "Meccanico: conta i token di input stimati rispetto alle due soglie indicate di seguito. Istantaneo, gratuito e sempre la base sicura.",
-        "llm": "Un piccolo modello di chat veloce legge la richiesta e ne consiglia la complessità. Richiede una chiamata extra (visibile in Usage e nel trace). Una domanda breve può comunque richiedere molto ragionamento: questa policy lo rileva.",
-        "decision": "Un modello di decisione (non un modello di chat) classifica la richiesta. Più economico e più veloce di un modello di chat."
+        "tokens": "Meccanico: conta i token di input stimati rispetto alle due soglie qui sotto. Istantaneo, gratuito e sempre la base sicura.",
+        "llm": "Un piccolo e veloce modello conversazionale legge la richiesta e raccomanda la complessità. Costa una chiamata extra (visibile in Utilizzo e nella traccia). Una domanda breve può comunque richiedere molto ragionamento: questa regola lo individua.",
+        "decision": "Un modello decisionale (non conversazionale) classifica la richiesta. Più economico e più veloce di un modello conversazionale."
       },
       "model": "Modello",
       "modelPlaceholder": "Scegli un modello",
-      "timeout": "Tempo massimo di attesa (ms)",
-      "moveUp": "Sposta {{name}} su",
+      "timeout": "Attendi al massimo (ms)",
+      "moveUp": "Sposta {{name}} in alto",
       "moveDown": "Sposta {{name}} in basso",
-      "combine": "Una policy che fallisce o risponde troppo tardi viene scartata: la richiesta non fallisce mai e, senza una risposta utilizzabile, viene utilizzato il livello input-token."
-    }
+      "combine": "Una regola che fallisce o risponde troppo tardi viene esclusa: la richiesta non viene mai fallita, e in assenza di risposte utilizzabili si usa il livello basato sui token di input.",
+      "mode": "Modalità avanzata: il modello propone i valori",
+      "modeHint": {
+        "tier": "Disattivata: il modello sceglie il livello, e i valori sono quelli delle colonne dei livelli qui sotto.",
+        "values": "Attivata: il modello propone anche Sforzo, Token massimi in output e Verbosità, entro l'intervallo dei valori che hai inserito nelle colonne dei livelli. Le proposte sono combinate con quelle delle altre regole per posizione, come il livello."
+      },
+      "modeRange": "Token massimi in output tra {{min}} e {{max}}."
+    },
+    "mediumFromOutputTokens": "Media da (token di output richiesti)",
+    "highFromOutputTokens": "Alta da (token di output richiesti)",
+    "outputThresholdUnused": "Non usato",
+    "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
+    "howTierOutput": "Contano anche i token di output richiesti dal client ({{rules}} token di output). Viene utilizzato il livello più alto dei due.",
+    "valuesCombined": "valori combinati dalle regole"
   },
   "privacy": {
     "title": "Privacy",

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CallConfigEditor, callConfigError } from './CallConfigEditor';
 
@@ -28,8 +28,12 @@ describe('CallConfigEditor — comprehension (ROUT-841)', () => {
   it('explains tiers with the effective thresholds and gives a client-value example', () => {
     render(<CallConfigEditor value={{ ...on, thresholds: { mediumFromTokens: 3000 } }} onChange={vi.fn()} />);
     expect(screen.getByTestId('call-config-howtier')).toHaveTextContent('Low below 3000, Medium from 3000');
-    expect(screen.getByTestId('call-config-howtier')).toHaveTextContent('High from 16000');
+    expect(screen.queryByTestId('call-config-howtier-output')).toBeNull();
     expect(screen.getByText(/Example: the client sends max tokens 1000/)).toBeInTheDocument();
+  });
+  it('cites the output thresholds only when they are set', () => {
+    render(<CallConfigEditor value={{ ...on, thresholds: { highFromOutputTokens: 16000 } }} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-howtier-output')).toHaveTextContent('High ≥ 16000 output tokens');
   });
   it('preview follows tools: a small request with tools is Medium', () => {
     render(<CallConfigEditor value={{ enabled: true, tiers: { medium: { effort: 'medium' } } }} onChange={vi.fn()} />);
@@ -150,6 +154,55 @@ describe('CallConfigEditor — policies (ROUT-841)', () => {
     const cfg = { ...on, policies: [{ type: 'llm' as const, enabled: true, config: { model: 'openai/gpt-5-nano' } }, { type: 'tokens' as const, enabled: true }] };
     render(<CallConfigEditor value={cfg} onChange={vi.fn()} />);
     expect(screen.getByTestId('call-config-preview-mechanical')).toBeInTheDocument();
+  });
+
+  it('advanced mode: toggle per model policy, stored as config.mode, help text with the cap range (ROUT-841 v3)', () => {
+    const onChange = vi.fn();
+    const cfg = { enabled: true, tiers: { low: { maxOutputTokens: 512 }, high: { maxOutputTokens: 4000 } }, policies: [{ type: 'llm' as const, enabled: true, config: { model: 'openai/gpt-5-nano' } }, { type: 'tokens' as const, enabled: true }] };
+    const { rerender } = render(<CallConfigEditor value={cfg} onChange={onChange} />);
+    const toggle = within(screen.getByTestId('call-config-policy-mode-llm')).getByRole('switch');
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByTestId('call-config-policy-mode-llm')).toHaveTextContent('values are those of the tier columns');
+    fireEvent.click(toggle);
+    const next = onChange.mock.calls[0]![0];
+    expect(next.policies[0]).toEqual({ type: 'llm', enabled: true, config: { model: 'openai/gpt-5-nano', mode: 'values' } });
+    rerender(<CallConfigEditor value={next} onChange={onChange} />);
+    expect(screen.getByTestId('call-config-policy-mode-llm')).toHaveTextContent('Max output tokens between 512 and 4000');
+    fireEvent.click(within(screen.getByTestId('call-config-policy-mode-llm')).getByRole('switch'));
+    expect(onChange.mock.calls[1]![0].policies[0]).toEqual({ type: 'llm', enabled: true, config: { model: 'openai/gpt-5-nano' } }); // tier = absence
+  });
+
+  it('advanced mode warns when there is nothing to propose or a single cap', () => {
+    const pol = [{ type: 'llm' as const, enabled: true, config: { model: 'openai/gpt-5-nano', mode: 'values' as const } }];
+    const { unmount } = render(<CallConfigEditor value={{ enabled: true, tiers: {}, policies: pol }} onChange={vi.fn()} />);
+    expect(screen.getByText(/Small chat model is in advanced mode, but no tier column has a value/)).toBeInTheDocument();
+    unmount();
+    render(<CallConfigEditor value={{ enabled: true, tiers: { low: { maxOutputTokens: 900 } }, policies: pol }} onChange={vi.fn()} />);
+    expect(screen.getByText(/only one tier sets max output tokens \(900\)/)).toBeInTheDocument();
+  });
+
+  it('read-only shows the advanced-mode toggle disabled', () => {
+    const pol = [{ type: 'decision' as const, enabled: true, config: { model: 'local/decider', mode: 'values' as const } }];
+    render(<CallConfigEditor value={{ enabled: true, tiers: { low: { effort: 'low' } }, policies: pol }} onChange={vi.fn()} readOnly />);
+    const toggle = within(screen.getByTestId('call-config-policy-mode-decision')).getByRole('switch');
+    expect(toggle).toBeChecked();
+    expect(toggle).toBeDisabled();
+  });
+
+  it('output thresholds: optional fields, explained, used by the preview, inverted ones flagged on the field', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<CallConfigEditor value={on} onChange={onChange} />);
+    expect(screen.queryByTestId('call-config-howtier-output')).toBeNull();
+    fireEvent.change(screen.getByLabelText('High from (output tokens requested)'), { target: { value: '16000' } });
+    const next = onChange.mock.calls[0]![0];
+    expect(next.thresholds).toEqual({ highFromOutputTokens: 16000 });
+    rerender(<CallConfigEditor value={{ ...next, tiers: { high: { effort: 'high' } } }} onChange={onChange} />);
+    expect(screen.getByTestId('call-config-howtier-output')).toHaveTextContent('High ≥ 16000 output tokens');
+    fireEvent.change(screen.getByLabelText('Output tokens requested by the example request'), { target: { value: '20000' } });
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier High');
+    rerender(<CallConfigEditor value={{ ...on, thresholds: { mediumFromOutputTokens: 9000, highFromOutputTokens: 9000 } }} onChange={onChange} />);
+    expect(screen.getByLabelText('High from (output tokens requested)')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('medium threshold must be lower');
   });
 
   it('read-only disables the policy switches and hides the order buttons', () => {

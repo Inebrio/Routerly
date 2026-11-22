@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, parseCallPolicies, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -1368,7 +1368,16 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
-  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; fromFile?: string; json?: boolean;
+  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; policyMode?: string;
+  mediumFromOutputTokens?: string; highFromOutputTokens?: string; fromFile?: string; json?: boolean;
+}
+
+/** `--medium-from-output-tokens` / `--high-from-output-tokens`: a positive integer, or none/unset to stop using it. */
+function parseOutputThreshold(flag: string, raw: string): number | undefined {
+  if (raw === 'none' || raw === 'unset' || raw === '') return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) cliFail(`${flag} must be a positive integer (output tokens requested by the client), or none.`);
+  return n;
 }
 
 /** Router PUT needs the identity fields; mirrors `router routing update`. */
@@ -1419,16 +1428,20 @@ Examples:
   cmd.command('preview <router>')
     .description('Show how a request of a given size would be called with the configuration in force')
     .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
+    .option('--output-tokens <n>', 'Output tokens the example request asks for (max_tokens); counts only with output thresholds')
     .option('--tools', 'The example request carries tools (at least medium)')
     .addHelpText('after', `
 Examples:
   routerly router call-config preview my-api --tokens 500
   routerly router call-config preview my-api --tokens 3000 --tools
+  routerly router call-config preview my-api --tokens 100 --output-tokens 20000
 `)
-    .action(async (nameOrId: string, opts: { tokens: string; tools?: boolean }) => {
+    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean }) => {
       try {
         const tokens = Number(opts.tokens);
         if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
+        const outputTokens = opts.outputTokens !== undefined ? Number(opts.outputTokens) : undefined;
+        if (outputTokens !== undefined && (!Number.isInteger(outputTokens) || outputTokens < 1)) throw new Error('--output-tokens must be a positive integer');
         const router = await resolveRouter(nameOrId);
         let callConfig = router.callConfig;
         if (router.routingProfileId) {
@@ -1436,7 +1449,7 @@ Examples:
           const profile = profiles.find(p => p.id === router.routingProfileId);
           if (profile?.kind === 'routing') callConfig = profile.callConfig;
         }
-        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true) : 'Call configuration is not configured: nothing is changed on the call.');
+        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true, outputTokens) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1453,11 +1466,16 @@ Examples:
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
     .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
+    .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
+    .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policy-mode llm=values
+  routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
@@ -1504,11 +1522,22 @@ Examples:
           if (Object.keys(next).length) cc.tiers[tier] = next; else delete cc.tiers[tier];
         }
         if (opts.clientValues) cc.clientValues = { ...cc.clientValues, ...parseClientValues(opts.clientValues) };
-        if (opts.thresholds) cc.thresholds = parseThresholds(opts.thresholds);
+        if (opts.thresholds) cc.thresholds = { ...cc.thresholds, ...parseThresholds(opts.thresholds) };
+        for (const [flag, key, raw] of [
+          ['--medium-from-output-tokens', 'mediumFromOutputTokens', opts.mediumFromOutputTokens],
+          ['--high-from-output-tokens', 'highFromOutputTokens', opts.highFromOutputTokens],
+        ] as const) {
+          if (raw === undefined) continue;
+          const n = parseOutputThreshold(flag, raw);
+          const next = { ...cc.thresholds };
+          if (n === undefined) delete next[key]; else next[key] = n;
+          if (Object.keys(next).length) cc.thresholds = next; else delete cc.thresholds;
+        }
         if (opts.policies) {
           const policies = parseCallPolicies(opts.policies);
           if (policies) cc.policies = policies; else delete cc.policies;
         }
+        if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));

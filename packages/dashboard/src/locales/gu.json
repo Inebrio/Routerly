@@ -1399,7 +1399,7 @@
         "users": "વપરાશકર્તાઓ",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "કોલ કન્ફિગરેશન"
       },
       "backToRouters": "રાઉટર્સ પર પાછલું",
       "backToRoutersTitle": "રાઉટર્સ પર પાછલું",
@@ -2052,10 +2052,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "કોલ કન્ફિગરેશન સાચવો",
+      "saving": "સાચવી રહ્યું છે...",
+      "saved": "સાચવાયું",
+      "saveFailed": "કોલ કન્ફિગરેશન સાચવવામાં નિષ્ફળ"
     }
   },
   "connections": {
@@ -3499,115 +3499,146 @@
   "callConfig": {
     "title": "કોલ કન્ફિગરેશન",
     "hint": "રૂટર દરેક વિનંતી માટે તેનો અંદાજિત જટિલતા આધારે પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વર્બોઝનેસ સેટ કરે. ડિફોલ્ટ મુજબ બંધ: જ્યારે બંધ હોય, ત્યારે અપસ્ટ્રીમ કોલ બદલાતો નથી.",
-    "fromProfileHint": "આ સોંપાયેલ રૂટિંગ પ્રોફાઇલનું કન્ફિગરેશન બતાવવામાં આવી રહ્યું છે. પ્રોફાઇલ પેજ પર સંપાદિત કરો.",
-    "enable": "કોલ કન્ફિગરેશન સક્રિય કરો",
-    "disabled": "કોલ કન્ફિગરેશન બંધ છે. વિનંતીઓ ગ્રાહકે મોકલેલી પેરામીટર્સ સાથે આગળ મોકલવામાં આવે છે.",
-    "fromProfile": "પ્રોફાઇલમાંથી",
-    "tierColumn": "Complexity",
+    "fromProfileHint": "સોંપાયેલ રૂટિંગ પ્રોફાઇલની રૂપરેખા બતાવવામાં આવી છે. તેને પ્રોફાઇલ પૃષ્ઠ પર સંપાદિત કરો.",
+    "enable": "કોલ કન્ફિગરેશન સક્ષમ કરો",
+    "disabled": "કોલ કન્ફિગરેશન બંધ છે. વિનંતીઓ ગ્રાહક દ્વારા મોકવાયેલા પરિમાણો સાથે આગળ મોકલવામાં આવે છે.",
+    "fromProfile": "પ્રોફાઇલથી",
+    "tierColumn": "જટિલતા",
     "unset": "સેટ નથી",
-    "clientPolicy": "ક્લાયન્ટની કિંમત બદલો:",
-    "keep": "ગ્રાહક કિંમત જાળવો",
-    "override": "રૂટર કિંમતથી ઓવરરાઈડ કરો",
-    "mediumFromTokens": "મધ્યમ થી (ઇનપુટ ટોકન)",
-    "highFromTokens": "ઉચ્ચ થી (ઇનપુટ ટોકન)",
-    "thresholdsHint": "આંદાજિત ઇનપુટ ટોકન મધ્યમ થ્રેશહોલ્ડથી નીચે હોય તો તે નીચલી જટિલતા છે; ઉચ્ચ થ્રેશહોલ્ડથી ઉપર હોય તો ઉંચી જટિલતા છે. ડિફોલ્ટ માટે ખાલી છોડો (2000 અને 16000).",
-    "hardCapWarning": "મહત્તમ આઉટપુટ ટોકન્સ કડક મર્યાદા છે: મર્યાદાથી લાંબા જવાબો કાપી નખાય છે (finish_reason length / stop_reason max_tokens). Anthropic પર તે થિંકિંગને પણ મર્યાદિત કરે છે.",
-    "invalidMax": "મહત્તમ આઉટપુટ ટોકન {{min}} અને {{max}} વચ્ચે પૂર્ણાંક હોવું જોઈએ.",
-    "invalidThresholds": "મધ્યમ થ્રેશહોલ્ડ ઊંચા થ્રેશહોલ્ડથી નીચું હોવું જોઈએ.",
+    "clientPolicy": "ગ્રાહકનું મૂલ્ય બદલો",
+    "keep": "ગ્રાહકનું મૂલ્ય રાખો",
+    "override": "Router ના મૂલ્યથી બદલો",
+    "mediumFromTokens": "મધ્યમથી (ઇનપુટ ટોકન)",
+    "highFromTokens": "ઉચ્ચથી (ઇનપુટ ટોકન)",
+    "thresholdsHint": "અંદાજિત ઇનપુટ ટોકન મધ્યમ થ્રેશોલ્ડથી નીચાં હોય તો તે ઓછી જટિલતા છે; ઉચ્ચ થ્રેશોલ્ડથી શરૂ થાય તો તે ઉચ્ચ છે. ડિફોલ્ટ માટે ખાલી છોડો (2000 અને 16000).",
+    "hardCapWarning": "મહત્તમ આઉટપુટ ટોકન એક કઠોર મર્યાદા છે: મર્યાદાથી લાંબા પ્રત્યુત્તરો કાપી દેવામાં આવે છે (finish_reason length / stop_reason max_tokens). Anthropic પર તે thinking ને પણ મર્યાદિત કરે છે.",
+    "invalidMax": "મહત્તમ આઉટપુટ ટોકન {{min}} અને {{max}} વચ્ચેનું પૂર્ણાંક હોવું જોઈએ.",
+    "invalidThresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછું હોવું જોઈએ.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "ઓછું",
+      "medium": "મધ્યમ",
+      "high": "ઉચ્ચ"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "પ્રયત્ન",
       "maxOutputTokens": "મહત્તમ આઉટપુટ ટોકન",
-      "verbosity": "Verbosity"
+      "verbosity": "વિવરણીતા"
     },
     "reason": {
-      "client_kept": "ગ્રાહક કિંમત જાળવી",
-      "unsupported": "મોડલ દ્વારા સમર્થિત નથી",
-      "invalid": "અમાન્ય કિંમત"
+      "client_kept": "ગ્રાહકનું મૂલ્ય જાળવાયું",
+      "unsupported": "મોડેલ દ્વારા સમર્થિત નથી",
+      "invalid": "अમાન્ય મૂલ્ય"
     },
     "trace": {
-      "title": "કૉલ કન્ફિગરેશન",
-      "tier": "tier",
+      "title": "કોલ કન્ફિગરેશન",
+      "tier": "સ્તર",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "પ્રોફાઇલ"
       },
-      "inputTokens": "ઇનપુટ ટોકન્સ (આંદાજિત)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "કોઈ સેટિંગ્સ નથી",
-      "yes": "yes",
-      "no": "no",
+      "inputTokens": "ઇનપુટ ટોકન (આંદાજિત)",
+      "tools": "સાધનો",
+      "messages": "સંદેશો",
+      "thresholds": "થ્રેશોલ્ડ્સ",
+      "desired": "સેટ કરેલું",
+      "skipped": "ઉછોડી દેવાયું",
+      "none": "કોઈ પરિમાણો નથી",
+      "yes": "હા",
+      "no": "નહીં",
       "policyStatus": {
         "failed": "નિષ્ફળ",
-        "timeout": "ટાઈમઆઉટ થયું"
+        "timeout": "સમય સમાપ્ત"
       },
       "policyWeight": "વજન {{weight}}",
-      "fallback": "કોઈ નીતિએ જવાબ ન આપ્યો: input-token સ્તરનો ઉપયોગ કરવામાં આવ્યો."
+      "fallback": "કોઈ નીતીએ જવાબ આપ્યો નહોતો: ઇનપુટ-ટોકન સ્તર વપરાયો.",
+      "outputTokens": "માગેલા આઉટપુટ ટોકન",
+      "outputThresholds": "આઉટપુટ થ્રેશોલ્ડ્સ",
+      "modeValues": "ઉન્નત મોડ",
+      "proposal": "પ્રસ્તાવ",
+      "adjusted": {
+        "clamped": "મર્યાદામાં લાવવામાં આવ્યું",
+        "rejected": "અસ્વીકૃત",
+        "not_managed": "ઉપેક્ષિત (નિયંત્રિત નથી)"
+      },
+      "valuesCombined": "નીતિઓમાંથી સંયુક્ત મૂલ્યો",
+      "warning": {
+        "low_tier_high_effort": "સ્તર ઓછું સાથે પ્રયત્ન ઉચ્ચ: લાગુ કરવામાં આવ્યું, અટકાવવામાં આવ્યું નથી. ઉન્નત-મોડ પ્રસ્તાવો અથવા સ્તર કૉલમ ચેક કરો."
+      }
     },
     "editProfile": "પ્રોફાઇલ સંપાદિત કરો",
-    "clientPolicyHint": "બંધ: ક્લાયન્ટ પહેલેથી મોકલે છે તે કિંમત રહેશે. ચાલુ: રાઉટરની કિંમત તેને બદલશે.",
+    "clientPolicyHint": "બંધ: ગ્રાહક પહેલેથી જ મોકલેલું મૂલ્ય જાળવવામાં આવે છે. ચાલુ: Router નું મૂલ્ય તેને બદલી નાખે છે.",
     "error": {
-      "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન્સ {{min}} અને {{max}} વચ્ચેની પૂર્ણાંક સંખ્યા હોવી જોઈએ.",
-      "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ.",
-      "duplicate_policy": "દરેક નીતિ માત્ર એક વાર દેખાઈ શકે.",
-      "policy_model_required": "દરેક સક્રિય model-based નીતિ માટે એક model પસંદ કરો.",
-      "invalid_policy_timeout": "આ રાહત સમય 500 થી 60000 ms વચ્ચે હોવો જોઈએ."
+      "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન {{min}} અને {{max}} વચ્ચેનું પૂર્ણાંક હોવું જોઈએ.",
+      "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછું હોવું જોઈએ.",
+      "duplicate_policy": "દરેક નીતિ ફક્ત એક જ વખત હોઈ શકે છે.",
+      "policy_model_required": "પ્રત્યેક સક્ષમ કરેલ મોડેલ-આધારિત નીતિ માટે મોડેલ પસંદ કરો.",
+      "invalid_policy_timeout": "રાહ ની સમયમર્યાદા 500 અને 60000 ms વચ્ચે હોવી જોઈએ.",
+      "invalid_policy_mode": "ઉન્નત મોડ ફક્ત મોડેલ-આધારિત નીતિઓ માટે ઉપલબ્ધ છે."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "કોલ કન્ફિગરેશન નક્કી કરે છે કે પસંદ કરેલ મોડેલને કેવી રીતે બોલાવવામાં આવશે: પ્ર reiterated પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વિવરણીતા, દરેક વિનંતીના અંદાજિત કદ અનુસાર.",
+      "notPolicy": "આ રૂટિંગ નીતિ નથી (નીતિઓ એ નક્કી કરે છે કયું મોડેલ જવાબ આપે) અને આ આપોઆપ કાર્યરત નથી: તમે તેને સક્ષમ કરીને અને નીચે ઓછામાં ઓછા એક સેટિંગ ભરી જવાલ કર્યા વિના તે કંઈ કરશે નહીં. તે ડિફોલ્ટ પ્રમાણે બંધ છે.",
+      "when": "લઘુ વિનંતીઓને સસ્તુ અને ઝડપી રાખવા માટે અને લાંબી અથવા સાધનો વાપરતી વિનંતીઓને વધુ જગ્યા આપવા માટે તેનો ઉપયોગ કરો."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "દરેક વિનંતી તેના અંદાજિત ઇનપુટ ટોકનના આધારે એક સ્તર માં મૂકી દેવામાં આવે છે: ઓછું {{mediumFromTokens}} થી નીચે, મધ્યમ {{mediumFromTokens}} થી (અથવા કોઈપણ વિનંતી જેમાં સાધનો હોય), ઉચ્ચ {{highFromTokens}} થી. તે સ્તરના સેટિંગ્સ કોલ પર લાગુ પડે છે.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}} ટોકનથી નીચે, કોઈ સાધનો નથી",
+      "medium": "{{mediumFromTokens}} ટોકનથી અથવા સાધનો સાથે",
+      "high": "{{highFromTokens}} ટોકનથી"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "ઉદાહરણ: ગ્રાહક મહત્તમ ટોકન 1000 મોકલે છે અને સ્તર 512 કહે છે. બંધ: 1000 મોકલવામાં આવે છે (ગ્રાહક જીતે છે). ચાલુ: 512 મોકલવામાં આવે છે (Router જીતે છે).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "પ્રિવ્યુ માત્ર input-token નીતિનો ઉપયોગ કરે છે: model-based નીતિઓ વાસ્તવિક વિનંતી વાંચે છે અને અહીં તેનો અનુકરણ કરવામાં આવતું નથી."
+      "title": "પૂર્વદર્શન",
+      "tokens": "ઉદાહરણ વિનંતીના ઇનપુટ ટોકન",
+      "tokensUnit": "ઇનપુટ ટોકન",
+      "tools": "સાધનો સાથે",
+      "invalid": "ટોકન સંખ્યા દાખલ કરો, 0 અથવા તેથી વધુ.",
+      "result": "{{tokens}} ટોકનની વિનંતી સ્તર {{tier}} છે. તેને કહેવામાં આવે છે:",
+      "mechanicalOnly": "પૂર્વદર્શન ફક્ત ટોકન થ્રેશોલ્ડ્સનો ઉપયોગ કરે છે: મોડેલ-આધારિત નીતિઓ (બન્ને મોડમાં) વાસ્તવિક વિનંતી વાંચે છે અને અહીં અનુકરણ કરવામાં નથી. તેમને પ્લેગ્રાઉન્ડમાં અજમાવો અને ઉપયોગમાં તપાસો.",
+      "outputTokens": "ઉદાહરણ વિનંતી દ્વારા માગેલા આઉટપુટ ટોકન",
+      "outputTokensPlaceholder": "વૈકલ્પિક",
+      "outputTokensUnit": "માગેલા આઉટપુટ ટોકન"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "ઓછું સ્તર પ્રયત્ન તરીકે ઉચ્ચ માંગે છે — જે 'ઓછું' ના હેતુનો વિરુદ્ધ છે. ખાતરી કરો કે આ ઇરાદિત છે.",
+      "tier_inverted": "{{setting}}: {{lower}} {{higher}} કરતા વધુ સેટ થાય છે. નાની વિનંતીઓને મોટી વિનંતીઓ કરતા વધુ મળે છે. ખાતરી કરો કે આ ઇરાદિત છે.",
+      "values_nothing_to_propose": "{{policy}} ઉન્નત મોડમાં છે, પરંતુ કોઈપણ સ્તર કૉલમમાં મૂલ્ય નથી: પ્રસ્તાવ માટે કંઈ નથી, તેથી તે ફક્ત સ્તર પસંદ કરે છે.",
+      "values_single_cap": "{{policy}} ઉન્નત મોડમાં છે, પરંતુ ફક્ત એકજ સ્તરે મહત્તમ આઉટપુટ ટોકન સેટ છે ({{value}}): મોડેલ તેને બદલી શકે નહીં."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "કામ કરે છે તે જોવા માટે, ઉપયોગ માં કૉલ્સ ખોલો: કૉલ વિગતસ્તર દર્શાવે છે, સ્રોત (Router અથવા પ્રોફાઇલ) અને લાગુ થયેલી અથવા છોડી દેવાયેલા સેટિંગ્સ; તેમજ ટ્રેસ એન્ટ્રી \"router:call-config\" બતાવે છે કે સ્તર કેવી રીતે નક્કી થયું.",
+    "evidenceLink": "આ Routerના કૉલ્સ ઉપયોગમાં ખોલો",
     "policies": {
       "title": "જટિલતા નક્કી કરતી નીતિઓ",
-      "intro": "રાઉટિંગ નીતિઓની જેમ, આ પણ ક્રમબદ્ધ યાદી બનાવે છે: પહેલો નીતિ સૌથી વધુ ભાર મૂકે છે, છેલ્લો નીતિ સૌથી ઓછી. સક્રિય તમામ નીતિઓ સમાન સમયે ચાલે છે, ત્યારબાદ તેમના જવાબોને તે જ વજનવાળા સ્કોરિંગથી સંયોજિત કરવામાં આવે છે.",
+      "intro": "રૂટિંગ નીતિઓની જેમ, આ પણ ક્રમબદ્ધ યાદી બનાવે છે: પહેલા નીતિને સૌથી વધુ વજન મળે છે, અને છેલ્લી ને સૌથી ઓછું. સક્રિય તમામ સમકક્ષ રીતે ચાલે છે, પછી તેમની જવાબો રુટિંગ જે વજનિત સ્કોરિંગ ઉપયોગ કરે છે તેના સમાન રીતે જોડાય છે.",
       "type": {
-        "tokens": "ઇનપુટ tokens",
-        "llm": "Small chat model",
-        "decision": "Decision model"
+        "tokens": "ઇનપુટ ટોકન",
+        "llm": "નાનું ચેટ મોડેલ",
+        "decision": "નિર્ણય મોડેલ"
       },
       "hint": {
-        "tokens": "Mechanical: આ અંદાજિત input tokensની ગણતરી નીચેના બે thresholds સામે કરે છે. ઇન્સ્ટન્ટ, મુક્ત, અને હંમેશા સુરક્ષિત આધાર.",
-        "llm": "એક નાનું, ઝડપી ચેટ મોડેલ વિનંતી વાંચે છે અને જટિલતાની ભલામણ કરે છે. આ એક વધારાની કૉલ ખર્ચે (Usage અને traceમાં દેખાય છે). એક સંક્ષિપ્ત પ્રશ્ન હજી પણ ઘણું વિચારવાનું હોઈ શકે: આ નીતિ તેને જુવે છે.",
-        "decision": "એક નિર્ણય મોડેલ (ચેટ મોડેલ નહીં) વિનંતીને વર્ગીકૃત કરે છે. ચેટ મોડેલની તુલનામાં સસ્તું અને ઝડપી."
+        "tokens": "યાંત્રિક: અંદાજિત ઇનપુટ ટોકનને નીચેના બે થ્રેશોલ્ડ્સ સામે ગણે છે. તુરત અને વિનામૂલ્યે અને હંમેશા સલામત આધાર છે.",
+        "llm": "એક નાનું, ઝડપી ચેટ મોડેલ વિનંતી વાંચે છે અને જટિલતા ભલામણ કરે છે. এটি એક વધારાનો કૉલ ખર્ચ કરે છે (ઉપયોગ અને ટ્રેસમાં બતાશે). એક ટૂંકું પ્રશ્ન પણ ઘણી વિચારશક્તિ માંગે શકે છે: આ નીતિ એ જોશે.",
+        "decision": "નિર્ણય મોડેલ (ચેટ મોડેલ નહીં) વિનંતીને વર્ગીકૃત કરે છે. ચેટ મોડેલ કરતાં સસ્તુ અને ઝડપી."
       },
-      "model": "Model",
-      "modelPlaceholder": "Choose a model",
-      "timeout": "સર્વોચ્ચ રાહ (ms) સુધી",
-      "moveUp": "{{name}} ને ઉપર મૂકો",
-      "moveDown": "{{name}} ને નીચે મૂકો",
-      "combine": "જે નીતિ નિષ્ફળ થાય અથવા ખૂબ મોડે જવાબ આપે તેને છોડવામાં આવે: વિનંતી ક્યારેય નિષ્ફળ થતી નથી, અને કોઈ ઉપયોગી જવાબ ન મળતા input-token સ્તરનો ઉપયોગ થાય છે."
-    }
+      "model": "મોડેલ",
+      "modelPlaceholder": "એક મોડેલ પસંદ કરો",
+      "timeout": "મહત્તમ રાહ (ms)",
+      "moveUp": "{{name}} ને ઉપર ખસેડો",
+      "moveDown": "{{name}} ને નીચે ખસેડો",
+      "combine": "જે નીતિ નિષ્ફળ થાય છે અથવા વધારે મોડે જવાબ આપે છે તેને બહાર રાખવામાં આવે છે: વિનંતી ક્યારેય નિષ્ફળ નથી માની લેવામાં આવતી, અને કોઈ ઉપયોગી જવાબ ન મળે તો ઇનપુટ-ટોકન સ્તર વપરાય છે.",
+      "mode": "ઉન્નત મોડ: મોડેલ મૂલ્યો પ્રસ્તાવ કરે છે",
+      "modeHint": {
+        "tier": "બંધ: મોડેલ સ્તર પસંદ કરે છે, અને મૂલ્યો નીચેના સ્તર કૉલમના મૂલ્યો જ હોય છે.",
+        "values": "ચાલુ: મોડેલ પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વિવરણીતા પણ પ્રસ્તાવ કરે છે — તે તેમ જ રેન્જની અંદર રહેશે જેમ તમે સ્તર કૉલમમાં ભરી છે. પ્રસ્તાવો અન્ય નીતિઓ સાથે સ્થાન પ્રમાણે જોડાય છે, જેમ કે સ્તર."
+      },
+      "modeRange": "મહત્તમ આઉટપુટ ટોકન {{min}} અને {{max}} વચ્ચે."
+    },
+    "mediumFromOutputTokens": "મધ્યમથી (માગેલા આઉટપુટ ટોકન)",
+    "highFromOutputTokens": "ઉચ્ચથી (માગેલા આઉટપુટ ટોકન)",
+    "outputThresholdUnused": "વપરાયો નથી",
+    "outputThresholdsHint": "વૈકલ્પિક. આ તેઓ ગણે છે જે આઉટપુટ ટોકન ગ્રાહક માગે છે (મહત્તમ ટોકન): ઇનપુટ અને આઉટપુટમાંથી ઊંચો સ્તર પસંદ થાય છે. ફક્ત ઇનપુટ ટોકન ગણી લેવા માટે ખાલી છોડી દો.",
+    "howTierOutput": "ગ્રાહક માંગેલ આઉટપુટ ટોકન પણ ગણવામાં આવે છે ({{rules}} આઉટપુટ ટોકન). બંનેમાંથી ઊંચો સ્તર વપરાય છે.",
+    "valuesCombined": "મૂલ્યો નીતિઓમાંથી સંયુક્ત"
   },
   "privacy": {
     "title": "નિજતા",

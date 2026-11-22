@@ -175,15 +175,17 @@ Call configuration has its own tab, **Call settings** (router kind `router` only
 - A sentence with the effective thresholds says how the tier is chosen: **Low** below the medium threshold, **Medium** from it or with tools, **High** from the high threshold. Each card shows its range.
 - One card per complexity with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
 - **Replace the client's value for**: one switch per setting, with an example. Off (default) keeps a value the client already sends; on replaces it with the router's value.
+- **Policies that decide the complexity**: the ordered list of the three policies (**Input tokens**, **Small chat model**, **Decision model**), each with its switch and the up/down buttons; the first weighs most. A model policy, when on, shows **Model**, **Wait at most (ms)** and the **Advanced mode: the model proposes the values** switch (off by default). Off, the model only chooses the tier; on, it also proposes effort, max output tokens and verbosity inside the range of the values filled in the tier columns (the hint shows the max output tokens range), combined with the other policies by position.
 - **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
-- **Preview**: enter the input tokens of an example request (and whether it has tools) to see its tier and the settings it would be called with.
-- A non-blocking warning when the configuration is incoherent (Low tier with effort High, or a smaller tier set higher than a larger one).
+- **Medium from** and **High from (output tokens requested)**: optional, empty = not used. They count the output tokens the client asks for; the higher tier between input and output wins. An inverted pair is marked on the field and blocks the save.
+- **Preview**: enter the input tokens of an example request (whether it has tools and, with output thresholds, the output tokens it asks for) to see its tier and the settings it would be called with. The model policies are not simulated here.
+- A non-blocking warning when the configuration is incoherent (Low tier with effort High, a smaller tier set higher than a larger one, a policy in advanced mode with no value to propose, or a single max output tokens value it cannot change).
 - A permanent warning that max output tokens is a hard cap and cuts longer answers.
 - A link to the router's calls in Usage: the call detail shows tier, source and applied or skipped settings.
 
 **Save call settings** saves the tab. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the tab is read-only, labelled **From profile** with a link to the profile. Without `router:write` it is read-only too. The configuration is no longer on the Routing tab.
 
-The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
+The Test tab, the Playground trace and the call detail page in Usage show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, output tokens requested, thresholds, what each policy answered with its weight and, in advanced mode, its **Proposal** with what was brought into range, rejected or ignored, then **Configured** or **Combined from the policies** values and what each candidate would apply or skip). A final Low tier with effort High is shown as a warning. The call detail says "values combined from the policies" next to the tier when advanced mode contributed.
 
 ### Privacy
 
