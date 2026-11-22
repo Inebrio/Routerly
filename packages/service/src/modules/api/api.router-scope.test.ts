@@ -9,7 +9,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
 vi.mock('../usage/activity.js', () => ({ readActivity: vi.fn(async () => []) }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() },
@@ -73,7 +73,7 @@ describe('router assignment scoping (ROUT-596)', () => {
   it('creator membership does not scope an admin without routerIds', async () => {
     const a = await app(unscoped)
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'users' ? [unscoped] : t === 'roles' ? roles : t === 'routers' ? [{ ...routers[0], members: [{ userId: 'bob', role: 'admin' }] }, routers[1]] : [])
+      t === 'users' ? [unscoped] : t === 'roles' ? roles : t === 'routers' ? [{ ...routers[0], members: [{ userId: 'bob', role: 'admin', origin: 'creator' }] }, routers[1]] : [])
     expect((await a.inject({ method: 'GET', url: '/api/routers', headers: h })).json()).toHaveLength(2)
   })
   it('unscoped user sees everything', async () => {

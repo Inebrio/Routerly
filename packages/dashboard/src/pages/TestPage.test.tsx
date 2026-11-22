@@ -3387,3 +3387,24 @@ describe('TestPage — router selector (ROUT-589)', () => {
     expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
   });
 });
+
+describe('TestPage — ?router= preselect (ROUT-845)', () => {
+  // ROUT-589: a router with tokens is picked in the selector, ready to send without pasting.
+  it('picks the preselected router in the selector, no token to paste', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('proj-1'));
+    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
+  });
+  it('a preselected router without tokens is shown, the token is still pasted', async () => {
+    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
+    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
+  });
+  it('ignores an unknown router id', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=nope']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
+  });
+});

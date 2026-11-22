@@ -1,15 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUp, ArrowDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import {
-  CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig,
-  type CallConfig, type CallConfigIssueCode, type CallLevel, type CallSettingId, type CallSettings, type CallSettingSkip, type CallTier,
+  CALL_SETTINGS, CALL_TIERS, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, callConfigWarnings, callTierFor, effectiveCallThresholds,
+  type CallConfig, type CallConfigIssueCode, type CallPolicy, type CallPolicyType, type CallLevel, type CallSettingId, type CallSettings, type CallSettingSkip, type CallTier,
 } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
+import { getModels, type Model } from '../api';
+import { modelOptions } from '../utils/models';
 
 const LEVELS: CallLevel[] = ['low', 'medium', 'high'];
+
+/** The stored list, completed with the types not listed yet (switched off, after the others) so all three are always visible and orderable. */
+function allPolicies(cfg: CallConfig): CallPolicy[] {
+  const list = effectiveCallPolicies(cfg);
+  return [...list, ...CALL_POLICY_TYPES.filter(ty => !list.some(p => p.type === ty)).map((type): CallPolicy => ({ type, enabled: false }))];
+}
 
 /** Code of the first rule the server would reject (shared validation), or null. Parents use it to block save. */
 export function callConfigError(v: CallConfig | undefined): CallConfigIssueCode | null {
@@ -44,6 +53,13 @@ export function CallSkippedText({ skipped }: { skipped?: CallSettingSkip[] | und
   );
 }
 
+/** Translated, non-blocking advice for a valid but suspicious configuration. */
+export function callWarnings(t: TFunction, v: CallConfig | undefined): string[] {
+  return callConfigWarnings(v).map(w => t(`callConfig.warning.${w.code}`, {
+    setting: t(`callConfig.setting.${w.setting}`), lower: t(`callConfig.tier.${w.lower}`), higher: t(`callConfig.tier.${w.higher}`),
+  }));
+}
+
 interface Props {
   /** undefined until the operator touches the editor. */
   value: CallConfig | undefined;
@@ -53,14 +69,37 @@ interface Props {
   source?: 'router' | 'profile';
   /** With source 'profile': where the profile that owns this configuration is edited. */
   profileHref?: string;
+  /** Usage page filtered on the router that owns this configuration: the evidence that it works. */
+  usageHref?: string;
 }
 
-export function CallConfigEditor({ value, onChange, readOnly = false, source = 'router', profileHref }: Props) {
+export function CallConfigEditor({ value, onChange, readOnly = false, source = 'router', profileHref, usageHref }: Props) {
   const { t } = useTranslation();
   const cfg: CallConfig = value ?? { enabled: false, tiers: {} };
   const errMsg = callConfigErrorMessage(t, value);
   const off = !cfg.enabled;
   const inherited = readOnly && source === 'profile';
+  const th = effectiveCallThresholds(cfg);
+  const warnings = off ? [] : callWarnings(t, cfg);
+  const [previewTokens, setPreviewTokens] = useState('1000');
+  const [previewTools, setPreviewTools] = useState(false);
+  const [models, setModels] = useState<Model[]>([]);
+  useEffect(() => { getModels().then(setModels).catch(() => setModels([])); }, []);
+  const policies = allPolicies(cfg);
+  function setPolicies(next: CallPolicy[]) { onChange({ ...cfg, policies: next }); }
+  function patchPolicy(i: number, patch: { enabled?: boolean; model?: string; timeoutMs?: number | undefined }) {
+    const cur = policies[i]!;
+    const model = 'model' in patch ? patch.model : cur.config?.model;
+    const timeoutMs = 'timeoutMs' in patch ? patch.timeoutMs : cur.config?.timeoutMs;
+    const next: CallPolicy = { type: cur.type, enabled: patch.enabled ?? cur.enabled };
+    if (model || timeoutMs !== undefined) next.config = { ...(model ? { model } : {}), ...(timeoutMs !== undefined ? { timeoutMs } : {}) };
+    setPolicies(policies.map((p, j) => (j === i ? next : p)));
+  }
+  function move(i: number, d: -1 | 1) {
+    const next = [...policies];
+    [next[i], next[i + d]] = [next[i + d]!, next[i]!];
+    setPolicies(next);
+  }
 
   function setTier(tier: CallTier, key: keyof CallSettings, v: string) {
     const next: CallSettings = { ...(cfg.tiers[tier] ?? {}) };
@@ -100,7 +139,15 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
         {inherited && <span className="badge badge-neutral">{t('callConfig.fromProfile')}</span>}
         {inherited && profileHref && <Link to={profileHref}>{t('callConfig.editProfile')}</Link>}
       </div>
-      <p className="call-config-note">{t(inherited ? 'callConfig.fromProfileHint' : 'callConfig.hint')}</p>
+      {inherited
+        ? <p className="call-config-note">{t('callConfig.fromProfileHint')}</p>
+        : (
+          <div className="call-config-intro" data-testid="call-config-intro">
+            <p>{t('callConfig.intro.what')}</p>
+            <p>{t('callConfig.intro.notPolicy')}</p>
+            <p>{t('callConfig.intro.when')}</p>
+          </div>
+        )}
 
       <Toggle checked={cfg.enabled} disabled={readOnly} label={t('callConfig.enable')} onChange={enabled => onChange({ ...cfg, enabled })} />
 
@@ -108,10 +155,62 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
 
       {!off && (
         <div className="call-config-panel">
+          <div data-testid="call-config-policies">
+            <div className="form-label">{t('callConfig.policies.title')}</div>
+            <p className="call-config-note">{t('callConfig.policies.intro')}</p>
+            {policies.map((p, i) => (
+              <div key={p.type} className="call-config-policy" data-testid={`call-config-policy-${p.type}`}>
+                <div className="call-config-policy-head">
+                  <Toggle checked={p.enabled} disabled={readOnly} label={t(`callConfig.policies.type.${p.type}`)} onChange={enabled => patchPolicy(i, { enabled })} />
+                  {!readOnly && (
+                    <span className="call-config-policy-order">
+                      <button type="button" className="btn btn-ghost btn-icon" aria-label={t('callConfig.policies.moveUp', { name: t(`callConfig.policies.type.${p.type}`) })} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></button>
+                      <button type="button" className="btn btn-ghost btn-icon" aria-label={t('callConfig.policies.moveDown', { name: t(`callConfig.policies.type.${p.type}`) })} disabled={i === policies.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></button>
+                    </span>
+                  )}
+                </div>
+                <p className="call-config-note">{t(`callConfig.policies.hint.${p.type}`)}</p>
+                {p.type !== 'tokens' && p.enabled && (
+                  <div className="call-config-policy-config">
+                    <div className="call-config-field">
+                      <span className="form-label">{t('callConfig.policies.model')}</span>
+                      <SearchableSelect
+                        ariaLabel={`${t(`callConfig.policies.type.${p.type}`)} ${t('callConfig.policies.model')}`}
+                        value={p.config?.model ?? ''}
+                        disabled={readOnly}
+                        placeholder={t('callConfig.policies.modelPlaceholder')}
+                        onChange={model => patchPolicy(i, { model })}
+                        options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat')}
+                      />
+                    </div>
+                    <div className="call-config-field">
+                      <label className="form-label" htmlFor={`cc-policy-${p.type}-timeout`}>{t('callConfig.policies.timeout')}</label>
+                      <input
+                        id={`cc-policy-${p.type}-timeout`}
+                        className="form-input"
+                        type="number"
+                        min={500}
+                        max={60000}
+                        step={100}
+                        placeholder={String(CALL_POLICY_DEFAULT_TIMEOUT_MS)}
+                        value={p.config?.timeoutMs ?? ''}
+                        disabled={readOnly}
+                        onChange={e => patchPolicy(i, { timeoutMs: e.target.value === '' ? undefined : Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+            <p className="call-config-note">{t('callConfig.policies.combine')}</p>
+          </div>
+
+          <p className="call-config-note" data-testid="call-config-howtier">{t('callConfig.howTier', th)}</p>
           <div className="call-config-tiers">
             {CALL_TIERS.map(tier => (
               <div key={tier} className="call-config-tier" data-testid={`call-config-tier-${tier}`}>
                 <div className="call-config-tier-title">{t(`callConfig.tier.${tier}`)}</div>
+                <div className="call-config-note">{t(`callConfig.tierRange.${tier}`, th)}</div>
                 <div className="call-config-field">
                   <span className="form-label">{t('callConfig.setting.effort')}</span>
                   {levelSelect(tier, 'effort')}
@@ -154,6 +253,7 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
               ))}
             </div>
             <p className="call-config-note">{t('callConfig.clientPolicyHint')}</p>
+            <p className="call-config-note">{t('callConfig.clientPolicyExample')}</p>
           </div>
 
           <div>
@@ -178,11 +278,52 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
             <p className="call-config-note">{t('callConfig.thresholdsHint')}</p>
           </div>
 
+          <div data-testid="call-config-preview">
+            <div className="form-label">{t('callConfig.preview.title')}</div>
+            <div className="call-config-preview-inputs">
+              <input
+                className="form-input"
+                type="number"
+                min={0}
+                step={1}
+                aria-label={t('callConfig.preview.tokens')}
+                value={previewTokens}
+                onChange={e => setPreviewTokens(e.target.value)}
+              />
+              <span className="call-config-note">{t('callConfig.preview.tokensUnit')}</span>
+              <Toggle checked={previewTools} label={t('callConfig.preview.tools')} onChange={setPreviewTools} />
+            </div>
+            <PreviewResult cfg={cfg} tokens={previewTokens} hasTools={previewTools} />
+            {policies.some(p => p.enabled && p.type !== 'tokens') && <p className="call-config-note" data-testid="call-config-preview-mechanical">{t('callConfig.preview.mechanicalOnly')}</p>}
+          </div>
+
+          {warnings.map(w => <div key={w} className="call-config-warning" role="note" data-testid="call-config-incoherent">{w}</div>)}
+
           {errMsg && <div className="form-error" role="alert">{errMsg}</div>}
 
           <div className="call-config-warning" role="note">{t('callConfig.hardCapWarning')}</div>
+
+          <p className="call-config-note" data-testid="call-config-evidence">
+            {t('callConfig.evidence')}{' '}
+            {usageHref && <Link to={usageHref}>{t('callConfig.evidenceLink')}</Link>}
+          </p>
         </div>
       )}
     </div>
+  );
+}
+
+/** "A request of N tokens would be called like this", with the same tier rule the service uses. */
+function PreviewResult({ cfg, tokens, hasTools }: { cfg: CallConfig; tokens: string; hasTools: boolean }) {
+  const { t } = useTranslation();
+  const n = Number(tokens);
+  if (tokens.trim() === '' || !Number.isFinite(n) || n < 0) return <p className="call-config-note">{t('callConfig.preview.invalid')}</p>;
+  const tier = callTierFor(n, hasTools, cfg);
+  const settings = cfg.tiers[tier] ?? {};
+  return (
+    <p className="call-config-note" data-testid="call-config-preview-result">
+      {t('callConfig.preview.result', { tokens: n, tier: t(`callConfig.tier.${tier}`) })}{' '}
+      <CallSettingsText settings={settings} />
+    </p>
   );
 }

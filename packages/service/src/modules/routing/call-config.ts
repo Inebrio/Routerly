@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import {
   callSettingSupport,
+  callTierFor,
   effectiveCallThresholds,
   validateCallConfig,
   CALL_MAX_OUTPUT_TOKENS_MAX,
   CALL_MAX_OUTPUT_TOKENS_MIN,
   CALL_SETTINGS,
+  CALL_POLICY_TYPES,
   type AppliedCallConfig,
   type CallConfig,
   type CallSettingId,
@@ -17,6 +19,7 @@ import {
   type RoutingProfile,
 } from '@routerly/shared';
 import { estimateInputTokens } from './request-content.js';
+import type { CallPolicyOutcome } from './call-config-policies.js';
 
 /**
  * Call configuration: per router / routing profile, opt-in choice of reasoning effort,
@@ -64,6 +67,17 @@ export const callConfigSchema = z
         high: settingsSchema.optional(),
       })
       .strict(),
+    policies: z
+      .array(
+        z
+          .object({
+            type: z.enum(CALL_POLICY_TYPES),
+            enabled: z.boolean(),
+            config: z.object({ model: z.string().min(1).optional(), timeoutMs: z.number().int().optional() }).strict().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
     thresholds: z
       .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional() })
       .strict()
@@ -84,6 +98,13 @@ export interface CallDecision {
   desired: CallSettings;
   signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number };
   thresholds: { mediumFromTokens: number; highFromTokens: number };
+  /** What each policy answered (ROUT-841); absent when the decision came from the mechanical tier alone. */
+  policies?: CallPolicyOutcome[];
+  /** Weighted-mean score per tier. */
+  scores?: Record<string, number>;
+  abstained?: string[];
+  /** No policy gave a usable answer: the mechanical tier was used as is. */
+  fallback?: true;
 }
 
 /**
@@ -106,12 +127,7 @@ export function decideCallTier(
   const thresholds = effectiveCallThresholds(config);
   const estimatedInputTokens = estimateInputTokens(request);
   const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
-  const tier: CallTier =
-    estimatedInputTokens >= thresholds.highFromTokens
-      ? 'high'
-      : estimatedInputTokens >= thresholds.mediumFromTokens || hasTools
-        ? 'medium'
-        : 'low';
+  const tier = callTierFor(estimatedInputTokens, hasTools, config);
   return {
     tier,
     source,
@@ -221,6 +237,10 @@ export function callConfigTraceDetails(
     source: decision.source,
     signals: decision.signals,
     thresholds: decision.thresholds,
+    ...(decision.policies ? { policies: decision.policies } : {}),
+    ...(decision.scores ? { scores: decision.scores } : {}),
+    ...(decision.abstained ? { abstained: decision.abstained } : {}),
+    ...(decision.fallback ? { fallback: true } : {}),
     desired: decision.desired,
     perModel: ranked.flatMap(({ id, model }) =>
       model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],

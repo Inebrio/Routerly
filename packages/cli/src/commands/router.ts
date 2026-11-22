@@ -2,11 +2,11 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
-import type { PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { instancesById, modelStatus } from '../lib/model-status.js';
 
@@ -126,6 +126,18 @@ async function resolveUserEmail(userId: string, users: UserConfig[]): Promise<st
   return users.find(u => u.id === userId)?.email ?? chalk.gray(`(${userId.slice(0, 8)}…)`);
 }
 
+// Users list needs user:read; a viewer (profiles:read only) gets 403 → degrade to ids.
+async function listUsersOrNone(): Promise<{ users: UserConfig[]; readable: boolean }> {
+  try {
+    return { users: await api<UserConfig[]>('GET', '/api/users'), readable: true };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { users: [], readable: false };
+    throw err;
+  }
+}
+
+const EMAILS_NOT_READABLE = '    (emails not readable: user:read missing)';
+
 // ─── Helper: parse limit spec  ────────────────────────────────────────────────
 // format: <model-id>:<metric>:<windowType>:<period-or-rolling>:<value>
 // examples:
@@ -210,7 +222,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
   const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
   const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
-  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.target, p.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.mode !== 'reversible' && p.target, p.enabled === false && 'disabled'));
   console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
   console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }
@@ -653,7 +665,7 @@ function makeModelSubCommand(): Command {
   const cmd = new Command('model').description('Manage target models for a router');
 
   cmd.command('list <router>')
-    .description('List target models in a router')
+    .description('List the models in a router (chat targets and embedding models for /v1/embeddings clients)')
     .addHelpText('after', `
 Examples:
   routerly router model list my-api
@@ -667,13 +679,14 @@ Examples:
         }
         const instances = await instancesById();
         const table = new Table({
-          head: ['Model ID', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
           const inst = instances.get(m.modelId);
           const status = inst ? modelStatus(inst) : chalk.gray('—');
-          table.push([formatModelId(m.modelId), inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
+          const type = !inst ? chalk.gray('—') : inst.capabilities?.embedding === true ? 'embedding' : 'chat';
+          table.push([formatModelId(m.modelId), type, inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -1047,15 +1060,16 @@ Examples:
           console.log(chalk.yellow('No members in this router.'));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
         const table = new Table({
-          head: ['Email', 'Role', 'User ID'].map(h => chalk.cyan(h)),
+          head: ['Email', 'Role', 'Access', 'User ID'].map(h => chalk.cyan(h)),
         });
         for (const m of members) {
           const email = await resolveUserEmail(m.userId, users);
-          table.push([email, m.role, chalk.gray(m.userId)]);
+          table.push([email, m.role, m.origin === 'creator' ? 'creator' : 'assigned', chalk.gray(m.userId)]);
         }
         console.log(table.toString());
+        if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE.trim()));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1354,7 +1368,7 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
-  verbosity?: string; clientValues?: string; thresholds?: string; fromFile?: string; json?: boolean;
+  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; fromFile?: string; json?: boolean;
 }
 
 /** Router PUT needs the identity fields; mirrors `router routing update`. */
@@ -1363,7 +1377,8 @@ function callConfigBody(router: RouterConfig, callConfig: CallConfig | null): Re
 }
 
 function makeCallConfigCommand(): Command {
-  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity');
+  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity')
+    .addHelpText('after', `\n${CALL_CONFIG_EXPLANATION}\n`);
 
   cmd.command('show <router>')
     .description('Show the call configuration in force for a router and where it comes from')
@@ -1394,7 +1409,34 @@ Examples:
         console.log(chalk.bold(`\nCall configuration — ${router.name}`));
         console.log(chalk.gray('  Source:        ') + (source === 'profile' ? `routing profile "${router.routingProfileId}"` : 'router'));
         printCallConfig(callConfig);
+        for (const w of callConfigWarningLines(callConfig)) console.log(chalk.yellow(`  Warning: ${w}`));
         console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('preview <router>')
+    .description('Show how a request of a given size would be called with the configuration in force')
+    .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
+    .option('--tools', 'The example request carries tools (at least medium)')
+    .addHelpText('after', `
+Examples:
+  routerly router call-config preview my-api --tokens 500
+  routerly router call-config preview my-api --tokens 3000 --tools
+`)
+    .action(async (nameOrId: string, opts: { tokens: string; tools?: boolean }) => {
+      try {
+        const tokens = Number(opts.tokens);
+        if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
+        const router = await resolveRouter(nameOrId);
+        let callConfig = router.callConfig;
+        if (router.routingProfileId) {
+          const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
+          const profile = profiles.find(p => p.id === router.routingProfileId);
+          if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1410,10 +1452,12 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
@@ -1461,6 +1505,10 @@ Examples:
         }
         if (opts.clientValues) cc.clientValues = { ...cc.clientValues, ...parseClientValues(opts.clientValues) };
         if (opts.thresholds) cc.thresholds = parseThresholds(opts.thresholds);
+        if (opts.policies) {
+          const policies = parseCallPolicies(opts.policies);
+          if (policies) cc.policies = policies; else delete cc.policies;
+        }
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -1471,6 +1519,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
+        for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1780,6 +1829,150 @@ Examples:
 }
 
 
+// ─── rewrite (ROUT-562) ──────────────────────────────────────────────────────
+
+interface RewriteSetOpts {
+  enable?: boolean; disable?: boolean; model?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
+  maxCost?: string; streamMaxChars?: string; streamTimeout?: string; json?: boolean;
+}
+
+function positiveNumber(flag: string, raw: string, integer = true): number {
+  const n = Number(raw);
+  if (raw.trim() === '' || !Number.isFinite(n) || n <= 0 || (integer && !Number.isInteger(n))) {
+    cliFail(`Error: ${flag} must be a positive ${integer ? 'integer' : 'number'}. Got "${raw}".`);
+  }
+  return n;
+}
+
+/** Merges the `set` options onto the stored rewrite (or a disabled one) and validates the local part. */
+function applyRewriteOptions(stored: RewriteConfig | undefined, opts: RewriteSetOpts): RewriteConfig {
+  if (opts.enable && opts.disable) cliFail('Error: --enable and --disable cannot be used together.');
+  const cfg: RewriteConfig = structuredClone(stored ?? { enabled: false });
+  if (opts.enable) cfg.enabled = true;
+  if (opts.disable) cfg.enabled = false;
+  if (opts.model !== undefined) cfg.modelId = opts.model;
+  if (opts.intensity !== undefined) {
+    if (!(REWRITE_INTENSITIES as readonly string[]).includes(opts.intensity)) cliFail(`Error: --intensity must be one of: ${REWRITE_INTENSITIES.join(', ')}.`);
+    cfg.intensity = opts.intensity as RewriteIntensity;
+  }
+  if (opts.timeout !== undefined) cfg.timeoutMs = positiveNumber('--timeout', opts.timeout);
+  if (opts.maxInput !== undefined) cfg.maxInputChars = positiveNumber('--max-input', opts.maxInput);
+  if (opts.maxOutput !== undefined) cfg.maxOutputChars = positiveNumber('--max-output', opts.maxOutput);
+  if (opts.maxCost !== undefined) cfg.maxExtraCostUsd = positiveNumber('--max-cost', opts.maxCost, false);
+  if (opts.streamMaxChars !== undefined) cfg.streamBufferMaxChars = positiveNumber('--stream-max-chars', opts.streamMaxChars);
+  if (opts.streamTimeout !== undefined) cfg.streamBufferTimeoutMs = positiveNumber('--stream-timeout', opts.streamTimeout);
+  if (cfg.enabled && !cfg.modelId) cliFail('Error: --model is required to enable the rewrite.');
+  return cfg;
+}
+
+function printRewrite(cfg: RewriteConfig | undefined): void {
+  if (!cfg) {
+    console.log('Rewrite not configured (off: no extra call, the response is untouched)');
+    return;
+  }
+  const label = (s: string) => chalk.gray(s.padEnd(20));
+  const d = REWRITE_DEFAULTS;
+  console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off')}`);
+  console.log(`  ${label('Backend:')}${cfg.backend ?? d.backend}`);
+  console.log(`  ${label('Model:')}${cfg.modelId ?? chalk.gray('(none)')}`);
+  console.log(`  ${label('Intensity:')}${cfg.intensity ?? d.intensity}`);
+  console.log(`  ${label('Timeout:')}${cfg.timeoutMs ?? d.timeoutMs} ms`);
+  console.log(`  ${label('Max input:')}${cfg.maxInputChars ?? d.maxInputChars} chars`);
+  console.log(`  ${label('Max output:')}${cfg.maxOutputChars ?? d.maxOutputChars} chars`);
+  console.log(`  ${label('Extra cost cap:')}${cfg.maxExtraCostUsd !== undefined ? `$${cfg.maxExtraCostUsd} per rewrite` : 'none'}`);
+  console.log(`  ${label('Stream buffer:')}${cfg.streamBufferMaxChars ?? d.streamBufferMaxChars} chars, ${cfg.streamBufferTimeoutMs ?? d.streamBufferTimeoutMs} ms`);
+}
+
+/** Router PUT needs the identity fields; mirrors `compactorBody`. */
+function rewriteBody(router: RouterConfig, rewrite: RewriteConfig | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, rewrite };
+}
+
+function makeRewriteCommand(): Command {
+  const cmd = new Command('rewrite').description('Rewrite the final text answer with a model that adds no watermark (off by default; never proves a watermark is gone)');
+
+  cmd.command('show <router>')
+    .description('Show the rewrite configuration of a router')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite show my-api
+  routerly router rewrite show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: router.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.bold(`\nRewrite — ${router.name}`));
+        printRewrite(router.rewrite);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description('Create or modify the router rewrite (only the options you pass change)')
+    .option('--enable', 'Turn the rewrite on (needs --model)')
+    .option('--disable', 'Turn the rewrite off, the configuration is kept')
+    .option('--model <id>', 'Chat model that rewrites: a local/Ollama or OpenAI-compatible model whose serving adds no watermark')
+    .option('--intensity <level>', `How far the text may move: ${REWRITE_INTENSITIES.join(', ')} (default light)`)
+    .option('--timeout <ms>', 'Time allowed to the model call (default 30000)')
+    .option('--max-input <chars>', 'Longer answers are not rewritten (default 20000)')
+    .option('--max-output <chars>', 'A longer rewrite is discarded (default 30000)')
+    .option('--max-cost <usd>', 'Ceiling on the extra cost of one rewrite, USD')
+    .option('--stream-max-chars <chars>', 'Streaming: characters held before the rewrite (default 20000)')
+    .option('--stream-timeout <ms>', 'Streaming: time allowed to collect the stream (default 60000)')
+    .option('--json', 'Output the stored rewrite as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite set my-api --enable --model ollama/llama3 --intensity light
+  routerly router rewrite set my-api --max-cost 0.01 --timeout 20000
+  routerly router rewrite set my-api --disable
+`)
+    .action(async (nameOrId: string, opts: RewriteSetOpts) => {
+      try {
+        if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const router = await resolveRouter(nameOrId);
+        const cfg = applyRewriteOptions(router.rewrite, opts);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, cfg));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: saved.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite saved for "${router.name}" (${cfg.enabled ? 'on' : 'off'}).`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description('Remove the rewrite configuration of a router')
+    .option('--json', 'Output the result as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -1869,7 +2062,7 @@ Examples:
           console.log(JSON.stringify(router, null, 2));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
 
         console.log(chalk.bold(`\n── ${router.name} ──────────────────────────────────`));
         console.log(chalk.gray(`  ID:      `) + router.id);
@@ -1951,6 +2144,7 @@ Examples:
             const email = await resolveUserEmail(m.userId, users);
             console.log(`    • ${email} — ${m.role}`);
           }
+          if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE));
         }
         console.log('');
       } catch (err) {
@@ -2197,6 +2391,7 @@ Examples:
   cmd.addCommand(makeCallConfigCommand());
   cmd.addCommand(makePrivacyCommand());
   cmd.addCommand(makeCompactorCommand());
+  cmd.addCommand(makeRewriteCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makePassthroughCommand());
   cmd.addCommand(makeTokenSubCommand());
@@ -2311,8 +2506,11 @@ Examples:
           const enabled = p.enabled !== false ? chalk.green('yes') : chalk.dim('no');
           const entities = p.entities?.join(', ') || chalk.dim('(none)');
           const patterns = p.customPatterns?.length ? String(p.customPatterns.length) : chalk.dim('0');
-          const buffer = p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
-          table.push([i, enabled, p.mode ?? 'redact', p.target, entities, patterns, buffer]);
+          // Reversible always masks the request and restores the answer: no target choice; buffer only applies when the response is covered.
+          const reversible = p.mode === 'reversible';
+          const coversResponse = !reversible && p.target !== 'request';
+          const buffer = !coversResponse ? chalk.dim('-') : p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
+          table.push([i, enabled, p.mode ?? 'redact', reversible ? chalk.dim('-') : p.target, entities, patterns, buffer]);
         });
         console.log(table.toString());
         console.log('');

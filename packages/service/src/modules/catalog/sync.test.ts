@@ -798,3 +798,20 @@ describe('catalog limits (ROUT-683)', () => {
     }
   })
 })
+
+describe('toCatalogDefaults capabilitySources', () => {
+  it('keeps only known keys with a non-empty URL, omits the field otherwise', () => {
+    const base = { id: 'm', input: 1, output: 2 };
+    expect(toCatalogDefaults({ ...base, capabilitySources: { tools: ' https://x.org/y ', bogus: 'https://z.org', vision: '' } }).capabilitySources).toEqual({ tools: 'https://x.org/y' });
+    expect(toCatalogDefaults(base)).not.toHaveProperty('capabilitySources');
+  });
+
+  it('drops non-http(s) URLs (javascript:, data:, relative, garbage)', () => {
+    const base = { id: 'm', input: 1, output: 2 };
+    const out = toCatalogDefaults({ ...base, capabilitySources: {
+      vision: 'javascript:alert(1)', tools: 'data:text/html,x', thinking: '/docs/x', json: 'not a url', streaming: 'http://ok.example/p',
+    } as never });
+    expect(out.capabilitySources).toEqual({ streaming: 'http://ok.example/p' });
+    expect(toCatalogDefaults({ ...base, capabilitySources: { vision: 'javascript:alert(1)' } as never })).not.toHaveProperty('capabilitySources');
+  });
+});

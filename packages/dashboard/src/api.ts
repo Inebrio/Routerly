@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, CallType, ConformanceResult, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -270,7 +270,8 @@ export interface Model {
   timeout?: number;
   limits?: Limit[];
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
-  capabilities?: ModelCapabilities;
+  /** `null` = not declared (what a PUT with `null` leaves). */
+  capabilities?: ModelCapabilities | null;
   conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
@@ -284,6 +285,7 @@ export interface Model {
     pricingTiers?: PricingTier[];
     contextWindow?: number;
     capabilities?: ModelCapabilities;
+    capabilitySources?: Partial<Record<string, string>>;
   };
   /** Absent/true = routable; false = disabled by the operator or not yet enabled. */
   enabled?: boolean;
@@ -315,7 +317,7 @@ export interface CatalogEntry {
 }
 
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
-export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; scope?: 'global'; reference?: string }
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 /** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
@@ -361,7 +363,7 @@ export const createModel = (data: {
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -377,7 +379,8 @@ export const updateModel = (id: string, data: {
   connectionId?: string;
   upstreamModelId?: string;
   inputPerMillion: number; outputPerMillion: number;
-  cachePerMillion?: number;
+  /** null removes the stored price (omitted keeps it) */
+  cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
   pricingTiers?: PricingTier[];
@@ -525,6 +528,7 @@ export const updateRouter = (id: string, data: {
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
   compactor?: CompactorConfig | null;
+  rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   moderationFallback?: boolean;
@@ -535,6 +539,8 @@ export const updateRouter = (id: string, data: {
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
+export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
+  request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
 export const updateRouterToken = (id: string, tokenId: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
@@ -569,7 +575,7 @@ export const ALL_PERMISSIONS = [
   'token:read', 'token:write',
   'role:write',
   'audit:read',
-  'modules:read', 'modules:manage',
+  'modules:read',
   'connections:read', 'connections:manage',
   'resilience:read', 'resilience:manage',
   'profiles:read', 'profiles:manage',
@@ -665,6 +671,8 @@ export interface UsageStats {
   byRequestType?: Record<string, number>;
   timeline: [string, number][];
   records: Array<UsageRecord>;
+  /** Requests still being served: no tokens or cost yet. */
+  inFlight?: InFlightRequest[];
   pagination?: { page: number; pageSize: number; totalRecords: number; totalPages: number };
   /** Only present when the call asked for it with `savings: true`. */
   savings?: SavingsSummary;
@@ -726,11 +734,17 @@ export interface TimelineFilters {
   endUserId?: string;
   kind?: string;
   outcome?: string;
+  modelIds?: string[];
+  requestType?: string;
+  /** `key=value`, as the Usage tag filter */
+  tag?: string;
   page?: number;
   pageSize?: number;
 }
 
 export interface TimelineResponse {
+  /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
+  inFlight: InFlightRequest[];
   groups: TimelineGroup[];
   totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
@@ -739,7 +753,10 @@ export interface TimelineResponse {
 /** Unified call timeline (ROUT-563). Empty and `all` filters are left out of the query. */
 export const getTimeline = (f: TimelineFilters = {}) => {
   const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
-  for (const [k, v] of Object.entries(f)) {
+  const { tag, ...rest } = f;
+  const eq = tag?.indexOf('=') ?? -1;
+  if (tag && eq > 0 && eq < tag.length - 1) params.set(`tag[${tag.slice(0, eq)}]`, tag.slice(eq + 1));
+  for (const [k, v] of Object.entries(rest)) {
     if (v == null || v === '' || v === 'all' || (Array.isArray(v) && v.length === 0)) continue;
     params.set(k, Array.isArray(v) ? v.join(',') : String(v));
   }
@@ -818,7 +835,7 @@ export interface ProviderHealth {
   modelId: string;
   name: string;
   provider: string;
-  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown';
+  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown' | 'nodata';
   errorRate: number;
   p95LatencyMs: number | null;
   requestsLastHour: number;
@@ -1199,6 +1216,8 @@ export interface Connection {
   /** Models of this connection are loaded from the provider catalog (absent = off). */
   catalogSync?: boolean;
   catalogSeen?: string[];
+  /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
+  quota?: ConnectionQuota;
 }
 
 export const getConnections = () => request<Connection[]>('/connections');
@@ -1208,11 +1227,11 @@ export const getConnectionModels = (id: string) =>
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata;
+  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota;
 }) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null;
+  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null;
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });

@@ -204,6 +204,20 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, makeRouter(['ts']))).rejects.toThrow('no_models_available')
   })
 
+  it('skips embedding models as chat candidates (ROUT-834)', async () => {
+    mockModels([makeModel('m1'), { ...makeModel('emb'), capabilities: { embedding: true } }])
+    mockIsAllowed.mockResolvedValue(true)
+    for (let i = 0; i < 20; i++) {
+      const result = await routeRequest(request, makeRouter(['emb', 'm1']))
+      expect(result.models.map(m => m.model)).toEqual(['m1'])
+    }
+  })
+
+  it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
+    mockModels([{ ...makeModel('emb'), capabilities: { embedding: true } }])
+    await expect(routeRequest(request, makeRouter(['emb']))).rejects.toThrow(/no_models_available: router has only embedding models \(emb\)/)
+  })
+
   it('handles policy that throws (graceful degradation)', async () => {
     mockModels([makeModel('m1'), makeModel('m2')])
     mockIsAllowed.mockResolvedValue(true)

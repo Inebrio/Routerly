@@ -28,6 +28,7 @@ vi.mock('./modules/notifications/emitter.js', () => ({ emitEvent: vi.fn(async ()
 vi.mock('./modules/update-checker/update-checker.js', () => ({
   updateChecker: { start: vi.fn(), configure: vi.fn(), check: vi.fn(), getLastResult: vi.fn(() => null), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() }
 }))
+vi.mock('./modules/config/migrate-role-permissions.js', () => ({ migrateRolePermissions: vi.fn(async () => 0) }))
 vi.mock('./modules/config/migrate.js', () => ({
   migrateProjectConfigs: vi.fn(async () => 0),
   migrateSettings: vi.fn(async () => [] as string[]),
