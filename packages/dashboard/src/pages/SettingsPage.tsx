@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { writeToClipboard } from '../utils/clipboard';
 import { isCaptureMode } from '../utils/captureMode';
+import { SsoSettings } from '../components/SsoSettings';
 import { useAuth } from '../AuthContext';
 import { SUPPORTED_LANGUAGES } from '../locales/languages';
 
@@ -1773,6 +1774,7 @@ export function SettingsSecurityTab() {
   if (loadFailed) return <div className="form-error" style={{ maxWidth: 560 }}>{error}</div>;
 
   return (
+    <>
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
       <div style={{ marginBottom: 28 }}>
         <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1810,6 +1812,8 @@ export function SettingsSecurityTab() {
         </button>
       </div>
     </form>
+    <SsoSettings />
+    </>
   );
 }
 

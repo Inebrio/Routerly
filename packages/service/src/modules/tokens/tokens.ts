@@ -56,7 +56,7 @@ export async function rolePermissions(user: UserConfig): Promise<Permission[]> {
 
 export type TokenAuth =
   | { ok: true; user: UserConfig; token: AccessToken; permissions: Permission[] }
-  | { ok: false; reason: 'invalid' | 'expired' }
+  | { ok: false; reason: 'invalid' | 'expired' | 'suspended' }
 
 /**
  * Resolve a raw bearer for one audience: known, unexpired. Effective
@@ -71,6 +71,7 @@ export async function authenticateToken(raw: string, audience: TokenAudience): P
     const token = user.accessTokens?.find((t) => t.tokenHash === hash && t.audience === audience)
     if (!token) continue
     if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return { ok: false, reason: 'expired' }
+    if (user.suspendedAt) return { ok: false, reason: 'suspended' } // SSO login refused (ROUT-626)
     const held = await rolePermissions(user)
     return { ok: true, user, token, permissions: token.permissions ? token.permissions.filter((p) => held.includes(p)) : held }
   }

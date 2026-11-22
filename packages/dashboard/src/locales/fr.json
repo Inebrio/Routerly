@@ -1356,6 +1356,45 @@
       "audit": "Journal d'audit",
       "about": "À propos",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Authentification unique (OIDC)",
+      "intro": "Permettez aux utilisateurs de se connecter avec votre fournisseur d’identité. Les comptes sont créés à la première connexion ; le rôle et les routeurs proviennent des groupes envoyés par le fournisseur. Les comptes locaux continuent de fonctionner.",
+      "enabled": "Activer l’authentification unique",
+      "enabledHint": "Ajoute un bouton “Se connecter avec l’authentification unique” à la page de connexion.",
+      "issuer": "URL de l’émetteur",
+      "clientId": "ID client",
+      "clientSecret": "Secret client",
+      "secretKept": "Enregistré — laissez vide pour le conserver",
+      "secretNone": "Aucun (client public, PKCE)",
+      "removeSecret": "Supprimer le secret enregistré",
+      "redirectUri": "URI de redirection",
+      "redirectUriHint": "Enregistrez cette adresse auprès du fournisseur d’identité comme redirection autorisée.",
+      "groupsClaim": "Claim des groupes",
+      "groupsClaimHint": "Claim du jeton ID qui liste les groupes de l’utilisateur.",
+      "defaultRole": "Rôle si aucun groupe ne correspond",
+      "defaultRoleNone": "Aucun — refuser la connexion",
+      "defaultRoleHint": "Si un rôle est défini, les utilisateurs sans groupe associé l’obtiennent sur tous les routeurs.",
+      "mappings": "Association des groupes",
+      "mappingsHint": "La première règle correspondante donne le rôle ; toutes les règles correspondantes ensemble donnent les routeurs. Une règle sans routeur donne accès à tous les routeurs. Le rôle et les routeurs sont mis à jour à chaque connexion.",
+      "noMappings": "Aucune règle pour l’instant : personne ne peut se connecter sans rôle par défaut.",
+      "group": "Groupe du fournisseur d’identité",
+      "role": "Rôle",
+      "allRouters": "Tous les routeurs",
+      "addRule": "Ajouter une règle",
+      "removeRule": "Supprimer la règle pour {{group}}",
+      "save": "Enregistrer",
+      "test": "Tester la connexion",
+      "saved": "Paramètres d’authentification unique enregistrés.",
+      "testOk": "{{issuer}} répond et publie un document de découverte valide.",
+      "errors": {
+        "loadFailed": "Impossible de charger les paramètres d’authentification unique",
+        "saveFailed": "Impossible d’enregistrer les paramètres d’authentification unique",
+        "testFailed": "Le fournisseur d’identité est injoignable"
+      },
+      "sessionMaxHours": "Durée de session (heures)",
+      "sessionMaxHoursHint": "Passé ce nombre d’heures après la connexion auprès du fournisseur d’identité, les utilisateurs doivent s’y reconnecter. Les changements et suppressions de groupes chez le fournisseur prennent alors effet (la session déjà ouverte peut durer jusqu’à une heure de plus). De 1 à 720.",
+      "publicUrlWarning": "L’URI de redirection utilise localhost, mais vous n’êtes pas sur cette machine. Définissez d’abord l’URL publique dans Paramètres › Général (CLI : routerly service configure --public-url), puis enregistrez auprès du fournisseur d’identité l’URI de redirection affichée ici."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Vérifier",
       "useAuthenticatorInstead": "Utiliser l'app authenticateur à la place",
       "useBackupInstead": "Utiliser un code de secours à la place"
+    },
+    "sso": {
+      "button": "Se connecter avec l’authentification unique",
+      "or": "ou",
+      "failed": "Échec de l’authentification unique",
+      "errors": {
+        "sso_unreachable": "Le fournisseur d’identité ne répond pas. Réessayez dans quelques minutes ou contactez votre administrateur.",
+        "sso_no_group": "Les groupes de votre fournisseur d’identité ne sont associés à aucun rôle. Demandez l’accès à votre administrateur.",
+        "sso_disabled": "L’authentification unique n’est pas activée.",
+        "sso_reauth_required": "Votre session d’authentification unique est terminée. Reconnectez-vous avec votre fournisseur d’identité.",
+        "account_suspended": "Ce compte est suspendu : les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Contactez votre administrateur."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Impossible de charger les utilisateurs",
       "addFailed": "Erreur"
-    }
+    },
+    "ssoBadge": "Authentification unique",
+    "ssoBadgeHint": "Créé par authentification unique : il ne peut pas se connecter avec un mot de passe.",
+    "suspendedBadge": "Suspendu",
+    "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé."
   },
   "userEdit": {
     "title": "Modifier l'utilisateur",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Impossible de charger l'utilisateur",
       "saveFailed": "Impossible d'enregistrer"
-    }
+    },
+    "ssoManaged": "Ce compte est géré par l’authentification unique. L’e-mail, le rôle et les routeurs suivent les groupes du fournisseur d’identité à chaque connexion ; modifiez l’association des groupes dans Paramètres › Sécurité.",
+    "suspended": "Ce compte est suspendu : la dernière connexion par authentification unique a été refusée car ses groupes ne correspondent à aucun rôle. Le rôle et les routeurs affichés sont les derniers connus. Il refonctionne après la prochaine connexion réussie par authentification unique."
   },
   "roles": {
     "toolbarTitle": "Gérer les rôles et les autorisations. Les rôles intégrés ne peuvent pas être modifiés.",

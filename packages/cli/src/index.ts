@@ -29,6 +29,7 @@ import { makeMcpCommand } from './commands/mcp.js';
 import { makeMcpServerCommand } from './commands/mcp-server.js';
 import { makeTokenCommand } from './commands/token.js';
 import { makePermissionsCommand } from './commands/permissions.js';
+import { makeSsoCommand } from './commands/sso.js';
 
 const program = new Command();
 
@@ -56,6 +57,7 @@ program.addCommand(makeIntegrationsCommand());
 program.addCommand(makeCatalogCommand());
 program.addCommand(makeModulesCommand());
 program.addCommand(makeConnectionsCommand());
+program.addCommand(makeSsoCommand());
 program.addCommand(makeResilienceCommand());
 program.addCommand(makeProfilesCommand());
 program.addCommand(makeOptimizersCommand());

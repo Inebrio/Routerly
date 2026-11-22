@@ -1356,6 +1356,45 @@
       "audit": "Audit Log",
       "about": "About",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Single sign-on (OIDC)",
+      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
+      "enabled": "Enable single sign-on",
+      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
+      "issuer": "Issuer URL",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Saved — leave empty to keep it",
+      "secretNone": "None (public client, PKCE)",
+      "removeSecret": "Remove the saved secret",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
+      "defaultRole": "Role when no group matches",
+      "defaultRoleNone": "None — refuse the login",
+      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
+      "mappings": "Group mapping",
+      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
+      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
+      "group": "Identity provider group",
+      "role": "Role",
+      "allRouters": "All routers",
+      "addRule": "Add rule",
+      "removeRule": "Remove the rule for {{group}}",
+      "save": "Save",
+      "test": "Test connection",
+      "saved": "Single sign-on settings saved.",
+      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "errors": {
+        "loadFailed": "Could not load the single sign-on settings",
+        "saveFailed": "Could not save the single sign-on settings",
+        "testFailed": "The identity provider could not be reached"
+      },
+      "sessionMaxHours": "Session length (hours)",
+      "sessionMaxHoursHint": "After this many hours from the identity provider login, people must sign in there again. Group changes and removals at the provider take effect then (the session already open can last up to one hour more). From 1 to 720.",
+      "publicUrlWarning": "The redirect URI uses localhost, but you are not on this machine. Set the Public URL first in Settings › General (CLI: routerly service configure --public-url), then register the redirect URI shown here at the identity provider."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Verify",
       "useAuthenticatorInstead": "Use authenticator app instead",
       "useBackupInstead": "Use a backup code instead"
+    },
+    "sso": {
+      "button": "Sign in with single sign-on",
+      "or": "or",
+      "failed": "Single sign-on failed",
+      "errors": {
+        "sso_unreachable": "The identity provider does not answer. Try again in a few minutes or contact your administrator.",
+        "sso_no_group": "Your identity provider groups are not mapped to any role. Ask your administrator to give you access.",
+        "sso_disabled": "Single sign-on is not enabled.",
+        "sso_reauth_required": "Your single sign-on session has ended. Sign in again with your identity provider.",
+        "account_suspended": "This account is suspended: its identity provider groups no longer match any role. Ask your administrator."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Failed to load users",
       "addFailed": "Error"
-    }
+    },
+    "ssoBadge": "Single sign-on",
+    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password.",
+    "suspendedBadge": "Suspended",
+    "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group."
   },
   "userEdit": {
     "title": "Edit User",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Failed to load user",
       "saveFailed": "Failed to save"
-    }
+    },
+    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security.",
+    "suspended": "This account is suspended: the last single sign-on login was refused because its groups match no role. Role and routers shown are the last known ones. It works again after the next successful single sign-on login."
   },
   "roles": {
     "toolbarTitle": "Manage roles and permissions. Built-in roles cannot be modified.",

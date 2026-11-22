@@ -1356,6 +1356,45 @@
       "audit": "Log di audit",
       "about": "Informazioni",
       "mcpServers": "Server MCP"
+    },
+    "sso": {
+      "title": "Single sign-on (OIDC)",
+      "intro": "Permette di accedere con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Gli account locali continuano a funzionare.",
+      "enabled": "Attiva il single sign-on",
+      "enabledHint": "Aggiunge il pulsante «Accedi con single sign-on» alla pagina di accesso.",
+      "issuer": "URL dell'issuer",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Salvato — lascia vuoto per mantenerlo",
+      "secretNone": "Nessuno (client pubblico, PKCE)",
+      "removeSecret": "Rimuovi il secret salvato",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
+      "groupsClaim": "Claim dei gruppi",
+      "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
+      "defaultRole": "Ruolo se nessun gruppo corrisponde",
+      "defaultRoleNone": "Nessuno — rifiuta l'accesso",
+      "defaultRoleHint": "Con un ruolo impostato, chi non ha gruppi mappati lo riceve su tutti i router.",
+      "mappings": "Mappatura dei gruppi",
+      "mappingsHint": "La prima regola che corrisponde dà il ruolo; tutte le regole che corrispondono insieme danno i router. Una regola senza router dà tutti i router. Ruolo e router si aggiornano a ogni accesso.",
+      "noMappings": "Nessuna regola: nessuno può accedere se non c'è un ruolo predefinito.",
+      "group": "Gruppo dell'identity provider",
+      "role": "Ruolo",
+      "allRouters": "Tutti i router",
+      "addRule": "Aggiungi regola",
+      "removeRule": "Rimuovi la regola per {{group}}",
+      "save": "Salva",
+      "test": "Prova la connessione",
+      "saved": "Impostazioni del single sign-on salvate.",
+      "testOk": "{{issuer}} risponde e pubblica un documento di discovery valido.",
+      "errors": {
+        "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
+        "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
+        "testFailed": "Impossibile raggiungere l'identity provider"
+      },
+      "sessionMaxHours": "Durata della sessione (ore)",
+      "sessionMaxHoursHint": "Passate queste ore dal login sul provider di identità, la persona deve rifare l'accesso lì. Le modifiche ai gruppi e le rimozioni sul provider valgono da quel momento (la sessione già aperta può durare fino a un'ora in più). Da 1 a 720.",
+      "publicUrlWarning": "La redirect URI usa localhost, ma non sei su questa macchina. Imposta prima l'URL pubblico in Impostazioni › Generale (CLI: routerly service configure --public-url), poi registra qui sul provider di identità la redirect URI mostrata sopra."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Verifica",
       "useAuthenticatorInstead": "Usa invece l'app di autenticazione",
       "useBackupInstead": "Usa invece un codice di backup"
+    },
+    "sso": {
+      "button": "Accedi con single sign-on",
+      "or": "oppure",
+      "failed": "Single sign-on non riuscito",
+      "errors": {
+        "sso_unreachable": "Il provider di identità non risponde. Riprova tra qualche minuto o contatta l'amministratore.",
+        "sso_no_group": "I gruppi del tuo provider di identità non sono associati a nessun ruolo. Chiedi all'amministratore di darti l'accesso.",
+        "sso_disabled": "Il single sign-on non è attivo.",
+        "sso_reauth_required": "La sessione di single sign-on è terminata. Accedi di nuovo con il tuo provider di identità.",
+        "account_suspended": "Questo account è sospeso: i gruppi del provider di identità non corrispondono più a nessun ruolo. Chiedi all'amministratore."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Impossibile caricare gli utenti",
       "addFailed": "Errore"
-    }
+    },
+    "ssoBadge": "SSO",
+    "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password.",
+    "suspendedBadge": "Sospeso",
+    "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato."
   },
   "userEdit": {
     "title": "Modifica utente",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Impossibile caricare l'utente",
       "saveFailed": "Salvataggio non riuscito"
-    }
+    },
+    "ssoManaged": "Questo account è gestito dal single sign-on. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; modifica la mappatura dei gruppi in Impostazioni › Sicurezza.",
+    "suspended": "Questo account è sospeso: l'ultimo login single sign-on è stato rifiutato perché i suoi gruppi non corrispondono a nessun ruolo. Ruolo e router mostrati sono gli ultimi noti. Torna a funzionare al prossimo login single sign-on riuscito."
   },
   "roles": {
     "toolbarTitle": "Gestisci ruoli e permessi. I ruoli integrati non possono essere modificati.",

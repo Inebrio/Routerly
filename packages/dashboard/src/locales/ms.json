@@ -1356,6 +1356,45 @@
       "audit": "Log Audit",
       "about": "Tentang",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Log masuk tunggal (OIDC)",
+      "intro": "Benarkan orang log masuk menggunakan penyedia identiti anda. Akaun dicipta pada log masuk pertama; peranan dan router datang daripada kumpulan yang dihantar oleh penyedia. Akaun setempat terus berfungsi.",
+      "enabled": "Dayakan log masuk tunggal",
+      "enabledHint": "Menambah butang “Log masuk dengan log masuk tunggal” pada halaman log masuk.",
+      "issuer": "URL Issuer",
+      "clientId": "ID Klien",
+      "clientSecret": "Rahsia klien",
+      "secretKept": "Disimpan — biarkan kosong untuk mengekalkannya",
+      "secretNone": "Tiada (klien awam, PKCE)",
+      "removeSecret": "Buang rahsia yang disimpan",
+      "redirectUri": "URI Ubah Hala",
+      "redirectUriHint": "Daftarkan alamat ini pada penyedia identiti sebagai ubah hala yang dibenarkan.",
+      "groupsClaim": "Tuntutan kumpulan",
+      "groupsClaimHint": "Tuntutan token ID yang menyenaraikan kumpulan pengguna.",
+      "defaultRole": "Peranan apabila tiada kumpulan sepadan",
+      "defaultRoleNone": "Tiada — tolak log masuk",
+      "defaultRoleHint": "Dengan peranan ditetapkan, pengguna tanpa kumpulan yang dipetakan mendapatnya pada setiap router.",
+      "mappings": "Pemetaan kumpulan",
+      "mappingsHint": "Peraturan pertama yang sepadan memberikan peranan; semua peraturan yang sepadan bersama-sama memberikan router. Peraturan tanpa router memberikan semua router. Peranan dan router dikemas kini pada setiap log masuk.",
+      "noMappings": "Belum ada peraturan: tiada sesiapa boleh log masuk melainkan peranan lalai ditetapkan.",
+      "group": "Kumpulan penyedia identiti",
+      "role": "Peranan",
+      "allRouters": "Semua router",
+      "addRule": "Tambah peraturan",
+      "removeRule": "Buang peraturan untuk {{group}}",
+      "save": "Simpan",
+      "test": "Uji sambungan",
+      "saved": "Tetapan log masuk tunggal disimpan.",
+      "testOk": "{{issuer}} menjawab dan menerbitkan dokumen penemuan yang sah.",
+      "errors": {
+        "loadFailed": "Tidak dapat memuatkan tetapan log masuk tunggal",
+        "saveFailed": "Tidak dapat menyimpan tetapan log masuk tunggal",
+        "testFailed": "Penyedia identiti tidak dapat dihubungi"
+      },
+      "sessionMaxHours": "Tempoh sesi (jam)",
+      "sessionMaxHoursHint": "Selepas bilangan jam ini daripada log masuk penyedia identiti, pengguna mesti log masuk semula di sana. Perubahan kumpulan dan pembuangan pada penyedia berkuat kuasa pada masa itu (sesi yang sudah dibuka boleh bertahan sehingga satu jam lagi). Dari 1 hingga 720.",
+      "publicUrlWarning": "URI ubah hala menggunakan localhost, tetapi anda tidak berada pada mesin ini. Tetapkan URL Awam terlebih dahulu dalam Pengaturan › Umum (CLI: routerly service configure --public-url), kemudian daftarkan URI ubah hala yang ditunjukkan di sini pada penyedia identiti."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Verifikasi",
       "useAuthenticatorInstead": "Gunakan aplikasi autentikator sebagai gantinya",
       "useBackupInstead": "Gunakan kode backup sebagai gantinya"
+    },
+    "sso": {
+      "button": "Log masuk dengan log masuk tunggal",
+      "or": "atau",
+      "failed": "Log masuk tunggal gagal",
+      "errors": {
+        "sso_unreachable": "Penyedia identiti tidak menjawab. Cuba lagi dalam beberapa minit atau hubungi pentadbir anda.",
+        "sso_no_group": "Kumpulan penyedia identiti anda tidak dipetakan kepada sebarang peranan. Minta pentadbir anda memberi anda akses.",
+        "sso_disabled": "Log masuk tunggal tidak didayakan.",
+        "sso_reauth_required": "Sesi log masuk tunggal anda telah tamat. Log masuk semula dengan penyedia identiti anda.",
+        "account_suspended": "Akaun ini digantung: kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Hubungi pentadbir anda."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "addFailed": "Kesalahan"
-    }
+    },
+    "ssoBadge": "Log masuk tunggal",
+    "ssoBadgeHint": "Dicipta melalui log masuk tunggal: ia tidak boleh log masuk dengan kata laluan.",
+    "suspendedBadge": "Digantung",
+    "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan."
   },
   "userEdit": {
     "title": "Edit Pengguna",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
-    }
+    },
+    "ssoManaged": "Akaun ini diurus oleh log masuk tunggal. E-mel, peranan dan router mengikut kumpulan penyedia identiti pada setiap log masuk; ubah pemetaan kumpulan dalam Pengaturan › Keamanan.",
+    "suspended": "Akaun ini digantung: log masuk tunggal terakhir ditolak kerana kumpulannya tidak sepadan dengan sebarang peranan. Peranan dan router yang dipaparkan ialah yang terakhir diketahui. Ia berfungsi semula selepas log masuk tunggal berjaya yang seterusnya."
   },
   "roles": {
     "toolbarTitle": "Kelola peran dan izin. Peran built-in tidak dapat diubah.",

@@ -1356,6 +1356,45 @@
       "audit": "Audit log",
       "about": "O aplikaci",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Jednotné přihlášení (OIDC)",
+      "intro": "Umožněte lidem přihlásit se přes vašeho poskytovatele identity. Účty se vytvářejí při prvním přihlášení; role a routery vycházejí ze skupin, které poskytovatel pošle. Místní účty fungují dál.",
+      "enabled": "Povolit jednotné přihlášení",
+      "enabledHint": "Přidá na přihlašovací stránku tlačítko „Přihlásit se jednotným přihlášením“.",
+      "issuer": "URL vydavatele",
+      "clientId": "ID klienta",
+      "clientSecret": "Tajný klíč klienta",
+      "secretKept": "Uloženo — nechte prázdné, pokud ho chcete zachovat",
+      "secretNone": "Žádný (veřejný klient, PKCE)",
+      "removeSecret": "Odebrat uložený tajný klíč",
+      "redirectUri": "URI přesměrování",
+      "redirectUriHint": "Zaregistrujte tuto adresu u poskytovatele identity jako povolené přesměrování.",
+      "groupsClaim": "Claim skupin",
+      "groupsClaimHint": "Claim v ID tokenu, který uvádí skupiny uživatele.",
+      "defaultRole": "Role, když žádná skupina neodpovídá",
+      "defaultRoleNone": "Žádná — odmítnout přihlášení",
+      "defaultRoleHint": "Pokud je role nastavena, uživatelé bez namapované skupiny ji dostanou na každém routeru.",
+      "mappings": "Mapování skupin",
+      "mappingsHint": "První odpovídající pravidlo určí roli; všechna odpovídající pravidla dohromady určí routery. Pravidlo bez routeru dává přístup ke všem routerům. Role a routery se aktualizují při každém přihlášení.",
+      "noMappings": "Zatím žádné pravidlo: nikdo se nemůže přihlásit, dokud není nastavena výchozí role.",
+      "group": "Skupina poskytovatele identity",
+      "role": "Přiřazená role",
+      "allRouters": "Všechny routery",
+      "addRule": "Přidat pravidlo",
+      "removeRule": "Odebrat pravidlo pro {{group}}",
+      "save": "Uložit",
+      "test": "Otestovat připojení",
+      "saved": "Nastavení jednotného přihlášení bylo uloženo.",
+      "testOk": "{{issuer}} odpovídá a zveřejňuje platný discovery dokument.",
+      "errors": {
+        "loadFailed": "Nastavení jednotného přihlášení se nepodařilo načíst",
+        "saveFailed": "Nastavení jednotného přihlášení se nepodařilo uložit",
+        "testFailed": "Poskytovatele identity se nepodařilo kontaktovat"
+      },
+      "sessionMaxHours": "Délka relace (hodiny)",
+      "sessionMaxHoursHint": "Po uplynutí tohoto počtu hodin od přihlášení u poskytovatele identity se lidé musí tam přihlásit znovu. Změny skupin a odebrání u poskytovatele se pak projeví (již otevřená relace může trvat až o hodinu déle). Od 1 do 720.",
+      "publicUrlWarning": "URI přesměrování používá localhost, ale nejste na tomto počítači. Nejprve nastavte Veřejnou URL v Nastavení › Obecné (CLI: routerly service configure --public-url), poté zde zobrazené URI přesměrování zaregistrujte u poskytovatele identity."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Ověřit",
       "useAuthenticatorInstead": "Použít místo toho autentikační aplikaci",
       "useBackupInstead": "Použít místo toho záložní kód"
+    },
+    "sso": {
+      "button": "Přihlásit se jednotným přihlášením",
+      "or": "nebo",
+      "failed": "Jednotné přihlášení selhalo",
+      "errors": {
+        "sso_unreachable": "Poskytovatel identity neodpovídá. Zkuste to znovu za několik minut nebo kontaktujte správce.",
+        "sso_no_group": "Skupiny vašeho poskytovatele identity nejsou namapovány na žádnou roli. Požádejte správce o udělení přístupu.",
+        "sso_disabled": "Jednotné přihlášení není povoleno.",
+        "sso_reauth_required": "Vaše relace jednotného přihlášení skončila. Přihlaste se znovu přes poskytovatele identity.",
+        "account_suspended": "Tento účet je pozastaven: skupiny jeho poskytovatele identity již neodpovídají žádné roli. Obraťte se na správce."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Nepodařilo se načíst uživatele",
       "addFailed": "Chyba"
-    }
+    },
+    "ssoBadge": "Jednotné přihlášení",
+    "ssoBadgeHint": "Vytvořeno jednotným přihlášením: nelze se přihlásit heslem.",
+    "suspendedBadge": "Pozastaveno",
+    "suspendedHint": "Skupiny jeho poskytovatele identity již neodpovídají žádné roli. Nemůže používat Routerly, dokud se znovu nepřihlásí s namapovanou skupinou."
   },
   "userEdit": {
     "title": "Upravit uživatele",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Nepodařilo se načíst uživatele",
       "saveFailed": "Uložení se nezdařilo"
-    }
+    },
+    "ssoManaged": "Tento účet je spravován jednotným přihlášením. E-mail, role a routery se při každém přihlášení řídí skupinami poskytovatele identity; mapování skupin změníte v Nastavení › Zabezpečení.",
+    "suspended": "Tento účet je pozastaven: poslední jednotné přihlášení bylo odmítnuto, protože jeho skupiny neodpovídají žádné roli. Zobrazená role a routery jsou poslední známé. Po dalším úspěšném jednotném přihlášení bude opět fungovat."
   },
   "roles": {
     "toolbarTitle": "Správa rolí a oprávnění. Vestavěné role nelze upravovat.",

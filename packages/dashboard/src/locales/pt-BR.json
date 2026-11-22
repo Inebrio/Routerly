@@ -1356,6 +1356,45 @@
       "audit": "Log de Auditoria",
       "about": "Sobre",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Login único (OIDC)",
+      "intro": "Permita que as pessoas entrem com o seu provedor de identidade. As contas são criadas no primeiro login; a função e os routers vêm dos grupos enviados pelo provedor. As contas locais continuam funcionando.",
+      "enabled": "Ativar o login único",
+      "enabledHint": "Adiciona um botão “Entrar com login único” à página de login.",
+      "issuer": "URL do emissor (Issuer)",
+      "clientId": "ID do cliente",
+      "clientSecret": "Segredo do cliente",
+      "secretKept": "Salvo — deixe vazio para mantê-lo",
+      "secretNone": "Nenhum (cliente público, PKCE)",
+      "removeSecret": "Remover o segredo salvo",
+      "redirectUri": "URI de redirecionamento",
+      "redirectUriHint": "Registre este endereço no provedor de identidade como um redirecionamento permitido.",
+      "groupsClaim": "Claim de grupos",
+      "groupsClaimHint": "Claim do token ID que lista os grupos do usuário.",
+      "defaultRole": "Função quando nenhum grupo corresponde",
+      "defaultRoleNone": "Nenhuma — recusar o login",
+      "defaultRoleHint": "Com uma função definida, usuários sem grupo mapeado a recebem em todos os routers.",
+      "mappings": "Mapeamento de grupos",
+      "mappingsHint": "A primeira regra que corresponde atribui a função; todas as regras que correspondem em conjunto atribuem os routers. Uma regra sem router atribui todos os routers. A função e os routers são atualizados a cada login.",
+      "noMappings": "Ainda não há regras: ninguém consegue entrar a menos que uma função padrão seja definida.",
+      "group": "Grupo do provedor de identidade",
+      "role": "Função",
+      "allRouters": "Todos os routers",
+      "addRule": "Adicionar regra",
+      "removeRule": "Remover a regra de {{group}}",
+      "save": "Salvar",
+      "test": "Testar conexão",
+      "saved": "Configurações de login único salvas.",
+      "testOk": "{{issuer}} responde e publica um documento de descoberta válido.",
+      "errors": {
+        "loadFailed": "Não foi possível carregar as configurações de login único",
+        "saveFailed": "Não foi possível salvar as configurações de login único",
+        "testFailed": "Não foi possível alcançar o provedor de identidade"
+      },
+      "sessionMaxHours": "Duração da sessão (horas)",
+      "sessionMaxHoursHint": "Após este número de horas desde o login no provedor de identidade, as pessoas precisam entrar novamente lá. Alterações e remoções de grupos no provedor passam a valer nesse momento (a sessão já aberta pode durar até mais uma hora). De 1 a 720.",
+      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas você não está nesta máquina. Defina primeiro a URL pública em Configurações › Geral (CLI: routerly service configure --public-url) e depois registre no provedor de identidade o URI de redirecionamento exibido aqui."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Verificar",
       "useAuthenticatorInstead": "Use o app autenticador em vez disso",
       "useBackupInstead": "Use um código de backup em vez disso"
+    },
+    "sso": {
+      "button": "Entrar com login único",
+      "or": "ou",
+      "failed": "Falha no login único",
+      "errors": {
+        "sso_unreachable": "O provedor de identidade não responde. Tente novamente em alguns minutos ou entre em contato com o administrador.",
+        "sso_no_group": "Os grupos do seu provedor de identidade não estão mapeados para nenhuma função. Peça ao administrador para liberar seu acesso.",
+        "sso_disabled": "O login único não está ativado.",
+        "sso_reauth_required": "Sua sessão de login único terminou. Entre novamente com o seu provedor de identidade.",
+        "account_suspended": "Esta conta está suspensa: os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Fale com o administrador."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Falha ao carregar usuários",
       "addFailed": "Erro"
-    }
+    },
+    "ssoBadge": "Login único",
+    "ssoBadgeHint": "Criada por login único: não pode entrar com senha.",
+    "suspendedBadge": "Suspensa",
+    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado."
   },
   "userEdit": {
     "title": "Editar Usuário",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Falha ao carregar usuário",
       "saveFailed": "Falha ao salvar"
-    }
+    },
+    "ssoManaged": "Esta conta é gerenciada por login único. E-mail, função e routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em Configurações › Segurança.",
+    "suspended": "Esta conta está suspensa: o último login único foi recusado porque seus grupos não correspondem a nenhuma função. A função e os routers exibidos são os últimos conhecidos. A conta volta a funcionar após o próximo login único bem-sucedido."
   },
   "roles": {
     "toolbarTitle": "Gerenciar funções e permissões. Funções integradas não podem ser modificadas.",

@@ -1356,6 +1356,45 @@
       "audit": "Revisionslog",
       "about": "Om",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Enkeltlogin (OIDC)",
+      "intro": "Lad folk logge ind via jeres identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, udbyderen sender. Lokale konti fungerer fortsat.",
+      "enabled": "Aktivér enkeltlogin",
+      "enabledHint": "Tilføjer en knap “Log ind med enkeltlogin” på login-siden.",
+      "issuer": "Udsteder-URL",
+      "clientId": "Klient-ID",
+      "clientSecret": "Klienthemmelighed",
+      "secretKept": "Gemt — lad feltet stå tomt for at beholde den",
+      "secretNone": "Ingen (offentlig klient, PKCE)",
+      "removeSecret": "Fjern den gemte hemmelighed",
+      "redirectUri": "Omdirigerings-URI",
+      "redirectUriHint": "Registrér denne adresse hos identitetsudbyderen som en tilladt omdirigering.",
+      "groupsClaim": "Gruppe-claim",
+      "groupsClaimHint": "Claim i ID-tokenet, der angiver brugerens grupper.",
+      "defaultRole": "Rolle, når ingen gruppe matcher",
+      "defaultRoleNone": "Ingen — afvis login",
+      "defaultRoleHint": "Når en rolle er angivet, får brugere uden en tilknyttet gruppe den på alle routere.",
+      "mappings": "Gruppetilknytning",
+      "mappingsHint": "Den første matchende regel giver rollen; alle matchende regler tilsammen giver routerne. En regel uden router giver alle routere. Rolle og routere opdateres ved hvert login.",
+      "noMappings": "Ingen regler endnu: ingen kan logge ind, medmindre en standardrolle er angivet.",
+      "group": "Identitetsudbyderens gruppe",
+      "role": "Rolle",
+      "allRouters": "Alle routere",
+      "addRule": "Tilføj regel",
+      "removeRule": "Fjern reglen for {{group}}",
+      "save": "Gem",
+      "test": "Test forbindelsen",
+      "saved": "Indstillingerne for enkeltlogin er gemt.",
+      "testOk": "{{issuer}} svarer og udgiver et gyldigt discovery-dokument.",
+      "errors": {
+        "loadFailed": "Indstillingerne for enkeltlogin kunne ikke indlæses",
+        "saveFailed": "Indstillingerne for enkeltlogin kunne ikke gemmes",
+        "testFailed": "Identitetsudbyderen kunne ikke nås"
+      },
+      "sessionMaxHours": "Sessionslængde (timer)",
+      "sessionMaxHoursHint": "Efter så mange timer fra login hos identitetsudbyderen skal folk logge ind der igen. Gruppeændringer og fjernelser hos udbyderen træder i kraft på det tidspunkt (den allerede åbne session kan vare op til en time længere). Fra 1 til 720.",
+      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under Indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Bekræft",
       "useAuthenticatorInstead": "Brug autentificeringsapp i stedet",
       "useBackupInstead": "Brug en backupkode i stedet"
+    },
+    "sso": {
+      "button": "Log ind med enkeltlogin",
+      "or": "eller",
+      "failed": "Enkeltlogin mislykkedes",
+      "errors": {
+        "sso_unreachable": "Identitetsudbyderen svarer ikke. Prøv igen om nogle minutter, eller kontakt din administrator.",
+        "sso_no_group": "Dine grupper hos identitetsudbyderen er ikke knyttet til nogen rolle. Bed din administrator om at give dig adgang.",
+        "sso_disabled": "Enkeltlogin er ikke aktiveret.",
+        "sso_reauth_required": "Din enkeltlogin-session er udløbet. Log ind igen via din identitetsudbyder.",
+        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Kunne ikke indlæse brugere",
       "addFailed": "Fejl"
-    }
+    },
+    "ssoBadge": "Enkeltlogin",
+    "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
+    "suspendedBadge": "Suspenderet",
+    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe."
   },
   "userEdit": {
     "title": "Rediger bruger",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
-    }
+    },
+    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under Indstillinger › Sikkerhed.",
+    "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
     "toolbarTitle": "Administrer roller og tilladelser. Indbyggede roller kan ikke ændres.",

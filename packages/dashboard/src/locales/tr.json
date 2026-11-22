@@ -1356,6 +1356,45 @@
       "audit": "Denetim Günlüğü",
       "about": "Hakkında",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Tek oturum açma (OIDC)",
+      "intro": "Kullanıcıların kimlik sağlayıcınızla oturum açmasına izin verin. Hesaplar ilk girişte oluşturulur; rol ve router'lar sağlayıcının gönderdiği gruplardan gelir. Yerel hesaplar çalışmaya devam eder.",
+      "enabled": "Tek oturum açmayı etkinleştir",
+      "enabledHint": "Giriş sayfasına “Tek oturum açma ile giriş yap” düğmesi ekler.",
+      "issuer": "Veren (Issuer) URL'si",
+      "clientId": "İstemci ID'si",
+      "clientSecret": "İstemci gizli anahtarı",
+      "secretKept": "Kaydedildi — korumak için boş bırakın",
+      "secretNone": "Yok (genel istemci, PKCE)",
+      "removeSecret": "Kayıtlı gizli anahtarı kaldır",
+      "redirectUri": "Yönlendirme URI'si",
+      "redirectUriHint": "Bu adresi kimlik sağlayıcıda izin verilen bir yönlendirme olarak kaydedin.",
+      "groupsClaim": "Gruplar claim'i",
+      "groupsClaimHint": "Kullanıcının gruplarını listeleyen ID token claim'i.",
+      "defaultRole": "Hiçbir grup eşleşmediğinde rol",
+      "defaultRoleNone": "Yok — girişi reddet",
+      "defaultRoleHint": "Bir rol ayarlanırsa, eşlenmiş grubu olmayan kullanıcılar bu rolü her router'da alır.",
+      "mappings": "Grup eşleme",
+      "mappingsHint": "Eşleşen ilk kural rolü verir; eşleşen tüm kurallar birlikte router'ları verir. Router belirtilmeyen kural tüm router'ları verir. Rol ve router'lar her girişte güncellenir.",
+      "noMappings": "Henüz kural yok: varsayılan rol ayarlanmadıkça kimse oturum açamaz.",
+      "group": "Kimlik sağlayıcı grubu",
+      "role": "Rol",
+      "allRouters": "Tüm router'lar",
+      "addRule": "Kural ekle",
+      "removeRule": "{{group}} kuralını kaldır",
+      "save": "Kaydet",
+      "test": "Bağlantıyı test et",
+      "saved": "Tek oturum açma ayarları kaydedildi.",
+      "testOk": "{{issuer}} yanıt veriyor ve geçerli bir discovery belgesi yayınlıyor.",
+      "errors": {
+        "loadFailed": "Tek oturum açma ayarları yüklenemedi",
+        "saveFailed": "Tek oturum açma ayarları kaydedilemedi",
+        "testFailed": "Kimlik sağlayıcıya ulaşılamadı"
+      },
+      "sessionMaxHours": "Oturum süresi (saat)",
+      "sessionMaxHoursHint": "Kimlik sağlayıcıda oturum açtıktan bu kadar saat sonra kullanıcıların orada yeniden oturum açması gerekir. Sağlayıcıdaki grup değişiklikleri ve kaldırmalar o zaman geçerli olur (zaten açık olan oturum bir saate kadar daha sürebilir). 1 ile 720 arasında.",
+      "publicUrlWarning": "Yönlendirme URI'si localhost kullanıyor, ancak bu makinede değilsiniz. Önce Ayarlar › Genel bölümünde Genel URL'yi belirleyin (CLI: routerly service configure --public-url), ardından burada gösterilen yönlendirme URI'sini kimlik sağlayıcıda kaydedin."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Doğrula",
       "useAuthenticatorInstead": "Bunun yerine kimlik doğrulayıcı uygulaması kullan",
       "useBackupInstead": "Bunun yerine yedek kodu kullan"
+    },
+    "sso": {
+      "button": "Tek oturum açma ile giriş yap",
+      "or": "veya",
+      "failed": "Tek oturum açma başarısız oldu",
+      "errors": {
+        "sso_unreachable": "Kimlik sağlayıcı yanıt vermiyor. Birkaç dakika sonra tekrar deneyin veya yöneticinizle iletişime geçin.",
+        "sso_no_group": "Kimlik sağlayıcı gruplarınız hiçbir role eşlenmemiş. Yöneticinizden size erişim vermesini isteyin.",
+        "sso_disabled": "Tek oturum açma etkin değil.",
+        "sso_reauth_required": "Tek oturum açma oturumunuz sona erdi. Kimlik sağlayıcınızla yeniden oturum açın.",
+        "account_suspended": "Bu hesap askıya alındı: kimlik sağlayıcı grupları artık hiçbir role uymuyor. Yöneticinize danışın."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Kullanıcıları yüklemek başarısız oldu",
       "addFailed": "Hata"
-    }
+    },
+    "ssoBadge": "Tek oturum açma",
+    "ssoBadgeHint": "Tek oturum açma ile oluşturuldu: parola ile oturum açamaz.",
+    "suspendedBadge": "Askıya alındı",
+    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz."
   },
   "userEdit": {
     "title": "Kullanıcıyı Düzenle",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Kullanıcıyı yüklemek başarısız oldu",
       "saveFailed": "Kaydetmek başarısız oldu"
-    }
+    },
+    "ssoManaged": "Bu hesap tek oturum açma ile yönetiliyor. E-posta, rol ve router'lar her girişte kimlik sağlayıcı gruplarını izler; grup eşlemesini Ayarlar › Güvenlik bölümünde değiştirin.",
+    "suspended": "Bu hesap askıya alındı: grupları hiçbir role uymadığı için son tek oturum açma girişi reddedildi. Gösterilen rol ve router'lar bilinen son değerlerdir. Bir sonraki başarılı tek oturum açma girişinden sonra yeniden çalışır."
   },
   "roles": {
     "toolbarTitle": "Rolleri ve izinleri yönetin. Yerleşik roller değiştirilemez.",

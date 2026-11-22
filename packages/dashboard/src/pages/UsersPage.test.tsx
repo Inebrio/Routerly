@@ -11,6 +11,7 @@ vi.mock('../AuthContext', () => ({
 }));
 
 vi.mock('../api', () => ({
+  getRouters: vi.fn(),
   getUsers: vi.fn(),
   createUser: vi.fn(),
   deleteUser: vi.fn(),
@@ -53,7 +54,8 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { UsersPage } from './UsersPage';
-import { getUsers, createUser, deleteUser, reset2faForUser } from '../api';
+import { getUsers, createUser, deleteUser, reset2faForUser, getRouters } from '../api';
+const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
 
 const mockGetUsers      = vi.mocked(getUsers as () => Promise<unknown>);
 const mockCreateUser    = vi.mocked(createUser as (...a: unknown[]) => Promise<unknown>);
@@ -82,6 +84,7 @@ function renderPage() {
 beforeEach(() => {
   mockCan = true;
   mockGetUsers.mockResolvedValue([]);
+  mockGetRouters.mockResolvedValue([]);
   mockCreateUser.mockResolvedValue(makeUser());
   mockDeleteUser.mockResolvedValue(undefined);
   mockReset2fa.mockResolvedValue(undefined);
@@ -123,6 +126,18 @@ describe('UsersPage — loaded state', () => {
     expect(screen.queryByText('admin')).not.toBeNull();
   });
 
+  it('marks SSO accounts and, separately, suspended ones (ROUT-626)', async () => {
+    mockGetUsers.mockResolvedValue([
+      makeUser({ id: 'a', email: 'ann@corp', source: 'oidc' }),
+      makeUser({ id: 'b', email: 'bob@corp', source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' }),
+      makeUser({ id: 'c', email: 'loc@x' }),
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('ann@corp')).not.toBeNull());
+    expect(screen.getAllByText('Single sign-on')).toHaveLength(2);
+    expect(screen.getAllByText('Suspended')).toHaveLength(1);
+  });
+
   it('shows singular "1 user" in toolbar', async () => {
     mockGetUsers.mockResolvedValue([makeUser()]);
     renderPage();
@@ -139,6 +154,13 @@ describe('UsersPage — loaded state', () => {
     mockGetUsers.mockResolvedValue([makeUser({ routerIds: [] })]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('All')).not.toBeNull());
+  });
+
+  it('shows router names instead of ids when they are known (ROUT-626)', async () => {
+    mockGetUsers.mockResolvedValue([makeUser({ routerIds: ['r-1', 'r-2'] })]);
+    mockGetRouters.mockResolvedValue([{ id: 'r-1', name: 'support' }]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('support, r-2')).not.toBeNull());
   });
 
   it('shows joined routerIds when non-empty', async () => {

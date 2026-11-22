@@ -1356,6 +1356,45 @@
       "audit": "Goria la Kuchukuza",
       "about": "Kuhusu",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Kuingia mara moja (OIDC)",
+      "intro": "Waruhusu watu waingie kwa mtoa huduma wako wa utambulisho. Akaunti huundwa wakati wa kuingia kwa mara ya kwanza; jukumu na ruta hutoka kwenye vikundi vinavyotumwa na mtoa huduma. Akaunti za ndani zinaendelea kufanya kazi.",
+      "enabled": "Washa kuingia mara moja",
+      "enabledHint": "Huongeza kitufe cha “Ingia kwa kuingia mara moja” kwenye ukurasa wa kuingia.",
+      "issuer": "URL ya Issuer",
+      "clientId": "ID ya mteja",
+      "clientSecret": "Siri ya mteja",
+      "secretKept": "Imehifadhiwa — iache wazi ili kuiweka",
+      "secretNone": "Hakuna (mteja wa umma, PKCE)",
+      "removeSecret": "Ondoa siri iliyohifadhiwa",
+      "redirectUri": "URI ya uelekezaji",
+      "redirectUriHint": "Sajili anwani hii kwa mtoa huduma wa utambulisho kama anwani ya uelekezaji iliyoruhusiwa.",
+      "groupsClaim": "Dai la vikundi",
+      "groupsClaimHint": "Dai la ID token linaloorodhesha vikundi vya mtumiaji.",
+      "defaultRole": "Jukumu endapo hakuna kikundi kinacholingana",
+      "defaultRoleNone": "Hakuna — kataa kuingia",
+      "defaultRoleHint": "Ikiwa jukumu limewekwa, watumiaji wasio na kikundi kilichopangiwa hulipata kwenye kila ruta.",
+      "mappings": "Ramani ya vikundi",
+      "mappingsHint": "Kanuni ya kwanza inayolingana hutoa jukumu; kanuni zote zinazolingana kwa pamoja hutoa ruta. Kanuni isiyo na ruta hutoa ruta zote. Jukumu na ruta husasishwa kila mtu anapoingia.",
+      "noMappings": "Bado hakuna kanuni: hakuna anayeweza kuingia isipokuwa jukumu chaguomsingi limewekwa.",
+      "group": "Kikundi cha mtoa huduma wa utambulisho",
+      "role": "Jukumu",
+      "allRouters": "Ruta zote",
+      "addRule": "Ongeza kanuni",
+      "removeRule": "Ondoa kanuni ya {{group}}",
+      "save": "Hifadhi",
+      "test": "Jaribu muunganisho",
+      "saved": "Mipangilio ya kuingia mara moja imehifadhiwa.",
+      "testOk": "{{issuer}} inajibu na inachapisha hati halali ya discovery.",
+      "errors": {
+        "loadFailed": "Imeshindwa kupakia mipangilio ya kuingia mara moja",
+        "saveFailed": "Imeshindwa kuhifadhi mipangilio ya kuingia mara moja",
+        "testFailed": "Mtoa huduma wa utambulisho hakufikiwa"
+      },
+      "sessionMaxHours": "Muda wa kipindi (saa)",
+      "sessionMaxHoursHint": "Baada ya saa hizi tangu kuingia kwa mtoa huduma wa utambulisho, watu lazima waingie huko tena. Mabadiliko ya vikundi na uondoaji kwa mtoa huduma huanza kutumika wakati huo (kipindi kilichofunguliwa tayari kinaweza kudumu hadi saa moja zaidi). Kuanzia 1 hadi 720.",
+      "publicUrlWarning": "URI ya uelekezaji inatumia localhost, lakini hauko kwenye mashine hii. Weka URL ya umma kwanza katika Mipangilio › Jumla (CLI: routerly service configure --public-url), kisha sajili URI ya uelekezaji inayoonyeshwa hapa kwa mtoa huduma wa utambulisho."
     }
   },
   "routers": {
@@ -2789,6 +2828,18 @@
       "verify": "Thibitisha",
       "useAuthenticatorInstead": "Tumia programu ya uthibitishaji badala",
       "useBackupInstead": "Tumia koodi ya msaada badala"
+    },
+    "sso": {
+      "button": "Ingia kwa kuingia mara moja",
+      "or": "au",
+      "failed": "Kuingia mara moja kumeshindwa",
+      "errors": {
+        "sso_unreachable": "Mtoa huduma wa utambulisho hajibu. Jaribu tena baada ya dakika chache au wasiliana na msimamizi wako.",
+        "sso_no_group": "Vikundi vyako vya mtoa huduma wa utambulisho havijapangiwa jukumu lolote. Muulize msimamizi wako akupe ufikiaji.",
+        "sso_disabled": "Kuingia mara moja hakujawashwa.",
+        "sso_reauth_required": "Kipindi chako cha kuingia mara moja kimeisha. Ingia tena kwa mtoa huduma wako wa utambulisho.",
+        "account_suspended": "Akaunti hii imesimamishwa: vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Muulize msimamizi wako."
+      }
     }
   },
   "setup": {
@@ -3261,7 +3312,11 @@
     "errors": {
       "loadFailed": "Kushindwa kupakia watumiaji",
       "addFailed": "Hitilafu"
-    }
+    },
+    "ssoBadge": "Kuingia mara moja",
+    "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
+    "suspendedBadge": "Imesimamishwa",
+    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa."
   },
   "userEdit": {
     "title": "Hariri Mtumiaji",
@@ -3276,7 +3331,9 @@
     "errors": {
       "loadFailed": "Kushindwa kupakia mtumiaji",
       "saveFailed": "Kushindwa kuhifadhi"
-    }
+    },
+    "ssoManaged": "Akaunti hii inasimamiwa kwa kuingia mara moja. Barua pepe, jukumu na ruta hufuata vikundi vya mtoa huduma wa utambulisho kila mtu anapoingia; badilisha ramani ya vikundi katika Mipangilio › Usalama.",
+    "suspended": "Akaunti hii imesimamishwa: kuingia mara moja kwa mwisho kulikataliwa kwa sababu vikundi vyake havilingani na jukumu lolote. Jukumu na ruta zinazoonyeshwa ni za mwisho zinazojulikana. Itafanya kazi tena baada ya kuingia mara moja kwa mafanikio."
   },
   "roles": {
     "toolbarTitle": "Simamia majukumu na ruhusa. Majukumu iliyojengwa ndani haiwezi kuboreshwa.",
