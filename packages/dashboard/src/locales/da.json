@@ -1996,7 +1996,7 @@
       "backToConnections": "Tilbage til forbindelser",
       "editTitle": "Rediger forbindelse",
       "addTitle": "Tilføj forbindelse",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "Din rolle kan ikke oprette forbindelser (kræver connections:manage).",
       "enabled": "Aktiveret",
       "editSubtitle": "Opdater udbyderkontoens indstillinger",
       "addSubtitle": "Registrer en ny udbyderkonto",

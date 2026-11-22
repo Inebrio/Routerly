@@ -1996,7 +1996,7 @@
       "backToConnections": "Назад към Връзки",
       "editTitle": "Редактиране на връзка",
       "addTitle": "Добавяне на връзка",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "Вашата роля не може да създава връзки (изисква се connections:manage).",
       "enabled": "Активирана",
       "editSubtitle": "Актуализиране на настройките на акаунта на доставчика",
       "addSubtitle": "Регистриране на нов акаунт на доставчик",

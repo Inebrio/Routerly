@@ -1996,7 +1996,7 @@
       "backToConnections": "연결로 돌아가기",
       "editTitle": "연결 편집",
       "addTitle": "연결 추가",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "현재 역할로는 연결을 만들 수 없습니다(connections:manage 필요).",
       "enabled": "활성화됨",
       "editSubtitle": "제공업체 계정 설정 업데이트",
       "addSubtitle": "새 제공업체 계정 등록",

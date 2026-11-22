@@ -1996,7 +1996,7 @@
       "backToConnections": "กลับไปการเชื่อมต่อ",
       "editTitle": "แก้ไขการเชื่อมต่อ",
       "addTitle": "เพิ่มการเชื่อมต่อ",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "บทบาทของคุณไม่สามารถสร้างการเชื่อมต่อได้ (ต้องมี connections:manage)",
       "enabled": "เปิดใช้งาน",
       "editSubtitle": "อัปเดตการตั้งค่าบัญชีผู้ให้บริการ",
       "addSubtitle": "ลงทะเบียนบัญชีผู้ให้บริการใหม่",

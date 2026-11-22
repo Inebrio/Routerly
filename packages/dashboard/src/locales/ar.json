@@ -1996,7 +1996,7 @@
       "backToConnections": "العودة إلى الاتصالات",
       "editTitle": "تعديل الاتصال",
       "addTitle": "إضافة اتصال",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "لا يمكن لدورك إنشاء اتصالات (يتطلب connections:manage).",
       "enabled": "مفعّل",
       "editSubtitle": "تحديث إعدادات حساب المزوّد",
       "addSubtitle": "تسجيل حساب مزوّد جديد",

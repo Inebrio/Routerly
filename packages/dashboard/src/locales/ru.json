@@ -1996,7 +1996,7 @@
       "backToConnections": "Вернуться к соединениям",
       "editTitle": "Редактировать соединение",
       "addTitle": "Добавить соединение",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "Ваша роль не может создавать подключения (требуется connections:manage).",
       "enabled": "Включено",
       "editSubtitle": "Обновите параметры аккаунта провайдера",
       "addSubtitle": "Зарегистрируйте новый аккаунт провайдера",

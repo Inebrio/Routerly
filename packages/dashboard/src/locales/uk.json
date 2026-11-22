@@ -1996,7 +1996,7 @@
       "backToConnections": "Назад до підключень",
       "editTitle": "Редагувати підключення",
       "addTitle": "Додати підключення",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "Ваша роль не може створювати підключення (потрібен connections:manage).",
       "enabled": "Ввімкнено",
       "editSubtitle": "Оновіть параметри облікового запису постачальника",
       "addSubtitle": "Зареєструйте новий обліковий запис постачальника",

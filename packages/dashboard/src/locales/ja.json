@@ -1996,7 +1996,7 @@
       "backToConnections": "接続に戻る",
       "editTitle": "接続を編集",
       "addTitle": "接続を追加",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "あなたのロールでは接続を作成できません（connections:manage が必要です）。",
       "enabled": "有効",
       "editSubtitle": "プロバイダーアカウント設定を更新",
       "addSubtitle": "新しいプロバイダーアカウントを登録",

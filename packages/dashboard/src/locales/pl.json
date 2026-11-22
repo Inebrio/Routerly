@@ -1996,7 +1996,7 @@
       "backToConnections": "Powrót do połączeń",
       "editTitle": "Edytuj połączenie",
       "addTitle": "Dodaj połączenie",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "Twoja rola nie może tworzyć połączeń (wymaga connections:manage).",
       "enabled": "Włączono",
       "editSubtitle": "Zaktualizuj ustawienia konta dostawcy",
       "addSubtitle": "Zarejestruj nowe konto dostawcy",

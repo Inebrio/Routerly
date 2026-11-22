@@ -1996,7 +1996,7 @@
       "backToConnections": "કનેક્શન્સ પર પાછલું",
       "editTitle": "કનેક્શન સંપાદિત કરો",
       "addTitle": "કનેક્શન ઉમેરો",
-      "createNoPermission": "Your role cannot create connections (requires connections:manage).",
+      "createNoPermission": "તમારી ભૂમિકા કનેક્શન બનાવી શકતી નથી (connections:manage જરૂરી છે).",
       "enabled": "સક્ષમ",
       "editSubtitle": "પ્રદાતા ખાતું સેટિંગ્સ અપડેટ કરો",
       "addSubtitle": "નવી પ્રદાતા ખાતું રજીસ્ટર કરો",
